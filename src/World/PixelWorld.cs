@@ -9,12 +9,14 @@ public partial class PixelWorld : Node2D
     public SimulationWorld World {get;set;}=null!;
     public Guid? Selected {get;set;}
     public Guid? SelectedBuilding {get;set;}
+    public Guid? SelectedEgg {get;set;}
     public string? BuildingPreviewKind {get;set;}
     public bool FoodTool {get;set;}
     public bool TranslationEnabled {get;set;}
     public bool ShowGrid {get;set;}
     public float InterpolationAlpha {get;set;}=1;
     public bool Animate {get;set;}=true;
+    public bool ReducedMotion {get;set;}
     public double LastTerrainRefreshMilliseconds=>_floor?.LastRefreshMilliseconds??0;
     public double LastTerrainDrawMilliseconds=>_floor?.LastDrawMilliseconds??0;
     public int LastRebuiltChunks=>_floor?.LastRebuiltChunks??0;
@@ -33,7 +35,7 @@ public partial class PixelWorld : Node2D
     private Guid? _held;
     private double _ambienceTime;
     private readonly List<Vector2> _waterGlints=[];
-    private readonly record struct RenderItem(float Depth,Guid Id,Frong? Creature=null,WorldProp? Prop=null,BuildingState? Building=null);
+    private readonly record struct RenderItem(float Depth,Guid Id,Frong? Creature=null,WorldProp? Prop=null,BuildingState? Building=null,EggState? Egg=null);
     private sealed class Pose(NVector position)
     {
         public NVector Position=position;
@@ -48,7 +50,7 @@ public partial class PixelWorld : Node2D
         foreach(var art in PixelArt.Create())_art[art.Key]=art.Value;
         _floor=new PlotGround{ZIndex=-1};AddChild(_floor);Refresh();
     }
-    public override void _ExitTree(){foreach(var texture in _art.Values.Distinct())texture.Dispose();_art.Clear();_bubble.Dispose();}
+    public override void _ExitTree(){foreach(var texture in _art.Values.Distinct())texture.Dispose();_art.Clear();DisposeSelectionArt();_bubble.Dispose();}
     private void Refresh()
     {
         if(_renderedWorld!=World){_poses.Clear();_held=null;_renderedWorld=World;}
@@ -65,7 +67,7 @@ public partial class PixelWorld : Node2D
     }
     public override void _Process(double delta)
     {
-        _ambienceTime+=Math.Min(delta,.1);
+        if(!ReducedMotion)_ambienceTime+=Math.Min(delta,.1);
         if(_renderedWorld!=World || _plots!=World.Terrain.Plots.Count || _terrainRevision!=World.Terrain.Revision || _floor.Grid!=ShowGrid)Refresh();
         foreach(var f in World.Creatures)
         {
@@ -213,14 +215,17 @@ public partial class PixelWorld : Node2D
         foreach(var p in World.Props)if(_poses.TryGetValue(p.Id,out var pose))_entities.Add(new(pose.Lift?.Held==true?float.MaxValue:pose.Position.X+pose.Position.Y,p.Id,Prop:p));
         foreach(var f in World.Creatures)if(_poses.TryGetValue(f.Id,out var pose))_entities.Add(new(pose.Lift?.Held==true?float.MaxValue:pose.Position.X+pose.Position.Y-(f.IsDead?.1f:0),f.Id,Creature:f));
         foreach(var b in World.Buildings)_entities.Add(new(b.Position.X+b.Position.Y,b.Id,Building:b));
+        foreach(var egg in World.Eggs)_entities.Add(new(egg.Position.X+egg.Position.Y,egg.Id,Egg:egg));
         _entities.Sort((a,b)=>a.Depth.CompareTo(b.Depth));
         foreach(var entity in _entities)
         {
             if(entity.Building is {} building){DrawBuilding(building);continue;}
+            if(entity.Egg is {} egg){DrawEgg(egg);continue;}
             var pose=_poses[entity.Id];Vector2 anchor=ToScreen(new(pose.Position.X,pose.Position.Y));float height=pose.Lift?.Height??0;
             if(entity.Creature is {} f)DrawFrong(f,pose,anchor,height);else DrawProp(entity.Prop!,anchor,height);
         }
         DrawAtmosphere();
+        DrawNearbyNames();
         if(BuildingPreviewKind!=null)
         {
             Vector2 ground=ToGround(GetGlobalMousePosition());var tile=PlotTerrain.At(new(ground.X,ground.Y));
@@ -254,29 +259,36 @@ public partial class PixelWorld : Node2D
     }
     private void DrawFrong(Frong f,Pose pose,Vector2 anchor,float height)
     {
-        Shadow(anchor,new(7,2.7f),height>0?.13f:.2f);
-        if(Selected==f.Id)DrawArc(anchor,11,0,Mathf.Tau,32,new Color("#f3df95"),1);
+        float lifeScale=LifeScale(f);Shadow(anchor,new Vector2(7,2.7f)*lifeScale,height>0?.13f:.2f);
         if(f.IsDead)DrawCorpse(f,anchor);
         else
         {
-            int frame=WalkFrame(pose.Walk,pose.Moving);Vector2 size=f.Action=="sleep"?new(24,17):new(23,26);
+            int frame=WalkFrame(pose.Walk,pose.Moving);Vector2 size=(f.Action=="sleep"?new Vector2(24,17):new Vector2(23,26))*lifeScale;
             string state=FrongExpression(f,pose);
             var texture=state.Length>0?_art[$"{f.Species}:{pose.Direction}:{state}"]:_art[$"{f.Species}:{pose.Direction}:{frame}"];
             float breath=!pose.Moving&&f.Action!="sleep"?MathF.Sin((float)_ambienceTime*2.2f+(f.Id.GetHashCode()&31))*.18f:0;
-            DrawTextureRect(texture,new(anchor-new Vector2(size.X/2,size.Y+height+breath),size+new Vector2(0,breath)),false);
+            var bounds=new Rect2(anchor-new Vector2(size.X/2,size.Y+height+breath),size+new Vector2(0,breath));
+            if(Selected==f.Id)DrawSelectionOutline(texture,bounds);
+            DrawTextureRect(texture,bounds,false);
             if(!string.IsNullOrEmpty(f.Tool)&&_art.TryGetValue(f.Tool,out var tool))DrawTextureRect(tool,new(anchor+new Vector2(6,-14-height),new(9,8)),false);
             else if(f.PersonalInventory.UsedSlots>0){DrawRect(new(anchor+new Vector2(7,-9-height),new(4,5)),new Color("#ae8b55"));DrawRect(new(anchor+new Vector2(8,-10-height),new(2,1)),new Color("#d2b377"));}
             if(f.Bleeding>0){DrawLine(anchor+new Vector2(2,-8-height),anchor+new Vector2(4,-5-height),new Color("#a94e48"),2);DrawRect(new(anchor+new Vector2(3,-3-height),new(2,2)),new Color("#b9584b"));}
             if(f.Action=="sleep")DrawString(ThemeDB.FallbackFont,anchor+new Vector2(7,-21-height-(float)(_ambienceTime%2)*2),"z",HorizontalAlignment.Left,-1,10,new Color("#fff0bd"));
             if(f.Action=="eat"&&!pose.Moving){float nibble=(float)_ambienceTime*6;DrawRect(new(anchor+new Vector2(MathF.Sin(nibble)*4,-11-height),new(1,1)),new Color("#e6c594"));}
-            if(f.SpeechUntil>World.Time && !string.IsNullOrWhiteSpace(f.LastSpeech))DrawBubble(anchor-new Vector2(0,34+height),TranslationEnabled?f.Name+": "+f.LastSpeech:"♪  mrr-iaow",TranslationEnabled);
+            if(f.FearScreamUntil>World.Time)
+            {
+                Vector2 alarm=anchor-new Vector2(0,size.Y+height+4);Color color=new("#f5da8f");
+                DrawLine(alarm+new Vector2(-7,2),alarm+new Vector2(-10,-1),color,1);DrawLine(alarm+new Vector2(7,2),alarm+new Vector2(10,-1),color,1);DrawLine(alarm,alarm-new Vector2(0,4),color,1);
+            }
+            if(f.SpeechUntil>World.Time && !string.IsNullOrWhiteSpace(f.LastSpeech))DrawBubble(anchor-new Vector2(0,size.Y+8+height),TranslationEnabled?TranslatedSpeech(f):"♪  mrr-iaow",TranslationEnabled);
         }
-        if(Selected==f.Id)DrawString(ThemeDB.FallbackFont,anchor+new Vector2(-42,18),f.Name,HorizontalAlignment.Center,84,11,new Color("#fff0bd"));
     }
     private void DrawCorpse(Frong f,Vector2 anchor)
     {
-        bool crushed=f.DeathCause=="crushed";Vector2 size=crushed?new(25,7):new(24,12);
-        DrawTextureRect(_art[$"{f.Species}:2:dead"],new(anchor-new Vector2(size.X/2,size.Y),size),false,new Color("#c6bd9e"));Color wound=new("#a24f46");
+        bool crushed=f.DeathCause=="crushed";Vector2 size=(crushed?new Vector2(25,7):new Vector2(24,12))*LifeScale(f);
+        var texture=_art[$"{f.Species}:2:dead"];var bounds=new Rect2(anchor-new Vector2(size.X/2,size.Y),size);
+        if(Selected==f.Id)DrawSelectionOutline(texture,bounds);
+        DrawTextureRect(texture,bounds,false,new Color("#c6bd9e"));Color wound=new("#a24f46");
         if(crushed)
         {
             DrawRect(new(anchor+new Vector2(-11,-1),new(4,2)),wound);DrawRect(new(anchor+new Vector2(9,0),new(3,1)),wound);
@@ -291,6 +303,7 @@ public partial class PixelWorld : Node2D
     public static int WalkFrame(float traveledDistance,bool moving)=>moving?1+(int)(Math.Max(0,traveledDistance)/7)%2:0;
     private string FrongExpression(Frong f,Pose pose)
     {
+        if(f.FearScreamUntil>World.Time)return "fear";
         if(pose.Lift!=null)return pose.Lift.Held?"carry":"fall";
         if(f.Bleeding>0)return "hurt";
         if(f.Fear>40)return "fear";

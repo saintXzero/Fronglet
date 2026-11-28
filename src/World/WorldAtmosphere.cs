@@ -34,7 +34,7 @@ public partial class PixelWorld
     private void DrawAtmosphere()
     {
         float time=(float)_ambienceTime;var canvas=GetViewport().GetCanvasTransform();Vector2 size=GetViewportRect().Size;
-        for(int i=0;i<28;i++)
+        for(int i=0;i<28&&!ReducedMotion;i++)
         {
             uint hash=PlotTerrain.Hash(World.Settings.Seed,16+i*7,29+i*3);
             Vector2 ground=new(hash%(uint)World.MapWidth,(hash/101)%(uint)World.MapHeight);
