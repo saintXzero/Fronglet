@@ -10,7 +10,7 @@ public sealed record VisitedPlace(int X,int Y,double Time);
 public sealed partial class Frong
 {
     public List<AppraisalEpisode> Appraisals {get;}=[];
-    public EmotionalState Emotions {get;internal set;}=new(.1f,0,0,0,.5f,.9f,"calm","The clearing feels safe.");
+    public EmotionalState Emotions {get;internal set;}=new(.1f,0,0,0,.5f,.9f,"calm","I have not learned much about these individuals yet.");
     public List<Motivation> Motivations {get;}=[];
     internal Dictionary<Plot,double> Visited {get;}=[];
 }
@@ -33,7 +33,7 @@ public sealed partial class SimulationWorld
     }
     private void EvaluateEmotion(Frong f)
     {
-        float fearProduct=1,lossProduct=1,angerProduct=1,rewardProduct=1,curiosityProduct=1;float strongest=0;string cause="The clearing feels safe.";
+        float fearProduct=1,lossProduct=1,angerProduct=1,rewardProduct=1,curiosityProduct=1;float strongest=0;string cause="Nothing urgent has happened. I can learn about nearby individuals.";
         float vulnerability=.75f+(1-f.Health/100)*.4f+(1-f.Energy/100)*.18f+f.Hunger/100*.12f;
         foreach(var episode in f.Appraisals)
         {
