@@ -1,46 +1,147 @@
 using System.Numerics;
+using Fronglet.Inference;
 
 namespace Fronglet.Simulation;
 
 public sealed record ChunkCoordinate(int X, int Y);
-public sealed record FoodSave(int Id, float X, float Y, float Portions);
-public sealed record CreatureSave(Guid Id, string Name, string Species, string ModelProfile, float X, float Y, float TargetX, float TargetY, float Hunger, float Energy, float Health, string Action, string Intent, double NextSocialTime, double ActionUntil, List<MemoryEvent> Memories, Dictionary<Guid, float> Relationships, float VelocityX=0, float VelocityY=0,string? LastSpeech=null,double SpeechUntil=0);
-public sealed record PropSave(Guid Id,string Kind,float X,float Y);
-public sealed record WorldSave(int Version, WorldSettings Settings, double Time, ulong RandomState, List<ChunkCoordinate> Chunks, List<CreatureSave> Creatures, List<FoodSave> Foods,List<Plot>? Plots=null,List<PropSave>? Props=null);
+public sealed record FoodSave(int Id, float X, float Y, float Portions, string Kind = "apple");
+public sealed record CreatureSave(Guid Id, string Name, string Species, string ModelProfile,
+    float X, float Y, float TargetX, float TargetY, float Hunger, float Energy, float Health,
+    string Action, string Intent, double NextSocialTime, double ActionUntil,
+    List<MemoryEvent> Memories, Dictionary<Guid, float> Relationships,
+    float VelocityX = 0, float VelocityY = 0, string? LastSpeech = null, double SpeechUntil = 0);
+public sealed record PropSave(Guid Id, string Kind, float X, float Y);
+public sealed record WorldSave(int Version, WorldSettings Settings, double Time, ulong RandomState,
+    List<ChunkCoordinate> Chunks, List<CreatureSave> Creatures, List<FoodSave> Foods,
+    List<Plot>? Plots = null, List<PropSave>? Props = null, GameplaySnapshot? Gameplay = null,
+    ModelProfile[]? ModelProfiles = null, string? SaveId = null, string? SaveName = null,
+    DateTimeOffset? CreatedUtc = null, DateTimeOffset? SavedUtc = null, int TerrainVersion = 1,
+    string? LegacyImportKey = null);
 
 public static class WorldSnapshots
 {
-    public static WorldSave Capture(SimulationWorld world) => new(2, world.Settings, world.Time, world.RandomState, world.Chunks.OrderBy(c => c.X).ThenBy(c => c.Y).ToList(),
-        world.Creatures.Select(f => new CreatureSave(f.Id, f.Name, f.Species, f.ModelProfile, f.Position.X, f.Position.Y, f.Target.X, f.Target.Y, f.Hunger, f.Energy, f.Health, f.Held?"wait":f.Action, f.LastIntent, f.NextSocialTime, f.ActionUntil, f.Memories.ToList(), new(f.Relationships),f.Velocity.X,f.Velocity.Y,f.LastSpeech,f.SpeechUntil)).ToList(),
-        world.Foods.Select(f => new FoodSave(f.Id, f.Position.X, f.Position.Y, f.Portions)).ToList(),world.Terrain.Plots.OrderBy(p=>p.X).ThenBy(p=>p.Y).ToList(),world.Props.Select(p=>new PropSave(p.Id,p.Kind,p.Position.X,p.Position.Y)).ToList());
+    private static readonly HashSet<string> Actions = [
+        "wait", "explore", "eat", "sleep", "speak", "move", "converse", "cut_tree", "work",
+        "fish", "cook", "dead", "go_home", "craft"
+    ];
+
+    /// <summary>Call on the simulation thread; the resulting snapshot contains no live collections.</summary>
+    public static WorldSave Capture(SimulationWorld world) => new(
+        3, world.Settings, world.Time, world.RandomState,
+        world.Chunks.OrderBy(c => c.X).ThenBy(c => c.Y).ToList(),
+        world.Creatures.Select(f => new CreatureSave(
+            f.Id, f.Name, f.Species, f.ModelProfile, f.Position.X, f.Position.Y, f.Target.X, f.Target.Y,
+            f.Hunger, f.Energy, f.Health, f.Held ? "wait" : f.Action, f.LastIntent,
+            f.NextSocialTime, f.ActionUntil, f.Memories.ToList(), new(f.Relationships),
+            f.Velocity.X, f.Velocity.Y, f.LastSpeech, f.SpeechUntil)).ToList(),
+        world.Foods.Select(f => new FoodSave(f.Id, f.Position.X, f.Position.Y, f.Portions, f.Kind)).ToList(),
+        world.Terrain.Plots.OrderBy(p => p.X).ThenBy(p => p.Y).ToList(),
+        world.Props.Select(p => new PropSave(p.Id, p.Kind, p.Position.X, p.Position.Y)).ToList(),
+        world.CaptureGameplay(), TerrainVersion: world.Terrain.AlgorithmVersion);
+
     public static SimulationWorld Restore(WorldSave save)
     {
-        if (save.Version is not (1 or 2) || !double.IsFinite(save.Time) || save.Time < 0 || save.Chunks.Count is < 1 or > 64 || save.Chunks.Distinct().Count() != save.Chunks.Count || save.Chunks.Any(c => c.X is < 0 or > 63 || c.Y is < 0 or > 63) || !save.Chunks.Contains(new(0,0)) || save.Creatures.Count > save.Settings.PopulationCap || save.Creatures.Select(c => c.Id).Distinct().Count() != save.Creatures.Count || save.Foods.Count > 10000 || save.Plots?.Count>100000 || save.Props?.Count>100000 || (save.Version==2 && (save.Plots is null || save.Plots.Count==0 || save.Plots.Any(p=>p.X<0 || p.Y<0 || !save.Chunks.Contains(new(p.X*PlotTerrain.Size/SimulationWorld.ChunkWidth,p.Y*PlotTerrain.Size/SimulationWorld.ChunkHeight))))))
-            throw new InvalidDataException("Invalid or unsupported world save.");
+        ArgumentNullException.ThrowIfNull(save);
+        ValidateEnvelope(save);
         var world = new SimulationWorld(save.Settings);
-        world.Chunks.Clear(); foreach (var c in save.Chunks) world.Chunks.Add(c);
-        world.RebuildTerrain(save.Version==2?save.Plots:null);world.Props.Clear();
-        world.Creatures.Clear(); world.Foods.Clear(); world.RestoreTime(save.Time); world.RestoreRandom(save.RandomState);
-        foreach (var c in save.Creatures)
+        world.Terrain.AlgorithmVersion = save.Version < 3 ? 1 : save.TerrainVersion;
+        world.Chunks.Clear();
+        foreach (var chunk in save.Chunks) world.Chunks.Add(chunk);
+        world.RebuildTerrain(save.Version >= 2 ? save.Plots : null);
+        world.Props.Clear(); world.Creatures.Clear(); world.Foods.Clear();
+        world.RestoreTime(save.Time); world.RestoreRandom(save.RandomState);
+
+        foreach (var state in save.Creatures)
         {
-            if (c.Species is not ("ground" or "sun") || c.ModelProfile != c.Species + "-default" || !float.IsFinite(c.X) || !float.IsFinite(c.Y) || (save.Version==2 && !world.CanWalk(new(c.X,c.Y))) || !float.IsFinite(c.Hunger) || !float.IsFinite(c.Energy) || !float.IsFinite(c.Health) || c.Hunger is < 0 or > 100 || c.Energy is < 0 or > 100 || c.Health is < 0 or > 100 || c.Action is not ("wait" or "explore" or "eat" or "sleep" or "speak") || c.Memories.Count > 12 || c.Relationships.Values.Any(v => !float.IsFinite(v) || v is < 0 or > 100)) throw new InvalidDataException("Invalid creature state.");
-            Vector2 location=save.Version==1?world.FindLand(new(c.X,c.Y)):new(c.X,c.Y);
-            var creature = new Frong(c.Id, c.Name, c.Species, location) { Target = world.CanWalk(new(c.TargetX,c.TargetY)) ? new(c.TargetX,c.TargetY) : location, Hunger = c.Hunger, Energy = c.Energy, Health = c.Health, Action = c.Action, LastIntent = c.Intent, NextSocialTime = c.NextSocialTime, ActionUntil = c.ActionUntil,Velocity=new(c.VelocityX,c.VelocityY),LastSpeech=c.LastSpeech,SpeechUntil=c.SpeechUntil };
-            creature.Memories.AddRange(c.Memories); foreach (var r in c.Relationships) creature.Relationships[r.Key] = r.Value;
+            ValidateCreature(state, save.Version, world);
+            Vector2 position = save.Version == 1 ? world.FindLand(new(state.X, state.Y)) : new(state.X, state.Y);
+            var creature = new Frong(state.Id, state.Name, state.Species, position)
+            {
+                Target = world.CanWalk(new(state.TargetX, state.TargetY)) ? new(state.TargetX, state.TargetY) : position,
+                Hunger = state.Hunger, Energy = state.Energy, Health = state.Health,
+                Action = state.Action, LastIntent = state.Intent, NextSocialTime = state.NextSocialTime,
+                ActionUntil = state.ActionUntil, Velocity = new(state.VelocityX, state.VelocityY),
+                LastSpeech = state.LastSpeech, SpeechUntil = state.SpeechUntil
+            };
+            creature.Memories.AddRange(state.Memories);
+            foreach (var relationship in state.Relationships) creature.Relationships[relationship.Key] = relationship.Value;
             world.Creatures.Add(creature);
         }
-        foreach (var f in save.Foods)
+
+        foreach (var food in save.Foods)
         {
-            if (!float.IsFinite(f.X) || !float.IsFinite(f.Y) || (save.Version==2 && !world.CanWalk(new(f.X,f.Y))) || !float.IsFinite(f.Portions) || f.Portions is < 0 or > 4) throw new InvalidDataException("Invalid food state.");
-            world.Foods.Add(new Food(f.Id, save.Version==1?world.FindLand(new(f.X,f.Y)):new(f.X,f.Y)) { Portions = f.Portions });
+            if (!Finite(food.X, food.Y, food.Portions) || food.Portions is < 0 or > 100
+                || string.IsNullOrWhiteSpace(food.Kind) || food.Kind.Length > 40
+                || (save.Version >= 2 && !world.CanWalk(new(food.X, food.Y))))
+                throw new InvalidDataException("Invalid food state.");
+            Vector2 position = save.Version == 1 ? world.FindLand(new(food.X, food.Y)) : new(food.X, food.Y);
+            world.Foods.Add(new Food(food.Id, position, food.Kind) { Portions = food.Portions });
         }
-        if(save.Props!=null)
-            foreach(var prop in save.Props)
+
+        if (save.Props is not null)
+        {
+            if (save.Props.Select(p => p.Id).Distinct().Count() != save.Props.Count)
+                throw new InvalidDataException("Duplicate prop identities.");
+            foreach (var prop in save.Props)
             {
-                if(prop.Kind is not ("tree" or "rock" or "bush") || !world.CanWalk(new(prop.X,prop.Y)))throw new InvalidDataException("Invalid prop state.");
-                world.Props.Add(new(prop.Id,prop.Kind,PlotTerrain.At(new(prop.X,prop.Y))){Position=new(prop.X,prop.Y)});
+                if (prop.Kind is not ("tree" or "rock" or "bush") || !world.CanWalk(new(prop.X, prop.Y)))
+                    throw new InvalidDataException("Invalid prop state.");
+                world.Props.Add(new(prop.Id, prop.Kind, PlotTerrain.At(new(prop.X, prop.Y))) { Position = new(prop.X, prop.Y) });
             }
+        }
         else world.GenerateProps();
+
+        if (save.Gameplay is not null) world.RestoreGameplay(save.Gameplay);
         return world;
     }
+
+    internal static void ValidateEnvelope(WorldSave save)
+    {
+        if (save.Settings is null || save.Chunks is null || save.Creatures is null || save.Foods is null)
+            throw new InvalidDataException("World save is missing required state.");
+        save.Settings.Validate();
+        if (save.Version is not (1 or 2 or 3) || !double.IsFinite(save.Time) || save.Time < 0
+            || save.Chunks.Any(c => c is null) || save.Creatures.Any(c => c is null) || save.Foods.Any(f => f is null)
+            || save.Chunks.Count is < 1 or > 64 || save.Chunks.Distinct().Count() != save.Chunks.Count
+            || save.Chunks.Any(c => c.X is < 0 or > 63 || c.Y is < 0 or > 63) || !save.Chunks.Contains(new(0, 0))
+            || save.Creatures.Count > 10000 || save.Creatures.Count(c => c.Health > 0) > save.Settings.PopulationCap
+            || save.Creatures.Select(c => c.Id).Distinct().Count() != save.Creatures.Count
+            || save.Foods.Count > 10000 || save.Foods.Select(f => f.Id).Distinct().Count() != save.Foods.Count
+            || save.Plots?.Count > 100000 || save.Props?.Count > 100000 || save.Props?.Any(p => p is null) == true
+            || save.TerrainVersion is < 1 or > 2)
+            throw new InvalidDataException("Invalid or unsupported world save.");
+        if (save.Version >= 2 && (save.Plots is null || save.Plots.Count == 0
+            || save.Plots.Distinct().Count() != save.Plots.Count
+            || save.Plots.Any(p => p.X < 0 || p.Y < 0
+                || (long)p.X * PlotTerrain.Size / SimulationWorld.ChunkWidth > 63
+                || (long)p.Y * PlotTerrain.Size / SimulationWorld.ChunkHeight > 63
+                || !save.Chunks.Contains(new(p.X * PlotTerrain.Size / SimulationWorld.ChunkWidth,
+                    p.Y * PlotTerrain.Size / SimulationWorld.ChunkHeight)))))
+            throw new InvalidDataException("Invalid plot footprint.");
+        if (save.ModelProfiles is not null)
+        {
+            if (save.ModelProfiles.Any(profile => profile is null || profile.ApiModelId is null
+                || profile.Endpoint is null || profile.DisplayName is null))
+                throw new InvalidDataException("Saved model assignments are incomplete.");
+            ModelConfigurationStore.NormalizeAndValidate(save.ModelProfiles);
+        }
+    }
+
+    private static void ValidateCreature(CreatureSave state, int version, SimulationWorld world)
+    {
+        if (state.Id == Guid.Empty || string.IsNullOrWhiteSpace(state.Name) || state.Name.Length > 100
+            || state.Species is not ("ground" or "sun") || state.ModelProfile != state.Species + "-default"
+            || !Finite(state.X, state.Y, state.TargetX, state.TargetY, state.Hunger, state.Energy,
+                state.Health, state.VelocityX, state.VelocityY)
+            || !double.IsFinite(state.NextSocialTime) || !double.IsFinite(state.ActionUntil) || !double.IsFinite(state.SpeechUntil)
+            || (version >= 2 && !world.CanWalk(new(state.X, state.Y)))
+            || state.Hunger is < 0 or > 100 || state.Energy is < 0 or > 100 || state.Health is < 0 or > 100
+            || !Actions.Contains(state.Action) || state.Memories is null || state.Memories.Count > 256
+            || state.Relationships is null || state.Relationships.Count > 10000
+            || state.Relationships.Values.Any(value => !float.IsFinite(value) || value is < 0 or > 100)
+            || state.Memories.Any(memory => memory is null || !double.IsFinite(memory.Time) || memory.Text is null || memory.Text.Length > 2000))
+            throw new InvalidDataException("Invalid creature state.");
+    }
+
+    private static bool Finite(params float[] values) => values.All(float.IsFinite);
 }

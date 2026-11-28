@@ -1,52 +1,47 @@
 # Fronglet
 
-A Godot 4.7.2 .NET / C# artificial-life prototype for Windows x64.
+Godot 4.7.2 .NET / C# artificial-life prototype for Windows x64.
 
 ## Run
 
-Keep Bionic's API running, then double-click **Launch Fronglet.cmd**. The launcher builds, validates exact assigned model IDs and loads missing local models without unloading unrelated models. Default API: http://127.0.0.1:1244/v1. Ground uses installed Qwen2.5-0.5B Q8_0; Sun uses Qwen3.5-0.8B Artemis Q5_K_M. Model weights are shared across creatures; contexts and memories are independent. There is no silent model or mock substitution.
+Keep Bionic's local API running, then double-click **Launch Fronglet.cmd**. The launcher builds and opens the savegame menu before constructing any simulation or contacting models. Create a world or choose Play. Each world keeps its own seed, population, map size, cognition mode and model profiles. The six-adult local configuration is a development fixture; the intended one-egg care/growth opening remains planned.
 
-Installed environment: Godot 4.7.2 .NET, SDK/runtime .NET 11, Git 2.55.0. The existing Godot distribution supplies restore packages and is ignored by Git. The launcher uses a process-local execution-policy override.
+Default API: http://127.0.0.1:1244/v1. Ground uses installed Qwen2.5-0.5B Q8_0; Sun uses Qwen3.5-0.8B Artemis Q5_K_M. On world entry, exact IDs are validated. The existing local CLI loads missing exact models for that default endpoint, preserving already loaded and unrelated models. Other endpoints use their server's loading behavior. There is no silent model or mock substitution. Mock development is an explicit new-world choice.
 
-## Model and world settings
+Installed environment: Godot 4.7.2 .NET and SDK/runtime .NET 11. Restore uses the existing engine's bundled packages. Engine, model weights, caches and local settings are ignored by Git.
 
-**Menu > Model configuration** edits each species' API address, discovered/exact model ID, temperature, Top P, token budget, client concurrency, request timeout, context length, thinking and maximum Frong count. Discovery queries the typed address. Validate and save checks exact IDs before applying. One atomic local override file, config/model-settings.json, preserves both profiles; this file is ignored by Git.
+## Saves and rollback
 
-Request settings and per-type caps apply live. Existing creatures are retained if a cap is lowered. The total population limit also applies. Context length and the server's actual prediction slots are load-time settings: reload in Bionic to change those. Increasing the client limit alone does not reconfigure the server. Normal actions use compact action-only JSON, capped at 32 output tokens when thinking is off; speech uses the configured output cap.
+Use **Menu > Save game now** for a checkpoint. **Menu > Rollback** lists the three previous successful saves for this world, newest first. Restore preserves the exact current, potentially unsaved state and its profiles as the newest backup before replacing the world. This allows returning to that point from the same menu. Manual saves and autosaves share the three-backup rotation; identical-time manual checkpoints can appear separately.
 
-**Menu > World settings** edits seed, starting population, total cap and initial chunk dimensions for the next launch. Current saves are preserved. The default starting island is now nine chunks rather than four, with 2.25 times the nominal area. The current two-adult clearing is still a model-development fixture; the intended one-egg opening and care/growth loop remain future work.
+Worlds live under `%APPDATA%\Godot\app_userdata\Fronglet\worlds\<world-id>\world.sqlite`. Each has a separate backups folder. Writes are transactional. A corrupt selected backup is validated before touching the current database. The main menu's **Import previous single save** imports the old `saves\world.sqlite` without deleting or modifying it; repeated import finds the existing imported world.
 
-## Explore and interact
+Autosave occurs after 60 simulated seconds, or after important gameplay changes with an eight-second coalescing interval. Menus/pause stop simulated time. Save and return / Save and exit explicitly persist current progress. Closing the native window directly can lose changes since the last checkpoint.
 
-- WASD/arrows or middle drag: pan; wheel: zoom; Home/Recenter: find the Frongs.
-- Click a Frong: inspect. Hold briefly or drag to lift a Frong or stone, then release to drop. Pickup eases upward; gravity accelerates the fall. Stones snap to valid square plots. Drops into water/void return to valid original land.
-- Space/Pause: pause; speed button: cycle 1x, 2x, 4x. Pickup also works while paused.
-- F/Place food: offer food on land; F/Escape: exit the tool.
-- Translate: reveal actual semantic speech in bubbles and the inspector; off hides the human sentences.
-- Plots: toggle plot outlines. + East land / + South land: expand the island. Save/Load: persist/restore. F3: diagnostics.
+## Controls
 
-The world uses 20x20 square logical plots in an isometric corner view. Straight shoreline cuts include half-water/half-land diagonal tiles, ponds and ragged plot-sized coastlines ending in the void. The old curved river and bridge are removed. Pixel trees stand on square plots with layered shaded canopies. Original Frongs are approximately half their former dimensions and have eight distinct facing views plus walking foot frames. A 20 Hz default physical step and render interpolation replace visibly stepped movement; walk phase uses traveled distance and no vertical walking bob.
+Only Menu remains at the top. Five bottom icons open:
 
-Terrain expansion retains existing plots and object positions, fills joining former void edges, and adds connected land. The preview supports 64 loaded chunks, not an infinite streamed world. Route search and line-of-sight smoothing find land around water. Trees and rocks are not yet solid navigation obstacles.
+- Hourglass: pause and 1x / 2x / 4x speed; a day lasts six simulated minutes.
+- Tools: mark/unmark trees for timber, expand east/south, plots, translation and recenter.
+- Finger: hand pickup/drop or knife. Hold or drag a Frong/stone to lift; release falls with gravity. A stone crushes a Frong on actual landing. Knife wounds cause bleeding and distinct stabbed corpses.
+- Inventory: resource counts and stocked food offerings: apple, berries, mushroom, bread, raw fish, cooked fish and stew. Initial stock and obtainable meals vary; fishers/cooks supply fish meals.
+- Buildings: house, workshop and restaurant. Click a placed building with the hand to assign residents/jobs. Houses cost 8 timber, workshops 12, restaurants 10.
 
-## Creature voices
+Left-drag empty ground or middle-drag to pan; WASD also pans. Wheel zooms; Home recenters; Space pauses; F toggles food; Escape exits a tool or opens the menu; F3 shows diagnostics. Clicking outside a Frong deselects it. Frong inspectors have overview, relationships and work tabs. Select a relationship to read memories about that individual; enable Translation in Tools to reveal semantic text.
 
-Actual validated speech triggers an original procedural synthesizer. Sentence rhythm, punctuation and text influence meows/chirps without pronouncing the human words. GUID-derived pitch, formants, tempo and vibrato give stable individual voices. Translation reads the semantic message; it does not enable human TTS. Menu > Creature voices supplies volume and a preview. Synthesis runs off the render thread; a bounded positional voice pool limits noise and clipping. The sound is original, inspired by creature mews, not extracted audio.
+Designated trees can be harvested for timber. Axes improve cutting; workshops craft axes, weapons and fishing rods from actual inventory. Restaurant roles are fisher, cook or both; a combined employee alternates tasks. Assigned residents go home to sleep at night. Jobs and resource actions currently use simple engine rules with model work affordances, not a full emergent city economy. Autonomous angry combat remains planned.
 
-## 50-Frong communication test
+## World and communication
 
-**Menu > 50-Frong GPU communication test > Run** creates 50 independent test contexts in 25 pairs. Fifty greetings dispatch together; a second wave sends each actual partner message back for a reply. No world state or loaded model configuration changes. It reports exact provider prompt/output/reasoning usage, unknown usage explicitly, latency, throughput, failures, peak client requests, native backend prediction slots and device-wide NVIDIA utilization/VRAM.
+Original rounded pixel trees, small eight-direction actors and open-roof rooms sit on a square plot island in a corner view. New worlds use varied clipped polygon lakes with matching collision; older saves retain legacy water geography. Terrain caches each chunk independently, rebuilding only changed chunks during expansion. The finite preview supports 64 loaded chunks.
 
-The visible menu run completed 100/100 requests in 8.45 seconds: 8,038 prompt, 1,902 output, 0 reasoning tokens; 225.1 output tokens/second, peak client requests 50. RTX 4070 peaked at 73% utilization / 3,267 MiB. Backend instances still had four prediction slots each. This demonstrates serving the 50-context load through those queues, not 50 simultaneous GPU predictions, semantic conversation quality or sustained ecosystem capacity. Detailed JSON is saved under user://benchmarks/.
+Conversations include approaching, facing, alternating replies and departing. Each participant saves a subjective summary and affinity changes; interrupted sessions also produce memories. Active sessions survive save/load. Original procedural meows are shaped by sentences and individual voice traits; Translation reveals actual text. Menu > Creature voices controls volume and preview.
 
-## Persistence and checks
+**This world's model settings** edits endpoint, exact/discovered model IDs, temperature, Top P, output budget, client concurrency, timeout, context, thinking and per-type caps. Profiles save inside that world, including rollback snapshots. Global config files only supply new-world defaults. Client settings cannot reconfigure an already-loaded server's context or prediction slots; reload in Bionic when needed. Conversational replies use one direct speech request rather than a redundant action request first.
 
-Version 2 SQLite snapshots preserve exact plot footprints, expansion, relocated props, IDs, implemented needs/actions, semantic memories, relationships and simulation PRNG continuation. Manual save and a 60-simulated-second autosave use %APPDATA%\Godot\app_userdata\Fronglet\saves\world.sqlite. Capture occurs on the simulation thread; transactional database writes run on a worker through Windows winsqlite3.dll. One slot only. Version 1 saves import into the new plot terrain while retaining identity/memory; invalid old locations move to nearby land and the UI reports the import.
+The menu's isolated 50-Frong GPU communication test measures two paired waves, provider token usage, HTTP concurrency, backend load settings and device-wide NVIDIA telemetry. Peak client requests are not proof of 50 simultaneous GPU predictions. Previous measured results are retained in the earlier dated report; this gameplay update does not claim new throughput gains.
 
-```powershell
-.\tools\Test-Fronglet.ps1
-# Real model evaluation, optional:
-dotnet run --project tests/Fronglet.Tests.csproj -- --live
-```
+## Verification
 
-The default script runs core checks, an actual mock Godot scene and an engine-input integration check for Frong/stone pickup, fast drag, eight distinct directions and bounded audio playback. Real scene smoke and real 50-context tests were also run. No sustained rendered FPS claim is made. See reports/LATEST.md and docs/KNOWN_ISSUES.md.
+Run `tools/Test-Fronglet.ps1`: 117 core checks, mock runtime, lazy main-menu check, actual Godot input/render/audio and save/rollback integration. `--live-smoke` checks real model decisions separately. Tests use isolated temporary worlds. Full care/growth, reproduction, autonomous construction, hierarchy and speaking platforms are future milestones. See docs/KNOWN_ISSUES.md and reports/LATEST.md.

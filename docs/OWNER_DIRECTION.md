@@ -1,5 +1,9 @@
 # Owner direction — 2026-11-28
 
+## Latest implemented direction
+
+The owner requested a savegame hub with custom new worlds and per-save model settings; three rollback backups preserving the live current point; rounded mobile-inspired trees; varied lakes; less costly chunk expansion; a compact five-icon toolbar with only Menu at the top; ground dragging and deselection; a relationship/memory inspector; timber designation, homes, workshops and restaurants; tools, fishing/cooking and more foods; knife bleeding and crushed deaths; a six-minute day; and approaching/facing/departing conversations with persistent participant perspectives. These are implemented as basic prototype systems. Autonomous angry combat is explicitly eventual. The one-egg opening, full care/growth, autonomous construction and hierarchy remain future milestones. Earlier descriptions below reflect the sequence of owner direction, not the current implementation status.
+
 These later instructions supersede conflicting points in the primary handover.
 
 - Project root: C:\Users\GPT-CODEX\Documents\Fronglet. Preserve its existing Godot installation.

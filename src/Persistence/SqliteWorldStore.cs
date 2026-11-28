@@ -51,7 +51,8 @@ public static class SqliteWorldStore
         {
             string? payload = null;
             RowCallback row = (_, count, values, _) => { if (count > 0) payload = Marshal.PtrToStringUTF8(Marshal.ReadIntPtr(values)); return 0; };
-            Execute(db, "SELECT payload FROM world_save WHERE slot='world' AND version IN (1,2);", row);
+            Execute(db, "PRAGMA busy_timeout=3000;");
+            Execute(db, "SELECT payload FROM world_save WHERE slot='world' AND version IN (1,2,3);", row);
             GC.KeepAlive(row);
             return payload == null ? throw new InvalidDataException("No compatible world save found.") : JsonSerializer.Deserialize<WorldSave>(payload) ?? throw new InvalidDataException("Invalid save payload.");
         }

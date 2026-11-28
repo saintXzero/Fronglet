@@ -19,8 +19,6 @@ try {
         & $GodotPath --headless --path $frongletRoot -- --smoke-test
         if ($LASTEXITCODE -ne 0) { throw 'Headless runtime check failed.' }
     } else {
-        $frongletSettings = Get-Content -LiteralPath (Join-Path $frongletRoot 'config\world.json') -Raw | ConvertFrom-Json
-        if ($frongletSettings.mode -eq 'real') { & "$PSScriptRoot\Setup-Bionic.ps1" }
         $frongletGui = $GodotPath -replace '_console\.exe$', '.exe'
         Start-Process -FilePath $frongletGui -ArgumentList @('--path', ('"' + $frongletRoot + '"')) -WorkingDirectory $frongletRoot
     }

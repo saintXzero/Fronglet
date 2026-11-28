@@ -10,7 +10,7 @@ public sealed record WorldSettings
     public int PopulationCap { get; init; } = 40;
     public int InitialPopulation { get; init; } = 2;
     public float FixedStepSeconds { get; init; } = .05f;
-    public float DecisionIntervalSeconds { get; init; } = 5;
+    public float DecisionIntervalSeconds { get; init; } = 3;
     public int MockConcurrency { get; init; } = 4;
     public string Mode { get; init; } = "mock";
     public int InitialChunkColumns { get; init; } = 3;
@@ -57,19 +57,32 @@ public sealed class Frong
     public string? LastSpeech { get; internal set; }
     public List<MemoryEvent> Memories { get; } = [];
     public Dictionary<Guid, float> Relationships { get; } = [];
+    public bool IsDead { get; internal set; }
+    public string DeathCause { get; internal set; } = "";
+    public float Bleeding { get; internal set; }
+    public Guid? ConversationPartnerId { get; internal set; }
+    public Vector2? FaceTarget { get; internal set; }
+    public Guid? HomeId { get; internal set; }
+    public Guid? WorkplaceId { get; internal set; }
+    public string WorkRole { get; internal set; } = "";
+    public string Tool { get; internal set; } = "";
+    public float WorkProgress { get; internal set; }
+    public Guid? ActiveTreeId { get; internal set; }
+    internal double NextBloodMark { get; set; }
     public Frong(Guid id, string name, string species, Vector2 position)
     { Id = id; Name = name; Species = species; ModelProfile = species + "-default"; Position = PreviousPosition = Target = position; }
 }
 public sealed record MemoryEvent(double Time, Guid OtherId, string Text);
 
-public sealed class Food(int id, Vector2 position)
+public sealed class Food(int id, Vector2 position, string kind = "apple")
 {
     public int Id { get; } = id;
     public Vector2 Position { get; } = position;
     public float Portions { get; internal set; } = 4;
+    public string Kind { get; } = kind;
 }
 
-public sealed class SimulationWorld
+public sealed partial class SimulationWorld
 {
     public const int Width = 1120, Height = 760;
     public const int ChunkWidth = 560, ChunkHeight = 380;
@@ -102,7 +115,7 @@ public sealed class SimulationWorld
             Creatures.Add(new Frong(Guid.NewGuid(), i == 0 ? "Bii-kru-pi" : i == 1 ? "Wop-tik" : $"Mrr-{i + 1}-bii", species, spawn));
         }
         PlaceFood(new Vector2(370, 320)); PlaceFood(new Vector2(580, 440)); PlaceFood(new Vector2(780, 350));
-        PlaceFood(FindLand(new(730,530))); PlaceFood(FindLand(new(850,460))); GenerateProps();
+        PlaceFood(FindLand(new(730,530)),"berries"); PlaceFood(FindLand(new(850,460)),"mushroom"); GenerateProps();
     }
     public bool CanWalk(Vector2 p) => Terrain.CanWalk(p);
     public Vector2 FindLand(Vector2 near)
@@ -141,8 +154,8 @@ public sealed class SimulationWorld
     public bool BeginPickup(Guid id)
     {
         var f=Creatures.Find(c=>c.Id==id);
-        if(f!=null) { f.Held=true;f.PendingRequest=null;f.Revision++;f.Route.Clear();f.Velocity=Vector2.Zero;f.Action="wait";return true; }
-        var prop=Props.Find(p=>p.Id==id && p.Kind=="rock"); if(prop==null)return false;prop.Held=true;return true;
+        if(f!=null) { if(f.IsDead)return false; if(f.ConversationPartnerId!=null) EndConversationFor(f.Id,"interrupted when I was picked up"); f.Held=true;f.PendingRequest=null;f.Revision++;f.Route.Clear();f.Velocity=Vector2.Zero;f.Action="wait";return true; }
+        var prop=Props.Find(p=>p.Id==id && p.Kind=="rock"); if(prop==null)return false;_resolvedStoneDrops.Remove(id);prop.Held=true;return true;
     }
     public Vector2 ReleasePickup(Guid id,Vector2 desired)
     {
@@ -163,10 +176,10 @@ public sealed class SimulationWorld
         GenerateProps(added);return added;
     }
     public static int ChunkSeed(int seed, int x, int y) => unchecked(seed * 73856093 ^ x * 19349663 ^ y * 83492791);
-    public bool PlaceFood(Vector2 position)
+    public bool PlaceFood(Vector2 position, string kind = "apple")
     {
-        if (!CanWalk(position) || Foods.Count(f => f.Portions > 0) >= 100) return false;
-        Foods.Add(new Food(Foods.Count, position)); return true;
+        if (!CanWalk(position) || !FoodTypes.Contains(kind) || Foods.Count(f => f.Portions > 0) >= 200) return false;
+        Foods.Add(new Food(Foods.Count, position,kind)); return true;
     }
     public DecisionContext Capture(Frong creature)
     {
@@ -177,18 +190,28 @@ public sealed class SimulationWorld
             var proposal = creature.Position + new Vector2(_random.Next(-130, 131), _random.Next(-110, 111));
             if (CanWalk(proposal)) { target = proposal; break; }
         }
-        var nearby = Creatures.Where(f => f.Id != creature.Id && Vector2.DistanceSquared(f.Position, creature.Position) < 85 * 85).OrderBy(f => Vector2.DistanceSquared(f.Position, creature.Position)).FirstOrDefault();
+        var nearby = Creatures.Where(f => f.Id != creature.Id && !f.IsDead && !f.Held && (f.ConversationPartnerId==null || f.ConversationPartnerId==creature.Id) && Vector2.DistanceSquared(f.Position, creature.Position) < 100 * 100).OrderBy(f => Vector2.DistanceSquared(f.Position, creature.Position)).FirstOrDefault();
+        if(creature.ConversationPartnerId is {} partnerId) nearby=Creatures.Find(f=>f.Id==partnerId && !f.IsDead);
+        var session=Conversations.Find(c=>c.Contains(creature.Id));
         return new(creature.Id, Guid.NewGuid(), creature.Revision, creature.Hunger, creature.Energy, creature.Position, food?.Position, target,
-            nearby == null ? null : new PerceivedFrong(nearby.Id, nearby.Name, nearby.Species), Time >= creature.NextSocialTime, creature.Memories.LastOrDefault()?.Text, creature.ModelProfile, creature.Name, creature.Species);
+            nearby == null ? null : new PerceivedFrong(nearby.Id, nearby.Name, nearby.Species), Time >= creature.NextSocialTime, creature.Memories.LastOrDefault()?.Text, creature.ModelProfile, creature.Name, creature.Species,
+            session?.Phase=="talk", session?.Lines.LastOrDefault()?.Text, WorkAvailable(creature), IsNight);
     }
     public bool Apply(DecisionResult response)
     {
         var f = Creatures.Find(c => c.Id == response.Context.CreatureId);
-        if (f == null || f.Held || f.PendingRequest != response.Context.RequestId) return false;
+        if (f == null || f.IsDead || f.Held || f.PendingRequest != response.Context.RequestId) return false;
         f.PendingRequest = null;
         if (f.Revision != response.Context.Revision) return false;
-        if (response.Error != null) { f.LastIntent = "Cognition request failed (" + response.Error + "). Continuing current action; retrying later."; f.NextDecision = Time + 2; return false; }
+        if (response.Error != null) { f.LastIntent = "Cognition request failed (" + response.Error + "). Continuing current action; retrying later."; f.NextDecision = Time + 2;var session=Conversations.Find(c=>c.Contains(f.Id));if(session!=null)session.NextTurnAt=Time+2; return false; }
         var d = response.Decision;
+        if(f.ConversationPartnerId!=null)
+            return ApplyConversationSpeech(f,d);
+        if(d.Action=="work")
+        {
+            if(!TryStartWork(f)){RejectedActions++;f.NextDecision=Time+1;return false;}
+            f.LastIntent=d.Intent;f.Revision++;return true;
+        }
         bool valid = d.Action is "wait" or "sleep" || (d.Action is "explore" or "eat" && CanWalk(d.Target));
         if (d.Action == "sleep") valid = f.Energy < 95;
         if (d.Action == "eat") valid &= Foods.Any(food => food.Portions > 0 && Vector2.Distance(food.Position, d.Target) < 2);
@@ -196,7 +219,7 @@ public sealed class SimulationWorld
         if (d.Action == "speak")
         {
             recipient = Creatures.Find(c => c.Id == d.RecipientId && c.Id != f.Id);
-            valid = recipient != null && Vector2.Distance(recipient.Position, f.Position) < 85 && Time >= f.NextSocialTime && d.Message is { Length: > 0 and <= 120 };
+            valid = recipient != null && !recipient.IsDead && !recipient.Held && recipient.ConversationPartnerId==null && Vector2.Distance(recipient.Position, f.Position) < 100 && Time >= f.NextSocialTime && d.Message is { Length: > 0 and <= 120 };
         }
         if (!valid) { RejectedActions++; f.NextDecision = Time + 1; return false; }
         f.Route.Clear();
@@ -210,18 +233,14 @@ public sealed class SimulationWorld
         f.NextDecision = Time + Settings.DecisionIntervalSeconds;
         if (recipient != null)
         {
-            f.LastSpeech = d.Message; f.SpeechUntil = Time + 6; f.ActionUntil = Time + 2;
-            f.NextSocialTime = Time + 20;
-            Remember(f, recipient, "Spoke to " + recipient.Name + ": " + d.Message);
-            Remember(recipient, f, "Heard " + f.Name + ": " + d.Message);
-            recipient.NextDecision = Math.Min(recipient.NextDecision, Time + 1);
+            BeginConversation(f,recipient,d.Message!);
         }
         return true;
     }
     private void Remember(Frong self, Frong other, string text)
     {
         self.Memories.Add(new(Time, other.Id, text));
-        if (self.Memories.Count > 12) self.Memories.RemoveAt(0);
+        if (self.Memories.Count > 32) self.Memories.RemoveAt(0);
         self.Relationships[other.Id] = Math.Clamp(self.Relationships.GetValueOrDefault(other.Id, 50) + 1, 0, 100);
     }
     public int QueueDecisions(CognitionScheduler scheduler)
@@ -229,6 +248,16 @@ public sealed class SimulationWorld
         int count = 0;
         foreach (var f in Creatures)
         {
+            if(f.IsDead || f.Held)continue;
+            var conversation=Conversations.Find(c=>c.Contains(f.Id));
+            if(conversation!=null)
+            {
+                if(conversation.Phase!="talk" || conversation.NextSpeakerId!=f.Id || Time<conversation.NextTurnAt || f.PendingRequest!=null)continue;
+                var turn=Capture(f);
+                if(scheduler.TryEnqueue(turn)){f.PendingRequest=turn.RequestId;count++;}
+                continue;
+            }
+            if(IsWorkingAction(f.Action))continue;
             if (f.Held || f.PendingRequest != null || f.NextDecision > Time || f.Action == "sleep" || (f.Action == "eat" && f.Hunger > 5) || (f.Action=="explore" && f.Route.Count>0 && f.Hunger<65)) continue;
             var context = Capture(f);
             if (!scheduler.TryEnqueue(context)) break;
@@ -241,14 +270,25 @@ public sealed class SimulationWorld
     {
         if (!float.IsFinite(dt) || dt <= 0 || dt > 1) throw new ArgumentOutOfRangeException(nameof(dt));
         Time += dt;
+        foreach(var f in Creatures)f.PreviousPosition=f.Position;
+        StepConversations(dt);
         foreach (var f in Creatures)
         {
-            f.PreviousPosition=f.Position;
+            if(f.IsDead)continue;
+            if(f.Bleeding>0)
+            {
+                f.Health=Math.Max(0,f.Health-f.Bleeding*dt);
+                if(Time>=f.NextBloodMark){BloodMarks.Add(new(f.Position,"stabbed",Time));f.NextBloodMark=Time+2;if(BloodMarks.Count>256)BloodMarks.RemoveAt(0);}
+                if(f.Health<=0){Kill(f,"stabbed");continue;}
+            }
             if(f.Held) continue;
             f.Hunger = Math.Clamp(f.Hunger + dt * .32f, 0, 100);
             f.Energy = Math.Clamp(f.Energy + dt * (f.Action == "sleep" ? 3 : -.14f), 0, 100);
             if (f.Action == "sleep" && f.Energy >= 95) Finish(f);
             if (f.Action == "speak" && Time >= f.ActionUntil) Finish(f);
+            if(f.ConversationPartnerId!=null)continue;
+            if(StepWork(f,dt))continue;
+            if(f.Action=="wait" && f.PendingRequest==null && IsNight && f.HomeId!=null && f.Energy<85){StartHomeRest(f);continue;}
             if (f.Action is not ("explore" or "eat")) continue;
             float distance = Vector2.Distance(f.Position, f.Target);
             if (distance > 5)
@@ -269,7 +309,7 @@ public sealed class SimulationWorld
                 if (food != null)
                 {
                     float consumed = Math.Min(food.Portions, dt * .4f);
-                    food.Portions -= consumed; f.Hunger = Math.Max(0, f.Hunger - consumed * 24);
+                    food.Portions -= consumed; f.Hunger = Math.Max(0, f.Hunger - consumed * FoodNutrition(food.Kind));
                 }
                 if (food == null || food.Portions <= 0 || f.Hunger <= 5) Finish(f);
             }

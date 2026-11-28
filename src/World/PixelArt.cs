@@ -10,11 +10,42 @@ public static class PixelArt
         result["rock"]=Pattern(["......hhhh........","....hhlllhhh......","...hllldlllldh....","..hllldddlllddh...",".hllddddlllddddh..","hllldddlllldddddh.","hlllddllllddddddh.","hlldddllldddddddh.",".hdddllldddddddh..","..hhhhhhhhhhhhh..."],new(){['h']=new("#4e625b"),['l']=new("#b3ba9a"),['d']=new("#7c8e7d")});
         result["bush"]=Pattern(["...hhhh...",".hhllllhh.","hllllllldh","hllhlllldh",".hddddddh.","..hhhhhh.."],new(){['h']=new("#3f713e"),['l']=new("#8bb45a"),['d']=new("#64934c")});
         result["food"]=Pattern(["...t....","...tll..",".rrrrr..","rrhrrrr.","rrhrrrr.","rrrrrrr.",".rrrrr.."],new(){['t']=new("#6a603a"),['l']=new("#5e873f"),['r']=new("#df8d55"),['h']=new("#f5bd71")});
-        var tree=Image.CreateEmpty(40,48,false,Image.Format.Rgba8);tree.Fill(Colors.Transparent);
-        Rect(tree,18,27,6,17,"#76623e");Rect(tree,18,29,2,15,"#a58a4f");Rect(tree,15,43,12,3,"#6a653c");
-        Block(tree,11,3,19,12,"#9fc769","#77a34f");Block(tree,5,11,29,13,"#8bb859","#628e43");Block(tree,2,20,35,12,"#7dab50","#517e3d");Block(tree,7,29,26,8,"#72a04b","#48753a");
-        Rect(tree,10,12,6,3,"#abd37b");Rect(tree,5,21,5,3,"#9bc568");Rect(tree,19,4,7,2,"#bedb8a");Rect(tree,20,15,5,3,"#9ac667");Rect(tree,15,26,7,2,"#92b760");
-        result["tree"]=ImageTexture.CreateFromImage(tree);return result;
+        result["tree"]=Tree();
+        result["apple"]=result["food"];
+        result["berries"]=Pattern(["..ll....",".rr.rr..","rrr.rrr.",".rr.rr..","...rr...","..rrrr..","...rr..."],new(){['l']=new("#5f963e"),['r']=new("#a45883")});
+        result["mushroom"]=Pattern(["..rrrr..",".rhrhrr.","rrrrrrrr",".rrrrrr.","...tt...","...tt...","..tttt.."],new(){['r']=new("#ba7957"),['h']=new("#f4d7a0"),['t']=new("#ead49c")});
+        result["fish"]=Pattern(["...ssss....",".ssllllss.s","sllhellllss",".ssllllss.s","...ssss...."],new(){['s']=new("#587b89"),['l']=new("#a4c2ba"),['h']=new("#e9e5c4"),['e']=new("#364c48")});
+        result["raw_fish"]=result["fish"];
+        result["cooked_fish"]=Pattern(["...ssss....",".ssllllss.s","sllhlllllss",".ssllllss.s","...ssss...."],new(){['s']=new("#855b3d"),['l']=new("#d9a964"),['h']=new("#f2cb89")});
+        result["bread"]=Pattern(["..hhhh..",".hllllh.","hldlldlh","hldlldlh","hllllllh",".hhhhhh."],new(){['h']=new("#b17c41"),['l']=new("#e4bf78"),['d']=new("#f5d792")});
+        result["stew"]=Pattern(["..tttt..",".tbbbbb.","tbbhbblt",".llllll.",".lssssl.","..llll.."],new(){['t']=new("#ecdcb2"),['b']=new("#ae8051"),['h']=new("#e6b463"),['l']=new("#dbcc9f"),['s']=new("#9e9977")});
+        return result;
+    }
+    private static Texture2D Tree()
+    {
+        var image=Image.CreateEmpty(44,57,false,Image.Format.Rgba8);image.Fill(Colors.Transparent);
+        Rect(image,20,30,6,24,"#625739");Rect(image,20,32,2,20,"#a48a50");
+        Rect(image,17,51,12,3,"#625739");Rect(image,15,53,17,2,"#625739");
+        Rect(image,17,34,5,4,"#786340");Rect(image,15,30,4,5,"#786340");Rect(image,25,32,5,4,"#625739");
+        // Rounded, overlapping foliage volumes: original pixel clusters, shaded from above-left.
+        (int X,int Y,int Rx,int Ry)[] lobes=[(22,14,10,12),(13,23,10,11),(31,25,10,11),(13,33,11,9),(29,34,12,10),(22,26,13,14)];
+        bool Leaf(int x,int y)=>lobes.Any(l=>MathF.Pow((x-l.X)/(float)l.Rx,2)+MathF.Pow((y-l.Y)/(float)l.Ry,2)<=1);
+        Color[] shades=[new("#315c34"),new("#41773b"),new("#568c43"),new("#6b9d4c"),new("#82b15a"),new("#9bc56d")];
+        for(int y=1;y<46;y++)for(int x=1;x<43;x++)
+        {
+            if(!Leaf(x,y))continue;
+            if(!Leaf(x-1,y)||!Leaf(x+1,y)||!Leaf(x,y-1)||!Leaf(x,y+1)){image.SetPixel(x,y,shades[0]);continue;}
+            float light=-100;
+            foreach(var l in lobes)
+            {
+                float nx=(x-l.X)/(float)l.Rx,ny=(y-l.Y)/(float)l.Ry;
+                if(nx*nx+ny*ny<=1)light=Math.Max(light,.45f-nx*.24f-ny*.35f-Math.Max(0,ny)*.2f);
+            }
+            uint hash=Fronglet.Simulation.PlotTerrain.Hash(73,x/3,y/3);
+            int shade=Math.Clamp(1+(int)(light*4)+(hash%9==0?1:0),1,5);
+            image.SetPixel(x,y,shades[shade]);
+        }
+        return ImageTexture.CreateFromImage(image);
     }
     private static Texture2D Frong(string species,int direction,int frame)
     {

@@ -66,15 +66,24 @@ public sealed class LocalInferenceProvider : IInferenceProvider
         var timer = Stopwatch.StartNew();
         try
         {
+            if(context.ConversationMode)
+            {
+                if(context.Nearby==null)throw new InvalidDataException("Conversation partner is missing.");
+                string reply=await RequestSpeechAsync(context,profile,timeout.Token);
+                Interlocked.Increment(ref _completed);Volatile.Write(ref _lastLatency,timer.Elapsed.TotalMilliseconds);
+                return new("speak",context.Position,"Answering "+context.Nearby.Name+".",context.Nearby.Id,reply);
+            }
             var actions = new List<string> { "explore", "wait" };
             if (context.Energy < 95) actions.Insert(1,"sleep");
             if (context.NearestFood != null) actions.Insert(context.Hunger > 45 ? 0 : 1,"eat");
             if (context.Nearby != null && context.SocialOpportunity) actions.Insert(context.Hunger <= 45 ? 0 : 1,"speak");
             if (context.Energy < 25) { actions.Remove("sleep"); actions.Insert(0,"sleep"); }
+            if(context.WorkOpportunity && context.Energy>=25)actions.Insert(context.Hunger>60?1:0,"work");
             string prompt = $"You are {context.Name}, a {context.Species} Frong.\nHunger {(int)context.Hunger}/100 (100=starving). Energy {(int)context.Energy}/100 (0=exhausted).\n" +
                 (context.NearestFood != null ? "Food is available: eat relieves hunger.\n" : "No food seen.\n") +
                 (context.Nearby != null ? $"Nearby: {context.Nearby.Name}. Speak lets you talk to them.\n" : "Nobody nearby.\n") +
                 (context.RecentMemory == null ? "" : "Recent memory: " + context.RecentMemory + "\n") +
+                (context.WorkOpportunity?"Work is available: gather marked timber or help at a building.\n":"") +
                 "Explore discovers your surroundings; sleep restores energy; wait stays still.\nAvailable actions: " + string.Join(", ",actions) + ".\nChoose your next action.";
             var body = new
             {
@@ -98,13 +107,7 @@ public sealed class LocalInferenceProvider : IInferenceProvider
             string speech = "";
             if (action == "speak")
             {
-                var speechBody = new { model = profile.ApiModelId, messages = new[] { new { role="system",content="You are " + context.Name + ", a small Frong. Say one short sentence to the other creature, in at most 12 words. Reply JSON with speech only. /no_think" }, new { role="user",content="Nearby creature: " + context.Nearby!.Name + ". Recent memory: " + (context.RecentMemory ?? "You just met.") } }, temperature=profile.Temperature, top_p=profile.TopP, max_tokens=profile.MaxOutputTokens, reasoning_effort=profile.EnableThinking?"low":"none",enable_thinking=profile.EnableThinking,chat_template_kwargs=new {enable_thinking=profile.EnableThinking},response_format=new {type="json_schema",json_schema=new { name="frong_speech",strict=true,schema=new {type="object",properties=new {speech=new {type="string",maxLength=100}},required=new[]{"speech"},additionalProperties=false} } } };
-                using var speechResponse=await Http.PostAsJsonAsync(profile.Endpoint.TrimEnd('/')+"/chat/completions",speechBody,timeout.Token);speechResponse.EnsureSuccessStatusCode();
-                using var speechJson=JsonDocument.Parse(await speechResponse.Content.ReadAsStringAsync(timeout.Token));
-                if(speechJson.RootElement.GetProperty("model").GetString()!=profile.ApiModelId || speechJson.RootElement.GetProperty("choices")[0].GetProperty("finish_reason").GetString()=="length") throw new InvalidDataException("Invalid speech response.");
-                using var speechContent=JsonDocument.Parse(speechJson.RootElement.GetProperty("choices")[0].GetProperty("message").GetProperty("content").GetString()??"");
-                speech=speechContent.RootElement.GetProperty("speech").GetString()??"";
-                if(speechJson.RootElement.TryGetProperty("usage",out var speechUsage)) Interlocked.Add(ref _outputTokens,speechUsage.GetProperty("completion_tokens").GetInt32());
+                speech=await RequestSpeechAsync(context,profile,timeout.Token);
             }
             if (speech.Length > 100 || (action == "speak" && speech.Length == 0)) throw new InvalidDataException("Invalid speech.");
             if (root.TryGetProperty("usage", out var usage) && usage.TryGetProperty("completion_tokens", out var tokens)) Interlocked.Add(ref _outputTokens, tokens.GetInt32());
@@ -113,5 +116,27 @@ public sealed class LocalInferenceProvider : IInferenceProvider
         }
         catch { Interlocked.Increment(ref _failed); throw; }
         finally { limiter.Release(); }
+    }
+    private async Task<string> RequestSpeechAsync(DecisionContext context,ModelProfile profile,CancellationToken token)
+    {
+        string prompt="You are "+context.Name+", a "+context.Species+" Frong, speaking to "+context.Nearby!.Name+".\n"+
+            (context.ConversationMessage is {} heard?"They said: "+heard+"\n":"Start a friendly conversation.\n")+
+            (context.RecentMemory is {} memory?"Your memory: "+memory+"\n":"")+
+            $"Hunger {(int)context.Hunger}, energy {(int)context.Energy}. Respond naturally in one sentence, at most 12 words.";
+        var body=new
+        {
+            model=profile.ApiModelId,messages=new[]{new{role="system",content="You are a small living creature. Reply JSON with speech only. /no_think"},new{role="user",content=prompt}},
+            temperature=profile.Temperature,top_p=profile.TopP,max_tokens=profile.EnableThinking?profile.MaxOutputTokens:Math.Min(64,profile.MaxOutputTokens),
+            stream=false,reasoning_effort=profile.EnableThinking?"low":"none",enable_thinking=profile.EnableThinking,chat_template_kwargs=new{enable_thinking=profile.EnableThinking},
+            response_format=new{type="json_schema",json_schema=new{name="frong_speech",strict=true,schema=new{type="object",properties=new{speech=new{type="string",maxLength=100}},required=new[]{"speech"},additionalProperties=false}}}
+        };
+        using var response=await Http.PostAsJsonAsync(profile.Endpoint.TrimEnd('/')+"/chat/completions",body,token);response.EnsureSuccessStatusCode();
+        using var json=JsonDocument.Parse(await response.Content.ReadAsStringAsync(token));var root=json.RootElement;
+        if(root.TryGetProperty("usage",out var usage) && usage.TryGetProperty("completion_tokens",out var count))Interlocked.Add(ref _outputTokens,count.GetInt32());
+        if(root.GetProperty("model").GetString()!=profile.ApiModelId || root.GetProperty("choices")[0].GetProperty("finish_reason").GetString()=="length")throw new InvalidDataException("Invalid or truncated speech response.");
+        using var parsed=JsonDocument.Parse(root.GetProperty("choices")[0].GetProperty("message").GetProperty("content").GetString()??"");
+        string speech=parsed.RootElement.GetProperty("speech").GetString()?.Trim()??"";
+        if(speech.Length is <1 or >100)throw new InvalidDataException("Invalid speech.");
+        return speech;
     }
 }

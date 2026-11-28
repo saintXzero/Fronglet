@@ -42,6 +42,9 @@ for (int i = 0; i < 50; i++) world.Step(.1f);
 Check(subject.Energy > 20, "sleep restores bounded energy");
 
 var queuedWorld = new SimulationWorld(settings);
+// Keep this scheduling check independent of social invitations, which correctly
+// invalidate a partner's pending autonomous action when conversation starts.
+foreach(var creature in queuedWorld.Creatures)creature.NextSocialTime=100;
 await using (var scheduler = new CognitionScheduler(mock, 1, 2))
 {
     Check(queuedWorld.QueueDecisions(scheduler) == 2 && queuedWorld.QueueDecisions(scheduler) == 0, "one outstanding request per creature");
@@ -130,6 +133,8 @@ var legacy=WorldSnapshots.Capture(social) with {Version=1,Plots=null,Props=null}
 legacy=legacy with {Creatures=legacy.Creatures.Select((creature,index)=>index==0?creature with{X=1,Y=1}:creature).ToList()};
 var imported=WorldSnapshots.Restore(legacy);
 Check(imported.Creatures[0].Id==social.Creatures[0].Id && imported.CanWalk(imported.Creatures[0].Position) && imported.Creatures[0].Memories.SequenceEqual(social.Creatures[0].Memories),"legacy saves retain identity and memory while relocating invalid old positions");
+GameplayChecks.Run(Check);
+SaveLibraryChecks.Run(Check);
 await BenchmarkProtocolChecks.RunAsync(Check);
 Console.WriteLine($"ALL {checks} CORE CHECKS PASSED");
 

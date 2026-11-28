@@ -73,6 +73,8 @@ public partial class FrongletApp
             finally { foreach (var texture in directions.Values) texture.Dispose(); }
             GD.Print("FRONGLET_INTERACTION_DIRECTIONS_OK ground=8 sun=8");
 
+            await InteractionRendererChecks();
+
             _voices.Volume = .5f; _voices.MaxVoices = 3;
             for (int i = 0; i < 6; i++) _voices.Say(Guid.NewGuid(), "Hello! A new friend?", _camera.Position);
             bool activeObserved = false;
@@ -84,6 +86,7 @@ public partial class FrongletApp
             }
             InteractionAssert(activeObserved, "synthesized voice never entered playback");
             GD.Print("FRONGLET_INTERACTION_AUDIO_OK playback=True limit=3");
+            await CheckGameUiAsync();
             GD.Print("FRONGLET_INTERACTION_CHECKS_OK");
         }
         catch (Exception error)
@@ -99,6 +102,92 @@ public partial class FrongletApp
             await InteractionWait(.3); // Let AudioServer retire stopped WAV playback resources.
             GetTree().Quit(exitCode);
         }
+    }
+
+    private async Task InteractionRendererChecks()
+    {
+        var fixture=new SimulationWorld(new WorldSettings { InitialChunkColumns=3,InitialChunkRows=3 });
+        int seamSamples=0,legacySamples=0;
+        foreach(var tile in fixture.Terrain.Plots.Where(p=>fixture.Terrain.WaterMask(p) is >0 and <15).Take(80))
+        {
+            for(int k=0;k<4;k++)
+            {
+                float along=3+k*4;
+                NVector east=new(tile.X*20+20-.01f,tile.Y*20+along),south=new(tile.X*20+along,tile.Y*20+20-.01f);
+                InteractionAssert(fixture.Terrain.IsWater(east)==fixture.Terrain.IsWater(east+new NVector(.02f,0)),"water seam across east tile edge");
+                InteractionAssert(fixture.Terrain.IsWater(south)==fixture.Terrain.IsWater(south+new NVector(0,.02f)),"water seam across south tile edge");
+                seamSamples+=2;
+            }
+            foreach(var polygon in fixture.Terrain.WaterPolygons(tile))foreach(var p in polygon)
+                InteractionAssert(MathF.Abs(p.X/10-MathF.Round(p.X/10))<.001f && MathF.Abs(p.Y/10-MathF.Round(p.Y/10))<.001f,"shoreline left half-plot lattice");
+        }
+        InteractionAssert(seamSamples>0,"no diagonal water tiles checked");
+        var legacy=new PlotTerrain(fixture.Settings.Seed){AlgorithmVersion=1};
+        int seed=fixture.Settings.Seed;
+        NVector[] lakeCenters=[new(1120+seed%7*20,560+seed%3*20),new(420+seed%4*20,860+seed%3*20)];
+        foreach(var center in lakeCenters)
+        {
+            var centerTile=PlotTerrain.At(center);
+            for(int y=-8;y<=8;y++)for(int x=-8;x<=8;x++)
+            {
+                Plot tile=new(centerTile.X+x,centerTile.Y+y);var polygons=legacy.WaterPolygons(tile);
+                for(float u=2.3f;u<20;u+=5)for(float v=2.7f;v<20;v+=5)
+                {
+                    NVector p=new(tile.X*20+u,tile.Y*20+v);
+                    float first=MathF.Abs(p.X-lakeCenters[0].X)+MathF.Abs(p.Y-lakeCenters[0].Y),second=MathF.Abs(p.X-lakeCenters[1].X)+MathF.Abs(p.Y-lakeCenters[1].Y);
+                    if(MathF.Abs(first-140)<.01f || MathF.Abs(second-80)<.01f)continue;
+                    bool expected=first<140 || second<80;
+                    InteractionAssert(legacy.IsWater(p)==expected && polygons.Any(poly=>InteractionPolygonContains(poly,p))==expected,"legacy shoreline geography changed");legacySamples++;
+                }
+            }
+        }
+        var cache=new PlotGround { Visible=false };AddChild(cache);
+        try
+        {
+            cache.Sync(fixture,false);InteractionAssert(cache.LastRebuiltChunks==9,"initial chunk cache count");
+            cache.Sync(fixture,false);InteractionAssert(cache.LastRebuiltChunks==0,"unchanged terrain rebuilt");
+            fixture.Expand(true);cache.Sync(fixture,false);
+            InteractionAssert(cache.LastRebuiltChunks==2 && cache.ChunkCount==10,"expansion redrew unchanged chunks");
+        }
+        finally {cache.QueueFree();}
+
+        fixture.Creatures.Clear();fixture.Props.Clear();fixture.Foods.Clear();
+        NVector at=PlotTerrain.At(fixture.FindLand(new(790,500))).Center;
+        var victim=new Frong(Guid.NewGuid(),"Impact fixture","sun",at);fixture.Creatures.Add(victim);
+        var stone=new WorldProp(Guid.NewGuid(),"rock",PlotTerrain.At(fixture.FindLand(at+new NVector(60,0))));fixture.Props.Add(stone);
+        var probe=new PixelWorld { World=fixture,Visible=false };AddChild(probe);probe.SetProcess(false);probe._Process(1.0/60);
+        try
+        {
+            for(int drop=0;drop<2;drop++)
+            {
+                if(drop>0){victim=new Frong(Guid.NewGuid(),"Repeat impact fixture","ground",at);fixture.Creatures.Add(victim);probe._Process(1.0/60);}
+                InteractionAssert(probe.StartPickup(stone.Id),"stone could not be picked up again over a corpse");
+                probe.MovePickup(new(at.X,at.Y));for(int i=0;i<90;i++)probe._Process(1.0/60);
+                InteractionAssert(!victim.IsDead,"stone impact happened while held");probe.DropPickup(new(at.X,at.Y));
+                InteractionAssert(!victim.IsDead,"stone impact happened on mouse release");
+                int frames=0;while(!victim.IsDead && frames<90){probe._Process(1.0/60);frames++;}
+                InteractionAssert(victim.IsDead && victim.DeathCause=="crushed" && frames>5,"stone did not crush at visual landing");
+                InteractionAssert(!probe.StartPickup(victim.Id),"dead creature could be picked up");
+                InteractionAssert(probe.Hit(PixelWorld.ToScreen(new(at.X,at.Y))-new Vector2(0,8))==stone.Id,"corpse blocked the stone hit target");
+                for(int i=0;i<3;i++)probe._Process(1.0/60);
+            }
+            var exposed=fixture.Creatures[0];
+            InteractionAssert(probe.Hit(PixelWorld.ToScreen(new(at.X,at.Y))+new Vector2(12,-3))==exposed.Id,"exposed corpse no longer inspectable");
+            GD.Print($"FRONGLET_INTERACTION_RENDERER_OK seams={seamSamples} legacy={legacySamples} cached_expansion=2/10 delayed_stone_drops=2");
+        }
+        finally {probe.QueueFree();}
+        await InteractionWait(.03);
+    }
+
+    private static bool InteractionPolygonContains(NVector[] polygon,NVector point)
+    {
+        bool inside=false;
+        for(int i=0,j=polygon.Length-1;i<polygon.Length;j=i++)
+        {
+            NVector a=polygon[i],b=polygon[j];
+            if((a.Y>point.Y)!=(b.Y>point.Y) && point.X<(b.X-a.X)*(point.Y-a.Y)/(b.Y-a.Y)+a.X)inside=!inside;
+        }
+        return inside;
     }
 
     private async Task InteractionDrag(Guid id, NVector ground, Func<bool> isHeld, string label)

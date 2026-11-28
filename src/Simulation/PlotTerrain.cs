@@ -12,6 +12,21 @@ public sealed class PlotTerrain(int seed)
 {
     public const int Size = 20;
     public HashSet<Plot> Plots { get; } = [];
+    private int _algorithmVersion=2;
+    private readonly Dictionary<Plot,int> _waterMasks=[];
+    private readonly Dictionary<Plot,Vector2[][]> _waterPolygons=[];
+    public Dictionary<ChunkCoordinate,int> ChunkRevisions {get;}=[];
+    public long Revision {get;private set;}
+    public int AlgorithmVersion
+    {
+        get=>_algorithmVersion;
+        set
+        {
+            if(value is not (1 or 2))throw new InvalidDataException("Unsupported terrain algorithm version.");
+            if(value==_algorithmVersion)return;
+            _algorithmVersion=value;_waterMasks.Clear();_waterPolygons.Clear();Revision++;
+        }
+    }
     public static Plot At(Vector2 point) => new((int)MathF.Floor(point.X / Size), (int)MathF.Floor(point.Y / Size));
     public static uint Hash(int seed, int x, int y)
     {
@@ -20,20 +35,118 @@ public sealed class PlotTerrain(int seed)
     }
     public bool IsWater(Vector2 p)
     {
-        float offset = seed % 7 * Size;
-        // Deliberately straight diamond-edged ponds, never curved rivers or bridges.
-        return MathF.Abs(p.X - (1120 + offset)) + MathF.Abs(p.Y - (560 + seed%3*Size)) < 140
-            || MathF.Abs(p.X - (420 + seed%4*Size)) + MathF.Abs(p.Y - (860 + seed%3*Size)) < 80;
+        if(!float.IsFinite(p.X)||!float.IsFinite(p.Y))return false;
+        if(AlgorithmVersion==1)return LegacyWater(p);
+        Plot tile=At(p);int mask=WaterMask(tile);
+        if(mask==0)return false;if(mask==15)return true;
+        foreach(var polygon in WaterPolygons(tile))if(Contains(polygon,p))return true;
+        return false;
     }
+    private bool LegacyWater(Vector2 p)=>MathF.Abs(p.X-(1120+seed%7*Size))+MathF.Abs(p.Y-(560+seed%3*Size))<140
+        ||MathF.Abs(p.X-(420+seed%4*Size))+MathF.Abs(p.Y-(860+seed%3*Size))<80;
     public bool CanWalk(Vector2 p) => float.IsFinite(p.X) && float.IsFinite(p.Y) && Plots.Contains(At(p)) && !IsWater(p);
     public int WaterMask(Plot tile)
     {
+        if(_waterMasks.TryGetValue(tile,out int cached))return cached;
         Vector2 origin = new(tile.X * Size, tile.Y * Size);
         Vector2[] corners = [origin, origin + new Vector2(Size,0), origin + new Vector2(Size,Size), origin + new Vector2(0,Size)];
-        int mask = 0; for(int i=0;i<4;i++) if(IsWater(corners[i])) mask |= 1 << i; return mask;
+        int mask = 0; for(int i=0;i<4;i++) if(AlgorithmVersion==1?LegacyWater(corners[i]):WetCorner(corners[i]/Size)) mask |= 1 << i;
+        _waterMasks[tile]=mask;return mask;
+    }
+    public Vector2[][] WaterPolygons(Plot tile)
+    {
+        if(_waterPolygons.TryGetValue(tile,out var cached))return cached;
+        Vector2 origin=new(tile.X*Size,tile.Y*Size);
+        Vector2[] corners=[origin,origin+new Vector2(Size,0),origin+new Vector2(Size,Size),origin+new Vector2(0,Size)];
+        Vector2[][] polygons;
+        if(AlgorithmVersion==1)
+        {
+            var lakes=new List<Vector2[]>();
+            foreach(var lake in new[]{(Center:new Vector2(1120+seed%7*Size,560+seed%3*Size),Radius:140f),(Center:new Vector2(420+seed%4*Size,860+seed%3*Size),Radius:80f)})
+            {
+                Vector2 c=lake.Center;float r=lake.Radius;
+                var clipped=ClipRectangle([c+new Vector2(0,-r),c+new Vector2(r,0),c+new Vector2(0,r),c+new Vector2(-r,0)],origin,origin+new Vector2(Size,Size));
+                float twiceArea=0;for(int i=0;i<clipped.Length;i++){var a=clipped[i];var b=clipped[(i+1)%clipped.Length];twiceArea+=a.X*b.Y-a.Y*b.X;}
+                if(clipped.Length>=3 && MathF.Abs(twiceArea)>.01f)lakes.Add(clipped);
+            }
+            polygons=lakes.ToArray();
+        }
+        else
+        {
+            int mask=WaterMask(tile);
+            if(mask==0)polygons=[];
+            else if(mask==15)polygons=[corners];
+            else if(mask is 5 or 10)
+            {
+                var separated=new List<Vector2[]>();
+                for(int i=0;i<4;i++)if((mask&(1<<i))!=0)separated.Add([corners[i],(corners[i]+corners[(i+1)%4])*.5f,(corners[i]+corners[(i+3)%4])*.5f]);
+                polygons=separated.ToArray();
+            }
+            else
+            {
+                var boundary=new List<Vector2>();
+                for(int i=0;i<4;i++)
+                {
+                    int next=(i+1)%4;bool wet=(mask&(1<<i))!=0,nextWet=(mask&(1<<next))!=0;
+                    if(wet)boundary.Add(corners[i]);
+                    if(wet!=nextWet)boundary.Add((corners[i]+corners[next])*.5f);
+                }
+                polygons=[boundary.ToArray()];
+            }
+        }
+        _waterPolygons[tile]=polygons;return polygons;
+    }
+    private bool WetCorner(Vector2 p)
+    {
+        float shift=seed%7;
+        static float Ellipse(Vector2 p,float x,float y,float rx,float ry)
+            =>(p.X-x)*(p.X-x)/(rx*rx)+(p.Y-y)*(p.Y-y)/(ry*ry)-1;
+        float lakeA=Math.Min(Ellipse(p,57+shift,27+seed%3,8.2f,5.7f),Ellipse(p,63+shift,30+seed%3,5.1f,4.5f));
+        lakeA=Math.Min(lakeA,Ellipse(p,56+shift,32+seed%3,4.0f,3.5f));
+        float lakeB=Math.Min(Ellipse(p,21+seed%4,43+seed%3,5.4f,3.2f),Ellipse(p,25+seed%4,41+seed%3,3.4f,3.9f));
+        float ripple=SmoothNoise(p.X/3,p.Y/3)*.19f+SmoothNoise(p.X/7+31,p.Y/7-17)*.16f;
+        return Math.Min(lakeA,lakeB)+ripple<0;
+    }
+    private float SmoothNoise(float x,float y)
+    {
+        int ix=(int)MathF.Floor(x),iy=(int)MathF.Floor(y);float tx=x-ix,ty=y-iy;
+        tx=tx*tx*(3-2*tx);ty=ty*ty*(3-2*ty);
+        float H(int a,int b)=>(Hash(seed,a,b)&0xffff)/32767.5f-1;
+        return (H(ix,iy)*(1-tx)+H(ix+1,iy)*tx)*(1-ty)+(H(ix,iy+1)*(1-tx)+H(ix+1,iy+1)*tx)*ty;
+    }
+    private static bool Contains(Vector2[] polygon,Vector2 point)
+    {
+        bool inside=false;
+        for(int i=0,j=polygon.Length-1;i<polygon.Length;j=i++)
+        {
+            var a=polygon[i];var b=polygon[j];
+            if((a.Y>point.Y)!=(b.Y>point.Y)&&point.X<(b.X-a.X)*(point.Y-a.Y)/(b.Y-a.Y)+a.X)inside=!inside;
+        }
+        return inside;
+    }
+    private static Vector2[] ClipRectangle(Vector2[] polygon,Vector2 min,Vector2 max)
+    {
+        var points=polygon.ToList();
+        for(int edge=0;edge<4;edge++)
+        {
+            var source=points;points=[];if(source.Count==0)break;
+            bool Inside(Vector2 p)=>edge switch{0=>p.X>=min.X,1=>p.X<=max.X,2=>p.Y>=min.Y,_=>p.Y<=max.Y};
+            Vector2 Intersect(Vector2 a,Vector2 b)
+            {
+                float t=edge switch{0=>(min.X-a.X)/(b.X-a.X),1=>(max.X-a.X)/(b.X-a.X),2=>(min.Y-a.Y)/(b.Y-a.Y),_=>(max.Y-a.Y)/(b.Y-a.Y)};
+                return Vector2.Lerp(a,b,t);
+            }
+            for(int i=0;i<source.Count;i++)
+            {
+                Vector2 a=source[i],b=source[(i+1)%source.Count];bool first=Inside(a),second=Inside(b);
+                if(first)points.Add(a);if(first!=second)points.Add(Intersect(a,b));
+            }
+        }
+        return points.ToArray();
     }
     public void GenerateChunk(ChunkCoordinate chunk, ISet<ChunkCoordinate> active)
     {
+        bool changed=false;
         int columns = SimulationWorld.ChunkWidth / Size, rows = SimulationWorld.ChunkHeight / Size;
         for(int y=0;y<rows;y++) for(int x=0;x<columns;x++)
         {
@@ -45,8 +158,9 @@ public sealed class PlotTerrain(int seed)
             if(!active.Contains(new(chunk.X,chunk.Y-1)) && y<north) continue;
             if(!active.Contains(new(chunk.X,chunk.Y+1)) && y>=rows-south) continue;
             if(chunk.X==0 && chunk.Y==0 && x+y<8) continue;
-            Plots.Add(new(gx,gy));
+            changed|=Plots.Add(new(gx,gy));
         }
+        if(changed){Revision++;ChunkRevisions[chunk]=ChunkRevisions.GetValueOrDefault(chunk)+1;}
     }
 }
 

@@ -1,5 +1,16 @@
 # Decisions — 2026-11-28
 
+## Latest gameplay and save-library revision
+
+- Schema v3 is the current save format: one independent GUID world directory, embedded model profiles, and three rotating prior commits. Rollback validates its target before rotation and preserves the exact live current point for roll-forward. Legacy imports are non-destructive and keep algorithm-1 water geography.
+- The main menu precedes simulation construction and model checks. Global files provide new-world defaults; loaded worlds and backups carry their own assignments. Optional exact local model loading now runs on world entry, not before the menu.
+- Original rounded tree art and polygon-clipped lakes replace the previous stacky canopy and diamond ponds for new worlds. Collision and rendering share geometry. Per-chunk retained canvas commands reduce expansion work; measured CPU command-generation timings are not whole-frame/GPU/FPS claims.
+- Dropped stones crush only when their visual gravity fall lands. Knife injuries cause ongoing bleeding and a distinct corpse. Weapons can be crafted; autonomous anger/combat remains future work.
+- Basic gathering and work rules now support marked timber, axes, workshop recipes, fishing/cooking and assigned homes. Player-placed buildings appear immediately; autonomous planning/construction and hierarchy remain future work. The clock takes 360 simulated seconds per day.
+- Conversation sessions own rendezvous, facing, alternating turns and departure. Both perspectives retain actual dialogue extracts and affinity changes. Direct conversational speech uses one request; latency improvement has not been measured against a matched baseline.
+
+## Earlier decisions (historical scope)
+
 1. Use the owner's C:\Users\GPT-CODEX\Documents\Fronglet repository root and preserve the adjacent Godot distribution. The first scratch files were relocated after the owner clarified the destination.
 2. Godot.NET.Sdk 4.7.2 and net11.0 match the installed SDK/runtime. The engine reports 4.7.2.stable.mono.official.ed1daf0bf and permits major runtime roll-forward. Build and actual mock/live headless scene execution verified this environment. Revisit portability before packaging.
 3. Restore Godot packages from the installed engine's nupkgs directory. No global NuGet changes or extra package dependencies are needed. SQLite uses the Windows-provided native library for the initial Windows-only target.
