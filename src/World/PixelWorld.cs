@@ -31,6 +31,8 @@ public partial class PixelWorld : Node2D
     private long _terrainRevision=-1;
     private int _plots;
     private Guid? _held;
+    private double _ambienceTime;
+    private readonly List<Vector2> _waterGlints=[];
     private readonly record struct RenderItem(float Depth,Guid Id,Frong? Creature=null,WorldProp? Prop=null,BuildingState? Building=null);
     private sealed class Pose(NVector position)
     {
@@ -51,26 +53,42 @@ public partial class PixelWorld : Node2D
     {
         if(_renderedWorld!=World){_poses.Clear();_held=null;_renderedWorld=World;}
         _floor.Sync(World,ShowGrid);
+        _waterGlints.Clear();
+        foreach(var tile in World.Terrain.Plots)
+        {
+            uint hash=PlotTerrain.Hash(World.Settings.Seed,tile.X,tile.Y);
+            if(hash%5!=0||World.Terrain.WaterMask(tile)!=15)continue;
+            _waterGlints.Add(ToScreen(new(tile.Center.X+(hash%9)-4,tile.Center.Y+((hash/9)%9)-4)));
+            if(_waterGlints.Count>=600)break;
+        }
         _plots=World.Terrain.Plots.Count;_terrainRevision=World.Terrain.Revision;
     }
     public override void _Process(double delta)
     {
+        _ambienceTime+=Math.Min(delta,.1);
         if(_renderedWorld!=World || _plots!=World.Terrain.Plots.Count || _terrainRevision!=World.Terrain.Revision || _floor.Grid!=ShowGrid)Refresh();
         foreach(var f in World.Creatures)
         {
             if(!_poses.TryGetValue(f.Id,out var pose))_poses[f.Id]=pose=new(f.Position);
             UpdatePose(f.Id,pose,NVector.Lerp(f.PreviousPosition,f.Position,InterpolationAlpha),(float)delta,f.Held);
             if(f.IsDead)pose.Moving=false;
-            else if(f.FaceTarget is {} target && pose.Lift==null)pose.Direction=Direction(target-pose.Position);
+            else if(pose.Lift==null)
+            {
+                // Authoritative facing is set before the simulation permits movement.
+                // Distance advances the feet; it never decides orientation after a move.
+                if(f.FacingDirection.LengthSquared()>.001f)pose.Direction=Direction(f.FacingDirection);
+                if(f.FaceTarget is {} target&&!pose.Moving&&NVector.DistanceSquared(target,pose.Position)>4)pose.Direction=Direction(target-pose.Position);
+            }
         }
         foreach(var prop in World.Props)
         {
             if(!_poses.TryGetValue(prop.Id,out var pose))_poses[prop.Id]=pose=new(prop.Position);
             UpdatePose(prop.Id,pose,prop.Position,(float)delta,prop.Held);
         }
-        float sun=Math.Clamp(MathF.Cos(((float)World.DayPhase-.5f)*Mathf.Tau),-.7f,.7f);
-        float night=Math.Clamp((-sun+.1f)/.8f,0,1);
-        Modulate=new Color(1-.27f*night,1-.22f*night,1-.06f*night);
+        float sun=MathF.Cos(((float)World.DayPhase-.5f)*Mathf.Tau);
+        float night=Math.Clamp((-sun+.08f)/.8f,0,1);
+        float dusk=Math.Clamp(1-Math.Abs(sun)*4,0,1);
+        Modulate=new Color(1-.34f*night,1-.38f*night-.04f*dusk,1-.21f*night-.1f*dusk);
         QueueRedraw();
     }
     private static int Direction(NVector delta)
@@ -94,7 +112,7 @@ public partial class PixelWorld : Node2D
         }
         pose.Position=ground;NVector distance=ground-old;
         pose.Moving=Animate && distance.LengthSquared()>.00005f && !held;
-        if(pose.Moving){pose.Walk+=distance.Length()*.32f;pose.Direction=Direction(distance);}
+        if(pose.Moving){pose.Walk+=distance.Length();pose.Direction=Direction(distance);}
     }
     public Guid? Hit(Vector2 screen)
     {
@@ -130,7 +148,7 @@ public partial class PixelWorld : Node2D
         {
             if(p.Kind!="tree")continue;
             Vector2 anchor=ToScreen(new(p.Position.X,p.Position.Y));
-            if(new Rect2(anchor-new Vector2(21,55),new Vector2(42,56)).HasPoint(screen) && p.Position.X+p.Position.Y>depth){result=p.Id;depth=p.Position.X+p.Position.Y;}
+            if(new Rect2(anchor-new Vector2(25,62),new Vector2(50,63)).HasPoint(screen) && p.Position.X+p.Position.Y>depth){result=p.Id;depth=p.Position.X+p.Position.Y;}
         }
         return result;
     }
@@ -172,6 +190,7 @@ public partial class PixelWorld : Node2D
     public override void _Draw()
     {
         if(_art.Count==0)return;
+        DrawWaterAndSettlement();
         foreach(var mark in World.BloodMarks)
         {
             Vector2 p=ToScreen(new(mark.Position.X,mark.Position.Y));
@@ -184,6 +203,12 @@ public partial class PixelWorld : Node2D
             var art=_art.GetValueOrDefault(food.Kind,_art["food"]);
             DrawTextureRect(art,new(p+new Vector2(-5,-8),new Vector2(10,8)),false);
         }
+        foreach(var item in World.DroppedItems)
+        {
+            Vector2 p=ToScreen(new(item.Position.X,item.Position.Y));Shadow(p,new(5,2),.17f);
+            DrawTextureRect(_art.GetValueOrDefault(item.Kind,_art["timber"]),new(p-new Vector2(6,9),new(12,10)),false);
+            if(item.Quantity>1)DrawRect(new(p+new Vector2(-4,-1),new(8,1)),new Color("#d7c698"));
+        }
         _entities.Clear();
         foreach(var p in World.Props)if(_poses.TryGetValue(p.Id,out var pose))_entities.Add(new(pose.Lift?.Held==true?float.MaxValue:pose.Position.X+pose.Position.Y,p.Id,Prop:p));
         foreach(var f in World.Creatures)if(_poses.TryGetValue(f.Id,out var pose))_entities.Add(new(pose.Lift?.Held==true?float.MaxValue:pose.Position.X+pose.Position.Y-(f.IsDead?.1f:0),f.Id,Creature:f));
@@ -195,6 +220,7 @@ public partial class PixelWorld : Node2D
             var pose=_poses[entity.Id];Vector2 anchor=ToScreen(new(pose.Position.X,pose.Position.Y));float height=pose.Lift?.Height??0;
             if(entity.Creature is {} f)DrawFrong(f,pose,anchor,height);else DrawProp(entity.Prop!,anchor,height);
         }
+        DrawAtmosphere();
         if(BuildingPreviewKind!=null)
         {
             Vector2 ground=ToGround(GetGlobalMousePosition());var tile=PlotTerrain.At(new(ground.X,ground.Y));
@@ -210,15 +236,17 @@ public partial class PixelWorld : Node2D
     }
     private void DrawProp(WorldProp prop,Vector2 anchor,float height)
     {
-        Shadow(anchor,prop.Kind=="tree"?new(18,7):new(8,3),height>0?.1f:.17f);
+        uint hash=PlotTerrain.Hash(World.Settings.Seed,PlotTerrain.At(prop.Position).X,PlotTerrain.At(prop.Position).Y);int variant=(int)(hash%4);
+        Shadow(anchor+new Vector2(5,1),prop.Kind=="tree"?new(22,8):new(9,3),height>0?.1f:.15f);
         if(prop.Kind=="tree")
         {
             var tile=PlotTerrain.At(prop.Position);Vector2 top=new(tile.X*20,tile.Y*20);
-            var basePlot=Footprint(top,20,20);DrawColoredPolygon(basePlot,new Color("#76975b"));
+            var basePlot=Footprint(top,20,20);
             if(World.DesignatedTrees.Contains(prop.Id))DrawClosed(basePlot,new Color("#f7c276"),2);
         }
-        Vector2 size=prop.Kind=="tree"?new(44,57):prop.Kind=="rock"?new(19,13):new(17,12);
-        DrawTextureRect(_art[prop.Kind],new(anchor-new Vector2(size.X/2,size.Y+height),size),false);
+        Vector2 size=prop.Kind=="tree"?new(46+(variant==1?3:0),62-(variant==2?4:0)):prop.Kind=="rock"?new(19,14):new(20,14);
+        float sway=prop.Kind=="tree"?MathF.Sin((float)_ambienceTime*.8f+hash%91)*.6f:MathF.Sin((float)_ambienceTime+hash%43)*.25f;
+        DrawTextureRect(_art.GetValueOrDefault(prop.Kind+":"+variant,_art[prop.Kind]),new(anchor-new Vector2(size.X/2-sway,size.Y+height),size),false);
         if(prop.Kind=="tree" && World.DesignatedTrees.Contains(prop.Id))
         {
             DrawLine(anchor+new Vector2(8,-15),anchor+new Vector2(14,-23),new Color("#f0ca8f"),2);DrawRect(new(anchor+new Vector2(8,-24),new(7,4)),new Color("#d6dbc2"));
@@ -231,18 +259,24 @@ public partial class PixelWorld : Node2D
         if(f.IsDead)DrawCorpse(f,anchor);
         else
         {
-            int frame=pose.Moving?1+(int)(pose.Walk/MathF.PI)%2:0;Vector2 size=f.Action=="sleep"?new(20,13):new(19,21);
-            DrawTextureRect(_art[$"{f.Species}:{pose.Direction}:{frame}"],new(anchor-new Vector2(size.X/2,size.Y+height),size),false);
+            int frame=WalkFrame(pose.Walk,pose.Moving);Vector2 size=f.Action=="sleep"?new(24,17):new(23,26);
+            string state=FrongExpression(f,pose);
+            var texture=state.Length>0?_art[$"{f.Species}:{pose.Direction}:{state}"]:_art[$"{f.Species}:{pose.Direction}:{frame}"];
+            float breath=!pose.Moving&&f.Action!="sleep"?MathF.Sin((float)_ambienceTime*2.2f+(f.Id.GetHashCode()&31))*.18f:0;
+            DrawTextureRect(texture,new(anchor-new Vector2(size.X/2,size.Y+height+breath),size+new Vector2(0,breath)),false);
+            if(!string.IsNullOrEmpty(f.Tool)&&_art.TryGetValue(f.Tool,out var tool))DrawTextureRect(tool,new(anchor+new Vector2(6,-14-height),new(9,8)),false);
+            else if(f.PersonalInventory.UsedSlots>0){DrawRect(new(anchor+new Vector2(7,-9-height),new(4,5)),new Color("#ae8b55"));DrawRect(new(anchor+new Vector2(8,-10-height),new(2,1)),new Color("#d2b377"));}
             if(f.Bleeding>0){DrawLine(anchor+new Vector2(2,-8-height),anchor+new Vector2(4,-5-height),new Color("#a94e48"),2);DrawRect(new(anchor+new Vector2(3,-3-height),new(2,2)),new Color("#b9584b"));}
-            if(f.Action=="sleep")DrawString(ThemeDB.FallbackFont,anchor+new Vector2(7,-18-height),"z",HorizontalAlignment.Left,-1,10,new Color("#fff0bd"));
-            if(f.SpeechUntil>World.Time && !string.IsNullOrWhiteSpace(f.LastSpeech))DrawBubble(anchor-new Vector2(0,29+height),TranslationEnabled?f.LastSpeech:"mrr-iaow?",TranslationEnabled);
+            if(f.Action=="sleep")DrawString(ThemeDB.FallbackFont,anchor+new Vector2(7,-21-height-(float)(_ambienceTime%2)*2),"z",HorizontalAlignment.Left,-1,10,new Color("#fff0bd"));
+            if(f.Action=="eat"&&!pose.Moving){float nibble=(float)_ambienceTime*6;DrawRect(new(anchor+new Vector2(MathF.Sin(nibble)*4,-11-height),new(1,1)),new Color("#e6c594"));}
+            if(f.SpeechUntil>World.Time && !string.IsNullOrWhiteSpace(f.LastSpeech))DrawBubble(anchor-new Vector2(0,34+height),TranslationEnabled?f.Name+": "+f.LastSpeech:"♪  mrr-iaow",TranslationEnabled);
         }
         if(Selected==f.Id)DrawString(ThemeDB.FallbackFont,anchor+new Vector2(-42,18),f.Name,HorizontalAlignment.Center,84,11,new Color("#fff0bd"));
     }
     private void DrawCorpse(Frong f,Vector2 anchor)
     {
         bool crushed=f.DeathCause=="crushed";Vector2 size=crushed?new(25,7):new(24,12);
-        DrawTextureRect(_art[$"{f.Species}:2:0"],new(anchor-new Vector2(size.X/2,size.Y),size),false,new Color("#d1c6a6"));Color wound=new("#a24f46");
+        DrawTextureRect(_art[$"{f.Species}:2:dead"],new(anchor-new Vector2(size.X/2,size.Y),size),false,new Color("#c6bd9e"));Color wound=new("#a24f46");
         if(crushed)
         {
             DrawRect(new(anchor+new Vector2(-11,-1),new(4,2)),wound);DrawRect(new(anchor+new Vector2(9,0),new(3,1)),wound);
@@ -254,6 +288,20 @@ public partial class PixelWorld : Node2D
             DrawRect(new(anchor+new Vector2(4,0),new(4,1)),wound);
         }
     }
+    public static int WalkFrame(float traveledDistance,bool moving)=>moving?1+(int)(Math.Max(0,traveledDistance)/7)%2:0;
+    private string FrongExpression(Frong f,Pose pose)
+    {
+        if(pose.Lift!=null)return pose.Lift.Held?"carry":"fall";
+        if(f.Bleeding>0)return "hurt";
+        if(f.Fear>40)return "fear";
+        if(f.Sadness>48)return "sad";
+        if(f.Action=="sleep")return "sleep";
+        if(f.SpeechUntil>World.Time)return ((int)(_ambienceTime*7)%3)!=0?"talk":"happy";
+        if(f.Action=="eat"&&!pose.Moving)return "eat";
+        if(!pose.Moving&&f.Mood>70)return "happy";
+        if(!pose.Moving&&((int)(_ambienceTime*5)+(f.Id.GetHashCode()&31))%27==0)return "blink";
+        return "";
+    }
     private static Vector2[] Footprint(Vector2 origin,float width,float height)=>[ToScreen(origin),ToScreen(origin+new Vector2(width,0)),ToScreen(origin+new Vector2(width,height)),ToScreen(origin+new Vector2(0,height))];
     private void DrawClosed(Vector2[] points,Color color,float width=1)
     {for(int i=0;i<points.Length;i++)DrawLine(points[i],points[(i+1)%points.Length],color,width);}
@@ -261,6 +309,9 @@ public partial class PixelWorld : Node2D
     {
         Vector2 origin=new(building.Position.X-10,building.Position.Y-10);float w=building.WidthPlots*20,h=building.HeightPlots*20;
         Vector2[] floor=Footprint(origin,w,h);Vector2 up=new(0,-22);
+        DrawColoredPolygon(floor.Select(p=>p+new Vector2(7,5)).ToArray(),new Color(.12f,.19f,.12f,.22f));
+        DrawColoredPolygon([floor[1],floor[2],floor[2]+new Vector2(0,4),floor[1]+new Vector2(0,4)],new Color("#746649"));
+        DrawColoredPolygon([floor[2],floor[3],floor[3]+new Vector2(0,4),floor[2]+new Vector2(0,4)],new Color("#9b885a"));
         DrawColoredPolygon([floor[0],floor[1],floor[1]+up,floor[0]+up],new Color("#bcb38a"));
         DrawColoredPolygon([floor[0],floor[3],floor[3]+up,floor[0]+up],new Color("#d3c49b"));
         DrawColoredPolygon(floor,new Color(building.Kind=="restaurant"?"#c4b285":"#b5a374"));
@@ -288,9 +339,10 @@ public partial class PixelWorld : Node2D
             Furniture(center+new Vector2(1,5),20,17,8,new Color("#ae8655"));Vector2 plate=ToScreen(center+new Vector2(10,13))-new Vector2(0,9);
             DrawRect(new(plate-new Vector2(3,1),new(6,2)),new Color("#ecdfb4"));Furniture(origin+new Vector2(w-14,9),8,9,7,new Color("#947146"));
         }
+        InteriorDetail(building,origin,floor);
         DrawLine(floor[1],floor[1].Lerp(floor[2],.7f),new Color("#9d825b"),3);DrawLine(floor[3],floor[3].Lerp(floor[2],.7f),new Color("#b49a6e"),3);
         if(SelectedBuilding==building.Id)DrawClosed(floor,new Color("#f3df95"),2);
-        Vector2 sign=(floor[1]+floor[0])*.5f+new Vector2(0,-25);DrawString(ThemeDB.FallbackFont,sign-new Vector2(30,0),building.Kind,HorizontalAlignment.Center,60,9,new Color("#fff0bd"));
+        if(SelectedBuilding==building.Id){Vector2 sign=(floor[1]+floor[0])*.5f+new Vector2(0,-28);DrawString(ThemeDB.FallbackFont,sign-new Vector2(35,0),building.Kind,HorizontalAlignment.Center,70,10,new Color("#fff0bd"));}
     }
     private void Furniture(Vector2 origin,float width,float height,float rise,Color top)
     {
