@@ -73,6 +73,7 @@ internal static class SaveLibraryChecks
             Settings = basis.Settings with { PopulationCap = 2, InitialPopulation = 2 },
             Creatures = [alive, corpse, friend],
             Gameplay = extras,
+            Economy = null, Awareness = null,
             Foods = [new(991, alive.X, alive.Y, 2, "cooked_fish")]
         };
         library.Save(second.Entry.Id, second.Entry.Name, gameFixture, otherProfiles);

@@ -1,11 +1,12 @@
 using System.Collections.Concurrent;
 using System.Numerics;
 using System.Threading.Channels;
+using Fronglet.Simulation;
 
 namespace Fronglet.Inference;
 
 public sealed record PerceivedFrong(Guid Id, string Name, string Species);
-public sealed record DecisionContext(Guid CreatureId, Guid RequestId, int Revision, float Hunger, float Energy, Vector2 Position, Vector2? NearestFood, Vector2 ExploreTarget, PerceivedFrong? Nearby = null, bool SocialOpportunity = false, string? RecentMemory = null, string ModelProfile = "ground-default", string Name = "Frong", string Species = "ground", bool ConversationMode = false, string? ConversationMessage = null, bool WorkOpportunity = false, bool Night = false,string Awareness="",string Personality="");
+public sealed record DecisionContext(Guid CreatureId, Guid RequestId, int Revision, float Hunger, float Energy, Vector2 Position, Vector2? NearestFood, Vector2 ExploreTarget, PerceivedFrong? Nearby = null, bool SocialOpportunity = false, string? RecentMemory = null, string ModelProfile = "ground-default", string Name = "Frong", string Species = "ground", bool ConversationMode = false, string? ConversationMessage = null, bool WorkOpportunity = false, bool Night = false,string Awareness="",string Personality="",IReadOnlyList<EconomyOption>? Economy=null,string Possessions="");
 public sealed record Decision(string Action, Vector2 Target, string Intent, Guid? RecipientId = null, string? Message = null);
 public sealed record DecisionResult(DecisionContext Context, Decision Decision, string? Error = null);
 public interface IInferenceProvider
@@ -20,6 +21,11 @@ public sealed class MockInferenceProvider : IInferenceProvider
     {
         await Task.Delay(35, cancellationToken);
         if(c.ConversationMode && c.Nearby is {} partner)return new("speak",c.Position,"Answering "+partner.Name+".",partner.Id,c.ConversationMessage?.Contains("found",StringComparison.OrdinalIgnoreCase)==true?"I found food and a quiet place. Want to explore?":"That sounds good. We can help each other here.");
+        if(c.Economy is {} belongings)
+        {
+            int index=belongings.ToList().FindIndex(o=>o.Action=="consume"&&c.Hunger>45||o.Action=="accept"&&o.Label.Contains("acceptable",StringComparison.OrdinalIgnoreCase));
+            if(index>=0)return new("item"+index,c.Position,"Considering my belongings.");
+        }
         if (c.Energy < 25) return new("sleep", c.Position, "A quiet patch of grass. Time to rest.");
         if (c.Hunger > 45 && c.NearestFood is { } food) return new("eat", food, "Something sweet nearby. Going to find it.");
         if (c.SocialOpportunity && c.Nearby is { } other) return new("speak", c.Position, "Saying hello to " + other.Name + ".", other.Id, "Hello! What have you found here?");

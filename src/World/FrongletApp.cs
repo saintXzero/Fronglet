@@ -125,7 +125,7 @@ public partial class FrongletApp : Node2D
     {
         EndPickup();_tool=tool;_food=tool=="food";_groundDrag=false;
         if(_view!=null){_view.FoodTool=_food;_view.BuildingPreviewKind=SimulationWorld.BuildingKinds.Contains(tool)?tool:null;}
-        if(_status!=null)_status.Text=tool switch{"knife"=>"Knife · click a Frong to stab","trees"=>"Click trees to mark or unmark them for timber","food"=>"Offer "+_foodKind+" on open ground","house" or "workshop" or "restaurant"=>"Place "+tool+" · "+SimulationWorld.BuildingTimberCost(tool)+" timber",_=>"Drag ground to pan · hold a Frong or stone to lift"};
+        if(_status!=null)_status.Text=tool switch{"knife"=>"Knife · click a Frong to stab","trees"=>"Click trees to mark or unmark them for timber","food"=>"Offer "+_foodKind+" on open ground","item"=>"Place "+_foodKind+" for Frongs to discover","house" or "workshop" or "restaurant"=>"Place "+tool+" · unlimited observer supplies",_=>"Drag ground to pan · hold a Frong or stone to lift"};
     }
     private void FocusFrongs(){if(_world==null)return;var f=_world.Creatures.FirstOrDefault(f=>!f.IsDead)??_world.Creatures.FirstOrDefault();_camera.Position=PixelWorld.ToScreen(f==null?new(790,500):new(f.Position.X+55,f.Position.Y+25));}
     private void ExpandWorld(bool east)
@@ -189,6 +189,7 @@ public partial class FrongletApp : Node2D
                 if(_tool=="knife"&&f!=null)_world.Stab(f.Id);
                 else if(_tool=="trees"){if(_view.HitTree(projected) is {} tree)_world.DesignateTree(tree);}
                 else if(_food)_status.Text=_world.OfferFood(ground,_foodKind)?"Offered "+_foodKind:"No food in stock, or this plot is unavailable";
+                else if(_tool=="item")_status.Text=_world.SpawnWorldItem(_foodKind,1,ground)!=null?"Placed "+_foodKind:"Choose open land";
                 else if(SimulationWorld.BuildingKinds.Contains(_tool))_status.Text=_world.PlaceBuilding(_tool,ground)!=null?"Built "+_tool+". Click it with the hand to assign Frongs.":"Choose nine clear land plots and enough timber";
                 else{_pressCandidate=hit;_pressPoint=_panPoint=mouse.Position;_pressTime=Time.GetTicksMsec()/1000.0;_selectedBuilding=_view.HitBuilding(projected);_view.SelectedBuilding=_selectedBuilding;_groundDrag=hit==null;}
                 RebuildInspector();

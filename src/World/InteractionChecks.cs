@@ -72,6 +72,7 @@ public partial class FrongletApp
             }
             finally { foreach (var texture in directions.Values) texture.Dispose(); }
             GD.Print("FRONGLET_INTERACTION_DIRECTIONS_OK ground=8 sun=8");
+            _view.VerifyVisualOverhaul();
 
             await InteractionRendererChecks();
 

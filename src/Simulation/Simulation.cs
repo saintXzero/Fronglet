@@ -118,7 +118,7 @@ public sealed partial class SimulationWorld
             Creatures.Add(new Frong(Guid.NewGuid(), i == 0 ? "Bii-kru-pi" : i == 1 ? "Wop-tik" : $"Mrr-{i + 1}-bii", species, spawn));
         }
         PlaceFood(new Vector2(370, 320)); PlaceFood(new Vector2(580, 440)); PlaceFood(new Vector2(780, 350));
-        PlaceFood(FindLand(new(730,530)),"berries"); PlaceFood(FindLand(new(850,460)),"mushroom"); GenerateProps();
+        PlaceFood(FindLand(new(730,530)),"berries"); PlaceFood(FindLand(new(850,460)),"mushroom"); GenerateProps();InitializeEconomy();
     }
     public bool CanWalk(Vector2 p) => Terrain.CanWalk(p);
     public Vector2 FindLand(Vector2 near)
@@ -198,7 +198,7 @@ public sealed partial class SimulationWorld
         var session=Conversations.Find(c=>c.Contains(creature.Id));
         return new(creature.Id, Guid.NewGuid(), creature.Revision, creature.Hunger, creature.Energy, creature.Position, food?.Position, target,
             nearby == null ? null : new PerceivedFrong(nearby.Id, nearby.Name, nearby.Species), Time >= creature.NextSocialTime, creature.Memories.LastOrDefault()?.Text, creature.ModelProfile, creature.Name, creature.Species,
-            session?.Phase=="talk", session?.Lines.LastOrDefault()?.Text, WorkAvailable(creature), IsNight,AwarenessSummary(creature),$"Greed {creature.Personality.Greed:0.0}; empathy {creature.Personality.Empathy:0.0}; trust {creature.Personality.Trust:0.0}; mood {creature.Mood:0}; fear {creature.Fear:0}; sadness {creature.Sadness:0}");
+            session?.Phase=="talk", session?.Lines.LastOrDefault()?.Text, WorkAvailable(creature), IsNight,AwarenessSummary(creature),$"Greed {creature.Personality.Greed:0.0}; empathy {creature.Personality.Empathy:0.0}; trust {creature.Personality.Trust:0.0}; mood {creature.Mood:0}; fear {creature.Fear:0}; sadness {creature.Sadness:0}",GetEconomyOptions(creature).Take(6).ToArray(),EconomySummary(creature));
     }
     public bool Apply(DecisionResult response)
     {
@@ -208,6 +208,10 @@ public sealed partial class SimulationWorld
         if (f.Revision != response.Context.Revision) return false;
         if (response.Error != null) { f.LastIntent = "Cognition request failed (" + response.Error + "). Continuing current action; retrying later."; f.NextDecision = Time + 2;var session=Conversations.Find(c=>c.Contains(f.Id));if(session!=null)session.NextTurnAt=Time+2; return false; }
         var d = response.Decision;
+        if(d.Action.StartsWith("item")&&int.TryParse(d.Action[4..],out int choice)&&response.Context.Economy is {} options&&choice>=0&&choice<options.Count)
+        {
+            bool applied=ApplyEconomyOption(f.Id,options[choice].Key);f.NextDecision=Time+Settings.DecisionIntervalSeconds;if(!applied)RejectedActions++;return applied;
+        }
         if(f.ConversationPartnerId!=null)
             return ApplyConversationSpeech(f,d);
         if(d.Action=="work")
@@ -273,6 +277,7 @@ public sealed partial class SimulationWorld
     {
         if (!float.IsFinite(dt) || dt <= 0 || dt > 1) throw new ArgumentOutOfRangeException(nameof(dt));
         Time += dt;
+        StepEconomy(dt);
         StepAwareness(dt);
         foreach(var f in Creatures)f.PreviousPosition=f.Position;
         StepConversations(dt);

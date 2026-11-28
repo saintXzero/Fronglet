@@ -136,6 +136,7 @@ Check(imported.Creatures[0].Id==social.Creatures[0].Id && imported.CanWalk(impor
 GameplayChecks.Run(Check);
 MotionChecks.Run(Check);
 AwarenessChecks.Run(Check);
+EconomyChecks.Run(Check);
 SaveLibraryChecks.Run(Check);
 await BenchmarkProtocolChecks.RunAsync(Check);
 Console.WriteLine($"ALL {checks} CORE CHECKS PASSED");

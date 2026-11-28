@@ -182,7 +182,7 @@ public sealed partial class SimulationWorld
         var tree=Props.Where(p=>p.Kind=="tree" && DesignatedTrees.Contains(p.Id) && !claimed.Contains(p.Id)).OrderBy(p=>Vector2.DistanceSquared(p.Position,f.Position)).FirstOrDefault();
         if(tree==null)return false;
         f.ActiveTreeId=tree.Id;f.Action="cut_tree";f.Target=tree.Position;f.Route.Clear();f.WorkProgress=0;
-        if(f.Tool!="axe" && Inventory.GetValueOrDefault("axe")>0){Inventory["axe"]--;f.Tool="axe";}
+        if(f.Tool!="axe" && (f.PersonalInventory.Count("axe")>0||TakeSharedItem(f.Id,"axe")))EquipTool(f.Id,"axe");
         f.LastIntent="Cutting a designated tree for timber.";return true;
     }
     private bool TryStartWork(Frong f)
@@ -232,7 +232,7 @@ public sealed partial class SimulationWorld
             f.FaceTarget=tree.Position;f.WorkProgress+=dt;f.Energy=Math.Max(0,f.Energy-dt*.35f);
             if(f.WorkProgress>=(f.Tool=="axe"?7:14))
             {
-                Props.Remove(tree);DesignatedTrees.Remove(tree.Id);Inventory["timber"]=Inventory.GetValueOrDefault("timber")+(f.Tool=="axe"?10:6);
+                Props.Remove(tree);DesignatedTrees.Remove(tree.Id);int produced=f.Tool=="axe"?10:6;int carried=f.PersonalInventory.TryAdd("timber",2)?2:0;Inventory["timber"]=Inventory.GetValueOrDefault("timber")+produced-carried;
                 f.LastIntent="Gathered timber from the tree.";f.ActiveTreeId=null;f.WorkProgress=0;SaveRevision++;Finish(f);
             }
             return true;
@@ -243,8 +243,8 @@ public sealed partial class SimulationWorld
         {
             if(f.Tool!="fishing_rod")
             {
-                if(Inventory.GetValueOrDefault("fishing_rod")<=0){f.LastIntent="Waiting for a fishing rod from the workshop.";return true;}
-                Inventory["fishing_rod"]--;f.Tool="fishing_rod";
+                if(f.PersonalInventory.Count("fishing_rod")==0&&!TakeSharedItem(f.Id,"fishing_rod")){f.LastIntent="I need an available fishing rod and a free inventory slot.";return true;}
+                EquipTool(f.Id,"fishing_rod");
             }
             var shore=NearestShore(f.Position);
             if(shore==null){f.LastIntent="I cannot find a reachable fishing shore.";return true;}

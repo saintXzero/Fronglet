@@ -79,11 +79,13 @@ public sealed class LocalInferenceProvider : IInferenceProvider
             if (context.Nearby != null && context.SocialOpportunity) actions.Insert(context.Hunger <= 45 ? 0 : 1,"speak");
             if (context.Energy < 25) { actions.Remove("sleep"); actions.Insert(0,"sleep"); }
             if(context.WorkOpportunity && context.Energy>=25)actions.Insert(context.Hunger>60?1:0,"work");
+            if(context.Economy!=null)for(int i=0;i<context.Economy.Count;i++)actions.Add("item"+i);
             string prompt = $"You are {context.Name}, a {context.Species} Frong.\nHunger {(int)context.Hunger}/100 (100=starving). Energy {(int)context.Energy}/100 (0=exhausted).\n" +
                 (context.NearestFood != null ? "Food is available: eat relieves hunger.\n" : "No food seen.\n") +
                 (context.Nearby != null ? $"Nearby: {context.Nearby.Name}. Speak lets you talk to them.\n" : "Nobody nearby.\n") +
                 (context.RecentMemory == null ? "" : "Recent memory: " + context.RecentMemory + "\n") +
                 (context.Awareness.Length==0?"":"Noticed locally: "+context.Awareness+"\n")+context.Personality+"\n"+
+                context.Possessions+"\n"+(context.Economy==null?"":string.Join("\n",context.Economy.Select((o,i)=>"item"+i+": "+o.Label)))+"\n"+
                 (context.WorkOpportunity?"Work is available: gather marked timber or help at a building.\n":"") +
                 "Explore discovers your surroundings; sleep restores energy; wait stays still.\nAvailable actions: " + string.Join(", ",actions) + ".\nChoose your next action.";
             var body = new
