@@ -1,0 +1,246 @@
+using System.Numerics;
+using Fronglet.Inference;
+
+namespace Fronglet.Simulation;
+
+public sealed record ConversationLine(Guid SpeakerId,string Text,double Time,Guid? RecipientId=null,Guid? Id=null);
+public sealed record ConversationSeatSave(Guid Id,float X,float Y);
+public sealed class ConversationState(Guid id,Guid first,Guid second,double started)
+{
+    public Guid Id {get;}=id;
+    public Guid FirstId {get;}=first;
+    public Guid SecondId {get;}=second;
+    public double Started {get;}=started;
+    public string Phase {get;internal set;}="approach";
+    public Guid NextSpeakerId {get;internal set;}=second;
+    public double NextTurnAt {get;internal set;}
+    public double EndAt {get;internal set;}
+    public List<ConversationLine> Lines {get;}=[];
+    public List<Guid> Participants {get;}=[first,second];
+    public List<Guid> Listeners {get;}=[];
+    public HashSet<Guid> Joining {get;}=[];
+    public Dictionary<Guid,Vector2> Seats {get;}=[];
+    public Dictionary<Guid,double> LastSpoke {get;}=[];
+    public Guid LastSpeakerId {get;internal set;}=first;
+    public string Topic {get;internal set;}="the clearing";
+    public double LastActivity {get;internal set;}=started;
+    public Vector2 Center {get;internal set;}
+    internal string Opening {get;set;}="";
+    internal List<Guid> HistoryParticipants {get;}=[first,second];
+    internal Dictionary<Guid,int> HeardFrom {get;}=new(){{first,0},{second,0}};
+    internal HashSet<Guid> Summarized {get;}=[];
+    public bool Contains(Guid id)=>Participants.Contains(id);
+    public bool Includes(Guid id)=>Contains(id)||Listeners.Contains(id);
+}
+public sealed record ConversationGameplaySave(Guid Id,Guid FirstId,Guid SecondId,double Started,string Phase,Guid NextSpeakerId,double NextTurnAt,double EndAt,List<ConversationLine> Lines,string Opening,
+    List<Guid>? Participants=null,List<Guid>? Listeners=null,List<Guid>? Joining=null,List<ConversationSeatSave>? Seats=null,Dictionary<Guid,double>? LastSpoke=null,Guid? LastSpeakerId=null,string? Topic=null,double? LastActivity=null,float? CenterX=null,float? CenterY=null,List<Guid>? HistoryParticipants=null,Dictionary<Guid,int>? HeardFrom=null,List<Guid>? Summarized=null);
+
+public sealed partial class SimulationWorld
+{
+    public ConversationState? ConversationFor(Guid id,bool includeListeners=true)=>Conversations.Find(c=>includeListeners?c.Includes(id):c.Contains(id));
+    public ConversationState? TryNearbyConversation(Frong f)=>Conversations.Where(c=>!c.Contains(f.Id)&&c.Participants.Count>1&&CanPerceive(f,c.Center,110)).OrderBy(c=>Vector2.DistanceSquared(c.Center,f.Position)).FirstOrDefault();
+    public bool ConversationReadySpeaker(Guid id)=>ConversationFor(id,false) is {} session&&session.Phase=="talk"&&session.NextSpeakerId==id&&!session.Joining.Contains(id)&&Time>=session.NextTurnAt;
+
+    private void BeginConversation(Frong first,Frong second,string opening)
+    {
+        if(ConversationFor(first.Id)!=null)LeaveConversation(first.Id,"left to begin another conversation");
+        if(ConversationFor(second.Id)!=null)LeaveConversation(second.Id,"left to begin another conversation");
+        var session=new ConversationState(Guid.NewGuid(),first.Id,second.Id,Time){Opening=opening,Topic=TopicFor(opening),Center=(first.Position+second.Position)*.5f,NextTurnAt=Time+2,EndAt=Time+32};
+        Conversations.Add(session);
+        foreach(var f in new[]{first,second}){EngageConversation(f);session.Seats[f.Id]=f.Position;}
+        UpdateConversationPartners(session);
+        first.FaceTarget=second.Position;second.FaceTarget=first.Position;
+        Remember(first,second,"I greeted "+second.Name+": "+opening);Remember(second,first,"I heard "+first.Name+" greet me: "+opening);
+        SayInSession(first,session,opening,second.Id);SaveRevision++;
+    }
+    private void EngageConversation(Frong f)
+    {
+        f.Action="converse";f.WorkProgress=0;f.ActiveTreeId=null;f.Route.Clear();f.PendingRequest=null;f.Velocity=Vector2.Zero;
+        f.Revision++;f.NextSocialTime=Time+35;f.LastIntent="Taking part in a conversation.";
+    }
+    public bool JoinConversation(Guid creatureId,Guid sessionId,bool listenOnly=false)
+    {
+        var f=Creatures.Find(f=>f.Id==creatureId&&!f.IsDead&&!f.Held);
+        var session=Conversations.Find(c=>c.Id==sessionId);
+        if(f==null||session==null||session.Participants.Count<2||f.Hunger>85||f.Energy<15||!CanPerceive(f,session.Center,110))return false;
+        var previous=ConversationFor(f.Id);
+        if(previous!=null&&(previous!=session||session.Contains(f.Id)||listenOnly))return false;
+        if(listenOnly)
+        {
+            if(session.Listeners.Count>=32)return false;
+            session.Listeners.Add(f.Id);session.HeardFrom[f.Id]=session.Lines.Count;session.Seats[f.Id]=ChooseConversationSeat(session,f,true);
+            f.Action="wait";f.Route.Clear();f.PendingRequest=null;f.Velocity=Vector2.Zero;f.FaceTarget=ConversationFace(session,f);f.Revision++;f.LastIntent="Listening to a nearby conversation.";
+        }
+        else
+        {
+            if(session.Participants.Count>=Settings.MaxConversationParticipants)return false;
+            session.Listeners.Remove(f.Id);session.Participants.Add(f.Id);session.Joining.Add(f.Id);session.HeardFrom.TryAdd(f.Id,session.Lines.Count);session.Summarized.Remove(f.Id);
+            if(!session.HistoryParticipants.Contains(f.Id))session.HistoryParticipants.Add(f.Id);
+            session.Seats[f.Id]=ChooseConversationSeat(session,f,false);EngageConversation(f);
+            foreach(var member in session.Participants.Where(id=>id!=f.Id).Select(id=>Creatures.Find(c=>c.Id==id)).OfType<Frong>())
+                if(member.Personality.Sociability<.3f&&member.Personality.Curiosity<.4f)member.Relationships[f.Id]=Math.Max(0,member.Relationships.GetValueOrDefault(f.Id,50)-1);
+            UpdateConversationPartners(session);
+        }
+        SaveRevision++;return true;
+    }
+    private Vector2 ChooseConversationSeat(ConversationState session,Frong f,bool listener)
+    {
+        var occupied=session.Participants.Concat(session.Listeners).Where(id=>id!=f.Id).Select(id=>session.Seats.GetValueOrDefault(id,Creatures.Find(c=>c.Id==id)?.Position??session.Center)).ToArray();
+        int offset=f.Id.ToByteArray()[0]%16;
+        for(int i=0;i<32;i++)
+        {
+            float angle=(offset+i*5)*MathF.Tau/32,radius=(listener?48:26)+(i%3-1)*3;
+            var point=session.Center+new Vector2(MathF.Cos(angle),MathF.Sin(angle))*radius;
+            if(CanWalk(point)&&occupied.All(p=>Vector2.DistanceSquared(p,point)>15*15))return point;
+        }
+        return FindLand(session.Center+Vector2.Normalize(f.Position-session.Center+new Vector2(.01f,.01f))*(listener?50:32));
+    }
+    public bool LeaveConversation(Guid creatureId,string reason="left voluntarily")
+    {
+        var session=ConversationFor(creatureId);var f=Creatures.Find(f=>f.Id==creatureId);if(session==null||f==null)return false;
+        if(session.Listeners.Remove(creatureId))
+        {
+            session.Seats.Remove(creatureId);session.HeardFrom.Remove(creatureId);f.FaceTarget=null;if(f.Action=="wait"){f.Route.Clear();f.Velocity=Vector2.Zero;}SaveRevision++;return true;
+        }
+        WriteConversationSummary(session,f,reason);session.Participants.Remove(creatureId);session.Joining.Remove(creatureId);session.Seats.Remove(creatureId);ReleaseConversationActor(session,f,reason);
+        if(session.Participants.Count<2){EndConversation(session,reason);return true;}
+        if(session.NextSpeakerId==creatureId){session.NextSpeakerId=SelectConversationSpeaker(session,null);session.NextTurnAt=Time+1;}
+        UpdateConversationPartners(session);SaveRevision++;return true;
+    }
+    private void EndConversationFor(Guid id,string reason)=>LeaveConversation(id,reason);
+    private void StepConversations(float dt)
+    {
+        foreach(var session in Conversations.ToArray())
+        {
+            foreach(var id in session.Participants.ToArray())
+            {
+                var f=Creatures.Find(f=>f.Id==id);
+                if(f==null||f.IsDead||f.Held||f.Hunger>85||f.Energy<15||f.Fear>85){if(f!=null)LeaveConversation(id,"left for food, rest or safety");else session.Participants.Remove(id);}
+            }
+            if(!Conversations.Contains(session))continue;
+            if(session.Participants.Count<2){EndConversation(session,"ended when companions left");continue;}
+            if(session.Phase=="approach")
+            {
+                var first=Creatures.First(f=>f.Id==session.Participants[0]);var second=Creatures.First(f=>f.Id==session.Participants[1]);
+                if(Vector2.DistanceSquared(first.Position,second.Position)>34*34)
+                {
+                    var direction=Vector2.Normalize(second.Position-first.Position);MoveTo(first,FindLand(session.Center-direction*11),dt);MoveTo(second,FindLand(session.Center+direction*11),dt);
+                    if(Time-session.Started>12)EndConversation(session,"could not find a comfortable meeting place");
+                    continue;
+                }
+                session.Phase="talk";session.EndAt=Time+20;session.NextSpeakerId=second.Id;session.NextTurnAt=Time+2.5;
+                first.Route.Clear();second.Route.Clear();first.Velocity=second.Velocity=Vector2.Zero;session.Seats[first.Id]=first.Position;session.Seats[second.Id]=second.Position;
+            }
+            foreach(var id in session.Joining.ToArray())
+            {
+                var joining=Creatures.Find(f=>f.Id==id);if(joining==null){session.Joining.Remove(id);continue;}
+                if(MoveTo(joining,session.Seats[id],dt)){session.Joining.Remove(id);joining.FaceTarget=ConversationFace(session,joining);joining.LastIntent="Joined the conversation.";session.LastActivity=Time;}
+            }
+            foreach(var member in session.Participants.Select(id=>Creatures.Find(f=>f.Id==id)).OfType<Frong>())member.FaceTarget=ConversationFace(session,member);
+            foreach(var id in session.Listeners.ToArray())
+            {
+                var listener=Creatures.Find(f=>f.Id==id);
+                if(listener==null||listener.IsDead||listener.Held||listener.Hunger>85||listener.Energy<15||listener.Action is "explore" or "eat" or "sleep"||!CanPerceive(listener,session.Center,135))
+                {if(listener!=null)LeaveConversation(id,"stopped listening");else session.Listeners.Remove(id);continue;}
+                if(listener.PendingRequest==null)MoveTo(listener,session.Seats[id],dt);listener.FaceTarget=ConversationFace(session,listener);
+            }
+            if(session.Joining.Contains(session.NextSpeakerId)||!session.Contains(session.NextSpeakerId))session.NextSpeakerId=SelectConversationSpeaker(session,null);
+            if(Time>=session.EndAt||Time-session.Started>=45||session.Lines.Count>=Math.Min(12,6+session.Participants.Count))EndConversation(session,"finished and parted ways");
+        }
+    }
+    private Vector2 ConversationFace(ConversationState session,Frong f)
+    {
+        var speaker=Creatures.Find(c=>c.Id==session.LastSpeakerId&&session.Contains(c.Id));
+        if(speaker!=null&&speaker.Id!=f.Id)return speaker.Position;
+        var other=session.Participants.Where(id=>id!=f.Id).Select(id=>Creatures.Find(c=>c.Id==id)).OfType<Frong>().FirstOrDefault();return other?.Position??session.Center;
+    }
+    private void UpdateConversationPartners(ConversationState session)
+    {
+        foreach(var id in session.Participants)
+        {var f=Creatures.Find(f=>f.Id==id);if(f==null)continue;f.ConversationPartnerId=session.LastSpeakerId!=id&&session.Contains(session.LastSpeakerId)?session.LastSpeakerId:session.Participants.FirstOrDefault(other=>other!=id);}
+    }
+    private bool ApplyConversationSpeech(Frong speaker,Decision decision)
+    {
+        var session=ConversationFor(speaker.Id,false);
+        if(session==null||session.Phase!="talk"||session.Joining.Contains(speaker.Id)||session.NextSpeakerId!=speaker.Id||decision.Action!="speak"||(decision.RecipientId is {} target&&(target==speaker.Id||!session.Contains(target)))||decision.Message is not{Length:>0 and <=120}){RejectedActions++;return false;}
+        SayInSession(speaker,session,decision.Message,decision.RecipientId);speaker.Revision++;
+        session.NextSpeakerId=SelectConversationSpeaker(session,decision.RecipientId);session.NextTurnAt=Time+2.5;UpdateConversationPartners(session);return true;
+    }
+    private Guid SelectConversationSpeaker(ConversationState session,Guid? directlyAddressed)
+    {
+        var candidates=session.Participants.Where(id=>id!=session.LastSpeakerId&&!session.Joining.Contains(id)).Select(id=>Creatures.Find(f=>f.Id==id&&!f.IsDead&&!f.Held)).OfType<Frong>().ToArray();
+        if(candidates.Length==0)return session.Participants.FirstOrDefault(id=>!session.Joining.Contains(id));
+        if(directlyAddressed is {} addressed&&candidates.Any(f=>f.Id==addressed))return addressed;
+        return candidates.OrderByDescending(f=>
+            Math.Min(20,Time-session.LastSpoke.GetValueOrDefault(f.Id,session.Started-6))*.12+f.Personality.Sociability*2+f.Personality.Curiosity+f.Relationships.GetValueOrDefault(session.LastSpeakerId,50)/100.0+(session.Topic=="food"?f.Hunger/100.0:0))
+            .ThenBy(f=>f.Id).First().Id;
+    }
+    private void SayInSession(Frong speaker,ConversationState session,string speech,Guid? recipientId=null)
+    {
+        var line=new ConversationLine(speaker.Id,speech,Time,recipientId,Guid.NewGuid());speaker.LastSpeech=speech;speaker.SpeechUntil=Time+4.5;speaker.Action="converse";
+        session.Lines.Add(line);session.LastSpeakerId=speaker.Id;session.LastSpoke[speaker.Id]=Time;session.LastActivity=Time;session.Topic=TopicFor(speech);
+        if(IsNoteworthyClaim(speech))
+            foreach(var listener in session.Participants.Concat(session.Listeners).Where(id=>id!=speaker.Id).Distinct())LearnReport(listener,speaker.Id,speech,line.Id!.Value);
+        SaveRevision++;
+    }
+    private static bool IsNoteworthyClaim(string text)=>new[]{"dead","died","hurt","danger","fire","found","food","fish","berries","help","need","avoid","killed","attack"}.Any(word=>text.Contains(word,StringComparison.OrdinalIgnoreCase));
+    private static string TopicFor(string text)=>text.Contains("fire",StringComparison.OrdinalIgnoreCase)||text.Contains("danger",StringComparison.OrdinalIgnoreCase)?"safety":text.Contains("dead",StringComparison.OrdinalIgnoreCase)||text.Contains("died",StringComparison.OrdinalIgnoreCase)?"a lost companion":new[]{"food","fish","berries","eat"}.Any(word=>text.Contains(word,StringComparison.OrdinalIgnoreCase))?"food":"the clearing";
+    private void WriteConversationSummary(ConversationState session,Frong self,string reason)
+    {
+        if(!session.Summarized.Add(self.Id))return;
+        int heard=session.HeardFrom.GetValueOrDefault(self.Id,0);var relevant=session.Lines.Skip(heard).ToArray();
+        var peers=session.HistoryParticipants.Where(id=>id!=self.Id&&relevant.Any(l=>l.SpeakerId==id)).ToArray();
+        if(peers.Length==0)peers=session.Participants.Where(id=>id!=self.Id).Take(1).ToArray();
+        string mine=relevant.FirstOrDefault(l=>l.SpeakerId==self.Id)?.Text??"I listened";
+        foreach(var otherId in peers)
+        {
+            var other=Creatures.Find(f=>f.Id==otherId);if(other==null)continue;string theirs=relevant.LastOrDefault(l=>l.SpeakerId==otherId)?.Text??"we exchanged greetings";
+            self.Memories.Add(new(Time,other.Id,$"I talked with {other.Name}. I said: {mine}. They told me: {theirs}. Our conversation {reason}."));TrimMemories(self);
+            int delta=SessionTone(theirs)+(self.Hunger>70?-1:1);self.Relationships[other.Id]=Math.Clamp(self.Relationships.GetValueOrDefault(other.Id,50)+delta,0,100);
+        }
+    }
+    private void ReleaseConversationActor(ConversationState session,Frong self,string reason)
+    {
+        self.ConversationPartnerId=null;self.FaceTarget=null;self.PendingRequest=null;self.Revision++;self.NextSocialTime=Time+25;
+        if(self.IsDead||self.Held)return;
+        var away=self.Position-session.Center;if(away.LengthSquared()<1)away=self.Id==session.FirstId?Vector2.UnitX:-Vector2.UnitX;
+        var target=FindLand(self.Position+Vector2.Normalize(away)*65);self.Target=target;self.Route.Clear();self.Route.AddRange(Navigation.Route(this,self.Position,target));self.Action="explore";self.NextDecision=Time+3;self.LastIntent="Leaving the conversation: "+reason+".";
+    }
+    private void EndConversation(ConversationState session,string reason)
+    {
+        if(!Conversations.Remove(session))return;
+        foreach(var id in session.Participants){var f=Creatures.Find(f=>f.Id==id);if(f==null)continue;WriteConversationSummary(session,f,reason);ReleaseConversationActor(session,f,reason);}
+        foreach(var id in session.Listeners){var f=Creatures.Find(f=>f.Id==id);if(f!=null){f.FaceTarget=null;if(f.Action=="wait")f.NextDecision=Time+.5;}}
+        SaveRevision++;
+    }
+    private static int SessionTone(string text)
+    {
+        string lower=text.ToLowerInvariant();if(new[]{"hate","stupid","idiot","go away","angry"}.Any(lower.Contains))return -3;
+        return new[]{"friend","thank","hello","help","nice","good"}.Any(lower.Contains)?2:1;
+    }
+    private static ConversationGameplaySave CaptureConversation(ConversationState c)=>new(c.Id,c.FirstId,c.SecondId,c.Started,c.Phase,c.NextSpeakerId,c.NextTurnAt,c.EndAt,c.Lines.ToList(),c.Opening,c.Participants.ToList(),c.Listeners.ToList(),c.Joining.ToList(),c.Seats.Select(p=>new ConversationSeatSave(p.Key,p.Value.X,p.Value.Y)).ToList(),new(c.LastSpoke),c.LastSpeakerId,c.Topic,c.LastActivity,c.Center.X,c.Center.Y,c.HistoryParticipants.ToList(),new(c.HeardFrom),c.Summarized.ToList());
+    private void RestoreConversations(List<ConversationGameplaySave> saved)
+    {
+        var sessions=new List<ConversationState>();var assigned=new HashSet<Guid>();var ids=new HashSet<Guid>();
+        foreach(var c in saved)
+        {
+            if(c==null||c.Lines==null||c.Id==Guid.Empty||!ids.Add(c.Id))throw new InvalidDataException("Invalid conversation identity.");
+            var participants=c.Participants??[c.FirstId,c.SecondId];var listeners=c.Listeners??[];var history=c.HistoryParticipants??participants;
+            bool known(Guid id)=>Creatures.Any(f=>f.Id==id);
+            if(participants.Count<2||participants.Count>16||participants.Distinct().Count()!=participants.Count||listeners.Count>32||listeners.Distinct().Count()!=listeners.Count||participants.Intersect(listeners).Any()||participants.Concat(listeners).Any(id=>!known(id)||assigned.Contains(id)||Creatures.First(f=>f.Id==id).IsDead)||history.Count>1000||history.Distinct().Count()!=history.Count||history.Any(id=>!known(id))||participants.Any(id=>!history.Contains(id))||c.Phase is not("approach" or "talk")||!double.IsFinite(c.Started)||!double.IsFinite(c.NextTurnAt)||!double.IsFinite(c.EndAt)||c.Started<0||c.Started>Time+.01||c.NextTurnAt<0||c.EndAt<c.Started||!participants.Contains(c.NextSpeakerId)||c.Opening is not{Length:>0 and <=120}||c.Lines.Count>12||c.Lines.Any(l=>l==null||!double.IsFinite(l.Time)||l.Time<0||l.Time>Time+.01||l.Text is not{Length:>0 and <=120}||!history.Contains(l.SpeakerId)||(l.RecipientId is {} recipient&&!history.Contains(recipient))))throw new InvalidDataException("Invalid group conversation state.");
+            var first=Creatures.Find(f=>f.Id==c.FirstId);var second=Creatures.Find(f=>f.Id==c.SecondId);if(first==null||second==null||first.Id==second.Id)throw new InvalidDataException("Invalid conversation founders.");
+            var session=new ConversationState(c.Id,c.FirstId,c.SecondId,c.Started){Phase=c.Phase,NextSpeakerId=c.NextSpeakerId,NextTurnAt=Math.Max(Time,c.NextTurnAt),EndAt=Math.Max(Time+1,c.EndAt),Opening=c.Opening,Center=c.CenterX.HasValue&&c.CenterY.HasValue?new(c.CenterX.Value,c.CenterY.Value):(first.Position+second.Position)*.5f,LastSpeakerId=c.LastSpeakerId??c.Lines.LastOrDefault()?.SpeakerId??c.FirstId,Topic=c.Topic??TopicFor(c.Opening),LastActivity=c.LastActivity??c.Started};
+            if(!float.IsFinite(session.Center.X)||!float.IsFinite(session.Center.Y)||!double.IsFinite(session.LastActivity)||session.LastActivity<0||session.LastActivity>Time+.01||session.Topic.Length>120||!history.Contains(session.LastSpeakerId))throw new InvalidDataException("Invalid conversation topic or location.");
+            session.Participants.Clear();session.Participants.AddRange(participants);session.Listeners.AddRange(listeners);session.HistoryParticipants.Clear();session.HistoryParticipants.AddRange(history);session.HeardFrom.Clear();
+            if(c.Joining!=null){if(c.Joining.Distinct().Count()!=c.Joining.Count||c.Joining.Any(id=>!participants.Contains(id)))throw new InvalidDataException("Invalid approaching participants.");session.Joining.UnionWith(c.Joining);}
+            if(c.Seats!=null)foreach(var seat in c.Seats){if(seat==null||!participants.Concat(listeners).Contains(seat.Id)||!float.IsFinite(seat.X)||!float.IsFinite(seat.Y)||!session.Seats.TryAdd(seat.Id,new(seat.X,seat.Y)))throw new InvalidDataException("Invalid conversation seats.");}
+            foreach(var id in participants.Concat(listeners)){session.Seats.TryAdd(id,Creatures.First(f=>f.Id==id).Position);session.HeardFrom[id]=c.HeardFrom?.GetValueOrDefault(id,0)??0;if(session.HeardFrom[id]<0||session.HeardFrom[id]>c.Lines.Count)throw new InvalidDataException("Invalid heard transcript range.");assigned.Add(id);}
+            if(c.LastSpoke!=null)foreach(var spoke in c.LastSpoke){if(!history.Contains(spoke.Key)||!double.IsFinite(spoke.Value)||spoke.Value<0||spoke.Value>Time+.01)throw new InvalidDataException("Invalid speaker timing.");session.LastSpoke[spoke.Key]=spoke.Value;}
+            if(c.Summarized!=null){if(c.Summarized.Any(id=>!history.Contains(id)))throw new InvalidDataException("Invalid summarized participant.");session.Summarized.UnionWith(c.Summarized);}
+            session.Lines.AddRange(c.Lines);sessions.Add(session);
+        }
+        Conversations.Clear();Conversations.AddRange(sessions);
+        foreach(var session in sessions){foreach(var id in session.Participants){var f=Creatures.First(f=>f.Id==id);f.Action="converse";}UpdateConversationPartners(session);}
+        foreach(var f in Creatures.Where(f=>f.ConversationPartnerId!=null&&!Conversations.Any(c=>c.Contains(f.Id)))){f.ConversationPartnerId=null;f.FaceTarget=null;if(!f.IsDead)f.Action="wait";}
+    }
+}

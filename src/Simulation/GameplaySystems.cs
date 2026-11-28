@@ -18,26 +18,9 @@ public sealed class BuildingState(Guid id,string kind,Vector2 position)
 }
 
 public sealed record BloodMark(Vector2 Position,string Cause,double Time);
-public sealed record ConversationLine(Guid SpeakerId,string Text,double Time);
-public sealed class ConversationState(Guid id,Guid first,Guid second,double started)
-{
-    public Guid Id { get; }=id;
-    public Guid FirstId { get; }=first;
-    public Guid SecondId { get; }=second;
-    public double Started { get; }=started;
-    public string Phase { get; internal set; }="approach";
-    public Guid NextSpeakerId { get; internal set; }=second;
-    public double NextTurnAt { get; internal set; }
-    public double EndAt { get; internal set; }
-    public List<ConversationLine> Lines { get; }=[];
-    internal string Opening { get; set; }="";
-    public bool Contains(Guid id)=>FirstId==id || SecondId==id;
-}
-
 public sealed record FrongGameplaySave(Guid Id,bool IsDead,string DeathCause,float Bleeding,Guid? ConversationPartnerId,float? FaceX,float? FaceY,Guid? HomeId,Guid? WorkplaceId,string WorkRole,string Tool,float WorkProgress,Guid? ActiveTreeId);
 public sealed record BuildingGameplaySave(Guid Id,string Kind,float X,float Y,Guid? ResidentId,List<Guid> WorkerIds,Dictionary<string,int> Stock,string Recipe,float Progress);
 public sealed record BloodGameplaySave(float X,float Y,string Cause,double Time);
-public sealed record ConversationGameplaySave(Guid Id,Guid FirstId,Guid SecondId,double Started,string Phase,Guid NextSpeakerId,double NextTurnAt,double EndAt,List<ConversationLine> Lines,string Opening);
 public sealed record GameplaySnapshot(int Version,List<FrongGameplaySave> Frongs,List<BuildingGameplaySave> Buildings,Dictionary<string,int> Inventory,List<Guid> DesignatedTrees,List<BloodGameplaySave> BloodMarks,List<ConversationGameplaySave> Conversations,long SaveRevision);
 
 public sealed partial class SimulationWorld
@@ -321,92 +304,13 @@ public sealed partial class SimulationWorld
     }
     private Vector2 WaterDirection(Vector2 shore)=>new[]{new Vector2(20,0),new(0,20),new(-20,0),new(0,-20)}.Where(d=>Terrain.IsWater(shore+d)).Select(d=>shore+d).FirstOrDefault(shore);
 
-    private void BeginConversation(Frong first,Frong second,string opening)
-    {
-        var session=new ConversationState(Guid.NewGuid(),first.Id,second.Id,Time){Opening=opening,NextTurnAt=Time+2,EndAt=Time+32};
-        Conversations.Add(session);
-        first.ConversationPartnerId=second.Id;second.ConversationPartnerId=first.Id;
-        first.Action=second.Action="converse";first.WorkProgress=second.WorkProgress=0;first.ActiveTreeId=second.ActiveTreeId=null;
-        first.Route.Clear();second.Route.Clear();first.PendingRequest=second.PendingRequest=null;
-        first.Revision++;second.Revision++;first.NextSocialTime=second.NextSocialTime=Time+35;
-        first.FaceTarget=second.Position;second.FaceTarget=first.Position;
-        Remember(first,second,"I greeted "+second.Name+": "+opening);
-        Remember(second,first,"I heard "+first.Name+" greet me: "+opening);
-        SayInSession(first,session,opening);
-        SaveRevision++;
-    }
-    private void StepConversations(float dt)
-    {
-        foreach(var session in Conversations.ToArray())
-        {
-            var first=Creatures.Find(f=>f.Id==session.FirstId);var second=Creatures.Find(f=>f.Id==session.SecondId);
-            if(first==null || second==null || first.IsDead || second.IsDead || first.Held || second.Held){EndConversation(session,"was interrupted");continue;}
-            first.FaceTarget=second.Position;second.FaceTarget=first.Position;
-            if(session.Phase=="approach")
-            {
-                if(Vector2.Distance(first.Position,second.Position)>34)
-                {
-                    var mid=(first.Position+second.Position)*.5f;var direction=Vector2.Normalize(second.Position-first.Position);
-                    MoveTo(first,FindLand(mid-direction*11),dt);MoveTo(second,FindLand(mid+direction*11),dt);
-                    if(Time-session.Started>12)EndConversation(session,"could not find a comfortable meeting place");
-                    continue;
-                }
-                session.Phase="talk";session.EndAt=Time+20;session.NextSpeakerId=second.Id;session.NextTurnAt=Time+2.5;
-                first.Route.Clear();second.Route.Clear();first.Velocity=second.Velocity=Vector2.Zero;
-            }
-            if(Time>=session.EndAt || session.Lines.Count>=6 || first.Hunger>85 || second.Hunger>85)EndConversation(session,"finished and parted ways");
-        }
-    }
-    private bool ApplyConversationSpeech(Frong speaker,Fronglet.Inference.Decision decision)
-    {
-        var session=Conversations.Find(c=>c.Contains(speaker.Id));
-        if(session==null || session.Phase!="talk" || session.NextSpeakerId!=speaker.Id || decision.Action!="speak" || decision.RecipientId!=speaker.ConversationPartnerId || decision.Message is not {Length:>0 and <=120})
-        {RejectedActions++;return false;}
-        SayInSession(speaker,session,decision.Message);speaker.Revision++;
-        session.NextSpeakerId=speaker.Id==session.FirstId?session.SecondId:session.FirstId;session.NextTurnAt=Time+2.5;
-        return true;
-    }
-    private void SayInSession(Frong speaker,ConversationState session,string speech)
-    {speaker.LastSpeech=speech;speaker.SpeechUntil=Time+4.5;speaker.Action="converse";session.Lines.Add(new(speaker.Id,speech,Time));}
-    private void EndConversationFor(Guid id,string reason)
-    {var session=Conversations.Find(c=>c.Contains(id));if(session!=null)EndConversation(session,reason);}
-    private void EndConversation(ConversationState session,string reason)
-    {
-        if(!Conversations.Remove(session))return;
-        var first=Creatures.Find(f=>f.Id==session.FirstId);var second=Creatures.Find(f=>f.Id==session.SecondId);
-        foreach(var pair in new[]{(Self:first,Other:second),(Self:second,Other:first)})
-        {
-            if(pair.Self is not {} self || pair.Other is not {} other)continue;
-            string mine=session.Lines.FirstOrDefault(l=>l.SpeakerId==self.Id)?.Text??"I listened";
-            string theirs=session.Lines.LastOrDefault(l=>l.SpeakerId==other.Id)?.Text??"we exchanged greetings";
-            string memory=$"I talked with {other.Name}. I said: {mine}. They told me: {theirs}. Our conversation {reason}.";
-            self.Memories.Add(new(Time,other.Id,memory));TrimMemories(self);
-            int delta=SessionTone(theirs)+ (self.Hunger>70?-1:1);
-            self.Relationships[other.Id]=Math.Clamp(self.Relationships.GetValueOrDefault(other.Id,50)+delta,0,100);
-            self.ConversationPartnerId=null;self.FaceTarget=null;self.PendingRequest=null;self.Revision++;self.NextSocialTime=Time+25;
-            if(!self.IsDead && !self.Held)
-            {
-                var away=self.Position-other.Position;if(away.LengthSquared()<1)away=self.Id==session.FirstId?Vector2.UnitX:-Vector2.UnitX;
-                var target=FindLand(self.Position+Vector2.Normalize(away)*65);
-                self.Target=target;self.Route.Clear();self.Route.AddRange(Navigation.Route(this,self.Position,target));self.Action="explore";self.NextDecision=Time+3;self.LastIntent="Leaving the conversation to continue my day.";
-            }
-        }
-        SaveRevision++;
-    }
-    private static int SessionTone(string text)
-    {
-        string lower=text.ToLowerInvariant();
-        if(new[]{"hate","stupid","idiot","go away","angry"}.Any(lower.Contains))return -3;
-        if(new[]{"friend","thank","hello","help","nice","good"}.Any(lower.Contains))return 2;
-        return 1;
-    }
     private static void TrimMemories(Frong f){while(f.Memories.Count>32)f.Memories.RemoveAt(0);}
 
     public GameplaySnapshot CaptureGameplay()=>new(1,
         Creatures.Select(f=>new FrongGameplaySave(f.Id,f.IsDead,f.DeathCause,f.Bleeding,f.ConversationPartnerId,f.FaceTarget?.X,f.FaceTarget?.Y,f.HomeId,f.WorkplaceId,f.WorkRole,f.Tool,f.WorkProgress,f.ActiveTreeId)).ToList(),
         Buildings.Select(b=>new BuildingGameplaySave(b.Id,b.Kind,b.Position.X,b.Position.Y,b.ResidentId,b.WorkerIds.ToList(),new(b.Stock),b.Recipe,b.Progress)).ToList(),new(Inventory),DesignatedTrees.ToList(),
         BloodMarks.Select(b=>new BloodGameplaySave(b.Position.X,b.Position.Y,b.Cause,b.Time)).ToList(),
-        Conversations.Select(c=>new ConversationGameplaySave(c.Id,c.FirstId,c.SecondId,c.Started,c.Phase,c.NextSpeakerId,c.NextTurnAt,c.EndAt,c.Lines.ToList(),c.Opening)).ToList(),SaveRevision);
+        Conversations.Select(CaptureConversation).ToList(),SaveRevision);
 
     public void RestoreGameplay(GameplaySnapshot snapshot)
     {
@@ -432,16 +336,7 @@ public sealed partial class SimulationWorld
             if(f.IsDead){f.Health=0;f.Action="dead";f.Velocity=Vector2.Zero;f.Held=false;f.Route.Clear();f.PendingRequest=null;}
         }
         BloodMarks.Clear();foreach(var b in snapshot.BloodMarks)if(b!=null && float.IsFinite(b.X) && float.IsFinite(b.Y) && double.IsFinite(b.Time))BloodMarks.Add(new(new(b.X,b.Y),b.Cause,b.Time));
-        Conversations.Clear();
-        foreach(var c in snapshot.Conversations)
-        {
-            if(c==null || c.Lines==null)throw new InvalidDataException("Invalid conversation snapshot.");
-            var first=Creatures.Find(f=>f.Id==c.FirstId && !f.IsDead);var second=Creatures.Find(f=>f.Id==c.SecondId && !f.IsDead);
-            if(first==null || second==null || first.Id==second.Id || Conversations.Any(session=>session.Contains(first.Id) || session.Contains(second.Id)) || c.Phase is not ("approach" or "talk") || !double.IsFinite(c.Started) || !double.IsFinite(c.NextTurnAt) || !double.IsFinite(c.EndAt) || (c.NextSpeakerId!=first.Id && c.NextSpeakerId!=second.Id) || c.Opening is not {Length:>0 and <=120} || c.Lines.Count>12 || c.Lines.Any(l=>l==null || !double.IsFinite(l.Time) || l.Text is not {Length:>0 and <=120} || (l.SpeakerId!=first.Id && l.SpeakerId!=second.Id)))continue;
-            var session=new ConversationState(c.Id,c.FirstId,c.SecondId,c.Started){Phase=c.Phase,NextSpeakerId=c.NextSpeakerId,NextTurnAt=Math.Max(Time,c.NextTurnAt),EndAt=Math.Max(Time+1,c.EndAt),Opening=c.Opening};session.Lines.AddRange(c.Lines);Conversations.Add(session);
-            first.ConversationPartnerId=second.Id;second.ConversationPartnerId=first.Id;first.Action=second.Action="converse";
-        }
-        foreach(var f in Creatures.Where(f=>f.ConversationPartnerId!=null && !Conversations.Any(c=>c.Contains(f.Id)))){f.ConversationPartnerId=null;f.FaceTarget=null;if(!f.IsDead)f.Action="wait";}
+        RestoreConversations(snapshot.Conversations);
         SaveRevision=snapshot.SaveRevision;
     }
 }
