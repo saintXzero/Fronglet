@@ -5,7 +5,7 @@ using System.Threading.Channels;
 namespace Fronglet.Inference;
 
 public sealed record PerceivedFrong(Guid Id, string Name, string Species);
-public sealed record DecisionContext(Guid CreatureId, Guid RequestId, int Revision, float Hunger, float Energy, Vector2 Position, Vector2? NearestFood, Vector2 ExploreTarget, PerceivedFrong? Nearby = null, bool SocialOpportunity = false, string? RecentMemory = null, string ModelProfile = "ground-default", string Name = "Frong", string Species = "ground", bool ConversationMode = false, string? ConversationMessage = null, bool WorkOpportunity = false, bool Night = false);
+public sealed record DecisionContext(Guid CreatureId, Guid RequestId, int Revision, float Hunger, float Energy, Vector2 Position, Vector2? NearestFood, Vector2 ExploreTarget, PerceivedFrong? Nearby = null, bool SocialOpportunity = false, string? RecentMemory = null, string ModelProfile = "ground-default", string Name = "Frong", string Species = "ground", bool ConversationMode = false, string? ConversationMessage = null, bool WorkOpportunity = false, bool Night = false,string Awareness="",string Personality="");
 public sealed record Decision(string Action, Vector2 Target, string Intent, Guid? RecipientId = null, string? Message = null);
 public sealed record DecisionResult(DecisionContext Context, Decision Decision, string? Error = null);
 public interface IInferenceProvider

@@ -16,7 +16,7 @@ public sealed record WorldSave(int Version, WorldSettings Settings, double Time,
     List<Plot>? Plots = null, List<PropSave>? Props = null, GameplaySnapshot? Gameplay = null,
     ModelProfile[]? ModelProfiles = null, string? SaveId = null, string? SaveName = null,
     DateTimeOffset? CreatedUtc = null, DateTimeOffset? SavedUtc = null, int TerrainVersion = 1,
-    string? LegacyImportKey = null);
+    string? LegacyImportKey = null, AwarenessSnapshot? Awareness = null);
 
 public static class WorldSnapshots
 {
@@ -37,7 +37,7 @@ public static class WorldSnapshots
         world.Foods.Select(f => new FoodSave(f.Id, f.Position.X, f.Position.Y, f.Portions, f.Kind)).ToList(),
         world.Terrain.Plots.OrderBy(p => p.X).ThenBy(p => p.Y).ToList(),
         world.Props.Select(p => new PropSave(p.Id, p.Kind, p.Position.X, p.Position.Y)).ToList(),
-        world.CaptureGameplay(), TerrainVersion: world.Terrain.AlgorithmVersion);
+        world.CaptureGameplay(), TerrainVersion: world.Terrain.AlgorithmVersion, Awareness:world.CaptureAwareness());
 
     public static SimulationWorld Restore(WorldSave save)
     {
@@ -92,6 +92,7 @@ public static class WorldSnapshots
         else world.GenerateProps();
 
         if (save.Gameplay is not null) world.RestoreGameplay(save.Gameplay);
+        if(save.Version>=3)world.RestoreAwareness(save.Awareness);
         return world;
     }
 

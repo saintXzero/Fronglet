@@ -62,9 +62,8 @@ public sealed partial class SimulationWorld
     public static float FoodNutrition(string kind)=>kind switch {"berries"=>18,"mushroom"=>26,"bread"=>30,"raw_fish"=>16,"cooked_fish"=>36,"stew"=>42,_=>24};
     public bool OfferFood(Vector2 position,string kind)
     {
-        if(!FoodTypes.Contains(kind) || Inventory.GetValueOrDefault(kind)<=0 || !PlaceFood(position,kind))return false;
-        if(kind=="raw_fish" && Buildings.FirstOrDefault(b=>b.Stock.GetValueOrDefault("raw_fish")>0) is {} restaurant)restaurant.Stock["raw_fish"]--;
-        Inventory[kind]--;Foods[^1].Portions=1;SaveRevision++;return true;
+        if(!FoodTypes.Contains(kind) || !PlaceFood(position,kind))return false;
+        Foods[^1].Portions=1;PublishEvent("offering",position,null,.15f,"The observer offered food nearby.",Guid.Empty);SaveRevision++;return true;
     }
     public static int BuildingTimberCost(string kind)=>kind switch {"house"=>8,"workshop"=>12,"restaurant"=>10,_=>int.MaxValue};
     public static IReadOnlyDictionary<string,int> RecipeCost(string recipe)=>recipe switch
@@ -85,6 +84,7 @@ public sealed partial class SimulationWorld
         victim.LastIntent="I was stabbed. I am bleeding and afraid.";
         victim.Memories.Add(new(Time,Guid.Empty,"The observer stabbed me. I was hurt and frightened."));
         TrimMemories(victim);BloodMarks.Add(new(victim.Position,"stabbed",Time));if(BloodMarks.Count>256)BloodMarks.RemoveAt(0);
+        PublishEvent("attack",victim.Position,victim.Id,.8f,"The observer stabbed a Frong.",Guid.Empty);
         if(victim.Health<=0)Kill(victim,"stabbed");
         SaveRevision++;return true;
     }
@@ -110,8 +110,7 @@ public sealed partial class SimulationWorld
         victim.WorkProgress=0;victim.ActiveTreeId=null;
         foreach(var building in Buildings){building.WorkerIds.Remove(victim.Id);if(building.ResidentId==victim.Id)building.ResidentId=null;}
         BloodMarks.Add(new(victim.Position,cause,Time));if(BloodMarks.Count>256)BloodMarks.RemoveAt(0);
-        foreach(var witness in Creatures.Where(f=>f.Id!=victim.Id && !f.IsDead && Vector2.DistanceSquared(f.Position,victim.Position)<110*110))
-        { witness.Memories.Add(new(Time,victim.Id,"I saw "+victim.Name+" die. I felt frightened."));TrimMemories(witness); }
+        PublishEvent("death",victim.Position,victim.Id,.9f,"A Frong died here.");
         SaveRevision++;
     }
 
@@ -126,7 +125,6 @@ public sealed partial class SimulationWorld
     {
         if(!BuildingKinds.Contains(kind) || !float.IsFinite(requested.X) || !float.IsFinite(requested.Y))return false;
         Plot anchor=PlotTerrain.At(requested);int cost=BuildingTimberCost(kind);
-        if(Inventory.GetValueOrDefault("timber")<cost)return false;
         var plots=Enumerable.Range(0,3).SelectMany(x=>Enumerable.Range(0,3).Select(y=>new Plot(anchor.X+x,anchor.Y+y))).ToHashSet();
         return !plots.Any(p=>!CanWalk(p.Center)) && !Buildings.Any(b=>BuildingPlots(b).Overlaps(plots)) && !Props.Any(p=>p.Kind=="rock" && plots.Contains(PlotTerrain.At(p.Position)));
     }
@@ -135,9 +133,8 @@ public sealed partial class SimulationWorld
         if(!CanPlaceBuilding(kind,requested))return null;
         Plot anchor=PlotTerrain.At(requested);int cost=BuildingTimberCost(kind);
         var plots=Enumerable.Range(0,3).SelectMany(x=>Enumerable.Range(0,3).Select(y=>new Plot(anchor.X+x,anchor.Y+y))).ToHashSet();
-        Inventory["timber"]-=cost;
         foreach(var removed in Props.Where(p=>plots.Contains(PlotTerrain.At(p.Position))).ToArray()){Props.Remove(removed);DesignatedTrees.Remove(removed.Id);}
-        var building=new BuildingState(Guid.NewGuid(),kind,anchor.Center);Buildings.Add(building);SaveRevision++;return building;
+        var building=new BuildingState(Guid.NewGuid(),kind,anchor.Center);Buildings.Add(building);PublishEvent("construction",building.Position,building.Id,.25f,"The observer placed a "+kind+".",Guid.Empty);SaveRevision++;return building;
     }
 
     private static HashSet<Plot> BuildingPlots(BuildingState building)

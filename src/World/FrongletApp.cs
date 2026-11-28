@@ -147,6 +147,7 @@ public partial class FrongletApp : Node2D
             Vector2 direction=new((Input.IsPhysicalKeyPressed(Key.D)?1:0)-(Input.IsPhysicalKeyPressed(Key.A)?1:0),(Input.IsPhysicalKeyPressed(Key.S)?1:0)-(Input.IsPhysicalKeyPressed(Key.W)?1:0));_camera.Position+=direction.Normalized()*(float)delta*380/_targetZoom;
             if(!_paused&&_modelReady)
             {
+                if(_selected is {} observed)_world.Observe(observed,(float)Math.Min(1,delta));
                 while(_cognition.TryTake(out var result))if(result!=null)_world.Apply(result);
                 _accumulator=Math.Min(_accumulator+delta*_speed,.8);
                 while(_accumulator>=_settings.FixedStepSeconds)

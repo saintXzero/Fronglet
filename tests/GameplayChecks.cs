@@ -20,14 +20,14 @@ Check(crush.ResolveStoneImpact(rock.Id,35)==1,"picked up stone can cause another
 var day=World();double phase=day.DayPhase;Tick(day,360);
 Check(Math.Abs(day.DayPhase-phase)<.001 && day.DayNumber==2,"day clock completes one cycle in six simulated minutes");
 var food=World();int apples=food.Inventory["apple"];
-Check(food.OfferFood(food.Creatures[0].Position,"apple") && food.Inventory["apple"]==apples-1 && food.Foods[^1].Portions==1 && !food.OfferFood(food.Creatures[0].Position,"bogus"),"inventory food placement consumes exactly one real serving");
+Check(food.OfferFood(food.Creatures[0].Position,"apple") && food.Inventory["apple"]==apples && food.Foods[^1].Portions==1 && !food.OfferFood(food.Creatures[0].Position,"bogus"),"player food offerings are unlimited and do not consume creature stock");
 var work=World();var worker=work.Creatures[0];var tree=work.Props.First(p=>p.Kind=="tree");worker.Position=worker.PreviousPosition=tree.Position;worker.NextDecision=0;
 Check(work.DesignateTree(tree.Id),"tree designation accepted");int timber=work.Inventory["timber"];Tick(work,9);
 Check(!work.Props.Contains(tree) && work.Inventory["timber"]>timber && !work.DesignatedTrees.Contains(tree.Id),"worker actually cuts designated tree and produces timber");
 BuildingState Place(SimulationWorld w,string kind){foreach(var p in w.Terrain.Plots.OrderBy(p=>Vector2.DistanceSquared(p.Center,w.Creatures[0].Position))){var b=w.PlaceBuilding(kind,p.Center);if(b!=null)return b;}throw new Exception("No footprint found");}
 var jobs=World();var shop=Place(jobs,"workshop");var crafter=jobs.Creatures[0];crafter.Position=crafter.PreviousPosition=shop.Center;
 Check(jobs.AssignWorker(shop.Id,crafter.Id,"crafter") && jobs.SetWorkshopRecipe(shop.Id,"fishing_rod"),"workshop job and recipe commands validate");int rods=jobs.Inventory["fishing_rod"];Tick(jobs,9);
-Check(jobs.Inventory["fishing_rod"]>rods && jobs.Inventory["timber"]<48,"workshop consumes materials and crafts requested item");
+Check(jobs.Inventory["fishing_rod"]>rods && jobs.Inventory["timber"]<60,"workshop consumes materials and crafts requested item");
 var restaurant=Place(jobs,"restaurant");var fisher=jobs.Creatures[1];var shore=jobs.Terrain.Plots.Select(p=>p.Center).First(p=>jobs.CanWalk(p) && new[]{new Vector2(20,0),new(0,20),new(-20,0),new(0,-20)}.Any(d=>jobs.Terrain.IsWater(p+d)));
 fisher.Position=fisher.PreviousPosition=shore;
 Check(jobs.AssignWorker(restaurant.Id,fisher.Id,"both"),"restaurant accepts a combined fisher and cook employee");Tick(jobs,7);
@@ -36,9 +36,9 @@ fisher.Position=fisher.PreviousPosition=restaurant.Center;Tick(jobs,6);
 Check(restaurant.Stock.GetValueOrDefault("meals_served")>=1 && jobs.Foods.Any(f=>f.Kind=="cooked_fish") && fisher.Action=="fish","restaurant cooks caught fish and switches employee back to fishing");
 fisher.Position=fisher.PreviousPosition=shore;fisher.WorkProgress=0;fisher.Route.Clear();Tick(jobs,7);
 int mealsBeforeOffer=restaurant.Stock.GetValueOrDefault("meals_served");
-Check(jobs.OfferFood(restaurant.Center,"raw_fish") && jobs.Inventory.GetValueOrDefault("raw_fish")==0 && restaurant.Stock.GetValueOrDefault("raw_fish")==0,"offering a caught fish consumes both inventory and restaurant allocation");
+Check(jobs.OfferFood(restaurant.Center,"raw_fish") && jobs.Inventory.GetValueOrDefault("raw_fish")==1 && restaurant.Stock.GetValueOrDefault("raw_fish")==1,"creative player fish offering leaves finite restaurant fish ownership unchanged");
 fisher.Position=fisher.PreviousPosition=restaurant.Center;fisher.WorkProgress=0;fisher.Route.Clear();Tick(jobs,6);
-Check(restaurant.Stock.GetValueOrDefault("meals_served")==mealsBeforeOffer,"cook cannot reuse a fish already offered by the player");
+Check(restaurant.Stock.GetValueOrDefault("meals_served")==mealsBeforeOffer+1&&restaurant.Stock.GetValueOrDefault("raw_fish")==0,"cook consumes its own caught fish separately from creative player offerings");
 var home=Place(jobs,"house");jobs.AssignHouse(home.Id,crafter.Id);while(!jobs.IsNight)jobs.Step(.05f);crafter.Position=crafter.PreviousPosition=home.Center;crafter.Action="wait";crafter.Energy=50;Tick(jobs,1);
 Check(crafter.Action=="sleep" && crafter.HomeId==home.Id,"resident goes home and sleeps at night");
 var social=World();var first=social.Creatures[0];var second=social.Creatures[1];var context=social.Capture(first);first.PendingRequest=context.RequestId;

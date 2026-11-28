@@ -157,7 +157,7 @@ public sealed partial class SimulationWorld
     public bool BeginPickup(Guid id)
     {
         var f=Creatures.Find(c=>c.Id==id);
-        if(f!=null) { if(f.IsDead)return false; if(f.ConversationPartnerId!=null) EndConversationFor(f.Id,"interrupted when I was picked up"); f.Held=true;f.PendingRequest=null;f.Revision++;f.Route.Clear();f.Velocity=Vector2.Zero;f.Action="wait";return true; }
+        if(f!=null) { if(f.IsDead)return false; if(f.ConversationPartnerId!=null) EndConversationFor(f.Id,"interrupted when I was picked up"); f.ObserverDiscomfort=Math.Min(100,f.ObserverDiscomfort+2);PublishEvent("pickup",f.Position,f.Id,.2f,"The observer lifted a Frong.",Guid.Empty);f.Held=true;f.PendingRequest=null;f.Revision++;f.Route.Clear();f.Velocity=Vector2.Zero;f.Action="wait";return true; }
         var prop=Props.Find(p=>p.Id==id && p.Kind=="rock"); if(prop==null)return false;_resolvedStoneDrops.Remove(id);prop.Held=true;return true;
     }
     public Vector2 ReleasePickup(Guid id,Vector2 desired)
@@ -166,7 +166,7 @@ public sealed partial class SimulationWorld
         if(f!=null) { f.Held=false;var target=CanWalk(desired)?desired:f.Position;f.Position=f.PreviousPosition=f.Target=target;f.Revision++;f.NextDecision=Time+.7;return target; }
         var prop=Props.Find(p=>p.Id==id);
         if(prop==null) return desired;
-        var location=PlotTerrain.At(desired).Center;if(CanWalk(location))prop.Position=location;prop.Held=false;return prop.Position;
+        var location=PlotTerrain.At(desired).Center;if(CanWalk(location))prop.Position=location;prop.Held=false;PublishEvent("dropped_item",prop.Position,prop.Id,.2f,"The observer dropped a stone.",Guid.Empty);return prop.Position;
     }
     public ChunkCoordinate? Expand(bool east)
     {
@@ -186,7 +186,7 @@ public sealed partial class SimulationWorld
     }
     public DecisionContext Capture(Frong creature)
     {
-        var food = Foods.Where(f => f.Portions > 0).OrderBy(f => Vector2.DistanceSquared(f.Position, creature.Position)).FirstOrDefault();
+        var food = Foods.Where(f => f.Portions > 0 && Vector2.DistanceSquared(f.Position,creature.Position)<170*170).OrderBy(f => Vector2.DistanceSquared(f.Position, creature.Position)).FirstOrDefault();
         Vector2 target = creature.Position;
         for (int i = 0; i < 12; i++)
         {
@@ -198,7 +198,7 @@ public sealed partial class SimulationWorld
         var session=Conversations.Find(c=>c.Contains(creature.Id));
         return new(creature.Id, Guid.NewGuid(), creature.Revision, creature.Hunger, creature.Energy, creature.Position, food?.Position, target,
             nearby == null ? null : new PerceivedFrong(nearby.Id, nearby.Name, nearby.Species), Time >= creature.NextSocialTime, creature.Memories.LastOrDefault()?.Text, creature.ModelProfile, creature.Name, creature.Species,
-            session?.Phase=="talk", session?.Lines.LastOrDefault()?.Text, WorkAvailable(creature), IsNight);
+            session?.Phase=="talk", session?.Lines.LastOrDefault()?.Text, WorkAvailable(creature), IsNight,AwarenessSummary(creature),$"Greed {creature.Personality.Greed:0.0}; empathy {creature.Personality.Empathy:0.0}; trust {creature.Personality.Trust:0.0}; mood {creature.Mood:0}; fear {creature.Fear:0}; sadness {creature.Sadness:0}");
     }
     public bool Apply(DecisionResult response)
     {
@@ -273,6 +273,7 @@ public sealed partial class SimulationWorld
     {
         if (!float.IsFinite(dt) || dt <= 0 || dt > 1) throw new ArgumentOutOfRangeException(nameof(dt));
         Time += dt;
+        StepAwareness(dt);
         foreach(var f in Creatures)f.PreviousPosition=f.Position;
         StepConversations(dt);
         foreach (var f in Creatures)
