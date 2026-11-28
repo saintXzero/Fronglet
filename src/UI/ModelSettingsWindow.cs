@@ -14,7 +14,7 @@ public partial class ModelSettingsWindow : Window
     private Label _status = null!;
     private Button _save = null!, _close = null!;
     private CancellationTokenSource _closed = null!;
-    private bool _initialized, _busy;
+    private bool _initialized, _busy;private TabContainer _tabs=null!;
 
     private sealed class ProfileEditor(ModelProfile original)
     {
@@ -22,11 +22,12 @@ public partial class ModelSettingsWindow : Window
         public LineEdit Endpoint { get; set; } = null!;
         public LineEdit Model { get; set; } = null!;
         public OptionButton Discovered { get; set; } = null!;
-        public Button Discover { get; set; } = null!;
+        public Button Discover { get; set; } = null!;public ScrollContainer Scroll {get;set;}=null!;public OptionButton ResponseMode {get;set;}=null!;
         public SpinBox Temperature { get; set; } = null!;
         public SpinBox TopP { get; set; } = null!;
         public SpinBox Tokens { get; set; } = null!;
         public SpinBox Context { get; set; } = null!;
+        public SpinBox Reasoning { get; set; } = null!;public TextEdit SystemPrompt { get; set; } = null!;public TextEdit SocialPrompt { get; set; } = null!;
         public SpinBox Concurrent { get; set; } = null!;
         public SpinBox Timeout { get; set; } = null!;
         public SpinBox MaxFrongs { get; set; } = null!;
@@ -43,7 +44,7 @@ public partial class ModelSettingsWindow : Window
             ConcurrencyLimit = (int)Concurrent.Value,
             RequestTimeoutSeconds = (int)Timeout.Value,
             MaxFrongs = (int)MaxFrongs.Value,
-            EnableThinking = Thinking.ButtonPressed
+            EnableThinking = Thinking.ButtonPressed,ResponseMode=new[]{"auto","schema","prompt_json"}[ResponseMode.Selected],ReasoningTokenBudget=(int)Reasoning.Value,SystemPrompt=SystemPrompt.Text.Trim(),SocialPrompt=SocialPrompt.Text.Trim()
         };
     }
 
@@ -73,22 +74,22 @@ public partial class ModelSettingsWindow : Window
         foreach (string edge in new[] { "left", "right", "top", "bottom" }) margin.AddThemeConstantOverride("margin_" + edge, 22);
         var layout = new VBoxContainer(); layout.AddThemeConstantOverride("separation", 12); margin.AddChild(layout);
         layout.AddChild(Text("Minds of the clearing", 28));
-        layout.AddChild(Text("One shared loaded model per type. Every Frong keeps its own context and memories.", 14, "#b8c7ae"));
+        layout.AddChild(Text("One shared loaded model per type. Every Frong keeps its own context and memories.", 14, "#b8c7ae"));layout.AddChild(GameUi.Button("Edit creature guidance",ShowPrompts));
 
-        var tabs = new TabContainer { SizeFlagsVertical = Control.SizeFlags.ExpandFill };
+        var tabs = new TabContainer { SizeFlagsVertical = Control.SizeFlags.ExpandFill };_tabs=tabs;
         layout.AddChild(tabs);
         foreach (var profile in ModelConfigurationStore.NormalizeAndValidate(profiles))
         {
             var editor = new ProfileEditor(profile); _editors.Add(editor);
             var scroll = new ScrollContainer { Name = profile.RegistryId == "ground-default" ? "Ground Frongs" : "Sun Frongs", HorizontalScrollMode = ScrollContainer.ScrollMode.Disabled };
-            tabs.AddChild(scroll);
+            editor.Scroll=scroll;tabs.AddChild(scroll);
             var rows = new VBoxContainer { SizeFlagsHorizontal = Control.SizeFlags.ExpandFill };
             rows.AddThemeConstantOverride("separation", 8); scroll.AddChild(rows);
             rows.AddChild(new Control { CustomMinimumSize = new(0, 6) });
             editor.Endpoint = new LineEdit { Text = profile.Endpoint, PlaceholderText = "http://127.0.0.1:1244/v1", SizeFlagsHorizontal = Control.SizeFlags.ExpandFill };
             Row(rows, "API address", editor.Endpoint);
             editor.Model = new LineEdit { Text = profile.ApiModelId, PlaceholderText = "Exact API model identifier", SizeFlagsHorizontal = Control.SizeFlags.ExpandFill };
-            Row(rows, "Model identifier", editor.Model);
+            Row(rows, "Model identifier", editor.Model);editor.ResponseMode=new OptionButton();foreach(string caption in new[]{"Automatic","JSON schema","Prompt-validated JSON"})editor.ResponseMode.AddItem(caption);editor.ResponseMode.Select(Array.IndexOf(new[]{"auto","schema","prompt_json"},profile.ResponseMode));Row(rows,"Response format",editor.ResponseMode);
             var discoveryRow = new HBoxContainer(); discoveryRow.AddThemeConstantOverride("separation", 8);
             editor.Discovered = new OptionButton { SizeFlagsHorizontal = Control.SizeFlags.ExpandFill, ClipText = true,FitToLongestItem=false };
             editor.Discovered.AddItem("Discover models from this address…");
@@ -100,13 +101,17 @@ public partial class ModelSettingsWindow : Window
 
             editor.Temperature = Number(rows, "Temperature", 0, 2, .05, profile.Temperature);
             editor.TopP = Number(rows, "Top P", .01, 1, .01, profile.TopP);
-            editor.Tokens = Number(rows, "Maximum output tokens", 16, 512, 1, profile.MaxOutputTokens);
+            editor.Tokens = Number(rows, "Visible reply budget (tokens)", 16, 512, 1, profile.MaxOutputTokens);
             editor.Concurrent = Number(rows, "Concurrent requests / model", 1, 50, 1, profile.ConcurrencyLimit);
             editor.Timeout = Number(rows, "Request timeout (seconds)", 1, 180, 1, profile.RequestTimeoutSeconds);
             editor.MaxFrongs = Number(rows, "Maximum Frongs of this type", 0, 1000, 1, profile.MaxFrongs);
             editor.Context = Number(rows, "Model context length", 512, 32768, 256, profile.ContextLength);
             editor.Thinking = new CheckBox { Text = "Enable thinking where the model supports it", ButtonPressed = profile.EnableThinking };
             Row(rows, "Thinking", editor.Thinking);
+            editor.Reasoning=Number(rows,"Thinking allowance (tokens)",0,8192,128,profile.ReasoningTokenBudget);editor.Reasoning.Editable=profile.EnableThinking;editor.Thinking.Toggled+=enabled=>editor.Reasoning.Editable=enabled;
+            rows.AddChild(GameUi.Eyebrow("Individual decision guidance"));editor.SystemPrompt=new TextEdit{Text=profile.SystemPrompt,CustomMinimumSize=new(0,110),WrapMode=TextEdit.LineWrappingMode.Boundary,SizeFlagsHorizontal=Control.SizeFlags.ExpandFill};rows.AddChild(editor.SystemPrompt);
+            rows.AddChild(GameUi.Eyebrow("Conversation guidance"));editor.SocialPrompt=new TextEdit{Text=profile.SocialPrompt,CustomMinimumSize=new(0,100),WrapMode=TextEdit.LineWrappingMode.Boundary,SizeFlagsHorizontal=Control.SizeFlags.ExpandFill};rows.AddChild(editor.SocialPrompt);
+            var budgetNote=GameUi.Label("Thinking and visible allowances form a combined request limit. The host may spend that limit on reasoning; this is not a guaranteed hard thinking cap. The context guard bounds the total, and thinking support depends on the selected model.",13,GameUi.Muted);budgetNote.AutowrapMode=TextServer.AutowrapMode.WordSmart;rows.AddChild(budgetNote);
 
             var note = Text("Request limits, sampling and population caps apply when saved. Context length is a model-load setting: reload the model in Bionic to change it. Bionic's loaded parallel-prediction limit may be lower than this client's request limit.", 13, "#c3caa8");
             note.AutowrapMode = TextServer.AutowrapMode.WordSmart; note.CustomMinimumSize = new(640, 0); rows.AddChild(note);
@@ -121,6 +126,7 @@ public partial class ModelSettingsWindow : Window
         buttons.AddChild(_close); buttons.AddChild(_save);
     }
 
+    public void ShowPrompts(){if(_editors.Count==0)return;var editor=_editors[Math.Clamp(_tabs.CurrentTab,0,_editors.Count-1)];editor.Scroll.ScrollVertical=(int)Math.Max(0,editor.SystemPrompt.Position.Y-24);}
     private static Label Text(string text, int size, string color = "#eee6cf")
     {
         var label = new Label { Text = text }; label.AddThemeFontOverride("font",GameUi.Font);

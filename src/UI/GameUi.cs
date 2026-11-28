@@ -14,11 +14,12 @@ public static class GameUi
     public static Theme CreateTheme()
     {
         var theme=new Theme{DefaultFont=Font,DefaultFontSize=15};
-        foreach(string type in new[]{"Label","Button","LineEdit","OptionButton","CheckBox","RichTextLabel","TabContainer","PopupMenu","SpinBox"})
+        foreach(string type in new[]{"Label","Button","LineEdit","TextEdit","OptionButton","CheckBox","RichTextLabel","TabContainer","PopupMenu","SpinBox"})
         {theme.SetColor("font_color",type,Cream);theme.SetColor("font_hover_color",type,new("#fff6dd"));theme.SetColor("font_focus_color",type,Cream);theme.SetColor("font_disabled_color",type,new("#71847a"));}
         foreach(string type in new[]{"Button","OptionButton"})
         {theme.SetStylebox("normal",type,Box("#335247",9));theme.SetStylebox("hover",type,Box("#466a57",9));theme.SetStylebox("pressed",type,Box("#233d35",9));theme.SetStylebox("disabled",type,Box("#2b4138",9));theme.SetStylebox("focus",type,new StyleBoxEmpty());}
         theme.SetStylebox("normal","LineEdit",Box("#152e2b",8));theme.SetStylebox("focus","LineEdit",Box("#1f3e34",8));theme.SetColor("caret_color","LineEdit",Gold);theme.SetColor("selection_color","LineEdit",new("#597c60"));
+        theme.SetStylebox("normal","TextEdit",Surface("#102c27",10,5,true));theme.SetStylebox("focus","TextEdit",Surface("#16392f",10,5,true));theme.SetColor("caret_color","TextEdit",Gold);theme.SetColor("selection_color","TextEdit",new("#48694d"));theme.SetColor("background_color","TextEdit",new("#102c27"));
         theme.SetStylebox("panel","TabContainer",Box("#213d34",12));theme.SetStylebox("tab_selected","TabContainer",Box("#4b6650",10));theme.SetStylebox("tab_unselected","TabContainer",Box("#2b443b",10));
         theme.SetStylebox("panel","PopupMenu",Box("#233e36",10));theme.SetStylebox("hover","PopupMenu",Box("#4b6b53",5));
         theme.SetStylebox("panel","TooltipPanel",Box("#152d29",10));theme.SetColor("font_color","TooltipLabel",Cream);theme.SetFont("font","TooltipLabel",Font);theme.SetFontSize("font_size","TooltipLabel",13);

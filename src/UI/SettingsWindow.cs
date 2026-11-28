@@ -3,12 +3,14 @@ using HttpClient=System.Net.Http.HttpClient;
 using System.Text.Json;
 using Fronglet.Inference;
 using Godot;
+using Fronglet.Simulation;
 namespace Fronglet.UI;
 
-public sealed record SettingsDraft(float Speed=1,float DayLengthSeconds=360,int PopulationCap=40,bool AutosaveEnabled=true,float AutosaveIntervalSeconds=60,float ZoomSensitivity=1,float ObservationSensitivity=1,bool Translation=false,int VoiceLimit=4,float VoiceVolume=.65f,bool ReducedMotion=false)
+public sealed record SettingsDraft(float Speed=1,float DayLengthSeconds=360,int PopulationCap=40,bool AutosaveEnabled=true,float AutosaveIntervalSeconds=60,float ZoomSensitivity=1,float ObservationSensitivity=1,bool Translation=false,int VoiceLimit=4,float VoiceVolume=.65f,bool ReducedMotion=false,bool DevMode=false,PersonalityDefaults? PersonalityDefaults=null,float StartingHunger=30,float StartingEnergy=80,float StartingHealth=100)
 {
     public void Validate()
     {
+        PersonalityDefaults?.Validate();if(!float.IsFinite(StartingHunger)||StartingHunger is <0 or >100||!float.IsFinite(StartingEnergy)||StartingEnergy is <0 or >100||!float.IsFinite(StartingHealth)||StartingHealth is <1 or >100)throw new InvalidDataException("Invalid starting needs.");
         if(!float.IsFinite(Speed)||Speed is <.25f or >4||!float.IsFinite(DayLengthSeconds)||DayLengthSeconds is <60 or >3600||PopulationCap is <1 or >1000||!float.IsFinite(AutosaveIntervalSeconds)||AutosaveIntervalSeconds is <15 or >1800||!float.IsFinite(ZoomSensitivity)||ZoomSensitivity is <.25f or >3||!float.IsFinite(ObservationSensitivity)||ObservationSensitivity is <0 or >3||VoiceLimit is <1 or >8||!float.IsFinite(VoiceVolume)||VoiceVolume is <0 or >1)throw new InvalidDataException("Settings values are outside the supported limits.");
     }
 }
@@ -20,7 +22,8 @@ public partial class SettingsWindow : Window
     private HSlider _speed=null!,_zoom=null!,_observation=null!,_volume=null!;
     private SpinBox _population=null!,_voiceLimit=null!;
     private OptionButton _day=null!,_autosaveInterval=null!;
-    private CheckBox _autosave=null!,_translation=null!,_reducedMotion=null!;
+    private CheckBox _autosave=null!,_translation=null!,_reducedMotion=null!,_devMode=null!;
+    private CreatureDefaultsDraft _creatureDefaults=null!;
     private Button _applyButton=null!,_cancel=null!,_test=null!;
     private Label _message=null!,_connection=null!;
     private Label _cameraSummary=null!,_voiceSummary=null!,_languageSummary=null!;
@@ -32,7 +35,7 @@ public partial class SettingsWindow : Window
     private readonly List<float> _dayValues=[],_autosaveValues=[];
     public void Initialize(SettingsDraft initial,Func<SettingsDraft,Task> apply,Action openModels,ModelProfile[] profiles,bool worldActive,CancellationToken token=default)
     {
-        initial.Validate();_apply=apply;_profiles=profiles;_life=CancellationTokenSource.CreateLinkedTokenSource(token);_initialized=true;Title="Fronglet · Settings";Theme=GameUi.CreateTheme();Size=new(1080,760);MinSize=new(760,580);Transient=true;Exclusive=true;CloseRequested+=Close;
+        initial.Validate();_creatureDefaults=new(initial.PersonalityDefaults??Fronglet.Simulation.PersonalityDefaults.Standard,initial.StartingHunger,initial.StartingEnergy,initial.StartingHealth);_apply=apply;_profiles=profiles;_life=CancellationTokenSource.CreateLinkedTokenSource(token);_initialized=true;Title="Fronglet · Settings";Theme=GameUi.CreateTheme();Size=new(1080,760);MinSize=new(760,580);Transient=true;Exclusive=true;CloseRequested+=Close;
         var backdrop=new ColorRect{Color=new("#14382e"),MouseFilter=Control.MouseFilterEnum.Ignore};AddChild(backdrop);backdrop.SetAnchorsAndOffsetsPreset(Control.LayoutPreset.FullRect);
         var frame=GameUi.Panel(Vector2.Zero,Vector2.Zero,"#14382e");AddChild(frame);frame.SetAnchorsAndOffsetsPreset(Control.LayoutPreset.FullRect);
         var layout=new VBoxContainer();layout.AddThemeConstantOverride("separation",12);frame.AddChild(layout);
@@ -41,6 +44,7 @@ public partial class SettingsWindow : Window
         var close=GameUi.Button("×",Close);close.TooltipText="Close without applying changes";close.CustomMinimumSize=new(40,38);heading.AddChild(close);
         _pages=new TabContainer{SizeFlagsVertical=Control.SizeFlags.ExpandFill};_pages.AddThemeFontSizeOverride("font_size",16);layout.AddChild(_pages);
         var gameplay=Page("Gameplay");var graphics=Page("Graphics");var audio=Page("Audio");var models=Page("Models");var accessibility=Page("Accessibility");
+        foreach(var pair in new[]{(0,"world"),(1,"graphics"),(2,"audio"),(3,"cube"),(4,"accessibility")}){_pages.SetTabIcon(pair.Item1,GameIcons.Get(pair.Item2));_pages.SetTabIconMaxWidth(pair.Item1,20);}
         var overview=new GridContainer{Columns=2,SizeFlagsHorizontal=Control.SizeFlags.ExpandFill};overview.AddThemeConstantOverride("h_separation",15);gameplay.AddChild(overview);
         var left=new VBoxContainer{SizeFlagsHorizontal=Control.SizeFlags.ExpandFill,CustomMinimumSize=new(430,0)};left.AddThemeConstantOverride("separation",15);var right=new VBoxContainer{SizeFlagsHorizontal=Control.SizeFlags.ExpandFill,CustomMinimumSize=new(430,0)};right.AddThemeConstantOverride("separation",15);overview.AddChild(left);overview.AddChild(right);frame.Resized+=()=>overview.Columns=frame.Size.X<960?1:2;
         var simulation=Section(left,"Simulation");_speed=Slider(simulation,"Simulation speed",.25,4,.25,initial.Speed,v=>$"{v:0.00}×");
@@ -48,6 +52,7 @@ public partial class SettingsWindow : Window
         _population=Number(simulation,"Population cap",1,1000,initial.PopulationCap);var save=Section(left,"Keeping your world");_autosave=new CheckBox{Text="Enable autosave",ButtonPressed=initial.AutosaveEnabled};save.AddChild(_autosave);
         _autosaveInterval=Choices(save,"Save interval",_autosaveValues,[15,30,60,180,300,600,1800],initial.AutosaveIntervalSeconds,seconds=>seconds<60?$"Every {seconds:0} seconds":$"Every {seconds/60:0.#} "+(seconds==60?"minute":"minutes"));_autosaveInterval.Disabled=!initial.AutosaveEnabled;_autosave.Toggled+=enabled=>_autosaveInterval.Disabled=!enabled;
         Note(save,worldActive?"These changes are saved with this world. Its previous saves retain their own settings.":"These are defaults for new worlds. Existing saved worlds keep their own settings.");
+        var creatures=Section(left,"New creatures");creatures.AddChild(GameUi.Button("Personality and starting needs",()=>{var editor=new PopulationDefaultsWindow();AddChild(editor);editor.Initialize(_creatureDefaults,draft=>_creatureDefaults=draft);GameUi.Popup(editor,new(760,760));}));_devMode=new CheckBox{Text="Developer mode · individual editing",ButtonPressed=initial.DevMode};creatures.AddChild(_devMode);
         var camera=Section(graphics,"Camera & movement");_zoom=Slider(camera,"Camera zoom sensitivity",.25,3,.05,initial.ZoomSensitivity,v=>$"{v:0.00}×");_reducedMotion=new CheckBox{Text="Reduce ambient motion",ButtonPressed=initial.ReducedMotion};camera.AddChild(_reducedMotion);Note(camera,"Reduces decorative movement and particles. Creature walking, facing and physical drops still work normally.");
         var voice=Section(audio,"Voices of the clearing");_volume=Slider(voice,"Creature voice volume",0,1,.05,initial.VoiceVolume,v=>$"{v*100:0}%");_voiceLimit=Number(voice,"Concurrent voices",1,8,initial.VoiceLimit);Note(voice,"Nearby conversations share this positional voice limit. This changes the sound mix, not the number of model requests.");
         var language=Section(accessibility,"Language & conversation");_translation=new CheckBox{Text="Show semantic translations",ButtonPressed=initial.Translation};language.AddChild(_translation);Note(language,"Read the sentences behind the meows in conversation bubbles and memories.");
@@ -66,7 +71,7 @@ public partial class SettingsWindow : Window
     }
     private VBoxContainer Section(VBoxContainer page,string heading)
     {
-        var panel=GameUi.Panel(Vector2.Zero,Vector2.Zero,"#193b2f");page.AddChild(panel);var box=new VBoxContainer();box.AddThemeConstantOverride("separation",10);panel.AddChild(box);box.AddChild(GameUi.Eyebrow(heading));return box;
+        var box=new VBoxContainer();box.AddThemeConstantOverride("separation",12);page.AddChild(box);box.AddChild(GameUi.Eyebrow(heading));box.AddChild(new HSeparator());return box;
     }
     private Label Summary(VBoxContainer parent,string heading,string value,int page,string buttonText)
     {var box=Section(parent,heading);var text=GameUi.Label(value,13,GameUi.Muted);text.AutowrapMode=TextServer.AutowrapMode.WordSmart;box.AddChild(text);box.AddChild(GameUi.Button(buttonText,()=>SelectCategory(page)));return text;}
@@ -83,7 +88,7 @@ public partial class SettingsWindow : Window
     {
         values.AddRange(choices);if(!values.Contains(value))values.Add(value);values.Sort();var field=new OptionButton{SizeFlagsHorizontal=Control.SizeFlags.ExpandFill};foreach(float item in values)field.AddItem(label(item));field.Select(values.IndexOf(value));Row(box,text).AddChild(field);return field;
     }
-    private SettingsDraft Read()=>new((float)_speed.Value,_dayValues[_day.Selected],(int)_population.Value,_autosave.ButtonPressed,_autosaveValues[_autosaveInterval.Selected],(float)_zoom.Value,(float)_observation.Value,_translation.ButtonPressed,(int)_voiceLimit.Value,(float)_volume.Value,_reducedMotion.ButtonPressed);
+    private SettingsDraft Read()=>new((float)_speed.Value,_dayValues[_day.Selected],(int)_population.Value,_autosave.ButtonPressed,_autosaveValues[_autosaveInterval.Selected],(float)_zoom.Value,(float)_observation.Value,_translation.ButtonPressed,(int)_voiceLimit.Value,(float)_volume.Value,_reducedMotion.ButtonPressed,_devMode.ButtonPressed,_creatureDefaults.Personality,_creatureDefaults.Hunger,_creatureDefaults.Energy,_creatureDefaults.Health);
     public void SelectCategory(int category){if(category<0||category>=_pages.GetTabCount())throw new ArgumentOutOfRangeException(nameof(category));_pages.CurrentTab=category;}
     private async void Apply()
     {
