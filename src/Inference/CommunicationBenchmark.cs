@@ -9,10 +9,12 @@ using System.Text.Json;
 namespace Fronglet.Inference;
 
 public sealed record BenchmarkProgress(string Phase, int Completed, int Total, int ActiveRequests, long KnownPromptTokens, long KnownOutputTokens);
+public sealed record BenchmarkParticipant(Guid Id,string Name,string RegistryId);
+public sealed record BenchmarkAssignment(Guid Id,string Name,string RegistryId,string ApiModelId,bool EnableThinking,int ReasoningTokenBudget,int MaxOutputTokens);
 public sealed record BenchmarkRequestResult(
     Guid ParticipantId, string Name, Guid PartnerId, int Round, string RegistryId, string ApiModelId,
     bool WasDispatched, bool Success, string? Speech, string? ReceivedMessage, string? Error,
-    double LatencyMs, int? PromptTokens, int? OutputTokens, int? ReasoningTokens, string? FinishReason);
+    double LatencyMs, int? PromptTokens, int? OutputTokens, int? ReasoningTokens, string? FinishReason,ModelRequestBudget? Budget=null);
 public sealed record BackendModelObservation(string RegistryId, string ApiModelId, string Endpoint,
     int? ParallelPredictions, int? ContextLength, bool? KvCacheOnGpu, string Status);
 public sealed record GpuSample(double ElapsedSeconds, int Index, string Name, double? UtilizationPercent, double? UsedMemoryMiB, double? TotalMemoryMiB);
@@ -22,6 +24,7 @@ public sealed record BenchmarkTokenUsage(long KnownPromptTokens, long KnownOutpu
     public long? TotalPromptTokens => RequestsWithPromptUsage == DispatchedRequests ? KnownPromptTokens : null;
     public long? TotalOutputTokens => RequestsWithOutputUsage == DispatchedRequests ? KnownOutputTokens : null;
     public long? TotalReasoningTokens => RequestsWithReasoningUsage == DispatchedRequests ? KnownReasoningTokens : null;
+    public long? TotalVisibleTokens=>TotalOutputTokens is {} completion&&TotalReasoningTokens is {} reasoning&&completion>=reasoning?completion-reasoning:null;
 }
 public sealed record BenchmarkReport(
     DateTimeOffset StartedUtc, int Participants, int PlannedRequests, int RequestsDispatched, int SuccessfulRequests,
@@ -29,24 +32,28 @@ public sealed record BenchmarkReport(
     int PeakClientHttpRequests, double ElapsedSeconds, double? MedianLatencyMs, double? P95LatencyMs,
     double? OutputTokensPerSecond, BenchmarkTokenUsage Tokens, bool WasCanceled, string StopReason,
     BackendModelObservation[] BackendModels, GpuSample[] GpuSamples, string GpuTelemetryStatus,
-    string Interpretation, BenchmarkRequestResult[] Requests)
+    string Interpretation, BenchmarkRequestResult[] Requests,string Topology="pairs",BenchmarkAssignment[]? Assignments=null)
 {
     public string ToSummary()
     {
         static string Total(long? total, long known, int covered, int requests) => total?.ToString(CultureInfo.InvariantCulture)
             ?? $"unknown total ({known} reported across {covered}/{requests} requests)";
         var text = new StringBuilder();
-        text.AppendLine($"{Participants}-Frong communication test · {Participants} independent participants");
-        text.AppendLine($"Two-way communication: {ParticipantsCommunicatingBothRounds}/{Participants} Frongs; {SuccessfulPairedConversations}/{Participants / 2} pairs");
+        text.AppendLine(Participants==1?"Current setup · one-participant generation probe":$"{Participants}-Frong communication test · {Participants} independent participants");
+        if(Topology=="ring")text.AppendLine($"Ring exchange: {ParticipantsCommunicatingBothRounds}/{Participants} Frongs completed both waves");
+        else if(Participants>1)text.AppendLine($"Two-way communication: {ParticipantsCommunicatingBothRounds}/{Participants} Frongs; {SuccessfulPairedConversations}/{Participants / 2} pairs");
+        else text.AppendLine("This probes generation only; it cannot establish communication between creatures.");
         text.AppendLine($"HTTP requests: {SuccessfulRequests} successful, {FailedRequests} failed, {SkippedRequests} skipped / {PlannedRequests} planned");
         text.AppendLine($"Elapsed: {ElapsedSeconds:F2}s · peak client HTTP requests: {PeakClientHttpRequests}");
         text.AppendLine(MedianLatencyMs.HasValue ? $"Successful request latency: median {MedianLatencyMs:F0}ms · p95 {P95LatencyMs:F0}ms" : "Successful request latency: unavailable");
         text.AppendLine("Prompt tokens: " + Total(Tokens.TotalPromptTokens, Tokens.KnownPromptTokens, Tokens.RequestsWithPromptUsage, RequestsDispatched));
-        text.AppendLine("Output tokens: " + Total(Tokens.TotalOutputTokens, Tokens.KnownOutputTokens, Tokens.RequestsWithOutputUsage, RequestsDispatched));
+        text.AppendLine("Completion tokens: " + Total(Tokens.TotalOutputTokens, Tokens.KnownOutputTokens, Tokens.RequestsWithOutputUsage, RequestsDispatched));
         text.AppendLine("Reasoning tokens: " + Total(Tokens.TotalReasoningTokens, Tokens.KnownReasoningTokens, Tokens.RequestsWithReasoningUsage, RequestsDispatched));
+        text.AppendLine("Visible output tokens: "+(Tokens.TotalVisibleTokens?.ToString(CultureInfo.InvariantCulture)??"unknown because completion/reasoning usage is incomplete"));
         text.AppendLine(OutputTokensPerSecond.HasValue ? $"Aggregate output throughput: {OutputTokensPerSecond:F1} tokens/s" : "Aggregate output throughput: unknown because some usage is missing");
         foreach (var backend in BackendModels)
             text.AppendLine($"{backend.ApiModelId}: backend parallel={backend.ParallelPredictions?.ToString() ?? "unknown"}, context={backend.ContextLength?.ToString() ?? "unknown"}, KV on GPU={backend.KvCacheOnGpu?.ToString() ?? "unknown"}");
+        foreach(var assignment in (Assignments??[]).GroupBy(a=>(a.RegistryId,a.ApiModelId,a.EnableThinking,a.ReasoningTokenBudget,a.MaxOutputTokens)))text.AppendLine($"{assignment.Key.ApiModelId}: {assignment.Count()} participants · thinking {(assignment.Key.EnableThinking?"on":"off")} · reasoning allowance {assignment.Key.ReasoningTokenBudget} · visible allowance {assignment.Key.MaxOutputTokens}");
         foreach (var gpu in GpuSamples.GroupBy(s => (s.Index, s.Name)))
         {
             var utilization = gpu.Where(s => s.UtilizationPercent.HasValue).Select(s => s.UtilizationPercent!.Value).ToArray();
@@ -56,7 +63,7 @@ public sealed record BenchmarkReport(
         text.AppendLine(GpuTelemetryStatus);
         if (StopReason.Length > 0) text.AppendLine(StopReason);
         text.AppendLine(Interpretation);
-        var errors = Requests.Where(r => r.WasDispatched && !r.Success).Select(r => r.Error).Distinct().Take(3).ToArray();
+        var errors = Requests.Where(r => !r.Success).Select(r => r.Error).Distinct().Take(3).ToArray();
         foreach (var error in errors) text.AppendLine("Failure: " + error);
         return text.ToString().TrimEnd();
     }
@@ -68,16 +75,31 @@ public static class CommunicationBenchmark
     private static readonly HttpClient Http = new(new SocketsHttpHandler { MaxConnectionsPerServer = 200 })
         { Timeout = Timeout.InfiniteTimeSpan };
 
-    public static async Task<BenchmarkReport> RunAsync(ModelProfile[] profiles, int participants = 50,
+    public static Task<BenchmarkReport> RunAsync(ModelProfile[] profiles, int participants = 50,
         IProgress<BenchmarkProgress>? progress = null, CancellationToken token = default)
     {
         if (participants is < 2 or > 200 || participants % 2 != 0) throw new ArgumentOutOfRangeException(nameof(participants), "Use an even population between 2 and 200.");
         if (profiles.Length == 0 || profiles.Any(p => string.IsNullOrWhiteSpace(p.ApiModelId) || !Uri.TryCreate(p.Endpoint, UriKind.Absolute, out var uri) || uri.Scheme is not ("http" or "https")))
             throw new ArgumentException("Valid configured API profiles are required.", nameof(profiles));
-        token.ThrowIfCancellationRequested();
         var orderedProfiles = profiles.OrderBy(p => p.RegistryId, StringComparer.Ordinal).ToArray();
         var actors = Enumerable.Range(0, participants).Select(i => new Actor(Guid.NewGuid(), $"Bii-{i + 1:00}", orderedProfiles[i % orderedProfiles.Length])).ToArray();
-        var backend = await ObserveBackendAsync(orderedProfiles, token).ConfigureAwait(false);
+        return RunActorsAsync(orderedProfiles,actors,true,progress,token);
+    }
+    public static Task<BenchmarkReport> RunForSetupAsync(ModelProfile[] profiles,IReadOnlyList<BenchmarkParticipant> participants,IProgress<BenchmarkProgress>? progress=null,CancellationToken token=default)
+    {
+        if(participants.Count is <1 or >1000||participants.Any(p=>p==null||p.Id==Guid.Empty||string.IsNullOrWhiteSpace(p.Name)||p.Name.Length>100)||participants.Select(p=>p.Id).Distinct().Count()!=participants.Count)throw new ArgumentException("Select one to 1000 distinct living participants.",nameof(participants));
+        var configured=ModelConfigurationStore.NormalizeAndValidate(profiles).ToDictionary(p=>p.RegistryId);
+        if(participants.Any(p=>!configured.ContainsKey(p.RegistryId)))throw new ArgumentException("Every participant must reference a configured model profile.",nameof(participants));
+        var actors=participants.Select(p=>new Actor(p.Id,p.Name,configured[p.RegistryId])).ToArray();
+        return RunActorsAsync(actors.Select(a=>a.Profile).DistinctBy(p=>p.RegistryId).ToArray(),actors,false,progress,token);
+    }
+    private static async Task<BenchmarkReport> RunActorsAsync(ModelProfile[] profiles,Actor[] actors,bool stress,IProgress<BenchmarkProgress>? progress,CancellationToken token)
+    {
+        token.ThrowIfCancellationRequested();int participants=actors.Length,planned=participants==1?1:participants*2;
+        int PartnerIndex(int index,int round)=>participants==1?-1:participants%2==0?index^1:round==1?(index+1)%participants:(index-1+participants)%participants;
+        string topology=participants==1?"single":participants%2==0?"pairs":"ring";
+        var limits=stress?null:profiles.ToDictionary(p=>p.RegistryId,p=>new SemaphoreSlim(p.ConcurrencyLimit));
+        var backend = await ObserveBackendAsync(profiles, token).ConfigureAwait(false);
         var started = DateTimeOffset.UtcNow;
         var timer = Stopwatch.StartNew();
         using var deadline = CancellationTokenSource.CreateLinkedTokenSource(token);
@@ -90,43 +112,47 @@ public static class CommunicationBenchmark
         int active = 0, peak = 0, completed = 0;
         long promptTokens = 0, outputTokens = 0;
 
-        void Notify(string phase) => progress?.Report(new(phase, Volatile.Read(ref completed), participants * 2,
+        void Notify(string phase) => progress?.Report(new(phase, Volatile.Read(ref completed), planned,
             Volatile.Read(ref active), Interlocked.Read(ref promptTokens), Interlocked.Read(ref outputTokens)));
 
         async Task<BenchmarkRequestResult> SendAsync(int index, int round, BenchmarkRequestResult? partnerGreeting, Task startGate)
         {
             await startGate.ConfigureAwait(false);
-            var actor = actors[index]; var partner = actors[index ^ 1]; var profile = actor.Profile;
+            var actor = actors[index];int partnerIndex=PartnerIndex(index,round);Actor? partner=partnerIndex<0?null:actors[partnerIndex];var profile = actor.Profile;
             if (runToken.IsCancellationRequested || (round == 2 && partnerGreeting is not { Success: true }))
             {
                 Interlocked.Increment(ref completed); Notify("Finishing");
-                return new(actor.Id, actor.Name, partner.Id, round, profile.RegistryId, profile.ApiModelId, false, false, null,
+                return new(actor.Id, actor.Name, partner?.Id??Guid.Empty, round, profile.RegistryId, profile.ApiModelId, false, false, null,
                     partnerGreeting?.Speech, runToken.IsCancellationRequested ? "Canceled before dispatch." : "No valid partner greeting was available.", 0, null, null, null, null);
             }
             using var requestTimeout = CancellationTokenSource.CreateLinkedTokenSource(runToken);
-            requestTimeout.CancelAfter(TimeSpan.FromSeconds(Math.Clamp(profile.RequestTimeoutSeconds * 3, 30, 180)));
-            string situation = round == 1
-                ? $"You are beside a small pond with {partner.Name}. Greet them and share one observation."
-                : $"{partner.Name} said: {partnerGreeting!.Speech}\nReply directly to their message.";
+            string situation=partner==null?"You are observing your surroundings. Share one brief observation; no other participant is present.":round==1?$"You meet {partner.Name}. Greet them and ask about something that interests them.":$"{partner.Name} said: {partnerGreeting!.Speech}\nReply directly to their message.";
+            string instruction=$"You are {actor.Name}, a small Frong.\n"+ModelRequestPolicy.SystemInstruction(profile,(partner==null?"Share one short sentence.":$"Speak one short sentence to {partner.Name}.")+" At most 12 words. Reply JSON with speech only.");
+            situation+="\n"+profile.SocialPrompt;
+            ModelRequestBudget allowance;
+            try{allowance=ModelRequestPolicy.Budget(profile,"benchmark",instruction+"\n"+situation,profile.MaxOutputTokens,backend.FirstOrDefault(b=>b.RegistryId==profile.RegistryId)?.ContextLength);}
+            catch(ModelResponseException error){Interlocked.Increment(ref completed);Notify("Configuration unavailable");return new(actor.Id,actor.Name,partner?.Id??Guid.Empty,round,profile.RegistryId,profile.ApiModelId,false,false,null,partnerGreeting?.Speech,error.Message,0,null,null,null,null);}
             var body = new
             {
                 model = profile.ApiModelId,
                 messages = new[] {
-                    new { role = "system", content = $"You are {actor.Name}, a small Frong. Speak one short sentence to {partner.Name}, at most 12 words. Reply JSON with speech only. /no_think" },
+                    new { role = "system", content = instruction },
                     new { role = "user", content = situation }
                 },
-                temperature = profile.Temperature, max_tokens = Math.Clamp(profile.MaxOutputTokens, 16, 96), stream = false,
-                reasoning_effort = "none", enable_thinking = false, chat_template_kwargs = new { enable_thinking = false },
+                temperature = profile.Temperature,top_p=profile.TopP,max_tokens=allowance.TotalTokenLimit,stream=false,
+                reasoning_effort=profile.EnableThinking?"low":"none",enable_thinking=profile.EnableThinking,chat_template_kwargs=new{enable_thinking=profile.EnableThinking},
                 response_format = new { type = "json_schema", json_schema = new { name = "frong_benchmark_speech", strict = true,
                     schema = new { type = "object", properties = new { speech = new { type = "string", maxLength = 100 } }, required = new[] { "speech" }, additionalProperties = false } } }
             };
             int? usedPrompt = null, usedOutput = null, usedReasoning = null;
             string? finish = null;
             var latency = Stopwatch.StartNew();
-            int current = Interlocked.Increment(ref active);
-            UpdatePeak(ref peak, current); Notify($"Round {round}/2");
+            bool admitted=false,dispatched=false;SemaphoreSlim? limiter=limits?.GetValueOrDefault(profile.RegistryId);
             try
             {
+                if(limiter!=null){await limiter.WaitAsync(runToken);admitted=true;}
+                requestTimeout.CancelAfter(TimeSpan.FromSeconds(stress?Math.Clamp(profile.RequestTimeoutSeconds*3,30,180):profile.RequestTimeoutSeconds));
+                int current=Interlocked.Increment(ref active);dispatched=true;UpdatePeak(ref peak,current);Notify(participants==1?"Probing current model":$"Round {round}/2");
                 using var response = await Http.PostAsJsonAsync(profile.Endpoint.TrimEnd('/') + "/chat/completions", body, requestTimeout.Token).ConfigureAwait(false);
                 if (!response.IsSuccessStatusCode) throw new HttpRequestException($"HTTP {(int)response.StatusCode} from configured model.");
                 using var json = JsonDocument.Parse(await response.Content.ReadAsStringAsync(requestTimeout.Token).ConfigureAwait(false));
@@ -140,21 +166,21 @@ public static class CommunicationBenchmark
                 if (usedOutput.HasValue) Interlocked.Add(ref outputTokens, usedOutput.Value);
                 if (root.GetProperty("model").GetString() != profile.ApiModelId) throw new InvalidDataException("Server substituted a different model.");
                 var choice = root.GetProperty("choices")[0]; finish = choice.GetProperty("finish_reason").GetString();
-                if (finish == "length") throw new InvalidDataException("Speech response exhausted its output token budget.");
+                if (finish == "length") throw new InvalidDataException($"Speech response exhausted {allowance.TotalTokenLimit} total tokens (visible {allowance.VisibleTokenAllowance}, reasoning allowance {allowance.ReasoningTokenAllowance}).");
                 using var content = JsonDocument.Parse(choice.GetProperty("message").GetProperty("content").GetString() ?? "");
                 string speech = content.RootElement.GetProperty("speech").GetString() ?? "";
                 if (string.IsNullOrWhiteSpace(speech) || speech.Length > 100) throw new InvalidDataException("Invalid speech payload.");
-                return new(actor.Id, actor.Name, partner.Id, round, profile.RegistryId, profile.ApiModelId, true, true,
-                    speech, partnerGreeting?.Speech, null, latency.Elapsed.TotalMilliseconds, usedPrompt, usedOutput, usedReasoning, finish);
+                return new(actor.Id, actor.Name, partner?.Id??Guid.Empty, round, profile.RegistryId, profile.ApiModelId, true, true,
+                    speech, partnerGreeting?.Speech, null, latency.Elapsed.TotalMilliseconds, usedPrompt, usedOutput, usedReasoning, finish,allowance);
             }
             catch (Exception e) when (e is HttpRequestException or OperationCanceledException or JsonException or InvalidDataException or KeyNotFoundException or InvalidOperationException or IndexOutOfRangeException)
             {
                 string reason = e is OperationCanceledException ? (runToken.IsCancellationRequested ? "Test canceled or overall deadline reached." : "Request timed out.") : e.Message;
                 if (reason.Length > 240) reason = reason[..240];
-                return new(actor.Id, actor.Name, partner.Id, round, profile.RegistryId, profile.ApiModelId, true, false,
-                    null, partnerGreeting?.Speech, reason, latency.Elapsed.TotalMilliseconds, usedPrompt, usedOutput, usedReasoning, finish);
+                return new(actor.Id, actor.Name, partner?.Id??Guid.Empty, round, profile.RegistryId, profile.ApiModelId, dispatched, false,
+                    null, partnerGreeting?.Speech, reason, latency.Elapsed.TotalMilliseconds, usedPrompt, usedOutput, usedReasoning, finish,allowance);
             }
-            finally { Interlocked.Decrement(ref active); Interlocked.Increment(ref completed); Notify($"Round {round}/2"); }
+            finally {if(dispatched)Interlocked.Decrement(ref active);if(admitted)limiter!.Release();Interlocked.Increment(ref completed);Notify(participants==1?"Finished probe":$"Round {round}/2");}
         }
 
         // RunContinuationsAsynchronously releases all independent participants without a serial caller loop.
@@ -163,7 +189,7 @@ public static class CommunicationBenchmark
         Notify("Dispatching greetings"); firstGate.SetResult();
         var first = await Task.WhenAll(firstTasks).ConfigureAwait(false);
         var secondGate = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
-        var secondTasks = Enumerable.Range(0, participants).Select(i => SendAsync(i, 2, first[i ^ 1], secondGate.Task)).ToArray();
+        var secondTasks = Enumerable.Range(0,participants==1?0:participants).Select(i=>SendAsync(i,2,first[PartnerIndex(i,2)],secondGate.Task)).ToArray();
         Notify("Dispatching replies"); secondGate.SetResult();
         var second = await Task.WhenAll(secondTasks).ConfigureAwait(false);
         timer.Stop(); gpuStop.Cancel();
@@ -172,20 +198,22 @@ public static class CommunicationBenchmark
         var dispatched = requests.Where(r => r.WasDispatched).ToArray();
         var valid = requests.Where(r => r.Success).ToArray();
         var latencySamples = valid.Select(r => r.LatencyMs).Order().ToArray();
-        var participantsDone = Enumerable.Range(0, participants).Count(i => first[i].Success && second[i].Success && first[i ^ 1].Success);
-        var conversationsDone = Enumerable.Range(0, participants / 2).Count(i => first[i * 2].Success && first[i * 2 + 1].Success && second[i * 2].Success && second[i * 2 + 1].Success);
+        var participantsDone=participants==1?0:Enumerable.Range(0,participants).Count(i=>first[i].Success&&second[i].Success&&first[PartnerIndex(i,2)].Success);
+        var conversationsDone=topology=="pairs"?Enumerable.Range(0,participants/2).Count(i=>first[i*2].Success&&first[i*2+1].Success&&second[i*2].Success&&second[i*2+1].Success):0;
         var totals = new BenchmarkTokenUsage(dispatched.Sum(r => (long)(r.PromptTokens ?? 0)), dispatched.Sum(r => (long)(r.OutputTokens ?? 0)), dispatched.Sum(r => (long)(r.ReasoningTokens ?? 0)),
             dispatched.Count(r => r.PromptTokens.HasValue), dispatched.Count(r => r.OutputTokens.HasValue), dispatched.Count(r => r.ReasoningTokens.HasValue), dispatched.Length);
         var samples = gpuSamples.OrderBy(s => s.ElapsedSeconds).ThenBy(s => s.Index).ToArray();
         string gpuStatus = samples.Length > 0 ? "GPU readings are device-wide nvidia-smi samples; other applications may contribute."
             : "GPU telemetry unavailable: " + (gpuErrors.FirstOrDefault() ?? "No samples returned.");
-        string interpretation = $"This test submits up to {participants} concurrent client HTTP requests, bypassing gameplay client limits. Backend parallel values describe its actual configured prediction slots. GPU utilization and KV-cache offload do not establish model weight placement or prove {participants} simultaneous GPU predictions. The two waves exercise message delivery and replies, not semantic conversation quality or sustained ecosystem performance.";
+        string interpretation=participants==1?"This is one isolated generation probe, not a two-creature conversation or ecosystem benchmark.":stress?$"This stress test submits up to {participants} concurrent client HTTP requests, bypassing gameplay client limits.":$"This isolated current-setup test routes {participants} participants through their actual assigned profiles and respects each configured client concurrency limit.";
+        interpretation+=" Backend parallel values describe configured prediction slots. Device-wide GPU utilization and KV-cache offload do not establish weight placement or simultaneous GPU predictions. This is not a sustained ecosystem or semantic-quality benchmark.";
         string stopped = token.IsCancellationRequested ? "Stopped by cancellation." : deadline.IsCancellationRequested ? "Stopped at the three-minute overall deadline." : "";
         Notify("Finished");
-        return new(started, participants, participants * 2, dispatched.Length, valid.Length, dispatched.Count(r => !r.Success), requests.Count(r => !r.WasDispatched),
+        foreach(var limiter in limits?.Values??Enumerable.Empty<SemaphoreSlim>())limiter.Dispose();
+        return new(started, participants, planned, dispatched.Length, valid.Length, dispatched.Count(r => !r.Success), requests.Count(r => !r.WasDispatched),
             participantsDone, conversationsDone, peak, timer.Elapsed.TotalSeconds, Percentile(latencySamples, .5), Percentile(latencySamples, .95),
             totals.TotalOutputTokens.HasValue && timer.Elapsed.TotalSeconds > 0 ? totals.TotalOutputTokens.Value / timer.Elapsed.TotalSeconds : null,
-            totals, deadline.IsCancellationRequested, stopped, backend, samples, gpuStatus, interpretation, requests);
+            totals, deadline.IsCancellationRequested, stopped, backend, samples, gpuStatus, interpretation, requests,topology,actors.Select(a=>new BenchmarkAssignment(a.Id,a.Name,a.Profile.RegistryId,a.Profile.ApiModelId,a.Profile.EnableThinking,a.Profile.ReasoningTokenBudget,a.Profile.MaxOutputTokens)).ToArray());
     }
 
     private static async Task<BackendModelObservation[]> ObserveBackendAsync(ModelProfile[] profiles, CancellationToken token)

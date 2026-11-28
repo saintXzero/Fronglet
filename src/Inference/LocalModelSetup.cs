@@ -8,6 +8,8 @@ namespace Fronglet.Inference;
 public static class LocalModelSetup
 {
     private static readonly SemaphoreSlim SetupGate=new(1,1);
+    private static readonly ModelLeaseManager Leases=new(new CliModelControl());
+    public static IReadOnlyList<string> OwnedModelIds=>Leases.OwnedModelIds;
     internal static bool UsesManagedEndpoint(string endpoint)=>string.Equals(endpoint.TrimEnd('/'),"http://127.0.0.1:1244/v1",StringComparison.Ordinal);
 
     /// <summary>Leaves already loaded models and every other endpoint unchanged. A missing CLI permits server JIT loading.</summary>
@@ -19,23 +21,11 @@ public static class LocalModelSetup
         string cli=Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.UserProfile),".lmstudio","bin","lms.exe");
         if(local.Length==0 || !OperatingSystem.IsWindows() || !File.Exists(cli))return Array.Empty<string>();
         await SetupGate.WaitAsync(cancellationToken);
-        try
-        {
-            var loaded=ParseLoadedIdentifiers(await RunCliAsync(cli,["ps","--json"],TimeSpan.FromSeconds(15),cancellationToken));
-            var added=new List<string>();
-            foreach(var profile in local)
-            {
-                cancellationToken.ThrowIfCancellationRequested();
-                if(loaded.Contains(profile.ApiModelId))continue;
-                await RunCliAsync(cli,["load",profile.ApiModelId,"--identifier",profile.ApiModelId,"--context-length",profile.ContextLength.ToString(CultureInfo.InvariantCulture),"--parallel",profile.ConcurrencyLimit.ToString(CultureInfo.InvariantCulture),"--yes"],TimeSpan.FromMinutes(3),cancellationToken);
-                loaded=ParseLoadedIdentifiers(await RunCliAsync(cli,["ps","--json"],TimeSpan.FromSeconds(15),cancellationToken));
-                if(!loaded.Contains(profile.ApiModelId))throw new InvalidOperationException("Bionic did not report the requested loaded identifier: "+profile.ApiModelId);
-                added.Add(profile.ApiModelId);
-            }
-            return added;
-        }
-        finally{SetupGate.Release();}
+        try{return await Leases.EnsureLoadedAsync(local,cancellationToken);}finally{SetupGate.Release();}
     }
+    /// <summary>Call after cognition stops. Only instances created by this game process are released; pre-existing user models are preserved.</summary>
+    public static async Task<IReadOnlyList<string>> ReleaseOwnedAsync(CancellationToken cancellationToken=default)
+    {await SetupGate.WaitAsync(cancellationToken);try{return await Leases.ReleaseOwnedAsync(cancellationToken);}finally{SetupGate.Release();}}
 
     internal static HashSet<string> ParseLoadedIdentifiers(string json)
     {
@@ -72,5 +62,12 @@ public static class LocalModelSetup
             try{if(!process.HasExited)process.Kill(entireProcessTree:false);}catch(InvalidOperationException){}
             throw;
         }
+    }
+    private sealed class CliModelControl : IModelControl
+    {
+        private string Cli=>Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.UserProfile),".lmstudio","bin","lms.exe");
+        public async Task<HashSet<string>> LoadedAsync(CancellationToken token)=>ParseLoadedIdentifiers(await RunCliAsync(Cli,["ps","--json"],TimeSpan.FromSeconds(10),token));
+        public async Task LoadAsync(ModelProfile profile,CancellationToken token)=>await RunCliAsync(Cli,["load",profile.ApiModelId,"--identifier",profile.ApiModelId,"--context-length",profile.ContextLength.ToString(CultureInfo.InvariantCulture),"--parallel",profile.ConcurrencyLimit.ToString(CultureInfo.InvariantCulture),"--ttl","600","--yes"],TimeSpan.FromMinutes(3),token);
+        public async Task UnloadAsync(string identifier,CancellationToken token)=>await RunCliAsync(Cli,["unload",identifier],TimeSpan.FromSeconds(15),token);
     }
 }

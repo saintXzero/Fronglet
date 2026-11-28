@@ -5,6 +5,7 @@ using Fronglet.Simulation;
 using Fronglet.Persistence;
 using Fronglet.Audio;
 
+if(args.Length==2&&args[0]=="--current-setup"){await CurrentSetupRun.RunAsync(args[1]);return;}
 if(args.Any(a=>a.StartsWith("--soak"))){await EcosystemRun.RunAsync(args.Contains("--soak-final"),args.Contains("--soak-policy"));return;}
 
 int checks = 0;
@@ -144,7 +145,9 @@ GroupConversationChecks.Run(Check);
 LifecycleChecks.Run(Check);
 AppraisalChecks.Run(Check);
 PreferenceChecks.Run(Check);
+DeveloperChecks.Run(Check);
 await LocalProviderChecks.RunAsync(Check);
+await ModelRuntimeChecks.RunAsync(Check);
 SaveLibraryChecks.Run(Check);
 await BenchmarkProtocolChecks.RunAsync(Check);
 Console.WriteLine($"ALL {checks} CORE CHECKS PASSED");

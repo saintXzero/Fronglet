@@ -20,10 +20,14 @@ public sealed record ModelProfile
     public int MaxFrongs { get; init; } = 40;
     public float TopP { get; init; } = .9f;
     public bool EnableThinking { get; init; }
+    public int ReasoningTokenBudget { get; init; } = 2048;
+    public string SystemPrompt { get; init; } = "You are an independent small living creature with your own needs, personality and relationships. Learn who nearby individuals are. Be curious, ask meaningful questions and develop friendships or disagreements through what actually happens. Do not invent shared memories or repeat the same topic.";
+    public string SocialPrompt { get; init; } = "Ask about the other creature's experiences, preferences, plans or feelings. Share something specific you actually noticed. Let the topic develop and avoid repetitive generic reassurances. You may disagree, request help, listen or leave.";
     public void Validate()
     {
         if (RegistryId is not ("ground-default" or "sun-default") || string.IsNullOrWhiteSpace(ApiModelId) || !Uri.TryCreate(Endpoint,UriKind.Absolute,out var uri) || uri.Scheme is not ("http" or "https") || !string.IsNullOrEmpty(uri.UserInfo) || !string.IsNullOrEmpty(uri.Query) || !string.IsNullOrEmpty(uri.Fragment) || ConcurrencyLimit is < 1 or > 50 || RequestTimeoutSeconds is < 1 or > 180 || ContextLength is < 512 or > 32768 || MaxFrongs is < 0 or > 1000 || MaxOutputTokens is < 16 or > 512 || !float.IsFinite(Temperature) || Temperature is < 0 or > 2 || !float.IsFinite(TopP) || TopP is <= 0 or > 1)
             throw new InvalidDataException("Invalid model profile: " + RegistryId);
+        if(ReasoningTokenBudget is <0 or >8192 || SystemPrompt is null || SocialPrompt is null || SystemPrompt.Length>4000 || SocialPrompt.Length>2000)throw new InvalidDataException("Invalid reasoning allowance or editable prompts: "+RegistryId);
     }
 }
 public sealed class ModelResponseException(string category,string stage,string message) : Exception(category+" ["+stage+"]: "+message)
@@ -40,9 +44,12 @@ public sealed class LocalInferenceProvider : IInferenceProvider
     private readonly Dictionary<string,ModelProfile> _profiles;
     private readonly Dictionary<string,SemaphoreSlim> _limits;
     private readonly ConcurrentDictionary<string,long> _failureReasons=new(),_responseFailures=new();
-    private long _completed,_failed,_httpRequests,_discoveryRequests,_retries,_outputTokens,_inputTokens,_reasoningTokens,_inputUsageResponses,_outputUsageResponses,_reasoningUsageResponses;
+    private readonly ConcurrentDictionary<string,int> _loadedContexts=new();
+    private readonly ConcurrentDictionary<string,long> _warningReasons=new();
+    private long _completed,_failed,_httpRequests,_discoveryRequests,_retries,_outputTokens,_inputTokens,_reasoningTokens,_visibleTokens,_inputUsageResponses,_outputUsageResponses,_reasoningUsageResponses,_visibleUsageResponses;
     private double _lastLatency;
     private ModelFailure? _lastFailure;
+    private ModelRequestBudget? _lastRequestBudget;
     public string Label=>"LIVE · configured API · individual creature cognition";
     public long Completed=>Interlocked.Read(ref _completed);
     public long Failed=>Interlocked.Read(ref _failed);
@@ -56,9 +63,12 @@ public sealed class LocalInferenceProvider : IInferenceProvider
     public long? InputTokens=>Interlocked.Read(ref _inputUsageResponses)==HttpRequests?ReportedInputTokens:null;
     public long? TotalOutputTokens=>Interlocked.Read(ref _outputUsageResponses)==HttpRequests?OutputTokens:null;
     public long? ReasoningTokens=>Interlocked.Read(ref _reasoningUsageResponses)==HttpRequests?Interlocked.Read(ref _reasoningTokens):null;
+    public long? VisibleOutputTokens=>Interlocked.Read(ref _visibleUsageResponses)==HttpRequests?Interlocked.Read(ref _visibleTokens):null;
     public IReadOnlyDictionary<string,long> FailureReasons=>new Dictionary<string,long>(_failureReasons);
     public IReadOnlyDictionary<string,long> ResponseFailures=>new Dictionary<string,long>(_responseFailures);
     public ModelFailure? LastFailure=>Volatile.Read(ref _lastFailure);
+    public ModelRequestBudget? LastRequestBudget=>Volatile.Read(ref _lastRequestBudget);
+    public IReadOnlyDictionary<string,long> WarningReasons=>new Dictionary<string,long>(_warningReasons);
     public double LastLatencyMs=>Volatile.Read(ref _lastLatency);
     public LocalInferenceProvider(IEnumerable<ModelProfile> profiles,HttpClient? httpClient=null)
     {
@@ -78,6 +88,25 @@ public sealed class LocalInferenceProvider : IInferenceProvider
             using var json=JsonDocument.Parse(await response.Content.ReadAsStringAsync(timeout.Token));
             var ids=json.RootElement.GetProperty("data").EnumerateArray().Select(m=>m.GetProperty("id").GetString()).ToHashSet();
             foreach(var profile in group)if(!ids.Contains(profile.ApiModelId))throw new InvalidOperationException("Bionic does not list required model "+profile.ApiModelId+". Load it before entering the world.");
+        }
+        await RefreshLoadedContextsAsync(token);
+    }
+    public async Task RefreshLoadedContextsAsync(CancellationToken token)
+    {
+        foreach(var group in _profiles.Values.Where(p=>LocalModelSetup.UsesManagedEndpoint(p.Endpoint)).GroupBy(p=>p.Endpoint))
+        {
+            try
+            {
+                using var deadline=CancellationTokenSource.CreateLinkedTokenSource(token);deadline.CancelAfter(TimeSpan.FromSeconds(2));
+                var uri=new UriBuilder(group.Key){Path="/api/v1/models",Query="",Fragment=""}.Uri;
+                Interlocked.Increment(ref _discoveryRequests);using var response=await _http.GetAsync(uri,deadline.Token);response.EnsureSuccessStatusCode();
+                using var json=JsonDocument.Parse(await response.Content.ReadAsStringAsync(deadline.Token));
+                foreach(var model in json.RootElement.GetProperty("models").EnumerateArray())
+                    if(model.TryGetProperty("loaded_instances",out var instances))foreach(var instance in instances.EnumerateArray())
+                        if(instance.TryGetProperty("id",out var id)&&instance.TryGetProperty("config",out var config)&&config.TryGetProperty("context_length",out var length)&&length.TryGetInt32(out int contextLength)&&contextLength>=512)
+                            foreach(var profile in group.Where(p=>p.ApiModelId==id.GetString()))_loadedContexts[profile.RegistryId]=contextLength;
+            }
+            catch(Exception error)when(error is HttpRequestException or JsonException or KeyNotFoundException or InvalidOperationException or OperationCanceledException){token.ThrowIfCancellationRequested();}
         }
     }
     public async Task<Decision> DecideAsync(DecisionContext context,CancellationToken cancellationToken)
@@ -101,7 +130,7 @@ public sealed class LocalInferenceProvider : IInferenceProvider
                 string prompt=ActionPrompt(context,actions);
                 string action=await RequestStructuredAsync(profile,"action",profile.EnableThinking?profile.MaxOutputTokens:Math.Min(32,profile.MaxOutputTokens),(budget,retry)=>new
                 {
-                    model=profile.ApiModelId,messages=new[]{new{role="system",content="You are a small living creature making your own choices. Reply exactly JSON with one action field. /no_think"},new{role="user",content=prompt+(retry?"\nReturn one allowed action in complete JSON. No explanation.":"")}},
+                    model=profile.ApiModelId,messages=new[]{new{role="system",content=ModelRequestPolicy.SystemInstruction(profile,"Reply exactly JSON with one action field.")},new{role="user",content=prompt+(retry?"\nReturn one allowed action in complete JSON. No explanation.":"")}},
                     temperature=retry?0:profile.Temperature,top_p=profile.TopP,max_tokens=budget,stream=false,reasoning_effort=profile.EnableThinking?"low":"none",enable_thinking=profile.EnableThinking,chat_template_kwargs=new{enable_thinking=profile.EnableThinking},
                     response_format=new{type="json_schema",json_schema=new{name="frong_action",strict=true,schema=new{type="object",properties=new{action=new{type="string",@enum=actions}},required=new[]{"action"},additionalProperties=false}}}
                 },content=>
@@ -151,11 +180,11 @@ public sealed class LocalInferenceProvider : IInferenceProvider
         string prompt="You are "+c.Name+", a "+c.Species+" Frong, speaking to "+c.Nearby!.Name+".\n"+(c.ConversationMessage is {} heard?"They said: "+heard+"\n":"Start a friendly conversation.\n")+
             (c.RecentMemory is {} memory?"Your memory: "+memory+"\n":"")+(c.Awareness.Length==0?"":"What you know: "+c.Awareness+"\n")+c.Personality+"\n"+
             "Recipients: all = whole group; "+string.Join(", ",people.Select((p,i)=>"p"+i+" = "+p.Name))+".\n"+(c.ConversationMode?"You may leave if uninterested, hungry, tired or afraid: leave true with empty speech. Otherwise leave false.\n":"You are starting a conversation. Set leave false.\n")+
-            $"Hunger {(int)c.Hunger}, energy {(int)c.Energy}. One short natural sentence, no more than 12 words and 100 characters.";
+            profile.SocialPrompt+"\n"+$"Hunger {(int)c.Hunger}, energy {(int)c.Energy}. One short natural sentence, no more than 12 words and 100 characters.";
         int initial=profile.EnableThinking?profile.MaxOutputTokens:Math.Min(96,profile.MaxOutputTokens);
         return RequestStructuredAsync(profile,"speech",initial,(budget,retry)=>new
         {
-            model=profile.ApiModelId,messages=new[]{new{role="system",content="You are a small living creature. Reply complete JSON with speech, leave and to fields. /no_think"},new{role="user",content=prompt+(retry?"\nPrevious output was incomplete or malformed. Reply with the three JSON fields and a very short sentence.":"")}},
+            model=profile.ApiModelId,messages=new[]{new{role="system",content=ModelRequestPolicy.SystemInstruction(profile,"Reply complete JSON with speech, leave and to fields.")},new{role="user",content=prompt+(retry?"\nPrevious output was incomplete or malformed. Reply with the three JSON fields and a very short sentence.":"")}},
             temperature=retry?0:profile.Temperature,top_p=profile.TopP,max_tokens=budget,stream=false,reasoning_effort=profile.EnableThinking?"low":"none",enable_thinking=profile.EnableThinking,chat_template_kwargs=new{enable_thinking=profile.EnableThinking},
             response_format=new{type="json_schema",json_schema=new{name="frong_speech",strict=true,schema=new{type="object",properties=new{speech=new{type="string",maxLength=100},leave=new{type="boolean",@enum=c.ConversationMode?new[]{false,true}:new[]{false}},to=new{type="string",@enum=recipients}},required=new[]{"speech","leave","to"},additionalProperties=false}}}
         },content=>
@@ -176,11 +205,17 @@ public sealed class LocalInferenceProvider : IInferenceProvider
         {
             try
             {
+                var preliminary=JsonSerializer.SerializeToElement(body(budget,attempt>0));
+                string promptText=string.Join("\n",preliminary.GetProperty("messages").EnumerateArray().Select(m=>m.GetProperty("content").GetString()));
+                var allowance=ModelRequestPolicy.Budget(profile,stage,promptText,budget,_loadedContexts.GetValueOrDefault(profile.RegistryId,profile.ContextLength));
+                Volatile.Write(ref _lastRequestBudget,allowance);
+                if(allowance.ContextLimited)_warningReasons.AddOrUpdate("ContextLimitedAllowance",1,(_,count)=>count+1);
                 Interlocked.Increment(ref _httpRequests);
-                using var response=await _http.PostAsJsonAsync(profile.Endpoint.TrimEnd('/')+"/chat/completions",body(budget,attempt>0),token);
+                using var response=await _http.PostAsJsonAsync(profile.Endpoint.TrimEnd('/')+"/chat/completions",body(allowance.TotalTokenLimit,attempt>0),token);
                 response.EnsureSuccessStatusCode();
                 using var envelope=ParseJson(await response.Content.ReadAsStringAsync(token),stage);
                 var root=envelope.RootElement;RecordUsage(root);
+                if(!profile.EnableThinking&&root.ValueKind==JsonValueKind.Object&&root.TryGetProperty("usage",out var used)&&used.ValueKind==JsonValueKind.Object&&used.TryGetProperty("completion_tokens_details",out var details)&&details.ValueKind==JsonValueKind.Object&&ReportedCount(details,"reasoning_tokens") is >0)_warningReasons.AddOrUpdate("BackendReasoningWhileDisabled",1,(_,count)=>count+1);
                 if(root.ValueKind!=JsonValueKind.Object)throw new ModelResponseException("InvalidResponse",stage,"Expected an object completion envelope.");
                 if(!root.TryGetProperty("model",out var model)||model.ValueKind!=JsonValueKind.String)throw new ModelResponseException("InvalidResponse",stage,"The server omitted the model identifier.");
                 if(model.GetString()!=profile.ApiModelId)throw new ModelResponseException("ModelMismatch",stage,"The server returned a different model; substitution was refused.");
@@ -188,7 +223,7 @@ public sealed class LocalInferenceProvider : IInferenceProvider
                 var choice=choices[0];
                 if(choice.ValueKind!=JsonValueKind.Object)throw new ModelResponseException("InvalidResponse",stage,"Expected an object completion choice.");
                 if(!choice.TryGetProperty("finish_reason",out var finish)||finish.ValueKind!=JsonValueKind.String)throw new ModelResponseException("InvalidResponse",stage,"The completion has no finish reason.");
-                if(finish.GetString()=="length")throw new ModelResponseException("TruncatedModelResponse",stage,"The completion exhausted its "+budget+" token output budget.");
+                if(finish.GetString()=="length")throw new ModelResponseException("TruncatedModelResponse",stage,"The completion exhausted "+allowance.TotalTokenLimit+" total generation tokens (visible allowance "+allowance.VisibleTokenAllowance+", reasoning allowance "+allowance.ReasoningTokenAllowance+"). "+(profile.EnableThinking?"Increase the reasoning allowance or available context; hidden reasoning is never used as the answer.":"Thinking was disabled in this request; check the host's effective reasoning setting if it still generated reasoning."));
                 if(finish.GetString()!="stop")throw new ModelResponseException("InvalidResponse",stage,"Unsupported completion finish reason: "+finish.GetString());
                 if(choice.ValueKind!=JsonValueKind.Object||!choice.TryGetProperty("message",out var message)||message.ValueKind!=JsonValueKind.Object||!message.TryGetProperty("content",out var content)||content.ValueKind!=JsonValueKind.String)throw new ModelResponseException("InvalidResponse",stage,"The completion contains no visible string content.");
                 using var parsed=ParseJson(content.GetString()??"",stage);return parse(parsed.RootElement);
@@ -209,7 +244,11 @@ public sealed class LocalInferenceProvider : IInferenceProvider
         if(root.ValueKind!=JsonValueKind.Object||!root.TryGetProperty("usage",out var usage)||usage.ValueKind!=JsonValueKind.Object)return;
         if(ReportedCount(usage,"prompt_tokens") is {} input){Interlocked.Add(ref _inputTokens,input);Interlocked.Increment(ref _inputUsageResponses);}
         if(ReportedCount(usage,"completion_tokens") is {} output){Interlocked.Add(ref _outputTokens,output);Interlocked.Increment(ref _outputUsageResponses);}
-        if(usage.TryGetProperty("completion_tokens_details",out var details)&&details.ValueKind==JsonValueKind.Object&&ReportedCount(details,"reasoning_tokens") is {} reasoning){Interlocked.Add(ref _reasoningTokens,reasoning);Interlocked.Increment(ref _reasoningUsageResponses);}
+        if(usage.TryGetProperty("completion_tokens_details",out var details)&&details.ValueKind==JsonValueKind.Object&&ReportedCount(details,"reasoning_tokens") is {} reasoning)
+        {
+            Interlocked.Add(ref _reasoningTokens,reasoning);Interlocked.Increment(ref _reasoningUsageResponses);
+            if(ReportedCount(usage,"completion_tokens") is {} completion&&completion>=reasoning){Interlocked.Add(ref _visibleTokens,completion-reasoning);Interlocked.Increment(ref _visibleUsageResponses);}
+        }
     }
     private static long? ReportedCount(JsonElement usage,string name)=>usage.TryGetProperty(name,out var value)&&value.ValueKind==JsonValueKind.Number&&value.TryGetInt64(out long count)&&count>=0?count:null;
 }
