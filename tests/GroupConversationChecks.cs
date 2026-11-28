@@ -85,5 +85,9 @@ public static class GroupConversationChecks
 
         var unlimited=World(8,7);var larger=Open(unlimited);Tick(unlimited,.1);for(int i=2;i<7;i++)unlimited.JoinConversation(unlimited.Creatures[i].Id,larger.Id);
         Check(larger.Participants.Count==7&&unlimited.JoinConversation(unlimited.Creatures[7].Id,larger.Id,true),"group architecture honors larger configured limits instead of hardcoding five members");
+        var pacing=World();var paced=Open(pacing);Tick(pacing,.1);int lineCount=paced.Lines.Count;
+        Check(!Say(pacing,paced,"I respond too early")&&paced.Lines.Count==lineCount,"engine validates turn timing even if an early response is submitted directly");
+        var duplicatedLine=json with{Conversations=json.Conversations.Select(c=>c with{Lines=[c.Lines[0],c.Lines[0] with{Text="Another claim with duplicate ID"}]}).ToList()};
+        Check(Rejects(()=>restored.RestoreGameplay(duplicatedLine)),"saved public messages cannot reuse one identity for different claims");
     }
 }
