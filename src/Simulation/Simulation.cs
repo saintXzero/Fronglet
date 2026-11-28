@@ -19,6 +19,7 @@ public sealed record WorldSettings
     public int SunPopulationCap { get; init; } = 40;
     public int InventorySlots { get; init; } = 6;
     public int MaxConversationParticipants { get; init; } = 5;
+    public bool StartWithEgg {get;init;}
     public static WorldSettings Load(string path)
     {
         var settings = JsonSerializer.Deserialize<WorldSettings>(File.ReadAllText(path), new JsonSerializerOptions { PropertyNameCaseInsensitive = true }) ?? throw new InvalidDataException("Missing world settings.");
@@ -118,7 +119,7 @@ public sealed partial class SimulationWorld
             Creatures.Add(new Frong(Guid.NewGuid(), i == 0 ? "Bii-kru-pi" : i == 1 ? "Wop-tik" : $"Mrr-{i + 1}-bii", species, spawn));
         }
         PlaceFood(new Vector2(370, 320)); PlaceFood(new Vector2(580, 440)); PlaceFood(new Vector2(780, 350));
-        PlaceFood(FindLand(new(730,530)),"berries"); PlaceFood(FindLand(new(850,460)),"mushroom"); GenerateProps();InitializeEconomy();
+        PlaceFood(FindLand(new(730,530)),"berries"); PlaceFood(FindLand(new(850,460)),"mushroom"); GenerateProps();InitializeEconomy();InitializeLifecycle();
     }
     public bool CanWalk(Vector2 p) => Terrain.CanWalk(p);
     public Vector2 FindLand(Vector2 near)
@@ -278,6 +279,7 @@ public sealed partial class SimulationWorld
         if (!float.IsFinite(dt) || dt <= 0 || dt > 1) throw new ArgumentOutOfRangeException(nameof(dt));
         Time += dt;
         StepEconomy(dt);
+        StepLifecycle(dt);
         StepAwareness(dt);
         foreach(var f in Creatures)f.PreviousPosition=f.Position;
         StepConversations(dt);
