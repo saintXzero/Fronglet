@@ -261,7 +261,7 @@ public sealed partial class SimulationWorld
         if(corpse!=null && corpse.PersonalInventory.Items.FirstOrDefault(i=>f.PersonalInventory.CanAdd(i.Kind,1)) is {} possession)
             options.Add(new("loot:"+corpse.Id,"Take "+possession.Kind+" from "+corpse.Name+"'s belongings","loot",corpse.Id,Kind:possession.Kind));
         foreach(var offer in _tradeOffers.Where(o=>o.Status=="pending"&&o.RecipientId==f.Id).Take(1))
-        {options.Add(new("accept:"+offer.Id,"Accept "+offer.Description+". "+EvaluateTrade(f.Id,offer.Id).Reason,"accept",offer.Id));options.Add(new("reject:"+offer.Id,"Decline exchange","reject",offer.Id));}
+        {var evaluation=EvaluateTrade(f.Id,offer.Id);options.Add(new("accept:"+offer.Id,"Accept "+offer.Description+". Assessment: "+(evaluation.Accept?"acceptable. ":"unfavorable. ")+evaluation.Reason,"accept",offer.Id));options.Add(new("reject:"+offer.Id,"Decline exchange","reject",offer.Id));}
         if(f.PersonalInventory.Items.FirstOrDefault(i=>ItemCatalog.IsTool(i.Kind)&&f.Tool!=i.Kind) is {} tool)options.Add(new("equip:"+tool.Kind,"Equip "+tool.Kind,"equip",Kind:tool.Kind));
         var neighbor=Creatures.Where(c=>!c.IsDead&&!c.Held&&NearOwners(f,c)).OrderBy(c=>Vector2.DistanceSquared(c.Position,f.Position)).FirstOrDefault();
         if(neighbor!=null)
@@ -274,7 +274,7 @@ public sealed partial class SimulationWorld
                 else options.Add(new("request:"+neighbor.Id,"Ask "+neighbor.Name+" for "+wanted.Kind,"request",neighbor.Id,WantKind:wanted.Kind,WantQuantity:1));
             }
         }
-        return options;
+        return options.OrderBy(o=>o.Action switch{"consume"=>0,"accept"=>1,"reject"=>2,"drop"=>3,"equip"=>4,"gift" or "trade" or "request"=>5,"take_food"=>6,"stored"=>7,"pickup"=>8,"deposit"=>9,_=>10}).ToArray();
     }
     public bool ApplyEconomyOption(Guid creatureId,string key)
     {

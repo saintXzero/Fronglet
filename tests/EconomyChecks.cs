@@ -99,5 +99,7 @@ public static class EconomyChecks
             conserved&=initialTotals.All(kv=>Count(conservation,kv.Key)==kv.Value)&&conservation.Creatures.All(c=>c.PersonalInventory.UsedSlots<=c.PersonalInventory.Capacity)&&conservation.DroppedItems.Select(item=>item.Id).Distinct().Count()==conservation.DroppedItems.Count;
         }
         Check(conserved,"100 mixed transfers, interrupted exchanges and save/load cycles conserve every item category");
+        var attention=World();a=attention.Creatures[0];b=attention.Creatures[1];attention.PlayerGiveItem(a.Id,"apple");attention.SpawnWorldItem("stone",3,b.Position);attention.SpawnWorldItem("timber",3,b.Position);attention.PlaceFood(b.Position,"berries");var addressed=attention.ProposeTrade(a.Id,b.Id,"apple",1,"",0)!;
+        Check(attention.GetEconomyOptions(b).Take(6).Any(o=>o.Action=="accept"&&o.Label.Contains("acceptable",StringComparison.Ordinal)) && attention.GetEconomyOptions(b).Take(6).Any(o=>o.Action=="reject"),"addressed exchange responses stay in compact cognition ahead of incidental nearby objects");
     }
 }
