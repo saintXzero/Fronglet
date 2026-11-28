@@ -60,19 +60,19 @@ public partial class ModelSettingsWindow : Window
         Exclusive = true;
         CloseRequested += CloseWindow;
 
-        var theme = new Theme();
-        theme.DefaultFontSize = 15;
+        var theme = GameUi.CreateTheme();
+        theme.DefaultFontSize = 14;
         theme.SetColor("font_color", "Label", new Color("#eee6cf"));
         theme.SetColor("font_color", "CheckBox", new Color("#eee6cf"));
         Theme = theme;
 
-        var background = new ColorRect { Color = new("#1d352b"), MouseFilter = Control.MouseFilterEnum.Ignore };
+        var background = new ColorRect { Color = new("#1d3932"), MouseFilter = Control.MouseFilterEnum.Ignore };
         AddChild(background); background.SetAnchorsAndOffsetsPreset(Control.LayoutPreset.FullRect);
         var margin = new MarginContainer();
         AddChild(margin); margin.SetAnchorsAndOffsetsPreset(Control.LayoutPreset.FullRect);
         foreach (string edge in new[] { "left", "right", "top", "bottom" }) margin.AddThemeConstantOverride("margin_" + edge, 22);
         var layout = new VBoxContainer(); layout.AddThemeConstantOverride("separation", 12); margin.AddChild(layout);
-        layout.AddChild(Text("A mind for each kind of Frong", 25));
+        layout.AddChild(Text("Minds of the clearing", 28));
         layout.AddChild(Text("One shared loaded model per type. Every Frong keeps its own context and memories.", 14, "#b8c7ae"));
 
         var tabs = new TabContainer { SizeFlagsVertical = Control.SizeFlags.ExpandFill };
@@ -123,7 +123,7 @@ public partial class ModelSettingsWindow : Window
 
     private static Label Text(string text, int size, string color = "#eee6cf")
     {
-        var label = new Label { Text = text };
+        var label = new Label { Text = text }; label.AddThemeFontOverride("font",GameUi.Font);
         label.AddThemeFontSizeOverride("font_size", size); label.AddThemeColorOverride("font_color", new Color(color)); return label;
     }
     private static void Row(VBoxContainer parent, string caption, Control field)

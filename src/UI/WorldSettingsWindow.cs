@@ -7,8 +7,8 @@ public partial class WorldSettingsWindow : Window
 {
     public void Initialize(WorldSettings settings,string path,Action saved)
     {
-        Title="Fronglet · New-world settings";Size=new(670,650);Transient=true;Exclusive=true;CloseRequested+=QueueFree;
-        var background=new ColorRect{Color=new("#20392d"),MouseFilter=Control.MouseFilterEnum.Ignore};AddChild(background);background.SetAnchorsAndOffsetsPreset(Control.LayoutPreset.FullRect);
+        Theme=GameUi.CreateTheme();Title="Fronglet · New-world settings";Size=new(670,650);Transient=true;Exclusive=true;CloseRequested+=QueueFree;
+        var background=new ColorRect{Color=new("#1d3932"),MouseFilter=Control.MouseFilterEnum.Ignore};AddChild(background);background.SetAnchorsAndOffsetsPreset(Control.LayoutPreset.FullRect);
         var margin=new MarginContainer();AddChild(margin);margin.SetAnchorsAndOffsetsPreset(Control.LayoutPreset.FullRect);foreach(var side in new[]{"top","left","right","bottom"})margin.AddThemeConstantOverride("margin_"+side,22);
         var layout=new VBoxContainer();layout.AddThemeConstantOverride("separation",13);margin.AddChild(layout);
         var title=new Label{Text="A bigger world, from the beginning"};title.AddThemeFontSizeOverride("font_size",24);layout.AddChild(title);

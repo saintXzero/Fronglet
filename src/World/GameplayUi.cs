@@ -6,127 +6,159 @@ namespace Fronglet.World;
 
 public partial class FrongletApp
 {
-    private PanelContainer _toolPanel=null!,_inspector=null!;
+    private PanelContainer _toolPanel=null!,_inspector=null!,_noticePanel=null!;
     private VBoxContainer _toolContents=null!,_inspectorContents=null!;
     private Guid? _selectedBuilding,_relationship;
-    private string _inspectorTab="overview",_openTools="";
+    private string _inspectorTab="overview",_openTools="",_lastNotice="";
+    private string _basketCategory="food";
+    private ulong _noticeAt;
     private Label? _liveDetails;
+    private ProgressBar? _needHealth,_needFood,_needEnergy;
     private ToolbarIcon _timeIcon=null!;
+    private readonly Dictionary<string,ToolbarIcon> _toolbar=[];
     private static void Clear(Control parent){foreach(Node child in parent.GetChildren()){parent.RemoveChild(child);child.QueueFree();}}
     private void BuildGameUi()
     {
-        _gameUi=new Control{MouseFilter=Control.MouseFilterEnum.Ignore,Visible=false};_hud.AddChild(_gameUi);_gameUi.SetAnchorsAndOffsetsPreset(Control.LayoutPreset.FullRect);
-        var menu=GameUi.Button("Menu",ToggleMenu);menu.Position=new(1320,20);menu.Size=new(96,40);_gameUi.AddChild(menu);
-        var row=new HBoxContainer{Position=new(548,804),Size=new(344,64)};row.AddThemeConstantOverride("separation",6);_gameUi.AddChild(row);
-        foreach(var pair in new[]{("time","Time and speed"),("tools","World tools"),("hand","Hand and knife"),("inventory","Inventory and food"),("buildings","Buildings")})
-        {string name=pair.Item1;var icon=new ToolbarIcon{Icon=name,TooltipText=pair.Item2};if(name=="time")_timeIcon=icon;icon.Pressed+=()=>ShowTools(name);row.AddChild(icon);}
-        _status=GameUi.Label("",14);_status.Position=new(470,770);_status.Size=new(950,28);_status.ClipText=true;_gameUi.AddChild(_status);
-        _toolPanel=GameUi.Panel(new(548,450),new(344,340));_toolPanel.Visible=false;_gameUi.AddChild(_toolPanel);_toolContents=new VBoxContainer();_toolContents.AddThemeConstantOverride("separation",6);_toolPanel.AddChild(_toolContents);
-        _inspector=GameUi.Panel(new(20,450),new(420,425));_inspector.Visible=false;_gameUi.AddChild(_inspector);
-        var scroll=new ScrollContainer{CustomMinimumSize=new(390,390)};_inspector.AddChild(scroll);_inspectorContents=new VBoxContainer{SizeFlagsHorizontal=Control.SizeFlags.ExpandFill};_inspectorContents.AddThemeConstantOverride("separation",8);scroll.AddChild(_inspectorContents);
-        _diagnostics=GameUi.Label("",13);_diagnostics.Position=new(20,80);_diagnostics.Visible=false;_gameUi.AddChild(_diagnostics);
-        BuildPauseMenu();
+        _gameUi=new Control{MouseFilter=Control.MouseFilterEnum.Ignore,Visible=false,Theme=GameUi.CreateTheme()};_hud.AddChild(_gameUi);_gameUi.SetAnchorsAndOffsetsPreset(Control.LayoutPreset.FullRect);
+        var menu=GameUi.Button("≡  Menu",ToggleMenu);menu.Position=new(1284,20);menu.Size=new(132,42);_gameUi.AddChild(menu);
+        var toolbar=GameUi.Panel(new(508,789),new(424,96),"#1a332e");_gameUi.AddChild(toolbar);var row=new HBoxContainer();row.AddThemeConstantOverride("separation",7);toolbar.AddChild(row);
+        foreach(var pair in new[]{("time","Time · pause and speed"),("tools","World · trees, land and translation"),("hand","Hand · pick up, drop or use a tool"),("inventory","Items · unlimited observer offerings"),("buildings","Build · homes and places to work")})
+        {string name=pair.Item1;var icon=new ToolbarIcon{Icon=name,TooltipText=pair.Item2};if(name=="time")_timeIcon=icon;_toolbar[name]=icon;icon.Pressed+=()=>ShowTools(name);row.AddChild(icon);}
+        _noticePanel=GameUi.Panel(new(969,792),new(447,82),"#19352ee8");_noticePanel.MouseFilter=Control.MouseFilterEnum.Ignore;_gameUi.AddChild(_noticePanel);
+        _status=GameUi.Label("",13);_status.AutowrapMode=TextServer.AutowrapMode.WordSmart;_status.CustomMinimumSize=new(418,0);_noticePanel.AddChild(_status);
+        _toolPanel=GameUi.Panel(new(508,410),new(424,365));_toolPanel.Visible=false;_gameUi.AddChild(_toolPanel);_toolContents=new VBoxContainer();_toolContents.AddThemeConstantOverride("separation",8);_toolPanel.AddChild(_toolContents);
+        _inspector=GameUi.Panel(new(20,420),new(421,456));_inspector.Visible=false;_gameUi.AddChild(_inspector);
+        var scroll=new ScrollContainer{CustomMinimumSize=new(390,420),HorizontalScrollMode=ScrollContainer.ScrollMode.Disabled};_inspector.AddChild(scroll);_inspectorContents=new VBoxContainer{SizeFlagsHorizontal=Control.SizeFlags.ExpandFill};_inspectorContents.AddThemeConstantOverride("separation",10);scroll.AddChild(_inspectorContents);
+        _diagnostics=GameUi.Label("",13);_diagnostics.Position=new(20,80);_diagnostics.Visible=false;_gameUi.AddChild(_diagnostics);BuildPauseMenu();
     }
     private void BuildPauseMenu()
     {
-        var shade=new ColorRect{Color=new(.02f,.05f,.035f,.82f)};shade.SetAnchorsAndOffsetsPreset(Control.LayoutPreset.FullRect);_gameUi.AddChild(shade);_menu=shade;
-        var panel=GameUi.Panel(new(460,80),new(520,730));shade.AddChild(panel);var box=new VBoxContainer();box.AddThemeConstantOverride("separation",10);panel.AddChild(box);
-        box.AddChild(GameUi.Label("fronglet",44));_menuMode=GameUi.Label("",14,GameUi.Muted);_menuMode.AutowrapMode=TextServer.AutowrapMode.WordSmart;_menuMode.CustomMinimumSize=new(460,58);box.AddChild(_menuMode);
-        _enterButton=GameUi.Button("Return to world",StartWorld,true);box.AddChild(_enterButton);
-        box.AddChild(GameUi.Button("Save game now",SaveWorld));box.AddChild(GameUi.Button("Rollback · last three saves",()=>{if(_entry!=null)ShowBackups(_entry.Id);}));
-        box.AddChild(GameUi.Button("This world's model settings",ShowModels));box.AddChild(GameUi.Button("Creature voices",ShowAudioSettings));
-        box.AddChild(GameUi.Button("50-Frong GPU communication test",ShowBenchmark));box.AddChild(GameUi.Button("Save and return to main menu",ReturnToHub));
-        box.AddChild(GameUi.Button("Save and exit",async()=>{if(await SaveCurrentAsync())GetTree().Quit();}));
-        box.AddChild(GameUi.Label("Game time pauses while this menu is open.",13,GameUi.Muted));
+        var shade=new ColorRect{Color=new(.02f,.06f,.05f,.82f)};shade.SetAnchorsAndOffsetsPreset(Control.LayoutPreset.FullRect);_gameUi.AddChild(shade);_menu=shade;
+        var panel=GameUi.Panel(new(448,70),new(544,760));shade.AddChild(panel);var box=new VBoxContainer();box.AddThemeConstantOverride("separation",12);panel.AddChild(box);
+        box.AddChild(GameUi.Eyebrow("The clearing is resting"));box.AddChild(GameUi.Label("A moment, kept.",33));_menuMode=GameUi.Label("",13,GameUi.Muted);_menuMode.AutowrapMode=TextServer.AutowrapMode.WordSmart;_menuMode.CustomMinimumSize=new(495,52);box.AddChild(_menuMode);
+        _enterButton=GameUi.Button("Return to the clearing",StartWorld,true);_enterButton.CustomMinimumSize=new(0,45);box.AddChild(_enterButton);
+        var saves=new HBoxContainer();saves.AddThemeConstantOverride("separation",10);box.AddChild(saves);var save=GameUi.Button("Save this moment",SaveWorld);save.SizeFlagsHorizontal=Control.SizeFlags.ExpandFill;saves.AddChild(save);var rollback=GameUi.Button("Previous saves",()=>{if(_entry!=null)ShowBackups(_entry.Id);});rollback.TooltipText="Restore any of the last three saves. Your current moment is kept as a backup.";rollback.SizeFlagsHorizontal=Control.SizeFlags.ExpandFill;saves.AddChild(rollback);
+        box.AddChild(GameUi.Eyebrow("World settings"));box.AddChild(GameUi.Button("Creature minds · models and API",ShowModels));box.AddChild(GameUi.Button("Voices and sound",ShowAudioSettings));
+        box.AddChild(GameUi.Button("Communication performance test",ShowBenchmark));box.AddChild(new Control{CustomMinimumSize=new(0,8)});
+        box.AddChild(GameUi.Button("Save and return to your worlds",ReturnToHub));box.AddChild(GameUi.Button("Save and leave",async()=>{if(await SaveCurrentAsync())GetTree().Quit();}));
+        var foot=GameUi.Label("Time stands still while this menu is open.\nEach world remembers three previous saves.",13,GameUi.Muted);foot.AddThemeConstantOverride("line_spacing",5);box.AddChild(foot);
     }
     private void CloseTools(){_toolPanel.Visible=false;_openTools="";}
     private void ShowTools(string name)
     {
         if(_menu.Visible)return;if(_openTools==name){CloseTools();return;}_openTools=name;_toolPanel.Visible=true;Clear(_toolContents);
         void Choice(string text,Action action)=>_toolContents.AddChild(GameUi.Button(text,()=>{action();CloseTools();}));
-        _toolContents.AddChild(GameUi.Label(name switch{"time"=>"Time","hand"=>"The observer",_=>char.ToUpper(name[0])+name[1..]},23));
+        _toolContents.AddChild(GameUi.Eyebrow(name switch{"inventory"=>"The observer's basket","buildings"=>"Make room for their lives","hand"=>"A gentle hand · or otherwise",_=>"A little help from above"}));
+        _toolContents.AddChild(GameUi.Label(name switch{"time"=>"Passing time","tools"=>"Tend the island","hand"=>"Your touch","inventory"=>"Offer something","buildings"=>"Places to belong",_=>name},24));
         switch(name)
         {
             case "time":
-                _toolContents.AddChild(GameUi.Label($"Day {_world.DayNumber} · {_world.ClockMinutes/60:00}:{_world.ClockMinutes%60:00}",16));
-                Choice(_paused?"Resume":"Pause",()=>_paused=!_paused);foreach(float speed in new[]{1f,2f,4f})Choice(speed+"×",()=>{_speed=speed;_paused=false;});break;
+                _toolContents.AddChild(GameUi.Label($"Day {_world.DayNumber}   {_world.ClockMinutes/60:00}:{_world.ClockMinutes%60:00}",17,GameUi.Gold));Choice(_paused?"▶  Let time pass":"Ⅱ  Pause the clearing",()=>_paused=!_paused);
+                var speeds=new HBoxContainer();speeds.AddThemeConstantOverride("separation",8);_toolContents.AddChild(speeds);foreach(float speed in new[]{1f,2f,4f}){var button=GameUi.Button(speed+"×",()=>{_speed=speed;_paused=false;CloseTools();},_speed==speed);button.SizeFlagsHorizontal=Control.SizeFlags.ExpandFill;speeds.AddChild(button);}break;
             case "tools":
-                Choice("Mark trees for timber",()=>SetTool("trees"));Choice("Add land east",()=>ExpandWorld(true));Choice("Add land south",()=>ExpandWorld(false));
-                Choice(_view.ShowGrid?"Hide plots":"Show plots",()=>_view.ShowGrid=!_view.ShowGrid);
-                Choice(_translation?"Translation: on":"Translation: off",()=>{_translation=!_translation;_view.TranslationEnabled=_translation;RebuildInspector();});Choice("Find the Frongs",FocusFrongs);break;
-            case "hand":Choice("Hand · lift and drop",()=>SetTool("hand"));Choice("Knife · stab",()=>SetTool("knife"));break;
+                Choice("Mark trees for timber",()=>SetTool("trees"));var land=new HBoxContainer();land.AddThemeConstantOverride("separation",8);_toolContents.AddChild(land);
+                var east=GameUi.Button("Grow east →",()=>{ExpandWorld(true);CloseTools();});east.SizeFlagsHorizontal=Control.SizeFlags.ExpandFill;land.AddChild(east);var south=GameUi.Button("Grow south ↓",()=>{ExpandWorld(false);CloseTools();});south.SizeFlagsHorizontal=Control.SizeFlags.ExpandFill;land.AddChild(south);
+                Choice(_view.ShowGrid?"Plot outlines · on":"Plot outlines · off",()=>_view.ShowGrid=!_view.ShowGrid);Choice(_translation?"Translation · on":"Translation · off",()=>{_translation=!_translation;_view.TranslationEnabled=_translation;RebuildInspector();});Choice("Find the Frongs",FocusFrongs);break;
+            case "hand":Choice("Hand · hold, carry and drop",()=>SetTool("hand"));Choice("Knife · wound a Frong",()=>SetTool("knife"));_toolContents.AddChild(GameUi.Label("Drag empty ground to look around.\nClick outside a Frong to close its story.",13,GameUi.Muted));break;
             case "inventory":
-                var resources=GameUi.Label($"Timber {_world.Inventory.GetValueOrDefault("timber")}  ·  Stone {_world.Inventory.GetValueOrDefault("stone")}\nAxes {_world.Inventory.GetValueOrDefault("axe")}  ·  Rods {_world.Inventory.GetValueOrDefault("fishing_rod")}  ·  Weapons {_world.Inventory.GetValueOrDefault("weapon")}",14);_toolContents.AddChild(resources);
-                foreach(string food in SimulationWorld.FoodTypes){string kind=food;Choice(kind.Replace('_',' ')+" · "+_world.Inventory.GetValueOrDefault(kind),()=>{_foodKind=kind;SetTool("food");});}break;
-            case "buildings":foreach(string building in SimulationWorld.BuildingKinds){string kind=building;Choice(kind+" · "+SimulationWorld.BuildingTimberCost(kind)+" timber",()=>SetTool(kind));}break;
+                _toolContents.AddChild(GameUi.Label("Unlimited offerings · their belongings stay their own.",12,GameUi.Muted));
+                var categories=new HBoxContainer();categories.AddThemeConstantOverride("separation",6);_toolContents.AddChild(categories);
+                foreach(string category in new[]{"food","tools","resources"}){string selected=category;var categoryButton=GameUi.Button(char.ToUpper(category[0])+category[1..],()=>{_basketCategory=selected;_openTools="";ShowTools("inventory");},_basketCategory==category);categoryButton.SizeFlagsHorizontal=Control.SizeFlags.ExpandFill;categoryButton.AddThemeFontSizeOverride("font_size",12);categories.AddChild(categoryButton);}
+                var grid=new GridContainer{Columns=3,SizeFlagsHorizontal=Control.SizeFlags.ExpandFill};_toolContents.AddChild(grid);
+                string[] offerings=_basketCategory switch{"tools"=>["axe","knife","weapon","fishing_rod"],"resources"=>["timber","stone"],_=>SimulationWorld.FoodTypes};
+                foreach(string offering in offerings){string kind=offering;var tile=new ItemTile{Kind=kind,Quantity="∞",SizeFlagsHorizontal=Control.SizeFlags.ExpandFill};tile.TooltipText="Offer "+kind.Replace('_',' ')+" on clear land. Your basket is unlimited.";tile.Pressed+=()=>{_foodKind=kind;SetTool(SimulationWorld.FoodTypes.Contains(kind)?"food":"item");CloseTools();};grid.AddChild(tile);}break;
+            case "buildings":
+                foreach(string building in SimulationWorld.BuildingKinds){string kind=building;var row=new HBoxContainer();var icon=new BuildingGlyph{Kind=kind,CustomMinimumSize=new(62,56)};row.AddChild(icon);var button=GameUi.Button(char.ToUpper(kind[0])+kind[1..],()=>{SetTool(kind);CloseTools();});button.CustomMinimumSize=new(280,56);button.SizeFlagsHorizontal=Control.SizeFlags.ExpandFill;row.AddChild(button);_toolContents.AddChild(row);}
+                _toolContents.AddChild(GameUi.Label("Supplies are unlimited. Click a finished place\nwith the hand to assign residents or work.",12,GameUi.Muted));break;
         }
-        _toolPanel.ResetSize();_toolPanel.Position=new(548,Math.Max(150,790-_toolPanel.Size.Y));
+        _toolPanel.CustomMinimumSize=new(424,0);_toolPanel.Size=new(424,0);_toolPanel.ResetSize();CallDeferred(MethodName.PositionToolPalette);
     }
+    private void PositionToolPalette()=>_toolPanel.Position=new(508,Math.Max(80,775-_toolPanel.Size.Y));
     private void RebuildInspector()
     {
-        Clear(_inspectorContents);_liveDetails=null;
-        var f=_world?.Creatures.Find(f=>f.Id==_selected);var b=_world?.Buildings.Find(b=>b.Id==_selectedBuilding);
-        _inspector.Visible=f!=null||b!=null;if(!_inspector.Visible)return;
-        if(b!=null){BuildBuildingInspector(b);return;}
-        _inspectorContents.AddChild(GameUi.Label(f!.Name,26));
-        var tabs=new HBoxContainer();_inspectorContents.AddChild(tabs);
-        foreach(var tab in new[]{"overview","relationships","work"}){string current=tab;var button=GameUi.Button(char.ToUpper(tab[0])+tab[1..],()=>{_inspectorTab=current;RebuildInspector();});button.AddThemeFontSizeOverride("font_size",12);tabs.AddChild(button);}
-        if(_inspectorTab=="overview")
+        Clear(_inspectorContents);_liveDetails=null;_needHealth=_needFood=_needEnergy=null;var f=_world?.Creatures.Find(f=>f.Id==_selected);var b=_world?.Buildings.Find(b=>b.Id==_selectedBuilding);_inspector.Visible=f!=null||b!=null;if(!_inspector.Visible)return;if(b!=null){BuildBuildingInspector(b);return;}
+        var header=new HBoxContainer();header.AddThemeConstantOverride("separation",12);header.AddChild(new FrongPortrait{Species=f!.Species,Hurt=f.Bleeding>0||f.IsDead});var identity=new VBoxContainer{SizeFlagsHorizontal=Control.SizeFlags.ExpandFill};identity.AddChild(GameUi.Eyebrow(f.Species+" Frong"));identity.AddChild(GameUi.Label(f.Name,23));identity.AddChild(GameUi.Label(f.IsDead?"Remembered":f.Held?"In your hands":f.Action.Replace('_',' '),13,GameUi.Muted));header.AddChild(identity);_inspectorContents.AddChild(header);
+        var tabs=new HBoxContainer();tabs.AddThemeConstantOverride("separation",4);_inspectorContents.AddChild(tabs);
+        foreach(var tab in new[]{("overview","Life"),("relationships","Bonds"),("inventory","Items"),("mind","Mind"),("work","Work")}){string current=tab.Item1;var button=GameUi.Button(tab.Item2,()=>{_inspectorTab=current;RebuildInspector();},_inspectorTab==current);button.SizeFlagsHorizontal=Control.SizeFlags.ExpandFill;button.AddThemeFontSizeOverride("font_size",12);tabs.AddChild(button);}
+        switch(_inspectorTab)
         {
-            _liveDetails=GameUi.Label("",15);_liveDetails.AutowrapMode=TextServer.AutowrapMode.WordSmart;_liveDetails.CustomMinimumSize=new(365,130);_inspectorContents.AddChild(_liveDetails);
-            _inspectorContents.AddChild(GameUi.Label("Recent memories",16,GameUi.Muted));
-            foreach(var memory in f.Memories.TakeLast(3).Reverse())AddWrapped(_translation?memory.Text:"A memory · enable Translation to read",14);
-        }
-        else if(_inspectorTab=="relationships")
-        {
-            if(f.Relationships.Count==0)AddWrapped("No relationships yet. Conversations form memories and change affinity.");
-            foreach(var pair in f.Relationships.OrderByDescending(p=>p.Value))
-            {
-                var other=_world!.Creatures.Find(o=>o.Id==pair.Key);Guid id=pair.Key;
-                _inspectorContents.AddChild(GameUi.Button((other?.Name??"Lost companion")+$" · {pair.Value:+0;-0;0}",()=>{_relationship=id;RebuildInspector();}));
-            }
-            if(_relationship is {} partner)
-            {foreach(var memory in f.Memories.Where(m=>m.OtherId==partner).TakeLast(8).Reverse())AddWrapped(_translation?memory.Text:"A shared memory · enable Translation to read",14);}
-        }
-        else
-        {
-            AddWrapped("Home: "+(_world!.Buildings.Find(b=>b.Id==f.HomeId)?.Kind??"unassigned")+"\nWork: "+(string.IsNullOrEmpty(f.WorkRole)?"unassigned":f.WorkRole)+"\nTool: "+(string.IsNullOrEmpty(f.Tool)?"none":f.Tool));
-            AddWrapped("Click a house, workshop or restaurant to assign residents and work. Unassigned Frongs can harvest marked trees.",14);
+            case "overview":
+                var needs=new HBoxContainer();needs.AddThemeConstantOverride("separation",8);_inspectorContents.AddChild(needs);_needHealth=Need(needs,"HEALTH","#d1a479");_needFood=Need(needs,"FED","#a8bd7a");_needEnergy=Need(needs,"RESTED","#78a997");
+                _liveDetails=GameUi.Label("",14);_liveDetails.AutowrapMode=TextServer.AutowrapMode.WordSmart;_liveDetails.CustomMinimumSize=new(365,60);_inspectorContents.AddChild(_liveDetails);
+                if(f.LastSpeech is {} speech&&f.SpeechUntil>_world!.Time){var speaking=GameUi.Panel(Vector2.Zero,new(0,0),"#304d3e");_inspectorContents.AddChild(speaking);var line=GameUi.Label(_translation?"“"+speech+"”":"mrr-iaow?",14,GameUi.Gold);line.AutowrapMode=TextServer.AutowrapMode.WordSmart;line.CustomMinimumSize=new(340,0);speaking.AddChild(line);}
+                _inspectorContents.AddChild(GameUi.Eyebrow("A moment remembered"));if(f.Memories.Count==0)AddWrapped("A quiet beginning. There are stories still to make.",13);foreach(var memory in f.Memories.TakeLast(2).Reverse())AddWrapped(_translation?memory.Text:"A memory · turn Translation on to read it.",13);break;
+            case "relationships":
+                if(f.Relationships.Count==0)AddWrapped("A world full of strangers, for now. Conversations turn faces into friends.");
+                foreach(var pair in f.Relationships.OrderByDescending(p=>p.Value)){var other=_world!.Creatures.Find(o=>o.Id==pair.Key);Guid id=pair.Key;_inspectorContents.AddChild(GameUi.Button((other?.Name??"Lost companion")+$"   {pair.Value:0}/100",()=>{_relationship=id;RebuildInspector();},_relationship==id));}
+                if(_relationship is {} partner)foreach(var memory in f.Memories.Where(m=>m.OtherId==partner).TakeLast(8).Reverse())AddWrapped(_translation?memory.Text:"A shared memory · turn Translation on to read it.",13);break;
+            case "inventory":BuildPersonalInventory(f);break;
+            case "mind":BuildMindInspector(f);break;
+            default:
+                AddWrapped("HOME  "+(_world!.Buildings.Find(b=>b.Id==f.HomeId)?.Kind??"not yet assigned")+"\nWORK  "+(string.IsNullOrEmpty(f.WorkRole)?"free to wander":f.WorkRole)+"\nTOOL  "+(string.IsNullOrEmpty(f.Tool)?"empty hands":f.Tool.Replace('_',' ')));
+                AddWrapped("Click a house or workplace to offer a place. Mark trees with World tools to make timber available.",13);break;
         }
         UpdateInfo();
+    }
+    private ProgressBar Need(HBoxContainer parent,string title,string color)
+    {
+        var column=new VBoxContainer{SizeFlagsHorizontal=Control.SizeFlags.ExpandFill};column.AddChild(GameUi.Label(title,10,GameUi.Muted));var bar=new ProgressBar{ShowPercentage=false,CustomMinimumSize=new(112,9)};bar.AddThemeStyleboxOverride("background",GameUi.Box("#122d29",0));bar.AddThemeStyleboxOverride("fill",GameUi.Box(color,0));column.AddChild(bar);parent.AddChild(column);return bar;
+    }
+    private void BuildPersonalInventory(Frong f)
+    {
+        AddWrapped("Their own belongings · inspection never takes an item.",12);var grid=new GridContainer{Columns=4};_inspectorContents.AddChild(grid);
+        foreach(var item in f.PersonalInventory.Items)grid.AddChild(new ItemTile{Kind=item.Kind,Quantity=item.Quantity.ToString(),Equipped=f.Tool==item.Kind,Compact=true,ReadOnly=true});
+        for(int slot=f.PersonalInventory.Items.Count;slot<f.PersonalInventory.Capacity;slot++){var empty=GameUi.Panel(Vector2.Zero,new(76,68),"#19342d");empty.CustomMinimumSize=new(76,68);empty.TooltipText="Empty inventory slot";grid.AddChild(empty);}
+        AddWrapped($"{f.PersonalInventory.Items.Count}/{f.PersonalInventory.Capacity} slots  ·  "+(f.IsDead?"Belongings remain with this body.":"Food, tools and resources belong to this Frong."),12);
+    }
+    private void BuildMindInspector(Frong f)
+    {
+        AddWrapped($"Mood {f.Mood:0}   Fear {f.Fear:0}   Sadness {f.Sadness:0}",13);
+        AddWrapped($"Generosity {f.Personality.Generosity*100:0}  ·  Greed {f.Personality.Greed*100:0}\nCuriosity {f.Personality.Curiosity*100:0}  ·  Sociability {f.Personality.Sociability*100:0}\nEmpathy {f.Personality.Empathy*100:0}  ·  Trust {f.Personality.Trust*100:0}\nAmbition {f.Personality.Ambition*100:0}",13);
+        _inspectorContents.AddChild(GameUi.Eyebrow("Their feelings about you"));AddWrapped($"Affinity {f.ObserverAffinity:0}  ·  Trust {f.ObserverTrust:0}\nDiscomfort {f.ObserverDiscomfort:0}",13);
+        _inspectorContents.AddChild(GameUi.Eyebrow("What they noticed"));foreach(var perception in f.Perceptions.TakeLast(3).Reverse())AddWrapped((perception.Direct?"Saw: ":"Heard: ")+perception.Description,12);
     }
     private void AddWrapped(string text,int size=15){var label=GameUi.Label(text,size);label.CustomMinimumSize=new(365,0);label.AutowrapMode=TextServer.AutowrapMode.WordSmart;_inspectorContents.AddChild(label);}
     private void BuildBuildingInspector(BuildingState b)
     {
-        _inspectorContents.AddChild(GameUi.Label(char.ToUpper(b.Kind[0])+b.Kind[1..],25));
-        AddWrapped(b.Kind=="house"?"Resident: "+(_world.Creatures.Find(f=>f.Id==b.ResidentId)?.Name??"none"):"Workers: "+string.Join(", ",b.WorkerIds.Select(id=>_world.Creatures.Find(f=>f.Id==id)?.Name)));
+        var heading=new HBoxContainer();heading.AddChild(new BuildingGlyph{Kind=b.Kind,CustomMinimumSize=new(62,56)});var title=new VBoxContainer();title.AddChild(GameUi.Eyebrow("A place in the clearing"));title.AddChild(GameUi.Label(char.ToUpper(b.Kind[0])+b.Kind[1..],25));heading.AddChild(title);_inspectorContents.AddChild(heading);
+        AddWrapped(b.Kind=="house"?"Resident: "+(_world.Creatures.Find(f=>f.Id==b.ResidentId)?.Name??"a place waiting for someone"):"At work: "+(b.WorkerIds.Count==0?"no one yet":string.Join(", ",b.WorkerIds.Select(id=>_world.Creatures.Find(f=>f.Id==id)?.Name))),14);
         var choices=new OptionButton();var people=_world.Creatures.Where(f=>!f.IsDead).ToArray();foreach(var person in people)choices.AddItem(person.Name);_inspectorContents.AddChild(choices);
-        if(b.Kind=="house")_inspectorContents.AddChild(GameUi.Button("Assign resident",()=>{if(choices.Selected>=0)_world.AssignHouse(b.Id,people[choices.Selected].Id);RebuildInspector();}));
+        if(b.Kind=="house")_inspectorContents.AddChild(GameUi.Button("Offer this home",()=>{if(choices.Selected>=0)_world.AssignHouse(b.Id,people[choices.Selected].Id);RebuildInspector();},true));
         else
         {
-            string[] roles=b.Kind=="restaurant"?["fisher","cook","both"]:["crafter"];var role=new OptionButton();foreach(string r in roles)role.AddItem(r);_inspectorContents.AddChild(role);
-            _inspectorContents.AddChild(GameUi.Button("Assign work",()=>{if(choices.Selected>=0)_world.AssignWorker(b.Id,people[choices.Selected].Id,roles[role.Selected]);RebuildInspector();}));
-            if(b.Kind=="workshop")
-            {
-                var recipe=new OptionButton();foreach(string r in SimulationWorld.WorkshopRecipes)recipe.AddItem(r.Replace('_',' '));recipe.Select(Array.IndexOf(SimulationWorld.WorkshopRecipes,b.Recipe));_inspectorContents.AddChild(recipe);
-                _inspectorContents.AddChild(GameUi.Button("Set crafting recipe",()=>{_world.SetWorkshopRecipe(b.Id,SimulationWorld.WorkshopRecipes[recipe.Selected]);RebuildInspector();}));
-            }
-            else AddWrapped("A combined worker fishes, then cooks; each task happens separately. Fishing needs a rod.",14);
+            string[] roles=b.Kind=="restaurant"?["fisher","cook","both"]:["crafter"];var role=new OptionButton();foreach(string r in roles)role.AddItem(r=="both"?"Fisher and cook":char.ToUpper(r[0])+r[1..]);_inspectorContents.AddChild(role);
+            _inspectorContents.AddChild(GameUi.Button("Assign this work",()=>{if(choices.Selected>=0)_world.AssignWorker(b.Id,people[choices.Selected].Id,roles[role.Selected]);RebuildInspector();},true));
+            if(b.Kind=="workshop"){var recipe=new OptionButton();foreach(string r in SimulationWorld.WorkshopRecipes)recipe.AddItem(r.Replace('_',' '));recipe.Select(Array.IndexOf(SimulationWorld.WorkshopRecipes,b.Recipe));_inspectorContents.AddChild(recipe);_inspectorContents.AddChild(GameUi.Button("Choose what to make",()=>{_world.SetWorkshopRecipe(b.Id,SimulationWorld.WorkshopRecipes[recipe.Selected]);RebuildInspector();}));}
+            else AddWrapped("A fisher needs a rod. A combined worker fishes, returns and cooks, one task at a time.",13);
+            if(b.Stock.Any(i=>i.Value>0&&ItemCatalog.Kinds.Contains(i.Key))){_inspectorContents.AddChild(GameUi.Eyebrow("Shared workplace storage"));var grid=new GridContainer{Columns=4};_inspectorContents.AddChild(grid);foreach(var item in b.Stock.Where(i=>i.Value>0&&ItemCatalog.Kinds.Contains(i.Key)))grid.AddChild(new ItemTile{Kind=item.Key,Quantity=item.Value.ToString(),Compact=true,ReadOnly=true});}
         }
     }
     private void UpdateInfo()
     {
-        if(_world==null)return;var f=_world.Creatures.Find(f=>f.Id==_selected);
-        _timeIcon.Badge=_paused?"II":_speed+"x";_timeIcon.QueueRedraw();
-        if(_liveDetails!=null&&f!=null)_liveDetails.Text=$"{f.Species} · {(f.IsDead?f.DeathCause:f.Action)}\nHealth {f.Health:0} · Hunger {f.Hunger:0} · Energy {f.Energy:0}"+(f.Bleeding>0?$"\nBleeding {f.Bleeding:0.0}/s":"")+"\n"+f.LastIntent;
+        if(_world==null)return;var f=_world.Creatures.Find(f=>f.Id==_selected);_timeIcon.Badge=_paused?"II":_speed+"x";
+        foreach(var pair in _toolbar){pair.Value.Active=_openTools==pair.Key||(_openTools==""&&(pair.Key=="hand"&&_tool is "hand" or "knife"||pair.Key=="tools"&&_tool=="trees"||pair.Key=="inventory"&&(_food||_tool=="item")||pair.Key=="buildings"&&SimulationWorld.BuildingKinds.Contains(_tool)));pair.Value.QueueRedraw();}
+        if(_status.Text!=_lastNotice){_lastNotice=_status.Text;_noticeAt=Time.GetTicksMsec();}_noticePanel.Visible=_tool!="hand"||Time.GetTicksMsec()-_noticeAt<6500;
+        if(_liveDetails!=null&&f!=null)_liveDetails.Text=(f.IsDead?f.DeathCause=="crushed"?"Crushed beneath a falling stone.":"Lost to their wounds.":f.Held?"Carried in your hands.":f.LastIntent)+(f.Bleeding>0?$"\nBleeding · {f.Bleeding:0.0} health/s":"");
+        if(f!=null){if(_needHealth!=null)_needHealth.Value=f.Health;if(_needFood!=null)_needFood.Value=100-f.Hunger;if(_needEnergy!=null)_needEnergy.Value=f.Energy;}
         _diagnostics.Text=$"FPS {Engine.GetFramesPerSecond()} · Day {_world.DayNumber} · {_world.ClockMinutes/60:00}:{_world.ClockMinutes%60:00}\n{_settings.Mode} · requests {_cognition?.Active??0} · queued {_cognition?.Pending??0}\n{_world.Chunks.Count} chunks · {_world.Terrain.Plots.Count} plots\nVoices {_voices.ActiveVoices}"+(_provider is LocalInferenceProvider live?$"\nLLM {live.Completed} completed · {live.Failed} failed · last {live.LastLatencyMs:0} ms":"");
     }
-    private void ShowModels(){var window=new ModelSettingsWindow();AddChild(window);window.Initialize(_profiles,ApplyProfilesAsync,_lifetime.Token);window.PopupCentered(new(900,690));}
-    private void ShowBenchmark(){var window=new BenchmarkWindow();AddChild(window);window.Initialize(_profiles,ProjectSettings.GlobalizePath("user://benchmarks"),_lifetime.Token);window.PopupCentered(new(940,720));}
+    private void ShowModels(){var window=new ModelSettingsWindow();AddChild(window);window.Initialize(_profiles,ApplyProfilesAsync,_lifetime.Token);GameUi.Popup(window,new(900,690));}
+    private void ShowBenchmark(){var window=new BenchmarkWindow();AddChild(window);window.Initialize(_profiles,ProjectSettings.GlobalizePath("user://benchmarks"),_lifetime.Token);GameUi.Popup(window,new(940,720));}
     private void ShowAudioSettings()
     {
-        var dialog=new AcceptDialog{Title="Creature voices"};AddChild(dialog);var box=new VBoxContainer{Position=new(20,20),Size=new(500,220)};dialog.AddChild(box);
-        box.AddChild(GameUi.Label("Sentence-shaped meows · use Translation to read speech.",14));var volume=new HSlider{MinValue=0,MaxValue=1,Step=.05,Value=_voices.Volume,CustomMinimumSize=new(450,28)};volume.ValueChanged+=value=>_voices.Volume=(float)value;box.AddChild(volume);
-        box.AddChild(GameUi.Button("Preview meow",()=>_voices.TestVoice(_camera.Position)));dialog.Confirmed+=dialog.QueueFree;dialog.CloseRequested+=dialog.QueueFree;dialog.PopupCentered(new(560,300));
+        var dialog=new AcceptDialog{Title="Voices of the clearing",Theme=GameUi.CreateTheme()};AddChild(dialog);var box=new VBoxContainer{Position=new(20,20),Size=new(500,220)};box.AddThemeConstantOverride("separation",14);dialog.AddChild(box);
+        box.AddChild(GameUi.Label("Every Frong has a voice of its own.",20));box.AddChild(GameUi.Label("Turn Translation on to read the words behind the meows.",12,GameUi.Muted));var volume=new HSlider{MinValue=0,MaxValue=1,Step=.05,Value=_voices.Volume,CustomMinimumSize=new(450,28),TooltipText="Creature voice volume"};volume.ValueChanged+=value=>_voices.Volume=(float)value;box.AddChild(volume);
+        box.AddChild(GameUi.Button("Listen to a meow",()=>_voices.TestVoice(_camera.Position)));dialog.Confirmed+=dialog.QueueFree;dialog.CloseRequested+=dialog.QueueFree;GameUi.Popup(dialog,new(580,340));
+    }
+}
+
+public partial class BuildingGlyph : Control
+{
+    public string Kind {get;set;}="house";
+    public override void _Draw()
+    {
+        DrawRect(new(3,3,54,49),new Color("#17332d"));DrawColoredPolygon([new Vector2(12,22),new(31,10),new(50,22),new(31,34)],new Color("#d9c995"));DrawColoredPolygon([new Vector2(12,22),new(31,34),new(31,47),new(12,35)],new Color("#a9956d"));DrawColoredPolygon([new Vector2(31,34),new(50,22),new(50,35),new(31,47)],new Color("#807d58"));
+        DrawLine(new(12,22),new(31,10),new Color("#dcb979"),3);DrawLine(new(31,10),new(50,22),new Color("#dcb979"),3);
+        if(Kind=="house")DrawRect(new(26,25,12,6),new Color("#78a999"));else if(Kind=="workshop"){DrawRect(new(23,23,18,7),new Color("#967548"));DrawLine(new(25,20),new(38,29),new Color("#a8c5b2"),3);}else{DrawRect(new(24,23,17,7),new Color("#ac8a55"));DrawRect(new(29,21,6,4),new Color("#e2d49e"));}
     }
 }

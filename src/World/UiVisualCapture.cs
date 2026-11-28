@@ -1,0 +1,21 @@
+using Godot;
+using Fronglet.UI;
+namespace Fronglet.World;
+public partial class FrongletApp
+{
+    /// <summary>Deterministic, opt-in screenshots of real UI controls. Never opens a network connection.</summary>
+    private async Task RunUiVisualCaptureAsync()
+    {
+        _paused=true;_menu.Visible=false;CloseTools();_selected=null;RebuildInspector();
+        ShowTools("buildings");await InteractionWait(.1);await CaptureVisualAsync("ui-buildings");CloseTools();
+        var frong=_world.Creatures.First(f=>!f.IsDead);_world.PlayerGiveItem(frong.Id,"apple",3);_world.PlayerGiveItem(frong.Id,"timber",8);_world.PlayerGiveItem(frong.Id,"axe",1);_world.EquipTool(frong.Id,"axe");
+        _selected=frong.Id;_view.Selected=_selected;_inspectorTab="inventory";int before=frong.PersonalInventory.Count("apple");RebuildInspector();
+        if(frong.PersonalInventory.Count("apple")!=before)throw new InvalidOperationException("Inspecting items mutated ownership");
+        await CaptureVisualAsync("ui-personal-items");_inspectorTab="mind";RebuildInspector();await CaptureVisualAsync("ui-awareness");
+        _selected=null;RebuildInspector();_menu.Visible=true;await CaptureVisualAsync("ui-pause-menu");
+        var models=new ModelSettingsWindow();AddChild(models);models.Initialize(_profiles,_=>Task.CompletedTask,_lifetime.Token);GameUi.Popup(models,new(900,690));await InteractionWait(.1);await CaptureVisualAsync("ui-models");models.QueueFree();await InteractionWait(.05);
+        _menu.Visible=false;_gameUi.Visible=false;_hub.Visible=true;await _hub.RefreshAsync();await CaptureVisualAsync("ui-world-library");
+        var creation=new CreateWorldWindow();AddChild(creation);creation.Initialize(_settings,_profiles,_=>Task.CompletedTask,_lifetime.Token);GameUi.Popup(creation,new(740,730));await InteractionWait(.1);await CaptureVisualAsync("ui-new-world");creation.QueueFree();await InteractionWait(.05);
+        _hub.Visible=false;_gameUi.Visible=true;_inspectorTab="overview";GD.Print("FRONGLET_UI_CAPTURE_OK ownership_unchanged=True");
+    }
+}

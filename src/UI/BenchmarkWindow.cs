@@ -15,8 +15,8 @@ public partial class BenchmarkWindow : Window
     public void Initialize(ModelProfile[] profiles,string resultDirectory,CancellationToken token)
     {
         _profiles=profiles;_directory=resultDirectory;_life=CancellationTokenSource.CreateLinkedTokenSource(token);
-        Title="Fronglet · 50-Frong GPU communication test";Size=new(940,720);MinSize=new(800,600);Transient=true;Exclusive=true;
-        var background=new ColorRect{Color=new("#20392d"),MouseFilter=Control.MouseFilterEnum.Ignore};AddChild(background);background.SetAnchorsAndOffsetsPreset(Control.LayoutPreset.FullRect);
+        Theme=GameUi.CreateTheme();Title="Fronglet · Communication field test";Size=new(940,720);MinSize=new(800,600);Transient=true;Exclusive=true;
+        var background=new ColorRect{Color=new("#1d3932"),MouseFilter=Control.MouseFilterEnum.Ignore};AddChild(background);background.SetAnchorsAndOffsetsPreset(Control.LayoutPreset.FullRect);
         var margin=new MarginContainer();AddChild(margin);margin.SetAnchorsAndOffsetsPreset(Control.LayoutPreset.FullRect);
         foreach(var edge in new[]{"left","right","top","bottom"})margin.AddThemeConstantOverride("margin_"+edge,22);
         var layout=new VBoxContainer();layout.AddThemeConstantOverride("separation",12);margin.AddChild(layout);
