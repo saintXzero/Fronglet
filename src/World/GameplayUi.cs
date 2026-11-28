@@ -40,7 +40,7 @@ public partial class FrongletApp
         var saves=new HBoxContainer();saves.AddThemeConstantOverride("separation",10);box.AddChild(saves);var save=GameUi.Button("Save this moment",SaveWorld);save.SizeFlagsHorizontal=Control.SizeFlags.ExpandFill;saves.AddChild(save);var rollback=GameUi.Button("Previous saves",()=>{if(_entry!=null)ShowBackups(_entry.Id);});rollback.TooltipText="Restore any of the last three saves. Your current moment is kept as a backup.";rollback.SizeFlagsHorizontal=Control.SizeFlags.ExpandFill;saves.AddChild(rollback);
         box.AddChild(GameUi.Eyebrow("World settings"));box.AddChild(GameUi.Button("Settings · gameplay, graphics and sound",ShowSettings));box.AddChild(GameUi.Button("Creature minds · models and API",ShowModels));box.AddChild(GameUi.Button("Voices and sound",ShowAudioSettings));
         box.AddChild(GameUi.Button("Communication performance test",ShowBenchmark));box.AddChild(new Control{CustomMinimumSize=new(0,8)});
-        box.AddChild(GameUi.Button("Save and return to your worlds",ReturnToHub));box.AddChild(GameUi.Button("Save and leave",async()=>{if(await SaveCurrentAsync())GetTree().Quit();}));
+        box.AddChild(GameUi.Button("Save and return to your worlds",ReturnToHub));box.AddChild(GameUi.Button("Save and leave",RequestExit));
         var foot=GameUi.Label("Time stands still while this menu is open.\nEach world remembers three previous saves.",13,GameUi.Muted);foot.AddThemeConstantOverride("line_spacing",5);box.AddChild(foot);
     }
     private void CloseTools(){_toolPanel.Visible=false;_openTools="";}

@@ -24,7 +24,7 @@ public partial class FrongletApp
         }
     }
     private void ApplyPresentationPreferences()
-    {_speed=_settings.SimulationSpeed;_translation=_settings.Translation;_voices.Volume=_settings.VoiceVolume;_voices.MaxVoices=_settings.VoiceLimit;if(_view!=null){_view.TranslationEnabled=_translation;_view.ReducedMotion=_settings.ReducedMotion;}}
+    {_speed=_settings.SimulationSpeed;_translation=_settings.Translation;_voices.Volume=_smoke?0:_settings.VoiceVolume;_voices.MaxVoices=_settings.VoiceLimit;if(_view!=null){_view.TranslationEnabled=_translation;_view.ReducedMotion=_settings.ReducedMotion;}}
     private void ShowDefaultModels()
     {
         var editor=new ModelSettingsWindow();AddChild(editor);editor.Initialize(_defaultProfiles,profiles=>{_defaultProfiles=ModelConfigurationStore.NormalizeAndValidate(profiles);ModelConfigurationStore.Save(ProjectSettings.GlobalizePath("res://config"),_defaultProfiles);_hub.UpdateDefaults(_defaults,_defaultProfiles);return Task.CompletedTask;},_lifetime.Token);GameUi.Popup(editor,new(900,690));

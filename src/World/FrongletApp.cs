@@ -236,7 +236,7 @@ public partial class FrongletApp : Node2D
                 if(loaded.World.Time!=expected||!loaded.Profiles.SequenceEqual(_profiles))throw new IOException("Exit save did not retain current progress and profiles.");
                 GD.Print("FRONGLET_EXIT_SAVE_OK native_close=True simulation_time="+expected);
             }
-            GetTree().Quit();
+            _voices.StopAll();await ToSignal(GetTree().CreateTimer(.15),SceneTreeTimer.SignalName.Timeout);GetTree().Quit();
         }
         catch(Exception error){_closing=false;_menuMode.Text="Exit save failed: "+error.Message;if(OS.GetCmdlineUserArgs().Contains("--exit-smoke"))GetTree().Quit(1);}
     }
