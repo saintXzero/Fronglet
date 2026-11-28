@@ -5,6 +5,8 @@ using Fronglet.Simulation;
 using Fronglet.Persistence;
 using Fronglet.Audio;
 
+if(args.Contains("--soak")){await EcosystemRun.RunAsync();return;}
+
 int checks = 0;
 void Check(bool condition, string label) { if (!condition) throw new Exception("FAIL " + label); checks++; Console.WriteLine("PASS " + label); }
 var settings = new WorldSettings();
@@ -137,6 +139,11 @@ GameplayChecks.Run(Check);
 MotionChecks.Run(Check);
 AwarenessChecks.Run(Check);
 EconomyChecks.Run(Check);
+ScreamChecks.Run(Check);
+GroupConversationChecks.Run(Check);
+LifecycleChecks.Run(Check);
+AppraisalChecks.Run(Check);
+PreferenceChecks.Run(Check);
 SaveLibraryChecks.Run(Check);
 await BenchmarkProtocolChecks.RunAsync(Check);
 Console.WriteLine($"ALL {checks} CORE CHECKS PASSED");

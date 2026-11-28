@@ -77,7 +77,7 @@ public sealed partial class SimulationWorld
             default:return false;
         }
         if(helpful&&Time>=f.NextObserverReward)
-        {f.NextObserverReward=Time+30;f.ObserverAffinity=Math.Min(100,f.ObserverAffinity+1);f.ObserverTrust=Math.Min(100,f.ObserverTrust+.5f);f.Mood=Math.Min(100,f.Mood+2);}
+        {f.NextObserverReward=Time+30;f.ObserverAffinity=Math.Min(100,f.ObserverAffinity+1);f.ObserverTrust=Math.Min(100,f.ObserverTrust+.5f);}
         SaveRevision++;PublishEvent("care",f.Position,f.Id,.1f,"The observer offered care to a Frong.",Guid.Empty);return true;
     }
     public void StepLifecycle(float dt)

@@ -34,8 +34,8 @@ public sealed partial class SimulationWorld
     public List<BloodMark> BloodMarks { get; }=[];
     public List<ConversationState> Conversations { get; }=[];
     public long SaveRevision { get; private set; }
-    public double DayPhase=>(Time+120)%360/360;
-    public int DayNumber=>1+(int)((Time+120)/360);
+    public double DayPhase=>(Time/Settings.DayLengthSeconds+1.0/3)%1;
+    public int DayNumber=>1+(int)(Time/Settings.DayLengthSeconds+1.0/3);
     public bool IsNight=>DayPhase<.22 || DayPhase>.78;
     public int ClockMinutes=>(int)(DayPhase*1440);
     private Vector2[] _shore=[];

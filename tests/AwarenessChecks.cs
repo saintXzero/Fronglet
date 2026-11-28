@@ -11,6 +11,11 @@ internal static class AwarenessChecks
         check(friend.Perceptions.Any(p=>p.Type=="corpse")&&!far.Perceptions.Any(p=>p.SubjectId==dead.Id),"corpse discovery respects local perception distance");
         check(friend.Sadness>stranger.Sadness&&friend.Memories.Last().Text.Contains(dead.Name),"death emotion scales with relationship and recognizes known individual");
         check(!friend.Perceptions.First(p=>p.Type=="corpse").Description.Contains("observer",StringComparison.OrdinalIgnoreCase),"discovering a corpse does not identify its killer");
+        var alarm=new SimulationWorld(new(){InitialPopulation=3});alarm.Props.Clear();var body=alarm.Creatures[0];body.IsDead=true;body.Health=0;body.DeathCause="crushed";
+        var timid=alarm.Creatures[1];var calm=alarm.Creatures[2];timid.Position=body.Position+new Vector2(20,0);calm.Position=body.Position+new Vector2(0,25);timid.Personality=timid.Personality with{Fearfulness=.95f};calm.Personality=calm.Personality with{Fearfulness=.1f};alarm.Step(.05f);
+        check(timid.FearScreamSerial==1&&calm.FearScreamSerial==0,"easily frightened Frong screams on death discovery while calm Frong need not");
+        for(int i=0;i<200;i++)alarm.Step(.05f);var alarmLoad=WorldSnapshots.Restore(WorldSnapshots.Capture(alarm));alarmLoad.Step(1);
+        check(alarmLoad.Creatures[1].FearScreamSerial==1,"death scream does not repeat on continued sight or reload");
         int memories=friend.Memories.Count;float sadness=friend.Sadness;for(int i=0;i<100;i++)w.Step(.05f);
         check(friend.Memories.Count==memories&&friend.Sadness<=sadness,"repeated corpse sight is deduplicated without renewed penalties");
         var restored=WorldSnapshots.Restore(WorldSnapshots.Capture(w));var f=restored.Creatures[1];int before=f.Memories.Count;restored.Step(1);

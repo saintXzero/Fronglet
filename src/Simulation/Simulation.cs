@@ -20,6 +20,16 @@ public sealed record WorldSettings
     public int InventorySlots { get; init; } = 6;
     public int MaxConversationParticipants { get; init; } = 5;
     public bool StartWithEgg {get;init;}
+    public float DayLengthSeconds {get;init;}=360;
+    public float SimulationSpeed {get;init;}=1;
+    public bool AutosaveEnabled {get;init;}=true;
+    public float AutosaveIntervalSeconds {get;init;}=60;
+    public float ZoomSensitivity {get;init;}=1;
+    public float ObservationSensitivity {get;init;}=1;
+    public bool Translation {get;init;}
+    public int VoiceLimit {get;init;}=6;
+    public float VoiceVolume {get;init;}=.85f;
+    public bool ReducedMotion {get;init;}
     public static WorldSettings Load(string path)
     {
         var settings = JsonSerializer.Deserialize<WorldSettings>(File.ReadAllText(path), new JsonSerializerOptions { PropertyNameCaseInsensitive = true }) ?? throw new InvalidDataException("Missing world settings.");
@@ -28,6 +38,7 @@ public sealed record WorldSettings
     public void Validate()
     {
         var settings = this;
+        if(!float.IsFinite(DayLengthSeconds)||DayLengthSeconds is <60 or >3600||!float.IsFinite(SimulationSpeed)||SimulationSpeed is <.25f or >4||!float.IsFinite(AutosaveIntervalSeconds)||AutosaveIntervalSeconds is <15 or >1800||!float.IsFinite(ZoomSensitivity)||ZoomSensitivity is <.25f or >3||!float.IsFinite(ObservationSensitivity)||ObservationSensitivity is <0 or >3||VoiceLimit is <1 or >8||!float.IsFinite(VoiceVolume)||VoiceVolume is <0 or >1)throw new InvalidDataException("Invalid world preferences.");
         if(InventorySlots is <1 or >24 || MaxConversationParticipants is <2 or >16)throw new InvalidDataException("Invalid inventory or conversation limits.");
         if(InitialChunkColumns is < 1 or > 8 || InitialChunkRows is < 1 or > 8 || InitialChunkColumns*InitialChunkRows>64 || GroundPopulationCap is < 0 or > 1000 || SunPopulationCap is < 0 or > 1000) throw new InvalidDataException("Invalid initial map size or species population limits.");
         if (settings.PopulationCap is < 1 or > 1000 || settings.InitialPopulation < 1 || settings.InitialPopulation > settings.PopulationCap || !float.IsFinite(settings.FixedStepSeconds) || settings.FixedStepSeconds is < .01f or > 1 || !float.IsFinite(settings.DecisionIntervalSeconds) || settings.DecisionIntervalSeconds < 1 || settings.MockConcurrency is < 1 or > 8 || settings.Mode is not ("mock" or "real"))
@@ -131,6 +142,8 @@ public sealed partial class SimulationWorld
     {
         var updated=Settings with {GroundPopulationCap=ground,SunPopulationCap=sun};updated.Validate();Settings=updated;
     }
+    public void UpdatePreferences(WorldSettings preferences)
+    {preferences.Validate();if(preferences.Seed!=Settings.Seed||preferences.Mode!=Settings.Mode||preferences.PopulationCap<Creatures.Count(f=>!f.IsDead))throw new InvalidDataException("Keep the seed/mode unchanged and the population cap above the living population.");Settings=preferences;SaveRevision++;}
     public void RebuildTerrain(IEnumerable<Plot>? plots=null)
     {
         Terrain.Plots.Clear();
@@ -188,18 +201,23 @@ public sealed partial class SimulationWorld
     public DecisionContext Capture(Frong creature)
     {
         var food = Foods.Where(f => f.Portions > 0 && Vector2.DistanceSquared(f.Position,creature.Position)<170*170).OrderBy(f => Vector2.DistanceSquared(f.Position, creature.Position)).FirstOrDefault();
-        Vector2 target = creature.Position;
+        var destinations=new List<Vector2>();
         for (int i = 0; i < 12; i++)
         {
             var proposal = creature.Position + new Vector2(_random.Next(-130, 131), _random.Next(-110, 111));
-            if (CanWalk(proposal)) { target = proposal; break; }
+            if (CanWalk(proposal))destinations.Add(proposal);
         }
-        var nearby = Creatures.Where(f => f.Id != creature.Id && !f.IsDead && !f.Held && (f.ConversationPartnerId==null || f.ConversationPartnerId==creature.Id) && Vector2.DistanceSquared(f.Position, creature.Position) < 100 * 100).OrderBy(f => Vector2.DistanceSquared(f.Position, creature.Position)).FirstOrDefault();
+        if(food!=null)destinations.Add(food.Position);
+        Vector2 target=ChooseExploration(creature,destinations);
+        var nearby = Creatures.Where(f => f.Id != creature.Id && !f.IsDead && !f.Held && (f.ConversationPartnerId==null || f.ConversationPartnerId==creature.Id) && CanPerceive(creature,f.Position,100)).OrderByDescending(f=>SocialUtility(creature,f)).FirstOrDefault();
+        if(nearby!=null)creature.Motivations.Add(new("seek company",SocialUtility(creature,nearby),"Affinity, curiosity, fear, familiarity and travel effort.",nearby.Id));
         if(creature.ConversationPartnerId is {} partnerId) nearby=Creatures.Find(f=>f.Id==partnerId && !f.IsDead);
         var session=Conversations.Find(c=>c.Contains(creature.Id));
+        if(session!=null)nearby=session.Participants.Where(id=>id!=creature.Id).Select(id=>Creatures.Find(f=>f.Id==id)).OfType<Frong>().OrderByDescending(f=>f.Id==session.LastSpeakerId).FirstOrDefault();
+        var nearbyGroup=TryNearbyConversation(creature);var listening=ConversationFor(creature.Id)?.Listeners.Contains(creature.Id)==true;
         return new(creature.Id, Guid.NewGuid(), creature.Revision, creature.Hunger, creature.Energy, creature.Position, food?.Position, target,
             nearby == null ? null : new PerceivedFrong(nearby.Id, nearby.Name, nearby.Species), Time >= creature.NextSocialTime, creature.Memories.LastOrDefault()?.Text, creature.ModelProfile, creature.Name, creature.Species,
-            session?.Phase=="talk", session?.Lines.LastOrDefault()?.Text, WorkAvailable(creature), IsNight,AwarenessSummary(creature),$"Greed {creature.Personality.Greed:0.0}; empathy {creature.Personality.Empathy:0.0}; trust {creature.Personality.Trust:0.0}; mood {creature.Mood:0}; fear {creature.Fear:0}; sadness {creature.Sadness:0}",GetEconomyOptions(creature).Take(6).ToArray(),EconomySummary(creature));
+            session?.Phase=="talk", session==null?null:string.Join(" | ",session.Lines.Skip(session.HeardFrom.GetValueOrDefault(creature.Id,0)).TakeLast(3).Select(l=>(Creatures.Find(f=>f.Id==l.SpeakerId)?.Name??"Someone")+": "+l.Text)), WorkAvailable(creature), IsNight,AwarenessSummary(creature),$"Greed {creature.Personality.Greed:0.0}; sociability {creature.Personality.Sociability:0.0}; curiosity {creature.Personality.Curiosity:0.0}; empathy {creature.Personality.Empathy:0.0}; trust {creature.Personality.Trust:0.0}; mood {creature.Mood:0}; fear {creature.Fear:0}; sadness {creature.Sadness:0}",GetEconomyOptions(creature).Take(6).ToArray(),EconomySummary(creature),nearbyGroup?.Id,ConversationFor(creature.Id)?.Id,session?.Participants.Select(id=>Creatures.First(f=>f.Id==id)).Select(f=>new PerceivedFrong(f.Id,f.Name,f.Species)).ToArray(),listening,creature.Perceptions.LastOrDefault(p=>p.Direct&&p.Severity>=.5f&&Time-p.Time<90));
     }
     public bool Apply(DecisionResult response)
     {
@@ -209,6 +227,15 @@ public sealed partial class SimulationWorld
         if (f.Revision != response.Context.Revision) return false;
         if (response.Error != null) { f.LastIntent = "Cognition request failed (" + response.Error + "). Continuing current action; retrying later."; f.NextDecision = Time + 2;var session=Conversations.Find(c=>c.Contains(f.Id));if(session!=null)session.NextTurnAt=Time+2; return false; }
         var d = response.Decision;
+        if(d.Action=="leave"){bool left=LeaveConversation(f.Id);if(!left)RejectedActions++;return left;}
+        if(d.Action is "join" or "listen")
+        {bool joined=response.Context.NearbyConversationId is {} group&&JoinConversation(f.Id,group,d.Action=="listen");f.NextDecision=Time+Settings.DecisionIntervalSeconds;if(!joined)RejectedActions++;return joined;}
+        if(d.Action is "inspect" or "avoid"&&response.Context.Concern is {} concern&&f.Perceptions.Any(p=>p.Id==concern.Id))
+        {
+            var at=new Vector2(concern.X,concern.Y);var away=f.Position-at;if(away.LengthSquared()<1)away=Vector2.UnitX;
+            var target=d.Action=="avoid"?FindLand(f.Position+Vector2.Normalize(away)*90):FindLand(at);
+            f.Target=target;f.Route.Clear();f.Route.AddRange(Navigation.Route(this,f.Position,target));f.Action="explore";f.LastIntent=d.Action=="inspect"?"Going to examine what I noticed.":"Moving away from a worrying place.";f.Revision++;f.NextDecision=Time+5;return true;
+        }
         if(d.Action.StartsWith("item")&&int.TryParse(d.Action[4..],out int choice)&&response.Context.Economy is {} options&&choice>=0&&choice<options.Count)
         {
             bool applied=ApplyEconomyOption(f.Id,options[choice].Key);f.NextDecision=Time+Settings.DecisionIntervalSeconds;if(!applied)RejectedActions++;return applied;
@@ -260,7 +287,7 @@ public sealed partial class SimulationWorld
             var conversation=Conversations.Find(c=>c.Contains(f.Id));
             if(conversation!=null)
             {
-                if(conversation.Phase!="talk" || conversation.NextSpeakerId!=f.Id || Time<conversation.NextTurnAt || f.PendingRequest!=null)continue;
+                if(!ConversationReadySpeaker(f.Id)||f.PendingRequest!=null)continue;
                 var turn=Capture(f);
                 if(scheduler.TryEnqueue(turn)){f.PendingRequest=turn.RequestId;count++;}
                 continue;

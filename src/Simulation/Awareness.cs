@@ -2,7 +2,7 @@ using System.Numerics;
 namespace Fronglet.Simulation;
 public sealed record PerceptionEvent(Guid Id,string Type,Guid? SubjectId,float X,float Y,double Time,float Severity,bool Direct,string Description,Guid? SourceId=null);
 public sealed record LocalWorldEvent(Guid Id,string Type,Guid? SubjectId,float X,float Y,double Time,float Severity,string Description,Guid? SourceId=null);
-public sealed record AwarenessState(Guid Id,float Mood,float Fear,float Sadness,float ObserverAffinity,float ObserverTrust,float ObserverDiscomfort,float ObservedSeconds,List<PerceptionEvent> Perceptions,List<string> Seen,List<Guid> Known,float FacingX,float FacingY);
+public sealed record AwarenessState(Guid Id,float Mood,float Fear,float Sadness,float ObserverAffinity,float ObserverTrust,float ObserverDiscomfort,float ObservedSeconds,List<PerceptionEvent> Perceptions,List<string> Seen,List<Guid> Known,float FacingX,float FacingY,int FearScreamSerial=0,double LastFearScream=-1000,List<AppraisalEpisode>? Appraisals=null,List<VisitedPlace>? Visits=null);
 public sealed record AwarenessSnapshot(List<AwarenessState> Frongs,List<LocalWorldEvent> Events);
 public sealed partial class Frong
 {
@@ -13,6 +13,9 @@ public sealed partial class Frong
     public float ObserverTrust {get;internal set;}=50;
     public float ObserverDiscomfort {get;internal set;}
     public List<PerceptionEvent> Perceptions {get;}=[];
+    public int FearScreamSerial {get;internal set;}
+    public double FearScreamUntil {get;internal set;}
+    internal double LastFearScream=-1000;
     internal HashSet<string> SeenPerceptions {get;}=[];
     internal HashSet<Guid> KnownFrongs {get;}=[];
     internal float ObservedSeconds;
@@ -43,15 +46,13 @@ public sealed partial class SimulationWorld
         if(type=="death"&&subject is {} deceased)f.SeenPerceptions.Add("corpse:"+deceased);
         if(f.SeenPerceptions.Count>4096)f.SeenPerceptions.Remove(f.SeenPerceptions.First());
         f.Perceptions.Add(new(id,type,subject,at.X,at.Y,Time,severity,direct,description,source));if(f.Perceptions.Count>24)f.Perceptions.RemoveAt(0);
+        Appraise(f,f.Perceptions[^1]);
         if(type=="offering"&&f.Hunger>45&&Time>=f.NextObserverReward){f.NextObserverReward=Time+30;f.ObserverAffinity=Math.Min(100,f.ObserverAffinity+1);f.ObserverTrust=Math.Min(100,f.ObserverTrust+.5f);}
         if(severity>=.45f)
         {
-            float bond=subject is {} person?f.Relationships.GetValueOrDefault(person,35)/100:0;
-            float empathy=f.Personality.Empathy;
             if(source==Guid.Empty&&type=="attack"){f.ObserverTrust=Math.Max(0,f.ObserverTrust-8);f.ObserverAffinity=Math.Max(0,f.ObserverAffinity-6);}
-            float impact=severity*(.25f+empathy*.5f+bond*.7f);
-            if(type is "death" or "corpse" or "injury" or "attack" or "fire")
-            {f.Fear=Math.Clamp(f.Fear+impact*12,0,100);f.Sadness=Math.Clamp(f.Sadness+impact*18*(type is "corpse" or "death"?1:.3f),0,100);f.Mood=Math.Clamp(f.Mood-impact*7,0,100);}
+            if(type is "corpse" or "death" && f.Personality.Fearfulness>=.65f&&Time-f.LastFearScream>=8)
+            {f.LastFearScream=Time;f.FearScreamUntil=Time+1.1;f.FearScreamSerial++;}
             f.Memories.Add(new(Time,subject??Guid.Empty,(direct?"I witnessed: ":"I heard a claim: ")+description));TrimMemories(f);SaveRevision++;
             // Attention advances a future decision, never creates a second request.
             if(Time>=f.NextAttentionDecision){f.NextDecision=Math.Min(f.NextDecision,Time+.25);f.NextAttentionDecision=Time+6;}
@@ -61,7 +62,7 @@ public sealed partial class SimulationWorld
     {
         foreach(var f in Creatures.Where(f=>!f.IsDead))
         {
-            f.Fear=Math.Max(0,f.Fear-dt*.035f);f.Sadness=Math.Max(0,f.Sadness-dt*.009f);f.ObserverDiscomfort=Math.Max(0,f.ObserverDiscomfort-dt*.025f);
+            EvaluateEmotion(f);f.ObserverDiscomfort=Math.Max(0,f.ObserverDiscomfort-dt*.025f);
             if(Time<f.NextPerception||f.Held)continue;f.NextPerception=Time+.8;
             foreach(var e in LocalEvents.Where(e=>Time-e.Time<10).OrderByDescending(e=>e.Severity).Take(16))
                 if(CanPerceive(f,new(e.X,e.Y)))Notice(f,"event:"+e.Id,e.Id,e.Type,e.SubjectId,new(e.X,e.Y),e.Severity,e.Description,true,e.SourceId);
@@ -103,8 +104,8 @@ public sealed partial class SimulationWorld
         if(listener==null||speaker==null||claim.Length is <1 or >240||!CanPerceive(listener,speaker.Position,110))return false;
         Notice(listener,"report:"+reportId,reportId,"reported_claim",null,speaker.Position,.5f,speaker.Name+" said: "+claim,false,speaker.Id);return true;
     }
-    public string AwarenessSummary(Frong f)=>string.Join(" ",f.Perceptions.Where(p=>p.Severity>=.2f&&Time-p.Time<90).TakeLast(2).Select(p=>(p.Direct?"Observed: ":"Unverified report: ")+p.Description));
-    public AwarenessSnapshot CaptureAwareness()=>new(Creatures.Select(f=>new AwarenessState(f.Id,f.Mood,f.Fear,f.Sadness,f.ObserverAffinity,f.ObserverTrust,f.ObserverDiscomfort,f.ObservedSeconds,f.Perceptions.ToList(),f.SeenPerceptions.ToList(),f.KnownFrongs.ToList(),f.FacingDirection.X,f.FacingDirection.Y)).ToList(),LocalEvents.ToList());
+    public string AwarenessSummary(Frong f)=>MotivationSummary(f)+" "+string.Join(" ",f.Perceptions.Where(p=>p.Severity>=.2f&&Time-p.Time<90).TakeLast(2).Select(p=>(p.Direct?"Observed: ":"Unverified report: ")+p.Description));
+    public AwarenessSnapshot CaptureAwareness()=>new(Creatures.Select(f=>new AwarenessState(f.Id,f.Mood,f.Fear,f.Sadness,f.ObserverAffinity,f.ObserverTrust,f.ObserverDiscomfort,f.ObservedSeconds,f.Perceptions.ToList(),f.SeenPerceptions.ToList(),f.KnownFrongs.ToList(),f.FacingDirection.X,f.FacingDirection.Y,f.FearScreamSerial,f.LastFearScream,f.Appraisals.ToList(),f.Visited.Select(v=>new VisitedPlace(v.Key.X,v.Key.Y,v.Value)).ToList())).ToList(),LocalEvents.ToList());
     public void RestoreAwareness(AwarenessSnapshot? snapshot)
     {
         if(snapshot==null)return;
@@ -114,6 +115,10 @@ public sealed partial class SimulationWorld
             if(state==null||state.Perceptions==null||state.Seen==null||state.Known==null||state.Perceptions.Count>24||state.Seen.Count>4096||state.Known.Count>10000||new[]{state.Mood,state.Fear,state.Sadness,state.ObserverAffinity,state.ObserverTrust,state.ObserverDiscomfort,state.ObservedSeconds,state.FacingX,state.FacingY}.Any(v=>!float.IsFinite(v))||new[]{state.Mood,state.Fear,state.Sadness,state.ObserverAffinity,state.ObserverTrust,state.ObserverDiscomfort}.Any(v=>v<0||v>100)||state.Perceptions.Any(p=>p==null||p.Description==null||p.Description.Length>500||!double.IsFinite(p.Time)||!float.IsFinite(p.Severity)||p.Severity<0||p.Severity>1||!float.IsFinite(p.X)||!float.IsFinite(p.Y)))throw new InvalidDataException("Invalid perception state");
             var f=Creatures.Find(f=>f.Id==state.Id)??throw new InvalidDataException("Unknown awareness owner");
             f.Mood=state.Mood;f.Fear=state.Fear;f.Sadness=state.Sadness;f.ObserverAffinity=state.ObserverAffinity;f.ObserverTrust=state.ObserverTrust;f.ObserverDiscomfort=state.ObserverDiscomfort;f.ObservedSeconds=state.ObservedSeconds;
+            if(state.FearScreamSerial<0||!double.IsFinite(state.LastFearScream))throw new InvalidDataException("Invalid death alarm state");f.FearScreamSerial=state.FearScreamSerial;f.LastFearScream=state.LastFearScream;
+            if(state.Appraisals!=null)
+            {if(state.Appraisals.Count>32||state.Appraisals.Any(e=>e==null||e.Cause==null||e.Cause.Length>500||!double.IsFinite(e.Time)||new[]{e.Certainty,e.Threat,e.Loss,e.Injustice,e.Reward,e.Novelty}.Any(v=>!float.IsFinite(v)||v<0||v>1)))throw new InvalidDataException("Invalid emotional appraisal");f.Appraisals.Clear();f.Appraisals.AddRange(state.Appraisals);EvaluateEmotion(f);}
+            if(state.Visits!=null){if(state.Visits.Count>256||state.Visits.Any(v=>v==null||v.X<0||v.Y<0||!double.IsFinite(v.Time)||v.Time<0||v.Time>Time+.01))throw new InvalidDataException("Invalid exploration history");f.Visited.Clear();foreach(var visit in state.Visits)f.Visited[new(visit.X,visit.Y)]=visit.Time;}
             f.Perceptions.Clear();f.Perceptions.AddRange(state.Perceptions);f.SeenPerceptions.Clear();f.SeenPerceptions.UnionWith(state.Seen);f.KnownFrongs.Clear();f.KnownFrongs.UnionWith(state.Known);
             var facing=new Vector2(state.FacingX,state.FacingY);if(facing.LengthSquared()>.01)f.FacingDirection=f.IntendedDirection=Vector2.Normalize(facing);
         }

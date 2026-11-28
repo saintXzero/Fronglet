@@ -39,15 +39,15 @@ public sealed class InventoryContainer
     }
 }
 
-public sealed record Personality(float Greed,float Generosity,float Empathy,float Trust,float Ambition,float Curiosity,float Sociability)
+public sealed record Personality(float Greed,float Generosity,float Empathy,float Trust,float Ambition,float Curiosity,float Sociability,float Fearfulness=.5f)
 {
     public static Personality FromIdentity(Guid id,int seed)
     {
         uint state=unchecked((uint)seed+2166136261);foreach(byte b in id.ToByteArray())state=unchecked((state^b)*16777619);
         float Next(){state=unchecked(state*1664525+1013904223);return .1f+((state>>8)&65535)/65535f*.8f;}
-        return new(Next(),Next(),Next(),Next(),Next(),Next(),Next());
+        return new(Next(),Next(),Next(),Next(),Next(),Next(),Next(),Next());
     }
-    public void Validate(){if(new[]{Greed,Generosity,Empathy,Trust,Ambition,Curiosity,Sociability}.Any(v=>!float.IsFinite(v)||v is <0 or >1))throw new InvalidDataException("Invalid personality traits.");}
+    public void Validate(){if(new[]{Greed,Generosity,Empathy,Trust,Ambition,Curiosity,Sociability,Fearfulness}.Any(v=>!float.IsFinite(v)||v is <0 or >1))throw new InvalidDataException("Invalid personality traits.");}
 }
 public sealed partial class Frong
 {
