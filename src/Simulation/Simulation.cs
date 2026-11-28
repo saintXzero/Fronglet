@@ -30,6 +30,12 @@ public sealed record WorldSettings
     public int VoiceLimit {get;init;}=6;
     public float VoiceVolume {get;init;}=.85f;
     public bool ReducedMotion {get;init;}
+    private PersonalityDefaults? _personalityDefaults;
+    public PersonalityDefaults PersonalityDefaults {get=>_personalityDefaults??Fronglet.Simulation.PersonalityDefaults.Standard;init=>_personalityDefaults=value;}
+    public float StartingHunger {get;init;}=30;
+    public float StartingEnergy {get;init;}=80;
+    public float StartingHealth {get;init;}=100;
+    public bool DevMode {get;init;}
     public static WorldSettings Load(string path)
     {
         var settings = JsonSerializer.Deserialize<WorldSettings>(File.ReadAllText(path), new JsonSerializerOptions { PropertyNameCaseInsensitive = true }) ?? throw new InvalidDataException("Missing world settings.");
@@ -38,6 +44,8 @@ public sealed record WorldSettings
     public void Validate()
     {
         var settings = this;
+        PersonalityDefaults.Validate();
+        if(!float.IsFinite(StartingHunger)||StartingHunger is <0 or >100||!float.IsFinite(StartingEnergy)||StartingEnergy is <0 or >100||!float.IsFinite(StartingHealth)||StartingHealth is <1 or >100)throw new InvalidDataException("Invalid starting creature values.");
         if(!float.IsFinite(DayLengthSeconds)||DayLengthSeconds is <60 or >3600||!float.IsFinite(SimulationSpeed)||SimulationSpeed is <.25f or >4||!float.IsFinite(AutosaveIntervalSeconds)||AutosaveIntervalSeconds is <15 or >1800||!float.IsFinite(ZoomSensitivity)||ZoomSensitivity is <.25f or >3||!float.IsFinite(ObservationSensitivity)||ObservationSensitivity is <0 or >3||VoiceLimit is <1 or >8||!float.IsFinite(VoiceVolume)||VoiceVolume is <0 or >1)throw new InvalidDataException("Invalid world preferences.");
         if(InventorySlots is <1 or >24 || MaxConversationParticipants is <2 or >16)throw new InvalidDataException("Invalid inventory or conversation limits.");
         if(InitialChunkColumns is < 1 or > 8 || InitialChunkRows is < 1 or > 8 || InitialChunkColumns*InitialChunkRows>64 || GroundPopulationCap is < 0 or > 1000 || SunPopulationCap is < 0 or > 1000) throw new InvalidDataException("Invalid initial map size or species population limits.");
@@ -130,7 +138,7 @@ public sealed partial class SimulationWorld
             Creatures.Add(new Frong(Guid.NewGuid(), i == 0 ? "Bii-kru-pi" : i == 1 ? "Wop-tik" : $"Mrr-{i + 1}-bii", species, spawn));
         }
         PlaceFood(new Vector2(370, 320)); PlaceFood(new Vector2(580, 440)); PlaceFood(new Vector2(780, 350));
-        PlaceFood(FindLand(new(730,530)),"berries"); PlaceFood(FindLand(new(850,460)),"mushroom"); GenerateProps();InitializeEconomy();InitializeLifecycle();
+        PlaceFood(FindLand(new(730,530)),"berries"); PlaceFood(FindLand(new(850,460)),"mushroom"); GenerateProps();InitializeEconomy(applyStartingNeeds:true);InitializeLifecycle();
     }
     public bool CanWalk(Vector2 p) => Terrain.CanWalk(p);
     public Vector2 FindLand(Vector2 near)

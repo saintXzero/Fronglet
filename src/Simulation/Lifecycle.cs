@@ -130,7 +130,7 @@ public sealed partial class SimulationWorld
         if(_hatchedEggIds.Contains(egg.Id)||Creatures.Any(f=>f.Id==egg.ChildId))return;
         var young=new Frong(egg.ChildId,"Bii-kru-pi",egg.Species,egg.Position)
         {LifeStage="juvenile",AgeSeconds=0,GrowthProgress=0,BirthEggId=egg.Id,Hunger=18,Energy=90,Cleanliness=egg.Cleanliness,Stimulation=Math.Max(45,egg.Stimulation),LastIntent="A wide new world. I have just hatched."};
-        Creatures.Add(young);InitializeEconomy();young.PersonalInventory=new(Math.Min(3,Settings.InventorySlots));
+        Creatures.Add(young);InitializeEconomy(applyStartingNeeds:true);young.PersonalInventory=new(Math.Min(3,Settings.InventorySlots));
         young.Memories.Add(new(Time,Guid.Empty,"I hatched from an egg into this clearing."));
         _hatchedEggIds.Add(egg.Id);_eggs.Remove(egg);SaveRevision++;
         PublishEvent("hatching",egg.Position,young.Id,.45f,"An egg hatched into a young Frong.");

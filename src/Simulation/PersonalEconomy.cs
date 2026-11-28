@@ -41,11 +41,12 @@ public sealed class InventoryContainer
 
 public sealed record Personality(float Greed,float Generosity,float Empathy,float Trust,float Ambition,float Curiosity,float Sociability,float Fearfulness=.5f)
 {
-    public static Personality FromIdentity(Guid id,int seed)
+    public static Personality FromIdentity(Guid id,int seed,PersonalityDefaults? defaults=null)
     {
+        defaults??=PersonalityDefaults.Standard;defaults.Validate();
         uint state=unchecked((uint)seed+2166136261);foreach(byte b in id.ToByteArray())state=unchecked((state^b)*16777619);
-        float Next(){state=unchecked(state*1664525+1013904223);return .1f+((state>>8)&65535)/65535f*.8f;}
-        return new(Next(),Next(),Next(),Next(),Next(),Next(),Next(),Next());
+        float Next(float mean){state=unchecked(state*1664525+1013904223);return Math.Clamp(mean+((((state>>8)&65535)/65535f)-.5f)*defaults.Variation,0,1);}
+        return new(Next(defaults.Greed),Next(defaults.Generosity),Next(defaults.Empathy),Next(defaults.Trust),Next(defaults.Ambition),Next(defaults.Curiosity),Next(defaults.Sociability),Next(defaults.Fearfulness));
     }
     public void Validate(){if(new[]{Greed,Generosity,Empathy,Trust,Ambition,Curiosity,Sociability,Fearfulness}.Any(v=>!float.IsFinite(v)||v is <0 or >1))throw new InvalidDataException("Invalid personality traits.");}
 }
@@ -91,10 +92,14 @@ public sealed partial class SimulationWorld
     private readonly List<TradeOffer> _tradeOffers=[];
     public IReadOnlyList<DroppedItem> DroppedItems=>_droppedItems.AsReadOnly();
     public IReadOnlyList<TradeOffer> TradeOffers=>_tradeOffers.AsReadOnly();
-    public void InitializeEconomy()
+    public void InitializeEconomy(bool applyStartingNeeds=false)
     {
         foreach(var f in Creatures.Where(f=>!f.EconomyInitialized))
-        {f.Personality=Personality.FromIdentity(f.Id,Settings.Seed);f.PersonalInventory=new(Settings.InventorySlots);if(ItemCatalog.IsTool(f.Tool))f.PersonalInventory.TryAdd(f.Tool,1);f.EconomyInitialized=true;}
+        {
+            f.Personality=Personality.FromIdentity(f.Id,Settings.Seed,Settings.PersonalityDefaults);
+            if(applyStartingNeeds){f.Hunger=Settings.StartingHunger;f.Energy=Settings.StartingEnergy;f.Health=Settings.StartingHealth;}
+            f.PersonalInventory=new(Settings.InventorySlots);if(ItemCatalog.IsTool(f.Tool))f.PersonalInventory.TryAdd(f.Tool,1);f.EconomyInitialized=true;
+        }
     }
     private Frong? AvailableOwner(Guid id)=>Creatures.Find(f=>f.Id==id&&!f.IsDead&&!f.Held);
     private static bool NearOwners(Frong a,Frong b,float distance=85)=>a.Id!=b.Id&&Vector2.DistanceSquared(a.Position,b.Position)<=distance*distance;
