@@ -3,53 +3,52 @@ TO: Peter
 PROJECT: Fronglet
 DATE: 2026-11-28
 
-MILESTONE: M0 foundation; M1 and early cognition/persistence extensions
-STATUS: PARTIAL — M0 complete; subsequent milestones remain incomplete
-COMMIT: c679c09511f82b8252ea6b51aebc5e1b9b837dbd (implementation)
+MILESTONE: Plot-world, creature presentation, configurable models and communication measurement
+STATUS: COMPLETE for this prototype update; broader gameplay milestones remain partial
+COMMIT: aff9a327eb22acef6305a26fb0bb657ace8b5d88 (implementation)
 
 IMPLEMENTED:
-- Runnable Godot C# application in C:\Users\GPT-CODEX\Documents\Fronglet, with launcher, menu, camera, selection, needs inspector, food placement, pause and speed controls.
-- Original revised pixel sprites, isometric corner projection, upright scenery and decorative open-roof shelter.
-- Seeded 560x380 terrain chunks; adjacent east/south expansion preserves existing land and entities. Preview limit: 64 chunks.
-- Fixed-step physical movement, finite food, hunger/energy, sleep, independent immutable IDs and model profiles.
-- Real Bionic API cognition, shared exact assigned models, independent contexts, bounded async scheduling, cancellation, stale-response/action validation and per-model concurrency limits. Mock remains explicit development mode.
-- Local speech actions, participant-only memories and bounded relationship changes with cooldowns.
-- Versioned transactional SQLite snapshot, manual save/load and autosave; preserves chunks, seed, identities, implemented state and PRNG continuation.
-- Owner's updated creative direction documented, including eventual single-egg opening and emergent tool-driven societies.
+- Editable Ground/Sun API addresses, exact/discovered model IDs, sampling, token budgets, client concurrency, timeout, context, thinking and per-type population caps. Atomic override file; launcher respects it. Existing creatures are retained when lowering caps.
+- Next-launch world seed, initial population, total cap and chunk dimensions in the menu. Starting world increased from four to nine chunks.
+- Square logical plots, straight split-diagonal water tiles, irregular void coastlines, connected expansion and shaded pixel trees on square plots. Removed curved river and bridge.
+- Smaller Frongs, eight distinct directions, distance-based foot animation, 20 Hz physics, render interpolation and routes around water.
+- Spring pickup/follow and gravity-accelerated drops for Frongs/stones. Invalid drops retain valid land; stones snap to plots. Buffered fast-drag source hit testing fixed.
+- Original sentence-shaped meow synthesis, stable per-creature voice traits, bounded positional playback, preview/volume menu and semantic translation toggle.
+- Isolated 50-Frong, two-wave communication benchmark in the menu, with cancellation, exact/unknown token accounting, latency/throughput, backend slots and NVIDIA telemetry.
+- Save schema v2 preserves plot footprints and moved props; explicit v1 import preserves identity/memory and relocates invalid old positions.
 
 FILES CHANGED:
-- project.godot, Main.tscn, Fronglet.csproj, src/Simulation/*, src/Inference/*, src/World/*, src/Persistence/*.
-- config/*, tests/*, tools/*, AGENTS.md, README.md and docs/*.
+- src/Simulation/{Simulation,PlotTerrain,Navigation,WorldSave}.cs; src/World/{FrongletApp,PixelWorld,PixelArt,InteractionChecks}.cs.
+- src/Audio/*, src/UI/*, src/Inference/{LocalInferenceProvider,ModelConfigurationStore,CommunicationBenchmark}.cs.
+- tests/*, tools/*, config/world.json, project files and persistent documentation.
 
 TESTS EXECUTED:
-- dotnet run --project tests/Fronglet.Tests.csproj -- --live
-- tools/Setup-Bionic.ps1
-- tools/Run-Fronglet.ps1 -HeadlessSmoke
+- tools/Test-Fronglet.ps1: core checks, actual mock scene and engine-input integration.
 - Godot console --headless --path . -- --live-smoke
-- dotnet build Fronglet.csproj --no-restore; git diff --cached --check
+- Actual visible menu: model discovery/validate-save, benchmark run, creature inspection and translation; voice preview invoked.
+- tools/Setup-Bionic.ps1; build and Git whitespace checks.
 
 TEST RESULTS:
-- 32 core checks passed: physical state, action safety, queue/cancellation, local social memory, expansion and SQLite roundtrip/random continuation.
-- Final evaluation: 18 real decisions parsed, zero provider failures; client batches at 1/2/4 per model.
-- Both mock and live Godot scene checks accepted decisions for both creatures over 35 physical ticks. Build: zero warnings/errors.
-- Earlier flat-view UI checks passed start/select/pause/zoom/food. Final revised isometric visual verification was stopped by the owner with Escape and remains open.
+- 60 core checks passed, including loopback benchmark pairing/usage/cancellation/model-identity cases.
+- Godot Frong and stone press/hold/move/release, plot snapping and same-frame fast drag passed. Eight distinct bitmap directions per species confirmed. Actual synthesized playback stayed within its tested three-voice limit.
+- Mock and real scene checks accepted both creatures' decisions. Build: zero warnings/errors.
+- Native computer control later reported an Escape stop and remained unavailable after owner reauthorization. Final native pickup-feel review remains open; engine-input checks pass.
 
 PERFORMANCE:
-- Short final batch wall times at concurrency 1/2/4: Ground 56/99/170 ms; Sun 91/171/232 ms, both models loaded. These are smoke samples, not sustained benchmarks.
-- Idle physics bounds checked at 2/10/20/40 creatures for 6,000 ticks. No rendered FPS or ecosystem scaling claim. Parallel=8 was not tested; loaded instances use parallel=4.
+- Visible menu run: 50 independent contexts, 25 paired conversations, 100/100 requests successful, 8.45 seconds, peak client HTTP=50.
+- Provider usage: 8,038 prompt / 1,902 output / 0 reasoning tokens; 225.1 aggregate output tokens/s. Median latency 1,821 ms, p95 4,103 ms.
+- RTX 4070 device-wide peak 73%, 3,267 MiB. Backend parallel=4 per model. This is not evidence of 50 simultaneous GPU predictions, semantic quality or sustained 50-creature ecosystem performance.
 
 KNOWN ISSUES:
-- Ground sometimes sleeps despite severe hunger; valid output does not establish good survival. Sun chose food in the final hunger sample and produced a social utterance in an earlier sample.
-- Straight-line paths stop at water. Full care, egg hatching/reproduction, gathering/construction, hierarchy, observer mechanics and procedural sound remain absent.
-- Current scene is a two-adult development fixture, not the desired eventual single-egg opening.
+- One-egg care/growth, reproduction, gathering/construction, hierarchy and observation remain unimplemented. Ground decision quality still needs tuning.
+- Trees/rocks are not routing obstacles. Wider DPI/input feel and subjective sound similarity need owner review.
+- Backend load settings require Bionic reload; client settings do not silently reconfigure loaded models.
 
 DECISIONS:
-- Verified Godot 4.7.2 .NET, SDK/runtime 11, Git 2.55.0.
-- Bionic API is port 1244. Loaded Qwen2.5-0.5B Q8_0 (installed; preferred Q6_K_L absent) and Artemis Q5_K_M, context 2048, parallel 4. Unrelated loaded models preserved.
-- Action-only schema plus optional separate speech request; explicit no-thinking flags resolved the tested Sun reasoning-budget issue.
+- Original pixel/synthetic assets, shared weights and independent contexts retained. GPU telemetry and concurrency limitations are explicit.
 
 QUESTIONS FOR PETER:
-- Which care/reproduction rules should introduce Sun descendants after the revised one-egg opening?
+- None blocking this update.
 
 PROPOSED NEXT TASK:
-- Visually verify the corner view, improve Ground decision quality and routing, then implement the single-egg care/growth loop before construction or hierarchy.
+- Owner playtest of pickup/voice feel, followed by the single-egg feeding/cleanliness/play growth loop.
