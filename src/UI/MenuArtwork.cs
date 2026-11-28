@@ -3,13 +3,23 @@ namespace Fronglet.UI;
 
 public partial class MenuBackdrop : Control
 {
+    public bool ReducedMotion {get;set;}
+    private Texture2D? _cloud;private float _time;
+    public override void _Ready()
+    {
+        TextureFilter=TextureFilterEnum.Linear;using var bitmap=Image.CreateEmpty(320,144,false,Image.Format.Rgba8);
+        (float X,float Y,float Rx,float Ry)[] puffs=[(.22f,.58f,.18f,.25f),(.39f,.43f,.2f,.29f),(.56f,.48f,.2f,.25f),(.72f,.6f,.2f,.2f)];
+        for(int y=0;y<144;y++)for(int x=0;x<320;x++){float density=0;foreach(var p in puffs){float a=(x/320f-p.X)/p.Rx,b=(y/144f-p.Y)/p.Ry;density+=MathF.Exp(-(a*a+b*b)*2.8f);}bitmap.SetPixel(x,y,new Color(.67f,.79f,.73f,Math.Clamp((density-.035f)*.28f,0,.34f)));}
+        _cloud=ImageTexture.CreateFromImage(bitmap);QueueRedraw();
+    }
+    public override void _ExitTree(){_cloud?.Dispose();}
+    public override void _Process(double delta){if(!ReducedMotion){_time+=(float)delta;QueueRedraw();}}
     public override void _Draw()
     {
-        DrawRect(new(Vector2.Zero,Size),new Color("#153c35"));
-        for(int i=0;i<5;i++){float x=790+i*178;DrawColoredPolygon([new Vector2(x,0),new(x+80,0),new(x-180,630),new(x-270,630)],new Color(.81f,.78f,.45f,.025f));}
-        foreach(var p in new[]{new Vector2(470,60),new(1280,130),new(425,530),new(1360,520)})
-        {Color mist=new(.68f,.78f,.70f,.045f);DrawRect(new(p,new(135,25)),mist);DrawRect(new(p+new Vector2(21,-18),new(91,22)),mist);DrawRect(new(p+new Vector2(44,-29),new(46,20)),mist);}
-        for(int i=0;i<35;i++)DrawRect(new(new Vector2(25+i*173%1400,21+i*97%850),new(2,2)),new Color(.85f,.83f,.58f,.11f));
+        DrawPolygon([Vector2.Zero,new(Size.X,0),Size,new(0,Size.Y)],[new Color("#173e37"),new("#284b3e"),new("#102e2c"),new("#102e2c")]);
+        if(_cloud==null)return;
+        foreach(var layer in new[]{(new Vector2(320,-30),new Vector2(590,250),.8f),(new Vector2(1010,0),new Vector2(600,250),.7f),(new Vector2(1180,320),new Vector2(500,230),.5f),(new Vector2(270,370),new Vector2(450,200),.3f),(new Vector2(700,570),new Vector2(650,190),.22f)})
+        {Vector2 drift=new(MathF.Sin(_time*.035f+layer.Item1.X)*18,MathF.Sin(_time*.025f+layer.Item1.Y)*7);DrawTextureRect(_cloud,new(layer.Item1+drift,layer.Item2),false,new Color(1,1,1,layer.Item3));}
     }
 }
 public partial class MenuIsland : Control
@@ -30,7 +40,7 @@ public partial class MenuWordmark : Control
         Color pine=new("#234b32"),edge=new("#95ac68"),leaf=new("#729a4c");var shape=new[]{new Vector2(12,54),new(135,54),new(145,41),new(187,41),new(200,54),new(323,54),new(332,65),new(332,127),new(320,139),new(14,139),new(3,127),new(3,66)};DrawColoredPolygon(shape,pine);DrawPolyline(shape.Concat(new[]{shape[0]}).ToArray(),edge,2);
         foreach(var point in new[]{new Vector2(10,89),new(30,125),new(308,88),new(287,128)})DrawColoredPolygon([point,point+new Vector2(10,-16),point+new Vector2(25,-18),point+new Vector2(21,-2),point+new Vector2(8,5)],leaf);
         Color fur=new("#f4d477"),shade=new("#b9934e");DrawRect(new(145,11,43,35),shade);DrawRect(new(140,16,53,27),fur);DrawRect(new(134,22,8,17),fur);DrawRect(new(192,22,8,17),fur);DrawRect(new(149,22,7,10),new Color("#fff4d1"));DrawRect(new(178,22,7,10),new Color("#fff4d1"));DrawRect(new(152,25,4,6),pine);DrawRect(new(178,25,4,6),pine);DrawRect(new(163,36,10,3),pine);DrawLine(new(122,12),new(115,5),edge,3);DrawLine(new(211,12),new(219,4),edge,3);
-        DrawString(GameUi.Font,new(22,114),"Fronglet",HorizontalAlignment.Center,290,49,GameUi.Cream);
+        DrawString(GameUi.DisplayFont,new(22,114),"Fronglet",HorizontalAlignment.Center,290,49,GameUi.Cream);
     }
 }
 public partial class MenuNavButton : RetroButton
@@ -38,24 +48,11 @@ public partial class MenuNavButton : RetroButton
     public string IconKind {get;set;}="new";public bool Light {get;set;}
     public override void _Ready()
     {
-        CustomMinimumSize=new(0,66);FocusMode=FocusModeEnum.None;MouseDefaultCursorShape=CursorShape.PointingHand;Alignment=HorizontalAlignment.Left;
-        foreach(var state in new[]{"normal","hover","pressed","disabled"}){var box=GameUi.Box(state=="disabled"?"#244136":Light?state=="hover"?"#f5dfaa":"#e8d09a":state=="hover"?"#385f43":"#214b36",10);box.ContentMarginLeft=71;AddThemeStyleboxOverride(state,box);}
-        AddThemeColorOverride("font_color",Light?GameUi.Ink:GameUi.Cream);AddThemeColorOverride("font_hover_color",Light?GameUi.Ink:GameUi.Cream);AddThemeFontSizeOverride("font_size",21);AddThemeFontOverride("font",GameUi.Font);
+        CustomMinimumSize=new(0,66);TextureFilter=TextureFilterEnum.Linear;FocusMode=FocusModeEnum.None;MouseDefaultCursorShape=CursorShape.PointingHand;Alignment=HorizontalAlignment.Left;
+        foreach(var state in new[]{"normal","hover","pressed","disabled"}){var box=GameUi.Surface(state=="disabled"?"#24413620":Light?state=="hover"?"#f5dfaa":"#e8d09a":state=="hover"?"#355843":"#14382e00",10,8);box.ContentMarginLeft=71;AddThemeStyleboxOverride(state,box);}
+        AddThemeColorOverride("font_color",Light?GameUi.Ink:GameUi.Cream);AddThemeColorOverride("font_hover_color",Light?GameUi.Ink:GameUi.Cream);AddThemeFontSizeOverride("font_size",22);AddThemeFontOverride("font",GameUi.Font);
     }
-    public override void _Draw()
-    {
-        base._Draw();var c=Disabled?GameUi.Muted:Light?GameUi.Ink:GameUi.Gold;Vector2 p=new(29,Size.Y/2);
-        void L(float x,float y,float xx,float yy,float width=3)=>DrawLine(p+new Vector2(x,y),p+new Vector2(xx,yy),c,width);
-        switch(IconKind)
-        {
-            case "new":DrawColoredPolygon([p+new Vector2(-6,-12),p+new Vector2(12,0),p+new Vector2(-6,12)],c);break;
-            case "continue":L(-10,-13,-3,-13);L(-10,-13,-10,13);L(-10,13,-3,13);L(-3,0,13,0);L(6,-8,14,0);L(14,0,6,8);break;
-            case "load":DrawRect(new(p-new Vector2(12,12),new(24,25)),c,false,3);DrawRect(new(p+new Vector2(-5,2),new(11,10)),c,false,2);L(-5,-11,-5,-4);L(-5,-4,7,-4);L(7,-4,7,-11);break;
-            case "models":DrawPolyline([p+new Vector2(0,-13),p+new Vector2(13,-6),p+new Vector2(13,8),p+new Vector2(0,15),p+new Vector2(-13,8),p+new Vector2(-13,-6),p+new Vector2(0,-13)],c,2);L(-13,-6,0,1,2);L(13,-6,0,1,2);L(0,1,0,15,2);break;
-            case "settings":for(int i=0;i<8;i++){float a=i*Mathf.Pi/4;Vector2 v=new(MathF.Cos(a)*11,MathF.Sin(a)*11);DrawRect(new(p+v-new Vector2(4,4),new(8,8)),c);}DrawCircle(p,10,c);DrawCircle(p,4,Light?GameUi.Cream:new Color("#214b36"));break;
-            case "exit":DrawArc(p+new Vector2(0,2),12,-Mathf.Pi*.2f,Mathf.Pi*1.2f,24,c,3);L(0,-14,0,1);break;
-        }
-    }
+    public override void _Draw(){base._Draw();float size=IconKind is "settings" or "load"?38:27;DrawTextureRect(GameIcons.Get(IconKind),new(new Vector2(31-size/2,(Size.Y-size)/2),new(size,size)),false,Disabled?new Color(.6f,.7f,.6f,.55f):Light?new Color(.2f,.3f,.24f):Colors.White);if(IsHovered()&&!Light)DrawLine(new(1,16),new(1,Size.Y-16),GameUi.Gold,2);}
 }
 public partial class WorldPresetButton : Button
 {

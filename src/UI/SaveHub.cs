@@ -10,15 +10,15 @@ public partial class SaveHub : Control
     private WorldLibrary _library=null!;private WorldSettings _defaults=null!;private ModelProfile[] _profiles=[];
     private Func<NewWorldDraft,Task> _create=null!;private Func<string,Task> _load=null!;private Action<string> _backups=null!;private Action _importLegacy=null!;
     private VBoxContainer _saves=null!;private Label _message=null!;private Button _continue=null!;private string? _latest;
-    private bool _busy;private CancellationToken _stop;
+    private bool _busy;private CancellationToken _stop;private MenuBackdrop? _backdrop;
     public Action? OpenSettings {get;set;}
     public Action? OpenModels {get;set;}
-    public void UpdateDefaults(WorldSettings settings,ModelProfile[]? profiles=null){_defaults=settings;if(profiles!=null)_profiles=ModelConfigurationStore.NormalizeAndValidate(profiles);}
+    public void UpdateDefaults(WorldSettings settings,ModelProfile[]? profiles=null){_defaults=settings;if(profiles!=null)_profiles=ModelConfigurationStore.NormalizeAndValidate(profiles);if(_backdrop!=null)_backdrop.ReducedMotion=settings.ReducedMotion;}
     public void Initialize(WorldLibrary library,WorldSettings defaults,ModelProfile[] profiles,Func<NewWorldDraft,Task> create,Func<string,Task> load,Action<string> backups,Action importLegacy,CancellationToken stop)
     {
         _library=library;_defaults=defaults;_profiles=profiles;_create=create;_load=load;_backups=backups;_importLegacy=importLegacy;_stop=stop;Theme=GameUi.CreateTheme();
         SetAnchorsAndOffsetsPreset(LayoutPreset.FullRect);MouseFilter=MouseFilterEnum.Stop;
-        AddChild(new MenuBackdrop{Size=new(1440,900),MouseFilter=MouseFilterEnum.Ignore});
+        _backdrop=new MenuBackdrop{Size=new(1440,900),MouseFilter=MouseFilterEnum.Ignore,ReducedMotion=defaults.ReducedMotion};AddChild(_backdrop);
         AddChild(new MenuIsland{Position=new(405,0),Size=new(985,620),MouseFilter=MouseFilterEnum.Ignore});
         AddChild(new MenuWordmark{Position=new(42,22),Size=new(336,150),MouseFilter=MouseFilterEnum.Ignore});
         var navPanel=GameUi.Panel(new(42,189),new(336,648),"#14382eea");AddChild(navPanel);var nav=new VBoxContainer();nav.AddThemeConstantOverride("separation",13);navPanel.AddChild(nav);

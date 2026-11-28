@@ -5,10 +5,12 @@ namespace Fronglet.UI;
 public static class GameUi
 {
     public static readonly Color Ink=new("#283b35"),Cream=new("#f6ebca"),Muted=new("#a8bfac"),Gold=new("#dcb979"),Teal=new("#81b5a2");
-    private static Font? _font;
-    public static Font Font=>_font??=new SystemFont{FontNames=["Consolas","Courier New"],FontWeight=600,Antialiasing=TextServer.FontAntialiasing.None};
-    public static StyleBoxFlat Box(string color="#233e36",int margin=12)
-        =>new(){BgColor=new(color),BorderColor=new("#9cab7b"),BorderWidthLeft=2,BorderWidthRight=2,BorderWidthTop=2,BorderWidthBottom=3,CornerRadiusTopLeft=6,CornerRadiusTopRight=6,CornerRadiusBottomLeft=6,CornerRadiusBottomRight=6,CornerDetail=1,AntiAliasing=false,ShadowColor=new(0.025f,.06f,.05f,.5f),ShadowSize=4,ShadowOffset=new(0,4),ContentMarginLeft=margin,ContentMarginRight=margin,ContentMarginTop=margin,ContentMarginBottom=margin};
+    private static Font? _font,_displayFont;
+    public static Font Font=>_font??=new SystemFont{FontNames=["Segoe UI","Arial"],FontWeight=550};
+    public static Font DisplayFont=>_displayFont??=new SystemFont{FontNames=["Consolas","Courier New"],FontWeight=700,Antialiasing=TextServer.FontAntialiasing.None};
+    public static StyleBoxFlat Surface(string color="#17382f",int margin=12,int radius=7,bool border=false)
+        =>new(){BgColor=new(color),BorderColor=new("#506d55"),BorderWidthLeft=border?1:0,BorderWidthRight=border?1:0,BorderWidthTop=border?1:0,BorderWidthBottom=border?1:0,CornerRadiusTopLeft=radius,CornerRadiusTopRight=radius,CornerRadiusBottomLeft=radius,CornerRadiusBottomRight=radius,CornerDetail=5,AntiAliasing=true,ShadowColor=new(.02f,.06f,.05f,.32f),ShadowSize=3,ShadowOffset=new(0,2),ContentMarginLeft=margin,ContentMarginRight=margin,ContentMarginTop=margin,ContentMarginBottom=margin};
+    public static StyleBoxFlat Box(string color="#17382f",int margin=12)=>Surface(color,margin,5,true);
     public static Theme CreateTheme()
     {
         var theme=new Theme{DefaultFont=Font,DefaultFontSize=15};
@@ -29,7 +31,7 @@ public static class GameUi
     }
     public static Label Label(string value,int size=16,Color? color=null)
     {
-        var label=new Label{Text=value,MouseFilter=Control.MouseFilterEnum.Ignore};label.AddThemeFontOverride("font",Font);label.AddThemeFontSizeOverride("font_size",size);label.AddThemeColorOverride("font_color",color??Cream);return label;
+        var label=new Label{Text=value,MouseFilter=Control.MouseFilterEnum.Ignore};label.AddThemeFontOverride("font",size>=28?DisplayFont:Font);label.AddThemeFontSizeOverride("font_size",size);label.AddThemeColorOverride("font_color",color??Cream);return label;
     }
     public static Button Button(string text,Action action,bool light=false)
     {
@@ -69,31 +71,12 @@ public partial class RetroButton : Button
 
 public partial class ToolbarIcon : Button
 {
-    public new string Icon {get;set;}="hand";
-    public string Badge {get;set;}="";
-    public bool Active {get;set;}
-    public override void _Ready()
-    {
-        CustomMinimumSize=new(70,72);MouseDefaultCursorShape=Control.CursorShape.PointingHand;FocusMode=FocusModeEnum.None;
-        AddThemeStyleboxOverride("normal",GameUi.Box("#e4d3a2",3));AddThemeStyleboxOverride("hover",GameUi.Box("#f6e7bc",3));AddThemeStyleboxOverride("pressed",GameUi.Box("#bca675",3));
-        MouseEntered+=QueueRedraw;MouseExited+=QueueRedraw;
-    }
+    public new string Icon {get;set;}="hand";public string Badge {get;set;}="";public bool Active {get;set;}
+    public override void _Ready(){CustomMinimumSize=new(70,64);FocusMode=FocusModeEnum.None;MouseDefaultCursorShape=CursorShape.PointingHand;TextureFilter=TextureFilterEnum.Linear;foreach(var state in new[]{"normal","hover","pressed"})AddThemeStyleboxOverride(state,GameUi.Surface(state=="normal"?"#112f2900":state=="hover"?"#365543":"#49634a",4,8));MouseEntered+=QueueRedraw;MouseExited+=QueueRedraw;}
     public override void _Draw()
     {
-        base._Draw();Color ink=new("#344c40"),wood=new("#987446"),metal=new("#8ab1a3"),gold=new("#d5aa54");Vector2 offset=new((Size.X-64)/2,-2);
-        void Rect(float x,float y,float w,float h,Color color)=>DrawRect(new(offset+new Vector2(x,y),new(w,h)),color);
-        void Line(float x,float y,float xx,float yy,Color color,float width=3)=>DrawLine(offset+new Vector2(x,y),offset+new Vector2(xx,yy),color,width);
-        switch(Icon)
-        {
-            case "time":Rect(18,12,28,4,wood);Rect(18,45,28,4,wood);Line(22,17,42,44,ink,2);Line(42,17,22,44,ink,2);DrawColoredPolygon([offset+new Vector2(24,18),offset+new Vector2(40,18),offset+new Vector2(32,29)],gold);DrawColoredPolygon([offset+new Vector2(24,43),offset+new Vector2(40,43),offset+new Vector2(32,34)],gold);break;
-            case "tools":Line(21,44,42,17,wood,5);DrawColoredPolygon([offset+new Vector2(29,14),offset+new Vector2(47,16),offset+new Vector2(49,27),offset+new Vector2(36,26)],metal);Line(16,20,43,45,wood,4);Rect(12,14,15,8,ink);break;
-            case "inventory":Rect(16,22,33,25,wood);Rect(19,19,27,6,gold);Line(23,20,23,13,ink);Line(23,13,40,13,ink);Line(40,13,40,20,ink);Rect(16,25,33,7,new("#b48d52"));Rect(30,28,6,10,new("#e3cf8e"));break;
-            case "buildings":DrawColoredPolygon([offset+new Vector2(12,28),offset+new Vector2(31,12),offset+new Vector2(51,28)],new Color("#b8754a"));Rect(18,28,28,20,new("#b6b989"));Rect(29,35,8,13,wood);Rect(21,32,5,6,new("#638f89"));break;
-            case "knife":Line(22,44,30,33,wood,6);DrawColoredPolygon([offset+new Vector2(27,30),offset+new Vector2(45,11),offset+new Vector2(46,26),offset+new Vector2(34,38)],metal);break;
-            default:Rect(25,28,22,16,new("#d8a970"));Rect(25,11,7,27,new("#e8bf83"));Rect(33,23,6,16,new("#e8bf83"));Rect(41,26,6,13,new("#d8a970"));Line(23,34,16,28,new("#d8a970"),6);Rect(29,43,15,6,new("#b68754"));break;
-        }
-        string caption=Icon switch{"time"=>"TIME","tools"=>"WORLD","hand"=>"HAND","inventory"=>"ITEMS","buildings"=>"BUILD",_=>"KNIFE"};DrawString(GameUi.Font,new(0,Size.Y-8),caption,HorizontalAlignment.Center,Size.X,10,ink);
-        if(Badge.Length>0)DrawString(GameUi.Font,new(Size.X-24,16),Badge,HorizontalAlignment.Center,22,11,ink);
-        if(Active){DrawRect(new(new Vector2(2,2),Size-new Vector2(4,4)),new("#427b68"),false,3);DrawRect(new(new Vector2(Size.X/2-8,Size.Y-4),new Vector2(16,3)),new("#427b68"));}
+        base._Draw();if(Active)DrawStyleBox(GameUi.Surface("#355645",0,8),new(Vector2.Zero,Size));float iconSize=Icon=="hand"?34:43;Vector2 at=new((Size.X-iconSize)/2,Icon=="hand"?8:3);if(IsHovered())at.Y-=2;DrawTextureRect(GameIcons.Get(Icon),new(at,new(iconSize,iconSize)),false);
+        DrawString(GameUi.Font,new(0,Size.Y-7),Icon switch{"time"=>"Time","tools"=>"World","hand"=>"Hand","inventory"=>"Items",_=>"Build"},HorizontalAlignment.Center,Size.X,12,Active?GameUi.Cream:GameUi.Muted);
+        if(Badge.Length>0)DrawString(GameUi.Font,new(Size.X-25,15),Badge,HorizontalAlignment.Center,23,11,GameUi.Gold);if(Active)DrawLine(new(Size.X/2-8,Size.Y-1),new(Size.X/2+8,Size.Y-1),GameUi.Gold,2);
     }
 }
