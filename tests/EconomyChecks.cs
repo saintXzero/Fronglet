@@ -71,5 +71,33 @@ public static class EconomyChecks
         var history=World();a=history.Creatures[0];b=history.Creatures[1];history.PlayerGiveItem(b.Id,"apple");var pending=history.RequestItem(a.Id,b.Id,"apple")!;
         for(int i=0;i<300;i++){var offer=history.ProposeTrade(b.Id,a.Id,"apple",1,"",0)!;history.RejectTrade(a.Id,offer.Id);}
         Check(history.TradeOffers.Count<=256 && history.TradeOffers.Any(o=>o.Id==pending.Id&&o.Status=="pending") && history.CaptureEconomy().Offers.Any(o=>o.Id==pending.Id),"bounded exchange history never evicts still-pending ownership offers");
+        var storageWorld=World(1);a=storageWorld.Creatures[0];storageWorld.PlayerGiveItem(a.Id,"timber",20);
+        var dropOption=storageWorld.GetEconomyOptions(a).First(o=>o.Action=="drop");
+        Check(storageWorld.ApplyEconomyOption(a.Id,dropOption.Key)&&a.PersonalInventory.UsedSlots==0&&storageWorld.DroppedItems.Single().Quantity==20,"full personal inventories expose a validated drop affordance");
+        var anchor=storageWorld.Terrain.Plots.First(p=>storageWorld.CanPlaceBuilding("workshop",p.Center));var building=storageWorld.PlaceBuilding("workshop",anchor.Center)!;a.Position=building.Center;building.Stock["stone"]=3;storageWorld.Inventory["stone"]=3;
+        var storedOption=storageWorld.GetEconomyOptions(a).First(o=>o.Action=="stored");
+        Check(storageWorld.ApplyEconomyOption(a.Id,storedOption.Key)&&a.PersonalInventory.Count("stone")==1&&building.Stock["stone"]==2&&storageWorld.Inventory["stone"]==2,"nearby building pickup removes stock from both its storage and aggregate view");
+        var depositOption=storageWorld.GetEconomyOptions(a).First(o=>o.Action=="deposit");
+        Check(storageWorld.ApplyEconomyOption(a.Id,depositOption.Key)&&a.PersonalInventory.Count("stone")==0&&building.Stock["stone"]==3&&storageWorld.Inventory["stone"]==3,"deposit affordance transfers carried resources into shared storage once");
+        a.Position=storageWorld.FindLand(building.Center+new Vector2(150,0));
+        Check(!storageWorld.GetEconomyOptions(a).Any(o=>o.Action is "stored" or "deposit")&&!storageWorld.TakeStoredItem(a.Id,building.Id,"stone"),"storage interactions require nearby physical access");
+
+        var conservation=World(8);a=conservation.Creatures[0];b=conservation.Creatures[1];conservation.PlayerGiveItem(a.Id,"apple",8);conservation.PlayerGiveItem(a.Id,"timber",25);conservation.PlayerGiveItem(a.Id,"axe");conservation.PlayerGiveItem(b.Id,"berries",7);conservation.PlayerGiveItem(b.Id,"stone",18);
+        var initialTotals=ItemCatalog.Kinds.ToDictionary(k=>k,k=>Count(conservation,k));var random=new Random(9175);bool conserved=true;
+        for(int i=0;i<100;i++)
+        {
+            var sender=conservation.Creatures[random.Next(2)];var recipient=conservation.Creatures.First(c=>c.Id!=sender.Id);var first=sender.PersonalInventory.Items.FirstOrDefault();
+            switch(i%5)
+            {
+                case 0:if(first!=null)conservation.GiveItem(sender.Id,recipient.Id,first.Kind);break;
+                case 1:if(first!=null)conservation.DropItem(sender.Id,first.Kind);break;
+                case 2:if(conservation.DroppedItems.FirstOrDefault() is {} item)conservation.PickupItem(sender.Id,item.Id);break;
+                case 3:var other=recipient.PersonalInventory.Items.FirstOrDefault();if(first!=null&&other!=null){var offer=conservation.ProposeTrade(sender.Id,recipient.Id,first.Kind,1,other.Kind,1);if(offer!=null)conservation.AcceptTrade(recipient.Id,offer.Id);}break;
+                case 4:if(first!=null){var offer=conservation.ProposeTrade(sender.Id,recipient.Id,first.Kind,1,"",0);if(offer!=null)conservation.RejectTrade(recipient.Id,offer.Id);}break;
+            }
+            if(i%25==24)conservation=WorldSnapshots.Restore(WorldSnapshots.Capture(conservation));
+            conserved&=initialTotals.All(kv=>Count(conservation,kv.Key)==kv.Value)&&conservation.Creatures.All(c=>c.PersonalInventory.UsedSlots<=c.PersonalInventory.Capacity)&&conservation.DroppedItems.Select(item=>item.Id).Distinct().Count()==conservation.DroppedItems.Count;
+        }
+        Check(conserved,"100 mixed transfers, interrupted exchanges and save/load cycles conserve every item category");
     }
 }

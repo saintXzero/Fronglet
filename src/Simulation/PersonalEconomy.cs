@@ -247,6 +247,19 @@ public sealed partial class SimulationWorld
         if(f.Hunger>15&&f.PersonalInventory.Items.FirstOrDefault(i=>ItemCatalog.IsFood(i.Kind)) is {} meal)options.Add(new("eat_carried","Eat carried "+meal.Kind,"consume",Kind:meal.Kind));
         foreach(var item in _droppedItems.Where(i=>Vector2.DistanceSquared(i.Position,f.Position)<=24*24&&f.PersonalInventory.CanAdd(i.Kind,1)).Take(2))options.Add(new("pickup:"+item.Id,"Pick up "+item.Kind,"pickup",item.Id,Kind:item.Kind));
         if(Foods.FirstOrDefault(food=>food.Portions>=1&&Vector2.DistanceSquared(food.Position,f.Position)<=24*24&&f.PersonalInventory.CanAdd(food.Kind,1)) is {} food)options.Add(new("carry_food:"+food.Id,"Carry one "+food.Kind,"take_food",FoodId:food.Id,Kind:food.Kind));
+        if(f.PersonalInventory.UsedSlots>=f.PersonalInventory.Capacity && f.PersonalInventory.Items.FirstOrDefault(i=>!ItemCatalog.IsFood(i.Kind)||f.Hunger<35) is {} surplus)
+            options.Add(new("drop:"+surplus.Kind,"Make room by dropping "+surplus.Quantity+" "+surplus.Kind,"drop",Kind:surplus.Kind,Quantity:surplus.Quantity));
+        var storage=Buildings.Where(b=>Vector2.DistanceSquared(b.Center,f.Position)<=50*50).OrderBy(b=>Vector2.DistanceSquared(b.Center,f.Position)).FirstOrDefault();
+        if(storage!=null)
+        {
+            var stocked=storage.Stock.FirstOrDefault(p=>p.Value>0&&Inventory.GetValueOrDefault(p.Key)>0&&(ItemCatalog.IsTool(p.Key)||p.Key is "timber" or "stone")&&f.PersonalInventory.CanAdd(p.Key,1));
+            if(stocked.Key!=null)options.Add(new("store:"+storage.Id+":"+stocked.Key,"Take stored "+stocked.Key,"stored",storage.Id,Kind:stocked.Key));
+            if(f.PersonalInventory.Items.FirstOrDefault(i=>i.Kind is "timber" or "stone") is {} material)
+                options.Add(new("deposit:"+storage.Id,"Deposit "+material.Quantity+" "+material.Kind+" in "+storage.Kind,"deposit",storage.Id,Kind:material.Kind,Quantity:material.Quantity));
+        }
+        var corpse=Creatures.FirstOrDefault(c=>c.IsDead&&Vector2.DistanceSquared(c.Position,f.Position)<=24*24&&c.PersonalInventory.Items.Any(i=>f.PersonalInventory.CanAdd(i.Kind,1)));
+        if(corpse!=null && corpse.PersonalInventory.Items.FirstOrDefault(i=>f.PersonalInventory.CanAdd(i.Kind,1)) is {} possession)
+            options.Add(new("loot:"+corpse.Id,"Take "+possession.Kind+" from "+corpse.Name+"'s belongings","loot",corpse.Id,Kind:possession.Kind));
         foreach(var offer in _tradeOffers.Where(o=>o.Status=="pending"&&o.RecipientId==f.Id).Take(1))
         {options.Add(new("accept:"+offer.Id,"Accept "+offer.Description+". "+EvaluateTrade(f.Id,offer.Id).Reason,"accept",offer.Id));options.Add(new("reject:"+offer.Id,"Decline exchange","reject",offer.Id));}
         if(f.PersonalInventory.Items.FirstOrDefault(i=>ItemCatalog.IsTool(i.Kind)&&f.Tool!=i.Kind) is {} tool)options.Add(new("equip:"+tool.Kind,"Equip "+tool.Kind,"equip",Kind:tool.Kind));
@@ -267,7 +280,7 @@ public sealed partial class SimulationWorld
     {
         var f=AvailableOwner(creatureId);if(f==null)return false;var option=GetEconomyOptions(f).FirstOrDefault(o=>o.Key==key);if(option==null)return false;
         return option.Action switch
-        {"consume"=>ConsumeCarriedFood(f.Id,option.Kind),"pickup"=>PickupItem(f.Id,option.TargetId!.Value),"take_food"=>TakeFood(f.Id,option.FoodId),"equip"=>EquipTool(f.Id,option.Kind),"gift"=>GiveItem(f.Id,option.TargetId!.Value,option.Kind),"request"=>RequestItem(f.Id,option.TargetId!.Value,option.WantKind,option.WantQuantity)!=null,"trade"=>ProposeTrade(f.Id,option.TargetId!.Value,option.Kind,option.Quantity,option.WantKind,option.WantQuantity)!=null,"accept"=>AcceptTrade(f.Id,option.TargetId!.Value),"reject"=>RejectTrade(f.Id,option.TargetId!.Value),_=>false};
+        {"consume"=>ConsumeCarriedFood(f.Id,option.Kind),"pickup"=>PickupItem(f.Id,option.TargetId!.Value),"take_food"=>TakeFood(f.Id,option.FoodId),"equip"=>EquipTool(f.Id,option.Kind),"drop"=>DropItem(f.Id,option.Kind,option.Quantity),"stored"=>TakeStoredItem(f.Id,option.TargetId!.Value,option.Kind),"deposit"=>DepositItem(f.Id,option.TargetId!.Value,option.Kind,option.Quantity),"loot"=>LootCorpse(f.Id,option.TargetId!.Value,option.Kind),"gift"=>GiveItem(f.Id,option.TargetId!.Value,option.Kind),"request"=>RequestItem(f.Id,option.TargetId!.Value,option.WantKind,option.WantQuantity)!=null,"trade"=>ProposeTrade(f.Id,option.TargetId!.Value,option.Kind,option.Quantity,option.WantKind,option.WantQuantity)!=null,"accept"=>AcceptTrade(f.Id,option.TargetId!.Value),"reject"=>RejectTrade(f.Id,option.TargetId!.Value),_=>false};
     }
     public EconomySnapshot CaptureEconomy()=>new(1,Creatures.Select(f=>new PersonalEconomySave(f.Id,f.PersonalInventory.Capacity,f.PersonalInventory.Items.ToList(),f.Personality,new(f.TradeTrust),f.Tool)).ToList(),_droppedItems.Select(i=>new DroppedItemSave(i.Id,i.Kind,i.Quantity,i.Position.X,i.Position.Y)).ToList(),_tradeOffers.TakeLast(256).Select(o=>new TradeOfferSave(o.Id,o.SenderId,o.RecipientId,o.GiveKind,o.GiveQuantity,o.WantKind,o.WantQuantity,o.Created,o.Expires,o.Status)).ToList());
     public void RestoreEconomy(EconomySnapshot? snapshot)
