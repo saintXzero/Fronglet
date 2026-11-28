@@ -134,6 +134,7 @@ legacy=legacy with {Creatures=legacy.Creatures.Select((creature,index)=>index==0
 var imported=WorldSnapshots.Restore(legacy);
 Check(imported.Creatures[0].Id==social.Creatures[0].Id && imported.CanWalk(imported.Creatures[0].Position) && imported.Creatures[0].Memories.SequenceEqual(social.Creatures[0].Memories),"legacy saves retain identity and memory while relocating invalid old positions");
 GameplayChecks.Run(Check);
+MotionChecks.Run(Check);
 SaveLibraryChecks.Run(Check);
 await BenchmarkProtocolChecks.RunAsync(Check);
 Console.WriteLine($"ALL {checks} CORE CHECKS PASSED");

@@ -17,6 +17,8 @@ public sealed record WorldSettings
     public int InitialChunkRows { get; init; } = 3;
     public int GroundPopulationCap { get; init; } = 40;
     public int SunPopulationCap { get; init; } = 40;
+    public int InventorySlots { get; init; } = 6;
+    public int MaxConversationParticipants { get; init; } = 5;
     public static WorldSettings Load(string path)
     {
         var settings = JsonSerializer.Deserialize<WorldSettings>(File.ReadAllText(path), new JsonSerializerOptions { PropertyNameCaseInsensitive = true }) ?? throw new InvalidDataException("Missing world settings.");
@@ -25,13 +27,14 @@ public sealed record WorldSettings
     public void Validate()
     {
         var settings = this;
+        if(InventorySlots is <1 or >24 || MaxConversationParticipants is <2 or >16)throw new InvalidDataException("Invalid inventory or conversation limits.");
         if(InitialChunkColumns is < 1 or > 8 || InitialChunkRows is < 1 or > 8 || InitialChunkColumns*InitialChunkRows>64 || GroundPopulationCap is < 0 or > 1000 || SunPopulationCap is < 0 or > 1000) throw new InvalidDataException("Invalid initial map size or species population limits.");
         if (settings.PopulationCap is < 1 or > 1000 || settings.InitialPopulation < 1 || settings.InitialPopulation > settings.PopulationCap || !float.IsFinite(settings.FixedStepSeconds) || settings.FixedStepSeconds is < .01f or > 1 || !float.IsFinite(settings.DecisionIntervalSeconds) || settings.DecisionIntervalSeconds < 1 || settings.MockConcurrency is < 1 or > 8 || settings.Mode is not ("mock" or "real"))
             throw new InvalidDataException("Invalid world settings.");
     }
 }
 
-public sealed class Frong
+public sealed partial class Frong
 {
     public Guid Id { get; }
     public string Name { get; }
@@ -297,11 +300,7 @@ public sealed partial class SimulationWorld
                 if(f.Route.Count==0) { Finish(f);continue; }
                 var waypoint=f.Route[0];float leg=Vector2.Distance(f.Position,waypoint);
                 if(leg<2) {f.Route.RemoveAt(0);continue;}
-                var desired=Vector2.Normalize(waypoint-f.Position)*Math.Min(32,MathF.Sqrt(2*110*leg));
-                f.Velocity=Vector2.Lerp(f.Velocity,desired,1-MathF.Exp(-dt*9));
-                Vector2 next=f.Position+Vector2.Normalize(f.Velocity)*Math.Min(leg,f.Velocity.Length()*dt);
-                if (CanWalk(next)) f.Position = next;
-                else { f.LastIntent = "The stream is in the way. Trying another route."; Finish(f); }
+                AdvanceMotion(f,waypoint,dt);
             }
             else if (f.Action == "eat")
             {

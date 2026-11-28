@@ -310,10 +310,7 @@ public sealed partial class SimulationWorld
         while(f.Route.Count>0 && Vector2.DistanceSquared(f.Position,f.Route[0])<2*2)f.Route.RemoveAt(0);
         if(f.Route.Count==0)return false;
         var waypoint=f.Route[0];float distance=Vector2.Distance(f.Position,waypoint);
-        var desired=Vector2.Normalize(waypoint-f.Position)*Math.Min(32,MathF.Sqrt(220*distance));
-        f.Velocity=Vector2.Lerp(f.Velocity,desired,1-MathF.Exp(-dt*9));
-        var next=f.Position+Vector2.Normalize(f.Velocity)*Math.Min(distance,f.Velocity.Length()*dt);
-        if(CanWalk(next))f.Position=next;else{f.Route.Clear();f.Velocity=Vector2.Zero;}
+        AdvanceMotion(f,waypoint,dt);
         return false;
     }
     private Vector2? NearestShore(Vector2 from)
