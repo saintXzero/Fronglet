@@ -8,29 +8,36 @@ public sealed record NewWorldDraft(string Name,WorldSettings Settings,ModelProfi
 public partial class SaveHub : Control
 {
     private WorldLibrary _library=null!;private WorldSettings _defaults=null!;private ModelProfile[] _profiles=[];
-    private Func<NewWorldDraft,Task> _create=null!;private Func<string,Task> _load=null!;private Action<string> _backups=null!;
-    private VBoxContainer _saves=null!;private Label _message=null!;private bool _busy;private CancellationToken _stop;
+    private Func<NewWorldDraft,Task> _create=null!;private Func<string,Task> _load=null!;private Action<string> _backups=null!;private Action _importLegacy=null!;
+    private VBoxContainer _saves=null!;private Label _message=null!;private Button _continue=null!;private string? _latest;
+    private bool _busy;private CancellationToken _stop;
+    public Action? OpenSettings {get;set;}
+    public Action? OpenModels {get;set;}
+    public void UpdateDefaults(WorldSettings settings,ModelProfile[]? profiles=null){_defaults=settings;if(profiles!=null)_profiles=ModelConfigurationStore.NormalizeAndValidate(profiles);}
     public void Initialize(WorldLibrary library,WorldSettings defaults,ModelProfile[] profiles,Func<NewWorldDraft,Task> create,Func<string,Task> load,Action<string> backups,Action importLegacy,CancellationToken stop)
     {
-        _library=library;_defaults=defaults;_profiles=profiles;_create=create;_load=load;_backups=backups;_stop=stop;Theme=GameUi.CreateTheme();
+        _library=library;_defaults=defaults;_profiles=profiles;_create=create;_load=load;_backups=backups;_importLegacy=importLegacy;_stop=stop;Theme=GameUi.CreateTheme();
         SetAnchorsAndOffsetsPreset(LayoutPreset.FullRect);MouseFilter=MouseFilterEnum.Stop;
-        var background=new ColorRect{Color=new("#122e2b"),MouseFilter=MouseFilterEnum.Ignore};AddChild(background);background.SetAnchorsAndOffsetsPreset(LayoutPreset.FullRect);
-        AddChild(new HubArt{Size=new(1440,900),MouseFilter=MouseFilterEnum.Ignore});
-        var eyebrow=GameUi.Eyebrow("A little world with lives of its own");eyebrow.Position=new(78,101);AddChild(eyebrow);
-        var title=GameUi.Label("fronglet",68);title.Position=new(72,126);AddChild(title);
-        var intro=GameUi.Label("Plant a beginning.\nStay curious about what grows.",20,GameUi.Muted);intro.Position=new(80,223);intro.AddThemeConstantOverride("line_spacing",8);AddChild(intro);
-        var buttons=new VBoxContainer{Position=new(80,330),Size=new(354,190)};buttons.AddThemeConstantOverride("separation",12);AddChild(buttons);
-        var begin=GameUi.Button("+  Begin a new world",OpenNew,true);begin.CustomMinimumSize=new(0,48);buttons.AddChild(begin);
-        buttons.AddChild(GameUi.Button("Refresh your worlds",()=>_ = RefreshAsync()));
-        var import=GameUi.Button("Import an earlier save",importLegacy);import.TooltipText="Copy the old single save into this library. The original stays intact.";buttons.AddChild(import);
-        buttons.AddChild(GameUi.Button("Leave the clearing",()=>GetTree().Quit()));
-        _message=GameUi.Label("",13,GameUi.Muted);_message.Position=new(80,545);_message.Size=new(395,63);_message.AutowrapMode=TextServer.AutowrapMode.WordSmart;AddChild(_message);
-        var panel=GameUi.Panel(new(575,100),new(780,690),"#1d3932");AddChild(panel);var layout=new VBoxContainer();layout.AddThemeConstantOverride("separation",17);panel.AddChild(layout);
-        layout.AddChild(GameUi.Eyebrow("Return to a familiar place"));layout.AddChild(GameUi.Label("Your worlds",30));
-        var help=GameUi.Label("Every world keeps its own memories, minds and three previous saves.",14,GameUi.Muted);help.AutowrapMode=TextServer.AutowrapMode.WordSmart;layout.AddChild(help);
-        var scroll=new ScrollContainer{SizeFlagsVertical=SizeFlags.ExpandFill,HorizontalScrollMode=ScrollContainer.ScrollMode.Disabled};layout.AddChild(scroll);
-        _saves=new VBoxContainer{SizeFlagsHorizontal=SizeFlags.ExpandFill};_saves.AddThemeConstantOverride("separation",14);scroll.AddChild(_saves);
-        var footer=GameUi.Label("Small choices. Unwritten stories.",12,GameUi.Muted);footer.Position=new(1048,838);AddChild(footer);
+        AddChild(new MenuBackdrop{Size=new(1440,900),MouseFilter=MouseFilterEnum.Ignore});
+        AddChild(new MenuIsland{Position=new(405,0),Size=new(985,620),MouseFilter=MouseFilterEnum.Ignore});
+        AddChild(new MenuWordmark{Position=new(42,22),Size=new(336,150),MouseFilter=MouseFilterEnum.Ignore});
+        var navPanel=GameUi.Panel(new(42,189),new(336,648),"#14382eea");AddChild(navPanel);var nav=new VBoxContainer();nav.AddThemeConstantOverride("separation",13);navPanel.AddChild(nav);
+        Button Nav(string caption,string icon,Action action,bool light=false){var button=new MenuNavButton{Text=caption,IconKind=icon,Light=light};button.Pressed+=action;nav.AddChild(button);return button;}
+        Nav("New World","new",()=>OpenNew(),true);_continue=Nav("Continue","continue",()=>{if(_latest!=null)Run(()=>_load(_latest));});_continue.Disabled=true;
+        Nav("Load Save","load",OpenLibrary);var models=Nav("Model Setup","models",()=>OpenModels?.Invoke());models.TooltipText="Choose defaults for new worlds. Saved worlds keep their own model assignments.";
+        var settings=Nav("Settings","settings",()=>OpenSettings?.Invoke());settings.TooltipText="Gameplay, graphics, audio, models and accessibility defaults.";Nav("Exit","exit",()=>GetTree().Quit());
+        _message=GameUi.Label("",12,GameUi.Muted);_message.AutowrapMode=TextServer.AutowrapMode.WordSmart;_message.CustomMinimumSize=new(300,63);nav.AddChild(_message);
+        var presets=GameUi.Panel(new(410,633),new(462,204),"#173d31f5");AddChild(presets);var presetBox=new VBoxContainer();presetBox.AddThemeConstantOverride("separation",10);presets.AddChild(presetBox);
+        presetBox.AddChild(GameUi.Label("World Presets",20,GameUi.Gold));var choices=new HBoxContainer();choices.AddThemeConstantOverride("separation",9);presetBox.AddChild(choices);
+        foreach(var preset in new[]{("Meadow","meadow",4317,3,3),("Woodland","woodland",9401,3,3),("Tiny island","small",77,2,2)})
+        {
+            var selected=preset;var button=new WorldPresetButton{Caption=preset.Item1,Kind=preset.Item2,SizeFlagsHorizontal=SizeFlags.ExpandFill};button.TooltipText=$"Seed {preset.Item3} · {preset.Item4} × {preset.Item5} chunks. Customize before starting.";
+            button.Pressed+=()=>OpenNew(_defaults with{Seed=selected.Item3,InitialChunkColumns=selected.Item4,InitialChunkRows=selected.Item5,StartWithEgg=true});choices.AddChild(button);
+        }
+        var recent=GameUi.Panel(new(892,633),new(498,204),"#173d31f5");AddChild(recent);var recentBox=new VBoxContainer();recentBox.AddThemeConstantOverride("separation",8);recent.AddChild(recentBox);
+        var heading=new HBoxContainer();recentBox.AddChild(heading);var title=GameUi.Label("Recent Saves",20,GameUi.Gold);title.SizeFlagsHorizontal=SizeFlags.ExpandFill;heading.AddChild(title);var all=GameUi.Button("See all →",OpenLibrary);all.AddThemeFontSizeOverride("font_size",12);heading.AddChild(all);
+        _saves=new VBoxContainer();_saves.AddThemeConstantOverride("separation",5);recentBox.AddChild(_saves);
+        var footer=GameUi.Label("A small beginning. An unwritten story.",12,GameUi.Muted);footer.Position=new(884,861);AddChild(footer);
     }
     public async Task RefreshAsync()
     {
@@ -38,32 +45,53 @@ public partial class SaveHub : Control
         {
             var entries=await Task.Run(()=>_library.List(),_stop);if(_stop.IsCancellationRequested)return;
             foreach(var child in _saves.GetChildren()){_saves.RemoveChild(child);child.QueueFree();}
-            if(entries.Count==0)
+            _latest=entries.FirstOrDefault(e=>e.IsValid)?.Id;_continue.Disabled=_latest==null;_continue.TooltipText=_latest==null?"Begin or import a world first.":"Return to your most recently saved world.";
+            foreach(var entry in entries.Take(3))
             {
-                var empty=GameUi.Panel(Vector2.Zero,new(0,200),"#233f35");_saves.AddChild(empty);var words=new VBoxContainer();empty.AddChild(words);words.AddChild(GameUi.Label("The first page is yours.",23));
-                var caption=GameUi.Label("A seed, a patch of land, a few small lives.\nBegin a world to watch their story unfold.",16,GameUi.Muted);caption.AutowrapMode=TextServer.AutowrapMode.WordSmart;words.AddChild(caption);
+                var button=GameUi.Button(entry.Name,()=>Run(()=>_load(entry.Id)));button.Alignment=HorizontalAlignment.Left;button.ClipText=true;button.CustomMinimumSize=new(0,38);button.Disabled=!entry.IsValid;button.TooltipText=$"{entry.Name}\nDay {1+(int)((entry.SimulationTime+120)/360)} · {entry.LivingFrongs} living Frongs\n{entry.SavedUtc.ToLocalTime():g}";button.AddThemeFontSizeOverride("font_size",14);
+                foreach(string state in new[]{"normal","hover","pressed"}){var box=GameUi.Box(state=="hover"?"#3e6048":"#244936",7);box.ContentMarginLeft=40;box.ContentMarginRight=121;button.AddThemeStyleboxOverride(state,box);}
+                var glyph=new SaveMarker{Seed=entry.Seed,Position=new(9,8),Size=new(24,21),MouseFilter=MouseFilterEnum.Ignore};button.AddChild(glyph);var date=GameUi.Label(entry.SavedUtc.ToLocalTime().ToString("dd MMM  HH:mm"),11,GameUi.Muted);date.MouseFilter=MouseFilterEnum.Ignore;button.AddChild(date);button.Resized+=()=>date.Position=new(button.Size.X-111,11);_saves.AddChild(button);
             }
-            foreach(var entry in entries)
-            {
-                var card=new PanelContainer();card.AddThemeStyleboxOverride("panel",GameUi.Box("#2d4a3c",14));_saves.AddChild(card);
-                var row=new HBoxContainer();row.AddThemeConstantOverride("separation",15);card.AddChild(row);row.AddChild(new SaveLandscape{Seed=entry.Seed,CustomMinimumSize=new(96,84)});
-                var words=new VBoxContainer{SizeFlagsHorizontal=SizeFlags.ExpandFill};row.AddChild(words);words.AddThemeConstantOverride("separation",5);
-                var name=GameUi.Label(entry.Name,23);name.ClipText=true;words.AddChild(name);
-                words.AddChild(GameUi.Label($"Day {1+(int)((entry.SimulationTime+120)/360)}  /  {entry.LivingFrongs} lives",14,GameUi.Gold));
-                words.AddChild(GameUi.Label(entry.SavedUtc.ToLocalTime().ToString("dd MMM yyyy · HH:mm"),12,GameUi.Muted));
-                var actions=new VBoxContainer();actions.AddThemeConstantOverride("separation",8);row.AddChild(actions);
-                var play=GameUi.Button("Continue",()=>Run(()=>_load(entry.Id)),true);play.Disabled=!entry.IsValid;actions.AddChild(play);var rollback=GameUi.Button("Backups",()=>_backups(entry.Id));rollback.TooltipText="Restore one of this world's three previous saves.";actions.AddChild(rollback);
-                if(!entry.IsValid){var error=GameUi.Label(entry.Error??"Save is unreadable",12,new Color("#e3a590"));error.AutowrapMode=TextServer.AutowrapMode.WordSmart;words.AddChild(error);}
-            }
-            _message.Text="Your worlds rest until you return.\nChoose Continue to wake one.";
+            if(entries.Count==0){var empty=GameUi.Label("No worlds yet.\nBegin with one small egg.",14,GameUi.Muted);empty.CustomMinimumSize=new(0,90);_saves.AddChild(empty);}
+            _message.Text=_latest==null?"Your first clearing is waiting.":"Your worlds rest until you return.";
         }
-        catch(Exception error){if(!_stop.IsCancellationRequested)_message.Text="Could not read saved worlds: "+error.Message;}
+        catch(Exception error){if(!_stop.IsCancellationRequested)_message.Text="Could not read saves: "+error.Message;}
     }
-    private void OpenNew(){if(_busy)return;var window=new CreateWorldWindow();AddChild(window);window.Initialize(_defaults,_profiles,async draft=>{await _create(draft);await RefreshAsync();},_stop);GameUi.Popup(window,new(740,730));}
+    private void OpenNew(WorldSettings? preset=null)
+    {
+        if(_busy)return;var window=new CreateWorldWindow();AddChild(window);window.Initialize(preset??(_defaults with{Seed=Random.Shared.Next(1,int.MaxValue)}),_profiles,async draft=>{await _create(draft);await RefreshAsync();},_stop);GameUi.Popup(window,new(760,780));
+    }
+    private void OpenLibrary()
+    {
+        if(_busy)return;var window=new SaveBrowserWindow();AddChild(window);window.Initialize(_library,id=>Run(()=>_load(id)),id=>{window.QueueFree();_backups(id);},()=>{window.QueueFree();_importLegacy();},_stop);GameUi.Popup(window,new(920,690));
+    }
     private async void Run(Func<Task> action){if(_busy)return;_busy=true;_message.Text="Waking the clearing…";try{await action();}catch(Exception error){_message.Text=error.Message;}finally{_busy=false;}}
     public void SetMessage(string message)=>_message.Text=message;
 }
 
+public partial class SaveBrowserWindow : Window
+{
+    public async void Initialize(WorldLibrary library,Action<string> load,Action<string> backups,Action import,CancellationToken stop)
+    {
+        Title="Fronglet · Load Save";Theme=GameUi.CreateTheme();Size=new(920,690);Transient=true;Exclusive=true;CloseRequested+=QueueFree;
+        var panel=GameUi.Panel(Vector2.Zero,Vector2.Zero,"#14382e");AddChild(panel);panel.SetAnchorsAndOffsetsPreset(Control.LayoutPreset.FullRect);var box=new VBoxContainer();box.AddThemeConstantOverride("separation",14);panel.AddChild(box);
+        box.AddChild(GameUi.Eyebrow("A familiar place, waiting"));box.AddChild(GameUi.Label("Your saved worlds",28));var message=GameUi.Label("Reading saves…",13,GameUi.Muted);box.AddChild(message);
+        var scroll=new ScrollContainer{SizeFlagsVertical=Control.SizeFlags.ExpandFill,HorizontalScrollMode=ScrollContainer.ScrollMode.Disabled};box.AddChild(scroll);var saves=new VBoxContainer{SizeFlagsHorizontal=Control.SizeFlags.ExpandFill};saves.AddThemeConstantOverride("separation",12);scroll.AddChild(saves);
+        var footer=new HBoxContainer();footer.AddThemeConstantOverride("separation",10);box.AddChild(footer);footer.AddChild(GameUi.Button("Import earlier single save",import));footer.AddChild(new Control{SizeFlagsHorizontal=Control.SizeFlags.ExpandFill});footer.AddChild(GameUi.Button("Back",QueueFree));
+        try
+        {
+            var entries=await Task.Run(library.List,stop);if(stop.IsCancellationRequested||!IsInstanceValid(this))return;message.Text=entries.Count==0?"No saves yet. Begin a new world, or import an earlier save.":"Each world keeps its own settings and three previous saves.";
+            foreach(var entry in entries)
+            {
+                var card=GameUi.Panel(Vector2.Zero,Vector2.Zero,"#244936");saves.AddChild(card);var row=new HBoxContainer();row.AddThemeConstantOverride("separation",14);card.AddChild(row);row.AddChild(new SaveLandscape{Seed=entry.Seed,CustomMinimumSize=new(96,84)});
+                var words=new VBoxContainer{SizeFlagsHorizontal=Control.SizeFlags.ExpandFill};row.AddChild(words);var name=GameUi.Label(entry.Name,22);name.ClipText=true;words.AddChild(name);words.AddChild(GameUi.Label($"Day {1+(int)((entry.SimulationTime+120)/360)} · {entry.LivingFrongs} living Frongs",14,GameUi.Gold));words.AddChild(GameUi.Label(entry.SavedUtc.ToLocalTime().ToString("dd MMM yyyy · HH:mm"),12,GameUi.Muted));
+                if(!entry.IsValid){var error=GameUi.Label(entry.Error??"Save is unreadable",12,new Color("#e4a18b"));error.AutowrapMode=TextServer.AutowrapMode.WordSmart;words.AddChild(error);}
+                var actions=new VBoxContainer();actions.AddThemeConstantOverride("separation",8);row.AddChild(actions);var play=GameUi.Button("Continue",()=>{load(entry.Id);QueueFree();},true);play.Disabled=!entry.IsValid;actions.AddChild(play);actions.AddChild(GameUi.Button("Backups",()=>backups(entry.Id)));
+            }
+        }
+        catch(Exception error){if(!stop.IsCancellationRequested&&IsInstanceValid(this))message.Text="Could not read saves: "+error.Message;}
+    }
+}
 public partial class CreateWorldWindow : Window
 {
     private ModelProfile[] _profiles=[];
@@ -76,8 +104,9 @@ public partial class CreateWorldWindow : Window
         layout.AddChild(GameUi.Eyebrow("A seed for an unwritten story"));layout.AddChild(GameUi.Label("A new beginning",30));
         void Row(string name,Control field){var row=new HBoxContainer();row.AddChild(GameUi.Label(name,15));row.GetChild<Label>(0).CustomMinimumSize=new(228,34);field.SizeFlagsHorizontal=Control.SizeFlags.ExpandFill;row.AddChild(field);layout.AddChild(row);}
         SpinBox Number(string name,int min,int max,int value){var field=new SpinBox{MinValue=min,MaxValue=max,Value=value,Step=1};Row(name,field);return field;}
-        var name=new LineEdit{Text="New clearing",MaxLength=64};Row("World name",name);var seed=Number("Island seed",0,int.MaxValue,Random.Shared.Next(1,int.MaxValue));
-        var population=Number("Starting Frongs",1,1000,defaults.InitialPopulation);var cap=Number("Population limit",1,1000,defaults.PopulationCap);
+        var name=new LineEdit{Text="New clearing",MaxLength=64};Row("World name",name);var seed=Number("Island seed",0,int.MaxValue,defaults.Seed);
+        var population=Number("Adult preview Frongs",1,1000,defaults.InitialPopulation);var cap=Number("Population limit",1,1000,defaults.PopulationCap);
+        var firstEgg=new CheckBox{Text="Begin with one egg",ButtonPressed=true,TooltipText="Care for one Ground egg. Uncheck for the adult development preview."};Row("Opening",firstEgg);population.Editable=false;firstEgg.Toggled+=enabled=>population.Editable=!enabled;
         var columns=Number("Land · chunks across",1,8,defaults.InitialChunkColumns);var rows=Number("Land · chunks down",1,8,defaults.InitialChunkRows);
         var mode=new OptionButton();mode.AddItem("Local minds · Bionic");mode.AddItem("Mock development");mode.Select(defaults.Mode=="mock"?1:0);Row("Creature minds",mode);
         var summary=GameUi.Label("",12,GameUi.Muted);summary.AutowrapMode=TextServer.AutowrapMode.WordSmart;summary.CustomMinimumSize=new(0,55);layout.AddChild(summary);
@@ -86,7 +115,7 @@ public partial class CreateWorldWindow : Window
         var note=GameUi.Label("Grow the island later with World tools. Your offerings and building supplies are unlimited.",13,GameUi.Muted);note.AutowrapMode=TextServer.AutowrapMode.WordSmart;layout.AddChild(note);
         var error=GameUi.Label("",14,new Color("#edb09c"));error.AutowrapMode=TextServer.AutowrapMode.WordSmart;error.CustomMinimumSize=new(0,35);layout.AddChild(error);
         var actions=new HBoxContainer();actions.AddThemeConstantOverride("separation",8);actions.AddChild(new Control{SizeFlagsHorizontal=Control.SizeFlags.ExpandFill});layout.AddChild(actions);var cancel=GameUi.Button("Cancel",QueueFree);actions.AddChild(cancel);Button start=null!;
-        start=GameUi.Button("Begin this world",async()=>{start.Disabled=cancel.Disabled=true;try{var settings=defaults with{Seed=(int)seed.Value,InitialPopulation=(int)population.Value,PopulationCap=(int)cap.Value,InitialChunkColumns=(int)columns.Value,InitialChunkRows=(int)rows.Value,Mode=mode.Selected==0?"real":"mock",GroundPopulationCap=_profiles[0].MaxFrongs,SunPopulationCap=_profiles[1].MaxFrongs};settings.Validate();await create(new(name.Text.Trim(),settings,_profiles));QueueFree();}catch(Exception exception){error.Text=exception.Message;start.Disabled=cancel.Disabled=false;}},true);actions.AddChild(start);
+        start=GameUi.Button("Begin this world",async()=>{start.Disabled=cancel.Disabled=true;try{var settings=defaults with{Seed=(int)seed.Value,InitialPopulation=firstEgg.ButtonPressed?1:(int)population.Value,StartWithEgg=firstEgg.ButtonPressed,PopulationCap=(int)cap.Value,InitialChunkColumns=(int)columns.Value,InitialChunkRows=(int)rows.Value,Mode=mode.Selected==0?"real":"mock",GroundPopulationCap=_profiles[0].MaxFrongs,SunPopulationCap=_profiles[1].MaxFrongs};settings.Validate();await create(new(name.Text.Trim(),settings,_profiles));QueueFree();}catch(Exception exception){error.Text=exception.Message;start.Disabled=cancel.Disabled=false;}},true);actions.AddChild(start);
     }
 }
 
@@ -100,28 +129,4 @@ public partial class SaveLandscape : Control
         for(int y=0;y<5;y++)for(int x=0;x<5;x++){Vector2 p=origin+new Vector2((x-y)*9,(x+y)*5);bool wet=PlotTerrain.Hash(Seed,x,y)%11<2;DrawColoredPolygon([p,p+new Vector2(9,5),p+new Vector2(0,10),p+new Vector2(-9,5)],new Color(wet?"#6aa3a4":(x+y)%3==0?"#81a967":"#70995d"));}
         for(int i=0;i<3;i++){float x=19+PlotTerrain.Hash(Seed,i,3)%57,y=28+PlotTerrain.Hash(Seed,i,9)%30;DrawRect(new(x,y,3,13),new Color("#a8935c"));DrawRect(new(x-6,y-5,15,14),new Color("#53845b"));DrawRect(new(x-3,y-8,10,11),new Color("#87b46d"));}
     }
-}
-public partial class HubArt : Control
-{
-    private readonly Dictionary<string,Texture2D> _art=[];private float _time;
-    public override void _Ready(){foreach(var pair in Fronglet.World.PixelArt.Create())_art[pair.Key]=pair.Value;QueueRedraw();}
-    public override void _ExitTree(){foreach(var texture in _art.Values.Distinct())texture.Dispose();}
-    public override void _Process(double delta){_time+=(float)delta;QueueRedraw();}
-    public override void _Draw()
-    {
-        for(int i=0;i<28;i++){Vector2 p=new(35+i*53%1410,33+i*71%840);float alpha=.1f+.08f*MathF.Sin(_time*.45f+i);DrawRect(new(p,new(2,2)),new Color(.76f,.84f,.66f,alpha));}
-        Vector2 center=new(285,702);Color shadow=new("#0b2424");DrawEllipse(center+new Vector2(0,95),new(230,43),shadow);
-        for(int y=0;y<7;y++)for(int x=0;x<8;x++)
-        {
-            if((x==0&&y==0)||(x==7&&y>4)||(y==6&&x<2))continue;Vector2 p=center+new Vector2((x-y)*30-10,(x+y)*14-70);var corners=new[]{p,p+new Vector2(30,14),p+new Vector2(0,28),p+new Vector2(-30,14)};
-            if(y==6)DrawColoredPolygon([corners[2],corners[3],corners[3]+new Vector2(0,16),corners[2]+new Vector2(0,16)],new Color("#766f4b"));
-            bool water=x>4&&y<3;DrawColoredPolygon(corners,new Color(water?"#5c999d":(x+y)%4==0?"#7c9e5c":"#6d9555"));
-            if(water)DrawLine(p+new Vector2(-7,15),p+new Vector2(7,15),new Color("#9ac8ba"),1);
-        }
-        if(_art.TryGetValue("tree",out var tree))foreach(var point in new[]{new Vector2(150,720),new Vector2(359,678),new Vector2(195,752)})DrawTextureRect(tree,new(point-new Vector2(35,70),new(70,90)),false);
-        if(_art.TryGetValue("ground:2:0",out var ground))DrawTextureRect(ground,new(new Vector2(220,674),new(67,75)),false);
-        if(_art.TryGetValue("sun:2:0",out var sun))DrawTextureRect(sun,new(new Vector2(285,699),new(67,75)),false);
-        for(int i=0;i<7;i++){Vector2 p=new(65+i*57,645+i*37%170);p.Y+=MathF.Sin(_time*.5f+i)*6;DrawRect(new(p,new(3,3)),new Color(.89f,.85f,.51f,.4f+.25f*MathF.Sin(_time+i)));}
-    }
-    private void DrawEllipse(Vector2 center,Vector2 radius,Color color){var points=Enumerable.Range(0,32).Select(i=>center+new Vector2(MathF.Cos(i*Mathf.Tau/32)*radius.X,MathF.Sin(i*Mathf.Tau/32)*radius.Y)).ToArray();DrawColoredPolygon(points,color);}
 }

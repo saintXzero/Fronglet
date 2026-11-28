@@ -1,0 +1,110 @@
+using System.Diagnostics;
+using HttpClient=System.Net.Http.HttpClient;
+using System.Text.Json;
+using Fronglet.Inference;
+using Godot;
+namespace Fronglet.UI;
+
+public sealed record SettingsDraft(float Speed=1,float DayLengthSeconds=360,int PopulationCap=40,bool AutosaveEnabled=true,float AutosaveIntervalSeconds=60,float ZoomSensitivity=1,float ObservationSensitivity=1,bool Translation=false,int VoiceLimit=4,float VoiceVolume=.65f,bool ReducedMotion=false)
+{
+    public void Validate()
+    {
+        if(!float.IsFinite(Speed)||Speed is <.25f or >4||!float.IsFinite(DayLengthSeconds)||DayLengthSeconds is <60 or >3600||PopulationCap is <1 or >1000||!float.IsFinite(AutosaveIntervalSeconds)||AutosaveIntervalSeconds is <15 or >1800||!float.IsFinite(ZoomSensitivity)||ZoomSensitivity is <.25f or >3||!float.IsFinite(ObservationSensitivity)||ObservationSensitivity is <0 or >3||VoiceLimit is <1 or >8||!float.IsFinite(VoiceVolume)||VoiceVolume is <0 or >1)throw new InvalidDataException("Settings values are outside the supported limits.");
+    }
+}
+
+/// <summary>Real settings only. Models are tested on demand; no status is invented from configuration.</summary>
+public partial class SettingsWindow : Window
+{
+    private static readonly HttpClient Http=new(){Timeout=Timeout.InfiniteTimeSpan};
+    private HSlider _speed=null!,_zoom=null!,_observation=null!,_volume=null!;
+    private SpinBox _population=null!,_voiceLimit=null!;
+    private OptionButton _day=null!,_autosaveInterval=null!;
+    private CheckBox _autosave=null!,_translation=null!,_reducedMotion=null!;
+    private Button _applyButton=null!,_cancel=null!,_test=null!;
+    private Label _message=null!,_connection=null!;
+    private Label _cameraSummary=null!,_voiceSummary=null!,_languageSummary=null!;
+    private TabContainer _pages=null!;
+    private ModelProfile[] _profiles=[];
+    private Func<SettingsDraft,Task> _apply=null!;
+    private CancellationTokenSource _life=null!;
+    private bool _busy,_testing,_initialized;
+    private readonly List<float> _dayValues=[],_autosaveValues=[];
+    public void Initialize(SettingsDraft initial,Func<SettingsDraft,Task> apply,Action openModels,ModelProfile[] profiles,bool worldActive,CancellationToken token=default)
+    {
+        initial.Validate();_apply=apply;_profiles=profiles;_life=CancellationTokenSource.CreateLinkedTokenSource(token);_initialized=true;Title="Fronglet · Settings";Theme=GameUi.CreateTheme();Size=new(1080,760);MinSize=new(760,580);Transient=true;Exclusive=true;CloseRequested+=Close;
+        var backdrop=new ColorRect{Color=new("#14382e"),MouseFilter=Control.MouseFilterEnum.Ignore};AddChild(backdrop);backdrop.SetAnchorsAndOffsetsPreset(Control.LayoutPreset.FullRect);
+        var frame=GameUi.Panel(Vector2.Zero,Vector2.Zero,"#14382e");AddChild(frame);frame.SetAnchorsAndOffsetsPreset(Control.LayoutPreset.FullRect);
+        var layout=new VBoxContainer();layout.AddThemeConstantOverride("separation",12);frame.AddChild(layout);
+        var heading=new HBoxContainer();heading.AddThemeConstantOverride("separation",14);layout.AddChild(heading);heading.AddChild(new Control{SizeFlagsHorizontal=Control.SizeFlags.ExpandFill});heading.AddChild(new FrongPortrait{Species="ground"});
+        var title=new VBoxContainer{CustomMinimumSize=new(300,0)};var brand=GameUi.Eyebrow("Fronglet");brand.HorizontalAlignment=HorizontalAlignment.Center;title.AddChild(brand);var word=GameUi.Label("Settings",32);word.HorizontalAlignment=HorizontalAlignment.Center;title.AddChild(word);heading.AddChild(title);heading.AddChild(new FrongPortrait{Species="sun"});heading.AddChild(new Control{SizeFlagsHorizontal=Control.SizeFlags.ExpandFill});
+        var close=GameUi.Button("×",Close);close.TooltipText="Close without applying changes";close.CustomMinimumSize=new(40,38);heading.AddChild(close);
+        _pages=new TabContainer{SizeFlagsVertical=Control.SizeFlags.ExpandFill};_pages.AddThemeFontSizeOverride("font_size",16);layout.AddChild(_pages);
+        var gameplay=Page("Gameplay");var graphics=Page("Graphics");var audio=Page("Audio");var models=Page("Models");var accessibility=Page("Accessibility");
+        var overview=new GridContainer{Columns=2,SizeFlagsHorizontal=Control.SizeFlags.ExpandFill};overview.AddThemeConstantOverride("h_separation",15);gameplay.AddChild(overview);
+        var left=new VBoxContainer{SizeFlagsHorizontal=Control.SizeFlags.ExpandFill,CustomMinimumSize=new(430,0)};left.AddThemeConstantOverride("separation",15);var right=new VBoxContainer{SizeFlagsHorizontal=Control.SizeFlags.ExpandFill,CustomMinimumSize=new(430,0)};right.AddThemeConstantOverride("separation",15);overview.AddChild(left);overview.AddChild(right);frame.Resized+=()=>overview.Columns=frame.Size.X<960?1:2;
+        var simulation=Section(left,"Simulation");_speed=Slider(simulation,"Simulation speed",.25,4,.25,initial.Speed,v=>$"{v:0.00}×");
+        _day=Choices(simulation,"Day length",_dayValues,[60,180,360,600,1200,1800,3600],initial.DayLengthSeconds,seconds=>seconds%60==0?$"{seconds/60:0} "+(seconds==60?"minute":"minutes"):$"{seconds:0} seconds");
+        _population=Number(simulation,"Population cap",1,1000,initial.PopulationCap);var save=Section(left,"Keeping your world");_autosave=new CheckBox{Text="Enable autosave",ButtonPressed=initial.AutosaveEnabled};save.AddChild(_autosave);
+        _autosaveInterval=Choices(save,"Save interval",_autosaveValues,[15,30,60,180,300,600,1800],initial.AutosaveIntervalSeconds,seconds=>seconds<60?$"Every {seconds:0} seconds":$"Every {seconds/60:0.#} "+(seconds==60?"minute":"minutes"));_autosaveInterval.Disabled=!initial.AutosaveEnabled;_autosave.Toggled+=enabled=>_autosaveInterval.Disabled=!enabled;
+        Note(save,worldActive?"These changes are saved with this world. Its previous saves retain their own settings.":"These are defaults for new worlds. Existing saved worlds keep their own settings.");
+        var camera=Section(graphics,"Camera & movement");_zoom=Slider(camera,"Camera zoom sensitivity",.25,3,.05,initial.ZoomSensitivity,v=>$"{v:0.00}×");_reducedMotion=new CheckBox{Text="Reduce ambient motion",ButtonPressed=initial.ReducedMotion};camera.AddChild(_reducedMotion);Note(camera,"Reduces decorative movement and particles. Creature walking, facing and physical drops still work normally.");
+        var voice=Section(audio,"Voices of the clearing");_volume=Slider(voice,"Creature voice volume",0,1,.05,initial.VoiceVolume,v=>$"{v*100:0}%");_voiceLimit=Number(voice,"Concurrent voices",1,8,initial.VoiceLimit);Note(voice,"Nearby conversations share this positional voice limit. This changes the sound mix, not the number of model requests.");
+        var language=Section(accessibility,"Language & conversation");_translation=new CheckBox{Text="Show semantic translations",ButtonPressed=initial.Translation};language.AddChild(_translation);Note(language,"Read the sentences behind the meows in conversation bubbles and memories.");
+        var attention=Section(accessibility,"Player observation");_observation=Slider(attention,"Observation sensitivity",0,3,.05,initial.ObservationSensitivity,v=>$"{v:0.00}×");Note(attention,"Controls how strongly sustained player observation affects a Frong's discomfort. Zero disables this modifier.");
+        var help=Section(accessibility,"Presentation");var reduce=GameUi.Button("Open motion settings",()=>_pages.CurrentTab=1);help.AddChild(reduce);var sound=GameUi.Button("Limit overlapping voices",()=>_pages.CurrentTab=2);help.AddChild(sound);
+        var minds=Section(models,"Independent minds · shared models");foreach(var profile in profiles){var label=GameUi.Label((profile.RegistryId=="ground-default"?"Ground Frongs":"Sun Frongs")+"\n"+profile.ApiModelId+"\n"+profile.Endpoint,14);label.AutowrapMode=TextServer.AutowrapMode.WordSmart;label.CustomMinimumSize=new(650,0);minds.AddChild(label);}
+        var actions=new HBoxContainer();actions.AddThemeConstantOverride("separation",10);minds.AddChild(actions);actions.AddChild(GameUi.Button("Open model setup",openModels));_test=GameUi.Button("Test API connection",TestConnection);actions.AddChild(_test);_connection=GameUi.Label("Not tested in this settings session.",13,GameUi.Muted);_connection.AutowrapMode=TextServer.AutowrapMode.WordSmart;minds.AddChild(_connection);Note(minds,"A successful listing verifies these exact model identifiers are advertised. It does not measure loaded prediction capacity.");
+        _cameraSummary=Summary(right,"Camera & observation","",1,"Camera settings");_voiceSummary=Summary(right,"Audio","",2,"Voices and volume");_languageSummary=Summary(right,"Language & conversation","",4,"Language and attention");Summary(right,"Models",string.Join("\n",profiles.Select(p=>(p.RegistryId=="ground-default"?"Ground · ":"Sun · ")+p.ApiModelId)),3,"Models and connection");
+        _pages.TabChanged+=_=>RefreshSummary();RefreshSummary();
+        _message=GameUi.Label("",13,GameUi.Gold);_message.AutowrapMode=TextServer.AutowrapMode.WordSmart;_message.CustomMinimumSize=new(0,35);layout.AddChild(_message);
+        var footer=new HBoxContainer();footer.AddThemeConstantOverride("separation",10);layout.AddChild(footer);footer.AddChild(new Control{SizeFlagsHorizontal=Control.SizeFlags.ExpandFill});_cancel=GameUi.Button("Cancel",Close);footer.AddChild(_cancel);_applyButton=GameUi.Button(worldActive?"Apply & save world":"Save new-world defaults",Apply,true);footer.AddChild(_applyButton);
+    }
+    private VBoxContainer Page(string name)
+    {
+        var scroll=new ScrollContainer{Name=name,HorizontalScrollMode=ScrollContainer.ScrollMode.Disabled};_pages.AddChild(scroll);var box=new VBoxContainer{SizeFlagsHorizontal=Control.SizeFlags.ExpandFill};box.AddThemeConstantOverride("separation",15);scroll.AddChild(box);return box;
+    }
+    private VBoxContainer Section(VBoxContainer page,string heading)
+    {
+        var panel=GameUi.Panel(Vector2.Zero,Vector2.Zero,"#193b2f");page.AddChild(panel);var box=new VBoxContainer();box.AddThemeConstantOverride("separation",10);panel.AddChild(box);box.AddChild(GameUi.Eyebrow(heading));return box;
+    }
+    private Label Summary(VBoxContainer parent,string heading,string value,int page,string buttonText)
+    {var box=Section(parent,heading);var text=GameUi.Label(value,13,GameUi.Muted);text.AutowrapMode=TextServer.AutowrapMode.WordSmart;box.AddChild(text);box.AddChild(GameUi.Button(buttonText,()=>SelectCategory(page)));return text;}
+    private void RefreshSummary(){_cameraSummary.Text=$"Zoom {_zoom.Value:0.00}× · Observation {_observation.Value:0.00}×";_voiceSummary.Text=$"{_voiceLimit.Value:0} voices · volume {_volume.Value*100:0}%";_languageSummary.Text=_translation.ButtonPressed?"Semantic translations are enabled.":"Semantic translations are hidden.";}
+    private void Note(VBoxContainer box,string text){var note=GameUi.Label(text,13,GameUi.Muted);note.AutowrapMode=TextServer.AutowrapMode.WordSmart;note.CustomMinimumSize=new(0,0);box.AddChild(note);}
+    private HBoxContainer Row(VBoxContainer box,string text)
+    {var row=new HBoxContainer();row.AddThemeConstantOverride("separation",10);var label=GameUi.Label(text,15);label.CustomMinimumSize=new(180,32);label.VerticalAlignment=VerticalAlignment.Center;row.AddChild(label);box.AddChild(row);return row;}
+    private HSlider Slider(VBoxContainer box,string text,double min,double max,double step,double value,Func<double,string> display)
+    {
+        var row=Row(box,text);var slider=new HSlider{MinValue=min,MaxValue=max,Step=step,Value=value,SizeFlagsHorizontal=Control.SizeFlags.ExpandFill,CustomMinimumSize=new(130,30)};row.AddChild(slider);var number=GameUi.Label(display(value),15,GameUi.Gold);number.CustomMinimumSize=new(60,30);number.HorizontalAlignment=HorizontalAlignment.Right;row.AddChild(number);slider.ValueChanged+=v=>number.Text=display(v);return slider;
+    }
+    private SpinBox Number(VBoxContainer box,string text,int min,int max,int value){var row=Row(box,text);var field=new SpinBox{MinValue=min,MaxValue=max,Step=1,Value=value,SizeFlagsHorizontal=Control.SizeFlags.ExpandFill};row.AddChild(field);return field;}
+    private OptionButton Choices(VBoxContainer box,string text,List<float> values,float[] choices,float value,Func<float,string> label)
+    {
+        values.AddRange(choices);if(!values.Contains(value))values.Add(value);values.Sort();var field=new OptionButton{SizeFlagsHorizontal=Control.SizeFlags.ExpandFill};foreach(float item in values)field.AddItem(label(item));field.Select(values.IndexOf(value));Row(box,text).AddChild(field);return field;
+    }
+    private SettingsDraft Read()=>new((float)_speed.Value,_dayValues[_day.Selected],(int)_population.Value,_autosave.ButtonPressed,_autosaveValues[_autosaveInterval.Selected],(float)_zoom.Value,(float)_observation.Value,_translation.ButtonPressed,(int)_voiceLimit.Value,(float)_volume.Value,_reducedMotion.ButtonPressed);
+    public void SelectCategory(int category){if(category<0||category>=_pages.GetTabCount())throw new ArgumentOutOfRangeException(nameof(category));_pages.CurrentTab=category;}
+    private async void Apply()
+    {
+        if(_busy)return;_busy=true;_applyButton.Disabled=_cancel.Disabled=true;_message.Text="Saving settings…";
+        try{var draft=Read();draft.Validate();await _apply(draft);if(!_life.IsCancellationRequested)Close();}
+        catch(Exception error){if(!_life.IsCancellationRequested)_message.Text="Settings were not applied: "+error.Message;}
+        finally{_busy=false;if(!_life.IsCancellationRequested)_applyButton.Disabled=_cancel.Disabled=false;}
+    }
+    private async void TestConnection()
+    {
+        if(_testing)return;_testing=true;_test.Disabled=true;_connection.Text="Testing configured API addresses…";var timer=Stopwatch.StartNew();
+        try
+        {
+            using var limit=CancellationTokenSource.CreateLinkedTokenSource(_life.Token);limit.CancelAfter(TimeSpan.FromSeconds(8));
+            foreach(var group in _profiles.GroupBy(p=>p.Endpoint))
+            {using var response=await Http.GetAsync(group.Key.TrimEnd('/')+"/models",limit.Token);response.EnsureSuccessStatusCode();using var json=JsonDocument.Parse(await response.Content.ReadAsStringAsync(limit.Token));var ids=json.RootElement.GetProperty("data").EnumerateArray().Select(m=>m.GetProperty("id").GetString()).ToHashSet();foreach(var p in group)if(!ids.Contains(p.ApiModelId))throw new InvalidOperationException("Model is not listed: "+p.ApiModelId);}
+            if(!_life.IsCancellationRequested){_connection.Text=$"Connected · exact models listed · {timer.Elapsed.TotalMilliseconds:0} ms";_connection.AddThemeColorOverride("font_color",new Color("#b5d481"));}
+        }
+        catch(Exception error){if(!_life.IsCancellationRequested){_connection.Text="Connection failed: "+error.Message;_connection.AddThemeColorOverride("font_color",new Color("#e4a18b"));}}
+        finally{_testing=false;if(!_life.IsCancellationRequested)_test.Disabled=false;}
+    }
+    private void Close(){_life.Cancel();QueueFree();}
+    public override void _ExitTree(){if(_initialized)_life.Cancel();}
+}

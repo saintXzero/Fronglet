@@ -38,7 +38,7 @@ public partial class FrongletApp
         box.AddChild(GameUi.Eyebrow("The clearing is resting"));box.AddChild(GameUi.Label("A moment, kept.",33));_menuMode=GameUi.Label("",13,GameUi.Muted);_menuMode.AutowrapMode=TextServer.AutowrapMode.WordSmart;_menuMode.CustomMinimumSize=new(495,52);box.AddChild(_menuMode);
         _enterButton=GameUi.Button("Return to the clearing",StartWorld,true);_enterButton.CustomMinimumSize=new(0,45);box.AddChild(_enterButton);
         var saves=new HBoxContainer();saves.AddThemeConstantOverride("separation",10);box.AddChild(saves);var save=GameUi.Button("Save this moment",SaveWorld);save.SizeFlagsHorizontal=Control.SizeFlags.ExpandFill;saves.AddChild(save);var rollback=GameUi.Button("Previous saves",()=>{if(_entry!=null)ShowBackups(_entry.Id);});rollback.TooltipText="Restore any of the last three saves. Your current moment is kept as a backup.";rollback.SizeFlagsHorizontal=Control.SizeFlags.ExpandFill;saves.AddChild(rollback);
-        box.AddChild(GameUi.Eyebrow("World settings"));box.AddChild(GameUi.Button("Creature minds · models and API",ShowModels));box.AddChild(GameUi.Button("Voices and sound",ShowAudioSettings));
+        box.AddChild(GameUi.Eyebrow("World settings"));box.AddChild(GameUi.Button("Settings · gameplay, graphics and sound",ShowSettings));box.AddChild(GameUi.Button("Creature minds · models and API",ShowModels));box.AddChild(GameUi.Button("Voices and sound",ShowAudioSettings));
         box.AddChild(GameUi.Button("Communication performance test",ShowBenchmark));box.AddChild(new Control{CustomMinimumSize=new(0,8)});
         box.AddChild(GameUi.Button("Save and return to your worlds",ReturnToHub));box.AddChild(GameUi.Button("Save and leave",async()=>{if(await SaveCurrentAsync())GetTree().Quit();}));
         var foot=GameUi.Label("Time stands still while this menu is open.\nEach world remembers three previous saves.",13,GameUi.Muted);foot.AddThemeConstantOverride("line_spacing",5);box.AddChild(foot);
@@ -112,8 +112,9 @@ public partial class FrongletApp
     }
     private void BuildMindInspector(Frong f)
     {
-        AddWrapped($"Mood {f.Mood:0}   Fear {f.Fear:0}   Sadness {f.Sadness:0}",13);
-        AddWrapped($"Generosity {f.Personality.Generosity*100:0}  ·  Greed {f.Personality.Greed*100:0}\nCuriosity {f.Personality.Curiosity*100:0}  ·  Sociability {f.Personality.Sociability*100:0}\nEmpathy {f.Personality.Empathy*100:0}  ·  Trust {f.Personality.Trust*100:0}\nAmbition {f.Personality.Ambition*100:0}",13);
+        _inspectorContents.AddChild(GameUi.Eyebrow("How they feel"));AddWrapped(char.ToUpper(f.Emotions.Dominant[0])+f.Emotions.Dominant[1..]+" · "+f.Emotions.Cause,14);
+        _inspectorContents.AddChild(GameUi.Eyebrow("What matters now"));foreach(var motivation in f.Motivations.Take(2))AddWrapped(motivation.Goal+" · "+motivation.Reason,13);
+        AddWrapped($"Generosity {f.Personality.Generosity*100:0}  ·  Greed {f.Personality.Greed*100:0}\nCuriosity {f.Personality.Curiosity*100:0}  ·  Sociability {f.Personality.Sociability*100:0}\nEmpathy {f.Personality.Empathy*100:0}  ·  Trust {f.Personality.Trust*100:0}\nAmbition {f.Personality.Ambition*100:0}  ·  Fearfulness {f.Personality.Fearfulness*100:0}",13);
         _inspectorContents.AddChild(GameUi.Eyebrow("Their feelings about you"));AddWrapped($"Affinity {f.ObserverAffinity:0}  ·  Trust {f.ObserverTrust:0}\nDiscomfort {f.ObserverDiscomfort:0}",13);
         _inspectorContents.AddChild(GameUi.Eyebrow("What they noticed"));foreach(var perception in f.Perceptions.TakeLast(3).Reverse())AddWrapped((perception.Direct?"Saw: ":"Heard: ")+perception.Description,12);
     }

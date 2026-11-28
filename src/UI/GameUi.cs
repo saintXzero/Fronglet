@@ -8,7 +8,7 @@ public static class GameUi
     private static Font? _font;
     public static Font Font=>_font??=new SystemFont{FontNames=["Consolas","Courier New"],FontWeight=600,Antialiasing=TextServer.FontAntialiasing.None};
     public static StyleBoxFlat Box(string color="#233e36",int margin=12)
-        =>new(){BgColor=new(color),BorderColor=new("#8a9b78"),BorderWidthLeft=2,BorderWidthRight=2,BorderWidthTop=2,BorderWidthBottom=3,ShadowColor=new(0.025f,.06f,.05f,.5f),ShadowSize=4,ShadowOffset=new(0,4),ContentMarginLeft=margin,ContentMarginRight=margin,ContentMarginTop=margin,ContentMarginBottom=margin};
+        =>new(){BgColor=new(color),BorderColor=new("#9cab7b"),BorderWidthLeft=2,BorderWidthRight=2,BorderWidthTop=2,BorderWidthBottom=3,CornerRadiusTopLeft=6,CornerRadiusTopRight=6,CornerRadiusBottomLeft=6,CornerRadiusBottomRight=6,CornerDetail=1,AntiAliasing=false,ShadowColor=new(0.025f,.06f,.05f,.5f),ShadowSize=4,ShadowOffset=new(0,4),ContentMarginLeft=margin,ContentMarginRight=margin,ContentMarginTop=margin,ContentMarginBottom=margin};
     public static Theme CreateTheme()
     {
         var theme=new Theme{DefaultFont=Font,DefaultFontSize=15};
@@ -21,6 +21,10 @@ public static class GameUi
         theme.SetStylebox("panel","PopupMenu",Box("#233e36",10));theme.SetStylebox("hover","PopupMenu",Box("#4b6b53",5));
         theme.SetStylebox("panel","TooltipPanel",Box("#152d29",10));theme.SetColor("font_color","TooltipLabel",Cream);theme.SetFont("font","TooltipLabel",Font);theme.SetFontSize("font_size","TooltipLabel",13);
         theme.SetStylebox("background","ProgressBar",Box("#142d2a",0));theme.SetStylebox("fill","ProgressBar",Box("#87ac78",0));
+        theme.SetStylebox("slider","HSlider",new StyleBoxFlat{BgColor=new("#52694a"),ContentMarginTop=4,ContentMarginBottom=4,CornerRadiusTopLeft=3,CornerRadiusTopRight=3,CornerRadiusBottomLeft=3,CornerRadiusBottomRight=3,AntiAliasing=false});
+        theme.SetStylebox("grabber_area","HSlider",new StyleBoxFlat{BgColor=new("#e2c792"),ContentMarginTop=4,ContentMarginBottom=4});theme.SetStylebox("grabber_area_highlight","HSlider",new StyleBoxFlat{BgColor=new("#f3dca9"),ContentMarginTop=4,ContentMarginBottom=4});theme.SetIcon("grabber","HSlider",Knob);theme.SetIcon("grabber_highlight","HSlider",Knob);
+        theme.SetIcon("checked","CheckBox",Checked);theme.SetIcon("unchecked","CheckBox",Unchecked);
+        foreach(string state in new[]{"normal","hover","pressed","disabled","focus"})theme.SetStylebox(state,"CheckBox",new StyleBoxEmpty{ContentMarginLeft=3,ContentMarginRight=3,ContentMarginTop=4,ContentMarginBottom=4});
         theme.SetConstant("h_separation","GridContainer",8);theme.SetConstant("v_separation","GridContainer",8);return theme;
     }
     public static Label Label(string value,int size=16,Color? color=null)
@@ -36,6 +40,17 @@ public static class GameUi
     public static PanelContainer Panel(Vector2 position,Vector2 size,string color="#233e36")
     {var panel=new PanelContainer{Position=position,Size=size,Theme=CreateTheme()};panel.AddThemeStyleboxOverride("panel",Box(color));return panel;}
     public static Label Eyebrow(string text)=>Label(text.ToUpperInvariant(),12,Gold);
+    private static Texture2D? _knob,_checked,_unchecked;
+    private static Texture2D Knob=>_knob??=Glyph(false,true);
+    private static Texture2D Checked=>_checked??=Glyph(true,false);
+    private static Texture2D Unchecked=>_unchecked??=Glyph(false,false);
+    private static Texture2D Glyph(bool tick,bool knob)
+    {
+        int width=knob?15:20,height=20;using var bitmap=Image.CreateEmpty(width,height,false,Image.Format.Rgba8);bitmap.Fill(Colors.Transparent);
+        for(int y=1;y<height-1;y++)for(int x=1;x<width-1;x++)bitmap.SetPixel(x,y,new Color(x<=2||x>=width-3||y<=2||y>=height-3?"#799065":"#e5cc98"));
+        if(tick)foreach(var point in new[]{new Vector2I(5,9),new(6,10),new(7,11),new(8,12),new(9,11),new(10,10),new(11,9),new(12,8),new(13,7)})for(int dx=0;dx<2;dx++)for(int dy=0;dy<2;dy++)bitmap.SetPixel(point.X+dx,point.Y+dy,Ink);
+        return ImageTexture.CreateFromImage(bitmap);
+    }
     public static void Popup(Window window,Vector2I preferred)
     {
         window.Borderless=true;

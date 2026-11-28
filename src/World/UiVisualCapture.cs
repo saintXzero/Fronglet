@@ -13,8 +13,11 @@ public partial class FrongletApp
         if(frong.PersonalInventory.Count("apple")!=before)throw new InvalidOperationException("Inspecting items mutated ownership");
         await CaptureVisualAsync("ui-personal-items");_inspectorTab="mind";RebuildInspector();await CaptureVisualAsync("ui-awareness");
         _selected=null;RebuildInspector();_menu.Visible=true;await CaptureVisualAsync("ui-pause-menu");
+        var preferences=new SettingsWindow();AddChild(preferences);preferences.Initialize(PreferencesFor(_settings),_=>Task.CompletedTask,()=>{},_profiles,true,_lifetime.Token);GameUi.Popup(preferences,new(1100,750));
+        foreach(var category in new[]{(0,"gameplay"),(1,"graphics"),(2,"audio"),(3,"models"),(4,"accessibility")}){preferences.SelectCategory(category.Item1);await InteractionWait(.08);await CaptureVisualAsync("ui-settings-"+category.Item2);}preferences.QueueFree();await InteractionWait(.05);
         var models=new ModelSettingsWindow();AddChild(models);models.Initialize(_profiles,_=>Task.CompletedTask,_lifetime.Token);GameUi.Popup(models,new(900,690));await InteractionWait(.1);await CaptureVisualAsync("ui-models");models.QueueFree();await InteractionWait(.05);
         _menu.Visible=false;_gameUi.Visible=false;_hub.Visible=true;await _hub.RefreshAsync();await CaptureVisualAsync("ui-world-library");
+        var library=new SaveBrowserWindow();AddChild(library);library.Initialize(_library,_=>{},_=>{},()=>{},_lifetime.Token);GameUi.Popup(library,new(920,690));await InteractionWait(.15);await CaptureVisualAsync("ui-load-save");library.QueueFree();await InteractionWait(.05);
         var creation=new CreateWorldWindow();AddChild(creation);creation.Initialize(_settings,_profiles,_=>Task.CompletedTask,_lifetime.Token);GameUi.Popup(creation,new(740,730));await InteractionWait(.1);await CaptureVisualAsync("ui-new-world");creation.QueueFree();await InteractionWait(.05);
         _hub.Visible=false;_gameUi.Visible=true;_inspectorTab="overview";GD.Print("FRONGLET_UI_CAPTURE_OK ownership_unchanged=True");
     }
