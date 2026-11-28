@@ -2,6 +2,8 @@ using Godot;
 using Fronglet.Inference;
 using Fronglet.Simulation;
 using Fronglet.Persistence;
+using Fronglet.UI;
+using Fronglet.Audio;
 using NVector = System.Numerics.Vector2;
 
 namespace Fronglet.World;
@@ -11,6 +13,14 @@ public partial class FrongletApp : Node2D
     private SimulationWorld _world = null!;
     private CognitionScheduler _cognition = null!;
     private IInferenceProvider _provider = null!;
+    private ModelProfile[] _profiles=[];
+    private FrongVoicePlayer _voices=null!;
+    private Button _translationButton=null!;
+    private bool _translation;
+    private Guid? _pressCandidate;
+    private Vector2 _pressPoint;
+    private double _pressTime;
+    private bool _picking;
     private bool _modelReady;
     private Label _cognitionLabel = null!, _cognitionExplanation = null!, _menuMode = null!;
     private PixelWorld _view = null!;
@@ -38,13 +48,20 @@ public partial class FrongletApp : Node2D
         try { _settings = WorldSettings.Load(ProjectSettings.GlobalizePath("res://config/world.json")); }
         catch (Exception e) { GD.PushError(e.Message); GetTree().Quit(1); return; }
         bool mockSmoke = OS.GetCmdlineUserArgs().Contains("--smoke-test");
+        bool interactionSmoke=OS.GetCmdlineUserArgs().Contains("--interaction-smoke");
         _smoke = mockSmoke || OS.GetCmdlineUserArgs().Contains("--live-smoke");
-        if (mockSmoke) _settings = _settings with { Mode = "mock" };
+        if (mockSmoke || interactionSmoke) _settings = _settings with { Mode = "mock" };
+        try{_profiles=ModelConfigurationStore.Read(ProjectSettings.GlobalizePath("res://config"));}
+        catch(Exception e){GD.PushError(e.Message);GetTree().Quit(1);return;}
+        _settings=_settings with {GroundPopulationCap=_profiles.First(p=>p.RegistryId=="ground-default").MaxFrongs,SunPopulationCap=_profiles.First(p=>p.RegistryId=="sun-default").MaxFrongs};
         _world = new(_settings);
         _view = new PixelWorld { World = _world }; AddChild(_view);
+        _voices=new FrongVoicePlayer();AddChild(_voices);if(_smoke)_voices.Volume=0;
         _camera = new Camera2D { Position = PixelWorld.ToScreen(new(500,380)), Zoom = Vector2.One * _targetZoom, PositionSmoothingEnabled = true, PositionSmoothingSpeed = 8 }; AddChild(_camera);
+        var listener=new AudioListener2D();_camera.AddChild(listener);listener.MakeCurrent();
         BuildHud(); BuildMenu();
         InitializeInference();
+        if(interactionSmoke)StartInteractionChecks();
         GD.Print("FRONGLET_READY mode=" + _settings.Mode + " population=" + _world.Creatures.Count + " seed=" + _settings.Seed);
     }
     private async void InitializeInference()
@@ -54,22 +71,22 @@ public partial class FrongletApp : Node2D
         {
             if (_settings.Mode == "real")
             {
-                var live = new LocalInferenceProvider(LocalInferenceProvider.LoadProfiles(ProjectSettings.GlobalizePath("res://config/Models")));
+                var live = new LocalInferenceProvider(_profiles);
                 await live.ValidateAsync(_lifetime.Token); if (_exiting) return; _provider = live;
             }
             else _provider = new MockInferenceProvider();
-            _cognition = new(_provider, _settings.Mode == "real" ? 8 : _settings.MockConcurrency, _settings.PopulationCap, 35);
-            _modelReady = true; _enterButton.Disabled = false; _enterButton.Text = "Enter Genesis";
-            _cognitionLabel.Text = _settings.Mode == "real" ? "COGNITION  /  LIVE QWEN" : "COGNITION  /  MOCK";
+            _cognition = new(_provider, _settings.Mode == "real" ? _profiles.Sum(p=>p.ConcurrencyLimit) : _settings.MockConcurrency, _settings.PopulationCap, _profiles.Max(p=>p.RequestTimeoutSeconds)+5);
+            _modelReady = true; _enterButton.Disabled = false; _enterButton.Text = "Enter the clearing";
+            _cognitionLabel.Text = _settings.Mode == "real" ? "COGNITION  /  LIVE MODELS" : "COGNITION  /  MOCK";
             _cognitionExplanation.Text = _settings.Mode == "real" ? "Bionic local API · two shared models.\nEach Frong has its own context." : "Rule-based preview behavior.\nNo real model is connected.";
-            _menuMode.Text = _settings.Mode == "real" ? "BIONIC CONNECTED  ·  INDIVIDUAL LLM COGNITION" : "DEVELOPMENT MODE  ·  MOCK COGNITION";
+            _menuMode.Text = _settings.Mode == "real" ? "LOCAL API CONNECTED  ·  INDIVIDUAL LLM COGNITION" : "DEVELOPMENT MODE  ·  MOCK COGNITION";
             if (_smoke) StartWorld();
         }
         catch (Exception e)
         {
             if (_exiting) return;
             _modelReady = false; _enterButton.Disabled = false; _enterButton.Text = "Retry Bionic connection";
-            _menuMode.Text = "BIONIC REQUIRED  ·  START LOCAL API ON PORT 1244";
+            _menuMode.Text = "LOCAL API UNAVAILABLE  ·  CHECK MODEL SETTINGS";
             _status.Text = "Bionic unavailable: " + e.Message; GD.PushWarning(_status.Text);
             if (_smoke) GetTree().Quit(1);
         }
@@ -130,11 +147,12 @@ public partial class FrongletApp : Node2D
         tools.AddChild(Button("1× / 2× / 4×", () => { _speed = _speed == 4 ? 1 : _speed * 2; _status.Text = $"Simulation speed  {_speed}×"; }));
         _foodButton = Button("+  Place food", () => SetFood(!_food)); tools.AddChild(_foodButton);
         tools.AddChild(Button("⌖  Recenter", FocusFrongs));
-        _status = Text("Click a Frong to get acquainted.", 14, _muted); _status.SizeFlagsHorizontal = Control.SizeFlags.ExpandFill; tools.AddChild(_status);
-        tools.AddChild(Text("SPACE pause  ·  F food  ·  F3 stats", 12, _muted));
+        _status = Text("Click to inspect · hold and drag a Frong or stone to pick it up.", 14, _muted);_status.ClipText=true; _status.SizeFlagsHorizontal = Control.SizeFlags.ExpandFill; tools.AddChild(_status);
+        _translationButton=Button("Translate: off",ToggleTranslation);tools.AddChild(_translationButton);
         var worldTools = new HBoxContainer { Position = new(24,112) }; worldTools.AddThemeConstantOverride("separation",8); _hud.AddChild(worldTools);
         worldTools.AddChild(Button("+ East land", () => ExpandWorld(true))); worldTools.AddChild(Button("+ South land", () => ExpandWorld(false)));
         worldTools.AddChild(Button("Save", SaveWorld)); worldTools.AddChild(Button("Load", LoadWorld));
+        worldTools.AddChild(Button("Plots",()=>_view.ShowGrid=!_view.ShowGrid));
         _diagnostics = Text("", 13, _cream); _diagnostics.Position = new(30, 170); _diagnostics.Visible = false; _hud.AddChild(_diagnostics);
     }
     private ProgressBar Bar(VBoxContainer box, string color)
@@ -145,34 +163,62 @@ public partial class FrongletApp : Node2D
     private void BuildMenu()
     {
         var backdrop = new ColorRect { Color = new(0.035f, .08f, .06f, .84f) }; backdrop.SetAnchorsAndOffsetsPreset(Control.LayoutPreset.FullRect); _hud.AddChild(backdrop); _menu = backdrop;
-        var panel = new PanelContainer { Position = new(450, 160), Size = new(540, 580) }; panel.AddThemeStyleboxOverride("panel", Box("#1b3329", 18, "#688060")); backdrop.AddChild(panel);
+        var panel = new PanelContainer { Position = new(450, 90), Size = new(540, 710) }; panel.AddThemeStyleboxOverride("panel", Box("#1b3329", 12, "#688060")); backdrop.AddChild(panel);
         var v = new VBoxContainer(); v.AddThemeConstantOverride("separation", 12); panel.AddChild(v);
         v.AddChild(Text("A LITTLE WORLD, WITH LIVES OF ITS OWN", 12, _gold)); Space(v, 10);
-        v.AddChild(Text("fronglet", 66));
+        v.AddChild(Text("fronglet", 56));
         v.AddChild(Text("Every small life begins somewhere.", 20, _cream));
-        v.AddChild(Text("A quiet clearing. A wandering stream.\nOne Ground Frong and one Sun Frong.", 16, _muted)); Space(v, 18);
+        v.AddChild(Text("A growing island, plot by plot.\nSmall lives with minds of their own.", 16, _muted)); Space(v, 8);
         _enterButton = Button("Enter Genesis", StartWorld, true); v.AddChild(_enterButton);
         v.AddChild(Button("Model configuration", ShowModels));
         v.AddChild(Button("World settings", ShowWorldSettings));
+        v.AddChild(Button("Creature voices",ShowAudioSettings));
+        v.AddChild(Button("50-Frong GPU communication test",ShowBenchmark));
         v.AddChild(Button("Exit", () => GetTree().Quit()));
         Space(v); _menuMode = Text("CHECKING LOCAL COGNITION SERVER…", 12, _gold); v.AddChild(_menuMode);
         v.AddChild(Text("Early development · an autonomous world in the making.", 13, _muted));
     }
     private void ShowModels()
     {
-        var dialog = new AcceptDialog { Title = "Bionic local cognition", DialogText = $"Current mode: {_settings.Mode}\n\nGround: qwen2.5-0.5b-instruct · installed Q8_0\nSun: qwen3.5-0.8b-artemis · Q5_K_M\nAPI: http://127.0.0.1:1244/v1\n\nKeep Bionic and its local API running while playing.\nOne shared model per species; separate creature contexts.\nThinking disabled. Four concurrent requests per model.\nEdit config/Models to change endpoint or limits." };
-        _hud.AddChild(dialog); dialog.PopupCentered(new(620, 300)); dialog.Confirmed += () => dialog.QueueFree();
+        var window=new ModelSettingsWindow();AddChild(window);window.Initialize(_profiles,ApplyProfilesAsync,_lifetime.Token);window.PopupCentered(new(900,690));
+    }
+    private async Task ApplyProfilesAsync(ModelProfile[] profiles)
+    {
+        var validated=ModelConfigurationStore.NormalizeAndValidate(profiles);
+        var next=new LocalInferenceProvider(validated);
+        if(_settings.Mode=="real")await next.ValidateAsync(_lifetime.Token);
+        ModelConfigurationStore.Save(ProjectSettings.GlobalizePath("res://config"),validated);
+        if(_cognition!=null)await _cognition.DisposeAsync();
+        _world.CancelCognition();_profiles=validated;_world.UpdateSpeciesLimits(validated.First(p=>p.RegistryId=="ground-default").MaxFrongs,validated.First(p=>p.RegistryId=="sun-default").MaxFrongs);
+        _settings=_world.Settings;_modelReady=false;InitializeInference();
+        _status.Text="Model settings saved. Existing Frongs retained; type caps apply to new spawns.";
+    }
+    private void ShowBenchmark()
+    {
+        var window=new BenchmarkWindow();AddChild(window);window.Initialize(_profiles,ProjectSettings.GlobalizePath("user://benchmarks"),_lifetime.Token);window.PopupCentered(new(940,720));
+    }
+    private void ToggleTranslation()
+    {
+        _translation=!_translation;_view.TranslationEnabled=_translation;_translationButton.Text=_translation?"Translate: on":"Translate: off";UpdateInfo();
+    }
+    private void ShowAudioSettings()
+    {
+        var dialog=new AcceptDialog{Title="Creature voices · procedural meow synthesizer"};AddChild(dialog);
+        var box=new VBoxContainer{Position=new(20,20),Size=new(520,230)};box.AddThemeConstantOverride("separation",12);dialog.AddChild(box);
+        var note=Text("Sentences become meows and chirps, not spoken words.\nEach Frong has a stable voice. Use Translate to read speech.",15);box.AddChild(note);
+        box.AddChild(Text("Creature voice volume",14));var volume=new HSlider{MinValue=0,MaxValue=1,Step=.05,Value=_voices.Volume,CustomMinimumSize=new(460,24)};volume.ValueChanged+=value=>_voices.Volume=(float)value;box.AddChild(volume);
+        box.AddChild(Button("Preview a meow",()=>_voices.TestVoice(_camera.Position)));
+        dialog.PopupCentered(new(570,350));dialog.Confirmed+=()=>dialog.QueueFree();
     }
     private void ShowWorldSettings()
     {
-        var dialog = new AcceptDialog { Title = "World settings", DialogText = $"Seed: {_settings.Seed}\nInitial population: {_settings.InitialPopulation}\nPopulation cap: {_settings.PopulationCap}\nPhysical simulation: {1 / _settings.FixedStepSeconds:0} Hz\nCognition: {_settings.Mode}\nGenerated chunks: {_world.Chunks.Count} / 64\n\nUse + East land or + South land to expand.\nSave stores existing terrain seed, chunks and creature state.\nEdit config/world.json before launch for a different seed." };
-        _hud.AddChild(dialog); dialog.PopupCentered(new(570, 300)); dialog.Confirmed += () => dialog.QueueFree();
+        var window=new WorldSettingsWindow();AddChild(window);window.Initialize(WorldSettings.Load(ProjectSettings.GlobalizePath("res://config/world.json")),ProjectSettings.GlobalizePath("res://config/world.json"),()=>_status.Text="New-world settings saved for the next launch. Current save unchanged.");window.PopupCentered(new(670,650));
     }
     private void StartWorld() { if (!_modelReady) { InitializeInference(); return; } _started = true; _enterButton.Text = "Continue this world"; _menu.Visible = false; _paused = false; _pauseButton.Text = "Ⅱ  Pause"; FocusFrongs(); }
-    private void ToggleMenu() { _menu.Visible = !_menu.Visible; if (_menu.Visible) _dragging = false; }
+    private void ToggleMenu() { if(_picking)EndPickup();_menu.Visible = !_menu.Visible; if (_menu.Visible) _dragging = false; }
     private void TogglePause() { if (!_started || _menu.Visible) return; _paused = !_paused; _pauseButton.Text = _paused ? "▶  Resume" : "Ⅱ  Pause"; }
     private void SetFood(bool value) { _food = value; _view.FoodTool = value; _foodButton.Text = value ? "✓  Food tool active" : "+  Place food"; _status.Text = value ? "Click open ground to offer food. F or Esc to finish." : "Click a Frong to get acquainted."; }
-    private void FocusFrongs() { var f = _world.Creatures.FirstOrDefault(); _camera.Position = PixelWorld.ToScreen(f == null ? new(440,380) : new(f.Position.X+70,f.Position.Y+30)); _targetZoom = 1.65f; }
+    private void FocusFrongs() { var f = _world.Creatures.FirstOrDefault(); _camera.Position = PixelWorld.ToScreen(f == null ? new(790,500) : new(f.Position.X+70,f.Position.Y+30)); _targetZoom = 1.45f; }
     private void ExpandWorld(bool east)
     {
         if (!_started || _menu.Visible) return;
@@ -194,11 +240,13 @@ public partial class FrongletApp : Node2D
         if (_saveBusy || !_modelReady) return; _saveBusy = true; string path = SavePath;
         try
         {
-            var restored = await Task.Run(() => WorldSnapshots.Restore(SqliteWorldStore.Load(path)));
+            var loaded=await Task.Run(()=>SqliteWorldStore.Load(path));
+            var restored = await Task.Run(() => WorldSnapshots.Restore(loaded));
             if (_exiting) return;
             if (restored.Settings.Mode != _settings.Mode) throw new InvalidDataException("Save uses a different cognition mode. Match config/world.json before loading.");
-            _world = restored; _settings = restored.Settings; _view.World = _world; _view.Selected = _selected = null; _accumulator = 0; _lastAutosave = _world.Time;
-            StartWorld(); _status.Text = $"Loaded world · {_world.Chunks.Count} chunks · {_world.Creatures.Count} Frongs";
+            restored.UpdateSpeciesLimits(_profiles.First(p=>p.RegistryId=="ground-default").MaxFrongs,_profiles.First(p=>p.RegistryId=="sun-default").MaxFrongs);
+            _voices.StopAll();_world = restored; _settings = restored.Settings; _view.World = _world; _view.Selected = _selected = null; _accumulator = 0; _lastAutosave = _world.Time;
+            StartWorld(); _status.Text = loaded.Version==1?"Imported old save into square plots; identities and memories retained.":$"Loaded world · {_world.Chunks.Count} chunks · {_world.Creatures.Count} Frongs";
         }
         catch (Exception e) { _status.Text = "Load failed: " + e.Message; GD.PushWarning(_status.Text); }
         finally { _saveBusy = false; }
@@ -209,11 +257,21 @@ public partial class FrongletApp : Node2D
         _camera.Zoom = _camera.Zoom.Lerp(Vector2.One * _targetZoom, (float)(1 - Math.Exp(-delta * 12)));
         if (_started && !_menu.Visible)
         {
+            if(_pressCandidate is {} candidate && Input.IsMouseButtonPressed(MouseButton.Left))
+            {
+                if(!_picking && (Time.GetTicksMsec()/1000.0-_pressTime>.16 || GetViewport().GetMousePosition().DistanceTo(_pressPoint)>5))_picking=_view.StartPickup(candidate);
+                if(_picking)_view.MovePickup(PixelWorld.ToGround(GetGlobalMousePosition()+new Vector2(0,9)));
+            }
             Vector2 movement = new((Input.IsPhysicalKeyPressed(Key.D) || Input.IsPhysicalKeyPressed(Key.Right) ? 1 : 0) - (Input.IsPhysicalKeyPressed(Key.A) || Input.IsPhysicalKeyPressed(Key.Left) ? 1 : 0), (Input.IsPhysicalKeyPressed(Key.S) || Input.IsPhysicalKeyPressed(Key.Down) ? 1 : 0) - (Input.IsPhysicalKeyPressed(Key.W) || Input.IsPhysicalKeyPressed(Key.Up) ? 1 : 0));
             _camera.Position += movement.Normalized() * (float)delta * 380 / _targetZoom; ClampCamera();
             if (!_paused)
             {
-                while (_cognition.TryTake(out var result)) if (result != null) _world.Apply(result);
+                while (_cognition.TryTake(out var result))
+                {
+                    if(result==null || !_world.Apply(result) || result.Decision.Action!="speak")continue;
+                    var speaking=_world.Creatures.Find(f=>f.Id==result.Context.CreatureId);
+                    if(speaking!=null)_voices.Say(speaking.Id,speaking.LastSpeech,PixelWorld.ToScreen(new(speaking.Position.X,speaking.Position.Y)));
+                }
                 _accumulator = Math.Min(_accumulator + delta * _speed, .8);
                 while (_accumulator >= _settings.FixedStepSeconds)
                 {
@@ -229,6 +287,7 @@ public partial class FrongletApp : Node2D
                 if (!_smoke && _world.Time - _lastAutosave >= 60) { _lastAutosave = _world.Time; SaveWorld(); }
             }
         }
+        _view.InterpolationAlpha=Math.Clamp((float)(_accumulator/_settings.FixedStepSeconds),0,1);_view.Animate=_started && !_paused && !_menu.Visible;
         _uiTimer += delta;
         if (_uiTimer > .2) { UpdateInfo(); _uiTimer = 0; }
     }
@@ -247,9 +306,9 @@ public partial class FrongletApp : Node2D
         {
             _name.Text = f.Name; _details.Text = $"{(f.Species == "ground" ? "Ground" : "Sun")} Frong  ·  {f.Action}\nHealth {f.Health:0}  ·  {f.ModelProfile}";
             _hunger.Value = f.Hunger; _energy.Value = f.Energy;
-            _intent.Text = f.LastIntent + $"\n\nHunger {f.Hunger:0}/100  ·  Energy {f.Energy:0}/100\n" + (f.Memories.LastOrDefault() is { } memory ? memory.Text : f.PendingRequest != null ? "Considering a decision…" : "Following its current action.");
+            _intent.Text = (f.Held?"Being carried.":f.LastIntent) + $"\n\nHunger {f.Hunger:0}/100  ·  Energy {f.Energy:0}/100\n" + (f.Memories.LastOrDefault() is { } memory ? _translation?memory.Text:"A conversation remembered.\nTurn on Translate to read it." : f.PendingRequest != null ? "Considering a decision…" : "Following its current action.");
         }
-        _diagnostics.Text = $"DIAGNOSTICS · measured runtime\nFPS {Engine.GetFramesPerSecond()} · fixed step {1 / _settings.FixedStepSeconds:0} Hz\nSimulation {_world.Time:0.0}s · speed {_speed}×\n{_settings.Mode} active {_cognition?.Active ?? 0} · queued {_cognition?.Pending ?? 0}\nRejected actions {_world.RejectedActions}" + (_provider is LocalInferenceProvider live ? $"\nLLM completed {live.Completed} · failed {live.Failed}\nOutput tokens {live.OutputTokens} · last {live.LastLatencyMs:0}ms" : "\nMock decisions · LLM requests 0");
+        _diagnostics.Text = $"DIAGNOSTICS · measured runtime\nFPS {Engine.GetFramesPerSecond()} · fixed step {1 / _settings.FixedStepSeconds:0} Hz\nSimulation {_world.Time:0.0}s · speed {_speed}×\n{_settings.Mode} active {_cognition?.Active ?? 0} · queued {_cognition?.Pending ?? 0}\nPlots {_world.Terrain.Plots.Count} · chunks {_world.Chunks.Count}\nVoices {_voices.ActiveVoices} · pending {_voices.PendingVoices}\nRejected actions {_world.RejectedActions}" + (_provider is LocalInferenceProvider live ? $"\nLLM completed {live.Completed} · failed {live.Failed}\nOutput tokens {live.OutputTokens} · last {live.LastLatencyMs:0}ms" : "\nMock decisions · LLM requests 0");
     }
     public override void _UnhandledInput(InputEvent e)
     {
@@ -271,15 +330,22 @@ public partial class FrongletApp : Node2D
             if (mouse.ButtonIndex == MouseButton.WheelDown) _targetZoom = Math.Clamp(_targetZoom / 1.14f, .65f, 3.5f);
             if (mouse.ButtonIndex == MouseButton.Left)
             {
-                var p = PixelWorld.ToGround(GetGlobalMousePosition());
+                var projected=GetViewport().GetCanvasTransform().AffineInverse()*mouse.Position;
+                var p = PixelWorld.ToGround(projected);
                 if (_food) _status.Text = _world.PlaceFood(new(p.X, p.Y)) ? "Food offered. A hungry Frong may discover it." : "Choose open ground. Water and full food limits cannot accept food.";
                 else
                 {
-                    var cursor = GetGlobalMousePosition();
-                    var nearest = _world.Creatures.OrderBy(f => PixelWorld.ToScreen(new(f.Position.X,f.Position.Y)).DistanceTo(cursor+new Vector2(0,20))).FirstOrDefault();
-                    if (nearest != null && PixelWorld.ToScreen(new(nearest.Position.X,nearest.Position.Y)).DistanceTo(cursor+new Vector2(0,20)) < 32) { _selected = nearest.Id; _view.Selected = _selected; UpdateInfo(); GD.Print("FRONGLET_SELECTED " + nearest.Name); }
+                    _pressCandidate=_view.Hit(projected);_pressPoint=mouse.Position;_pressTime=Time.GetTicksMsec()/1000.0;
+                    var nearest=_world.Creatures.Find(f=>f.Id==_pressCandidate);
+                    if(nearest!=null){_selected=nearest.Id;_view.Selected=_selected;UpdateInfo();GD.Print("FRONGLET_SELECTED "+nearest.Name);}
+                    else if(_pressCandidate!=null)_status.Text="Hold and drag to lift this stone. Drop onto a land plot.";
                 }
             }
+        }
+        if(e is InputEventMouseMotion carrying && _pressCandidate is {} candidate && (carrying.ButtonMask&MouseButtonMask.Left)!=0)
+        {
+            if(!_picking && carrying.Position.DistanceTo(_pressPoint)>5)_picking=_view.StartPickup(candidate);
+            if(_picking)_view.MovePickup(PixelWorld.ToGround(GetViewport().GetCanvasTransform().AffineInverse()*carrying.Position+new Vector2(0,9)));
         }
         if (e is InputEventMouseMotion motion && _dragging) { _camera.Position -= motion.Relative / _camera.Zoom; ClampCamera(); }
     }
@@ -287,6 +353,12 @@ public partial class FrongletApp : Node2D
     {
         // Release drag even if the mouse is now over a UI panel.
         if (e is InputEventMouseButton { ButtonIndex: MouseButton.Middle, Pressed: false }) _dragging = false;
+        if(e is InputEventMouseButton {ButtonIndex:MouseButton.Left,Pressed:false} released)EndPickup(GetViewport().GetCanvasTransform().AffineInverse()*released.Position);
+    }
+    private void EndPickup(Vector2? projected=null)
+    {
+        if(_picking)_view.DropPickup(PixelWorld.ToGround((projected??GetGlobalMousePosition())+new Vector2(0,9)));
+        _picking=false;_pressCandidate=null;
     }
     public override void _ExitTree() { _exiting = true; _lifetime.Cancel(); if (_cognition != null) _ = _cognition.DisposeAsync(); }
 }

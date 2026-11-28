@@ -6,7 +6,7 @@
     <ImplicitUsings>enable</ImplicitUsings>
   </PropertyGroup>
   <ItemGroup>
-    <Compile Remove="tests/**/*.cs;src/Simulation/**/*.cs;src/Inference/**/*.cs;src/Persistence/**/*.cs" />
+    <Compile Remove="tests/**/*.cs;work/**/*.cs;src/Simulation/**/*.cs;src/Inference/**/*.cs;src/Persistence/**/*.cs;src/Audio/VoiceSynth.cs" />
     <ProjectReference Include="src/Simulation/Fronglet.Core.csproj" />
   </ItemGroup>
 </Project>

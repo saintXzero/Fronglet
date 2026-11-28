@@ -2,8 +2,10 @@
   "seed": 4317,
   "populationCap": 40,
   "initialPopulation": 2,
-  "fixedStepSeconds": 0.1,
+  "fixedStepSeconds": 0.05,
   "decisionIntervalSeconds": 5,
   "mockConcurrency": 4,
-  "mode": "real"
+  "mode": "real",
+  "initialChunkColumns": 3,
+  "initialChunkRows": 3
 }

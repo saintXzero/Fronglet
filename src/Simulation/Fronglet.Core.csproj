@@ -1,4 +1,4 @@
 <Project Sdk="Microsoft.NET.Sdk">
   <PropertyGroup><TargetFramework>net11.0</TargetFramework><Nullable>enable</Nullable><ImplicitUsings>enable</ImplicitUsings></PropertyGroup>
-  <ItemGroup><Compile Include="../Inference/**/*.cs" /><Compile Include="../Persistence/**/*.cs" /></ItemGroup>
+  <ItemGroup><Compile Include="../Inference/**/*.cs" /><Compile Include="../Persistence/**/*.cs" /><Compile Include="../Audio/VoiceSynth.cs" /></ItemGroup>
 </Project>

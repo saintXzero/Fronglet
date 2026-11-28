@@ -37,7 +37,7 @@ public static class SqliteWorldStore
             Execute(db, "BEGIN IMMEDIATE;");
             try
             {
-                Execute(db, $"INSERT OR REPLACE INTO world_save(slot,version,saved_utc,payload) VALUES('world',1,'{DateTime.UtcNow:O}','{payload}'); COMMIT;");
+                Execute(db, $"INSERT OR REPLACE INTO world_save(slot,version,saved_utc,payload) VALUES('world',{snapshot.Version},'{DateTime.UtcNow:O}','{payload}'); COMMIT;");
             }
             catch { Execute(db, "ROLLBACK;"); throw; }
         }
@@ -51,7 +51,7 @@ public static class SqliteWorldStore
         {
             string? payload = null;
             RowCallback row = (_, count, values, _) => { if (count > 0) payload = Marshal.PtrToStringUTF8(Marshal.ReadIntPtr(values)); return 0; };
-            Execute(db, "SELECT payload FROM world_save WHERE slot='world' AND version=1;", row);
+            Execute(db, "SELECT payload FROM world_save WHERE slot='world' AND version IN (1,2);", row);
             GC.KeepAlive(row);
             return payload == null ? throw new InvalidDataException("No compatible world save found.") : JsonSerializer.Deserialize<WorldSave>(payload) ?? throw new InvalidDataException("Invalid save payload.");
         }

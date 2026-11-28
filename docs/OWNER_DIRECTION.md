@@ -24,3 +24,7 @@ Visual episode references inspected during implementation:
 - https://tvobsessive.com/wp-content/smush-webp/2025/04/black-mirror-plaything-throng-700x461.jpg.webp
 
 Downloaded reference images are research scratch files, not shipped assets. Sprite pixel maps were authored in code. One egg, bathing/play, construction and self-created hierarchy remain planned; this milestone does not claim them as implemented.
+
+## Detailed refinement — 2026-11-28
+
+The owner requested editable API/model/inference settings and limits; a larger more attractive starting map; synthesized sentence-shaped meows with optional readable translation; smooth Frong and stone pickup; smaller, fluid, eight-direction actors; shaded pixel trees on square plots; diagonal half-water/half-land tiles; and ragged tile edges extending into the void, with no curved stream/bridge. The owner additionally requested a menu test for 50 concurrent Frong communication contexts on GPU with measured token usage. These are implemented as the current prototype update, with benchmark client/backend/GPU distinctions reported explicitly. One-egg care/growth and construction remain subsequent work.

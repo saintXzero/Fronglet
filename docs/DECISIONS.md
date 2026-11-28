@@ -12,3 +12,11 @@
 10. Local speech affects only its participants. Store bounded short memories and small engine-controlled affinity changes with cooldowns. Do not prescribe ranks, societies or political outcomes.
 11. The owner revised canonical Genesis to one egg with a care/growth loop. Keep the current adult pair as a development fixture only; implement the egg/reproduction loop as the next gameplay milestone. Full construction, hierarchy, observation, audio and advanced expansion remain deferred.
 12. Use dependency-free executable tests for simulation/scheduling/persistence plus optional real API evaluation. Report behavior quality separately from schema validity and short latency samples separately from sustained benchmarks.
+
+## 2026-11-28 — Plot-world, voices and configurable cognition update
+
+- The owner's detailed mobile-game direction supersedes the curved river/bridge presentation. Use 20x20 square plots, straight diagonal split shore tiles and ragged finite void borders; start with nine chunks. Preserve exact footprint and moved props in schema v2; explicitly import v1 worlds.
+- Use 20 Hz physical stepping plus render interpolation, acceleration/routing and distance-driven foot frames. Remove vertical walking bob and author eight distinct small facing views. Input reads event positions for buffered fast drags. A spring handles lift/follow, while gravity accelerates release; fast releases finish their lift animation first.
+- Expose editable API/model discovery, inference parameters, type caps and next-launch map/population controls. Store both model overrides atomically; never imply client settings reloaded backend context/parallel slots. Retain existing creatures when lowering caps.
+- Use an original additive/formant meow synthesizer shaped by sentence rhythm/punctuation and immutable creature voice traits. Play bounded positional PCM audio; semantic translation is a separate toggle, not TTS.
+- Add an isolated two-wave 50-context communication benchmark rather than claiming a 50-creature ecosystem benchmark. Report exact/unknown usage, native backend slots and device-wide GPU telemetry. Do not load duplicate model copies or reconfigure unrelated user models for the test.

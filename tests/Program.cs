@@ -3,6 +3,7 @@ using System.Numerics;
 using Fronglet.Inference;
 using Fronglet.Simulation;
 using Fronglet.Persistence;
+using Fronglet.Audio;
 
 int checks = 0;
 void Check(bool condition, string label) { if (!condition) throw new Exception("FAIL " + label); checks++; Console.WriteLine("PASS " + label); }
@@ -10,8 +11,9 @@ var settings = new WorldSettings();
 var world = new SimulationWorld(settings);
 Check(world.Creatures.Count == 2 && world.Creatures.Select(c => c.Species).Distinct().Count() == 2, "Genesis contains both species");
 Check(world.Creatures.Select(c => c.Id).Distinct().Count() == 2, "independent immutable identities");
-Check(!world.PlaceFood(new(float.NaN, 10)) && !world.PlaceFood(new(-1, -1)) && !world.PlaceFood(new(SimulationWorld.RiverX(200), 200)), "invalid and water placement rejected");
-Check(SimulationWorld.Walkable(new(SimulationWorld.RiverX(410), 410)), "bridge is walkable");
+var water=world.Terrain.Plots.First(p=>world.Terrain.WaterMask(p)==15).Center;
+Check(!world.PlaceFood(new(float.NaN, 10)) && !world.PlaceFood(new(-1, -1)) && !world.PlaceFood(water), "invalid, void and water placement rejected");
+Check(world.Terrain.Plots.Any(p=>world.Terrain.WaterMask(p) is 1 or 2 or 4 or 8), "shoreline includes diagonal split land/water plots");
 
 var twin = new SimulationWorld(settings);
 world.Creatures[0].Action = twin.Creatures[0].Action = "explore";
@@ -65,7 +67,7 @@ foreach (int population in new[] { 2, 10, 20, 40 })
     var clock = Stopwatch.StartNew();
     for (int i = 0; i < 6000; i++) scale.Step(.1f);
     clock.Stop();
-    Check(scale.Creatures.All(c => c.Hunger is >= 0 and <= 100 && c.Energy is >= 0 and <= 100 && SimulationWorld.Walkable(c.Position)), $"{population} creatures / 6000 physics ticks remain bounded");
+    Check(scale.Creatures.All(c => c.Hunger is >= 0 and <= 100 && c.Energy is >= 0 and <= 100 && scale.CanWalk(c.Position)), $"{population} creatures / 6000 physics ticks remain bounded");
     Console.WriteLine($"PHYSICS_ONLY population={population} ticks=6000 elapsed_ms={clock.Elapsed.TotalMilliseconds:F2} (no rendering or real inference)");
 }
 var social = new SimulationWorld(settings with { InitialPopulation = 3 });
@@ -79,8 +81,8 @@ Check(!social.Apply(new(tooSoon,new("speak",speaker.Position,"Again",listener.Id
 
 var beforeChunks = social.Chunks.ToHashSet(); var beforePosition = speaker.Position;
 social.Expand(true); social.Expand(false);
-Check(beforeChunks.IsSubsetOf(social.Chunks) && social.Chunks.Count == 6 && speaker.Position == beforePosition, "adjacent chunk expansion preserves existing land and creatures");
-Check(SimulationWorld.ChunkSeed(4317,0,0) == SimulationWorld.ChunkSeed(4317,0,0) && SimulationWorld.RiverX(100,4317) != SimulationWorld.RiverX(100,4318), "terrain generation depends on stable seed and chunk coordinates");
+Check(beforeChunks.IsSubsetOf(social.Chunks) && social.Chunks.Count == beforeChunks.Count+2 && speaker.Position == beforePosition, "adjacent chunk expansion preserves existing land and creatures");
+Check(SimulationWorld.ChunkSeed(4317,0,0) == SimulationWorld.ChunkSeed(4317,0,0) && PlotTerrain.Hash(4317,20,20)!=PlotTerrain.Hash(4318,20,20), "terrain generation depends on stable seed and chunk coordinates");
 var save = WorldSnapshots.Capture(social);
 var testDirectory = Path.Combine(Directory.GetCurrentDirectory(),"work","checks-"+Guid.NewGuid().ToString("N"));
 string database = Path.Combine(testDirectory,"world.sqlite"); SqliteWorldStore.Save(database,save);
@@ -88,14 +90,52 @@ var restored = WorldSnapshots.Restore(SqliteWorldStore.Load(database));
 Check(restored.Chunks.SetEquals(social.Chunks) && restored.Creatures[0].Id == speaker.Id && restored.Creatures[0].Memories[0].Text.Contains("it's") && restored.Time == social.Time && restored.Foods.Count == social.Foods.Count, "SQLite roundtrip preserves expansion, identity, memories and time");
 Check(restored.Capture(restored.Creatures[0]).ExploreTarget == social.Capture(speaker).ExploreTarget, "save/load preserves simulation random generator continuation");
 SqliteWorldStore.Save(database,WorldSnapshots.Capture(restored));
-Check(SqliteWorldStore.Load(database).Chunks.Count == 6, "transactional save can replace an existing snapshot");
+Check(SqliteWorldStore.Load(database).Chunks.Count == social.Chunks.Count, "transactional save can replace an existing snapshot");
 bool badSave = false; try { WorldSnapshots.Restore(save with { Version = 999 }); } catch(InvalidDataException) { badSave = true; }
 Check(badSave, "unsupported save versions rejected");
+var originalPlots=world.Terrain.Plots.ToHashSet();world.Expand(true);
+Check(originalPlots.IsSubsetOf(world.Terrain.Plots) && !world.CanWalk(new(0,0)),"irregular plot coastline is retained when expanding");
+var coastRows=world.Terrain.Plots.GroupBy(p=>p.Y).Select(row=>row.Min(p=>p.X)).Distinct().Count();
+Check(coastRows>2,"outer coastline has plot-sized protrusions and cutouts into the void");
+var expandedCenter=world.FindLand(new(world.MapWidth-SimulationWorld.ChunkWidth/2,SimulationWorld.ChunkHeight/2));
+Check(Navigation.Route(world,world.Creatures[0].Position,expandedCenter).Count>0,"expanded land joins the existing island across the former void border");
+var blockedStart=water-new Vector2(200,0);var blockedEnd=water+new Vector2(200,0);
+var path=Navigation.Route(world,world.FindLand(blockedStart),world.FindLand(blockedEnd));
+Check(path.Count>1 && path.All(world.CanWalk),"routing finds land around a pond without a bridge");
+var pickupFrong=world.Creatures[0];var oldContext=world.Capture(pickupFrong);pickupFrong.PendingRequest=oldContext.RequestId;
+Check(world.BeginPickup(pickupFrong.Id) && pickupFrong.PendingRequest==null && !world.Apply(new(oldContext,new("explore",oldContext.ExploreTarget,"stale"))),"pickup invalidates pending cognition");
+var heldAt=pickupFrong.Position;for(int i=0;i<20;i++)world.Step(.05f);
+Check(pickupFrong.Position==heldAt,"held Frong cannot keep walking underneath the cursor");
+Check(world.ReleasePickup(pickupFrong.Id,water)==heldAt && !pickupFrong.Held,"water drop returns Frong to valid original land");
+var stone=world.Props.First(p=>p.Kind=="rock");world.BeginPickup(stone.Id);world.ReleasePickup(stone.Id,new(755,555));world.Expand(true);
+Check(world.Props.Select(p=>p.Id).Distinct().Count()==world.Props.Count && stone.Position==PlotTerrain.At(stone.Position).Center,"stones snap to plots and expansion does not duplicate moved props");
+var lift=new PickupMotion(Vector2.Zero);for(int i=0;i<30;i++)lift.Step(1/60f);float raised=lift.Height;lift.Release(Vector2.Zero);lift.Step(1/60f);float firstFall=lift.VerticalVelocity;lift.Step(1/60f);
+Check(raised>30 && lift.Height<raised && lift.VerticalVelocity<firstFall,"pickup eases upward and dropped objects accelerate under gravity");
+for(int i=0;i<90;i++)lift.Step(1/60f);Check(lift.Settled && lift.Height==0,"dropped props settle exactly at ground level");
+var quickLift=new PickupMotion(Vector2.Zero);quickLift.Release(new(20,20));float quickPeak=0;for(int i=0;i<120;i++){quickLift.Step(1/60f);quickPeak=Math.Max(quickPeak,quickLift.Height);}
+Check(quickPeak>=32 && quickLift.Settled,"fast drags still finish a visible lift before falling");
+var movedRestore=WorldSnapshots.Restore(WorldSnapshots.Capture(world));
+Check(movedRestore.Terrain.Plots.SetEquals(world.Terrain.Plots) && movedRestore.Props.First(p=>p.Id==stone.Id).Position==stone.Position,"save preserves exact plot footprint and relocated stones");
+var capped=new SimulationWorld(settings with{InitialPopulation=8,GroundPopulationCap=0,SunPopulationCap=3});
+Check(capped.Creatures.Count==3 && capped.Creatures.All(f=>f.Species=="sun"),"per-type caps constrain initial population without duplicating models");
+var profilesForStore=ModelConfigurationStore.Read(Path.Combine(Directory.GetCurrentDirectory(),"config"));
+string configCheck=Path.Combine(testDirectory,"config");ModelConfigurationStore.Save(configCheck,profilesForStore);
+Check(ModelConfigurationStore.Read(configCheck).SequenceEqual(ModelConfigurationStore.NormalizeAndValidate(profilesForStore)),"editable model settings roundtrip through one atomic document");
+bool invalidProfile=false;try{ModelConfigurationStore.Save(configCheck,[profilesForStore[0] with{ConcurrencyLimit=0},profilesForStore[1]]);}catch(InvalidDataException){invalidProfile=true;}
+Check(invalidProfile && ModelConfigurationStore.Read(configCheck).SequenceEqual(ModelConfigurationStore.NormalizeAndValidate(profilesForStore)),"invalid model settings preserve the previous valid configuration");
+var voiceId=Guid.Parse("2a2dd87b-39ef-4b41-a3f0-caa1b9832751");var pcm=VoiceSynth.Synthesize(voiceId,"Hello, friend! What have you found?");
+Check(pcm.SequenceEqual(VoiceSynth.Synthesize(voiceId,"Hello, friend! What have you found?")) && !pcm.SequenceEqual(VoiceSynth.Synthesize(voiceId,"Come look!")),"procedural meows are deterministic and shaped by the sentence");
+Check(!pcm.SequenceEqual(VoiceSynth.Synthesize(Guid.NewGuid(),"Hello, friend! What have you found?")) && pcm.Length<22050*2*4,"creatures have distinct bounded synthetic voices");
+var legacy=WorldSnapshots.Capture(social) with {Version=1,Plots=null,Props=null};
+legacy=legacy with {Creatures=legacy.Creatures.Select((creature,index)=>index==0?creature with{X=1,Y=1}:creature).ToList()};
+var imported=WorldSnapshots.Restore(legacy);
+Check(imported.Creatures[0].Id==social.Creatures[0].Id && imported.CanWalk(imported.Creatures[0].Position) && imported.Creatures[0].Memories.SequenceEqual(social.Creatures[0].Memories),"legacy saves retain identity and memory while relocating invalid old positions");
+await BenchmarkProtocolChecks.RunAsync(Check);
 Console.WriteLine($"ALL {checks} CORE CHECKS PASSED");
 
 if (args.Contains("--live"))
 {
-    var profiles = LocalInferenceProvider.LoadProfiles(Path.Combine(Directory.GetCurrentDirectory(),"config","Models"));
+    var profiles = ModelConfigurationStore.Read(Path.Combine(Directory.GetCurrentDirectory(),"config"));
     var provider = new LocalInferenceProvider(profiles); await provider.ValidateAsync(default);
     foreach (var profile in profiles)
     {

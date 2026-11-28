@@ -12,3 +12,5 @@ artifacts/
 Godot*_mono_win64/
 Godot*.zip
 work/
+config/model-settings.json
+config/*.tmp

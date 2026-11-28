@@ -16,6 +16,15 @@ public sealed record ModelProfile
     public float Temperature { get; init; } = .65f;
     public int ConcurrencyLimit { get; init; } = 4;
     public int RequestTimeoutSeconds { get; init; } = 30;
+    public int ContextLength { get; init; } = 2048;
+    public int MaxFrongs { get; init; } = 40;
+    public float TopP { get; init; } = .9f;
+    public bool EnableThinking { get; init; }
+    public void Validate()
+    {
+        if (RegistryId is not ("ground-default" or "sun-default") || string.IsNullOrWhiteSpace(ApiModelId) || !Uri.TryCreate(Endpoint,UriKind.Absolute,out var uri) || uri.Scheme is not ("http" or "https") || !string.IsNullOrEmpty(uri.UserInfo) || !string.IsNullOrEmpty(uri.Query) || !string.IsNullOrEmpty(uri.Fragment) || ConcurrencyLimit is < 1 or > 50 || RequestTimeoutSeconds is < 1 or > 180 || ContextLength is < 512 or > 32768 || MaxFrongs is < 0 or > 1000 || MaxOutputTokens is < 16 or > 512 || !float.IsFinite(Temperature) || Temperature is < 0 or > 2 || !float.IsFinite(TopP) || TopP is <= 0 or > 1)
+            throw new InvalidDataException("Invalid model profile: " + RegistryId);
+    }
 }
 public sealed class LocalInferenceProvider : IInferenceProvider
 {
@@ -24,7 +33,7 @@ public sealed class LocalInferenceProvider : IInferenceProvider
     private readonly Dictionary<string, SemaphoreSlim> _limits;
     private long _completed, _failed, _outputTokens;
     private double _lastLatency;
-    public string Label => "LIVE · Bionic local API · individual Qwen cognition";
+    public string Label => "LIVE · configured API · individual creature cognition";
     public long Completed => Interlocked.Read(ref _completed);
     public long Failed => Interlocked.Read(ref _failed);
     public long OutputTokens => Interlocked.Read(ref _outputTokens);
@@ -32,7 +41,8 @@ public sealed class LocalInferenceProvider : IInferenceProvider
     public LocalInferenceProvider(IEnumerable<ModelProfile> profiles)
     {
         _profiles = profiles.ToDictionary(p => p.RegistryId);
-        if (_profiles.Count != 2 || _profiles.Values.Any(p => string.IsNullOrWhiteSpace(p.ApiModelId) || p.ConcurrencyLimit is < 1 or > 8 || p.RequestTimeoutSeconds is < 1 or > 120)) throw new InvalidDataException("Two valid local model profiles are required.");
+        if (_profiles.Count != 2) throw new InvalidDataException("Two valid local model profiles are required.");
+        foreach(var profile in _profiles.Values) profile.Validate();
         _limits = _profiles.ToDictionary(p => p.Key, p => new SemaphoreSlim(p.Value.ConcurrencyLimit));
     }
     public static ModelProfile[] LoadProfiles(string directory) => Directory.GetFiles(directory, "*.json").Select(path => JsonSerializer.Deserialize<ModelProfile>(File.ReadAllText(path), new JsonSerializerOptions { PropertyNameCaseInsensitive = true }) ?? throw new InvalidDataException(path)).ToArray();
@@ -70,8 +80,8 @@ public sealed class LocalInferenceProvider : IInferenceProvider
             {
                 model = profile.ApiModelId,
                 messages = new[] { new { role = "system", content = "You are a small living creature making your own choices. Reply only JSON with action. /no_think" }, new { role = "user", content = prompt } },
-                temperature = profile.Temperature, max_tokens = Math.Min(32,profile.MaxOutputTokens), stream = false,
-                reasoning_effort = "none", enable_thinking = false, chat_template_kwargs = new { enable_thinking = false },
+                temperature = profile.Temperature, top_p = profile.TopP, max_tokens = profile.EnableThinking?profile.MaxOutputTokens:Math.Min(32,profile.MaxOutputTokens), stream = false,
+                reasoning_effort = profile.EnableThinking ? "low" : "none", enable_thinking = profile.EnableThinking, chat_template_kwargs = new { enable_thinking = profile.EnableThinking },
                 response_format = new { type = "json_schema", json_schema = new { name = "frong_action", strict = true, schema = new { type = "object", properties = new { action = new { type = "string", @enum = actions } }, required = new[] { "action" }, additionalProperties = false } } }
             };
             using var response = await Http.PostAsJsonAsync(profile.Endpoint.TrimEnd('/') + "/chat/completions", body, timeout.Token);
@@ -88,7 +98,7 @@ public sealed class LocalInferenceProvider : IInferenceProvider
             string speech = "";
             if (action == "speak")
             {
-                var speechBody = new { model = profile.ApiModelId, messages = new[] { new { role="system",content="You are " + context.Name + ", a small Frong. Say one short sentence to the other creature, in at most 12 words. Reply JSON with speech only. /no_think" }, new { role="user",content="Nearby creature: " + context.Nearby!.Name + ". Recent memory: " + (context.RecentMemory ?? "You just met.") } }, temperature=profile.Temperature, max_tokens=profile.MaxOutputTokens, reasoning_effort="none",enable_thinking=false,chat_template_kwargs=new {enable_thinking=false},response_format=new {type="json_schema",json_schema=new { name="frong_speech",strict=true,schema=new {type="object",properties=new {speech=new {type="string",maxLength=100}},required=new[]{"speech"},additionalProperties=false} } } };
+                var speechBody = new { model = profile.ApiModelId, messages = new[] { new { role="system",content="You are " + context.Name + ", a small Frong. Say one short sentence to the other creature, in at most 12 words. Reply JSON with speech only. /no_think" }, new { role="user",content="Nearby creature: " + context.Nearby!.Name + ". Recent memory: " + (context.RecentMemory ?? "You just met.") } }, temperature=profile.Temperature, top_p=profile.TopP, max_tokens=profile.MaxOutputTokens, reasoning_effort=profile.EnableThinking?"low":"none",enable_thinking=profile.EnableThinking,chat_template_kwargs=new {enable_thinking=profile.EnableThinking},response_format=new {type="json_schema",json_schema=new { name="frong_speech",strict=true,schema=new {type="object",properties=new {speech=new {type="string",maxLength=100}},required=new[]{"speech"},additionalProperties=false} } } };
                 using var speechResponse=await Http.PostAsJsonAsync(profile.Endpoint.TrimEnd('/')+"/chat/completions",speechBody,timeout.Token);speechResponse.EnsureSuccessStatusCode();
                 using var speechJson=JsonDocument.Parse(await speechResponse.Content.ReadAsStringAsync(timeout.Token));
                 if(speechJson.RootElement.GetProperty("model").GetString()!=profile.ApiModelId || speechJson.RootElement.GetProperty("choices")[0].GetProperty("finish_reason").GetString()=="length") throw new InvalidDataException("Invalid speech response.");

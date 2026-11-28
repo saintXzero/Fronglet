@@ -5,4 +5,7 @@ try {
     & dotnet run --project tests/Fronglet.Tests.csproj
     if ($LASTEXITCODE -ne 0) { throw 'Core checks failed.' }
     & "$PSScriptRoot\Run-Fronglet.ps1" -HeadlessSmoke
+    $frongletEngine=@(Get-ChildItem -LiteralPath $frongletRoot -Recurse -Filter 'Godot*_mono_win64_console.exe' | Where-Object FullName -NotMatch '\\(bin|obj|\.godot)\\')[0].FullName
+    & $frongletEngine --headless --path $frongletRoot --log-file (Join-Path $frongletRoot 'work\interaction-check.log') -- --interaction-smoke
+    if($LASTEXITCODE -ne 0){throw 'Godot interaction, direction or audio checks failed.'}
 } finally { Pop-Location }

@@ -9,10 +9,14 @@ public sealed record WorldSettings
     public int Seed { get; init; } = 4317;
     public int PopulationCap { get; init; } = 40;
     public int InitialPopulation { get; init; } = 2;
-    public float FixedStepSeconds { get; init; } = .1f;
+    public float FixedStepSeconds { get; init; } = .05f;
     public float DecisionIntervalSeconds { get; init; } = 5;
     public int MockConcurrency { get; init; } = 4;
     public string Mode { get; init; } = "mock";
+    public int InitialChunkColumns { get; init; } = 3;
+    public int InitialChunkRows { get; init; } = 3;
+    public int GroundPopulationCap { get; init; } = 40;
+    public int SunPopulationCap { get; init; } = 40;
     public static WorldSettings Load(string path)
     {
         var settings = JsonSerializer.Deserialize<WorldSettings>(File.ReadAllText(path), new JsonSerializerOptions { PropertyNameCaseInsensitive = true }) ?? throw new InvalidDataException("Missing world settings.");
@@ -21,6 +25,7 @@ public sealed record WorldSettings
     public void Validate()
     {
         var settings = this;
+        if(InitialChunkColumns is < 1 or > 8 || InitialChunkRows is < 1 or > 8 || InitialChunkColumns*InitialChunkRows>64 || GroundPopulationCap is < 0 or > 1000 || SunPopulationCap is < 0 or > 1000) throw new InvalidDataException("Invalid initial map size or species population limits.");
         if (settings.PopulationCap is < 1 or > 1000 || settings.InitialPopulation < 1 || settings.InitialPopulation > settings.PopulationCap || !float.IsFinite(settings.FixedStepSeconds) || settings.FixedStepSeconds is < .01f or > 1 || !float.IsFinite(settings.DecisionIntervalSeconds) || settings.DecisionIntervalSeconds < 1 || settings.MockConcurrency is < 1 or > 8 || settings.Mode is not ("mock" or "real"))
             throw new InvalidDataException("Invalid world settings.");
     }
@@ -33,6 +38,10 @@ public sealed class Frong
     public string Species { get; }
     public string ModelProfile { get; }
     public Vector2 Position { get; internal set; }
+    public Vector2 PreviousPosition { get; internal set; }
+    public Vector2 Velocity { get; internal set; }
+    public bool Held { get; internal set; }
+    public List<Vector2> Route { get; } = [];
     public Vector2 Target { get; internal set; }
     public float Hunger { get; internal set; } = 30;
     public float Energy { get; internal set; } = 80;
@@ -49,7 +58,7 @@ public sealed class Frong
     public List<MemoryEvent> Memories { get; } = [];
     public Dictionary<Guid, float> Relationships { get; } = [];
     public Frong(Guid id, string name, string species, Vector2 position)
-    { Id = id; Name = name; Species = species; ModelProfile = species + "-default"; Position = Target = position; }
+    { Id = id; Name = name; Species = species; ModelProfile = species + "-default"; Position = PreviousPosition = Target = position; }
 }
 public sealed record MemoryEvent(double Time, Guid OtherId, string Text);
 
@@ -64,10 +73,12 @@ public sealed class SimulationWorld
 {
     public const int Width = 1120, Height = 760;
     public const int ChunkWidth = 560, ChunkHeight = 380;
-    public HashSet<ChunkCoordinate> Chunks { get; } = [new(0, 0), new(1, 0), new(0, 1), new(1, 1)];
+    public HashSet<ChunkCoordinate> Chunks { get; } = [];
+    public PlotTerrain Terrain { get; }
+    public List<WorldProp> Props { get; } = [];
     public int MapWidth => (Chunks.Max(c => c.X) + 1) * ChunkWidth;
     public int MapHeight => (Chunks.Max(c => c.Y) + 1) * ChunkHeight;
-    public WorldSettings Settings { get; }
+    public WorldSettings Settings { get; private set; }
     public List<Frong> Creatures { get; } = [];
     public List<Food> Foods { get; } = [];
     public double Time { get; private set; }
@@ -79,24 +90,77 @@ public sealed class SimulationWorld
     public SimulationWorld(WorldSettings settings)
     {
         settings.Validate(); Settings = settings; _random = new DeterministicRandom(unchecked((uint)settings.Seed) + 1UL);
+        Terrain=new(settings.Seed);
+        for(int cy=0;cy<settings.InitialChunkRows;cy++) for(int cx=0;cx<settings.InitialChunkColumns;cx++) Chunks.Add(new(cx,cy));
+        foreach(var chunk in Chunks) Terrain.GenerateChunk(chunk,Chunks);
         for (int i = 0; i < settings.InitialPopulation; i++)
         {
-            Vector2 spawn = i < 2 ? new(420 + i * 38, 380) : new(300 + i % 8 * 32, 340 + i / 8 * 28);
-            if (!CanWalk(spawn)) spawn = new(180 + i % 8 * 22, 260 + i / 8 * 22);
-            Creatures.Add(new Frong(Guid.NewGuid(), i == 0 ? "Bii-kru-pi" : i == 1 ? "Wop-tik" : $"Mrr-{i + 1}-bii", i % 2 == 0 ? "ground" : "sun", spawn));
+            if(i>=settings.GroundPopulationCap+settings.SunPopulationCap)break;
+            string species=i%2==0?"ground":"sun";
+            if(Creatures.Count(f=>f.Species==species)>=(species=="ground"?settings.GroundPopulationCap:settings.SunPopulationCap)) species=species=="ground"?"sun":"ground";
+            Vector2 spawn = FindLand(new(760 + i % 8 * 30, 490 + i / 8 * 26));
+            Creatures.Add(new Frong(Guid.NewGuid(), i == 0 ? "Bii-kru-pi" : i == 1 ? "Wop-tik" : $"Mrr-{i + 1}-bii", species, spawn));
         }
         PlaceFood(new Vector2(370, 320)); PlaceFood(new Vector2(580, 440)); PlaceFood(new Vector2(780, 350));
+        PlaceFood(FindLand(new(730,530))); PlaceFood(FindLand(new(850,460))); GenerateProps();
     }
-    public static float RiverX(float y, int seed = 4317) => 704 + MathF.Sin((y + (seed % 101 - 43)) / 105) * 70 + (seed % 41 - 12) * 2;
-    public static bool IsWater(Vector2 p, int seed = 4317) => MathF.Abs(p.X - RiverX(p.Y, seed)) < 29;
-    public static bool IsBridge(Vector2 p) => p.Y is > 390 and < 432;
-    public static bool Walkable(Vector2 p) => float.IsFinite(p.X) && float.IsFinite(p.Y) && p.X >= 40 && p.Y >= 55 && p.X <= Width - 40 && p.Y <= Height - 40 && (!IsWater(p) || IsBridge(p));
-    public bool CanWalk(Vector2 p) => float.IsFinite(p.X) && float.IsFinite(p.Y) && p.X >= 20 && p.Y >= 20 && p.X < MapWidth - 20 && p.Y < MapHeight - 20 && Chunks.Contains(new((int)(p.X / ChunkWidth), (int)(p.Y / ChunkHeight))) && (!IsWater(p, Settings.Seed) || IsBridge(p));
+    public bool CanWalk(Vector2 p) => Terrain.CanWalk(p);
+    public Vector2 FindLand(Vector2 near)
+    {
+        if(CanWalk(near)) return near;
+        return Terrain.Plots.Select(p=>p.Center).Where(CanWalk).MinBy(p=>Vector2.DistanceSquared(p,near));
+    }
+    public void UpdateSpeciesLimits(int ground,int sun)
+    {
+        var updated=Settings with {GroundPopulationCap=ground,SunPopulationCap=sun};updated.Validate();Settings=updated;
+    }
+    public void RebuildTerrain(IEnumerable<Plot>? plots=null)
+    {
+        Terrain.Plots.Clear();
+        if(plots!=null) foreach(var plot in plots) Terrain.Plots.Add(plot);
+        else foreach(var chunk in Chunks) Terrain.GenerateChunk(chunk,Chunks);
+    }
+    public void GenerateProps(ChunkCoordinate? onlyChunk=null)
+    {
+        var existing=Props.Select(p=>PlotTerrain.At(p.Position)).ToHashSet();
+        foreach(var tile in Terrain.Plots)
+        {
+            if(onlyChunk!=null && (tile.X*PlotTerrain.Size/ChunkWidth!=onlyChunk.X || tile.Y*PlotTerrain.Size/ChunkHeight!=onlyChunk.Y))continue;
+            if(existing.Contains(tile) || !CanWalk(tile.Center) || Vector2.DistanceSquared(tile.Center,new(790,500))<120*120) continue;
+            uint hash=PlotTerrain.Hash(Settings.Seed,tile.X,tile.Y), forest=PlotTerrain.Hash(Settings.Seed,tile.X/6,tile.Y/6);
+            string? kind=hash%83==0?"rock":hash%53==0?"bush":forest%5<2 && hash%13==0?"tree":null;
+            if(kind==null) continue;
+            byte[] id=new byte[16]; BitConverter.GetBytes(hash).CopyTo(id,0);BitConverter.GetBytes(tile.X).CopyTo(id,4);BitConverter.GetBytes(tile.Y).CopyTo(id,8);BitConverter.GetBytes(Settings.Seed).CopyTo(id,12);
+            Props.Add(new(new Guid(id),kind,tile));
+        }
+    }
+    public void CancelCognition()
+    {
+        foreach(var f in Creatures) { f.PendingRequest=null;f.Revision++;f.NextDecision=Time+.5; }
+    }
+    public bool BeginPickup(Guid id)
+    {
+        var f=Creatures.Find(c=>c.Id==id);
+        if(f!=null) { f.Held=true;f.PendingRequest=null;f.Revision++;f.Route.Clear();f.Velocity=Vector2.Zero;f.Action="wait";return true; }
+        var prop=Props.Find(p=>p.Id==id && p.Kind=="rock"); if(prop==null)return false;prop.Held=true;return true;
+    }
+    public Vector2 ReleasePickup(Guid id,Vector2 desired)
+    {
+        var f=Creatures.Find(c=>c.Id==id);
+        if(f!=null) { f.Held=false;var target=CanWalk(desired)?desired:f.Position;f.Position=f.PreviousPosition=f.Target=target;f.Revision++;f.NextDecision=Time+.7;return target; }
+        var prop=Props.Find(p=>p.Id==id);
+        if(prop==null) return desired;
+        var location=PlotTerrain.At(desired).Center;if(CanWalk(location))prop.Position=location;prop.Held=false;return prop.Position;
+    }
     public ChunkCoordinate? Expand(bool east)
     {
         if (Chunks.Count >= 64) return null;
         var candidates = Chunks.Select(c => east ? new ChunkCoordinate(c.X + 1, c.Y) : new(c.X, c.Y + 1)).Where(c => !Chunks.Contains(c)).OrderBy(c => east ? c.X : c.Y).ThenBy(c => east ? c.Y : c.X);
-        var added = candidates.First(); Chunks.Add(added); return added;
+        var added = candidates.First(); Chunks.Add(added); Terrain.GenerateChunk(added,Chunks);
+        // Fill only former void at joining coastlines so new land connects without replacing existing plots.
+        foreach(var neighbor in new[]{new ChunkCoordinate(added.X-1,added.Y),new(added.X+1,added.Y),new(added.X,added.Y-1),new(added.X,added.Y+1)})
+            if(Chunks.Contains(neighbor))Terrain.GenerateChunk(neighbor,Chunks);
+        GenerateProps(added);return added;
     }
     public static int ChunkSeed(int seed, int x, int y) => unchecked(seed * 73856093 ^ x * 19349663 ^ y * 83492791);
     public bool PlaceFood(Vector2 position)
@@ -120,7 +184,7 @@ public sealed class SimulationWorld
     public bool Apply(DecisionResult response)
     {
         var f = Creatures.Find(c => c.Id == response.Context.CreatureId);
-        if (f == null || f.PendingRequest != response.Context.RequestId) return false;
+        if (f == null || f.Held || f.PendingRequest != response.Context.RequestId) return false;
         f.PendingRequest = null;
         if (f.Revision != response.Context.Revision) return false;
         if (response.Error != null) { f.LastIntent = "Cognition request failed (" + response.Error + "). Continuing current action; retrying later."; f.NextDecision = Time + 2; return false; }
@@ -135,11 +199,18 @@ public sealed class SimulationWorld
             valid = recipient != null && Vector2.Distance(recipient.Position, f.Position) < 85 && Time >= f.NextSocialTime && d.Message is { Length: > 0 and <= 120 };
         }
         if (!valid) { RejectedActions++; f.NextDecision = Time + 1; return false; }
+        f.Route.Clear();
+        if(d.Action is "eat" or "explore")
+        {
+            var route=Navigation.Route(this,f.Position,d.Target);
+            if(route.Count==0) { RejectedActions++;f.NextDecision=Time+1;return false; }
+            f.Route.AddRange(route);
+        }
         f.Action = d.Action; f.Target = d.Target; f.LastIntent = d.Intent; f.Revision++;
         f.NextDecision = Time + Settings.DecisionIntervalSeconds;
         if (recipient != null)
         {
-            f.LastSpeech = d.Message; f.SpeechUntil = Time + 4; f.ActionUntil = Time + 2;
+            f.LastSpeech = d.Message; f.SpeechUntil = Time + 6; f.ActionUntil = Time + 2;
             f.NextSocialTime = Time + 20;
             Remember(f, recipient, "Spoke to " + recipient.Name + ": " + d.Message);
             Remember(recipient, f, "Heard " + f.Name + ": " + d.Message);
@@ -158,7 +229,7 @@ public sealed class SimulationWorld
         int count = 0;
         foreach (var f in Creatures)
         {
-            if (f.PendingRequest != null || f.NextDecision > Time || f.Action == "sleep" || (f.Action == "eat" && f.Hunger > 5)) continue;
+            if (f.Held || f.PendingRequest != null || f.NextDecision > Time || f.Action == "sleep" || (f.Action == "eat" && f.Hunger > 5) || (f.Action=="explore" && f.Route.Count>0 && f.Hunger<65)) continue;
             var context = Capture(f);
             if (!scheduler.TryEnqueue(context)) break;
             f.PendingRequest = context.RequestId;
@@ -172,6 +243,8 @@ public sealed class SimulationWorld
         Time += dt;
         foreach (var f in Creatures)
         {
+            f.PreviousPosition=f.Position;
+            if(f.Held) continue;
             f.Hunger = Math.Clamp(f.Hunger + dt * .32f, 0, 100);
             f.Energy = Math.Clamp(f.Energy + dt * (f.Action == "sleep" ? 3 : -.14f), 0, 100);
             if (f.Action == "sleep" && f.Energy >= 95) Finish(f);
@@ -180,7 +253,13 @@ public sealed class SimulationWorld
             float distance = Vector2.Distance(f.Position, f.Target);
             if (distance > 5)
             {
-                Vector2 next = f.Position + Vector2.Normalize(f.Target - f.Position) * Math.Min(distance, dt * 24);
+                if(f.Route.Count==0) f.Route.AddRange(Navigation.Route(this,f.Position,f.Target));
+                if(f.Route.Count==0) { Finish(f);continue; }
+                var waypoint=f.Route[0];float leg=Vector2.Distance(f.Position,waypoint);
+                if(leg<2) {f.Route.RemoveAt(0);continue;}
+                var desired=Vector2.Normalize(waypoint-f.Position)*Math.Min(32,MathF.Sqrt(2*110*leg));
+                f.Velocity=Vector2.Lerp(f.Velocity,desired,1-MathF.Exp(-dt*9));
+                Vector2 next=f.Position+Vector2.Normalize(f.Velocity)*Math.Min(leg,f.Velocity.Length()*dt);
                 if (CanWalk(next)) f.Position = next;
                 else { f.LastIntent = "The stream is in the way. Trying another route."; Finish(f); }
             }
@@ -197,7 +276,7 @@ public sealed class SimulationWorld
             else Finish(f);
         }
     }
-    private void Finish(Frong f) { f.Action = "wait"; f.Revision++; f.NextDecision = Time + .5; }
+    private void Finish(Frong f) { f.Action = "wait";f.Route.Clear();f.Velocity=Vector2.Zero; f.Revision++; f.NextDecision = Time + .5; }
 }
 internal sealed class DeterministicRandom(ulong state)
 {
