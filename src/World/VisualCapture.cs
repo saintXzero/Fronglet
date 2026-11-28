@@ -24,6 +24,9 @@ public partial class FrongletApp
         {_targetZoom=pair.Item2;_camera.Zoom=Vector2.One*_targetZoom;await InteractionWait(.2);await CaptureVisualAsync(pair.Item1);}
         _targetZoom=1.45f;_camera.Zoom=Vector2.One*_targetZoom;_selected=_world.Creatures[0].Id;_view.Selected=_selected;RebuildInspector();await CaptureVisualAsync("inspector");
         _selected=null;RebuildInspector();ShowTools("inventory");await CaptureVisualAsync("inventory");CloseTools();
+        await RunUiVisualCaptureAsync();ShowSettings();await InteractionWait(.15);await CaptureVisualAsync("reference-settings");foreach(var window in GetChildren().OfType<Fronglet.UI.SettingsWindow>())window.QueueFree();await InteractionWait(.05);
+        var eggSession=await Task.Run(()=>_library.Create("A new beginning",_settings with{StartWithEgg=true},_profiles));await OpenSessionAsync(eggSession);_paused=true;var egg=_world.Eggs.Single();_selectedEgg=egg.Id;_view.SelectedEgg=egg.Id;_camera.Position=PixelWorld.ToScreen(new(egg.Position.X,egg.Position.Y));_camera.ResetSmoothing();RebuildInspector();await CaptureVisualAsync("egg-care");
+        foreach(string care in new[]{"feed","clean","play","warm"})_world.CareEgg(egg.Id,care);for(int i=0;i<80;i++)_world.Step(1);await InteractionWait(.4);await CaptureVisualAsync("hatched-juvenile");
         GD.Print("FRONGLET_VISUAL_CAPTURE_OK");GetTree().Quit();
     }
 }

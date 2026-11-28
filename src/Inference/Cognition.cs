@@ -60,7 +60,7 @@ public sealed class CognitionScheduler : IAsyncDisposable
                         var decision = await provider.DecideAsync(context, timeout.Token).WaitAsync(timeout.Token);
                         _results.Enqueue(new(context, decision));
                     }
-                    catch (Exception e) { _results.Enqueue(new(context, new("wait", context.Position, "Waiting."), e.GetType().Name)); }
+                    catch (Exception e) { _results.Enqueue(new(context, new("wait", context.Position, "Waiting."), e is ModelResponseException responseError?responseError.Category:e.GetType().Name)); }
                     finally { Interlocked.Decrement(ref _active); }
                 }
             }

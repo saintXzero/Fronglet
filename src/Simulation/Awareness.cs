@@ -118,6 +118,8 @@ public sealed partial class SimulationWorld
             if(state.FearScreamSerial<0||!double.IsFinite(state.LastFearScream))throw new InvalidDataException("Invalid death alarm state");f.FearScreamSerial=state.FearScreamSerial;f.LastFearScream=state.LastFearScream;
             if(state.Appraisals!=null)
             {if(state.Appraisals.Count>32||state.Appraisals.Any(e=>e==null||e.Cause==null||e.Cause.Length>500||!double.IsFinite(e.Time)||new[]{e.Certainty,e.Threat,e.Loss,e.Injustice,e.Reward,e.Novelty}.Any(v=>!float.IsFinite(v)||v<0||v>1)))throw new InvalidDataException("Invalid emotional appraisal");f.Appraisals.Clear();f.Appraisals.AddRange(state.Appraisals);EvaluateEmotion(f);}
+            else if(state.Fear>0||state.Sadness>0)
+            {f.Appraisals.Add(new(Guid.NewGuid(),"A feeling remembered from an earlier save.",null,Time,1,state.Fear/100,state.Sadness/100,0,0,0));EvaluateEmotion(f);}
             if(state.Visits!=null){if(state.Visits.Count>256||state.Visits.Any(v=>v==null||v.X<0||v.Y<0||!double.IsFinite(v.Time)||v.Time<0||v.Time>Time+.01))throw new InvalidDataException("Invalid exploration history");f.Visited.Clear();foreach(var visit in state.Visits)f.Visited[new(visit.X,visit.Y)]=visit.Time;}
             f.Perceptions.Clear();f.Perceptions.AddRange(state.Perceptions);f.SeenPerceptions.Clear();f.SeenPerceptions.UnionWith(state.Seen);f.KnownFrongs.Clear();f.KnownFrongs.UnionWith(state.Known);
             var facing=new Vector2(state.FacingX,state.FacingY);if(facing.LengthSquared()>.01)f.FacingDirection=f.IntendedDirection=Vector2.Normalize(facing);

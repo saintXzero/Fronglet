@@ -22,7 +22,7 @@ Check(Math.Abs(day.DayPhase-phase)<.001 && day.DayNumber==2,"day clock completes
 var food=World();int apples=food.Inventory["apple"];
 Check(food.OfferFood(food.Creatures[0].Position,"apple") && food.Inventory["apple"]==apples && food.Foods[^1].Portions==1 && !food.OfferFood(food.Creatures[0].Position,"bogus"),"player food offerings are unlimited and do not consume creature stock");
 var work=World();var worker=work.Creatures[0];var tree=work.Props.First(p=>p.Kind=="tree");worker.Position=worker.PreviousPosition=tree.Position;worker.NextDecision=0;
-Check(work.DesignateTree(tree.Id),"tree designation accepted");int timber=work.Inventory["timber"];Tick(work,9);
+Check(work.DesignateTree(tree.Id),"tree designation accepted");int timber=work.Inventory["timber"];work.Step(.05f);Check(worker.Action!="cut_tree","unassigned Frong receives a work affordance rather than a forced job");var workChoice=work.Capture(worker);worker.PendingRequest=workChoice.RequestId;work.Apply(new(workChoice,new("work",worker.Position,"I choose to gather timber.")));Tick(work,9);
 Check(!work.Props.Contains(tree) && work.Inventory["timber"]>timber && !work.DesignatedTrees.Contains(tree.Id),"worker actually cuts designated tree and produces timber");
 BuildingState Place(SimulationWorld w,string kind){foreach(var p in w.Terrain.Plots.OrderBy(p=>Vector2.DistanceSquared(p.Center,w.Creatures[0].Position))){var b=w.PlaceBuilding(kind,p.Center);if(b!=null)return b;}throw new Exception("No footprint found");}
 var jobs=World();var shop=Place(jobs,"workshop");var crafter=jobs.Creatures[0];crafter.Position=crafter.PreviousPosition=shop.Center;

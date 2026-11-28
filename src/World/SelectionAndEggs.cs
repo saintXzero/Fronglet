@@ -108,7 +108,7 @@ public partial class PixelWorld
         int outside=0;
         foreach(string species in new[]{"ground","sun"})foreach(int direction in Enumerable.Range(0,8))foreach(string state in new[]{"0","fear","sleep","carry"})
         {
-            using var source=_art[$"{species}:{direction}:{state}"].GetImage();using var outline=OutlineFor(_art[$"{species}:{direction}:{state}"]).GetImage();
+            using var source=(Image)_art[$"{species}:{direction}:{state}"].GetImage().Duplicate();using var outline=(Image)OutlineFor(_art[$"{species}:{direction}:{state}"]).GetImage().Duplicate();
             for(int y=0;y<source.GetHeight();y++)for(int x=0;x<source.GetWidth();x++)
                 if(source.GetPixel(x,y).A>.1f)Require(outline.GetPixel(x+OutlinePadding,y+OutlinePadding).A==0,"selection outline painted over the creature interior");
             for(int y=0;y<outline.GetHeight();y++)for(int x=0;x<outline.GetWidth();x++)if(outline.GetPixel(x,y).A>0)outside++;

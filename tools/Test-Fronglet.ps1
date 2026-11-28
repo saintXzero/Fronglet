@@ -8,6 +8,8 @@ try {
     $frongletEngine=@(Get-ChildItem -LiteralPath $frongletRoot -Recurse -Filter 'Godot*_mono_win64_console.exe' | Where-Object FullName -NotMatch '\\(bin|obj|\.godot)\\')[0].FullName
     & $frongletEngine --headless --path $frongletRoot -- --hub-smoke
     if($LASTEXITCODE -ne 0){throw 'Main menu eager-loaded a world or failed to list saves.'}
+    & $frongletEngine --headless --path $frongletRoot -- --exit-smoke
+    if($LASTEXITCODE -ne 0){throw 'Native close failed to preserve current world progress.'}
     & $frongletEngine --headless --path $frongletRoot --log-file (Join-Path $frongletRoot 'work\interaction-check.log') -- --interaction-smoke
     if($LASTEXITCODE -ne 0){throw 'Godot interaction, direction or audio checks failed.'}
 } finally { Pop-Location }

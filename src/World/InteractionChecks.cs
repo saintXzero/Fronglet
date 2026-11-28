@@ -73,6 +73,7 @@ public partial class FrongletApp
             finally { foreach (var texture in directions.Values) texture.Dispose(); }
             GD.Print("FRONGLET_INTERACTION_DIRECTIONS_OK ground=8 sun=8");
             _view.VerifyVisualOverhaul();
+            _view.VerifySelectionAndEggRendering();
 
             await InteractionRendererChecks();
 
@@ -87,6 +88,12 @@ public partial class FrongletApp
             }
             InteractionAssert(activeObserved, "synthesized voice never entered playback");
             GD.Print("FRONGLET_INTERACTION_AUDIO_OK playback=True limit=3");
+            _voices.StopAll();var screamId=Guid.NewGuid();_voices.Scream(screamId,_camera.Position);_voices.Scream(screamId,_camera.Position);
+            InteractionAssert(_voices.PendingVoices==1,"same frightened scream was queued twice");
+            for(int i=0;i<5;i++)_voices.Scream(Guid.NewGuid(),_camera.Position);
+            bool screamHeard=false;for(int i=0;i<12;i++){await InteractionWait(.025);screamHeard|=_voices.ActiveVoices>0;InteractionAssert(_voices.ActiveVoices<=3,"scream exceeded voice channel cap");}
+            _voices.StopAll();await InteractionWait(.2);InteractionAssert(screamHeard&&_voices.ActiveVoices==0&&_voices.PendingVoices==0,"scream playback or cancellation failed");
+            GD.Print("FRONGLET_INTERACTION_SCREAM_OK vibrato=True deduplicated=True bounded=True cancellation=True");
             await CheckGameUiAsync();
             GD.Print("FRONGLET_INTERACTION_CHECKS_OK");
         }

@@ -10,7 +10,7 @@ namespace Fronglet.Persistence;
 
 public sealed record WorldSaveEntry(string Id, string Name, DateTimeOffset CreatedUtc, DateTimeOffset SavedUtc,
     double SimulationTime, int LivingFrongs, int TotalFrongs, int Seed, int Version,
-    bool IsValid = true, string? Error = null);
+    bool IsValid = true, string? Error = null,float DayLengthSeconds=360);
 public sealed record WorldBackupEntry(string BackupId, string Name, DateTimeOffset SavedUtc,
     double SimulationTime, int LivingFrongs, int TotalFrongs, bool IsValid = true, string? Error = null);
 public sealed record WorldSession(WorldSaveEntry Entry, SimulationWorld World, ModelProfile[] Profiles);
@@ -209,7 +209,7 @@ public sealed class WorldLibrary
     private static WorldSaveEntry ToEntry(WorldSave snapshot) => new(
         snapshot.SaveId!, snapshot.SaveName!, snapshot.CreatedUtc!.Value, snapshot.SavedUtc!.Value,
         snapshot.Time, snapshot.Creatures.Count(c => c.Health > 0), snapshot.Creatures.Count,
-        snapshot.Settings.Seed, snapshot.Version);
+        snapshot.Settings.Seed, snapshot.Version,DayLengthSeconds:snapshot.Settings.DayLengthSeconds);
 
     private void WriteBackup(string id, WorldSave previous)
     {

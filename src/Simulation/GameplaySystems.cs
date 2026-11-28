@@ -157,7 +157,7 @@ public sealed partial class SimulationWorld
         SaveRevision++;return true;
     }
 
-    private bool WorkAvailable(Frong f)=>!f.IsDead && (f.WorkplaceId!=null || DesignatedTrees.Any(id=>Props.Any(p=>p.Id==id)) || Buildings.Any(b=>b.Kind!="house" && b.WorkerIds.Count<(b.Kind=="workshop"?2:3)));
+    private bool WorkAvailable(Frong f)=>!f.IsDead && (f.WorkplaceId!=null || DesignatedTrees.Any(id=>Props.Any(p=>p.Id==id)&&!Creatures.Any(c=>c.Id!=f.Id&&!c.IsDead&&c.ActiveTreeId==id)) || Buildings.Any(b=>b.Kind!="house" && b.WorkerIds.Count<(b.Kind=="workshop"?2:3)));
     private static bool IsWorkingAction(string action)=>action is "cut_tree" or "craft" or "work" or "fish" or "cook" or "go_home";
     private bool TryStartHarvest(Frong f)
     {
@@ -197,7 +197,7 @@ public sealed partial class SimulationWorld
         }
         if(!IsWorkingAction(f.Action))
         {
-            if(f.Action=="wait" && f.PendingRequest==null && f.Hunger<60 && f.Energy>30 && Time>=f.NextDecision && !(IsNight && f.HomeId!=null))TryStartWork(f);
+            if(f.WorkplaceId!=null&&f.Action=="wait" && f.PendingRequest==null && f.Hunger<60 && f.Energy>30 && Time>=f.NextDecision && !(IsNight && f.HomeId!=null))TryStartWork(f);
             else return false;
             if(!IsWorkingAction(f.Action))return false;
         }

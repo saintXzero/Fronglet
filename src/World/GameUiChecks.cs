@@ -25,5 +25,18 @@ public partial class FrongletApp
         var rollForward=_library.ListBackups(_entry!.Id).First();
         InteractionAssert(Math.Abs(rollForward.SimulationTime-liveTime)<.001,"app rollback failed to preserve unsaved current point");
         GD.Print("FRONGLET_GAME_UI_OK inspector=True deselect=True ground_pan=True save=True rollback=True rollforward=True");
+        var preferences=PreferencesFor(_settings) with{Speed=2,DayLengthSeconds=720,VoiceLimit=3,VoiceVolume=.4f,Translation=true,ReducedMotion=true,AutosaveEnabled=false};await ApplyPreferencesAsync(preferences);
+        InteractionAssert(_speed==2&&_world.Settings.DayLengthSeconds==720&&_voices.MaxVoices==3&&_view.ReducedMotion&&_translation,"settings controls did not reach actual world and presentation state");
+        var eggSession=await Task.Run(()=>_library.Create("Egg care check",_settings with{StartWithEgg=true},_profiles));await OpenSessionAsync(eggSession);_paused=true;
+        var egg=_world.Eggs.Single();_camera.Position=PixelWorld.ToScreen(new(egg.Position.X,egg.Position.Y))+new Vector2(75,0);_camera.ResetSmoothing();await InteractionWait(.3);
+        var eggPoint=GetViewport().GetCanvasTransform()*(PixelWorld.ToScreen(new(egg.Position.X,egg.Position.Y))-new Vector2(0,12));InteractionPointer(eggPoint,true);InteractionPointer(eggPoint,false);await InteractionWait(.05);
+        InteractionAssert(_selectedEgg==egg.Id&&_inspector.Visible,"egg care inspector did not open on egg click");
+        foreach(string label in new[]{"Offer food","Clean gently","Play a little","Keep warm"})
+        {var button=_inspectorContents.GetChildren().OfType<Button>().First(b=>b.Text==label);var point=button.GetGlobalRect().GetCenter();InteractionPointer(point,true);InteractionPointer(point,false);await InteractionWait(.03);}
+        InteractionAssert(egg.Nourishment>35&&egg.Stimulation>15,"egg care buttons did not apply real care");
+        for(int i=0;i<80;i++)_world.Step(1);await InteractionWait(.35);
+        InteractionAssert(_world.Eggs.Count==0&&_world.Creatures.Count==1&&_world.Creatures[0].LifeStage=="juvenile"&&_selected==_world.Creatures[0].Id,"cared egg did not hatch and transition selection to the child");
+        InteractionAssert(await SaveCurrentAsync(),"hatched world failed to save");
+        GD.Print("FRONGLET_PREFERENCES_EGG_UI_OK settings=True real_care_buttons=True hatch=True child_selection=True save=True");
     }
 }
