@@ -21,10 +21,10 @@ public partial class PixelWorld
         for(int i=1;i<=14;i++)UpdatePose(Guid.Empty,fine,new(i,0),.01f,false);
         Require(Math.Abs(coarse.Walk-fine.Walk)<.001f&&WalkFrame(coarse.Walk,true)==WalkFrame(fine.Walk,true),"walk cycle depends on render frequency rather than distance");
         UpdatePose(Guid.Empty,fine,new(14,0),.1f,false);Require(!fine.Moving&&WalkFrame(fine.Walk,fine.Moving)==0,"stationary feet continue walking");
-        var actor=World.Creatures.First(f=>!f.IsDead);var before=actor.Position;var facing=actor.FacingDirection;var faceTarget=actor.FaceTarget;
-        actor.FaceTarget=null;actor.FacingDirection=NVector.Normalize(new NVector(-1,1));_Process(0);
-        Require(actor.Position==before&&_poses[actor.Id].Direction==Direction(actor.FacingDirection),"visual facing waits for displacement");
-        actor.FacingDirection=facing;actor.FaceTarget=faceTarget;Animate=wasAnimating;_Process(0);
+        var actor=World.Creatures.First(f=>!f.IsDead&&!f.Held&&f.FaceTarget==null);var before=actor.Position;
+        _Process(0);int expected=Direction(actor.FacingDirection);_poses[actor.Id].Direction=(expected+4)%8;_Process(0);
+        Require(actor.Position==before&&_poses[actor.Id].Direction==expected,"visual facing waits for displacement");
+        Animate=wasAnimating;_Process(0);
         GD.Print("FRONGLET_VISUAL_ASSETS_OK expressions=9+ directions=8 distance_walk=True anticipation_facing=True");
     }
 }
