@@ -1,0 +1,29 @@
+using Godot;
+using Fronglet.Simulation;
+namespace Fronglet.World;
+public partial class FrongletApp
+{
+    private async Task CaptureVisualAsync(string name)
+    {
+        await ToSignal(GetTree(),SceneTree.SignalName.ProcessFrame);await ToSignal(RenderingServer.Singleton,RenderingServer.SignalName.FramePostDraw);
+        var stage=OS.GetCmdlineUserArgs().Contains("--capture-before")?"before":"after";
+        var size=DisplayServer.WindowGetSize();string folder=ProjectSettings.GlobalizePath($"res://reports/visuals/overhaul/{stage}-{size.X}x{size.Y}");Directory.CreateDirectory(folder);
+        using var shot=GetViewport().GetTexture().GetImage();var error=shot.SavePng(Path.Combine(folder,name+".png"));if(error!=Error.Ok)throw new IOException(error.ToString());
+        GD.Print("FRONGLET_CAPTURE "+Path.Combine(folder,name+".png"));
+    }
+    private async Task RunVisualCaptureAsync()
+    {
+        _paused=true;_world.CancelCognition();_translation=true;_view.TranslationEnabled=true;
+        foreach(string kind in SimulationWorld.BuildingKinds)
+        {
+            var at=_world.Terrain.Plots.OrderBy(p=>System.Numerics.Vector2.DistanceSquared(p.Center,new(730,440))).FirstOrDefault(p=>_world.CanPlaceBuilding(kind,p.Center));
+            _world.PlaceBuilding(kind,at.Center);
+        }
+        _camera.Position=PixelWorld.ToScreen(new(790,490));_camera.ResetSmoothing();
+        foreach(var pair in new[]{("world-wide",.8f),("world-normal",1.45f),("world-close",2.7f)})
+        {_targetZoom=pair.Item2;_camera.Zoom=Vector2.One*_targetZoom;await InteractionWait(.2);await CaptureVisualAsync(pair.Item1);}
+        _targetZoom=1.45f;_camera.Zoom=Vector2.One*_targetZoom;_selected=_world.Creatures[0].Id;_view.Selected=_selected;RebuildInspector();await CaptureVisualAsync("inspector");
+        _selected=null;RebuildInspector();ShowTools("inventory");await CaptureVisualAsync("inventory");CloseTools();
+        GD.Print("FRONGLET_VISUAL_CAPTURE_OK");GetTree().Quit();
+    }
+}

@@ -13,3 +13,11 @@ Sam is the implementation engineer; Peter is the external architect. The owner r
 - Never fabricate runtime checks or performance. Report measured values separately from estimates. Test small populations before scaling.
 - Keep changes small and maintainable. Update docs and reports/LATEST.md at milestones, retain dated reports, commit coherent changes. Do not commit weights, credentials, caches, build products or the Godot engine.
 - The initial handover is archived in docs/PRIMARY_HANDOVER_v1.4.txt and is the scope reference; user directions take precedence.
+
+## Extended assignment — 2026-11-28
+
+- Follow docs/EXTENDED_ASSIGNMENT_2026-11-28.txt in priority order. Preserve regressions/saves first, then substantial original world/sprite/retro UI polish, face before movement, local awareness, personal ownership/trade and bounded group conversations.
+- Capture actual before/after Godot renders at several zooms/window sizes. Inspect and iterate; compilation alone is not visual acceptance. Store representative evidence under reports/visuals.
+- Keep player placement resources unlimited; personal inventories and building stock remain finite, owned and transactional. Never duplicate items or infer attackers from corpse discovery.
+- Perception is local, salient, deduplicated and persistent; reported claims remain distinct from witnessing. One active decision per creature, bounded group turns, survival priority.
+- Commit independently tested subsystems throughout; push only to an authorized configured remote, never force push. Preserve owner config and personal saves.

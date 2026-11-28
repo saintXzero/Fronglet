@@ -39,9 +39,9 @@ public partial class FrongletApp : Node2D
         {
             _settings=WorldSettings.Load(ProjectSettings.GlobalizePath("res://config/world.json"));
             _profiles=ModelConfigurationStore.Read(ProjectSettings.GlobalizePath("res://config"));
-            var args=OS.GetCmdlineUserArgs();bool interaction=args.Contains("--interaction-smoke");
-            _smoke=args.Contains("--smoke-test")||args.Contains("--live-smoke");bool fixture=_smoke||interaction;
-            if(args.Contains("--smoke-test")||interaction)_settings=_settings with{Mode="mock"};
+            var args=OS.GetCmdlineUserArgs();bool interaction=args.Contains("--interaction-smoke");bool capture=args.Any(a=>a.StartsWith("--capture-"));
+            _smoke=args.Contains("--smoke-test")||args.Contains("--live-smoke");bool fixture=_smoke||interaction||capture;
+            if(args.Contains("--smoke-test")||interaction||capture)_settings=_settings with{Mode="mock"};
             _library=new(ProjectSettings.GlobalizePath(fixture?"res://work/engine-worlds-"+Guid.NewGuid().ToString("N"):"user://worlds"));
             _voices=new();AddChild(_voices);if(fixture)_voices.Volume=0;
             _camera=new Camera2D{Zoom=Vector2.One*_targetZoom,PositionSmoothingEnabled=true,PositionSmoothingSpeed=8};AddChild(_camera);
@@ -49,8 +49,10 @@ public partial class FrongletApp : Node2D
             _hud=new();AddChild(_hud);BuildGameUi();_hub=new();_hud.AddChild(_hub);
             _hub.Initialize(_library,_settings,_profiles,CreateWorldAsync,LoadWorldAsync,ShowBackups,ImportLegacy,_lifetime.Token);
             await _hub.RefreshAsync();
+            if(capture)await CaptureVisualAsync("hub");
             if(args.Contains("--hub-smoke")){bool lazy=_world==null&&_entry==null&&!_modelReady&&_hub.Visible;GD.Print("FRONGLET_HUB_"+(lazy?"OK":"FAILED")+" world_loaded=False");GetTree().Quit(lazy?0:1);return;}
             if(fixture){await CreateWorldAsync(new("Engine check",_settings,_profiles));if(interaction)StartInteractionChecks();}
+            if(capture)await RunVisualCaptureAsync();
             GD.Print("FRONGLET_HUB_READY world_loaded="+(_world!=null));
         }
         catch(Exception error){GD.PushError(error.ToString());GetTree().Quit(1);}

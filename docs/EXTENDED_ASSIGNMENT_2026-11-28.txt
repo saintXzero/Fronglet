@@ -1,0 +1,645 @@
+# FROM: Peter
+# TO: Sam
+# PROJECT: Fronglet
+# ASSIGNMENT: Extended autonomous development and visual overhaul
+
+The project owner will be unavailable for the day. You are authorized to undertake a substantial autonomous development session without routine supervision.
+
+This assignment extends the previous handover from Peter and establishes additional priorities.
+
+Do not stop after producing a plan. Implement, test, visually inspect, refine and commit your work.
+
+Make reasonable independent decisions within the established creative direction. Document significant decisions so Peter and the project owner can review them later.
+
+If a non-critical problem requires owner input, record it and continue working on another subsystem.
+
+## 1. Major visual overhaul — highest priority
+
+Fronglet currently needs a substantial improvement in visual quality.
+
+The intended aesthetic is very similar to the official Netflix iOS game Black Mirror: Thronglets.
+
+Research publicly available screenshots, gameplay footage and promotional material as visual references.
+
+Recreate the overall atmosphere and presentation using original assets rather than extracting proprietary game assets.
+
+The desired aesthetic combines:
+
+- Charming retro pixel art.
+- Modern rendering and presentation.
+- A cohesive retro-inspired graphical interface.
+- Expressive, recognizable creatures.
+- Smooth movement and animation.
+- Carefully selected colors.
+- A natural, visually interesting environment.
+- Modern usability without sacrificing the nostalgic atmosphere.
+
+The game should look like a deliberately designed commercial indie game, not a collection of debug controls and programmer-generated placeholder graphics.
+
+### World presentation
+
+Substantially improve:
+
+- Grass and terrain variation.
+- Trees and bushes.
+- Rocks and resource objects.
+- Shorelines and water.
+- Water animation.
+- Buildings and visible interiors.
+- Shadows and lighting.
+- Fire and smoke particles.
+- Day/night transitions.
+- Environmental decorations.
+- Paths and settlement appearance.
+
+Preserve logical plot geometry, navigation compatibility and existing terrain persistence.
+
+The visual geometry may be more organic than the underlying simulation grid.
+
+Avoid obvious repetitive patterns across the entire world.
+
+Add subtle environmental animations where practical, including moving foliage, flowing water, fire flickering and occasional ambient particles.
+
+Ensure that visual additions do not significantly compromise simulation performance.
+
+### Modern retro GUI
+
+Completely review the graphical interface.
+
+Improve:
+
+- Main menu.
+- Savegame selection.
+- World creation.
+- Model configuration.
+- Bottom toolbar.
+- Creature inspector.
+- Inventory interface.
+- Building menus.
+- Conversation display.
+- Settings.
+- Tooltips.
+- Notifications.
+
+Use consistent typography, spacing, iconography, borders, panels and color palettes.
+
+Prefer visually cohesive pixel-inspired icons and graphical controls over generic operating-system-style buttons.
+
+Use subtle transitions, hover effects and selection animations.
+
+Important controls must remain intuitive without requiring the player to read documentation.
+
+Keep technical diagnostics available but hidden from ordinary gameplay unless explicitly enabled.
+
+Review UI scaling at multiple window resolutions.
+
+### Visual development workflow
+
+Do not consider the visual overhaul complete merely because new code compiles.
+
+Capture actual rendered screenshots at several zoom levels.
+
+Review the screenshots critically.
+
+Identify ugly, inconsistent or unfinished elements.
+
+Iterate on the visual implementation.
+
+Save representative before-and-after screenshots in the development reports directory.
+
+If native computer control is unavailable, use available Godot screenshot or viewport capture mechanisms.
+
+Never claim that a visual feature was inspected if it was not.
+
+## 2. Creature sprite and animation improvements
+
+Redesign or substantially refine the Ground and Sun Frong sprites.
+
+They should be expressive, cute, distinctive and immediately recognizable as living creatures.
+
+Maintain species-specific visual characteristics.
+
+Improve:
+
+- Body silhouette.
+- Eyes and facial expressions.
+- Feet.
+- Directional sprite consistency.
+- Idle animations.
+- Walking animations.
+- Eating.
+- Sleeping.
+- Talking.
+- Happiness.
+- Fear.
+- Sadness.
+- Injury.
+- Death.
+- Pickup and falling animations.
+
+Avoid excessive detail that becomes unreadable at normal gameplay zoom.
+
+### Directional movement correction
+
+Creatures must face the direction in which they intend to walk BEFORE they begin moving.
+
+The current behavior of starting movement and subsequently changing orientation must be corrected.
+
+Implement a clear separation between:
+
+1. Intended movement direction.
+2. Current facing direction.
+3. Visual turning or anticipation.
+4. Actual movement.
+5. Walking animation.
+
+For ordinary movement:
+
+- Determine the next path segment.
+- Update the facing direction.
+- Optionally play a very brief anticipation animation.
+- Begin movement.
+- Start the walking cycle.
+
+Keep directional transitions responsive. Avoid making creatures visibly hesitate at every path waypoint.
+
+Maintain eight distinct walking directions.
+
+Prevent rapid sprite-direction oscillation when pathfinding produces minor direction changes.
+
+Walking animation speed should correspond to actual movement speed.
+
+During conversations, Frongs should face the relevant speaker or conversation group.
+
+Add automated checks verifying that movement begins with the correct facing direction.
+
+## 3. General creature awareness system
+
+The current Frongs insufficiently recognize significant events around them.
+
+For example, they currently ignore dead Frongs.
+
+Implement a general perception and awareness system rather than hardcoding an isolated reaction to corpses.
+
+Creatures should perceive nearby:
+
+- Other living Frongs.
+- Dead Frongs.
+- Injured Frongs.
+- Conversations.
+- Food.
+- Dropped items.
+- Resource objects.
+- Fires.
+- Dangerous situations.
+- Construction activity.
+- Player interactions.
+- Important changes in their environment.
+
+Perception must be local and limited.
+
+Do not make every Frong omniscient.
+
+Consider distance, visibility, attention and the significance of an event.
+
+A perception event should contain relevant information such as event type, perceived entity, location, time, severity and whether the creature witnessed the event directly.
+
+Distinguish between witnessing an event and learning about it from another Frong.
+
+A Frong should not automatically know who killed another creature merely because it discovers the corpse.
+
+### Death awareness
+
+When a creature discovers a corpse, it should recognize that another Frong has died.
+
+If it knew the deceased, it should be able to recognize that individual.
+
+The emotional consequences should depend on its relationship, personality and circumstances.
+
+Possible responses:
+
+- Approach the corpse.
+- Examine it.
+- Become frightened.
+- Express sadness.
+- Call nearby creatures.
+- Tell others what happened.
+- Remember the deceased.
+- Avoid the location.
+- Investigate the circumstances.
+- Show anger towards a witnessed attacker.
+- Ignore the death if sufficiently indifferent.
+
+These should be possibilities, not mandatory scripted reactions.
+
+A close friend dying should generally have a much greater emotional impact than the death of a stranger or rival.
+
+Do not force all Frongs to behave sympathetically.
+
+Introduce persistent memories of important deaths and injuries.
+
+A creature discovering the same corpse repeatedly must not continuously receive the same emotional penalty or flood the inference queue.
+
+Track whether an individual has already perceived a particular significant event.
+
+### Awareness and cognition
+
+The deterministic simulation should identify noteworthy events and apply small emotional modifiers.
+
+The LLM should receive compact descriptions of relevant perceived events and decide how to respond.
+
+Do not send every nearby object or minor world change to the model.
+
+Use event salience, cooldowns and deduplication to control inference demand.
+
+Integrate the previously specified player observation, affinity, trust and discomfort mechanics into this general awareness architecture.
+
+## 4. Individual creature inventories
+
+Every adult Frong must have its own small persistent inventory.
+
+The player currently has unlimited resources and items. Preserve this for now.
+
+Do not introduce a mandatory player economy or resource limit.
+
+### Frong inventories
+
+Each creature should be able to:
+
+- Pick up items.
+- Carry food.
+- Carry resources.
+- Own tools.
+- Consume carried food.
+- Use carried tools.
+- Drop items.
+- Give items away.
+- Trade items.
+- Retain possessions across saves.
+
+Start with a small configurable capacity, provisionally six inventory slots.
+
+Support stackable items where appropriate.
+
+Different item categories can have different stack limits.
+
+Examples:
+
+- Fruit.
+- Fish.
+- Prepared food.
+- Wood.
+- Stone.
+- Axe.
+- Knife.
+- Fishing rod.
+
+Distinguish personal inventory from shared building storage.
+
+An item belonging to a creature must not simultaneously exist as an available world object or in another inventory.
+
+Inventory transfers must be atomic.
+
+Prevent item duplication through simultaneous requests, interrupted trades, saving or loading.
+
+### Inventory interface
+
+Show each creature's inventory in its inspection panel.
+
+Use graphical item icons, quantities and tooltips.
+
+Display equipped tools where appropriate.
+
+Show when a creature is carrying, gathering or offering something.
+
+The player should be able to inspect personal belongings without automatically transferring ownership.
+
+On death, possessions should be dropped into the world or remain associated with a lootable corpse, according to a consistent documented rule.
+
+## 5. Trade, generosity and greed
+
+Implement individual resource exchange between Frongs.
+
+Some creatures should be naturally more generous than others.
+
+Introduce a persistent greed or materialism trait alongside existing generosity, empathy, trust and ambition.
+
+Different Frongs may assign different subjective value to items.
+
+For example:
+
+- A hungry Frong values food highly.
+- A well-fed Frong may willingly share surplus food.
+- A greedy Frong may demand something valuable in return.
+- A generous Frong may give food to a friend without payment.
+- An ambitious Frong may accumulate useful resources.
+- A frightened Frong may be unwilling to trade with strangers.
+- A close friendship may improve willingness to exchange resources.
+
+### Trade mechanics
+
+Support the following basic actions:
+
+- Offer item.
+- Request item.
+- Propose trade.
+- Accept trade.
+- Reject trade.
+- Give gift.
+- Cancel offer.
+
+Begin with direct barter.
+
+Do not prioritize money, complex markets or formal economics yet.
+
+Example:
+
+A Ground Frong offers two pieces of wood in exchange for one fish.
+
+The receiving Sun Frong evaluates its own needs, inventory, personality and relationship with the sender before accepting or rejecting.
+
+The LLM may propose an exchange, but the simulation engine must validate ownership, quantities, capacity and availability.
+
+Do not allow a model to invent resources.
+
+Trade offers should expire or be cancelled when participants leave, die or become unavailable.
+
+Use transactional transfers so accepted exchanges cannot partially complete.
+
+Successful gifts and fair trades may increase trust and affinity.
+
+Repeated unfair offers or rejected requests may produce frustration or resentment depending on personality.
+
+Avoid making a rejected trade automatically cause hostility.
+
+Include relevant inventory information and personality modifiers in compact cognition prompts.
+
+## 6. Dynamic group conversations
+
+Current conversations are restricted to one-on-one interactions.
+
+Extend the existing conversation system so nearby Frongs can naturally join an ongoing conversation.
+
+Do not replace working one-on-one functionality unnecessarily.
+
+### Joining conversations
+
+A conversation should have:
+
+- Unique session ID.
+- Current participants.
+- World location or group center.
+- Current topic.
+- Recent public messages.
+- Current speaker.
+- Pending responses.
+- Last activity time.
+- Conversation state.
+
+Nearby Frongs may overhear a conversation.
+
+Depending on curiosity, sociability, relationships, interest and their current activity, they may choose to join.
+
+Joining must not require every existing participant to explicitly approve.
+
+However, other creatures may react negatively to an interruption.
+
+A Frong may also remain nearby and listen without speaking.
+
+### Group dynamics
+
+Support:
+
+- Two-person conversations.
+- Three or more participants.
+- New participants joining an existing group.
+- Participants leaving voluntarily.
+- Listeners becoming speakers.
+- Individuals addressing specific participants.
+- Individuals addressing the entire group.
+- Multiple separate conversations happening simultaneously.
+
+Start with a configurable active group size of approximately five participants.
+
+Additional nearby Frongs may listen without immediately becoming active speakers.
+
+Avoid hardcoding the architecture to this initial limit.
+
+### Speaking order
+
+Do not generate a response from every participant after every sentence.
+
+Use a lightweight speaker-selection system considering:
+
+- Whether a creature was directly addressed.
+- Its interest in the current topic.
+- Sociability.
+- Relationship with the speaker.
+- Whether it has spoken recently.
+- Whether it has something relevant to contribute.
+- Conversation urgency.
+
+Select one or occasionally two likely responders.
+
+Use turn-taking for ordinary conversations while allowing occasional interruptions.
+
+Frongs must remain capable of ignoring a message or leaving.
+
+Do not allow conversations to continue indefinitely when participants need food, sleep or safety.
+
+### Spatial presentation
+
+Improve how conversation groups visually form.
+
+Participants should gather within comfortable speaking distance.
+
+They should face the current speaker or the group center.
+
+Avoid overlapping sprites and unnatural perfectly rigid formations.
+
+A newly arriving participant should approach a suitable position before joining.
+
+Listening Frongs can react through facial expressions, small animations or short sounds.
+
+Maintain the existing procedural voices and sound-names.
+
+Multiple conversations in different parts of the world should remain audible according to positional audio and configured voice limits.
+
+When semantic translations are enabled, clearly indicate the current speaker and intended recipient.
+
+### Conversation awareness
+
+Nearby conversations should create perception events.
+
+Frongs can learn information by listening.
+
+They may remember important statements, including warnings, discoveries, accusations and requests.
+
+Information received from another creature is not necessarily true.
+
+Preserve the distinction between firsthand observations and reported claims.
+
+This provides a foundation for future rumors, disagreements, misinformation and social dynamics without requiring advanced political systems now.
+
+### Performance requirements
+
+Avoid an all-to-all inference architecture.
+
+A conversation involving five creatures must not automatically generate five separate responses per turn.
+
+Bound conversation-related inference requests.
+
+Deduplicate pending requests.
+
+Preserve the existing one-active-decision-per-creature rule unless a justified architecture change is required.
+
+Prioritize meaningful social interactions without starving survival decisions.
+
+Test multiple simultaneous groups alongside ordinary creature cognition.
+
+## 7. Continue earlier milestone requirements
+
+The previous assignment remains relevant.
+
+Where practical, continue implementing:
+
+- Egg care, hatching and growth.
+- Player observation awareness.
+- Player relationships.
+- Save-on-exit reliability.
+- Ground Frong decision quality.
+- Autonomous survival.
+
+Do not destabilize existing working features in an attempt to complete everything simultaneously.
+
+Complete and validate one coherent subsystem before moving to the next.
+
+Additional species, the Angelic Spirit, model evolution and advanced civilizations remain deferred.
+
+## 8. Autonomous development priorities
+
+Use the following priority order:
+
+P0 — Existing functionality, save integrity and regression prevention.
+
+P1 — Major world, sprite and GUI visual overhaul.
+
+P2 — Directional movement and animation correctness.
+
+P3 — General awareness, death recognition and player observation.
+
+P4 — Personal inventories and item ownership.
+
+P5 — Trading, gifts and individual greed.
+
+P6 — Dynamic group conversations.
+
+P7 — Remaining creature lifecycle and earlier milestone requirements.
+
+P8 — Polish, performance optimization and final integration.
+
+If a subsystem is blocked, record the problem and continue with another useful task.
+
+Do not spend the entire development session repeatedly attempting one failing implementation.
+
+## 9. Git and autonomous checkpoints
+
+Use Git throughout the development session.
+
+Do not accumulate the entire day's changes into one enormous unreviewable commit.
+
+Create coherent commits for independently tested subsystems.
+
+Examples:
+
+- art: overhaul terrain and environment presentation
+- ui: introduce cohesive retro interface
+- animation: orient creatures before movement
+- simulation: add local perception events
+- simulation: implement corpse awareness
+- inventory: add persistent personal possessions
+- social: implement transactional barter
+- communication: support dynamic group conversations
+
+Push tested commits to the authorized remote Git repository when configured.
+
+If remote access is unavailable, continue making local commits and report the blocker.
+
+Preserve owner configuration changes.
+
+Do not overwrite unrelated work, expose credentials, commit personal save data or force-push history.
+
+Use targeted Git diffs to minimize unnecessary context and token consumption.
+
+Update AGENTS.md with persistent new requirements.
+
+## 10. Testing and acceptance criteria
+
+Run existing regression tests after meaningful implementation changes.
+
+Add dedicated tests for:
+
+- Correct facing before walking.
+- Eight directional sprite states.
+- Animation speed consistency.
+- Local perception distance.
+- Corpse discovery.
+- Relationship-dependent death reactions.
+- Awareness event deduplication.
+- Player observation modifiers.
+- Inventory capacity.
+- Item ownership.
+- Inventory save/load.
+- Atomic trades.
+- Rejected trades.
+- Expired trade offers.
+- Item duplication prevention.
+- Conversation joining.
+- Conversation leaving.
+- Multiple group conversations.
+- Speaker selection.
+- Conversation persistence.
+- Bounded inference demand.
+
+Run real LM Studio tests with Ground and Sun Frongs.
+
+Where feasible, test an extended autonomous simulation with increasing populations, including up to 40 creatures.
+
+Measure actual performance and report the test duration, population, active models, request counts, invalid responses and relevant frame or simulation timings.
+
+Do not present isolated communication benchmarks as sustained ecosystem benchmarks.
+
+Perform visual inspection at different zoom levels and window sizes.
+
+Preserve the existing rollback and roll-forward functionality.
+
+## 11. Final deliverables for Peter
+
+At the end of the development session, provide:
+
+1. A working runnable application.
+2. Independently reviewable Git commits.
+3. Updated persistent project documentation.
+4. Actual before-and-after visual screenshots.
+5. Test results.
+6. Real model integration results.
+7. Performance measurements where available.
+8. Known bugs and incomplete features.
+9. Significant autonomous design decisions.
+10. A concise report addressed to Peter.
+
+Update reports/LATEST.md and retain historical reports.
+
+Clearly distinguish implemented, partially implemented, tested and untested features.
+
+Do not fabricate results or silently describe placeholders as complete functionality.
+
+The final report should include a remote repository link and commit links if available.
+
+The project owner will review the results later.
+
+The goal is to deliver a substantial, stable and visibly improved version of Fronglet without requiring routine supervision.
+
+Proceed with implementation.
+
+— Peter, Fronglet project architect
