@@ -6,12 +6,16 @@ namespace Fronglet.Audio;
 /// <summary>Bounded procedural voice mixer. Synthesis runs off the Godot thread.</summary>
 public partial class FrongVoicePlayer : Node
 {
-    private sealed record ReadyVoice(byte[] Pcm, Vector2 Position, int Generation);
+    private enum VoiceKind{Speech,Scream}
+    private sealed record ReadyVoice(byte[] Pcm, Vector2 Position, int Generation,VoiceKind Kind);
     private readonly ConcurrentQueue<ReadyVoice> _ready = new();
+    private readonly ConcurrentQueue<ReadyVoice> _screams = new();
     private readonly ConcurrentQueue<string> _errors = new();
     private readonly List<AudioStreamPlayer2D> _players = [];
     private readonly List<AudioStreamWav?> _streams = [];
+    private readonly List<VoiceKind> _playingKinds=[];
     private readonly Dictionary<Guid, (string Sentence, ulong At)> _lastUtterances = [];
+    private readonly Dictionary<Guid,ulong> _lastScreams=[];
     private int _pending;
     private int _generation;
     private volatile bool _stopped;
@@ -31,7 +35,7 @@ public partial class FrongVoicePlayer : Node
         for (int i = 0; i < 8; i++)
         {
             var player = new AudioStreamPlayer2D { MaxDistance = 1400, Attenuation = 1.2f, PanningStrength = .7f };
-            AddChild(player); _players.Add(player); _streams.Add(null);
+            AddChild(player); _players.Add(player); _streams.Add(null);_playingKinds.Add(VoiceKind.Speech);
         }
     }
 
@@ -44,18 +48,29 @@ public partial class FrongVoicePlayer : Node
         if (Volatile.Read(ref _pending) >= 8) { DroppedVoices++; return; }
         _lastUtterances[creatureId] = (sentence, now);
         Interlocked.Increment(ref _pending);
-        _ = SynthesizeAsync(creatureId, sentence, position, Volatile.Read(ref _generation));
+        _ = SynthesizeAsync(creatureId, sentence,VoiceKind.Speech, position, Volatile.Read(ref _generation));
+    }
+
+    /// <summary>Queue one nonverbal fear cry for a validated awareness event. Shares the normal pool limits.</summary>
+    public void Scream(Guid creatureId,Vector2 position)
+    {
+        if(_stopped||Volume<=0)return;ulong now=Time.GetTicksMsec();
+        if(_lastScreams.TryGetValue(creatureId,out ulong previous)&&now-previous<1000)return;
+        if(Volatile.Read(ref _pending)>=8){DroppedVoices++;return;}
+        _lastScreams[creatureId]=now;Interlocked.Increment(ref _pending);
+        _=SynthesizeAsync(creatureId,null,VoiceKind.Scream,position,Volatile.Read(ref _generation));
     }
 
     public void TestVoice(Vector2 position)
         => Say(Guid.Parse("9e279ea3-519a-4e6d-b5d4-eac304f88b17"), "Hello, friend! What have you found?", position);
 
-    private async Task SynthesizeAsync(Guid id, string sentence, Vector2 position, int generation)
+    private async Task SynthesizeAsync(Guid id, string? sentence,VoiceKind kind, Vector2 position, int generation)
     {
         try
         {
-            byte[] pcm = await Task.Run(() => VoiceSynth.Synthesize(id, sentence));
-            if (!_stopped && generation == Volatile.Read(ref _generation)) _ready.Enqueue(new(pcm, position, generation));
+            byte[] pcm = await Task.Run(() => kind==VoiceKind.Scream?VoiceSynth.SynthesizeScream(id):VoiceSynth.Synthesize(id, sentence));
+            if (!_stopped && generation == Volatile.Read(ref _generation))
+            {var voice=new ReadyVoice(pcm,position,generation,kind);if(kind==VoiceKind.Scream)_screams.Enqueue(voice);else _ready.Enqueue(voice);}
             else Interlocked.Decrement(ref _pending);
         }
         catch (Exception e)
@@ -75,13 +90,16 @@ public partial class FrongVoicePlayer : Node
             var player = _players[i];
             player.VolumeDb = db;
             if (i >= limit) { if (player.Playing) player.Stop(); ReleaseStream(i); continue; }
+            // A local alarm may interrupt speech, but never opens an extra audio
+            // channel or interrupts another fear cry. The common gain still applies.
+            if(player.Playing&&!_screams.IsEmpty&&_playingKinds[i]!=VoiceKind.Scream)player.Stop();
             if (player.Playing) continue;
             ReleaseStream(i);
-            if (!_ready.TryDequeue(out var voice)) continue;
+            if (!_screams.TryDequeue(out var voice)&&!_ready.TryDequeue(out voice)) continue;
             Interlocked.Decrement(ref _pending);
             if (voice.Generation != Volatile.Read(ref _generation)) continue;
             var stream = new AudioStreamWav { Format = AudioStreamWav.FormatEnum.Format16Bits, MixRate = VoiceSynth.DefaultSampleRate, Stereo = false, Data = voice.Pcm };
-            _streams[i] = stream; player.Stream = stream;
+            _streams[i] = stream; player.Stream = stream;_playingKinds[i]=voice.Kind;
             player.Position = voice.Position; player.Play();
         }
     }
@@ -90,8 +108,10 @@ public partial class FrongVoicePlayer : Node
     {
         Interlocked.Increment(ref _generation);
         _lastUtterances.Clear();
+        _lastScreams.Clear();
         for (int i = 0; i < _players.Count; i++) { _players[i].Stop(); ReleaseStream(i); }
         while (_ready.TryDequeue(out _)) Interlocked.Decrement(ref _pending);
+        while (_screams.TryDequeue(out _)) Interlocked.Decrement(ref _pending);
     }
 
     private void ReleaseStream(int index)

@@ -20,6 +20,34 @@ public static class VoiceSynth
             .009 + ((h >> 4) % 12) / 1000.0, .018 + ((h >> 12) % 15) / 1000.0);
     }
 
+    /// <summary>A short original nonverbal alarm cry, retaining the creature's voice identity.
+    /// Strong fast pitch vibrato distinguishes panic from ordinary sentence-shaped meows.</summary>
+    public static byte[] SynthesizeScream(Guid creatureId,int sampleRate=DefaultSampleRate)
+    {
+        if(sampleRate is <8000 or >48000)throw new ArgumentOutOfRangeException(nameof(sampleRate));
+        var voice=TraitsFor(creatureId);uint identity=Hash(creatureId.ToByteArray());
+        double duration=.82+(identity%23)/100.0,vibratoHz=7+(identity>>12)%41/10.0,depth=.08+(identity>>5)%31/1000.0;
+        double pitch=voice.PitchHz*2.15,phase=0;
+        int count=(int)(sampleRate*duration);var pcm=new byte[count*2];
+        for(int i=0;i<count;i++)
+        {
+            double seconds=i/(double)sampleRate,t=i/(double)(count-1);
+            double contour=.92+.23*Smooth(Math.Clamp(t/.18,0,1))-.18*Smooth(Math.Clamp((t-.80)/.20,0,1));
+            double pitchWobble=1+depth*Math.Sin(2*Math.PI*vibratoHz*seconds);
+            double f0=pitch*contour*pitchWobble;phase+=2*Math.PI*f0/sampleRate;
+            // Fundamental-led harmonics keep the cry clear and expressive, rather
+            // than a human scream sample or a high-amplitude noise burst.
+            double source=Math.Sin(phase)+.16*Math.Sin(phase*2)+(f0*3<sampleRate*.45?.07*Math.Sin(phase*3):0);
+            double attack=Smooth(Math.Clamp(seconds/.035,0,1));
+            double release=Smooth(Math.Clamp((duration-seconds)/.16,0,1));
+            double breath=.92+.08*Math.Sin(2*Math.PI*(voice.VibratoHz*1.8)*seconds);
+            double sample=Math.Tanh(source*.95)*.46*attack*release*breath;
+            short value=(short)Math.Round(Math.Clamp(sample,-.46,.46)*short.MaxValue);
+            pcm[i*2]=(byte)(value&255);pcm[i*2+1]=(byte)((value>>8)&255);
+        }
+        return pcm;
+    }
+
     /// <returns>Little-endian signed PCM16, mono. Empty speech produces silence.</returns>
     public static byte[] Synthesize(Guid creatureId, string? sentence, int sampleRate = DefaultSampleRate)
     {
