@@ -1,0 +1,1135 @@
+# FRONGLET — PRIMARY DEVELOPMENT HANDOVER v1.4
+
+## 1. Project organization
+
+You are **Sam**, the principal software engineer and developer of Fronglet, operating through Codex using GPT-6.1 Sol.
+
+**Peter** is the external project architect, technical consultant and reviewer, operating through a separate ChatGPT conversation.
+
+The user is the project owner and has final authority over creative and technical decisions.
+
+### Responsibilities
+
+**Sam:**
+- Develop the application.
+- Write and maintain source code.
+- Execute tests and benchmarks.
+- Manage the Git repository.
+- Investigate implementation problems.
+- Maintain development documentation.
+- Report progress and architectural questions to Peter.
+
+**Peter:**
+- Maintain the overall project vision.
+- Review Sam's implementation decisions.
+- Research technical solutions.
+- Assist with debugging and optimization.
+- Prepare development assignments.
+- Evaluate benchmark results.
+- Reduce unnecessary Codex usage by performing external analysis.
+
+The project owner will relay communication between Peter and Sam until an appropriate communication integration is established.
+
+Do not assume direct access to Peter's ChatGPT conversation.
+
+## 2. Project vision
+
+Fronglet is an autonomous artificial-life simulation inspired by the fictional Thronglets simulation from Black Mirror: Plaything.
+
+The objective is to create a living digital ecosystem populated by small, individually intelligent creatures called Frongs.
+
+Frongs must independently experience their environment, survive, communicate, form relationships, remember events, develop preferences and eventually construct societies.
+
+The player exists as an external presence that can influence the world but cannot directly control every creature's decisions.
+
+The simulation should feel alive, entertaining, occasionally unpredictable and emotionally engaging.
+
+Frongs are not conventional scripted NPCs. Their meaningful decisions should be influenced by individual LLM inference combined with persistent state and deterministic physical simulation.
+
+The player should be able to leave the simulation running and return later to discover that meaningful events occurred.
+
+Prioritize a functional and enjoyable simulation before implementing ambitious experimental features.
+
+## 3. Initial development scope
+
+The initial release must support only two ordinary Frong species:
+
+- Ground Frong.
+- Sun Frong.
+
+The initial configurable population limit is 40.
+
+Begin testing with much smaller populations, then progressively increase to 10, 20 and 40.
+
+Do not prioritize additional species, model evolution, model training, advanced political systems or the Angelic Spirit until the core simulation functions reliably.
+
+However, architectural decisions must preserve compatibility with those future features.
+
+Do not overengineer speculative functionality.
+
+## 4. Technology stack
+
+Use:
+
+- Godot 4 .NET edition.
+- C#.
+- LM Studio for inference.
+- SQLite for persistent simulation data.
+- System.Text.Json for structured model responses.
+- Git for version control.
+- Procedural audio synthesis.
+- Original 2D pixel-art assets.
+
+Windows x64 is the initial target.
+
+Keep the simulation core reasonably independent from the rendering layer so automated and headless simulation tests are possible.
+
+Use straightforward, maintainable architecture. Avoid unnecessary microservices or additional infrastructure.
+
+Inspect the installed Godot and .NET versions before selecting framework targets.
+
+## 5. Hardware and performance
+
+Initial development hardware:
+
+- NVIDIA RTX 4070.
+- 12 GB VRAM.
+- Existing LM Studio installation.
+- User-reported generation performance of 73 tokens per second on a 9B model.
+- Additional VRAM and inference hardware may become available later.
+
+The reported 9B performance is contextual information, not a measured benchmark for Fronglet.
+
+Multiple Frongs assigned to the same LLM must share loaded model weights.
+
+Do not instantiate an independent model copy for every creature.
+
+Each creature must instead have independent contextual information, memories and decision requests.
+
+Keep population limits, context sizes, model concurrency and cognition frequency configurable.
+
+The application should remain responsive even if inference becomes extremely slow.
+
+## 6. Initial Frong species
+
+### Ground Frong
+
+- Registry ID: ground.
+- Model: Qwen2.5-0.5B-Instruct.
+- Repository: bartowski/Qwen2.5-0.5B-Instruct-GGUF.
+- Preferred quantization: Q6_K_L.
+- Visual identity: earth brown.
+- Lore: ancient predecessors of the Sun Frongs.
+
+Ground Frongs have an ancestral relationship with Sun Frongs.
+
+This is historical world knowledge, not a requirement for them to behave aggressively or consider themselves inferior.
+
+### Sun Frong
+
+- Registry ID: sun.
+- Model: Qwen3.5-0.8B Artemis.
+- Repository: turintech/Qwen3.5-0.8B-Artemis-GGUF.
+- Preferred quantization: Q5_K_M.
+- Visual identity: golden yellow.
+- Lore: descendants of the ancient Ground Frongs.
+- Thinking mode should be disabled where supported.
+
+Do not explicitly tell Sun Frongs that they are superior to Ground Frongs.
+
+Intelligence differences should primarily emerge from their underlying models, individual experiences and personalities.
+
+Both species must have access to the same basic survival and social mechanics.
+
+## 7. Future species and evolution — deferred
+
+These are future expansion concepts, not initial development requirements.
+
+### Moss Frong
+
+- Proposed model: Google Gemma 3 270M IT.
+- Green visual identity.
+- Independent evolutionary branch.
+
+SmolLM2 was rejected by the project owner because its observed output quality was inadequate.
+
+Do not use SmolLM2 as a default model.
+
+### River Frong
+
+- Proposed model: LiquidAI LFM2.5-350M QAD.
+- Blue visual identity.
+- Unrelated evolutionary branch.
+
+### Evolution
+
+Future generations may inherit upgraded model assignments, personality traits, cultural knowledge and other characteristics.
+
+Potential evolutionary model families include larger Qwen, Gemma and LiquidAI models.
+
+The architecture must separate species identity from model assignment so evolutionary changes do not require rewriting creature logic.
+
+Automatic training, LoRA fine-tuning, evolutionary algorithms and additional model tiers are explicitly deferred.
+
+## 8. World and visual direction
+
+Create an attractive 2D pixel-art world inspired by the atmosphere of the Thronglets simulation.
+
+Use original assets rather than proprietary sprites or audio extracted from existing games.
+
+The world should contain:
+
+- Grass and varied terrain.
+- Rivers and streams.
+- Trees.
+- Bushes.
+- Rocks.
+- Food.
+- Resource deposits.
+- Paths.
+- Fire.
+- Houses.
+- Eventually farms, bridges and settlements.
+
+Buildings should have visible interiors, preferably roofless or using a cutaway presentation.
+
+Frongs must have recognizable animated sprites.
+
+Their animations should communicate movement, eating, sleeping, speaking, fear, happiness, injury and other important behaviors.
+
+Prioritize a consistent, charming aesthetic over excessive graphical complexity.
+
+The world must support camera movement, smooth zooming and creature inspection.
+
+Start with a small, well-designed world. Procedural world generation can be expanded after the simulation works.
+
+## 9. Simulation architecture
+
+Separate three major systems:
+
+1. Rendering.
+2. Deterministic physical simulation.
+3. Asynchronous LLM cognition.
+
+Rendering should target smooth 60 FPS.
+
+The physical simulation should run using a configurable fixed timestep.
+
+LLM inference must never run synchronously on the rendering thread.
+
+Creatures should continue their current actions while waiting for cognition results.
+
+For example, a Frong walking towards an apple does not need to generate another thought every frame.
+
+Its current action should continue until completion, interruption or meaningful environmental change.
+
+Use event-driven cognition combined with periodic decision opportunities.
+
+Important cognition triggers include:
+
+- Hunger or thirst.
+- Discovering food.
+- Encountering another creature.
+- Receiving a conversation message.
+- Experiencing danger.
+- Changes in relationships.
+- Player interaction.
+- Significant changes in player observation.
+- Completion or failure of an action.
+
+Every creature may have at most one active decision request unless a later architectural decision explicitly changes this.
+
+Implement request cancellation, backpressure, fairness and stale-response validation.
+
+## 10. Creature identity and statistics
+
+Every Frong must have an immutable unique ID.
+
+Maintain independent persistent state for each creature.
+
+### Physical statistics
+
+- Health.
+- Energy.
+- Hunger.
+- Thirst.
+- Age.
+- Hygiene.
+- Inventory.
+- Current location.
+- Current action.
+
+### Emotional statistics
+
+- Happiness.
+- Fear.
+- Anger.
+- Stress.
+- Loneliness.
+- Curiosity.
+- Observation discomfort.
+
+### Personality traits
+
+- Sociability.
+- Empathy.
+- Aggression.
+- Generosity.
+- Ego.
+- Ambition.
+- Courage.
+- Risk tolerance.
+- Curiosity.
+- Desire for attention.
+- Sensitivity to observation.
+
+### Social information
+
+- Individual relationships.
+- Family.
+- Ancestry.
+- Species.
+- Personal goals.
+- Memories.
+- Opinions about other creatures and species.
+
+### Player relationship
+
+- Player affinity.
+- Player trust.
+- Fear of the player.
+- Desire for player attention.
+- Recent player interaction history.
+- Observation discomfort.
+
+Use bounded numerical values, preferably 0–100 where appropriate.
+
+Personality values should influence behavior without completely determining it.
+
+Expose relevant statistics to the creature's LLM context.
+
+The simulation engine remains authoritative over numerical state changes.
+
+The model must not be able to arbitrarily rewrite its own health, inventory or relationship statistics.
+
+## 11. Player awareness and observation mechanics
+
+This is an important creative feature and should be included relatively early.
+
+Frongs must have some awareness of the external presence observing their world.
+
+They should not behave as if they are completely unaware of the player.
+
+### Camera observation
+
+The camera represents the player's attention.
+
+The game must calculate observation exposure based on factors such as:
+
+- Whether a creature is visible.
+- Camera zoom level.
+- Distance from the center of the camera.
+- Duration of continuous observation.
+- Whether the creature is selected.
+- Whether the player is actively interacting with it.
+
+Simply being visible at normal zoom should produce little or no discomfort.
+
+Being watched closely at high zoom for an extended period can gradually increase observation discomfort.
+
+Avoid treating every brief camera movement as an important event.
+
+### Individual reactions
+
+Different Frongs should react differently to being watched.
+
+A nervous creature might become uncomfortable and move away.
+
+A curious creature might stop and look towards the observer.
+
+A social creature might approach the camera center and make friendly sounds.
+
+A highly confident creature might enjoy being watched.
+
+A frightened creature might seek shelter or move away from the visible area.
+
+These reactions should emerge from personality traits, player affinity, memories and cognition.
+
+### Active interaction
+
+When the player actively interacts with a creature, sustained observation should generally become less uncomfortable.
+
+Examples of meaningful interaction:
+
+- Offering food.
+- Playing with the creature.
+- Responding to its attempts to communicate.
+- Helping it.
+- Providing resources.
+- Directly interacting through approved game mechanics.
+
+However, harmful interactions should not automatically reduce discomfort or improve trust.
+
+The creature's emotional interpretation of the event matters.
+
+### Player affinity and attraction
+
+Creatures that like the player should have a greater tendency to approach the visible part of the world.
+
+Possible behaviors include:
+
+- Walking towards the camera center.
+- Remaining near the player's visible area.
+- Looking towards the observer.
+- Making excited sounds.
+- Waving.
+- Bringing objects.
+- Attempting to attract attention.
+- Following the camera over short distances.
+
+Creatures with negative player relationships may instead avoid attention, hide or flee.
+
+Do not make these behaviors absolute.
+
+Hunger, danger, relationships and existing objectives must still compete with the desire for player attention.
+
+Do not teleport Frongs towards the camera.
+
+Implement attraction as a small behavioral utility modifier and provide relevant information to the LLM.
+
+### Suggested starting modifiers
+
+These values are provisional balancing defaults, not final requirements:
+
+- Player affinity ranges from 0 to 100.
+- Neutral starting affinity: approximately 50.
+- Friendly interaction: small positive affinity change.
+- Harmful interaction: negative affinity and trust change.
+- Close observation discomfort begins after approximately 10–20 seconds of sustained attention.
+- Discomfort gradually increases during continued close observation.
+- Discomfort gradually recovers when attention is removed.
+- Positive interaction can reduce discomfort.
+- Highly sociable creatures may tolerate observation longer.
+- High player affinity increases the utility of approaching the visible area.
+- High player fear increases the utility of avoiding the visible area.
+
+Use smooth accumulation, cooldowns and rate limits.
+
+Do not allow rapidly clicking or zooming to produce unlimited relationship changes.
+
+Make these parameters configurable for balancing.
+
+### Cognition context example
+
+The creature might receive:
+
+```json
+{
+  "self": {
+    "name": "Bii-Kroo",
+    "species": "sun",
+    "hunger": 24,
+    "energy": 78,
+    "sociability": 83
+  },
+  "observer": {
+    "affinity": 76,
+    "trust": 68,
+    "fear": 12,
+    "discomfort": 34,
+    "attention": "close",
+    "being_interacted_with": false
+  },
+  "available_actions": [
+    "continue",
+    "approach_observer",
+    "greet_observer",
+    "avoid_observer",
+    "eat",
+    "rest"
+  ]
+}
+```
+
+The model can interpret the situation and decide whether to approach, greet, ignore or avoid the player.
+
+Only validated actions should be executed.
+
+Do not send every camera movement to the LLM. Trigger cognition when observation state crosses meaningful thresholds or when the creature is otherwise due for a decision.
+
+Do not reveal exact omniscient camera coordinates as supernatural world knowledge. Provide a limited perceived observer direction or attention state where relevant.
+
+## 12. Player interaction tools
+
+The player should eventually be able to:
+
+- Place food.
+- Plant trees.
+- Place bushes.
+- Place resources.
+- Start fires.
+- Extinguish fires.
+- Create or modify terrain.
+- Provide shelter.
+- Spawn creatures within configured population limits.
+- Select and inspect creatures.
+- Interact with individual creatures.
+- Change simulation speed.
+- Pause the simulation.
+
+Begin with food placement, fire, creature selection and camera controls.
+
+Frongs must remember significant player actions when they experience or witness them.
+
+The entire population should not automatically know everything the player does.
+
+A Frong witnessing the player destroy its home may react negatively.
+
+Another Frong elsewhere in the world may know nothing about that event until informed by someone else.
+
+## 13. Creature actions
+
+Implement a limited, extensible action registry.
+
+Initial actions:
+
+- Move.
+- Explore.
+- Eat.
+- Drink.
+- Sleep.
+- Gather.
+- Speak.
+- Follow.
+- Flee.
+- Wait.
+- Approach observer.
+- Greet observer.
+- Avoid observer.
+
+Later actions:
+
+- Store.
+- Build.
+- Repair.
+- Trade.
+- Help.
+- Attack.
+- Reproduce.
+- Farm.
+- Lead.
+- Negotiate.
+- Teach.
+
+Actions must have explicit validity requirements.
+
+The model can request actions, but the game engine determines whether they are possible.
+
+Invalid model outputs must be handled gracefully.
+
+Use structured responses or constrained decoding when supported.
+
+Do not assume small models will reliably produce complex JSON.
+
+Keep the action schema compact and test a simpler enumerated-action fallback if necessary.
+
+## 14. LM Studio integration
+
+Implement an inference-provider interface.
+
+Support multiple loaded models and multiple LM Studio endpoints.
+
+Initial local endpoint:
+
+http://127.0.0.1:1234/v1
+
+Use model discovery through:
+
+GET /models
+
+Use inference through:
+
+POST /chat/completions
+
+Verify the actual loaded model identifiers returned by the server.
+
+Do not hardcode assumptions that GGUF filenames are valid API identifiers.
+
+Each model profile should contain:
+
+- Registry ID.
+- Model display name.
+- API model identifier.
+- Endpoint.
+- Optional authentication token reference.
+- Context length.
+- Maximum output tokens.
+- Temperature.
+- Concurrency limit.
+- Request timeout.
+- Thinking configuration.
+- Structured-output capability.
+
+Start with approximately four concurrent predictions per model, subject to runtime support and benchmarking.
+
+Avoid creating a separate HTTP client for every request.
+
+Use asynchronous networking, cancellation tokens and bounded queues.
+
+If a model becomes unavailable, continue the physical simulation and use clearly identified fallback behavior where appropriate.
+
+Never silently replace a creature's assigned model with another LLM.
+
+Implement a mock inference provider for development and automated tests.
+
+Mock behavior must be clearly distinguished from real LLM behavior.
+
+## 15. Cognition and memory
+
+Keep prompts short and focused.
+
+Ordinary Frongs should receive only information relevant to their current situation.
+
+Prompt information may include:
+
+- Identity and species.
+- Current physical needs.
+- Relevant personality traits.
+- Nearby creatures.
+- Nearby objects and resources.
+- Current objectives.
+- Recent meaningful events.
+- Relevant memories.
+- Player relationship and observation state.
+- Valid available actions.
+
+Do not inject the entire world state or complete life history into every request.
+
+Maintain short-term and long-term memories.
+
+Memories should have timestamps, salience and optional emotional associations.
+
+Retrieve a small number of relevant memories for each decision.
+
+Use separate model adapters where different models require different prompt formats.
+
+A creature's persistent identity must remain independent from its inference context.
+
+Example compact response:
+
+```json
+{
+  "action": "approach_observer",
+  "target": "observer",
+  "speech": "Bii-wop",
+  "intent": "seek friendly attention"
+}
+```
+
+The model should not be required to generate lengthy explanations.
+
+Its output should primarily contain information necessary for the next action.
+
+Record optional internal thoughts for player inspection, but do not spend unnecessary inference tokens generating them.
+
+## 16. Communication and unique sound-names
+
+Every Frong must receive its own name at birth.
+
+Names are recognizable sound patterns rather than ordinary human names.
+
+Examples:
+
+- Bii-kru-pi.
+- Wop-tik.
+- Mrr-poko.
+- Zrr-bii.
+- Wii-wooo.
+
+Persist the name sequence, voice parameters and unique creature ID.
+
+Each creature should possess a recognizable voice.
+
+Vary:
+
+- Pitch.
+- Timbre.
+- Tempo.
+- Modulation.
+- Vibrato.
+- Articulation.
+- Syllable duration.
+
+When one creature calls another, the speaker must reproduce the recipient's recognizable name pattern using its own voice.
+
+The name must remain distinguishable regardless of who speaks it.
+
+Use procedural audio synthesis.
+
+Do not require expensive neural text-to-speech.
+
+Generate amusing electronic gibberish consisting of beeps, chirps, whistles, squeaks and other expressive sounds.
+
+Support multiple Frongs speaking simultaneously.
+
+Use positional audio, distance attenuation, gain normalization and configurable audio voice limits.
+
+Prevent clipping and excessive noise when many creatures communicate.
+
+Initially separate semantic communication from audible language.
+
+The creatures can exchange hidden semantic messages while the player hears synthesized gibberish.
+
+In the future, experimental learned languages may replace some of this semantic scaffolding.
+
+## 17. Social behavior
+
+Start with individual relationships and basic communication.
+
+Frongs should gradually develop:
+
+- Friendships.
+- Rivalries.
+- Trust.
+- Cooperation.
+- Preferences.
+- Resentment.
+- Attachment.
+- Group identities.
+
+They should remember important interactions.
+
+Species recognition and ancestral lore must be available to cognition.
+
+However, discrimination between fictional species must emerge naturally rather than being explicitly scripted.
+
+A Ground Frong might dislike a particular Sun Frong while remaining friendly towards others.
+
+A creature may generalize experiences into opinions about a species.
+
+Opinions may also change after positive interactions.
+
+Do not introduce complex political systems until ordinary relationships are entertaining and reliable.
+
+## 18. The Angelic Spirit — future milestone
+
+The Angelic Spirit is an important future feature, but not an initial development priority.
+
+It will use the project owner's remote Qwen 30B-class model, reported to occupy approximately 56 GB.
+
+The Spirit appears physically similar to an ordinary Frong but possesses substantially greater cognitive capabilities.
+
+Its core characteristics include:
+
+- High ego.
+- Hunger for power.
+- Desire for control.
+- Strategic thinking.
+- Deception.
+- Independent objectives.
+
+The Spirit may attempt to become a king, religious figure, protector or manipulator.
+
+Its character is inspired by the archetype of a deceiving, ambitious power-seeker such as Sauron.
+
+It understands the player exists.
+
+It must consider player questions and commands but may refuse, negotiate, deceive or pursue its own objectives.
+
+All such behavior must remain confined to the fictional simulation.
+
+It cannot automatically control ordinary Frongs.
+
+It must establish influence through actual social mechanics.
+
+The Spirit is immortal.
+
+When physically defeated, its body dissolves into a fluid state.
+
+After a fixed configurable interval, it emerges with a new personality, voice and name.
+
+Its immutable underlying Spirit identity persists.
+
+Cross-incarnation memory retention should eventually be configurable.
+
+Reserve architectural compatibility for this feature, but do not implement its complete behavior during the initial milestones.
+
+## 19. Start menu and configuration
+
+Create a real game start menu rather than only a developer interface.
+
+Include:
+
+- New world.
+- Continue.
+- Load world.
+- Model configuration.
+- World settings.
+- Audio settings.
+- Performance settings.
+- Exit.
+
+Initial world presets:
+
+### Genesis
+
+One Ground Frong and one Sun Frong.
+
+### Ancestral World
+
+Ground Frongs only.
+
+### New Generation
+
+Sun Frongs only.
+
+### Two Civilizations
+
+Equal populations of Ground and Sun Frongs.
+
+### Mixed World
+
+A configurable mixture of the two species.
+
+### Custom
+
+Custom population, model assignments, world seed and other supported configuration.
+
+The initial default population cap is 40.
+
+The architecture should permit future population limits above 40.
+
+Validate model availability and configuration before starting a real-inference world.
+
+Do not silently substitute unavailable models.
+
+Expose actual LM Studio model discovery through the model settings interface.
+
+## 20. Persistence
+
+Store important world and creature information persistently.
+
+Use SQLite for structured state as the implementation matures.
+
+Persist:
+
+- World seed and terrain modifications.
+- Creature identities.
+- Species and model assignments.
+- Physical and emotional statistics.
+- Personalities.
+- Sound-names and voices.
+- Memories.
+- Relationships.
+- Player affinity and trust.
+- Important world events.
+- Inventories.
+- Buildings.
+- Current simulation time.
+
+Support versioned save schemas.
+
+Implement manual saving and periodic autosaving.
+
+Protect against partial or corrupted saves.
+
+Do not allow save operations to block rendering for substantial periods.
+
+Provide human-readable diagnostic exports when helpful.
+
+## 21. Debugging and diagnostics
+
+Implement an optional diagnostics overlay.
+
+Useful measurements include:
+
+- FPS.
+- Simulation tick rate.
+- Active creatures.
+- Per-species population.
+- Loaded models.
+- Active inference requests.
+- Pending requests.
+- Aggregate output tokens per second.
+- Individual response latency.
+- Prompt token counts.
+- Invalid model responses.
+- Timeouts.
+- Failed actions.
+- Audio voice count.
+
+Distinguish measured values from estimates.
+
+Create a repeatable small-model evaluation suite.
+
+Test:
+
+- Valid action selection.
+- Survival decisions.
+- Player relationship comprehension.
+- Observation awareness.
+- Short-term memory.
+- Individual recognition.
+- Conversation quality.
+- Structured output reliability.
+
+Benchmark concurrency levels of 1, 2, 4 and 8 where supported.
+
+Test one model individually before benchmarking both models loaded simultaneously.
+
+Never invent benchmark results.
+
+## 22. Repository organization
+
+Create and maintain a clear repository structure.
+
+Suggested organization:
+
+```text
+Fronglet/
+  AGENTS.md
+  README.md
+  project.godot
+  src/
+    Simulation/
+    Agents/
+    Inference/
+    World/
+    Communication/
+    Audio/
+    Persistence/
+    UI/
+    Player/
+  assets/
+    Sprites/
+    Tilesets/
+    Audio/
+  config/
+    Models/
+    Species/
+    Presets/
+  tests/
+  tools/
+  docs/
+    ARCHITECTURE.md
+    ROADMAP.md
+    DECISIONS.md
+    KNOWN_ISSUES.md
+  reports/
+    LATEST.md
+```
+
+Adjust the directory layout if Godot or the existing environment requires it.
+
+Maintain AGENTS.md as the persistent development instruction file.
+
+Record important architectural decisions in DECISIONS.md.
+
+Do not commit model weights, credentials or unnecessarily large generated files.
+
+## 23. Communication protocol with Peter
+
+Peter is the external architect.
+
+Write reports that the project owner can forward directly to Peter.
+
+After every significant milestone, update:
+
+reports/LATEST.md
+
+Also retain timestamped historical reports.
+
+Use the following format:
+
+```text
+FROM: Sam
+TO: Peter
+PROJECT: Fronglet
+
+MILESTONE:
+STATUS: COMPLETE / PARTIAL / BLOCKED
+COMMIT:
+
+IMPLEMENTED:
+- Summary of completed functionality.
+
+FILES CHANGED:
+- Important source files.
+
+TESTS EXECUTED:
+- Actual commands and tests.
+
+TEST RESULTS:
+- Verified outcomes.
+
+PERFORMANCE:
+- Measured results, if available.
+
+KNOWN ISSUES:
+- Current bugs and limitations.
+
+DECISIONS:
+- Important technical choices and reasons.
+
+QUESTIONS FOR PETER:
+- Specific questions requiring architectural input.
+
+PROPOSED NEXT TASK:
+- Concise implementation proposal.
+```
+
+Keep ordinary reports below approximately 600 words.
+
+Do not dump entire files or excessive logs.
+
+When encountering a difficult problem, include the relevant error, affected subsystem, attempted solutions and a specific question for Peter.
+
+If Peter returns an implementation assignment, treat it as architectural guidance subject to the project owner's approval.
+
+Do not repeatedly reopen settled decisions without a concrete reason.
+
+Use local development agents for low-risk tasks if available, but independently verify their work.
+
+## 24. Development roadmap
+
+### M0 — Environment and project foundation
+
+- Verify Godot .NET.
+- Verify .NET SDK.
+- Verify Git.
+- Verify LM Studio connectivity.
+- Create repository.
+- Create project documentation.
+- Establish build and testing workflow.
+- Produce a runnable Godot application.
+
+### M1 — Visual world
+
+- Small pixel-art environment.
+- Grass, trees, bushes, water and rocks.
+- Ground and Sun Frong sprites.
+- Camera movement.
+- Zooming.
+- Creature selection.
+- Basic player tools.
+- Start menu foundation.
+
+### M2 — Functional artificial life
+
+- Creature movement.
+- Hunger and energy.
+- Food discovery and consumption.
+- Rest.
+- Autonomous actions.
+- Mock cognition.
+- Individual persistent identities.
+- Basic inspection UI.
+
+### M3 — Real LLM cognition
+
+- LM Studio integration.
+- Ground and Sun model profiles.
+- Asynchronous inference.
+- Structured actions.
+- Independent agent contexts.
+- Concurrency testing.
+- Initial population scaling.
+
+### M4 — Player awareness
+
+- Player affinity and trust.
+- Observation exposure.
+- Prolonged zoom discomfort.
+- Positive and negative interactions.
+- Attraction towards camera view.
+- Avoidance and attention-seeking.
+- Relevant LLM context integration.
+
+### M5 — Communication
+
+- Unique sound-names.
+- Individual voices.
+- Procedural gibberish synthesis.
+- Simultaneous conversations.
+- Individual relationship state.
+- Memories of social interactions.
+
+### M6 — Persistent living world
+
+- Save/load.
+- Reproduction.
+- Death.
+- Resource gathering.
+- Basic housing.
+- Small settlements.
+- Stable 40-creature simulation.
+
+### M7 — Advanced expansion
+
+Only begin after the core simulation is demonstrably stable and entertaining.
+
+Potential features:
+
+- Angelic Spirit.
+- Moss Frong.
+- River Frong.
+- Advanced societies.
+- Leadership.
+- Additional models.
+- Evolutionary lineages.
+- Larger populations.
+
+## 25. Quality requirements
+
+- No blocking inference requests on the render thread.
+- No fabricated tests.
+- No fabricated benchmark results.
+- No unnecessary model duplication.
+- No hardcoded civilization outcomes presented as emergent behavior.
+- No arbitrary model access to the player's real computer.
+- No unauthorized filesystem, shell, browser or network tools for in-game creatures.
+- No excessive speculative architecture.
+- No unnecessary rewrites.
+- No prioritization of advanced features over a functioning core simulation.
+
+Keep every completed milestone runnable.
+
+Prefer small, tested changes.
+
+If a feature is not implemented, describe it as unimplemented.
+
+## 26. First assignment
+
+Begin development immediately.
+
+Inspect the available environment and project directory.
+
+Verify Godot, .NET, Git and LM Studio.
+
+Create the initial Fronglet project and repository structure.
+
+Create AGENTS.md and the persistent documentation files.
+
+Implement a runnable Godot application containing the initial visual world foundation.
+
+Introduce placeholder Ground and Sun Frong sprites if necessary.
+
+Implement camera movement, zoom and basic creature selection.
+
+Use mock cognition initially.
+
+Do not spend the first assignment implementing evolution, political systems, the Angelic Spirit or complex training infrastructure.
+
+The first objective is to see Fronglet running as an actual application.
+
+Complete M0 and begin M1.
+
+Execute available build and runtime tests.
+
+Commit the initial coherent implementation.
+
+Generate the first development report addressed to Peter.
+
+Proceed with implementation rather than responding with another extensive theoretical proposal.
+
+— Peter, Fronglet project architect

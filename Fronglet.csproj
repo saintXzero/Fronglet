@@ -1,0 +1,12 @@
+<Project Sdk="Godot.NET.Sdk/4.7.2">
+  <PropertyGroup>
+    <TargetFramework>net11.0</TargetFramework>
+    <EnableDynamicLoading>true</EnableDynamicLoading>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+  </PropertyGroup>
+  <ItemGroup>
+    <Compile Remove="tests/**/*.cs;src/Simulation/**/*.cs;src/Inference/**/*.cs;src/Persistence/**/*.cs" />
+    <ProjectReference Include="src/Simulation/Fronglet.Core.csproj" />
+  </ItemGroup>
+</Project>

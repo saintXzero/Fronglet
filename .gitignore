@@ -1,0 +1,14 @@
+.godot/
+**/bin/
+**/obj/
+*.user
+*.gguf
+*.safetensors
+*.db
+*.db-*
+*.log
+.env
+artifacts/
+Godot*_mono_win64/
+Godot*.zip
+work/

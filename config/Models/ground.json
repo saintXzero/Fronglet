@@ -1,0 +1,15 @@
+{
+  "registryId": "ground-default",
+  "displayName": "Qwen2.5-0.5B-Instruct Q8_0 (installed)",
+  "preferredQuantization": "Q6_K_L",
+  "repository": "bartowski/Qwen2.5-0.5B-Instruct-GGUF",
+  "apiModelId": "qwen2.5-0.5b-instruct",
+  "endpoint": "http://127.0.0.1:1244/v1",
+  "contextLength": 2048,
+  "maxOutputTokens": 120,
+  "temperature": 0.7,
+  "concurrencyLimit": 4,
+  "requestTimeoutSeconds": 30,
+  "thinking": "not-applicable",
+  "structuredOutput": "action-only-json-schema-verified"
+}

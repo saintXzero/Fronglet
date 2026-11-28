@@ -1,0 +1,73 @@
+using System.Collections.Concurrent;
+using System.Numerics;
+using System.Threading.Channels;
+
+namespace Fronglet.Inference;
+
+public sealed record PerceivedFrong(Guid Id, string Name, string Species);
+public sealed record DecisionContext(Guid CreatureId, Guid RequestId, int Revision, float Hunger, float Energy, Vector2 Position, Vector2? NearestFood, Vector2 ExploreTarget, PerceivedFrong? Nearby = null, bool SocialOpportunity = false, string? RecentMemory = null, string ModelProfile = "ground-default", string Name = "Frong", string Species = "ground");
+public sealed record Decision(string Action, Vector2 Target, string Intent, Guid? RecipientId = null, string? Message = null);
+public sealed record DecisionResult(DecisionContext Context, Decision Decision, string? Error = null);
+public interface IInferenceProvider
+{
+    string Label { get; }
+    Task<Decision> DecideAsync(DecisionContext context, CancellationToken cancellationToken);
+}
+public sealed class MockInferenceProvider : IInferenceProvider
+{
+    public string Label => "MOCK · rule-based decisions · no LLM";
+    public async Task<Decision> DecideAsync(DecisionContext c, CancellationToken cancellationToken)
+    {
+        await Task.Delay(35, cancellationToken);
+        if (c.Energy < 25) return new("sleep", c.Position, "A quiet patch of grass. Time to rest.");
+        if (c.Hunger > 45 && c.NearestFood is { } food) return new("eat", food, "Something sweet nearby. Going to find it.");
+        if (c.SocialOpportunity && c.Nearby is { } other) return new("speak", c.Position, "Saying hello to " + other.Name + ".", other.Id, "Hello! What have you found here?");
+        return new("explore", c.ExploreTarget, "There is a little more world to discover.");
+    }
+}
+public sealed class CognitionScheduler : IAsyncDisposable
+{
+    private readonly Channel<DecisionContext> _queue;
+    private readonly ConcurrentQueue<DecisionResult> _results = new();
+    private readonly CancellationTokenSource _stop = new();
+    private readonly Task[] _workers;
+    private int _pending, _active;
+    public int Pending => Volatile.Read(ref _pending);
+    public int Active => Volatile.Read(ref _active);
+    public CognitionScheduler(IInferenceProvider provider, int concurrency, int capacity, int timeoutSeconds = 10)
+    {
+        _queue = Channel.CreateBounded<DecisionContext>(new BoundedChannelOptions(capacity) { FullMode = BoundedChannelFullMode.Wait });
+        _workers = Enumerable.Range(0, concurrency).Select(_ => Task.Run(async () =>
+        {
+            try
+            {
+                await foreach (var context in _queue.Reader.ReadAllAsync(_stop.Token))
+                {
+                    Interlocked.Decrement(ref _pending); Interlocked.Increment(ref _active);
+                    try
+                    {
+                        using var timeout = CancellationTokenSource.CreateLinkedTokenSource(_stop.Token);
+                        timeout.CancelAfter(TimeSpan.FromSeconds(timeoutSeconds));
+                        var decision = await provider.DecideAsync(context, timeout.Token).WaitAsync(timeout.Token);
+                        _results.Enqueue(new(context, decision));
+                    }
+                    catch (Exception e) { _results.Enqueue(new(context, new("wait", context.Position, "Waiting."), e.GetType().Name)); }
+                    finally { Interlocked.Decrement(ref _active); }
+                }
+            }
+            catch (OperationCanceledException) { }
+        })).ToArray();
+    }
+    public bool TryEnqueue(DecisionContext context)
+    {
+        Interlocked.Increment(ref _pending);
+        if (_queue.Writer.TryWrite(context)) return true;
+        Interlocked.Decrement(ref _pending); return false;
+    }
+    public bool TryTake(out DecisionResult? result) => _results.TryDequeue(out result);
+    public async ValueTask DisposeAsync()
+    {
+        _queue.Writer.TryComplete(); _stop.Cancel();
+        await Task.WhenAll(_workers); _stop.Dispose();
+    }
+}

@@ -1,0 +1,15 @@
+# Fronglet development instructions
+
+Sam is the implementation engineer; Peter is the external architect. The owner relays reports; do not assume direct access to Peter.
+
+- Work in this repository. Preserve the adjacent Godot installation; never commit it.
+- Read README.md, docs/ARCHITECTURE.md, docs/DECISIONS.md, docs/KNOWN_ISSUES.md and reports/LATEST.md before significant changes.
+- Build a runnable core before advanced expansion. Initial species: Ground and Sun; configurable default cap 40. Do not implement the Spirit, evolution, training or political systems yet.
+- Godot 4 .NET / C#; keep engine-independent simulation separate from rendering and asynchronous inference. Fixed physical timestep; no synchronous inference on the render thread.
+- Exactly one pending decision per creature. Bound queues, support cancellation, reject stale/invalid responses, and retain independent contexts. No silent model substitutions. Clearly label mock cognition.
+- Models never control numeric state or access the real computer. Keep species separate from model profiles.
+- Use original pixel art and procedural audio. A Windows SQLite snapshot store is implemented; procedural audio is still planned.
+- Read docs/OWNER_DIRECTION.md: the owner's isometric visual direction, seeded expandable chunks, mandatory Bionic local API, emergent tools/hints and eventual one-egg opening supersede conflicting handover defaults. The current two-adult clearing is a development fixture.
+- Never fabricate runtime checks or performance. Report measured values separately from estimates. Test small populations before scaling.
+- Keep changes small and maintainable. Update docs and reports/LATEST.md at milestones, retain dated reports, commit coherent changes. Do not commit weights, credentials, caches, build products or the Godot engine.
+- The initial handover is archived in docs/PRIMARY_HANDOVER_v1.4.txt and is the scope reference; user directions take precedence.

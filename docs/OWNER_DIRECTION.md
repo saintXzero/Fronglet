@@ -1,0 +1,26 @@
+# Owner direction — 2026-11-28
+
+These later instructions supersede conflicting points in the primary handover.
+
+- Project root: C:\Users\GPT-CODEX\Documents\Fronglet. Preserve its existing Godot installation.
+- Visual target: closely resemble the Thronglets seen in Black Mirror: Plaything. Use original art with large heads, drooping ears, tall white eyes, small bodies/feet, vivid green terrain, blue water and a retro presentation. Ground remains earth brown; Sun remains golden yellow. The corner/isometric view should feel semi-3D, with upright sprites and visible open-roof building interiors.
+- This is a simulation: creatures physically walk, perceive, communicate and eventually gather and construct. Future affordances include houses, gathering places, material sites, gates and speaking platforms. Supply tools and light hints, not assigned leaders or fixed civilization outcomes. Hierarchies should arise from actual interaction if they arise at all.
+- Bionic is the local model host, not a development worker. Normal play requires it running a local API. The verified endpoint is http://127.0.0.1:1244/v1, superseding the handover's initial port 1234.
+- Use Qwen3.5-0.8B Artemis and Qwen2.5-0.5B-Instruct. The owner's informal reference to Qwen2.5 0.6B was resolved against the explicit handover and discovered installed Qwen2.5 0.5B identifier. Ground's installed quantization is Q8_0; preferred Q6_K_L was not installed. No model family substitution was made.
+- Generate a map from a seed at world creation and allow adding adjacent chunks to an existing save. Preserve existing terrain, identities, world history and modifications.
+- The eventual canonical opening is a single egg. It hatches into the first creature and growth follows through mechanics. The two-adult scene is now a development fixture for model testing, not the final opening. Species/egg origin and conditions for introducing Sun descendants still need creative design before reproduction is implemented.
+- Include the care-and-growth direction of the episode/game: feeding, bathing/cleanliness, play/stimulation, hatching/growth, communication and increasing population complexity. Do not treat fictional world takeover or a predetermined hierarchy as a required real system behavior.
+
+## Reference evidence and scope
+
+Netflix's official launch announcement describes hatching, feeding, bathing, entertaining and multiplying creatures. Its Tudum article describes keeping them clean, fed and exercised and later structures. These establish useful care-loop references; they do not establish that every mobile-game mechanic appeared in the episode.
+
+- https://about.netflix.com/en/news/experience-black-mirror-like-never-before-introducing-the-long-lost-game
+- https://www.netflix.com/tudum/articles/black-mirror-thronglets-mobile-game-news
+
+Visual episode references inspected during implementation:
+
+- https://cdn.thetab.com/wp-content/uploads/2025/04/22160658/VS-Netflix-BlackMirrorPlaything-2206.jpg
+- https://tvobsessive.com/wp-content/smush-webp/2025/04/black-mirror-plaything-throng-700x461.jpg.webp
+
+Downloaded reference images are research scratch files, not shipped assets. Sprite pixel maps were authored in code. One egg, bathing/play, construction and self-created hierarchy remain planned; this milestone does not claim them as implemented.
