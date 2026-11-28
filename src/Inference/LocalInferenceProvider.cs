@@ -26,121 +26,190 @@ public sealed record ModelProfile
             throw new InvalidDataException("Invalid model profile: " + RegistryId);
     }
 }
+public sealed class ModelResponseException(string category,string stage,string message) : Exception(category+" ["+stage+"]: "+message)
+{
+    public string Category {get;}=category;
+    public string Stage {get;}=stage;
+}
+public sealed record ModelFailure(string Category,string Stage,string Message);
+
 public sealed class LocalInferenceProvider : IInferenceProvider
 {
-    private static readonly HttpClient Http = new() { Timeout = Timeout.InfiniteTimeSpan };
-    private readonly Dictionary<string, ModelProfile> _profiles;
-    private readonly Dictionary<string, SemaphoreSlim> _limits;
-    private long _completed, _failed, _outputTokens;
+    private static readonly HttpClient SharedHttp=new(){Timeout=Timeout.InfiniteTimeSpan};
+    private readonly HttpClient _http;
+    private readonly Dictionary<string,ModelProfile> _profiles;
+    private readonly Dictionary<string,SemaphoreSlim> _limits;
+    private readonly ConcurrentDictionary<string,long> _failureReasons=new(),_responseFailures=new();
+    private long _completed,_failed,_httpRequests,_discoveryRequests,_retries,_outputTokens,_inputTokens,_reasoningTokens,_inputUsageResponses,_outputUsageResponses,_reasoningUsageResponses;
     private double _lastLatency;
-    public string Label => "LIVE · configured API · individual creature cognition";
-    public long Completed => Interlocked.Read(ref _completed);
-    public long Failed => Interlocked.Read(ref _failed);
-    public long OutputTokens => Interlocked.Read(ref _outputTokens);
-    public double LastLatencyMs => Volatile.Read(ref _lastLatency);
-    public LocalInferenceProvider(IEnumerable<ModelProfile> profiles)
+    private ModelFailure? _lastFailure;
+    public string Label=>"LIVE · configured API · individual creature cognition";
+    public long Completed=>Interlocked.Read(ref _completed);
+    public long Failed=>Interlocked.Read(ref _failed);
+    /// <summary>Actual chat-completion POST attempts, including explicitly counted retries.</summary>
+    public long HttpRequests=>Interlocked.Read(ref _httpRequests);
+    public long DiscoveryRequests=>Interlocked.Read(ref _discoveryRequests);
+    public long Retries=>Interlocked.Read(ref _retries);
+    /// <summary>Known provider-reported subtotal; use TotalOutputTokens for an exact complete total.</summary>
+    public long OutputTokens=>Interlocked.Read(ref _outputTokens);
+    public long ReportedInputTokens=>Interlocked.Read(ref _inputTokens);
+    public long? InputTokens=>Interlocked.Read(ref _inputUsageResponses)==HttpRequests?ReportedInputTokens:null;
+    public long? TotalOutputTokens=>Interlocked.Read(ref _outputUsageResponses)==HttpRequests?OutputTokens:null;
+    public long? ReasoningTokens=>Interlocked.Read(ref _reasoningUsageResponses)==HttpRequests?Interlocked.Read(ref _reasoningTokens):null;
+    public IReadOnlyDictionary<string,long> FailureReasons=>new Dictionary<string,long>(_failureReasons);
+    public IReadOnlyDictionary<string,long> ResponseFailures=>new Dictionary<string,long>(_responseFailures);
+    public ModelFailure? LastFailure=>Volatile.Read(ref _lastFailure);
+    public double LastLatencyMs=>Volatile.Read(ref _lastLatency);
+    public LocalInferenceProvider(IEnumerable<ModelProfile> profiles,HttpClient? httpClient=null)
     {
-        _profiles = profiles.ToDictionary(p => p.RegistryId);
-        if (_profiles.Count != 2) throw new InvalidDataException("Two valid local model profiles are required.");
-        foreach(var profile in _profiles.Values) profile.Validate();
-        _limits = _profiles.ToDictionary(p => p.Key, p => new SemaphoreSlim(p.Value.ConcurrencyLimit));
+        _http=httpClient??SharedHttp;_profiles=profiles.ToDictionary(p=>p.RegistryId);
+        if(_profiles.Count!=2)throw new InvalidDataException("Two valid local model profiles are required.");
+        foreach(var profile in _profiles.Values)profile.Validate();
+        _limits=_profiles.ToDictionary(p=>p.Key,p=>new SemaphoreSlim(p.Value.ConcurrencyLimit));
     }
-    public static ModelProfile[] LoadProfiles(string directory) => Directory.GetFiles(directory, "*.json").Select(path => JsonSerializer.Deserialize<ModelProfile>(File.ReadAllText(path), new JsonSerializerOptions { PropertyNameCaseInsensitive = true }) ?? throw new InvalidDataException(path)).ToArray();
+    public static ModelProfile[] LoadProfiles(string directory)=>Directory.GetFiles(directory,"*.json").Select(path=>JsonSerializer.Deserialize<ModelProfile>(File.ReadAllText(path),new JsonSerializerOptions{PropertyNameCaseInsensitive=true})??throw new InvalidDataException(path)).ToArray();
     public async Task ValidateAsync(CancellationToken token)
     {
-        foreach (var group in _profiles.Values.GroupBy(p => p.Endpoint))
+        foreach(var group in _profiles.Values.GroupBy(p=>p.Endpoint))
         {
-            using var timeout = CancellationTokenSource.CreateLinkedTokenSource(token); timeout.CancelAfter(TimeSpan.FromSeconds(5));
-            using var response = await Http.GetAsync(group.Key.TrimEnd('/') + "/models", timeout.Token); response.EnsureSuccessStatusCode();
-            using var json = JsonDocument.Parse(await response.Content.ReadAsStringAsync(timeout.Token));
-            var ids = json.RootElement.GetProperty("data").EnumerateArray().Select(m => m.GetProperty("id").GetString()).ToHashSet();
-            foreach (var profile in group) if (!ids.Contains(profile.ApiModelId)) throw new InvalidOperationException($"Bionic does not list required model {profile.ApiModelId}. Load it before entering the world.");
+            using var timeout=CancellationTokenSource.CreateLinkedTokenSource(token);timeout.CancelAfter(TimeSpan.FromSeconds(5));
+            Interlocked.Increment(ref _discoveryRequests);
+            using var response=await _http.GetAsync(group.Key.TrimEnd('/')+"/models",timeout.Token);response.EnsureSuccessStatusCode();
+            using var json=JsonDocument.Parse(await response.Content.ReadAsStringAsync(timeout.Token));
+            var ids=json.RootElement.GetProperty("data").EnumerateArray().Select(m=>m.GetProperty("id").GetString()).ToHashSet();
+            foreach(var profile in group)if(!ids.Contains(profile.ApiModelId))throw new InvalidOperationException("Bionic does not list required model "+profile.ApiModelId+". Load it before entering the world.");
         }
     }
-    public async Task<Decision> DecideAsync(DecisionContext context, CancellationToken cancellationToken)
+    public async Task<Decision> DecideAsync(DecisionContext context,CancellationToken cancellationToken)
     {
-        var profile = _profiles[context.ModelProfile];
-        using var timeout = CancellationTokenSource.CreateLinkedTokenSource(cancellationToken); timeout.CancelAfter(TimeSpan.FromSeconds(profile.RequestTimeoutSeconds));
-        var limiter = _limits[profile.RegistryId];
-        await limiter.WaitAsync(timeout.Token);
-        var timer = Stopwatch.StartNew();
+        var profile=_profiles[context.ModelProfile];
+        using var timeout=CancellationTokenSource.CreateLinkedTokenSource(cancellationToken);timeout.CancelAfter(TimeSpan.FromSeconds(profile.RequestTimeoutSeconds));
+        var limiter=_limits[profile.RegistryId];bool entered=false;var timer=Stopwatch.StartNew();
         try
         {
+            await limiter.WaitAsync(timeout.Token);entered=true;
+            Decision decision;
             if(context.ConversationMode)
             {
-                if(context.Nearby==null)throw new InvalidDataException("Conversation partner is missing.");
-                string reply=await RequestSpeechAsync(context,profile,timeout.Token);
-                Interlocked.Increment(ref _completed);Volatile.Write(ref _lastLatency,timer.Elapsed.TotalMilliseconds);
-                return new("speak",context.Position,"Answering "+context.Nearby.Name+".",context.Nearby.Id,reply);
+                if(context.Nearby==null)throw new ModelResponseException("MissingContext","speech","Conversation partner is missing.");
+                var reply=await RequestSpeechAsync(context,profile,timeout.Token);
+                decision=new(reply.Leave?"leave":"speak",context.Position,reply.Leave?"I am leaving this conversation.":"Speaking with the group.",reply.Recipient,reply.Speech);
             }
-            var actions = new List<string> { "explore", "wait" };
-            if (context.Energy < 95) actions.Insert(1,"sleep");
-            if (context.NearestFood != null) actions.Insert(context.Hunger > 45 ? 0 : 1,"eat");
-            if (context.Nearby != null && context.SocialOpportunity) actions.Insert(context.Hunger <= 45 ? 0 : 1,"speak");
-            if (context.Energy < 25) { actions.Remove("sleep"); actions.Insert(0,"sleep"); }
-            if(context.WorkOpportunity && context.Energy>=25)actions.Insert(context.Hunger>60?1:0,"work");
-            if(context.Economy!=null)for(int i=0;i<context.Economy.Count;i++)actions.Add("item"+i);
-            string prompt = $"You are {context.Name}, a {context.Species} Frong.\nHunger {(int)context.Hunger}/100 (100=starving). Energy {(int)context.Energy}/100 (0=exhausted).\n" +
-                (context.NearestFood != null ? "Food is available: eat relieves hunger.\n" : "No food seen.\n") +
-                (context.Nearby != null ? $"Nearby: {context.Nearby.Name}. Speak lets you talk to them.\n" : "Nobody nearby.\n") +
-                (context.RecentMemory == null ? "" : "Recent memory: " + context.RecentMemory + "\n") +
-                (context.Awareness.Length==0?"":"Noticed locally: "+context.Awareness+"\n")+context.Personality+"\n"+
-                context.Possessions+"\n"+(context.Economy==null?"":string.Join("\n",context.Economy.Select((o,i)=>"item"+i+": "+o.Label)))+"\n"+
-                (context.WorkOpportunity?"Work is available: gather marked timber or help at a building.\n":"") +
-                "Explore discovers your surroundings; sleep restores energy; wait stays still.\nAvailable actions: " + string.Join(", ",actions) + ".\nChoose your next action.";
-            var body = new
+            else
             {
-                model = profile.ApiModelId,
-                messages = new[] { new { role = "system", content = "You are a small living creature making your own choices. Reply only JSON with action. /no_think" }, new { role = "user", content = prompt } },
-                temperature = profile.Temperature, top_p = profile.TopP, max_tokens = profile.EnableThinking?profile.MaxOutputTokens:Math.Min(32,profile.MaxOutputTokens), stream = false,
-                reasoning_effort = profile.EnableThinking ? "low" : "none", enable_thinking = profile.EnableThinking, chat_template_kwargs = new { enable_thinking = profile.EnableThinking },
-                response_format = new { type = "json_schema", json_schema = new { name = "frong_action", strict = true, schema = new { type = "object", properties = new { action = new { type = "string", @enum = actions } }, required = new[] { "action" }, additionalProperties = false } } }
-            };
-            using var response = await Http.PostAsJsonAsync(profile.Endpoint.TrimEnd('/') + "/chat/completions", body, timeout.Token);
-            response.EnsureSuccessStatusCode();
-            using var json = JsonDocument.Parse(await response.Content.ReadAsStringAsync(timeout.Token));
-            var root = json.RootElement;
-            if (root.GetProperty("model").GetString() != profile.ApiModelId) throw new InvalidDataException("Server returned a different model; refusing substitution.");
-            var choice = root.GetProperty("choices")[0];
-            if (choice.GetProperty("finish_reason").GetString() == "length") throw new InvalidDataException("Truncated model response.");
-            string content = choice.GetProperty("message").GetProperty("content").GetString() ?? "";
-            using var parsed = JsonDocument.Parse(content);
-            string action = parsed.RootElement.GetProperty("action").GetString() ?? "";
-            if (!actions.Contains(action)) throw new InvalidDataException("Unavailable action.");
-            string speech = "";
-            if (action == "speak")
-            {
-                speech=await RequestSpeechAsync(context,profile,timeout.Token);
+                var actions=AvailableActions(context);
+                string prompt=ActionPrompt(context,actions);
+                string action=await RequestStructuredAsync(profile,"action",profile.EnableThinking?profile.MaxOutputTokens:Math.Min(32,profile.MaxOutputTokens),(budget,retry)=>new
+                {
+                    model=profile.ApiModelId,messages=new[]{new{role="system",content="You are a small living creature making your own choices. Reply exactly JSON with one action field. /no_think"},new{role="user",content=prompt+(retry?"\nReturn one allowed action in complete JSON. No explanation.":"")}},
+                    temperature=retry?0:profile.Temperature,top_p=profile.TopP,max_tokens=budget,stream=false,reasoning_effort=profile.EnableThinking?"low":"none",enable_thinking=profile.EnableThinking,chat_template_kwargs=new{enable_thinking=profile.EnableThinking},
+                    response_format=new{type="json_schema",json_schema=new{name="frong_action",strict=true,schema=new{type="object",properties=new{action=new{type="string",@enum=actions}},required=new[]{"action"},additionalProperties=false}}}
+                },content=>
+                {
+                    if(content.ValueKind!=JsonValueKind.Object||content.EnumerateObject().Count()!=1||!content.TryGetProperty("action",out var value)||value.ValueKind!=JsonValueKind.String)throw new ModelResponseException("InvalidResponse","action","Expected exactly one string action field.");
+                    string chosen=value.GetString()??"";if(!actions.Contains(chosen))throw new ModelResponseException("UnavailableAction","action","The model selected an action that was not offered.");return chosen;
+                },timeout.Token);
+                string speech="";Guid? recipient=null;
+                if(action=="speak")
+                {
+                    if(context.Nearby==null)throw new ModelResponseException("MissingContext","speech","No nearby recipient is available.");
+                    var reply=await RequestSpeechAsync(context,profile,timeout.Token);speech=reply.Speech;recipient=context.Nearby.Id;
+                }
+                decision=new(action,action=="eat"?context.NearestFood!.Value:action=="explore"?context.ExploreTarget:context.Position,"Chose to "+action+" through "+profile.ApiModelId+".",recipient,speech);
             }
-            if (speech.Length > 100 || (action == "speak" && speech.Length == 0)) throw new InvalidDataException("Invalid speech.");
-            if (root.TryGetProperty("usage", out var usage) && usage.TryGetProperty("completion_tokens", out var tokens)) Interlocked.Add(ref _outputTokens, tokens.GetInt32());
-            Interlocked.Increment(ref _completed); Volatile.Write(ref _lastLatency, timer.Elapsed.TotalMilliseconds);
-            return new(action, action == "eat" ? context.NearestFood!.Value : action == "explore" ? context.ExploreTarget : context.Position, "Chose to " + action + " through " + profile.ApiModelId + ".", action == "speak" ? context.Nearby?.Id : null, speech);
+            Interlocked.Increment(ref _completed);return decision;
         }
-        catch { Interlocked.Increment(ref _failed); throw; }
-        finally { limiter.Release(); }
-    }
-    private async Task<string> RequestSpeechAsync(DecisionContext context,ModelProfile profile,CancellationToken token)
-    {
-        string prompt="You are "+context.Name+", a "+context.Species+" Frong, speaking to "+context.Nearby!.Name+".\n"+
-            (context.ConversationMessage is {} heard?"They said: "+heard+"\n":"Start a friendly conversation.\n")+
-            (context.RecentMemory is {} memory?"Your memory: "+memory+"\n":"")+
-            (context.Awareness.Length==0?"":"What you know: "+context.Awareness+"\n")+context.Personality+"\n"+
-            $"Hunger {(int)context.Hunger}, energy {(int)context.Energy}. Respond naturally in one sentence, at most 12 words.";
-        var body=new
+        catch(Exception error)
         {
-            model=profile.ApiModelId,messages=new[]{new{role="system",content="You are a small living creature. Reply JSON with speech only. /no_think"},new{role="user",content=prompt}},
-            temperature=profile.Temperature,top_p=profile.TopP,max_tokens=profile.EnableThinking?profile.MaxOutputTokens:Math.Min(64,profile.MaxOutputTokens),
-            stream=false,reasoning_effort=profile.EnableThinking?"low":"none",enable_thinking=profile.EnableThinking,chat_template_kwargs=new{enable_thinking=profile.EnableThinking},
-            response_format=new{type="json_schema",json_schema=new{name="frong_speech",strict=true,schema=new{type="object",properties=new{speech=new{type="string",maxLength=100}},required=new[]{"speech"},additionalProperties=false}}}
-        };
-        using var response=await Http.PostAsJsonAsync(profile.Endpoint.TrimEnd('/')+"/chat/completions",body,token);response.EnsureSuccessStatusCode();
-        using var json=JsonDocument.Parse(await response.Content.ReadAsStringAsync(token));var root=json.RootElement;
-        if(root.TryGetProperty("usage",out var usage) && usage.TryGetProperty("completion_tokens",out var count))Interlocked.Add(ref _outputTokens,count.GetInt32());
-        if(root.GetProperty("model").GetString()!=profile.ApiModelId || root.GetProperty("choices")[0].GetProperty("finish_reason").GetString()=="length")throw new InvalidDataException("Invalid or truncated speech response.");
-        using var parsed=JsonDocument.Parse(root.GetProperty("choices")[0].GetProperty("message").GetProperty("content").GetString()??"");
-        string speech=parsed.RootElement.GetProperty("speech").GetString()?.Trim()??"";
-        if(speech.Length is <1 or >100)throw new InvalidDataException("Invalid speech.");
-        return speech;
+            string category=error is ModelResponseException model?model.Category:error is OperationCanceledException?cancellationToken.IsCancellationRequested?"Cancelled":"Timeout":error is HttpRequestException?"Http":"Other";
+            _failureReasons.AddOrUpdate(category,1,(_,count)=>count+1);Interlocked.Increment(ref _failed);
+            Volatile.Write(ref _lastFailure,new(category,error is ModelResponseException m?m.Stage:"request",error.Message.Length>300?error.Message[..300]:error.Message));throw;
+        }
+        finally{Volatile.Write(ref _lastLatency,timer.Elapsed.TotalMilliseconds);if(entered)limiter.Release();}
     }
+    private static List<string> AvailableActions(DecisionContext context)
+    {
+        var actions=new List<string>{"explore","wait"};
+        if(context.Energy<95)actions.Insert(1,"sleep");
+        if(context.NearestFood!=null)actions.Insert(context.Hunger>45?0:1,"eat");
+        if(context.Nearby!=null&&context.SocialOpportunity)actions.Insert(context.Hunger<=45?0:1,"speak");
+        if(context.Energy<25){actions.Remove("sleep");actions.Insert(0,"sleep");}
+        if(context.WorkOpportunity&&context.Energy>=25)actions.Insert(context.Hunger>60?1:0,"work");
+        if(context.Economy!=null)for(int i=0;i<context.Economy.Count;i++)actions.Add("item"+i);
+        if(context.NearbyConversationId!=null){actions.Add("join");if(!context.Listening)actions.Add("listen");}
+        if(context.Listening)actions.Add("leave");if(context.Concern!=null){actions.Add("inspect");actions.Add("avoid");}return actions;
+    }
+    private static string ActionPrompt(DecisionContext c,List<string> actions)=>$"You are {c.Name}, a {c.Species} Frong.\nHunger {(int)c.Hunger}/100 (100=starving). Energy {(int)c.Energy}/100 (0=exhausted).\n"+
+        (c.NearestFood!=null?"Food is available: eat relieves hunger.\n":"No food seen.\n")+(c.Nearby!=null?"Nearby: "+c.Nearby.Name+". Speak lets you talk to them.\n":"Nobody nearby.\n")+
+        (c.RecentMemory==null?"":"Recent memory: "+c.RecentMemory+"\n")+(c.Awareness.Length==0?"":"Noticed locally: "+c.Awareness+"\n")+c.Personality+"\n"+c.Possessions+"\n"+
+        (c.Economy==null?"":string.Join("\n",c.Economy.Select((o,i)=>"item"+i+": "+o.Label)))+"\n"+(c.NearbyConversationId!=null?"A nearby group is talking: join them or listen quietly.\n":"")+
+        (c.Concern!=null?"You may inspect the worrying event, avoid its location, tell someone, or continue your day.\n":"")+(c.WorkOpportunity?"Work is available: gather marked timber or help at a building.\n":"")+
+        "Explore discovers your surroundings; sleep restores energy; wait stays still.\nAvailable actions: "+string.Join(", ",actions)+".\nChoose your next action.";
+    private Task<(string Speech,bool Leave,Guid? Recipient)> RequestSpeechAsync(DecisionContext c,ModelProfile profile,CancellationToken token)
+    {
+        var people=(c.GroupMembers??new[]{c.Nearby!}).Where(p=>p!=null&&p.Id!=c.CreatureId).ToArray();string[] recipients=new[]{"all"}.Concat(people.Select((p,i)=>"p"+i)).ToArray();
+        string prompt="You are "+c.Name+", a "+c.Species+" Frong, speaking to "+c.Nearby!.Name+".\n"+(c.ConversationMessage is {} heard?"They said: "+heard+"\n":"Start a friendly conversation.\n")+
+            (c.RecentMemory is {} memory?"Your memory: "+memory+"\n":"")+(c.Awareness.Length==0?"":"What you know: "+c.Awareness+"\n")+c.Personality+"\n"+
+            "Recipients: all = whole group; "+string.Join(", ",people.Select((p,i)=>"p"+i+" = "+p.Name))+".\n"+(c.ConversationMode?"You may leave if uninterested, hungry, tired or afraid: leave true with empty speech. Otherwise leave false.\n":"You are starting a conversation. Set leave false.\n")+
+            $"Hunger {(int)c.Hunger}, energy {(int)c.Energy}. One short natural sentence, no more than 12 words and 100 characters.";
+        int initial=profile.EnableThinking?profile.MaxOutputTokens:Math.Min(96,profile.MaxOutputTokens);
+        return RequestStructuredAsync(profile,"speech",initial,(budget,retry)=>new
+        {
+            model=profile.ApiModelId,messages=new[]{new{role="system",content="You are a small living creature. Reply complete JSON with speech, leave and to fields. /no_think"},new{role="user",content=prompt+(retry?"\nPrevious output was incomplete or malformed. Reply with the three JSON fields and a very short sentence.":"")}},
+            temperature=retry?0:profile.Temperature,top_p=profile.TopP,max_tokens=budget,stream=false,reasoning_effort=profile.EnableThinking?"low":"none",enable_thinking=profile.EnableThinking,chat_template_kwargs=new{enable_thinking=profile.EnableThinking},
+            response_format=new{type="json_schema",json_schema=new{name="frong_speech",strict=true,schema=new{type="object",properties=new{speech=new{type="string",maxLength=100},leave=new{type="boolean",@enum=c.ConversationMode?new[]{false,true}:new[]{false}},to=new{type="string",@enum=recipients}},required=new[]{"speech","leave","to"},additionalProperties=false}}}
+        },content=>
+        {
+            if(content.ValueKind!=JsonValueKind.Object||content.EnumerateObject().Count()!=3||!content.TryGetProperty("speech",out var speechValue)||speechValue.ValueKind!=JsonValueKind.String||!content.TryGetProperty("leave",out var leaveValue)||leaveValue.ValueKind is not(JsonValueKind.True or JsonValueKind.False)||!content.TryGetProperty("to",out var toValue)||toValue.ValueKind!=JsonValueKind.String)throw new ModelResponseException("InvalidResponse","speech","Expected string speech, boolean leave and string to fields.");
+            string speech=speechValue.GetString()?.Trim()??"",to=toValue.GetString()??"";bool leave=leaveValue.GetBoolean();
+            if(speech.Length>100)throw new ModelResponseException("InvalidSpeech","speech","Visible speech exceeds the 100 character limit.");
+            if(!leave&&speech.Length<1)throw new ModelResponseException("InvalidSpeech","speech","A speaking response contains no visible speech.");
+            if(leave&&!c.ConversationMode)throw new ModelResponseException("InvalidSpeech","speech","Leaving was not offered while starting a conversation.");
+            if(!recipients.Contains(to))throw new ModelResponseException("UnavailableAction","speech","The model selected an unavailable speech recipient.");
+            Guid? recipient=to=="all"?null:people[Array.IndexOf(recipients,to)-1].Id;return(speech,leave,recipient);
+        },token);
+    }
+    private async Task<T> RequestStructuredAsync<T>(ModelProfile profile,string stage,int initialBudget,Func<int,bool,object> body,Func<JsonElement,T> parse,CancellationToken token)
+    {
+        int budget=initialBudget;
+        for(int attempt=0;;attempt++)
+        {
+            try
+            {
+                Interlocked.Increment(ref _httpRequests);
+                using var response=await _http.PostAsJsonAsync(profile.Endpoint.TrimEnd('/')+"/chat/completions",body(budget,attempt>0),token);
+                response.EnsureSuccessStatusCode();
+                using var envelope=ParseJson(await response.Content.ReadAsStringAsync(token),stage);
+                var root=envelope.RootElement;RecordUsage(root);
+                if(root.ValueKind!=JsonValueKind.Object)throw new ModelResponseException("InvalidResponse",stage,"Expected an object completion envelope.");
+                if(!root.TryGetProperty("model",out var model)||model.ValueKind!=JsonValueKind.String)throw new ModelResponseException("InvalidResponse",stage,"The server omitted the model identifier.");
+                if(model.GetString()!=profile.ApiModelId)throw new ModelResponseException("ModelMismatch",stage,"The server returned a different model; substitution was refused.");
+                if(!root.TryGetProperty("choices",out var choices)||choices.ValueKind!=JsonValueKind.Array||choices.GetArrayLength()!=1)throw new ModelResponseException("InvalidResponse",stage,"Expected exactly one completion choice.");
+                var choice=choices[0];
+                if(choice.ValueKind!=JsonValueKind.Object)throw new ModelResponseException("InvalidResponse",stage,"Expected an object completion choice.");
+                if(!choice.TryGetProperty("finish_reason",out var finish)||finish.ValueKind!=JsonValueKind.String)throw new ModelResponseException("InvalidResponse",stage,"The completion has no finish reason.");
+                if(finish.GetString()=="length")throw new ModelResponseException("TruncatedModelResponse",stage,"The completion exhausted its "+budget+" token output budget.");
+                if(finish.GetString()!="stop")throw new ModelResponseException("InvalidResponse",stage,"Unsupported completion finish reason: "+finish.GetString());
+                if(choice.ValueKind!=JsonValueKind.Object||!choice.TryGetProperty("message",out var message)||message.ValueKind!=JsonValueKind.Object||!message.TryGetProperty("content",out var content)||content.ValueKind!=JsonValueKind.String)throw new ModelResponseException("InvalidResponse",stage,"The completion contains no visible string content.");
+                using var parsed=ParseJson(content.GetString()??"",stage);return parse(parsed.RootElement);
+            }
+            catch(ModelResponseException error)
+            {
+                _responseFailures.AddOrUpdate(error.Category,1,(_,count)=>count+1);
+                bool retryable=error.Category=="InvalidJson"||(error.Category=="TruncatedModelResponse"&&budget<profile.MaxOutputTokens);
+                if(attempt>0||!retryable)throw;
+                Interlocked.Increment(ref _retries);budget=profile.MaxOutputTokens;
+            }
+        }
+    }
+    private static JsonDocument ParseJson(string content,string stage)
+    {try{return JsonDocument.Parse(content);}catch(JsonException){throw new ModelResponseException("InvalidJson",stage,"The visible response was not complete JSON.");}}
+    private void RecordUsage(JsonElement root)
+    {
+        if(root.ValueKind!=JsonValueKind.Object||!root.TryGetProperty("usage",out var usage)||usage.ValueKind!=JsonValueKind.Object)return;
+        if(ReportedCount(usage,"prompt_tokens") is {} input){Interlocked.Add(ref _inputTokens,input);Interlocked.Increment(ref _inputUsageResponses);}
+        if(ReportedCount(usage,"completion_tokens") is {} output){Interlocked.Add(ref _outputTokens,output);Interlocked.Increment(ref _outputUsageResponses);}
+        if(usage.TryGetProperty("completion_tokens_details",out var details)&&details.ValueKind==JsonValueKind.Object&&ReportedCount(details,"reasoning_tokens") is {} reasoning){Interlocked.Add(ref _reasoningTokens,reasoning);Interlocked.Increment(ref _reasoningUsageResponses);}
+    }
+    private static long? ReportedCount(JsonElement usage,string name)=>usage.TryGetProperty(name,out var value)&&value.ValueKind==JsonValueKind.Number&&value.TryGetInt64(out long count)&&count>=0?count:null;
 }

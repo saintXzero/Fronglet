@@ -1,0 +1,69 @@
+{
+  "kind": "targeted-independent-conversation-provider-check",
+  "models": [
+    {
+      "RegistryId": "ground-default",
+      "ApiModelId": "qwen2.5-0.5b-instruct",
+      "MaxOutputTokens": 120,
+      "ConcurrencyLimit": 4
+    },
+    {
+      "RegistryId": "sun-default",
+      "ApiModelId": "qwen3.5-0.8b-artemis",
+      "MaxOutputTokens": 120,
+      "ConcurrencyLimit": 4
+    }
+  ],
+  "samples": [
+    {
+      "population": 2,
+      "wallSeconds": 1.1742057,
+      "decisions": 6,
+      "completed": 6,
+      "failed": 0,
+      "HttpRequests": 6,
+      "DiscoveryRequests": 1,
+      "Retries": 0,
+      "FailureReasons": {},
+      "ResponseFailures": {},
+      "InputTokens": 1119,
+      "TotalOutputTokens": 235,
+      "reportedOutputTokens": 235,
+      "ReasoningTokens": 0,
+      "errors": {},
+      "speechSamples": [
+        "speak: Check-0 said berries near water were good to explore. Would you like to go there?",
+        "speak: I am Check-0. I am a ground Frong who lives near the water. Could you assist me in gathering berries",
+        "speak: You found some berries near the water? Would you like to explore together?",
+        "speak: Check-0 found some berries near the water.",
+        "leave: Check-Neighbor said berries are near the water. You can explore if you want.",
+        "leave: I\u0027ll check the berries near the water. How do you find them?"
+      ]
+    },
+    {
+      "population": 10,
+      "wallSeconds": 3.1657299,
+      "decisions": 30,
+      "completed": 30,
+      "failed": 0,
+      "HttpRequests": 30,
+      "DiscoveryRequests": 1,
+      "Retries": 0,
+      "FailureReasons": {},
+      "ResponseFailures": {},
+      "InputTokens": 7275,
+      "TotalOutputTokens": 1146,
+      "reportedOutputTokens": 1146,
+      "ReasoningTokens": 0,
+      "errors": {},
+      "speechSamples": [
+        "speak: Hey Check-9! We found berries near the water! Would you like to explore?",
+        "leave: I\u0027m not hungry yet. I like exploring.",
+        "speak: Check-0 says, \u0027I found berries near the water. Would you like to explore?\u0027. Check-Neighbor agrees.",
+        "leave: I hear your berry request, Check-Neighbor. But I am tired of the forest floor with no one to share a",
+        "speak: I\u0027d love to help you find berries near the water! I\u0027ll keep my friend\u0027s timber gathering in mind.",
+        "leave: I can find berries near the water."
+      ]
+    }
+  ]
+}
