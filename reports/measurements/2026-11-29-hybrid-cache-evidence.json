@@ -1,0 +1,155 @@
+{
+  "description": "Filtered local runtime evidence during the initial concurrent Normal soak. Diagnostic messages only, not prompt text. Cache exhaustion is directly observed; exact allocator cause is not established.",
+  "samples": [
+    {
+      "model": "qwen3.5-0.8b-artemis",
+      "engineVersion": "2.83.0",
+      "message": "1.01.053.685 I slot print_timing: id  2 | task 3786 | prompt eval time =      75.42 ms /   430 tokens (    0.18 ms per token,  5701.71 tokens per second)\r\n1.01.053.691 I slot print_timing: id  2 | task 3786 |        eval time =      85.68 ms /    12 tokens (    7.79 ms per token,   128.38 tokens per second)\r\n1.01.053.691 I slot print_timing: id  2 | task 3786 |       total time =     161.10 ms /   442 tokens\r\n1.01.053.692 I slot print_timing: id  2 | task 3786 |    graphs reused =       1735\r\n1.01.053.693 I slot print_timing: id  2 | task 3786 |   graph reallocs =          0    /     0        (same size) / (changed size)\r\n1.01.053.732 I slot      release: id  2 | task 3786 | stop processing: n_tokens = 441, truncated = 0"
+    },
+    {
+      "model": "qwen3.5-0.8b-artemis",
+      "engineVersion": "2.83.0",
+      "message": "1.01.236.269 E init_batch: failed to prepare attention ubatches\r\n1.01.236.278 W decode: failed to find a memory slot for batch of size 515\r\n1.01.236.305 W srv        decode: failed to find free space in the KV cache, retrying with smaller batch size, off = 0, n_batch = 1024, ret = 1"
+    },
+    {
+      "model": "qwen3.5-0.8b-artemis",
+      "engineVersion": "2.83.0",
+      "message": "1.01.236.733 E init_batch: failed to prepare attention ubatches\r\n1.01.236.739 W decode: failed to find a memory slot for batch of size 515\r\n1.01.236.763 W srv        decode: failed to find free space in the KV cache, retrying with smaller batch size, off = 0, n_batch = 512, ret = 1\r\n1.01.237.144 E init_batch: failed to prepare attention ubatches\r\n1.01.237.150 W decode: failed to find a memory slot for batch of size 512\r\n1.01.237.170 W srv        decode: failed to find free space in the KV cache, retrying with smaller batch size, off = 0, n_batch = 256, ret = 1"
+    },
+    {
+      "model": "qwen3.5-0.8b-artemis",
+      "engineVersion": "2.83.0",
+      "message": "1.01.261.063 E init_batch: failed to prepare attention ubatches\r\n1.01.261.069 W decode: failed to find a memory slot for batch of size 259\r\n1.01.261.093 W srv        decode: failed to find free space in the KV cache, retrying with smaller batch size, off = 256, n_batch = 1024, ret = 1\r\n1.01.261.190 E init_batch: failed to prepare attention ubatches\r\n1.01.261.193 W decode: failed to find a memory slot for batch of size 259\r\n1.01.261.208 W srv        decode: failed to find free space in the KV cache, retrying with smaller batch size, off = 256, n_batch = 512, ret = 1\r\n1.01.261.301 E init_batch: failed to prepare attention ubatches\r\n1.01.261.304 W decode: failed to find a memory slot for batch of size 259\r\n1.01.261.318 W srv        decode: failed to find free space in the KV cache, retrying with smaller batch size, off = 256, n_batch = 256, ret = 1\r\n1.01.261.411 E init_batch: failed to prepare attention ubatches\r\n1.01.261.414 W decode: failed to find a memory slot for batch of size 256\r\n1.01.261.427 W srv        decode: failed to find free space in the KV cache, retrying with smaller batch size, off = 256, n_batch = 128, ret = 1"
+    },
+    {
+      "model": "qwen3.5-0.8b-artemis",
+      "engineVersion": "2.83.0",
+      "message": "1.01.273.152 E init_batch: failed to prepare attention ubatches\r\n1.01.273.157 W decode: failed to find a memory slot for batch of size 131\r\n1.01.273.176 W srv        decode: failed to find free space in the KV cache, retrying with smaller batch size, off = 384, n_batch = 1024, ret = 1"
+    },
+    {
+      "model": "qwen3.5-0.8b-artemis",
+      "engineVersion": "2.83.0",
+      "message": "1.01.273.234 E init_batch: failed to prepare attention ubatches\r\n1.01.273.237 W decode: failed to find a memory slot for batch of size 131\r\n1.01.273.251 W srv        decode: failed to find free space in the KV cache, retrying with smaller batch size, off = 384, n_batch = 512, ret = 1\r\n1.01.273.306 E init_batch: failed to prepare attention ubatches\r\n1.01.273.309 W decode: failed to find a memory slot for batch of size 131\r\n1.01.273.324 W srv        decode: failed to find free space in the KV cache, retrying with smaller batch size, off = 384, n_batch = 256, ret = 1\r\n1.01.273.379 E init_batch: failed to prepare attention ubatches\r\n1.01.273.382 W decode: failed to find a memory slot for batch of size 131\r\n1.01.273.396 W srv        decode: failed to find free space in the KV cache, retrying with smaller batch size, off = 384, n_batch = 128, ret = 1\r\n1.01.273.450 E init_batch: failed to prepare attention ubatches\r\n1.01.273.453 W decode: failed to find a memory slot for batch of size 128\r\n1.01.273.467 W srv        decode: failed to find free space in the KV cache, retrying with smaller batch size, off = 384, n_batch = 64, ret = 1\r\n1.01.273.505 E init_batch: failed to prepare attention ubatches\r\n1.01.273.508 W decode: failed to find a memory slot for batch of size 64\r\n1.01.273.522 W srv        decode: failed to find free space in the KV cache, retrying with smaller batch size, off = 384, n_batch = 32, ret = 1\r\n1.01.273.548 E init_batch: failed to prepare attention ubatches\r\n1.01.273.550 W decode: failed to find a memory slot for batch of size 32\r\n1.01.273.573 W srv        decode: failed to find free space in the KV cache, retrying with smaller batch size, off = 384, n_batch = 16, ret = 1"
+    },
+    {
+      "model": "qwen3.5-0.8b-artemis",
+      "engineVersion": "2.83.0",
+      "message": "1.01.280.019 E init_batch: failed to prepare attention ubatches\r\n1.01.280.024 W decode: failed to find a memory slot for batch of size 115\r\n1.01.280.047 W srv        decode: failed to find free space in the KV cache, retrying with smaller batch size, off = 400, n_batch = 1024, ret = 1\r\n1.01.280.111 E init_batch: failed to prepare attention ubatches\r\n1.01.280.115 W decode: failed to find a memory slot for batch of size 115\r\n1.01.280.133 W srv        decode: failed to find free space in the KV cache, retrying with smaller batch size, off = 400, n_batch = 512, ret = 1\r\n1.01.280.187 E init_batch: failed to prepare attention ubatches\r\n1.01.280.190 W decode: failed to find a memory slot for batch of size 115\r\n1.01.280.203 W srv        decode: failed to find free space in the KV cache, retrying with smaller batch size, off = 400, n_batch = 256, ret = 1\r\n1.01.280.252 E init_batch: failed to prepare attention ubatches\r\n1.01.280.255 W decode: failed to find a memory slot for batch of size 115\r\n1.01.280.267 W srv        decode: failed to find free space in the KV cache, retrying with smaller batch size, off = 400, n_batch = 128, ret = 1\r\n1.01.280.314 E init_batch: failed to prepare attention ubatches\r\n1.01.280.316 W decode: failed to find a memory slot for batch of size 115\r\n1.01.280.329 W srv        decode: failed to find free space in the KV cache, retrying with smaller batch size, off = 400, n_batch = 64, ret = 1\r\n1.01.280.366 E init_batch: failed to prepare attention ubatches\r\n1.01.280.368 W decode: failed to find a memory slot for batch of size 64\r\n1.01.280.385 W srv        decode: failed to find free space in the KV cache, retrying with smaller batch size, off = 400, n_batch = 32, ret = 1\r\n1.01.280.450 E init_batch: failed to prepare attention ubatches\r\n1.01.280.455 W decode: failed to find a memory slot for batch of size 32\r\n1.01.280.470 W srv        decode: failed to find free space in the KV cache, retrying with smaller batch size, off = 400, n_batch = 16, ret = 1\r\n1.01.280.511 E init_batch: failed to prepare attention ubatches\r\n1.01.280.515 W decode: failed to find a memory slot for batch of size 16\r\n1.01.280.527 W srv        decode: failed to find free space in the KV cache, retrying with smaller batch size, off = 400, n_batch = 8, ret = 1\r\n1.01.280.560 E init_batch: failed to prepare attention ubatches\r\n1.01.280.564 W decode: failed to find a memory slot for batch of size 8\r\n1.01.280.576 W srv        decode: failed to find free space in the KV cache, retrying with smaller batch size, off = 400, n_batch = 4, ret = 1\r\n1.01.286.576 E init_batch: failed to prepare attention ubatches\r\n1.01.286.580 W decode: failed to find a memory slot for batch of size 111\r\n1.01.286.594 W srv        decode: failed to find free space in the KV cache, retrying with smaller batch size, off = 404, n_batch = 1024, ret = 1\r\n1.01.286.642 E init_batch: failed to prepare attention ubatches\r\n1.01.286.644 W decode: failed to find a memory slot for batch of size 111\r\n1.01.286.657 W srv        decode: failed to find free space in the KV cache, retrying with smaller batch size, off = 404, n_batch = 512, ret = 1\r\n1.01.286.702 E init_batch: failed to prepare attention ubatches\r\n1.01.286.704 W decode: failed to find a memory slot for batch of size 111\r\n1.01.286.717 W srv        decode: failed to find free space in the KV cache, retrying with smaller batch size, off = 404, n_batch = 256, ret = 1\r\n1.01.286.764 E init_batch: failed to prepare attention ubatches\r\n1.01.286.766 W decode: failed to find a memory slot for batch of size 111\r\n1.01.286.778 W srv        decode: failed to find free space in the KV cache, retrying with smaller batch size, off = 404, n_batch = 128, ret = 1\r\n1.01.286.825 E init_batch: failed to prepare attention ubatches\r\n1.01.286.827 W decode: failed to find a memory slot for batch of size 111\r\n1.01.286.839 W srv        decode: failed to find free space in the KV cache, retrying with smaller batch size, off = 404, n_batch = 64, ret = 1\r\n1.01.286.874 E init_batch: failed to prepare attention ubatches\r\n1.01.286.876 W decode: failed to find a memory slot for batch of size 64\r\n1.01.286.893 W srv        decode: failed to find free space in the KV cache, retrying with smaller batch size, off = 404, n_batch = 32, ret = 1\r\n1.01.286.960 E init_batch: failed to prepare attention ubatches\r\n1.01.286.965 W decode: failed to find a memory slot for batch of size 32\r\n1.01.286.984 W srv        decode: failed to find free space in the KV cache, retrying with smaller batch size, off = 404, n_batch = 16, ret = 1\r\n1.01.287.035 E init_batch: failed to prepare attention ubatches\r\n1.01.287.040 W decode: failed to find a memory slot for batch of size 16\r\n1.01.287.053 W srv        decode: failed to find free space in the KV cache, retrying with smaller batch size, off = 404, n_batch = 8, ret = 1\r\n1.01.287.087 E init_batch: failed to prepare attention ubatches\r\n1.01.287.091 W decode: failed to find a memory slot for batch of size 8\r\n1.01.287.103 W srv        decode: failed to find free space in the KV cache, retrying with smaller batch size, off = 404, n_batch = 4, ret = 1\r\n1.01.287.133 E init_batch: failed to prepare attention ubatches\r\n1.01.287.137 W decode: failed to find a memory slot for batch of size 4\r\n1.01.287.148 W srv        decode: failed to find free space in the KV cache, retrying with smaller batch size, off = 404, n_batch = 2, ret = 1\r\n1.01.287.175 E init_batch: failed to prepare attention ubatches\r\n1.01.287.176 W decode: failed to find a memory slot for batch of size 2\r\n1.01.287.196 W srv        decode: failed to find free space in the KV cache, retrying with smaller batch size, off = 404, n_batch = 1, ret = 1\r\n1.01.292.817 E init_batch: failed to prepare attention ubatches\r\n1.01.292.821 W decode: failed to find a memory slot for batch of size 110\r\n1.01.292.835 W srv        decode: failed to find free space in the KV cache, retrying with smaller batch size, off = 405, n_batch = 1024, ret = 1\r\n1.01.292.884 E init_batch: failed to prepare attention ubatches\r\n1.01.292.886 W decode: failed to find a memory slot for batch of size 110\r\n1.01.292.899 W srv        decode: failed to find free space in the KV cache, retrying with smaller batch size, off = 405, n_batch = 512, ret = 1\r\n1.01.292.947 E init_batch: failed to prepare attention ubatches\r\n1.01.292.949 W decode: failed to find a memory slot for batch of size 110\r\n1.01.292.962 W srv        decode: failed to find free space in the KV cache, retrying with smaller batch size, off = 405, n_batch = 256, ret = 1\r\n1.01.293.009 E init_batch: failed to prepare attention ubatches\r\n1.01.293.011 W decode: failed to find a memory slot for batch of size 110\r\n1.01.293.024 W srv        decode: failed to find free space in the KV cache, retrying with smaller batch size, off = 405, n_batch = 128, ret = 1\r\n1.01.293.071 E init_batch: failed to prepare attention ubatches\r\n1.01.293.073 W decode: failed to find a memory slot for batch of size 110\r\n1.01.293.086 W srv        decode: failed to find free space in the KV cache, retrying with smaller batch size, off = 405, n_batch = 64, ret = 1\r\n1.01.293.121 E init_batch: failed to prepare attention ubatches\r\n1.01.293.123 W decode: failed to find a memory slot for batch of size 64\r\n1.01.293.136 W srv        decode: failed to find free space in the KV cache, retrying with smaller batch size, off = 405, n_batch = 32, ret = 1\r\n1.01.293.161 E init_batch: failed to prepare attention ubatches\r\n1.01.293.163 W decode: failed to find a memory slot for batch of size 32\r\n1.01.293.181 W srv        decode: failed to find free space in the KV cache, retrying with smaller batch size, off = 405, n_batch = 16, ret = 1\r\n1.01.293.234 E init_batch: failed to prepare attention ubatches\r\n1.01.293.239 W decode: failed to find a memory slot for batch of size 16\r\n1.01.293.252 W srv        decode: failed to find free space in the KV cache, retrying with smaller batch size, off = 405, n_batch = 8, ret = 1\r\n1.01.293.272 E init_batch: failed to prepare attention ubatches\r\n1.01.293.274 W decode: failed to find a memory slot for batch of size 8\r\n1.01.293.287 W srv        decode: failed to find free space in the KV cache, retrying with smaller batch size, off = 405, n_batch = 4, ret = 1\r\n1.01.293.303 E init_batch: failed to prepare attention ubatches\r\n1.01.293.305 W decode: failed to find a memory slot for batch of size 4\r\n1.01.293.318 W srv        decode: failed to find free space in the KV cache, retrying with smaller batch size, off = 405, n_batch = 2, ret = 1\r\n1.01.293.333 E init_batch: failed to prepare attention ubatches\r\n1.01.293.335 W decode: failed to find a memory slot for batch of size 2\r\n1.01.293.348 W srv        decode: failed to find free space in the KV cache, retrying with smaller batch size, off = 405, n_batch = 1, ret = 1\r\n1.01.293.363 E init_batch: failed to prepare attention ubatches\r\n1.01.293.365 W decode: failed to find a memory slot for batch of size 1\r\n1.01.293.378 E srv        decode: Context size has been exceeded. off = 405, n_batch = 1, ret = 1\r\n1.01.293.380 E srv    send_error: task id = 3781, error: Context size has been exceeded.\r\n1.01.293.387 I slot      release: id  0 | task 3781 | stop processing: n_tokens = 549, truncated = 0\r\n1.01.293.396 W srv          stop: cancel task, id_task = 3781\r\n1.01.295.396 E srv    send_error: task id = 3780, error: Context size has been exceeded.\r\n1.01.295.405 I slot      release: id  1 | task 3780 | stop processing: n_tokens = 513, truncated = 0\r\n1.01.295.415 W srv          stop: cancel task, id_task = 3780\r\n1.01.296.677 E"
+    },
+    {
+      "model": "qwen3.5-0.8b-artemis",
+      "engineVersion": "2.83.0",
+      "message": "srv    send_error: task id = 3805, error: Context size has been exceeded.\r\n1.01.296.683 I slot      release: id  2 | task 3805 | stop processing: n_tokens = 402, truncated = 0\r\n1.01.296.697 W srv          stop: cancel task, id_task = 3805\r\n1.01.298.209 E srv    send_error: task id = 3810, error: Context size has been exceeded.\r\n1.01.298.214 I slot      release: id  3 | task 3810 | stop processing: n_tokens = 694, truncated = 0\r\n1.01.298.223 W srv          stop: cancel task, id_task = 3810\r\n1.01.299.614 E srv  update_slots: decode() failed: Context size has been exceeded."
+    },
+    {
+      "model": "qwen3.5-0.8b-artemis",
+      "engineVersion": "2.83.0",
+      "message": "1.01.516.047 I slot      release: id  0 | task 3819 | stop processing: n_tokens = 466, truncated = 0\r\n1.01.516.063 I slot      release: id  1 | task 3818 | stop processing: n_tokens = 411, truncated = 0\r\n1.01.516.071 I slot      release: id  2 | task 3822 | stop processing: n_tokens = 162, truncated = 0"
+    },
+    {
+      "model": "qwen3.5-0.8b-artemis",
+      "engineVersion": "2.83.0",
+      "message": "0.01.654.861 I slot print_timing: id  0 | task 0 | prompt eval time =      86.68 ms /   380 tokens (    0.23 ms per token,  4383.74 tokens per second)\r\n0.01.654.866 I slot print_timing: id  0 | task 0 |        eval time =      61.41 ms /    13 tokens (    5.12 ms per token,   195.40 tokens per second)\r\n0.01.654.866 I slot print_timing: id  0 | task 0 |       total time =     148.10 ms /   393 tokens\r\n0.01.654.867 I slot print_timing: id  0 | task 0 |    graphs reused =         12\r\n0.01.654.869 I slot print_timing: id  0 | task 0 |   graph reallocs =          0    /     0        (same size) / (changed size)\r\n0.01.654.891 I slot      release: id  0 | task 0 | stop processing: n_tokens = 392, truncated = 0"
+    },
+    {
+      "model": "qwen3.5-0.8b-artemis",
+      "engineVersion": "2.83.0",
+      "message": "0.02.067.907 I slot print_timing: id  0 | task 16 | prompt eval time =      57.79 ms /   457 tokens (    0.13 ms per token,  7908.08 tokens per second)\r\n0.02.067.911 I slot print_timing: id  0 | task 16 |        eval time =     313.93 ms /    48 tokens (    6.68 ms per token,   149.72 tokens per second)\r\n0.02.067.912 I slot print_timing: id  0 | task 16 |       total time =     371.71 ms /   505 tokens\r\n0.02.067.912 I slot print_timing: id  0 | task 16 |    graphs reused =         58\r\n0.02.067.916 I slot print_timing: id  0 | task 16 |   graph reallocs =          0    /     0        (same size) / (changed size)\r\n0.02.067.939 I slot      release: id  0 | task 16 | stop processing: n_tokens = 504, truncated = 0"
+    },
+    {
+      "model": "qwen3.5-0.8b-artemis",
+      "engineVersion": "2.83.0",
+      "message": "0.02.210.231 I slot print_timing: id  0 | task 67 | prompt eval time =      57.83 ms /   382 tokens (    0.15 ms per token,  6605.23 tokens per second)\r\n0.02.210.238 I slot print_timing: id  0 | task 67 |        eval time =      52.35 ms /    13 tokens (    4.36 ms per token,   229.24 tokens per second)\r\n0.02.210.239 I slot print_timing: id  0 | task 67 |       total time =     110.18 ms /   395 tokens\r\n0.02.210.240 I slot print_timing: id  0 | task 67 |    graphs reused =         69\r\n0.02.210.241 I slot print_timing: id  0 | task 67 |   graph reallocs =          0    /     0        (same size) / (changed size)\r\n0.02.210.276 I slot      release: id  0 | task 67 | stop processing: n_tokens = 394, truncated = 0"
+    },
+    {
+      "model": "qwen3.5-0.8b-artemis",
+      "engineVersion": "2.83.0",
+      "message": "0.02.649.785 I slot print_timing: id  0 | task 83 | prompt eval time =      41.84 ms /   459 tokens (    0.09 ms per token, 10971.15 tokens per second)\r\n0.02.649.789 I slot print_timing: id  0 | task 83 |        eval time =     359.12 ms /    53 tokens (    6.91 ms per token,   144.80 tokens per second)\r\n0.02.649.790 I slot print_timing: id  0 | task 83 |       total time =     400.96 ms /   512 tokens\r\n0.02.649.791 I slot print_timing: id  0 | task 83 |    graphs reused =        120\r\n0.02.649.791 I slot print_timing: id  0 | task 83 |   graph reallocs =          0    /     0        (same size) / (changed size)\r\n0.02.649.817 I slot      release: id  0 | task 83 | stop processing: n_tokens = 511, truncated = 0"
+    },
+    {
+      "model": "qwen3.5-0.8b-artemis",
+      "engineVersion": "2.83.0",
+      "message": "0.02.783.963 I slot print_timing: id  0 | task 139 | prompt eval time =      55.52 ms /   382 tokens (    0.15 ms per token,  6880.90 tokens per second)\r\n0.02.783.967 I slot print_timing: id  0 | task 139 |        eval time =      54.90 ms /    13 tokens (    4.58 ms per token,   218.56 tokens per second)\r\n0.02.783.967 I slot print_timing: id  0 | task 139 |       total time =     110.42 ms /   395 tokens\r\n0.02.783.971 I slot print_timing: id  0 | task 139 |    graphs reused =        131\r\n0.02.783.971 I slot print_timing: id  0 | task 139 |   graph reallocs =          0    /     0        (same size) / (changed size)\r\n0.02.783.993 I slot      release: id  0 | task 139 | stop processing: n_tokens = 394, truncated = 0"
+    },
+    {
+      "model": "qwen3.5-0.8b-artemis",
+      "engineVersion": "2.83.0",
+      "message": "0.03.078.156 I slot      release: id  0 | task 155 | stop processing: n_tokens = 498, truncated = 0"
+    },
+    {
+      "model": "qwen3.5-0.8b-artemis",
+      "engineVersion": "2.83.0",
+      "message": "0.03.232.875 I slot print_timing: id  0 | task 198 | prompt eval time =      52.42 ms /   400 tokens (    0.13 ms per token,  7630.09 tokens per second)\r\n0.03.232.880 I slot print_timing: id  0 | task 198 |        eval time =      76.27 ms /    12 tokens (    6.93 ms per token,   144.23 tokens per second)\r\n0.03.232.881 I slot print_timing: id  0 | task 198 |       total time =     128.69 ms /   412 tokens\r\n0.03.232.882 I slot print_timing: id  0 | task 198 |    graphs reused =        179\r\n0.03.232.882 I slot print_timing: id  0 | task 198 |   graph reallocs =          0    /     0        (same size) / (changed size)\r\n0.03.232.912 I slot      release: id  0 | task 198 | stop processing: n_tokens = 411, truncated = 0"
+    },
+    {
+      "model": "qwen3.5-0.8b-artemis",
+      "engineVersion": "2.83.0",
+      "message": "0.03.549.517 I slot print_timing: id  0 | task 213 | prompt eval time =      42.64 ms /   477 tokens (    0.09 ms per token, 11185.63 tokens per second)\r\n0.03.549.522 I slot print_timing: id  0 | task 213 |        eval time =     247.12 ms /    50 tokens (    5.04 ms per token,   198.29 tokens per second)\r\n0.03.549.522 I slot print_timing: id  0 | task 213 |       total time =     289.76 ms /   527 tokens\r\n0.03.549.523 I slot print_timing: id  0 | task 213 |    graphs reused =        226\r\n0.03.549.524 I slot print_timing: id  0 | task 213 |   graph reallocs =          0    /     0        (same size) / (changed size)\r\n0.03.549.547 I slot      release: id  0 | task 213 | stop processing: n_tokens = 526, truncated = 0"
+    },
+    {
+      "model": "qwen3.5-0.8b-artemis",
+      "engineVersion": "2.83.0",
+      "message": "0.03.691.856 I slot print_timing: id  0 | task 266 | prompt eval time =      54.45 ms /   383 tokens (    0.14 ms per token,  7034.62 tokens per second)\r\n0.03.691.860 I slot print_timing: id  0 | task 266 |        eval time =      54.82 ms /    13 tokens (    4.57 ms per token,   218.91 tokens per second)\r\n0.03.691.861 I slot print_timing: id  0 | task 266 |       total time =     109.26 ms /   396 tokens\r\n0.03.691.861 I slot print_timing: id  0 | task 266 |    graphs reused =        237\r\n0.03.691.862 I slot print_timing: id  0 | task 266 |   graph reallocs =          0    /     0        (same size) / (changed size)\r\n0.03.691.890 I slot      release: id  0 | task 266 | stop processing: n_tokens = 395, truncated = 0"
+    },
+    {
+      "model": "qwen3.5-0.8b-artemis",
+      "engineVersion": "2.83.0",
+      "message": "0.04.129.642 I slot print_timing: id  0 | task 282 | prompt eval time =      41.42 ms /   460 tokens (    0.09 ms per token, 11106.28 tokens per second)\r\n0.04.129.647 I slot print_timing: id  0 | task 282 |        eval time =     370.00 ms /    46 tokens (    8.22 ms per token,   121.62 tokens per second)\r\n0.04.129.648 I slot print_timing: id  0 | task 282 |       total time =     411.42 ms /   506 tokens\r\n0.04.129.648 I slot print_timing: id  0 | task 282 |    graphs reused =        281\r\n0.04.129.649 I slot print_timing: id  0 | task 282 |   graph reallocs =          0    /     0        (same size) / (changed size)\r\n0.04.129.673 I slot      release: id  0 | task 282 | stop processing: n_tokens = 505, truncated = 0"
+    },
+    {
+      "model": "qwen3.5-0.8b-artemis",
+      "engineVersion": "2.83.0",
+      "message": "0.04.274.287 I slot print_timing: id  0 | task 331 | prompt eval time =      62.98 ms /   383 tokens (    0.16 ms per token,  6081.59 tokens per second)\r\n0.04.274.292 I slot print_timing: id  0 | task 331 |        eval time =      57.32 ms /    13 tokens (    4.78 ms per token,   209.36 tokens per second)\r\n0.04.274.297 I slot print_timing: id  0 | task 331 |       total time =     120.29 ms /   396 tokens\r\n0.04.274.299 I slot print_timing: id  0 | task 331 |    graphs reused =        292\r\n0.04.274.300 I slot print_timing: id  0 | task 331 |   graph reallocs =          0    /     0        (same size) / (changed size)\r\n0.04.274.335 I slot      release: id  0 | task 331 | stop processing: n_tokens = 395, truncated = 0"
+    },
+    {
+      "model": "qwen3.5-0.8b-artemis",
+      "engineVersion": "2.83.0",
+      "message": "slot print_timing: id  0 | task 347 | prompt eval time =      41.02 ms /   460 tokens (    0.09 ms per token, 11215.41 tokens per second)\r\n0.04.717.381 I slot print_timing: id  0 | task 347 |        eval time =     368.46 ms /    60 tokens (    6.25 ms per token,   160.12 tokens per second)\r\n0.04.717.382 I slot print_timing: id  0 | task 347 |       total time =     409.48 ms /   520 tokens\r\n0.04.717.382 I slot print_timing: id  0 | task 347 |    graphs reused =        349\r\n0.04.717.383 I slot print_timing: id  0 | task 347 |   graph reallocs =          0    /     0        (same size) / (changed size)\r\n0.04.717.407 I slot      release: id  0 | task 347 | stop processing: n_tokens = 519, truncated = 0"
+    },
+    {
+      "model": "qwen3.5-0.8b-artemis",
+      "engineVersion": "2.83.0",
+      "message": "0.04.878.955 I slot print_timing: id  0 | task 410 |    graphs reused =        360\r\n0.04.878.960 I slot print_timing: id  0 | task 410 |   graph reallocs =          0    /     0        (same size) / (changed size)\r\n0.04.878.983 I slot      release: id  0 | task 410 | stop processing: n_tokens = 395, truncated = 0"
+    },
+    {
+      "model": "qwen3.5-0.8b-artemis",
+      "engineVersion": "2.83.0",
+      "message": "slot print_timing: id  0 | task 426 |    graphs reused =        400\r\n0.05.241.915 I slot print_timing: id  0 | task 426 |   graph reallocs =          0    /     0        (same size) / (changed size)\r\n0.05.241.938 I slot      release: id  0 | task 426 | stop processing: n_tokens = 501, truncated = 0"
+    },
+    {
+      "model": "qwen3.5-0.8b-artemis",
+      "engineVersion": "2.83.0",
+      "message": "I slot print_timing: id  0 | task 471 |       total time =      99.13 ms /   413 tokens\r\n0.05.369.073 I slot print_timing: id  0 | task 471 |    graphs reused =        410\r\n0.05.369.073 I slot print_timing: id  0 | task 471 |   graph reallocs =          0    /     0        (same size) / (changed size)\r\n0.05.369.095 I slot      release: id  0 | task 471 | stop processing: n_tokens = 412, truncated = 0"
+    },
+    {
+      "model": "qwen3.5-0.8b-artemis",
+      "engineVersion": "2.83.0",
+      "message": "0.05.491.252 I slot print_timing: id  0 | task 486 | prompt eval time =      32.02 ms /   333 tokens (    0.10 ms per token, 10399.75 tokens per second)\r\n0.05.491.256 I slot print_timing: id  0 | task 486 |        eval time =      53.90 ms /    11 tokens (    5.39 ms per token,   185.54 tokens per second)\r\n0.05.491.257 I slot print_timing: id  0 | task 486 |       total time =      85.92 ms /   344 tokens\r\n0.05.491.258 I slot print_timing: id  0 | task 486 |    graphs reused =        419\r\n0.05.491.258 I slot print_timing: id  0 | task 486 |   graph reallocs =          0    /     0        (same size) / (changed size)\r\n0.05.491.279 I slot      release: id  0 | task 486 | stop processing: n_tokens = 410, truncated = 0"
+    },
+    {
+      "model": "qwen3.5-0.8b-artemis",
+      "engineVersion": "2.83.0",
+      "message": "0.05.896.642 I slot      release: id  0 | task 499 | stop processing: n_tokens = 668, truncated = 0"
+    },
+    {
+      "model": "qwen3.5-0.8b-artemis",
+      "engineVersion": "2.83.0",
+      "message": "0.06.013.775 I slot print_timing: id  0 | task 553 |    graphs reused =        477\r\n0.06.013.776 I slot print_timing: id  0 | task 553 |   graph reallocs =          0    /     0        (same size) / (changed size)\r\n0.06.013.797 I slot      release: id  0 | task 553 | stop processing: n_tokens = 421, truncated = 0"
+    },
+    {
+      "model": "qwen3.5-0.8b-artemis",
+      "engineVersion": "2.83.0",
+      "message": "slot print_timing: id  0 | task 568 |    graphs reused =        513\r\n0.06.318.226 I slot print_timing: id  0 | task 568 |   graph reallocs =          0    /     0        (same size) / (changed size)\r\n0.06.318.251 I slot      release: id  0 | task 568 | stop processing: n_tokens = 582, truncated = 0"
+    },
+    {
+      "model": "qwen3.5-0.8b-artemis",
+      "engineVersion": "2.83.0",
+      "message": "0.06.685.672 I slot print_timing: id  0 | task 610 | prompt eval time =      67.37 ms /   525 tokens (    0.13 ms per token,  7793.13 tokens per second)\r\n0.06.685.676 I slot print_timing: id  0 | task 610 |        eval time =     268.48 ms /    32 tokens (    8.66 ms per token,   115.47 tokens per second)\r\n0.06.685.677 I slot print_timing: id  0 | task 610 |       total time =     335.84 ms /   557 tokens\r\n0.06.685.678 I slot print_timing: id  0 | task 610 |    graphs reused =        543\r\n0.06.685.678 I slot print_timing: id  0 | task 610 |   graph reallocs =          0    /     0        (same size) / (changed size)\r\n0.06.685.710 I slot      release: id  0 | task 610 | stop processing: n_tokens = 626, truncated = 0"
+    },
+    {
+      "model": "qwen3.5-0.8b-artemis",
+      "engineVersion": "2.83.0",
+      "message": "0.06.799.281 I slot print_timing: id  0 | task 645 | prompt eval time =      43.78 ms /   381 tokens (    0.11 ms per token,  8702.80 tokens per second)\r\n0.06.799.286 I slot print_timing: id  0 | task 645 |        eval time =      40.75 ms /    13 tokens (    3.40 ms per token,   294.49 tokens per second)\r\n0.06.799.287 I slot print_timing: id  0 | task 645 |       total time =      84.53 ms /   394 tokens\r\n0.06.799.287 I slot print_timing: id  0 | task 645 |    graphs reused =        554\r\n0.06.799.288 I slot print_timing: id  0 | task 645 |   graph reallocs =          0    /     0        (same size) / (changed size)\r\n0.06.799.308 I slot      release: id  0 | task 645 | stop processing: n_tokens = 422, truncated = 0"
+    }
+  ]
+}

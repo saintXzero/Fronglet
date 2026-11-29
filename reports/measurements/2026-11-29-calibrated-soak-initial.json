@@ -1,0 +1,47 @@
+{
+  "description": "Isolated real-model world, verified Normal preset, 40 independent Frongs. Three fixed simulation steps per 50ms wall interval. No render/FPS measurement or scripted dialogue. Shutdown cancellation is excluded from received errors and included in provider counters.",
+  "wallSeconds": 60.2059218,
+  "simulationSeconds": 146.85000218823552,
+  "models": [
+    "qwen2.5-0.5b-instruct",
+    "qwen3.5-0.8b-artemis"
+  ],
+  "minds": {
+    "Preset": "normal",
+    "ActiveTalkers": 12,
+    "InferencePermits": 4,
+    "RetrievedMemories": 5,
+    "MemoryCharacters": 1400,
+    "RoutineInterval": 6,
+    "Planning": "important",
+    "MeditationInterval": 150,
+    "MeditationCharacters": 2200
+  },
+  "received": 810,
+  "accepted": 529,
+  "errors": {
+    "ContextExceeded": 242
+  },
+  "peakPermits": 4,
+  "peakTalkers": 12,
+  "peakQueue": 8,
+  "reviews": 0,
+  "speechRecords": 180,
+  "journalRecords": 1240,
+  "living": 40,
+  "HttpRequests": 887,
+  "Completed": 569,
+  "Failed": 246,
+  "Retries": 0,
+  "FailureReasons": {
+    "ContextExceeded": 242,
+    "Cancelled": 4
+  },
+  "ResponseFailures": {
+    "ContextExceeded": 242
+  },
+  "InputTokens": null,
+  "TotalOutputTokens": null,
+  "ReasoningTokens": null,
+  "checkpointRoundTrip": true
+}

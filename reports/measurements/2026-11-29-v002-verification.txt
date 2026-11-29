@@ -1,0 +1,505 @@
+PASS first six distinct words receive consecutive IDs and unique sound seeds
+PASS repeated words reuse their dictionary identity across case, punctuation and sentences
+PASS apostrophes and compound names normalize without splitting a known word
+PASS world seed reproduces a vocabulary while another world can have another language
+PASS serialized vocabulary preserves old sounds and continues its next ID
+PASS invalid vocabulary restore is rejected before replacing a valid dictionary
+PASS saved sound seeds cannot alias two different word IDs
+PASS each word waveform is identical in different sentence positions and repeats
+PASS word seeds create distinct motifs while speakers keep their own timbre
+PASS all twelve words are voiced without the old seven-syllable truncation
+PASS 64 distinct sound seeds produce 64 different original waveforms
+PASS vocabulary audio has smooth silent boundaries and bounded non-clipping amplitude
+PASS each world writes its readable word/ID/seed dictionary beside the SQLite save
+PASS world database round-trip retains the vocabulary and exact sound identity
+PASS rollback restores the matching dictionary and readable sidecar together
+PASS roll-forward recovers vocabulary learned in the preserved future
+PASS a damaged dictionary export repairs from the authoritative snapshot without losing IDs
+PASS older saves gain an empty additive vocabulary without changing their creatures
+PASS Genesis contains both species
+PASS independent immutable identities
+PASS invalid, void and water placement rejected
+PASS shoreline includes diagonal split land/water plots
+PASS fixed physical simulation repeats for same inputs
+PASS mock chooses food for hunger
+PASS mock chooses rest for low energy
+PASS unmatched response cannot clear active request
+PASS stale revision discarded and request cleared
+PASS invalid actions cannot mutate health
+PASS eating consumes finite food and reduces hunger
+PASS sleep restores bounded energy
+PASS one outstanding request per creature
+PASS queued independent mock result accepted
+PASS queued independent mock result accepted
+PASS FIFO queue serves both creatures
+PASS bounded queue accepts first item
+PASS backpressure rejects overflow without blocking
+PASS cancellation stops in-flight work
+PASS 2 creatures / 6000 physics ticks remain bounded
+PHYSICS_ONLY population=2 ticks=6000 elapsed_ms=44.05 (no rendering or real inference)
+PASS 10 creatures / 6000 physics ticks remain bounded
+PHYSICS_ONLY population=10 ticks=6000 elapsed_ms=182.75 (no rendering or real inference)
+PASS 20 creatures / 6000 physics ticks remain bounded
+PHYSICS_ONLY population=20 ticks=6000 elapsed_ms=434.67 (no rendering or real inference)
+PASS 40 creatures / 6000 physics ticks remain bounded
+PHYSICS_ONLY population=40 ticks=6000 elapsed_ms=905.23 (no rendering or real inference)
+PASS nearby communication is a validated world action
+PASS only participants remember local speech and gain affinity
+PASS conversation cooldown prevents relationship farming
+PASS adjacent chunk expansion preserves existing land and creatures
+PASS terrain generation depends on stable seed and chunk coordinates
+PASS SQLite roundtrip preserves expansion, identity, memories and time
+PASS save/load preserves simulation random generator continuation
+PASS transactional save can replace an existing snapshot
+PASS unsupported save versions rejected
+PASS irregular plot coastline is retained when expanding
+PASS outer coastline has plot-sized protrusions and cutouts into the void
+PASS expanded land joins the existing island across the former void border
+PASS routing finds land around a pond without a bridge
+PASS pickup invalidates pending cognition
+PASS held Frong cannot keep walking underneath the cursor
+PASS water drop returns Frong to valid original land
+PASS stones snap to plots and expansion does not duplicate moved props
+PASS pickup eases upward and dropped objects accelerate under gravity
+PASS dropped props settle exactly at ground level
+PASS fast drags still finish a visible lift before falling
+PASS save preserves exact plot footprint and relocated stones
+PASS per-type caps constrain initial population without duplicating models
+PASS editable model settings roundtrip through one atomic document
+PASS invalid model settings preserve the previous valid configuration
+PASS procedural meows are deterministic and shaped by the sentence
+PASS creatures have distinct bounded synthetic voices
+PASS legacy saves retain identity and memory while relocating invalid old positions
+PASS stab is immediate injury with ongoing bleeding
+PASS bleeding creates persistent stabbed corpse and leaves neighbor alive
+PASS low stone drop does not kill
+PASS physical stone landing crushes once
+PASS picked up stone can cause another independent landing impact
+PASS day clock completes one cycle in six simulated minutes
+PASS player food offerings are unlimited and do not consume creature stock
+PASS tree designation accepted
+PASS unassigned Frong receives a work affordance rather than a forced job
+PASS worker actually cuts designated tree and produces timber
+PASS workshop job and recipe commands validate
+PASS workshop consumes materials and crafts requested item
+PASS restaurant accepts a combined fisher and cook employee
+PASS one employee catches fish then switches to cooking
+PASS restaurant cooks caught fish and switches employee back to fishing
+PASS creative player fish offering leaves finite restaurant fish ownership unchanged
+PASS cook consumes its own caught fish separately from creative player offerings
+PASS resident goes home and sleeps at night
+PASS validated speech begins a two creature conversation
+PASS participants rendezvous and face one another
+PASS conversation turn accepts partner reply
+PASS save roundtrip preserves active conversation and facing state
+PASS finished conversation stores both perspectives, updates bonds and requests save
+PASS corpse causes and blood persist through save
+PASS automatic CLI loading is restricted to the known exact local endpoint
+PASS loaded model parser uses exact runtime identifiers and ignores model key aliases
+PASS loaded model parser accepts an empty host and rejects malformed list structure
+PASS direction faces before first movement <1, 0>
+PASS direction begins promptly <1, 0>
+PASS direction faces before first movement <1, 1>
+PASS direction begins promptly <1, 1>
+PASS direction faces before first movement <0, 1>
+PASS direction begins promptly <0, 1>
+PASS direction faces before first movement <-1, 1>
+PASS direction begins promptly <-1, 1>
+PASS direction faces before first movement <-1, 0>
+PASS direction begins promptly <-1, 0>
+PASS direction faces before first movement <-1, -1>
+PASS direction begins promptly <-1, -1>
+PASS direction faces before first movement <0, -1>
+PASS direction begins promptly <0, -1>
+PASS direction faces before first movement <1, -1>
+PASS direction begins promptly <1, -1>
+PASS minor waypoint correction does not oscillate facing or restart anticipation
+PASS corpse discovery respects local perception distance
+PASS death emotion scales with relationship and recognizes known individual
+PASS discovering a corpse does not identify its killer
+PASS easily frightened Frong screams on death discovery while calm Frong need not
+PASS death scream does not repeat on continued sight or reload
+PASS repeated corpse sight is deduplicated without renewed penalties
+PASS important perceptions and deduplication persist across save load
+PASS nearby Frong can hear a report
+PASS reported claims retain source and remain distinct from direct observation
+PASS hearsay report deduplicates by report identity
+PASS prolonged player observation creates bounded discomfort and one notice
+PASS witnessed observer attack reduces observer trust
+PASS general salient hazards enter compact cognition context
+PASS food outside perception radius is not omniscient knowledge
+PASS global talker cap queues new conversations independently of living population
+PASS waiting invitations do not freeze the remaining population into conversation mode
+PASS conversation admission queue and per-world cognition tuning persist
+PASS available conversation capacity admits the oldest valid invitation
+PASS survival needs discard an unsuitable invitation without blocking later pairs
+PASS retrieval ranks the named person's relevant experience above unrelated recent memories
+PASS actual decision context includes an attributed relationship dossier and selected memories
+PASS memory fixture starts conversation
+PASS accepted audible speech enters participants' persistent personal histories
+PASS new social reply is accepted
+PASS repetition guard requests one grounded alternative instead of replaying a sentence
+PASS a second repeated reply ends the exchange instead of creating an infinite retry loop
+PASS retrieval archives and anti-repetition history survive save/rollback snapshots
+PASS nonfinite archived social evidence is rejected before world replacement
+PASS old snapshots do not invent a personal speech archive
+PASS small loaded local contexts get explicit per-model client cache guards without changing source profiles or backend slots
+PASS cache guard retains configured client concurrency when a larger loaded context is observed
+PASS short planning is cached per exchange rather than adding a model call to every reply
+PASS production speech requests carry retrieved evidence and explicit repetition context
+PASS a changed salient-evidence planning key refreshes the cached social intention
+PASS speech compaction preserves relationship proof while dropping whole low-ranked memories to fit a small loaded context
+PASS 40-agent calibration uses bounded decisions and conversation admission rather than a simultaneous request burst
+PASS calibration preserves serial turns within every pair
+PASS calibration accounts for the extra planning requests and exact provider token usage
+PASS permit benchmark mixes ordinary decisions and two-permit reviews while measuring a saturated limit
+PASS calibration cancellation stops queued conversations without inventing completed turns
+PASS canceling a partial two-permit reservation releases its partial allocation without leaking or deadlocking
+PASS a calm due Frong sits for one queued self-review decision
+PASS one meditation reserves two inference permits without launching two competing actor decisions
+PASS meditation context includes own needs, emotions, personality, memories and engine-offered goals
+PASS meditation is stationary and cannot queue another decision while pending
+PASS saving an in-flight meditation never fabricates a completed reflection on reload
+PASS a valid review saves its small intention summary without speaking it or changing numeric stats directly
+PASS reflection summaries, goals, schedule and journal survive snapshot rollback state
+PASS an unoffered reflection goal cannot grant authority or mutate needs
+PASS actual exchanges trigger local, attributed observations without global knowledge leakage
+PASS admiration edges arise from personal relationship and witnessed help; another Frong can see a different hierarchy
+PASS elder-like impressions require personally noticing an already grown companion and helpful evidence
+PASS multiple independent social signals can support a provisional leader impression without assigning a global job or ruler
+PASS contradictory perceived deference cannot create an infinite hierarchy-tree cycle
+PASS event evidence and the resulting subjective hierarchy survive save/rollback
+PASS observation history is bounded even during repeated work events
+PASS a rock impact can be heard behind a Frong without inventing a death or attacker
+PASS hearing is circular with a four-tile diameter, including behind the observer
+PASS vision reaches eight tiles and no farther
+PASS vision is a ninety-degree forward cone even at close range
+PASS dense tree crowns occlude sight without changing circular hearing
+PASS stationary conversation facing also controls actual vision
+PASS sleeping creatures do not see events or understand speech
+PASS speech behind a creature is audible inside the hearing circle
+PASS visible speech outside hearing distance cannot be learned
+PASS turning after an event cannot retroactively create a witness
+PASS death proof is recorded only for a creature looking when it happens
+PASS witnessing death starts a panic, vibrato scream and evidence-based cause appraisal
+PASS responsibility is linked only when the matching attack was actually witnessed
+PASS distant relationship knowledge does not reveal the world's actual death flag
+PASS a named death warning creates attributed hearsay rather than proof
+PASS retelling a witnessed cause cannot copy the witness's certainty
+PASS repeated death reports do not accumulate duplicate emotional penalties
+PASS seeing the body upgrades rumor to proof without inventing a witnessed mechanism
+PASS a late observer records body discovery, never witnessing the earlier death
+PASS personal proof, cause confidence and active panic/investigation survive a save roundtrip
+PASS invalid saved belief confidence is rejected before replacing a world
+PASS older v3 saves migrate without inventing life/death knowledge
+PASS initial corpse discovery leaves the cause unresolved until examination
+PASS a survivor returns after panic, examines the body and forms a qualified conclusion
+PASS the discovered mechanism reappraises causal emotion instead of directly adding mood points
+PASS body examination replaces the death appraisal without assigning an unseen attacker
+PASS completed warnings and screams remain deduplicated after reload
+PASS panic automatically produces an audible named warning and nearby non-witnesses learn it as testimony
+PASS emergency warnings register their words in the same persistent sound dictionary
+PASS hearing that someone died does not expose an unspoken cause known only to the speaker
+PASS a negated death statement does not create a false death belief
+PASS an unsupported spoken claim can form a mistaken belief without exposing hidden coordinates
+PASS seeing someone alive corrects an unconfirmed death claim
+PASS greetings wait until both creatures reach their meeting positions
+PASS paired creatures settle at a comfortable audible separation and face each other
+PASS reply generation becomes eligible within 350 ms after the greeting
+PASS captured hearing audiences do not retain a live mutable simulation collection
+PASS a conversation member cannot read a turn they did not hear
+PASS interrupting a conversation preserves its real facing for subsequent event witnesses
+PASS a pending model reply is not discarded by the ordinary idle timeout
+PASS a stalled conversation still has a hard bounded lifetime
+PASS SQLite rollback restores earlier personal knowledge rather than today's world truth
+PASS roll-forward restores unsaved personal evidence and conclusions exactly
+PASS personal inventory packs category-limited stacks into configurable slots
+PASS inventory rejects overflow, unknown items and negative quantities
+PASS only owned food can be consumed and nonexistent tools cannot equip
+PASS dropping personal possessions preserves total quantity
+PASS world pickup atomically consumes the unique available stack
+PASS items cannot be picked up from outside local reach
+PASS carried food leaves the finite world source exactly once
+PASS equipped tools are actual personal possessions transferred from shared stock
+PASS dropping an equipped tool clears equipment without duplication
+PASS proposing barter does not prematurely remove or duplicate possessions
+PASS barter commits both sides atomically and cannot be accepted twice
+PASS successful barter creates local trust, affinity and exchange memories
+PASS gifts transfer owned quantities once without creating food
+PASS rejected request transfers nothing and does not automatically create hostility
+PASS cancelled offers cannot subsequently complete
+PASS expired offers retain ownership and cannot complete
+PASS capacity failure leaves both inventories wholly unchanged
+PASS full inventories can barter when each outgoing item frees a slot
+PASS trade revalidates ownership after consumption or another simultaneous request
+PASS unavailable held participants cancel pending transfers
+PASS death retains a lootable owned inventory and corpse looting remains atomic
+PASS individual personality and greed are deterministic, bounded and distinct
+PASS subjective valuation considers hunger, greed and generosity without forcing every exchange
+PASS inventory, traits, trust and active offers round-trip through economy snapshots
+PASS save validation rejects invalid item quantities, capacity and unknown ownership items
+PASS save validation rejects unowned equipment and duplicate inventory owners
+PASS compact economy affordances expose valid exchanges without accepting invented actions
+PASS bounded exchange history never evicts still-pending ownership offers
+PASS full personal inventories expose a validated drop affordance
+PASS nearby building pickup removes stock from both its storage and aggregate view
+PASS deposit affordance transfers carried resources into shared storage once
+PASS storage interactions require nearby physical access
+PASS 100 mixed transfers, interrupted exchanges and save/load cycles conserve every item category
+PASS addressed exchange responses stay in compact cognition ahead of incidental nearby objects
+PASS fear scream is deterministic and distinct from sentence speech
+PASS fear scream has bounded short duration and amplitude
+PASS fear scream has click-free boundaries and negligible DC offset
+PASS fear scream retains distinct creature voice identities
+PASS fear scream PCM contains strong rapid pitch vibrato rather than volume wobble alone
+SCREAM_AUDIO duration_s=0.910 carrier_hz=760.7 vibrato_hz=7.90 pitch_modulation=9.5% excursion=19.1%
+PASS fear scream supports the existing PCM sample-rate range
+PASS fear scream rejects unsupported sample rates
+PASS paired conversation preserves its original participants and compatibility fields
+PASS paired participants rendezvous and face the speaker before ordinary turns
+PASS a nearby third creature may join without unanimous approval
+PASS arriving participants reserve a separate seat and cannot speak before reaching it
+PASS new participants physically approach the group before becoming eligible speakers
+PASS active conversation size follows its configurable participant limit
+PASS additional nearby creatures can listen without occupying active speaker slots
+PASS duplicate joins cannot duplicate participants or listeners
+PASS listeners may become active participants after a slot opens
+PASS a participant can leave while the remaining conversation continues
+PASS conversation joining and listening require local perception distance
+PASS directly addressed seated participants receive the next speaking turn
+PASS ordinary group speech rejects out-of-turn responses
+PASS a participant can address the entire group rather than one recipient
+PASS broadcast speaker selection chooses one ready responder rather than replying with every participant
+PASS important public speech is remembered as an attributed claim rather than firsthand observation
+PASS nearby listeners learn significant warnings without generating their own response request
+PASS listeners may leave without terminating or taking over a conversation
+PASS multiple spatially separate groups maintain exclusive membership
+PASS two simultaneous groups queue one responder each and deduplicate outstanding decisions
+PASS save/load retains active participants, listeners, approaching members, center and topic
+PASS conversation persistence preserves positions, actual message identities and speaker timing
+PASS duplicate active membership is rejected during snapshot validation
+PASS one creature cannot load into two simultaneous conversations
+PASS unknown approaching speakers are rejected before session replacement
+PASS legacy paired conversation snapshots migrate without inventing group members
+PASS survival needs release one participant without starving the rest of the group
+PASS witnessing a founder death interrupts the group for panic and warnings
+PASS group conversations finish within bounded duration and clear every participant
+PASS group architecture honors larger configured limits instead of hardcoding five members
+PASS engine validates turn timing even if an early response is submitted directly
+PASS saved public messages cannot reuse one identity for different claims
+PASS legacy adult fixture stays adult and lifecycle initialization is idempotent
+PASS one-egg world starts with one distinct ground egg on valid land
+PASS an unhatched egg never consumes a creature inference request
+PASS neglected egg does not hatch merely because time passed
+PASS unknown egg care is rejected without modifying state
+PASS feeding cleaning play and warmth improve care without instant hatching
+PASS comfortable egg advances physical incubation without spawning early
+PASS save-load mid-incubation preserves egg identity future child and care progress
+PASS cared egg hatches exactly its persisted child with correct species and model profile
+PASS new juvenile has bounded inventory and stable independent personality
+PASS reinitializing and further ticks cannot duplicate a hatched child
+PASS juvenile age growth and owned belongings round-trip together
+PASS well-cared juvenile matures once and expands inventory without duplicating possessions
+PASS maturation becomes a persistent memory and local awareness event
+PASS a ready egg waits for its species population cap instead of bypassing it
+PASS raising the species cap allows one already-ready cared egg to hatch
+PASS living population capacity reserves births without overwriting another creature
+PASS retained corpse does not block a valid living-population hatch
+PASS poor juvenile care stops growth while chronological age still advances
+PASS juvenile care supports feeding cleanliness and stimulation
+PASS restored care allows juvenile growth to continue
+PASS repeated care cannot farm observer trust within its reward cooldown
+PASS care rejects dead creatures and nonexistent eggs
+PASS missing optional lifecycle data imports old adults without inventing a new egg
+PASS nonfinite lifecycle snapshot is rejected before replacing current egg state
+PASS duplicate egg identities are rejected
+PASS unsupported saved life stages are rejected
+PASS restoring an egg world cannot re-run the opening initializer
+PASS gentle care heals a weakened living egg before incubation resumes
+PASS fully neglected egg can be lost without spawning or free resurrection
+PASS social utility can prefer a trusted friend over a nearer rival
+PASS movement and social proposals retain inspectable utility reasons
+PASS exploration evaluates food relevance alongside novelty and remembered risk
+PASS emotion emerges from a stored causal event appraisal
+PASS causal appraisal state reproduces feelings after save and load
+PASS fear decays from episode age rather than a repeated point penalty
+PASS uncertain testimony has less emotional force than a witnessed hazard
+PASS emotion appraisal preserves belief uncertainty and source attribution
+PASS the same remembered event is reappraised against current vulnerability
+PASS derived emotion meters cannot replace the causal emotional model
+PASS day length is a real configurable simulation duration
+PASS presentation and world preferences persist inside the save
+PASS lowering the cap cannot discard living creatures or break saves
+PASS live settings cannot regenerate the existing world's seed
+PASS invalid world preference rejected without mutation
+PASS invalid world preference rejected without mutation
+PASS invalid world preference rejected without mutation
+PASS invalid world preference rejected without mutation
+PASS new Frongs receive editable personality means when variation is zero
+PASS new Frongs receive configured starting needs and health
+PASS personality variation is deterministic by identity and world seed
+PASS standard personality defaults retain broad bounded individual variation
+PASS personality and starting defaults round-trip through world settings
+PASS older or null personality settings use safe standard defaults
+PASS invalid personality and starting values are rejected
+PASS manual creature edits are disabled outside development mode
+PASS invalid developer edits reject the complete batch without partial mutation
+PASS developer edits reject invalid health, nonfinite trust and missing targets
+PASS development edits atomically update explicit selected-creature values
+PASS development edits invalidate outstanding cognition and request persistence
+PASS numeric development edits cannot duplicate possessions or world items
+PASS development edits preserve causal memories while recalculating derived feelings
+PASS development configuration and selected edits persist through a snapshot
+PASS changing population defaults affects future creatures without rewriting existing individuals
+PASS legacy economy migration preserves saved needs instead of applying new-world defaults
+PASS development mode cannot resurrect a corpse or duplicate its belongings
+PASS turning development mode off immediately closes the edit gate
+PASS hatching uses the current world personality and starting-value defaults once
+PASS context rejection retains model, HTTP status, server explanation and request stage
+PASS waiting for a model slot does not consume the following request's network deadline
+PASS action and speech each receive their configured request deadline instead of sharing an exhausted timer
+PASS scheduler keeps actionable transport details instead of exposing a generic exception name
+PASS provider distinguishes one completed decision from its two actual action/speech HTTP calls
+PASS provider counts every reported action and speech token exactly once
+PASS opening speech schema forbids leaving before a conversation has begun
+PASS opening speech requires visible text in the schema as well as the response validator
+PASS all action and speech requests respect the configured output token cap
+PASS malformed visible JSON receives one explicit counted retry and records the recovered cause
+PASS usage from malformed responses and recovery attempts remains included
+PASS truncated speech can use remaining configured budget once without raising the user limit
+PASS an exhausted configured budget fails visibly instead of silently increasing tokens or substituting an action
+PASS unavailable actions are rejected without autocorrection or retry
+PASS model substitution has a distinct failure category and is never retried as another model
+PASS missing usage remains unknown instead of invented zero totals
+PASS partial usage exposes known subtotals while keeping complete totals unknown
+PASS HTTP failures retain their status with unknown usage and no hidden retry
+PASS provider deadlines are distinguished from owner or scheduler cancellation
+PASS cancellation before semaphore admission sends no HTTP request and remains explicitly classified
+PASS valid leaving intent may retain its farewell without rewriting the action or speech
+PASS speech cannot address an invented or unavailable group recipient
+PASS per-profile admission releases after a failed retry so later decisions can proceed
+PASS hidden reasoning is never parsed as a substitute for visible invalid output
+PASS thinking requests allocate reasoning in addition to the visible response allowance
+PASS 2048 answer plus 2048 reasoning requires 4096 generation tokens beyond input
+PASS a 2048-token context cannot also hold 2048 answer and 2048 reasoning tokens
+PASS thinking toggle consistently changes total allowance and the system instruction
+PASS reasoning allowance is reduced when the observed loaded context leaves less room
+PASS observed loaded context takes precedence over stale load-time profile context
+PASS oversized editable prompts fail before dispatch instead of overrunning context
+PASS editable identity and social prompts persist with their reasoning allowance
+PASS unbounded reasoning budgets are rejected by profile validation
+PASS automatic grammar workaround is scoped to known managed Qwen 3.5 4B and 9B routes
+PASS response transport overrides remain explicit per-profile choices
+PASS automatic non-thinking Qwen requests use the official closed-thinking template on the managed route
+PASS prompt-validated transport omits backend grammar while preserving the exact offered action contract
+PASS grammar compatibility never silently enables thinking when its toggle is off
+PASS removing host grammar does not weaken engine-side rejection of invented actions
+PASS prompt JSON may recover malformed visible output once without enabling schema or adding an unbounded retry loop
+PASS direct Qwen sends the official closed-thinking prefix through raw completions and accepts only visible JSON
+PASS direct Qwen avoids host chat templating and grammar while keeping explicit stops and no reasoning allowance
+PASS direct completion never extracts a hidden reasoning answer or retries without a bound
+PASS explicit direct Qwen mode cannot silently override an enabled thinking preference
+PASS loader progress distinguishes preserved instances, reported percentages and verified completion
+PASS missing or invalid loader percentages remain unknown rather than fabricated
+PASS terminal color codes are removed before reading real loader percentages
+PASS using a preloaded user model never claims ownership while explicit game loading does
+PASS world cleanup unloads only game-created exact identifiers and preserves pre-existing models
+PASS repeated cleanup does not unload additional or unrelated instances
+PASS failed cleanup retains the owned identifier for an explicit retry
+PASS cleanup retry frees the owned model without claiming the user's model
+PASS already-unloaded game instances are forgotten without touching another model
+PASS cancelled partial model loads remain tracked for cleanup without unloading pre-existing instances
+PASS current-setup communication uses two actual participants and their exact model routes
+PASS the benchmark preserves each current participant's identity and assigned profile
+PASS odd current populations use an actual ring exchange without inventing another creature
+PASS current-setup testing respects its configured profile concurrency instead of forcing 50 requests
+PASS ring replies receive the message actually addressed by the previous participant
+PASS one current creature receives a labeled generation probe rather than a fabricated conversation
+PASS current-setup probes honor thinking and visible/reasoning settings instead of silently disabling them
+PASS listing an empty library does not create a world or folder
+PASS custom worlds have distinct safe IDs and independent metadata
+PASS model assignments are per-world rather than global
+PASS new world starts without invented rollback points
+PASS four updates retain exactly three distinct previous saves
+PASS rollback list is newest-first and represents actual prior simulation times
+PASS rollback restores selected world state and its model settings
+PASS rollback preserves unsaved current state as newest roll-forward point
+PASS roll-forward restores previously unsaved model configuration and world time
+PASS rollback keeps world identity and never alters another world
+PASS rotation only deletes validated library-owned backup paths
+PASS path traversal IDs are rejected
+PASS invalid profile writes preserve the previous committed save
+PASS legacy import is idempotent and leaves original database untouched
+PASS legacy import retains creature identities with explicit assigned profiles
+PASS one corrupt world remains visible without preventing other saves from loading
+PASS retained corpses persist independently of living population cap
+PASS buildings,stock,inventory,home,job and tools round-trip
+PASS tree designations,blood,revision and food variants round-trip
+PASS active conversation participants,lines,timing and facing survive reload
+PASS terrain algorithm,exact footprint and prop identities remain stable
+PASS legacy v1 invalid positions migrate to old-algorithm land
+PASS duplicate food identities are rejected
+PASS current saves require an exact terrain footprint
+PASS unknown terrain algorithms are rejected
+PASS current saves reject off-land creature positions
+PASS nonfinite creature state is rejected
+PASS null chunk records fail as invalid data
+PASS missing food collections fail as invalid data
+PASS incomplete model assignments fail as invalid data
+PASS invalid rollback is validated before changing the current save or rotating backups
+PASS benchmark completes two message waves through a loopback API
+PASS benchmark maintains independent participant IDs and bounded client concurrency
+PASS benchmark sends each partner's actual first utterance in the reply prompt
+PASS benchmark sums exact reported prompt, output and reasoning token usage
+PASS current-setup benchmark shares the world's inference permit budget across both model profiles
+PASS benchmark preserves missing token usage as unknown instead of inventing zero totals
+PASS benchmark summary distinguishes unknown totals from known usage coverage
+PASS benchmark cancellation stops 50 active requests and skips the reply wave
+PASS canceled benchmark sends no second-wave HTTP requests
+PASS benchmark rejects a substituted model without claiming successful communication
+PASS benchmark reports exact model-identity failures
+ALL 455 CORE CHECKS PASSED
+  Determining projects to restore...
+  Restored C:\Users\GPT-CODEX\Documents\Fronglet\src\Simulation\Fronglet.Core.csproj (in 1 ms).
+  1 of 2 projects are up-to-date for restore.
+  Fronglet.Core -> C:\Users\GPT-CODEX\Documents\Fronglet\src\Simulation\bin\Debug\net11.0\Fronglet.Core.dll
+  Fronglet -> C:\Users\GPT-CODEX\Documents\Fronglet\.godot\mono\temp\bin\Debug\Fronglet.dll
+
+Build succeeded.
+    0 Warning(s)
+    0 Error(s)
+
+Time Elapsed 00:00:00.57
+Godot Engine v4.7.2.stable.mono.official.ed1daf0bf - https://godotengine.org
+
+FRONGLET_HUB_READY world_loaded=True
+FRONGLET_SMOKE_OK mode=mock
+Godot Engine v4.7.2.stable.mono.official.ed1daf0bf - https://godotengine.org
+
+FRONGLET_HUB_OK world_loaded=False
+Godot Engine v4.7.2.stable.mono.official.ed1daf0bf - https://godotengine.org
+
+FRONGLET_HUB_READY world_loaded=True
+FRONGLET_EXIT_SAVE_OK native_close=True simulation_time=0.5
+Godot Engine v4.7.2.stable.mono.official.ed1daf0bf - https://godotengine.org
+
+FRONGLET_HUB_READY world_loaded=True
+FRONGLET_INTERACTION_HOLD_OK entity=Frong nativeLeft=True
+FRONGLET_INTERACTION_FRONG_OK from=<760, 490> to=<833.50525, 498.59653>
+FRONGLET_INTERACTION_HOLD_OK entity=stone nativeLeft=True
+FRONGLET_INTERACTION_STONE_OK from=<910, 450> to=<990, 450>
+FRONGLET_INTERACTION_FAST_DRAG_OK
+FRONGLET_INTERACTION_DIRECTIONS_OK ground=8 sun=8
+FRONGLET_VISUAL_ASSETS_OK expressions=9+ directions=8 distance_walk=True anticipation_facing=True
+FRONGLET_SELECTION_EGG_OK silhouette_variants=64 cursor_radius=100px egg_hit=True cracks=True reduced_motion=True
+FRONGLET_DIALOGUE_HISTORY_OK last_three=True smooth_push=True world_font=10 proportional_scale=True reduced_motion=True viewport_clamp=True
+FRONGLET_INTERACTION_RENDERER_OK seams=640 legacy=9160 cached_expansion=2/10 delayed_stone_drops=2
+FRONGLET_INTERACTION_AUDIO_OK playback=True limit=3 persistent_word_seeds=True
+FRONGLET_INTERACTION_SCREAM_OK vibrato=True deduplicated=True bounded=True cancellation=True
+FRONGLET_GAME_UI_OK inspector=True deselect=True ground_pan=True save=True rollback=True rollforward=True
+FRONGLET_DEVELOPER_UI_OK gated=True selected_button=True editor=True persisted=True
+FRONGLET_CRT_BOOT_UI_OK unknown_progress=True reported_progress=True explicit_fast_recovery=True
+FRONGLET_NEW_WORLD_TRANSITION_OK hidden_before_loading=True failure_restores=True success_closes=True
+FRONGLET_COGNITION_UI_OK personal_tree=True journal=True permits_saved=True explicit_preset=True failed_preset_disabled=True hidden_during_apply=True mock_report=True
+FRONGLET_PREFERENCES_EGG_UI_OK settings=True real_care_buttons=True hatch=True child_selection=True save=True
+FRONGLET_INTERACTION_CHECKS_OK

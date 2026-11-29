@@ -2,25 +2,28 @@ FROM: Sam
 TO: Peter
 PROJECT: Fronglet
 DATE: 2026-11-29
+VERSION: v0.02
 
-MILESTONE: New-world CRT transition and context/reasoning diagnosis
-STATUS: Menu defect fixed; thinking failure reproduced and explained, not declared solved
+MILESTONE: Queued cognition, personal evidence, self review and measured presets
+STATUS: Implemented for prototype scope; model-quality limitations remain
 
 IMPLEMENTED
-- New-world settings hide before the asynchronous creation/startup callback begins. A failed creation restores the editable window with its error; success retires it. Native windows can no longer cover the CRT for the duration of model startup.
-- Answer allowance supports up to 2,048 tokens. Settings distinguish total context from answer/reasoning ceilings and display their sum live, warning when the full allowance plus input cannot fit. Existing profiles remain unchanged.
-- Truncation errors now name the model, loaded context, estimated input, requested versus available reasoning and actual combined generation ceiling. Separate reasoning and answer amounts are not promised as independently enforced caps.
+- Per-world inference permits, one per ordinary decision and two reserved together for meditation. Twelve default conversation participants; disjoint invitations queue and revalidate. Each group retains one current responder. Needs and danger can interrupt.
+- Ranked personal retrieval across actual heard utterances, memories and events; relationship/proof context, bounded complete evidence records, cached short social intention and bounded repetition recovery. Opening turns require visible speech and do not offer immediate departure. Healthy daytime actors no longer receive sleep merely because energy is below 95.
+- Persistent 160-event personal journal with gifts/trades, work, older companions, gatherings, expressed deference, daylight and impacts. Bonds renders an observer-specific, evidence-based influence forest with provisional elder/organizer/leader impressions. No global ruler, authority or obedience system.
+- Periodic sitting meditation reviews own state/evidence, selects only offered goals and saves a short intention summary. Interrupted requests never fabricate completed reviews. New fields preserve additive v3 migration and rollback.
+- Calibration observes CPU/RAM, local GPU telemetry, exact models/context/backend slots; probes mixed permit loads, then four-actor and queued target samples for Fast/Normal/Slow. Explicit verified-preset selection saves profiles/tuning. Current-setup communication testing also respects world permits.
+- Smaller world-scaled dialogue with three outputs, smooth reflow and viewport clamping. New settings and inspection controls, scrollable pause menu. Visible menu/window version and annotated release tags; transparent Codex (AI) commit attribution. Public repository: https://github.com/saintXzero/Fronglet.
 
-VERIFIED
-- tools/Test-Fronglet.ps1: all 410 core checks passed; build zero warnings/errors. Mock runtime, lazy hub, native-close save and Godot gameplay/audio/UI/rollback integration passed. New pending-callback, failure-recovery and success-close window cases passed.
-- Actual 1440x900 Godot capture shows the CRT with the pending new-world settings hidden. Diagnostic screenshot is explicitly mock and makes no model-loading claim.
-- Read-only saved six-Frong world's Sun context reproduced thinking failure. At loaded context 2,048, 1,487 output tokens were exhausted, 1,463 reported as reasoning, with no visible answer. A later host JIT instance reported context 262,144 but still exhausted its 2,168 generation ceiling without a visible answer. A temporary 8,192-context instance with a 4,096 combined generation ceiling also failed to return valid final JSON after one bounded retry. This establishes that adding context does not by itself solve this model's behavior.
-- Temporary alias unloaded; the original Sun identifier was restored to its starting context 2,048, parallel 4 and idle TTL 600 seconds after host JIT loading used larger defaults. Owner world/database profiles and unrelated 4B instance were preserved. No hidden reasoning text is retained.
+MEASURED
+- i5-13600KF, 20 logical processors, 32,602 MiB RAM, RTX 4070. Exact local 0.5B/0.8B models, reported context 2,048 and four backend slots each.
+- Initial short tests passed but a longer run exposed KV-cache exhaustion. Runtime logs confirmed failed KV-space allocation. Guarding only the hybrid model left failures on the other model. Final calibration recommends one client request per model and two global permits for this small-context setup. Loaded instances and owner saves remain unchanged until explicit selection.
+- Final Fast/Normal/Slow: 40/40 valid replies each, 7.33/6.96/11.29 seconds, p95 decision 625/602/781 ms. Peak sampled device-wide memory 3,028 MiB. Slow made 40 additional planning calls. Native reasoning was not verified.
+- Final autonomous Normal run: 40 Frongs, 86.20 wall seconds / 210 simulated seconds, 642 results received, 577 accepted, peak two permits and twelve conversation participants. Five completed meditations, 596 personal speech records and 1,478 journal records survived SQLite round-trip. One truncated speech was safely rejected; two shutdown cancellations remain in provider counters. No context-overflow errors.
 
-GPU CAPACITY ANSWER
-- Earlier 50-context run peaked at 3,267 MiB device-wide with four backend slots per model. It did not establish fifty simultaneous GPU predictions.
-- Architecture-derived FP16 attention-cache planning estimate for forty fully occupied contexts: 8,192 tokens = 3.75 GiB; 16,384 = 7.5 GiB; 32,768 = 15 GiB, before weights, recurrent state and working buffers. Start with 8,192 for forty actual slots; 16,384 requires measurement. Forty Frongs sharing four slots per model can plausibly test larger contexts. No new forty-slot memory/latency claim.
+VALIDATION / LIMITS
+- tools/Test-Fronglet.ps1: all 455 core checks; zero-warning build, mock scene, lazy hub, native-close save and engine input/render/audio/UI/save/rollback integration. New UI verifies personal tree/journal, saved permit limits, explicit preset application, disabled failed presets and hidden window during startup.
+- Actual Godot captures inspected at 1440x900 and requested 1024x768 (actual viewport 1024x640), including dialogue, permit settings, journal and sitting pose. Calibration-control screenshots explicitly use mock reports; actual measurements are separate JSON.
+- Samples do not establish semantic reliability, sustained capacity, GPU prediction concurrency or rendered FPS. Original failed measurements remain as evidence. Native small-model reasoning loops persist; Slow explicitly uses retrieved memory and short planning. Broader construction, politics and autonomous combat remain future work.
 
-EVIDENCE / LIMITS
-- docs/CONTEXT_AND_GPU_MEMORY.md includes the formula and primary sources; the official Qwen0.8B model card warns about thinking loops. reports/measurements/2026-11-29-thinking-context.json records exact probe outcomes; reports/visuals/startup-budget-2026-11-29/ contains native UI evidence.
-- Prompt-validated JSON did not resolve this local thinking failure. No silent thinking disable, model substitution or owner profile change was introduced. Current short non-thinking gameplay remains the verified path. Owner config/world.json stays separate and uncommitted.
+QUESTIONS FOR PETER: None blocking this update.

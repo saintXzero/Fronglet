@@ -1,0 +1,64 @@
+{
+  "description": "Isolated real-model world, Normal preset, 40 independent Frongs. Three fixed simulation steps per 50ms wall interval. No render/FPS measurement or scripted dialogue. Shutdown cancellation is excluded from received errors and included in provider counters.",
+  "serialHybrid": true,
+  "wallSeconds": 86.0994592,
+  "simulationSeconds": 210.00000312924385,
+  "models": [
+    {
+      "ApiModelId": "qwen2.5-0.5b-instruct",
+      "ConcurrencyLimit": 4
+    },
+    {
+      "ApiModelId": "qwen3.5-0.8b-artemis",
+      "ConcurrencyLimit": 1
+    }
+  ],
+  "minds": {
+    "Preset": "normal",
+    "ActiveTalkers": 12,
+    "InferencePermits": 4,
+    "RetrievedMemories": 5,
+    "MemoryCharacters": 1400,
+    "RoutineInterval": 6,
+    "Planning": "important",
+    "MeditationInterval": 150,
+    "MeditationCharacters": 2200
+  },
+  "received": 739,
+  "accepted": 671,
+  "errors": {
+    "InvalidSpeech": 1,
+    "ContextExceeded": 4
+  },
+  "errorSamples": [
+    "InvalidSpeech [speech]: A speaking response contains no visible speech.",
+    "ContextExceeded [action]: qwen2.5-0.5b-instruct: HTTP 400 during action: Engine protocol predict stream returned an error: {\u0022code\u0022:500,\u0022message\u0022:\u0022Context size has been exceeded.\u0022,\u0022type\u0022:\u0022server_error\u0022} Estimated input 801, generation 32, loaded context 2048. Shorten input or increase the loaded model context.",
+    "ContextExceeded [action]: qwen2.5-0.5b-instruct: HTTP 400 during action: Engine protocol predict stream returned an error: {\u0022code\u0022:500,\u0022message\u0022:\u0022Context size has been exceeded.\u0022,\u0022type\u0022:\u0022server_error\u0022} Estimated input 742, generation 32, loaded context 2048. Shorten input or increase the loaded model context.",
+    "ContextExceeded [action]: qwen2.5-0.5b-instruct: HTTP 400 during action: Engine protocol predict stream returned an error: {\u0022code\u0022:500,\u0022message\u0022:\u0022Context size has been exceeded.\u0022,\u0022type\u0022:\u0022server_error\u0022} Estimated input 967, generation 32, loaded context 2048. Shorten input or increase the loaded model context.",
+    "ContextExceeded [speech]: qwen2.5-0.5b-instruct: HTTP 400 during speech: Engine protocol predict stream returned an error: {\u0022code\u0022:500,\u0022message\u0022:\u0022Context size has been exceeded.\u0022,\u0022type\u0022:\u0022server_error\u0022} Estimated input 1414, generation 96, loaded context 2048. Shorten input or increase the loaded model context."
+  ],
+  "peakPermits": 4,
+  "peakTalkers": 12,
+  "peakQueue": 10,
+  "reviews": 7,
+  "speechRecords": 601,
+  "journalRecords": 1577,
+  "living": 40,
+  "HttpRequests": 787,
+  "Completed": 736,
+  "Failed": 9,
+  "Retries": 0,
+  "FailureReasons": {
+    "ContextExceeded": 4,
+    "Cancelled": 4,
+    "InvalidSpeech": 1
+  },
+  "ResponseFailures": {
+    "ContextExceeded": 4,
+    "InvalidSpeech": 1
+  },
+  "InputTokens": null,
+  "TotalOutputTokens": null,
+  "ReasoningTokens": null,
+  "checkpointRoundTrip": true
+}

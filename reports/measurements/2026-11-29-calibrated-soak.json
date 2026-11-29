@@ -1,0 +1,57 @@
+{
+  "description": "Isolated real-model world, Normal preset, 40 independent Frongs. Three fixed simulation steps per 50ms wall interval. No render/FPS measurement or scripted dialogue. Shutdown cancellation is excluded from received errors and included in provider counters.",
+  "serialHybrid": false,
+  "wallSeconds": 86.1952264,
+  "simulationSeconds": 210.00000312924385,
+  "models": [
+    {
+      "ApiModelId": "qwen2.5-0.5b-instruct",
+      "ConcurrencyLimit": 1
+    },
+    {
+      "ApiModelId": "qwen3.5-0.8b-artemis",
+      "ConcurrencyLimit": 1
+    }
+  ],
+  "minds": {
+    "Preset": "normal",
+    "ActiveTalkers": 12,
+    "InferencePermits": 2,
+    "RetrievedMemories": 5,
+    "MemoryCharacters": 1400,
+    "RoutineInterval": 6,
+    "Planning": "important",
+    "MeditationInterval": 150,
+    "MeditationCharacters": 2200
+  },
+  "received": 642,
+  "accepted": 577,
+  "errors": {
+    "TruncatedModelResponse": 1
+  },
+  "errorSamples": [
+    "TruncatedModelResponse [speech]: qwen3.5-0.8b-artemis: exhausted 96 total generation tokens (answer 96, reasoning 0 of 0 requested). Loaded context 2048; estimated input 1638 tokens. Thinking was disabled in this request; check the host\u0027s effective reasoning setting if it still generated reasoning."
+  ],
+  "peakPermits": 2,
+  "peakTalkers": 12,
+  "peakQueue": 9,
+  "reviews": 5,
+  "speechRecords": 596,
+  "journalRecords": 1478,
+  "living": 40,
+  "HttpRequests": 683,
+  "Completed": 641,
+  "Failed": 3,
+  "Retries": 0,
+  "FailureReasons": {
+    "Cancelled": 2,
+    "TruncatedModelResponse": 1
+  },
+  "ResponseFailures": {
+    "TruncatedModelResponse": 1
+  },
+  "InputTokens": null,
+  "TotalOutputTokens": null,
+  "ReasoningTokens": null,
+  "checkpointRoundTrip": true
+}

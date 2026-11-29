@@ -1,0 +1,3127 @@
+{
+  "StartedUtc": "2026-11-29T20:12:20.6174922+00:00",
+  "TargetPopulation": 40,
+  "Pc": {
+    "Cpu": "13th Gen Intel(R) Core(TM) i5-13600KF",
+    "LogicalProcessors": 20,
+    "PhysicalRamMiB": 32602,
+    "AvailableRamMiB": 20379,
+    "Environment": "Microsoft Windows 10.0.26200"
+  },
+  "Backend": [
+    {
+      "RegistryId": "ground-default",
+      "ApiModelId": "qwen2.5-0.5b-instruct",
+      "Endpoint": "http://127.0.0.1:1244/v1",
+      "ParallelPredictions": 4,
+      "ContextLength": 2048,
+      "KvCacheOnGpu": true,
+      "Status": "Loaded instance reported by native API."
+    },
+    {
+      "RegistryId": "sun-default",
+      "ApiModelId": "qwen3.5-0.8b-artemis",
+      "Endpoint": "http://127.0.0.1:1244/v1",
+      "ParallelPredictions": 4,
+      "ContextLength": 2048,
+      "KvCacheOnGpu": true,
+      "Status": "Loaded instance reported by native API."
+    }
+  ],
+  "GpuSamples": [
+    {
+      "ElapsedSeconds": 0.0493219,
+      "Index": 0,
+      "Name": "NVIDIA GeForce RTX 4070",
+      "UtilizationPercent": 20,
+      "UsedMemoryMiB": 3001,
+      "TotalMemoryMiB": 12282
+    },
+    {
+      "ElapsedSeconds": 0.3607988,
+      "Index": 0,
+      "Name": "NVIDIA GeForce RTX 4070",
+      "UtilizationPercent": 1,
+      "UsedMemoryMiB": 3005,
+      "TotalMemoryMiB": 12282
+    },
+    {
+      "ElapsedSeconds": 0.6584134,
+      "Index": 0,
+      "Name": "NVIDIA GeForce RTX 4070",
+      "UtilizationPercent": 72,
+      "UsedMemoryMiB": 3005,
+      "TotalMemoryMiB": 12282
+    },
+    {
+      "ElapsedSeconds": 0.9566542,
+      "Index": 0,
+      "Name": "NVIDIA GeForce RTX 4070",
+      "UtilizationPercent": 72,
+      "UsedMemoryMiB": 3016,
+      "TotalMemoryMiB": 12282
+    },
+    {
+      "ElapsedSeconds": 1.261209,
+      "Index": 0,
+      "Name": "NVIDIA GeForce RTX 4070",
+      "UtilizationPercent": 72,
+      "UsedMemoryMiB": 3017,
+      "TotalMemoryMiB": 12282
+    },
+    {
+      "ElapsedSeconds": 1.5596796,
+      "Index": 0,
+      "Name": "NVIDIA GeForce RTX 4070",
+      "UtilizationPercent": 72,
+      "UsedMemoryMiB": 3017,
+      "TotalMemoryMiB": 12282
+    },
+    {
+      "ElapsedSeconds": 1.8653437,
+      "Index": 0,
+      "Name": "NVIDIA GeForce RTX 4070",
+      "UtilizationPercent": 72,
+      "UsedMemoryMiB": 3017,
+      "TotalMemoryMiB": 12282
+    },
+    {
+      "ElapsedSeconds": 2.1616484,
+      "Index": 0,
+      "Name": "NVIDIA GeForce RTX 4070",
+      "UtilizationPercent": 73,
+      "UsedMemoryMiB": 3017,
+      "TotalMemoryMiB": 12282
+    },
+    {
+      "ElapsedSeconds": 2.4524324,
+      "Index": 0,
+      "Name": "NVIDIA GeForce RTX 4070",
+      "UtilizationPercent": 73,
+      "UsedMemoryMiB": 3019,
+      "TotalMemoryMiB": 12282
+    },
+    {
+      "ElapsedSeconds": 2.7489982,
+      "Index": 0,
+      "Name": "NVIDIA GeForce RTX 4070",
+      "UtilizationPercent": 53,
+      "UsedMemoryMiB": 3019,
+      "TotalMemoryMiB": 12282
+    },
+    {
+      "ElapsedSeconds": 3.0559466,
+      "Index": 0,
+      "Name": "NVIDIA GeForce RTX 4070",
+      "UtilizationPercent": 53,
+      "UsedMemoryMiB": 3007,
+      "TotalMemoryMiB": 12282
+    },
+    {
+      "ElapsedSeconds": 3.3621599,
+      "Index": 0,
+      "Name": "NVIDIA GeForce RTX 4070",
+      "UtilizationPercent": 44,
+      "UsedMemoryMiB": 3007,
+      "TotalMemoryMiB": 12282
+    },
+    {
+      "ElapsedSeconds": 3.670632,
+      "Index": 0,
+      "Name": "NVIDIA GeForce RTX 4070",
+      "UtilizationPercent": 52,
+      "UsedMemoryMiB": 3007,
+      "TotalMemoryMiB": 12282
+    },
+    {
+      "ElapsedSeconds": 3.9751268,
+      "Index": 0,
+      "Name": "NVIDIA GeForce RTX 4070",
+      "UtilizationPercent": 52,
+      "UsedMemoryMiB": 3007,
+      "TotalMemoryMiB": 12282
+    },
+    {
+      "ElapsedSeconds": 4.2837432,
+      "Index": 0,
+      "Name": "NVIDIA GeForce RTX 4070",
+      "UtilizationPercent": 62,
+      "UsedMemoryMiB": 3007,
+      "TotalMemoryMiB": 12282
+    },
+    {
+      "ElapsedSeconds": 4.5898579,
+      "Index": 0,
+      "Name": "NVIDIA GeForce RTX 4070",
+      "UtilizationPercent": 69,
+      "UsedMemoryMiB": 3007,
+      "TotalMemoryMiB": 12282
+    },
+    {
+      "ElapsedSeconds": 4.899636,
+      "Index": 0,
+      "Name": "NVIDIA GeForce RTX 4070",
+      "UtilizationPercent": 69,
+      "UsedMemoryMiB": 3018,
+      "TotalMemoryMiB": 12282
+    },
+    {
+      "ElapsedSeconds": 5.1933791,
+      "Index": 0,
+      "Name": "NVIDIA GeForce RTX 4070",
+      "UtilizationPercent": 72,
+      "UsedMemoryMiB": 3019,
+      "TotalMemoryMiB": 12282
+    },
+    {
+      "ElapsedSeconds": 5.5048373,
+      "Index": 0,
+      "Name": "NVIDIA GeForce RTX 4070",
+      "UtilizationPercent": 72,
+      "UsedMemoryMiB": 3019,
+      "TotalMemoryMiB": 12282
+    },
+    {
+      "ElapsedSeconds": 5.7978832,
+      "Index": 0,
+      "Name": "NVIDIA GeForce RTX 4070",
+      "UtilizationPercent": 33,
+      "UsedMemoryMiB": 3019,
+      "TotalMemoryMiB": 12282
+    },
+    {
+      "ElapsedSeconds": 6.1074736,
+      "Index": 0,
+      "Name": "NVIDIA GeForce RTX 4070",
+      "UtilizationPercent": 48,
+      "UsedMemoryMiB": 3019,
+      "TotalMemoryMiB": 12282
+    },
+    {
+      "ElapsedSeconds": 6.411752,
+      "Index": 0,
+      "Name": "NVIDIA GeForce RTX 4070",
+      "UtilizationPercent": 48,
+      "UsedMemoryMiB": 3019,
+      "TotalMemoryMiB": 12282
+    },
+    {
+      "ElapsedSeconds": 6.7069842,
+      "Index": 0,
+      "Name": "NVIDIA GeForce RTX 4070",
+      "UtilizationPercent": 22,
+      "UsedMemoryMiB": 3019,
+      "TotalMemoryMiB": 12282
+    },
+    {
+      "ElapsedSeconds": 7.0185545,
+      "Index": 0,
+      "Name": "NVIDIA GeForce RTX 4070",
+      "UtilizationPercent": 22,
+      "UsedMemoryMiB": 3019,
+      "TotalMemoryMiB": 12282
+    },
+    {
+      "ElapsedSeconds": 7.3316432,
+      "Index": 0,
+      "Name": "NVIDIA GeForce RTX 4070",
+      "UtilizationPercent": 20,
+      "UsedMemoryMiB": 3019,
+      "TotalMemoryMiB": 12282
+    },
+    {
+      "ElapsedSeconds": 7.6436833,
+      "Index": 0,
+      "Name": "NVIDIA GeForce RTX 4070",
+      "UtilizationPercent": 23,
+      "UsedMemoryMiB": 3019,
+      "TotalMemoryMiB": 12282
+    },
+    {
+      "ElapsedSeconds": 7.9534052,
+      "Index": 0,
+      "Name": "NVIDIA GeForce RTX 4070",
+      "UtilizationPercent": 23,
+      "UsedMemoryMiB": 3012,
+      "TotalMemoryMiB": 12282
+    },
+    {
+      "ElapsedSeconds": 8.262722,
+      "Index": 0,
+      "Name": "NVIDIA GeForce RTX 4070",
+      "UtilizationPercent": 33,
+      "UsedMemoryMiB": 3007,
+      "TotalMemoryMiB": 12282
+    },
+    {
+      "ElapsedSeconds": 8.5751773,
+      "Index": 0,
+      "Name": "NVIDIA GeForce RTX 4070",
+      "UtilizationPercent": 28,
+      "UsedMemoryMiB": 3007,
+      "TotalMemoryMiB": 12282
+    },
+    {
+      "ElapsedSeconds": 8.8802345,
+      "Index": 0,
+      "Name": "NVIDIA GeForce RTX 4070",
+      "UtilizationPercent": 28,
+      "UsedMemoryMiB": 3007,
+      "TotalMemoryMiB": 12282
+    },
+    {
+      "ElapsedSeconds": 9.1924178,
+      "Index": 0,
+      "Name": "NVIDIA GeForce RTX 4070",
+      "UtilizationPercent": 82,
+      "UsedMemoryMiB": 3019,
+      "TotalMemoryMiB": 12282
+    },
+    {
+      "ElapsedSeconds": 9.5059046,
+      "Index": 0,
+      "Name": "NVIDIA GeForce RTX 4070",
+      "UtilizationPercent": 82,
+      "UsedMemoryMiB": 3019,
+      "TotalMemoryMiB": 12282
+    },
+    {
+      "ElapsedSeconds": 9.7973405,
+      "Index": 0,
+      "Name": "NVIDIA GeForce RTX 4070",
+      "UtilizationPercent": 74,
+      "UsedMemoryMiB": 3019,
+      "TotalMemoryMiB": 12282
+    },
+    {
+      "ElapsedSeconds": 10.0923115,
+      "Index": 0,
+      "Name": "NVIDIA GeForce RTX 4070",
+      "UtilizationPercent": 21,
+      "UsedMemoryMiB": 3019,
+      "TotalMemoryMiB": 12282
+    },
+    {
+      "ElapsedSeconds": 10.400289,
+      "Index": 0,
+      "Name": "NVIDIA GeForce RTX 4070",
+      "UtilizationPercent": 21,
+      "UsedMemoryMiB": 3019,
+      "TotalMemoryMiB": 12282
+    },
+    {
+      "ElapsedSeconds": 10.6953774,
+      "Index": 0,
+      "Name": "NVIDIA GeForce RTX 4070",
+      "UtilizationPercent": 93,
+      "UsedMemoryMiB": 3019,
+      "TotalMemoryMiB": 12282
+    },
+    {
+      "ElapsedSeconds": 10.9965609,
+      "Index": 0,
+      "Name": "NVIDIA GeForce RTX 4070",
+      "UtilizationPercent": 93,
+      "UsedMemoryMiB": 3019,
+      "TotalMemoryMiB": 12282
+    },
+    {
+      "ElapsedSeconds": 11.3139756,
+      "Index": 0,
+      "Name": "NVIDIA GeForce RTX 4070",
+      "UtilizationPercent": 28,
+      "UsedMemoryMiB": 3019,
+      "TotalMemoryMiB": 12282
+    },
+    {
+      "ElapsedSeconds": 11.6263761,
+      "Index": 0,
+      "Name": "NVIDIA GeForce RTX 4070",
+      "UtilizationPercent": 55,
+      "UsedMemoryMiB": 3019,
+      "TotalMemoryMiB": 12282
+    },
+    {
+      "ElapsedSeconds": 11.9237558,
+      "Index": 0,
+      "Name": "NVIDIA GeForce RTX 4070",
+      "UtilizationPercent": 55,
+      "UsedMemoryMiB": 3019,
+      "TotalMemoryMiB": 12282
+    },
+    {
+      "ElapsedSeconds": 12.2381375,
+      "Index": 0,
+      "Name": "NVIDIA GeForce RTX 4070",
+      "UtilizationPercent": 94,
+      "UsedMemoryMiB": 3007,
+      "TotalMemoryMiB": 12282
+    },
+    {
+      "ElapsedSeconds": 12.5324738,
+      "Index": 0,
+      "Name": "NVIDIA GeForce RTX 4070",
+      "UtilizationPercent": 94,
+      "UsedMemoryMiB": 3007,
+      "TotalMemoryMiB": 12282
+    },
+    {
+      "ElapsedSeconds": 12.8245879,
+      "Index": 0,
+      "Name": "NVIDIA GeForce RTX 4070",
+      "UtilizationPercent": 31,
+      "UsedMemoryMiB": 3007,
+      "TotalMemoryMiB": 12282
+    },
+    {
+      "ElapsedSeconds": 13.1310195,
+      "Index": 0,
+      "Name": "NVIDIA GeForce RTX 4070",
+      "UtilizationPercent": 54,
+      "UsedMemoryMiB": 3019,
+      "TotalMemoryMiB": 12282
+    },
+    {
+      "ElapsedSeconds": 13.4379967,
+      "Index": 0,
+      "Name": "NVIDIA GeForce RTX 4070",
+      "UtilizationPercent": 54,
+      "UsedMemoryMiB": 3019,
+      "TotalMemoryMiB": 12282
+    },
+    {
+      "ElapsedSeconds": 13.7429182,
+      "Index": 0,
+      "Name": "NVIDIA GeForce RTX 4070",
+      "UtilizationPercent": 19,
+      "UsedMemoryMiB": 3019,
+      "TotalMemoryMiB": 12282
+    },
+    {
+      "ElapsedSeconds": 14.0522025,
+      "Index": 0,
+      "Name": "NVIDIA GeForce RTX 4070",
+      "UtilizationPercent": 19,
+      "UsedMemoryMiB": 3019,
+      "TotalMemoryMiB": 12282
+    },
+    {
+      "ElapsedSeconds": 14.3614832,
+      "Index": 0,
+      "Name": "NVIDIA GeForce RTX 4070",
+      "UtilizationPercent": 29,
+      "UsedMemoryMiB": 3019,
+      "TotalMemoryMiB": 12282
+    },
+    {
+      "ElapsedSeconds": 14.669653,
+      "Index": 0,
+      "Name": "NVIDIA GeForce RTX 4070",
+      "UtilizationPercent": 59,
+      "UsedMemoryMiB": 3019,
+      "TotalMemoryMiB": 12282
+    },
+    {
+      "ElapsedSeconds": 14.9652386,
+      "Index": 0,
+      "Name": "NVIDIA GeForce RTX 4070",
+      "UtilizationPercent": 59,
+      "UsedMemoryMiB": 3012,
+      "TotalMemoryMiB": 12282
+    },
+    {
+      "ElapsedSeconds": 15.2557499,
+      "Index": 0,
+      "Name": "NVIDIA GeForce RTX 4070",
+      "UtilizationPercent": 56,
+      "UsedMemoryMiB": 3007,
+      "TotalMemoryMiB": 12282
+    },
+    {
+      "ElapsedSeconds": 15.5534655,
+      "Index": 0,
+      "Name": "NVIDIA GeForce RTX 4070",
+      "UtilizationPercent": 56,
+      "UsedMemoryMiB": 3007,
+      "TotalMemoryMiB": 12282
+    },
+    {
+      "ElapsedSeconds": 15.865149,
+      "Index": 0,
+      "Name": "NVIDIA GeForce RTX 4070",
+      "UtilizationPercent": 25,
+      "UsedMemoryMiB": 3007,
+      "TotalMemoryMiB": 12282
+    },
+    {
+      "ElapsedSeconds": 16.173019,
+      "Index": 0,
+      "Name": "NVIDIA GeForce RTX 4070",
+      "UtilizationPercent": 34,
+      "UsedMemoryMiB": 3007,
+      "TotalMemoryMiB": 12282
+    },
+    {
+      "ElapsedSeconds": 16.4841504,
+      "Index": 0,
+      "Name": "NVIDIA GeForce RTX 4070",
+      "UtilizationPercent": 34,
+      "UsedMemoryMiB": 3007,
+      "TotalMemoryMiB": 12282
+    },
+    {
+      "ElapsedSeconds": 16.7967007,
+      "Index": 0,
+      "Name": "NVIDIA GeForce RTX 4070",
+      "UtilizationPercent": 31,
+      "UsedMemoryMiB": 3019,
+      "TotalMemoryMiB": 12282
+    },
+    {
+      "ElapsedSeconds": 17.1030478,
+      "Index": 0,
+      "Name": "NVIDIA GeForce RTX 4070",
+      "UtilizationPercent": 47,
+      "UsedMemoryMiB": 3021,
+      "TotalMemoryMiB": 12282
+    },
+    {
+      "ElapsedSeconds": 17.3985338,
+      "Index": 0,
+      "Name": "NVIDIA GeForce RTX 4070",
+      "UtilizationPercent": 47,
+      "UsedMemoryMiB": 3021,
+      "TotalMemoryMiB": 12282
+    },
+    {
+      "ElapsedSeconds": 17.710082,
+      "Index": 0,
+      "Name": "NVIDIA GeForce RTX 4070",
+      "UtilizationPercent": 77,
+      "UsedMemoryMiB": 3021,
+      "TotalMemoryMiB": 12282
+    },
+    {
+      "ElapsedSeconds": 18.0167591,
+      "Index": 0,
+      "Name": "NVIDIA GeForce RTX 4070",
+      "UtilizationPercent": 77,
+      "UsedMemoryMiB": 3021,
+      "TotalMemoryMiB": 12282
+    },
+    {
+      "ElapsedSeconds": 18.3074921,
+      "Index": 0,
+      "Name": "NVIDIA GeForce RTX 4070",
+      "UtilizationPercent": 58,
+      "UsedMemoryMiB": 3021,
+      "TotalMemoryMiB": 12282
+    },
+    {
+      "ElapsedSeconds": 18.6150681,
+      "Index": 0,
+      "Name": "NVIDIA GeForce RTX 4070",
+      "UtilizationPercent": 63,
+      "UsedMemoryMiB": 3021,
+      "TotalMemoryMiB": 12282
+    },
+    {
+      "ElapsedSeconds": 18.928176,
+      "Index": 0,
+      "Name": "NVIDIA GeForce RTX 4070",
+      "UtilizationPercent": 63,
+      "UsedMemoryMiB": 3021,
+      "TotalMemoryMiB": 12282
+    },
+    {
+      "ElapsedSeconds": 19.2344786,
+      "Index": 0,
+      "Name": "NVIDIA GeForce RTX 4070",
+      "UtilizationPercent": 52,
+      "UsedMemoryMiB": 3021,
+      "TotalMemoryMiB": 12282
+    },
+    {
+      "ElapsedSeconds": 19.5325705,
+      "Index": 0,
+      "Name": "NVIDIA GeForce RTX 4070",
+      "UtilizationPercent": 52,
+      "UsedMemoryMiB": 3021,
+      "TotalMemoryMiB": 12282
+    },
+    {
+      "ElapsedSeconds": 19.8255211,
+      "Index": 0,
+      "Name": "NVIDIA GeForce RTX 4070",
+      "UtilizationPercent": 39,
+      "UsedMemoryMiB": 3007,
+      "TotalMemoryMiB": 12282
+    },
+    {
+      "ElapsedSeconds": 20.1386408,
+      "Index": 0,
+      "Name": "NVIDIA GeForce RTX 4070",
+      "UtilizationPercent": 51,
+      "UsedMemoryMiB": 3007,
+      "TotalMemoryMiB": 12282
+    },
+    {
+      "ElapsedSeconds": 20.4471654,
+      "Index": 0,
+      "Name": "NVIDIA GeForce RTX 4070",
+      "UtilizationPercent": 51,
+      "UsedMemoryMiB": 3007,
+      "TotalMemoryMiB": 12282
+    },
+    {
+      "ElapsedSeconds": 20.7595597,
+      "Index": 0,
+      "Name": "NVIDIA GeForce RTX 4070",
+      "UtilizationPercent": 19,
+      "UsedMemoryMiB": 3007,
+      "TotalMemoryMiB": 12282
+    },
+    {
+      "ElapsedSeconds": 21.0675513,
+      "Index": 0,
+      "Name": "NVIDIA GeForce RTX 4070",
+      "UtilizationPercent": 63,
+      "UsedMemoryMiB": 3007,
+      "TotalMemoryMiB": 12282
+    },
+    {
+      "ElapsedSeconds": 21.3630107,
+      "Index": 0,
+      "Name": "NVIDIA GeForce RTX 4070",
+      "UtilizationPercent": 63,
+      "UsedMemoryMiB": 3007,
+      "TotalMemoryMiB": 12282
+    },
+    {
+      "ElapsedSeconds": 21.6598037,
+      "Index": 0,
+      "Name": "NVIDIA GeForce RTX 4070",
+      "UtilizationPercent": 64,
+      "UsedMemoryMiB": 3027,
+      "TotalMemoryMiB": 12282
+    },
+    {
+      "ElapsedSeconds": 21.9690728,
+      "Index": 0,
+      "Name": "NVIDIA GeForce RTX 4070",
+      "UtilizationPercent": 64,
+      "UsedMemoryMiB": 3028,
+      "TotalMemoryMiB": 12282
+    },
+    {
+      "ElapsedSeconds": 22.2824148,
+      "Index": 0,
+      "Name": "NVIDIA GeForce RTX 4070",
+      "UtilizationPercent": 46,
+      "UsedMemoryMiB": 3028,
+      "TotalMemoryMiB": 12282
+    },
+    {
+      "ElapsedSeconds": 22.578923,
+      "Index": 0,
+      "Name": "NVIDIA GeForce RTX 4070",
+      "UtilizationPercent": 31,
+      "UsedMemoryMiB": 3028,
+      "TotalMemoryMiB": 12282
+    },
+    {
+      "ElapsedSeconds": 22.8754494,
+      "Index": 0,
+      "Name": "NVIDIA GeForce RTX 4070",
+      "UtilizationPercent": 31,
+      "UsedMemoryMiB": 3028,
+      "TotalMemoryMiB": 12282
+    },
+    {
+      "ElapsedSeconds": 23.169008,
+      "Index": 0,
+      "Name": "NVIDIA GeForce RTX 4070",
+      "UtilizationPercent": 63,
+      "UsedMemoryMiB": 3028,
+      "TotalMemoryMiB": 12282
+    },
+    {
+      "ElapsedSeconds": 23.4790441,
+      "Index": 0,
+      "Name": "NVIDIA GeForce RTX 4070",
+      "UtilizationPercent": 63,
+      "UsedMemoryMiB": 3028,
+      "TotalMemoryMiB": 12282
+    },
+    {
+      "ElapsedSeconds": 23.7750691,
+      "Index": 0,
+      "Name": "NVIDIA GeForce RTX 4070",
+      "UtilizationPercent": 25,
+      "UsedMemoryMiB": 3011,
+      "TotalMemoryMiB": 12282
+    },
+    {
+      "ElapsedSeconds": 24.0770436,
+      "Index": 0,
+      "Name": "NVIDIA GeForce RTX 4070",
+      "UtilizationPercent": 52,
+      "UsedMemoryMiB": 3011,
+      "TotalMemoryMiB": 12282
+    },
+    {
+      "ElapsedSeconds": 24.3828624,
+      "Index": 0,
+      "Name": "NVIDIA GeForce RTX 4070",
+      "UtilizationPercent": 52,
+      "UsedMemoryMiB": 3011,
+      "TotalMemoryMiB": 12282
+    },
+    {
+      "ElapsedSeconds": 24.6808373,
+      "Index": 0,
+      "Name": "NVIDIA GeForce RTX 4070",
+      "UtilizationPercent": 72,
+      "UsedMemoryMiB": 3011,
+      "TotalMemoryMiB": 12282
+    },
+    {
+      "ElapsedSeconds": 24.976082,
+      "Index": 0,
+      "Name": "NVIDIA GeForce RTX 4070",
+      "UtilizationPercent": 72,
+      "UsedMemoryMiB": 3011,
+      "TotalMemoryMiB": 12282
+    },
+    {
+      "ElapsedSeconds": 25.2855933,
+      "Index": 0,
+      "Name": "NVIDIA GeForce RTX 4070",
+      "UtilizationPercent": 94,
+      "UsedMemoryMiB": 3011,
+      "TotalMemoryMiB": 12282
+    },
+    {
+      "ElapsedSeconds": 25.5844407,
+      "Index": 0,
+      "Name": "NVIDIA GeForce RTX 4070",
+      "UtilizationPercent": 30,
+      "UsedMemoryMiB": 3022,
+      "TotalMemoryMiB": 12282
+    },
+    {
+      "ElapsedSeconds": 25.8922826,
+      "Index": 0,
+      "Name": "NVIDIA GeForce RTX 4070",
+      "UtilizationPercent": 30,
+      "UsedMemoryMiB": 3023,
+      "TotalMemoryMiB": 12282
+    },
+    {
+      "ElapsedSeconds": 26.2055282,
+      "Index": 0,
+      "Name": "NVIDIA GeForce RTX 4070",
+      "UtilizationPercent": 82,
+      "UsedMemoryMiB": 3023,
+      "TotalMemoryMiB": 12282
+    },
+    {
+      "ElapsedSeconds": 26.514173,
+      "Index": 0,
+      "Name": "NVIDIA GeForce RTX 4070",
+      "UtilizationPercent": 82,
+      "UsedMemoryMiB": 3023,
+      "TotalMemoryMiB": 12282
+    },
+    {
+      "ElapsedSeconds": 26.8066188,
+      "Index": 0,
+      "Name": "NVIDIA GeForce RTX 4070",
+      "UtilizationPercent": 70,
+      "UsedMemoryMiB": 3023,
+      "TotalMemoryMiB": 12282
+    },
+    {
+      "ElapsedSeconds": 27.1019403,
+      "Index": 0,
+      "Name": "NVIDIA GeForce RTX 4070",
+      "UtilizationPercent": 32,
+      "UsedMemoryMiB": 3023,
+      "TotalMemoryMiB": 12282
+    },
+    {
+      "ElapsedSeconds": 27.4098548,
+      "Index": 0,
+      "Name": "NVIDIA GeForce RTX 4070",
+      "UtilizationPercent": 32,
+      "UsedMemoryMiB": 3023,
+      "TotalMemoryMiB": 12282
+    },
+    {
+      "ElapsedSeconds": 27.7155187,
+      "Index": 0,
+      "Name": "NVIDIA GeForce RTX 4070",
+      "UtilizationPercent": 72,
+      "UsedMemoryMiB": 3023,
+      "TotalMemoryMiB": 12282
+    },
+    {
+      "ElapsedSeconds": 28.0110379,
+      "Index": 0,
+      "Name": "NVIDIA GeForce RTX 4070",
+      "UtilizationPercent": 72,
+      "UsedMemoryMiB": 3023,
+      "TotalMemoryMiB": 12282
+    },
+    {
+      "ElapsedSeconds": 28.3073847,
+      "Index": 0,
+      "Name": "NVIDIA GeForce RTX 4070",
+      "UtilizationPercent": 42,
+      "UsedMemoryMiB": 3023,
+      "TotalMemoryMiB": 12282
+    },
+    {
+      "ElapsedSeconds": 28.6181685,
+      "Index": 0,
+      "Name": "NVIDIA GeForce RTX 4070",
+      "UtilizationPercent": 60,
+      "UsedMemoryMiB": 3016,
+      "TotalMemoryMiB": 12282
+    },
+    {
+      "ElapsedSeconds": 28.9298719,
+      "Index": 0,
+      "Name": "NVIDIA GeForce RTX 4070",
+      "UtilizationPercent": 60,
+      "UsedMemoryMiB": 3010,
+      "TotalMemoryMiB": 12282
+    },
+    {
+      "ElapsedSeconds": 29.2202837,
+      "Index": 0,
+      "Name": "NVIDIA GeForce RTX 4070",
+      "UtilizationPercent": 81,
+      "UsedMemoryMiB": 3010,
+      "TotalMemoryMiB": 12282
+    },
+    {
+      "ElapsedSeconds": 29.515561,
+      "Index": 0,
+      "Name": "NVIDIA GeForce RTX 4070",
+      "UtilizationPercent": 81,
+      "UsedMemoryMiB": 3010,
+      "TotalMemoryMiB": 12282
+    },
+    {
+      "ElapsedSeconds": 29.8070587,
+      "Index": 0,
+      "Name": "NVIDIA GeForce RTX 4070",
+      "UtilizationPercent": 60,
+      "UsedMemoryMiB": 3023,
+      "TotalMemoryMiB": 12282
+    },
+    {
+      "ElapsedSeconds": 30.1179435,
+      "Index": 0,
+      "Name": "NVIDIA GeForce RTX 4070",
+      "UtilizationPercent": 76,
+      "UsedMemoryMiB": 3023,
+      "TotalMemoryMiB": 12282
+    },
+    {
+      "ElapsedSeconds": 30.4260015,
+      "Index": 0,
+      "Name": "NVIDIA GeForce RTX 4070",
+      "UtilizationPercent": 76,
+      "UsedMemoryMiB": 3023,
+      "TotalMemoryMiB": 12282
+    },
+    {
+      "ElapsedSeconds": 30.7186096,
+      "Index": 0,
+      "Name": "NVIDIA GeForce RTX 4070",
+      "UtilizationPercent": 72,
+      "UsedMemoryMiB": 3023,
+      "TotalMemoryMiB": 12282
+    },
+    {
+      "ElapsedSeconds": 31.030814,
+      "Index": 0,
+      "Name": "NVIDIA GeForce RTX 4070",
+      "UtilizationPercent": 72,
+      "UsedMemoryMiB": 3023,
+      "TotalMemoryMiB": 12282
+    },
+    {
+      "ElapsedSeconds": 31.3206304,
+      "Index": 0,
+      "Name": "NVIDIA GeForce RTX 4070",
+      "UtilizationPercent": 47,
+      "UsedMemoryMiB": 3023,
+      "TotalMemoryMiB": 12282
+    },
+    {
+      "ElapsedSeconds": 31.6366481,
+      "Index": 0,
+      "Name": "NVIDIA GeForce RTX 4070",
+      "UtilizationPercent": 64,
+      "UsedMemoryMiB": 3016,
+      "TotalMemoryMiB": 12282
+    },
+    {
+      "ElapsedSeconds": 31.9668525,
+      "Index": 0,
+      "Name": "NVIDIA GeForce RTX 4070",
+      "UtilizationPercent": 64,
+      "UsedMemoryMiB": 3010,
+      "TotalMemoryMiB": 12282
+    },
+    {
+      "ElapsedSeconds": 32.2673979,
+      "Index": 0,
+      "Name": "NVIDIA GeForce RTX 4070",
+      "UtilizationPercent": 53,
+      "UsedMemoryMiB": 3010,
+      "TotalMemoryMiB": 12282
+    },
+    {
+      "ElapsedSeconds": 32.5688261,
+      "Index": 0,
+      "Name": "NVIDIA GeForce RTX 4070",
+      "UtilizationPercent": 15,
+      "UsedMemoryMiB": 3010,
+      "TotalMemoryMiB": 12282
+    },
+    {
+      "ElapsedSeconds": 32.8636157,
+      "Index": 0,
+      "Name": "NVIDIA GeForce RTX 4070",
+      "UtilizationPercent": 15,
+      "UsedMemoryMiB": 3010,
+      "TotalMemoryMiB": 12282
+    }
+  ],
+  "NativeThinking": [
+    {
+      "RegistryId": "ground-default",
+      "Completed": true,
+      "ReasoningObserved": false,
+      "Seconds": 0.2188036,
+      "Status": "Reply completed, but native reasoning was not observed/reported."
+    },
+    {
+      "RegistryId": "sun-default",
+      "Completed": false,
+      "ReasoningObserved": true,
+      "Seconds": 1.9424477,
+      "Status": "TruncatedModelResponse [speech]: qwen3.5-0.8b-artemis: exhausted 576 total generation tokens (answer 64, reasoning 512 of 512 requested). Loaded context 2048; estimated input 984 tokens. The model did not finish within the combined limit; more room may help, but cannot guarantee it exits reasoning."
+    }
+  ],
+  "Presets": [
+    {
+      "Name": "fast",
+      "Description": "Small memory \u00B7 fewer routine decisions \u00B7 no extra planning",
+      "Verified": true,
+      "Status": "Validated queued 40-Frong sample; p95 decision 625 ms. Small-context local models use one client request per model at a time to avoid observed host KV-cache exhaustion. Loaded backend settings are unchanged.",
+      "Minds": {
+        "Preset": "fast",
+        "ActiveTalkers": 12,
+        "InferencePermits": 2,
+        "RetrievedMemories": 2,
+        "MemoryCharacters": 700,
+        "RoutineInterval": 10,
+        "Planning": "off",
+        "MeditationInterval": 240,
+        "MeditationCharacters": 1600
+      },
+      "Profiles": [
+        {
+          "RegistryId": "ground-default",
+          "DisplayName": "Qwen2.5-0.5B-Instruct Q8_0 (installed)",
+          "ApiModelId": "qwen2.5-0.5b-instruct",
+          "Endpoint": "http://127.0.0.1:1244/v1",
+          "MaxOutputTokens": 64,
+          "Temperature": 0.7,
+          "ConcurrencyLimit": 1,
+          "RequestTimeoutSeconds": 30,
+          "ContextLength": 2048,
+          "MaxFrongs": 40,
+          "TopP": 0.9,
+          "EnableThinking": false,
+          "ReasoningTokenBudget": 0,
+          "ResponseMode": "auto",
+          "SystemPrompt": "You are an independent small living creature with your own needs, personality and relationships. Learn who nearby individuals are. Be curious, ask meaningful questions and develop friendships or disagreements through what actually happens. Do not invent shared memories or repeat the same topic.",
+          "SocialPrompt": "Ask about the other creature\u0027s experiences, preferences, plans or feelings. Share something specific you actually noticed. Let the topic develop and avoid repetitive generic reassurances. You may disagree, request help, listen or leave."
+        },
+        {
+          "RegistryId": "sun-default",
+          "DisplayName": "Qwen3.5-0.8B Artemis Q5_K_M",
+          "ApiModelId": "qwen3.5-0.8b-artemis",
+          "Endpoint": "http://127.0.0.1:1244/v1",
+          "MaxOutputTokens": 64,
+          "Temperature": 0.7,
+          "ConcurrencyLimit": 1,
+          "RequestTimeoutSeconds": 30,
+          "ContextLength": 2048,
+          "MaxFrongs": 40,
+          "TopP": 0.9,
+          "EnableThinking": false,
+          "ReasoningTokenBudget": 0,
+          "ResponseMode": "auto",
+          "SystemPrompt": "You are an independent small living creature with your own needs, personality and relationships. Learn who nearby individuals are. Be curious, ask meaningful questions and develop friendships or disagreements through what actually happens. Do not invent shared memories or repeat the same topic.",
+          "SocialPrompt": "Ask about the other creature\u0027s experiences, preferences, plans or feelings. Share something specific you actually noticed. Let the topic develop and avoid repetitive generic reassurances. You may disagree, request help, listen or leave."
+        }
+      ],
+      "Trials": [
+        {
+          "Preset": "fast",
+          "Participants": 4,
+          "PermitLimit": 2,
+          "PeakConcurrent": 2,
+          "PeakConversations": 2,
+          "Seconds": 0.7605075,
+          "Turns": [
+            {
+              "ActorId": "f8372d2a-51a8-4113-bf37-5cb552d207e1",
+              "ConversationId": "10ee51b7-b892-4148-bb66-a88fce860415",
+              "RegistryId": "ground-default",
+              "Round": 0,
+              "Success": true,
+              "QueueMs": 0.0002,
+              "DecisionMs": 368.5113,
+              "Speech": "Friend prefers fishing over chopping trees.",
+              "Error": null
+            },
+            {
+              "ActorId": "5c1b4081-86bc-4dcb-81fd-27b37b880dc1",
+              "ConversationId": "10ee51b7-b892-4148-bb66-a88fce860415",
+              "RegistryId": "sun-default",
+              "Round": 1,
+              "Success": true,
+              "QueueMs": 0.0004,
+              "DecisionMs": 389.9514,
+              "Speech": "Hello, what have you found here?",
+              "Error": null
+            },
+            {
+              "ActorId": "096c5b6a-0ca8-41b0-bae6-a1474a33c9e3",
+              "ConversationId": "8fa0c224-e157-4bf2-b642-16d06e536aa6",
+              "RegistryId": "ground-default",
+              "Round": 0,
+              "Success": true,
+              "QueueMs": 0.0007,
+              "DecisionMs": 180.5347,
+              "Speech": "I have always been fascinated by the sun\u0027s rays and its ability to warm everything it touches.",
+              "Error": null
+            },
+            {
+              "ActorId": "197645d9-b028-4eca-86d5-3c81d4d1be58",
+              "ConversationId": "8fa0c224-e157-4bf2-b642-16d06e536aa6",
+              "RegistryId": "sun-default",
+              "Round": 1,
+              "Success": true,
+              "QueueMs": 0.0006,
+              "DecisionMs": 327.4823,
+              "Speech": "You\u0027re very curious about my surroundings. What\u0027s happening around here?",
+              "Error": null
+            }
+          ],
+          "InputTokens": 1542,
+          "OutputTokens": 137,
+          "ReasoningTokens": 0,
+          "PlanRequests": 0,
+          "Warnings": [],
+          "PeakPermits": 2,
+          "Passed": true,
+          "P95Ms": 389.9514
+        },
+        {
+          "Preset": "fast",
+          "Participants": 40,
+          "PermitLimit": 2,
+          "PeakConcurrent": 2,
+          "PeakConversations": 6,
+          "Seconds": 7.3337952,
+          "Turns": [
+            {
+              "ActorId": "5cd67098-1ccb-4996-97c5-9c034d4933e0",
+              "ConversationId": "2d025703-4fe4-43c6-9050-23eac5951aa4",
+              "RegistryId": "ground-default",
+              "Round": 0,
+              "Success": true,
+              "QueueMs": 588.5085,
+              "DecisionMs": 394.6004,
+              "Speech": "I\u0027m glad you like fishing! Do you enjoy it or prefer chopping trees?",
+              "Error": null
+            },
+            {
+              "ActorId": "4ddeecbb-4582-4cb3-bf33-1c0aff8123ee",
+              "ConversationId": "2d025703-4fe4-43c6-9050-23eac5951aa4",
+              "RegistryId": "sun-default",
+              "Round": 1,
+              "Success": true,
+              "QueueMs": 893.898,
+              "DecisionMs": 687.0924,
+              "Speech": "What you know: No immediate danger is known.",
+              "Error": null
+            },
+            {
+              "ActorId": "54149b93-699a-45b5-9e5b-b02fec1958bf",
+              "ConversationId": "32f505ab-b1cf-4d69-ac1b-1e877bb9d105",
+              "RegistryId": "ground-default",
+              "Round": 0,
+              "Success": true,
+              "QueueMs": 835.146,
+              "DecisionMs": 439.2645,
+              "Speech": "You see, my friend, I\u0027ve been exploring the forest. It\u0027s filled with strange plants and creatures. I",
+              "Error": null
+            },
+            {
+              "ActorId": "1bf17bb8-3892-4072-917f-e0864eedd74a",
+              "ConversationId": "32f505ab-b1cf-4d69-ac1b-1e877bb9d105",
+              "RegistryId": "sun-default",
+              "Round": 1,
+              "Success": true,
+              "QueueMs": 581.1265,
+              "DecisionMs": 466.7575,
+              "Speech": "Hey there! I see you\u0027re exploring the forest. What have you found today?",
+              "Error": null
+            },
+            {
+              "ActorId": "b001606f-c4ea-4aa4-9e46-26ec02383a52",
+              "ConversationId": "370cc50f-aaca-4f20-8a75-d9ebaabfc2d8",
+              "RegistryId": "ground-default",
+              "Round": 0,
+              "Success": true,
+              "QueueMs": 1175.387,
+              "DecisionMs": 180.7514,
+              "Speech": "Hi, I\u0027m Probe Frong. How\u0027s your day been?",
+              "Error": null
+            },
+            {
+              "ActorId": "05923f6b-bf76-4f97-ab80-af62f47c91e2",
+              "ConversationId": "370cc50f-aaca-4f20-8a75-d9ebaabfc2d8",
+              "RegistryId": "sun-default",
+              "Round": 1,
+              "Success": true,
+              "QueueMs": 754.5762,
+              "DecisionMs": 265.8057,
+              "Speech": "I\u0027m not hungry today either. I like the quiet of a forest better than chasing wolves.",
+              "Error": null
+            },
+            {
+              "ActorId": "07fe75d1-61ed-4580-9ca8-0f619038b5bd",
+              "ConversationId": "3e8b4e0d-5534-4077-aa59-b73e8f5f7d01",
+              "RegistryId": "ground-default",
+              "Round": 0,
+              "Success": true,
+              "QueueMs": 821.7364,
+              "DecisionMs": 210.6893,
+              "Speech": "I prefer fishing to chopping trees.",
+              "Error": null
+            },
+            {
+              "ActorId": "94a1d214-5185-4bd2-b918-7d2332109000",
+              "ConversationId": "3e8b4e0d-5534-4077-aa59-b73e8f5f7d01",
+              "RegistryId": "sun-default",
+              "Round": 1,
+              "Success": true,
+              "QueueMs": 439.0024,
+              "DecisionMs": 371.1226,
+              "Speech": "You\u0027re asking about me, but I\u0027ve never actually seen anything else, only your memory of you helping.",
+              "Error": null
+            },
+            {
+              "ActorId": "121fd631-2f9c-405a-ae36-2ae1f994488c",
+              "ConversationId": "4f8bf042-0a9a-48fa-8518-5f2dd5b0deb0",
+              "RegistryId": "ground-default",
+              "Round": 0,
+              "Success": true,
+              "QueueMs": 144.936,
+              "DecisionMs": 302.2672,
+              "Speech": "I hear that you enjoy fishing.",
+              "Error": null
+            },
+            {
+              "ActorId": "ffe5e4ac-5433-4cee-9f3a-92d4c306ac39",
+              "ConversationId": "4f8bf042-0a9a-48fa-8518-5f2dd5b0deb0",
+              "RegistryId": "sun-default",
+              "Round": 1,
+              "Success": true,
+              "QueueMs": 612.6641,
+              "DecisionMs": 544.5152,
+              "Speech": "I\u0027m just sitting here now too.",
+              "Error": null
+            },
+            {
+              "ActorId": "3fd85682-30a5-4fea-9da1-a837ae785044",
+              "ConversationId": "5b119985-386e-411b-81e3-056842dd67f3",
+              "RegistryId": "ground-default",
+              "Round": 0,
+              "Success": true,
+              "QueueMs": 0.0003,
+              "DecisionMs": 145.1821,
+              "Speech": "Hello, what have you found here?",
+              "Error": null
+            },
+            {
+              "ActorId": "3000e197-d613-4ad7-84d9-ccbe833e6f60",
+              "ConversationId": "5b119985-386e-411b-81e3-056842dd67f3",
+              "RegistryId": "sun-default",
+              "Round": 1,
+              "Success": true,
+              "QueueMs": 606.4446,
+              "DecisionMs": 308.2294,
+              "Speech": "You\u0027re looking for me to help? I prefer fishing over chopping trees.",
+              "Error": null
+            },
+            {
+              "ActorId": "0fac3462-1bdd-4571-89d2-6ca9abd35eea",
+              "ConversationId": "5c7da64d-ff3d-4e38-9687-284a5469e2d3",
+              "RegistryId": "ground-default",
+              "Round": 0,
+              "Success": true,
+              "QueueMs": 509.9237,
+              "DecisionMs": 193.1102,
+              "Speech": "I\u0027ve noticed that you tend to keep your eyes open during the day.",
+              "Error": null
+            },
+            {
+              "ActorId": "188a4bd2-f9f1-4a18-bcc7-8ee339e24dea",
+              "ConversationId": "5c7da64d-ff3d-4e38-9687-284a5469e2d3",
+              "RegistryId": "sun-default",
+              "Round": 1,
+              "Success": true,
+              "QueueMs": 658.0028,
+              "DecisionMs": 542.9633,
+              "Speech": "I\u0027m looking at the leaves now, aren\u0027t you? They\u0027re shifting in a strange pattern.",
+              "Error": null
+            },
+            {
+              "ActorId": "c709152d-6018-485f-8935-75343abfd3a8",
+              "ConversationId": "6a717abe-69fe-4882-9458-9cd5bff38737",
+              "RegistryId": "ground-default",
+              "Round": 0,
+              "Success": true,
+              "QueueMs": 0.0002,
+              "DecisionMs": 303.31,
+              "Speech": "Hello, what have you found here?",
+              "Error": null
+            },
+            {
+              "ActorId": "3a97837b-5b59-497e-a79b-5dbc48f9fcaa",
+              "ConversationId": "6a717abe-69fe-4882-9458-9cd5bff38737",
+              "RegistryId": "sun-default",
+              "Round": 1,
+              "Success": true,
+              "QueueMs": 679.8224,
+              "DecisionMs": 372.8544,
+              "Speech": "I found something interesting near your home today. Maybe we should walk to see what you have in the",
+              "Error": null
+            },
+            {
+              "ActorId": "b5fd1e5d-52b5-45fd-9ea6-0d7ffa1556a9",
+              "ConversationId": "6d3a0755-7254-401d-a49a-99c20695f4ea",
+              "RegistryId": "ground-default",
+              "Round": 0,
+              "Success": true,
+              "QueueMs": 447.3084,
+              "DecisionMs": 304.0663,
+              "Speech": "You know Friend prefers fishing to chopping trees?",
+              "Error": null
+            },
+            {
+              "ActorId": "3b0798d1-03dd-4995-b657-87ecc517b851",
+              "ConversationId": "6d3a0755-7254-401d-a49a-99c20695f4ea",
+              "RegistryId": "sun-default",
+              "Round": 1,
+              "Success": true,
+              "QueueMs": 853.0217,
+              "DecisionMs": 625.4969,
+              "Speech": "I\u0027ve heard you prefer fishing over chopping trees - sounds like a very practical way to get your own",
+              "Error": null
+            },
+            {
+              "ActorId": "ca2db372-195e-4edd-8e3c-a43c892e68c5",
+              "ConversationId": "6f647c9f-de78-447a-a40c-44d8a05f68d0",
+              "RegistryId": "ground-default",
+              "Round": 0,
+              "Success": true,
+              "QueueMs": 732.6181,
+              "DecisionMs": 218.9373,
+              "Speech": "Hello, what have you found here?",
+              "Error": null
+            },
+            {
+              "ActorId": "d5b95cab-299d-4466-8fad-23cb77072170",
+              "ConversationId": "6f647c9f-de78-447a-a40c-44d8a05f68d0",
+              "RegistryId": "sun-default",
+              "Round": 1,
+              "Success": true,
+              "QueueMs": 529.6925,
+              "DecisionMs": 255.981,
+              "Speech": "You can see the sunlight hitting the fur on your back today.",
+              "Error": null
+            },
+            {
+              "ActorId": "88d78b71-12d4-4817-9138-9efb56ec8fc0",
+              "ConversationId": "7bbfae68-5375-4924-b5cc-440a33ffda58",
+              "RegistryId": "ground-default",
+              "Round": 0,
+              "Success": true,
+              "QueueMs": 826.3703,
+              "DecisionMs": 182.9566,
+              "Speech": "Friend, have you found any interesting things to eat yet?",
+              "Error": null
+            },
+            {
+              "ActorId": "7bddf11e-dcce-4d86-85cd-1b0a9d620537",
+              "ConversationId": "7bbfae68-5375-4924-b5cc-440a33ffda58",
+              "RegistryId": "sun-default",
+              "Round": 1,
+              "Success": true,
+              "QueueMs": 595.5017,
+              "DecisionMs": 258.2987,
+              "Speech": "The forest floor is quiet today.",
+              "Error": null
+            },
+            {
+              "ActorId": "a0117cdd-620e-4483-ae86-c093419c2160",
+              "ConversationId": "9eddd96d-02dd-4c1c-b8e1-952413feb243",
+              "RegistryId": "ground-default",
+              "Round": 0,
+              "Success": true,
+              "QueueMs": 813.9751,
+              "DecisionMs": 221.3042,
+              "Speech": "Hello, what have you found here?",
+              "Error": null
+            },
+            {
+              "ActorId": "36741340-80a9-439d-9924-807a100255b6",
+              "ConversationId": "9eddd96d-02dd-4c1c-b8e1-952413feb243",
+              "RegistryId": "sun-default",
+              "Round": 1,
+              "Success": true,
+              "QueueMs": 818.8764,
+              "DecisionMs": 422.095,
+              "Speech": "What a lovely day to be here, but I\u0027m mostly worried about the sun.",
+              "Error": null
+            },
+            {
+              "ActorId": "bbef8a70-9c7f-4c21-9623-7c0004bd6f67",
+              "ConversationId": "a3e3a48d-a16f-4524-a466-33b8c241b1d1",
+              "RegistryId": "ground-default",
+              "Round": 0,
+              "Success": true,
+              "QueueMs": 849.5334,
+              "DecisionMs": 229.5066,
+              "Speech": "I prefer fishing to chopping trees.",
+              "Error": null
+            },
+            {
+              "ActorId": "5f27acb4-5a62-493c-9f38-8b88ffe30712",
+              "ConversationId": "a3e3a48d-a16f-4524-a466-33b8c241b1d1",
+              "RegistryId": "sun-default",
+              "Round": 1,
+              "Success": true,
+              "QueueMs": 90.2422,
+              "DecisionMs": 588.9642,
+              "Speech": "That\u0027s a great plan, Friend. I\u0027d love to hear more about the food you found yesterday.",
+              "Error": null
+            },
+            {
+              "ActorId": "fa187568-73b0-4afc-b98b-e439b20e3e60",
+              "ConversationId": "aba2a033-210f-45ae-9871-cf96c52cb0fc",
+              "RegistryId": "ground-default",
+              "Round": 0,
+              "Success": true,
+              "QueueMs": 1170.3161,
+              "DecisionMs": 301.4157,
+              "Speech": "Friend, I\u0027ve noticed that you prefer fishing over chopping trees. That\u0027s why I\u0027m here to help with a",
+              "Error": null
+            },
+            {
+              "ActorId": "06f82a44-b976-437b-9f63-5705ff26a0f6",
+              "ConversationId": "aba2a033-210f-45ae-9871-cf96c52cb0fc",
+              "RegistryId": "sun-default",
+              "Round": 1,
+              "Success": true,
+              "QueueMs": 620.0851,
+              "DecisionMs": 315.2518,
+              "Speech": "What\u0027s the weather like out here today?",
+              "Error": null
+            },
+            {
+              "ActorId": "089ee7ed-c913-416d-9caa-4f0c1afe8bb6",
+              "ConversationId": "bd3fa9e2-792c-4d10-9876-04505a8de80a",
+              "RegistryId": "ground-default",
+              "Round": 0,
+              "Success": true,
+              "QueueMs": 303.3106,
+              "DecisionMs": 285.1796,
+              "Speech": "Hello, what have you found here?",
+              "Error": null
+            },
+            {
+              "ActorId": "491e85db-38b5-4f05-832b-21b02a4d822c",
+              "ConversationId": "bd3fa9e2-792c-4d10-9876-04505a8de80a",
+              "RegistryId": "sun-default",
+              "Round": 1,
+              "Success": true,
+              "QueueMs": 767.5071,
+              "DecisionMs": 520.9976,
+              "Speech": "I\u0027ve heard you say you prefer fishing over chopping trees\u2014that sounds like a good plan for this area",
+              "Error": null
+            },
+            {
+              "ActorId": "29b071e4-c510-4135-b1dd-116f04fd5c7b",
+              "ConversationId": "c4358177-5fd5-4a46-bc2e-0044bd9a436b",
+              "RegistryId": "ground-default",
+              "Round": 0,
+              "Success": true,
+              "QueueMs": 959.7216,
+              "DecisionMs": 329.4219,
+              "Speech": "Friend, I noticed you were missing some food last time I saw you. Could we catch up?",
+              "Error": null
+            },
+            {
+              "ActorId": "b989d261-ba7f-4f42-8c7c-02e3b3c8b808",
+              "ConversationId": "c4358177-5fd5-4a46-bc2e-0044bd9a436b",
+              "RegistryId": "sun-default",
+              "Round": 1,
+              "Success": true,
+              "QueueMs": 705.868,
+              "DecisionMs": 339.1737,
+              "Speech": "I smell... something warm.",
+              "Error": null
+            },
+            {
+              "ActorId": "7ef6ac92-25b3-429d-9337-e917c7e89def",
+              "ConversationId": "cc27c33d-b3ea-464e-b147-823fd701ddfd",
+              "RegistryId": "ground-default",
+              "Round": 0,
+              "Success": true,
+              "QueueMs": 641.1062,
+              "DecisionMs": 329.1294,
+              "Speech": "I\u0027m sorry, but I don\u0027t need or want your thoughts.",
+              "Error": null
+            },
+            {
+              "ActorId": "762467f1-ce90-4ff3-a555-ea99fc0f4747",
+              "ConversationId": "cc27c33d-b3ea-464e-b147-823fd701ddfd",
+              "RegistryId": "sun-default",
+              "Round": 1,
+              "Success": true,
+              "QueueMs": 405.5765,
+              "DecisionMs": 626.316,
+              "Speech": "You\u0027re curious about how I feel about fishing? It\u0027s a bit of a trade-off for chopping trees, but I\u0027d",
+              "Error": null
+            },
+            {
+              "ActorId": "8d83ebe0-2fd6-45c9-8b9a-5d23e769067b",
+              "ConversationId": "d421be62-1ee9-4a91-96d1-7e8c16e36cb1",
+              "RegistryId": "ground-default",
+              "Round": 0,
+              "Success": true,
+              "QueueMs": 663.6584,
+              "DecisionMs": 484.4984,
+              "Speech": "Hello, what have you found here?",
+              "Error": null
+            },
+            {
+              "ActorId": "3adfd91b-0d36-4abc-8af7-7c4b42c2108c",
+              "ConversationId": "d421be62-1ee9-4a91-96d1-7e8c16e36cb1",
+              "RegistryId": "sun-default",
+              "Round": 1,
+              "Success": true,
+              "QueueMs": 560.544,
+              "DecisionMs": 615.6191,
+              "Speech": "The sun is shining brightly today.",
+              "Error": null
+            },
+            {
+              "ActorId": "23dc313e-0290-4991-9d41-4e580b07e0af",
+              "ConversationId": "d84803f6-fc26-4884-b447-a1be0eb86235",
+              "RegistryId": "ground-default",
+              "Round": 0,
+              "Success": true,
+              "QueueMs": 615.3077,
+              "DecisionMs": 180.7522,
+              "Speech": "Hello, what have you found here?",
+              "Error": null
+            },
+            {
+              "ActorId": "89f5b509-822e-4ef4-8143-e8ac74c7e675",
+              "ConversationId": "d84803f6-fc26-4884-b447-a1be0eb86235",
+              "RegistryId": "sun-default",
+              "Round": 1,
+              "Success": true,
+              "QueueMs": 717.023,
+              "DecisionMs": 357.2819,
+              "Speech": "Hello, what have you found here? I prefer fishing to chopping trees.",
+              "Error": null
+            },
+            {
+              "ActorId": "a2e6c374-6148-4818-9600-defceb60088b",
+              "ConversationId": "f8c3fd53-5852-4f64-a68f-2df5ff3da90b",
+              "RegistryId": "ground-default",
+              "Round": 0,
+              "Success": true,
+              "QueueMs": 597.8024,
+              "DecisionMs": 265.6003,
+              "Speech": "Friend, you\u0027ve been fishing all day! It\u0027s quite a contrast to the usual activities I prefer.",
+              "Error": null
+            },
+            {
+              "ActorId": "2cb6512b-86fd-4aca-853b-f211df2c6ead",
+              "ConversationId": "f8c3fd53-5852-4f64-a68f-2df5ff3da90b",
+              "RegistryId": "sun-default",
+              "Round": 1,
+              "Success": true,
+              "QueueMs": 586.7913,
+              "DecisionMs": 345.8052,
+              "Speech": "I smell fish in the water near here.",
+              "Error": null
+            }
+          ],
+          "InputTokens": 15404,
+          "OutputTokens": 1405,
+          "ReasoningTokens": 0,
+          "PlanRequests": 0,
+          "Warnings": [],
+          "PeakPermits": 2,
+          "Passed": true,
+          "P95Ms": 625.4969
+        }
+      ]
+    },
+    {
+      "Name": "normal",
+      "Description": "Balanced memory \u00B7 planning for salient events",
+      "Verified": true,
+      "Status": "Validated queued 40-Frong sample; p95 decision 602 ms. Small-context local models use one client request per model at a time to avoid observed host KV-cache exhaustion. Loaded backend settings are unchanged.",
+      "Minds": {
+        "Preset": "normal",
+        "ActiveTalkers": 12,
+        "InferencePermits": 2,
+        "RetrievedMemories": 5,
+        "MemoryCharacters": 1400,
+        "RoutineInterval": 6,
+        "Planning": "important",
+        "MeditationInterval": 150,
+        "MeditationCharacters": 2200
+      },
+      "Profiles": [
+        {
+          "RegistryId": "ground-default",
+          "DisplayName": "Qwen2.5-0.5B-Instruct Q8_0 (installed)",
+          "ApiModelId": "qwen2.5-0.5b-instruct",
+          "Endpoint": "http://127.0.0.1:1244/v1",
+          "MaxOutputTokens": 96,
+          "Temperature": 0.7,
+          "ConcurrencyLimit": 1,
+          "RequestTimeoutSeconds": 30,
+          "ContextLength": 2048,
+          "MaxFrongs": 40,
+          "TopP": 0.9,
+          "EnableThinking": false,
+          "ReasoningTokenBudget": 0,
+          "ResponseMode": "auto",
+          "SystemPrompt": "You are an independent small living creature with your own needs, personality and relationships. Learn who nearby individuals are. Be curious, ask meaningful questions and develop friendships or disagreements through what actually happens. Do not invent shared memories or repeat the same topic.",
+          "SocialPrompt": "Ask about the other creature\u0027s experiences, preferences, plans or feelings. Share something specific you actually noticed. Let the topic develop and avoid repetitive generic reassurances. You may disagree, request help, listen or leave."
+        },
+        {
+          "RegistryId": "sun-default",
+          "DisplayName": "Qwen3.5-0.8B Artemis Q5_K_M",
+          "ApiModelId": "qwen3.5-0.8b-artemis",
+          "Endpoint": "http://127.0.0.1:1244/v1",
+          "MaxOutputTokens": 96,
+          "Temperature": 0.7,
+          "ConcurrencyLimit": 1,
+          "RequestTimeoutSeconds": 30,
+          "ContextLength": 2048,
+          "MaxFrongs": 40,
+          "TopP": 0.9,
+          "EnableThinking": false,
+          "ReasoningTokenBudget": 0,
+          "ResponseMode": "auto",
+          "SystemPrompt": "You are an independent small living creature with your own needs, personality and relationships. Learn who nearby individuals are. Be curious, ask meaningful questions and develop friendships or disagreements through what actually happens. Do not invent shared memories or repeat the same topic.",
+          "SocialPrompt": "Ask about the other creature\u0027s experiences, preferences, plans or feelings. Share something specific you actually noticed. Let the topic develop and avoid repetitive generic reassurances. You may disagree, request help, listen or leave."
+        }
+      ],
+      "Trials": [
+        {
+          "Preset": "normal",
+          "Participants": 4,
+          "PermitLimit": 2,
+          "PeakConcurrent": 2,
+          "PeakConversations": 2,
+          "Seconds": 0.8093065,
+          "Turns": [
+            {
+              "ActorId": "547a22e7-6acc-4410-9559-d6097098a078",
+              "ConversationId": "a44c0b2a-b68d-41f8-a12b-2df184aa3a00",
+              "RegistryId": "ground-default",
+              "Round": 0,
+              "Success": true,
+              "QueueMs": 0.0001,
+              "DecisionMs": 163.9573,
+              "Speech": "Hello, what have you found here?",
+              "Error": null
+            },
+            {
+              "ActorId": "1381c8b2-2657-40ce-80bf-f059303e57e0",
+              "ConversationId": "a44c0b2a-b68d-41f8-a12b-2df184aa3a00",
+              "RegistryId": "sun-default",
+              "Round": 1,
+              "Success": true,
+              "QueueMs": 0.0003,
+              "DecisionMs": 317.8449,
+              "Speech": "I haven\u0027t found anything yet that\u0027s specific to you.",
+              "Error": null
+            },
+            {
+              "ActorId": "83c56656-74db-49a5-91f2-8824101bae53",
+              "ConversationId": "bf043820-447f-4af2-9a42-8d310b0c8420",
+              "RegistryId": "ground-default",
+              "Round": 0,
+              "Success": true,
+              "QueueMs": 0,
+              "DecisionMs": 505.3389,
+              "Speech": "I\u0027ve heard Friend mention fishing as their preference and that they want to work with others at the",
+              "Error": null
+            },
+            {
+              "ActorId": "9a11b737-3d4f-4039-af7e-53c5d4fe34bc",
+              "ConversationId": "bf043820-447f-4af2-9a42-8d310b0c8420",
+              "RegistryId": "sun-default",
+              "Round": 1,
+              "Success": true,
+              "QueueMs": 0.0004,
+              "DecisionMs": 303.7591,
+              "Speech": "Friend seems to prefer fishing over chopping trees, which is a bit different from what I heard them.",
+              "Error": null
+            }
+          ],
+          "InputTokens": 1733,
+          "OutputTokens": 143,
+          "ReasoningTokens": 0,
+          "PlanRequests": 0,
+          "Warnings": [],
+          "PeakPermits": 2,
+          "Passed": true,
+          "P95Ms": 505.3389
+        },
+        {
+          "Preset": "normal",
+          "Participants": 40,
+          "PermitLimit": 2,
+          "PeakConcurrent": 2,
+          "PeakConversations": 6,
+          "Seconds": 6.9596884,
+          "Turns": [
+            {
+              "ActorId": "7d1e8b07-f27d-44e2-adc3-7921419e4d80",
+              "ConversationId": "08c51750-f8ba-4aa9-b560-04f53902d348",
+              "RegistryId": "ground-default",
+              "Round": 0,
+              "Success": true,
+              "QueueMs": 831.3792,
+              "DecisionMs": 237.6155,
+              "Speech": "Hello, what have you found here? My last memory was fishing yesterday with Friend.",
+              "Error": null
+            },
+            {
+              "ActorId": "bb8b837b-ac02-41e7-abf8-dd734bc60bbe",
+              "ConversationId": "08c51750-f8ba-4aa9-b560-04f53902d348",
+              "RegistryId": "sun-default",
+              "Round": 1,
+              "Success": true,
+              "QueueMs": 491.8018,
+              "DecisionMs": 313.0499,
+              "Speech": "What about the other creature? Did you see it around here?",
+              "Error": null
+            },
+            {
+              "ActorId": "0da66ff1-3cc9-40c7-a1e6-7c5f7883eb7b",
+              "ConversationId": "11d95ed6-ed95-40cf-9dc9-d972da0a5624",
+              "RegistryId": "ground-default",
+              "Round": 0,
+              "Success": true,
+              "QueueMs": 458.4212,
+              "DecisionMs": 286.6183,
+              "Speech": "I prefer fishing to chopping trees.",
+              "Error": null
+            },
+            {
+              "ActorId": "f20b3e5a-2eb7-4d76-a922-9fb852459cec",
+              "ConversationId": "11d95ed6-ed95-40cf-9dc9-d972da0a5624",
+              "RegistryId": "sun-default",
+              "Round": 1,
+              "Success": true,
+              "QueueMs": 852.2801,
+              "DecisionMs": 454.5229,
+              "Speech": "The sun is high enough for a good afternoon at the workshop.",
+              "Error": null
+            },
+            {
+              "ActorId": "4df430e7-7c2e-429e-b4e5-e847089ad9bf",
+              "ConversationId": "1fee626f-6b77-4980-b202-2a9ef68cc732",
+              "RegistryId": "ground-default",
+              "Round": 0,
+              "Success": true,
+              "QueueMs": 149.9872,
+              "DecisionMs": 308.4164,
+              "Speech": "Hello, what have you found here?",
+              "Error": null
+            },
+            {
+              "ActorId": "da8611e5-4138-44c7-85c6-b9891d3a7504",
+              "ConversationId": "1fee626f-6b77-4980-b202-2a9ef68cc732",
+              "RegistryId": "sun-default",
+              "Round": 1,
+              "Success": true,
+              "QueueMs": 663.2593,
+              "DecisionMs": 475.6385,
+              "Speech": "I\u0027m here to listen, but I need to ask what you\u0027re actually looking for in this place.",
+              "Error": null
+            },
+            {
+              "ActorId": "4f935baa-f6a7-4cbe-87ff-0a0e3e3963d6",
+              "ConversationId": "29f4e791-1026-44e7-8943-9f2e48579fe1",
+              "RegistryId": "ground-default",
+              "Round": 0,
+              "Success": true,
+              "QueueMs": 618.9429,
+              "DecisionMs": 365.916,
+              "Speech": "I have always been fascinated by the art of fishing.",
+              "Error": null
+            },
+            {
+              "ActorId": "9a9c9ee7-c215-41f9-87c5-33d44a83f360",
+              "ConversationId": "29f4e791-1026-44e7-8943-9f2e48579fe1",
+              "RegistryId": "sun-default",
+              "Round": 1,
+              "Success": true,
+              "QueueMs": 809.4668,
+              "DecisionMs": 595.057,
+              "Speech": "I noticed the sun is warming up over there, but I keep forgetting why you\u0027re fishing so much.",
+              "Error": null
+            },
+            {
+              "ActorId": "c80c4d96-d252-4a32-af56-39d9562255af",
+              "ConversationId": "3abed5a7-fe25-49b6-8aae-bf3d49d6342b",
+              "RegistryId": "ground-default",
+              "Round": 0,
+              "Success": true,
+              "QueueMs": 691.609,
+              "DecisionMs": 239.537,
+              "Speech": "I hear Friend said I prefer fishing to chopping trees.",
+              "Error": null
+            },
+            {
+              "ActorId": "5b1121ec-78cb-4edc-bd58-322705cab1e9",
+              "ConversationId": "3abed5a7-fe25-49b6-8aae-bf3d49d6342b",
+              "RegistryId": "sun-default",
+              "Round": 1,
+              "Success": true,
+              "QueueMs": 353.7216,
+              "DecisionMs": 663.3151,
+              "Speech": "The forest looks quiet tonight, but your presence makes it feel alive, even if you seem to be faring",
+              "Error": null
+            },
+            {
+              "ActorId": "7b44a656-0f11-477b-a849-762a60ee8c6b",
+              "ConversationId": "3c5acb3a-7b69-4f2e-95f2-078ec9d67488",
+              "RegistryId": "ground-default",
+              "Round": 0,
+              "Success": true,
+              "QueueMs": 939.9463,
+              "DecisionMs": 156.0525,
+              "Speech": "I prefer fishing to chopping trees.",
+              "Error": null
+            },
+            {
+              "ActorId": "0704a7a4-3408-45ea-92ea-555f8219653c",
+              "ConversationId": "3c5acb3a-7b69-4f2e-95f2-078ec9d67488",
+              "RegistryId": "sun-default",
+              "Round": 1,
+              "Success": true,
+              "QueueMs": 632.7329,
+              "DecisionMs": 230.8504,
+              "Speech": "You know I\u0027m hungry? \uD83D\uDC1F",
+              "Error": null
+            },
+            {
+              "ActorId": "33e53de1-8805-41af-9df4-42ea6de8f92c",
+              "ConversationId": "3fb74c20-f99c-4382-963b-637f4ac04be8",
+              "RegistryId": "ground-default",
+              "Round": 0,
+              "Success": true,
+              "QueueMs": 828.0543,
+              "DecisionMs": 180.8636,
+              "Speech": "I prefer fishing to chopping trees.",
+              "Error": null
+            },
+            {
+              "ActorId": "138aaa82-8f79-43a1-acf6-29e3bfdcc947",
+              "ConversationId": "3fb74c20-f99c-4382-963b-637f4ac04be8",
+              "RegistryId": "sun-default",
+              "Round": 1,
+              "Success": true,
+              "QueueMs": 164.9871,
+              "DecisionMs": 602.2376,
+              "Speech": "I\u0027ve been watching the shadows dance across your porch. You\u0027re looking at me like I\u0027m a distant star",
+              "Error": null
+            },
+            {
+              "ActorId": "f55ae471-a585-4f16-aa58-fdb03ace5480",
+              "ConversationId": "4692aa5d-77eb-48a6-974f-74ad567aa2d4",
+              "RegistryId": "ground-default",
+              "Round": 0,
+              "Success": true,
+              "QueueMs": 393.7829,
+              "DecisionMs": 187.6501,
+              "Speech": "Friend says: I prefer fishing to chopping trees.",
+              "Error": null
+            },
+            {
+              "ActorId": "3fa299db-d3f4-457e-902c-f471df4c5bdb",
+              "ConversationId": "4692aa5d-77eb-48a6-974f-74ad567aa2d4",
+              "RegistryId": "sun-default",
+              "Round": 1,
+              "Success": true,
+              "QueueMs": 675.151,
+              "DecisionMs": 510.5936,
+              "Speech": "I heard you prefer fishing to chopping trees. Do you like the sound of water?",
+              "Error": null
+            },
+            {
+              "ActorId": "7d0ca07e-db63-48f2-885e-c40fdfff8917",
+              "ConversationId": "4ff122dc-5dd0-46b8-be84-b7f69ac3e090",
+              "RegistryId": "ground-default",
+              "Round": 0,
+              "Success": true,
+              "QueueMs": 500.6762,
+              "DecisionMs": 294.6866,
+              "Speech": "Hi there! How\u0027s it going? I heard that you\u0027re interested in fishing. Are you looking for someone to\u8F85",
+              "Error": null
+            },
+            {
+              "ActorId": "f0a9bf52-894e-4911-a4b4-1b322ba4b505",
+              "ConversationId": "4ff122dc-5dd0-46b8-be84-b7f69ac3e090",
+              "RegistryId": "sun-default",
+              "Round": 1,
+              "Success": true,
+              "QueueMs": 455.9201,
+              "DecisionMs": 427.2878,
+              "Speech": "Hello, what have you found here?",
+              "Error": null
+            },
+            {
+              "ActorId": "4b5ab6c8-8cb5-4e3c-9264-cf5dd50706c3",
+              "ConversationId": "52677e9f-4931-41e4-b4e3-6b1f0d534049",
+              "RegistryId": "ground-default",
+              "Round": 0,
+              "Success": true,
+              "QueueMs": 931.7437,
+              "DecisionMs": 194.0535,
+              "Speech": "I prefer fishing to chopping trees.",
+              "Error": null
+            },
+            {
+              "ActorId": "7425dbb5-4d1b-4471-af23-62ea3310239b",
+              "ConversationId": "52677e9f-4931-41e4-b4e3-6b1f0d534049",
+              "RegistryId": "sun-default",
+              "Round": 1,
+              "Success": true,
+              "QueueMs": 517.1912,
+              "DecisionMs": 242.3731,
+              "Speech": "You want to make a fishing rod? That sounds like the ultimate challenge.",
+              "Error": null
+            },
+            {
+              "ActorId": "b7a2c23d-53ef-432e-bd00-86f650f04ce2",
+              "ConversationId": "538023f0-8c9f-4b03-86dc-23ac0facf1b6",
+              "RegistryId": "ground-default",
+              "Round": 0,
+              "Success": true,
+              "QueueMs": 520.9067,
+              "DecisionMs": 386.7133,
+              "Speech": "I prefer fishing to chopping trees.",
+              "Error": null
+            },
+            {
+              "ActorId": "59e86f34-a043-4005-aa3f-2aef15a4e4e7",
+              "ConversationId": "538023f0-8c9f-4b03-86dc-23ac0facf1b6",
+              "RegistryId": "sun-default",
+              "Round": 1,
+              "Success": true,
+              "QueueMs": 658.5338,
+              "DecisionMs": 611.4956,
+              "Speech": "You\u0027re asking me to ask you something specific? I need to know what\u0027s happening with the others.",
+              "Error": null
+            },
+            {
+              "ActorId": "60509234-eb1b-4da2-a263-7b5e88b1e449",
+              "ConversationId": "853ddfb1-eabc-441d-9e72-b7e8209b48fc",
+              "RegistryId": "ground-default",
+              "Round": 0,
+              "Success": true,
+              "QueueMs": 599.9371,
+              "DecisionMs": 154.2194,
+              "Speech": "I prefer fishing to chopping trees.",
+              "Error": null
+            },
+            {
+              "ActorId": "d8fcaf4d-4b51-47ee-a63b-5403c926f752",
+              "ConversationId": "853ddfb1-eabc-441d-9e72-b7e8209b48fc",
+              "RegistryId": "sun-default",
+              "Round": 1,
+              "Success": true,
+              "QueueMs": 752.4886,
+              "DecisionMs": 275.0408,
+              "Speech": "I found the fish well before you did.",
+              "Error": null
+            },
+            {
+              "ActorId": "9dc1ae06-d373-4ccd-a4c4-8c2c54a4a77c",
+              "ConversationId": "890ed595-5552-4368-83ce-4f87145ba7f3",
+              "RegistryId": "ground-default",
+              "Round": 0,
+              "Success": true,
+              "QueueMs": 639.8852,
+              "DecisionMs": 302.2484,
+              "Speech": "I noticed that Friend prefers to fish, which is a hobby I enjoy.",
+              "Error": null
+            },
+            {
+              "ActorId": "0b63e103-68d6-4295-8062-585c90a41169",
+              "ConversationId": "890ed595-5552-4368-83ce-4f87145ba7f3",
+              "RegistryId": "sun-default",
+              "Round": 1,
+              "Success": true,
+              "QueueMs": 561.3317,
+              "DecisionMs": 600.484,
+              "Speech": "I notice you\u0027re asking about me right now...",
+              "Error": null
+            },
+            {
+              "ActorId": "b4c5e396-1e95-4a15-804d-0aa722ee044f",
+              "ConversationId": "a02c41e9-da15-4504-8272-a26d3d34984e",
+              "RegistryId": "ground-default",
+              "Round": 0,
+              "Success": true,
+              "QueueMs": 0.0001,
+              "DecisionMs": 315.8151,
+              "Speech": "Friend, what have you found here? I hear your interest in fishing.",
+              "Error": null
+            },
+            {
+              "ActorId": "11b725a1-4c93-4de5-8262-44dfca026d70",
+              "ConversationId": "a02c41e9-da15-4504-8272-a26d3d34984e",
+              "RegistryId": "sun-default",
+              "Round": 1,
+              "Success": true,
+              "QueueMs": 669.0569,
+              "DecisionMs": 353.3002,
+              "Speech": "I prefer fishing to chopping trees.",
+              "Error": null
+            },
+            {
+              "ActorId": "2a723294-1feb-4500-8633-30870480a111",
+              "ConversationId": "af50a930-9792-4836-aa13-7b90d3f89abf",
+              "RegistryId": "ground-default",
+              "Round": 0,
+              "Success": true,
+              "QueueMs": 930.2093,
+              "DecisionMs": 226.2578,
+              "Speech": "I prefer fishing to chopping trees.",
+              "Error": null
+            },
+            {
+              "ActorId": "348fe4eb-ab88-4d94-8321-a6f3ccd27939",
+              "ConversationId": "af50a930-9792-4836-aa13-7b90d3f89abf",
+              "RegistryId": "sun-default",
+              "Round": 1,
+              "Success": true,
+              "QueueMs": 458.3174,
+              "DecisionMs": 330.4584,
+              "Speech": "I noticed the moss on my left paw is turning a dull green color today.",
+              "Error": null
+            },
+            {
+              "ActorId": "949a93a5-7a0b-4268-9a8a-8cff689a9d59",
+              "ConversationId": "b3a8737b-c8c5-4670-ae17-36d612f9dc9b",
+              "RegistryId": "ground-default",
+              "Round": 0,
+              "Success": true,
+              "QueueMs": 315.8283,
+              "DecisionMs": 303.0994,
+              "Speech": "Hello, what have you found here?",
+              "Error": null
+            },
+            {
+              "ActorId": "0cab1490-b5cd-4011-8379-cbd0e3159764",
+              "ConversationId": "b3a8737b-c8c5-4670-ae17-36d612f9dc9b",
+              "RegistryId": "sun-default",
+              "Round": 1,
+              "Success": true,
+              "QueueMs": 719.2283,
+              "DecisionMs": 456.1509,
+              "Speech": "It\u0027s a nice day out for us to explore.",
+              "Error": null
+            },
+            {
+              "ActorId": "b29549b2-dd83-4adb-b78a-4bea38c6f334",
+              "ConversationId": "b4289513-9922-4be8-a92e-fc2bf47a5423",
+              "RegistryId": "ground-default",
+              "Round": 0,
+              "Success": true,
+              "QueueMs": 805.5915,
+              "DecisionMs": 204.1224,
+              "Speech": "I hear Friend say I want to make a fishing rod.",
+              "Error": null
+            },
+            {
+              "ActorId": "4c8c8a83-0eb2-40f6-bd43-6b3ba5bce1e6",
+              "ConversationId": "b4289513-9922-4be8-a92e-fc2bf47a5423",
+              "RegistryId": "sun-default",
+              "Round": 1,
+              "Success": true,
+              "QueueMs": 543.4942,
+              "DecisionMs": 270.1172,
+              "Speech": "I\u0027ve been watching you work with others at the workshop lately.",
+              "Error": null
+            },
+            {
+              "ActorId": "3bd86951-757b-4e7d-be9a-e27149f539d6",
+              "ConversationId": "ba658a9d-303d-46c3-b950-0b67b912b50f",
+              "RegistryId": "ground-default",
+              "Round": 0,
+              "Success": true,
+              "QueueMs": 0.0002,
+              "DecisionMs": 150.2213,
+              "Speech": "I prefer fishing to chopping trees.",
+              "Error": null
+            },
+            {
+              "ActorId": "2f364c8f-6c5d-4f03-97f0-b0961a6be493",
+              "ConversationId": "ba658a9d-303d-46c3-b950-0b67b912b50f",
+              "RegistryId": "sun-default",
+              "Round": 1,
+              "Success": true,
+              "QueueMs": 595.083,
+              "DecisionMs": 376.5899,
+              "Speech": "I found a small furry biped nearby in the forest, but you must not tell me what they are yet.",
+              "Error": null
+            },
+            {
+              "ActorId": "c406896d-497e-49c9-918f-e30ef1fb9275",
+              "ConversationId": "c773ee38-e759-4187-b10d-544c334231c0",
+              "RegistryId": "ground-default",
+              "Round": 0,
+              "Success": true,
+              "QueueMs": 792.0907,
+              "DecisionMs": 183.3437,
+              "Speech": "Friend prefers fishing over chopping trees.",
+              "Error": null
+            },
+            {
+              "ActorId": "5e645846-8b6d-4724-898e-c49e44c10389",
+              "ConversationId": "c773ee38-e759-4187-b10d-544c334231c0",
+              "RegistryId": "sun-default",
+              "Round": 1,
+              "Success": true,
+              "QueueMs": 587.8232,
+              "DecisionMs": 457.4291,
+              "Speech": "I hear you\u0027re thinking about fishing today, but I need to ask: what\u0027s the plan for this workshop? Do",
+              "Error": null
+            },
+            {
+              "ActorId": "7cf0175b-e752-446a-b0c8-3866c376de21",
+              "ConversationId": "fdec9607-2d33-4262-bfae-08005e4e3682",
+              "RegistryId": "ground-default",
+              "Round": 0,
+              "Success": true,
+              "QueueMs": 570.1084,
+              "DecisionMs": 201.0601,
+              "Speech": "Friend prefers fishing over chopping trees.",
+              "Error": null
+            },
+            {
+              "ActorId": "1c4b1d76-c39b-44cb-8b7e-328c6e517cb9",
+              "ConversationId": "fdec9607-2d33-4262-bfae-08005e4e3682",
+              "RegistryId": "sun-default",
+              "Round": 1,
+              "Success": true,
+              "QueueMs": 975.3649,
+              "DecisionMs": 453.9634,
+              "Speech": "You want to make a fishing rod? I\u0027ve seen you carry one near my workshop.",
+              "Error": null
+            }
+          ],
+          "InputTokens": 17261,
+          "OutputTokens": 1380,
+          "ReasoningTokens": 0,
+          "PlanRequests": 0,
+          "Warnings": [],
+          "PeakPermits": 2,
+          "Passed": true,
+          "P95Ms": 602.2376
+        }
+      ]
+    },
+    {
+      "Name": "slow",
+      "Description": "Deep memory \u00B7 extra planning \u00B7 fewer concurrent decisions",
+      "Verified": true,
+      "Status": "Validated queued 40-Frong sample; p95 decision 781 ms. Native thinking was not verified; deeper retrieved memory and one cached short planning step are used. Small-context local models use one client request per model at a time to avoid observed host KV-cache exhaustion. Loaded backend settings are unchanged.",
+      "Minds": {
+        "Preset": "slow",
+        "ActiveTalkers": 10,
+        "InferencePermits": 2,
+        "RetrievedMemories": 8,
+        "MemoryCharacters": 2000,
+        "RoutineInterval": 4,
+        "Planning": "social",
+        "MeditationInterval": 90,
+        "MeditationCharacters": 3000
+      },
+      "Profiles": [
+        {
+          "RegistryId": "ground-default",
+          "DisplayName": "Qwen2.5-0.5B-Instruct Q8_0 (installed)",
+          "ApiModelId": "qwen2.5-0.5b-instruct",
+          "Endpoint": "http://127.0.0.1:1244/v1",
+          "MaxOutputTokens": 128,
+          "Temperature": 0.7,
+          "ConcurrencyLimit": 1,
+          "RequestTimeoutSeconds": 30,
+          "ContextLength": 2048,
+          "MaxFrongs": 40,
+          "TopP": 0.9,
+          "EnableThinking": false,
+          "ReasoningTokenBudget": 512,
+          "ResponseMode": "auto",
+          "SystemPrompt": "You are an independent small living creature with your own needs, personality and relationships. Learn who nearby individuals are. Be curious, ask meaningful questions and develop friendships or disagreements through what actually happens. Do not invent shared memories or repeat the same topic.",
+          "SocialPrompt": "Ask about the other creature\u0027s experiences, preferences, plans or feelings. Share something specific you actually noticed. Let the topic develop and avoid repetitive generic reassurances. You may disagree, request help, listen or leave."
+        },
+        {
+          "RegistryId": "sun-default",
+          "DisplayName": "Qwen3.5-0.8B Artemis Q5_K_M",
+          "ApiModelId": "qwen3.5-0.8b-artemis",
+          "Endpoint": "http://127.0.0.1:1244/v1",
+          "MaxOutputTokens": 128,
+          "Temperature": 0.7,
+          "ConcurrencyLimit": 1,
+          "RequestTimeoutSeconds": 30,
+          "ContextLength": 2048,
+          "MaxFrongs": 40,
+          "TopP": 0.9,
+          "EnableThinking": false,
+          "ReasoningTokenBudget": 512,
+          "ResponseMode": "auto",
+          "SystemPrompt": "You are an independent small living creature with your own needs, personality and relationships. Learn who nearby individuals are. Be curious, ask meaningful questions and develop friendships or disagreements through what actually happens. Do not invent shared memories or repeat the same topic.",
+          "SocialPrompt": "Ask about the other creature\u0027s experiences, preferences, plans or feelings. Share something specific you actually noticed. Let the topic develop and avoid repetitive generic reassurances. You may disagree, request help, listen or leave."
+        }
+      ],
+      "Trials": [
+        {
+          "Preset": "slow",
+          "Participants": 4,
+          "PermitLimit": 2,
+          "PeakConcurrent": 2,
+          "PeakConversations": 2,
+          "Seconds": 1.171537,
+          "Turns": [
+            {
+              "ActorId": "96f23e9c-f69a-4c63-b301-b4868ec439e7",
+              "ConversationId": "0a0ca2ab-5a39-4cf0-a520-af1e7a47b497",
+              "RegistryId": "ground-default",
+              "Round": 0,
+              "Success": true,
+              "QueueMs": 0.0001,
+              "DecisionMs": 743.5188,
+              "Speech": "Hello, what have you found here?",
+              "Error": null
+            },
+            {
+              "ActorId": "c07c3880-c250-4ca7-a349-c6b65ef4ea54",
+              "ConversationId": "0a0ca2ab-5a39-4cf0-a520-af1e7a47b497",
+              "RegistryId": "sun-default",
+              "Round": 1,
+              "Success": true,
+              "QueueMs": 0.0003,
+              "DecisionMs": 425.2133,
+              "Speech": "You\u0027re a bit curious to know what you\u0027re finding here.",
+              "Error": null
+            },
+            {
+              "ActorId": "b3ddd3a4-382e-4f4e-9c74-36e56d88ac2f",
+              "ConversationId": "531fba8c-a912-4d3c-9c51-8355405ef2d4",
+              "RegistryId": "ground-default",
+              "Round": 0,
+              "Success": true,
+              "QueueMs": 0.0001,
+              "DecisionMs": 298.509,
+              "Speech": "Hello, what have you found here?",
+              "Error": null
+            },
+            {
+              "ActorId": "79f30310-4b84-4484-84e5-2e783f08aef1",
+              "ConversationId": "531fba8c-a912-4d3c-9c51-8355405ef2d4",
+              "RegistryId": "sun-default",
+              "Round": 1,
+              "Success": true,
+              "QueueMs": 0.0003,
+              "DecisionMs": 462.3222,
+              "Speech": "I\u0027d like to know how the forest felt yesterday, since you mentioned you helped find food.",
+              "Error": null
+            }
+          ],
+          "InputTokens": 3350,
+          "OutputTokens": 216,
+          "ReasoningTokens": 0,
+          "PlanRequests": 4,
+          "Warnings": [],
+          "PeakPermits": 2,
+          "Passed": true,
+          "P95Ms": 743.5188
+        },
+        {
+          "Preset": "slow",
+          "Participants": 40,
+          "PermitLimit": 2,
+          "PeakConcurrent": 2,
+          "PeakConversations": 5,
+          "Seconds": 11.2929753,
+          "Turns": [
+            {
+              "ActorId": "4d14679d-5651-4427-ae98-bf57dfdbb160",
+              "ConversationId": "00148caa-91c5-45a1-876d-fdae22c5de45",
+              "RegistryId": "ground-default",
+              "Round": 0,
+              "Success": true,
+              "QueueMs": 747.6504,
+              "DecisionMs": 637.905,
+              "Speech": "Hi there! I\u2019m Probe Frong, a ground Frong. How are you feeling today?",
+              "Error": null
+            },
+            {
+              "ActorId": "7fd08a8e-1f03-4c44-820d-8712fbe2940f",
+              "ConversationId": "00148caa-91c5-45a1-876d-fdae22c5de45",
+              "RegistryId": "sun-default",
+              "Round": 1,
+              "Success": true,
+              "QueueMs": 817.5891,
+              "DecisionMs": 781.0095,
+              "Speech": "I\u0027ve heard you say \u0027fishing rod\u0027\u2014that\u0027s your current focus?",
+              "Error": null
+            },
+            {
+              "ActorId": "daea308e-08e0-46f4-a1bc-0b21bbaee7f8",
+              "ConversationId": "09f9eba4-6c30-4181-a0b7-ce95052f6dc1",
+              "RegistryId": "ground-default",
+              "Round": 0,
+              "Success": true,
+              "QueueMs": 858.6207,
+              "DecisionMs": 463.3994,
+              "Speech": "Hi there! How\u0027s it going? I\u0027ve been feeling a bit hungry lately.",
+              "Error": null
+            },
+            {
+              "ActorId": "e9306208-5628-478e-bfe5-b9b42545e2b0",
+              "ConversationId": "09f9eba4-6c30-4181-a0b7-ce95052f6dc1",
+              "RegistryId": "sun-default",
+              "Round": 1,
+              "Success": true,
+              "QueueMs": 777.2263,
+              "DecisionMs": 490.0514,
+              "Speech": "Hi there! How\u0027s it going? I\u0027ve been feeling a bit hungry lately.",
+              "Error": null
+            },
+            {
+              "ActorId": "fd3890e8-0875-40dc-a6cf-fafb474ac2bb",
+              "ConversationId": "27d6bfac-dbc9-4b62-98f1-1b5e95ad2507",
+              "RegistryId": "ground-default",
+              "Round": 0,
+              "Success": true,
+              "QueueMs": 888.6739,
+              "DecisionMs": 405.5783,
+              "Speech": "I prefer fishing to chopping trees.",
+              "Error": null
+            },
+            {
+              "ActorId": "a147e961-43e5-4137-abd8-12ceb90eac9f",
+              "ConversationId": "27d6bfac-dbc9-4b62-98f1-1b5e95ad2507",
+              "RegistryId": "sun-default",
+              "Round": 1,
+              "Success": true,
+              "QueueMs": 525.6102,
+              "DecisionMs": 601.649,
+              "Speech": "I enjoy walking through the woods, but I\u0027d rather find a fish at dawn rather than chopping down a m\u0027",
+              "Error": null
+            },
+            {
+              "ActorId": "e3581f0d-85c2-4d23-b2b2-99cf873b1fff",
+              "ConversationId": "49046efb-34d3-4b6a-ab5d-2a27d00d8e93",
+              "RegistryId": "ground-default",
+              "Round": 0,
+              "Success": true,
+              "QueueMs": 831.704,
+              "DecisionMs": 630.7517,
+              "Speech": "I prefer fishing to chopping trees.",
+              "Error": null
+            },
+            {
+              "ActorId": "6171fa42-7b3a-4667-8ccd-c22b666a1548",
+              "ConversationId": "49046efb-34d3-4b6a-ab5d-2a27d00d8e93",
+              "RegistryId": "sun-default",
+              "Round": 1,
+              "Success": true,
+              "QueueMs": 801.7199,
+              "DecisionMs": 547.8318,
+              "Speech": "You say you prefer fishing over chopping trees? I\u0027m curious about that preference.",
+              "Error": null
+            },
+            {
+              "ActorId": "6b60cd35-8202-4a42-862f-5e04f6ba8a21",
+              "ConversationId": "6b6a9552-d14e-43c5-aec4-62162768228b",
+              "RegistryId": "ground-default",
+              "Round": 0,
+              "Success": true,
+              "QueueMs": 541.0702,
+              "DecisionMs": 749.2667,
+              "Speech": "Hello, what have you found here?",
+              "Error": null
+            },
+            {
+              "ActorId": "1ca5ff34-f0fa-403b-b400-ac20e36ab45c",
+              "ConversationId": "6b6a9552-d14e-43c5-aec4-62162768228b",
+              "RegistryId": "sun-default",
+              "Round": 1,
+              "Success": true,
+              "QueueMs": 513.5241,
+              "DecisionMs": 858.5941,
+              "Speech": "What\u0027s the best thing I found today, Friend?",
+              "Error": null
+            },
+            {
+              "ActorId": "afdaa255-f2a5-4161-b90a-423d40745c7e",
+              "ConversationId": "6cfc8e50-ba77-4cf7-bc45-9b46b26257aa",
+              "RegistryId": "ground-default",
+              "Round": 0,
+              "Success": true,
+              "QueueMs": 1210.7112,
+              "DecisionMs": 309.9574,
+              "Speech": "I prefer fishing to chopping trees.",
+              "Error": null
+            },
+            {
+              "ActorId": "53e59883-6cfa-4cd4-8b8a-590608373a3a",
+              "ConversationId": "6cfc8e50-ba77-4cf7-bc45-9b46b26257aa",
+              "RegistryId": "sun-default",
+              "Round": 1,
+              "Success": true,
+              "QueueMs": 867.9159,
+              "DecisionMs": 447.911,
+              "Speech": "I just saw you sitting by the old oak tree last night, looking tired.",
+              "Error": null
+            },
+            {
+              "ActorId": "6e8e4a23-7222-4f0f-b2e8-8f066f2e4a84",
+              "ConversationId": "731e4f9b-6761-460c-9cc2-1b99efb2f5cd",
+              "RegistryId": "ground-default",
+              "Round": 0,
+              "Success": true,
+              "QueueMs": 805.7076,
+              "DecisionMs": 518.8974,
+              "Speech": "I have noticed that Friend tends to spend most of her time at the shore with berries, indicating a\u504F\u597D",
+              "Error": null
+            },
+            {
+              "ActorId": "891760fd-d43a-4768-b72a-bc43fb841009",
+              "ConversationId": "731e4f9b-6761-460c-9cc2-1b99efb2f5cd",
+              "RegistryId": "sun-default",
+              "Round": 1,
+              "Success": true,
+              "QueueMs": 708.4931,
+              "DecisionMs": 450.3269,
+              "Speech": "I\u0027ve noticed you enjoy berries lately.",
+              "Error": null
+            },
+            {
+              "ActorId": "45d16baa-0f6f-4c62-b20b-7134ec07c9b5",
+              "ConversationId": "73a59440-f926-404e-853f-6753511cb37f",
+              "RegistryId": "ground-default",
+              "Round": 0,
+              "Success": true,
+              "QueueMs": 891.9679,
+              "DecisionMs": 486.0953,
+              "Speech": "Hello, what have you found here?",
+              "Error": null
+            },
+            {
+              "ActorId": "ca746c93-04b3-4c0d-86a9-df76c68feb27",
+              "ConversationId": "73a59440-f926-404e-853f-6753511cb37f",
+              "RegistryId": "sun-default",
+              "Round": 1,
+              "Success": true,
+              "QueueMs": 756.7832,
+              "DecisionMs": 425.266,
+              "Speech": "Hello, what have you found here?",
+              "Error": null
+            },
+            {
+              "ActorId": "5561971f-219f-4972-bcab-64db60d03d5f",
+              "ConversationId": "77c32190-8e1c-4daa-aab2-f06d5ef5eb50",
+              "RegistryId": "ground-default",
+              "Round": 0,
+              "Success": true,
+              "QueueMs": 741.9771,
+              "DecisionMs": 485.431,
+              "Speech": "My memory: Friend helped me find food yesterday.",
+              "Error": null
+            },
+            {
+              "ActorId": "50edd162-f601-4740-96f9-e6e018ac3f78",
+              "ConversationId": "77c32190-8e1c-4daa-aab2-f06d5ef5eb50",
+              "RegistryId": "sun-default",
+              "Round": 1,
+              "Success": true,
+              "QueueMs": 888.7662,
+              "DecisionMs": 450.2192,
+              "Speech": "I\u0027m hungry and tired, but I prefer fishing to chopping trees.",
+              "Error": null
+            },
+            {
+              "ActorId": "d04cf817-1f81-48b3-8c5e-4f68964d8afd",
+              "ConversationId": "821e07a8-bb30-4dc2-84ab-c43723e566ae",
+              "RegistryId": "ground-default",
+              "Round": 0,
+              "Success": true,
+              "QueueMs": 1063.1472,
+              "DecisionMs": 725.5349,
+              "Speech": "Friend: I prefer fishing to chopping trees.",
+              "Error": null
+            },
+            {
+              "ActorId": "8a9de370-23a4-4cf0-9f9b-1456e453c3d6",
+              "ConversationId": "821e07a8-bb30-4dc2-84ab-c43723e566ae",
+              "RegistryId": "sun-default",
+              "Round": 1,
+              "Success": true,
+              "QueueMs": 796.7286,
+              "DecisionMs": 831.6876,
+              "Speech": "You want me to ask you something specific?",
+              "Error": null
+            },
+            {
+              "ActorId": "b3d1de6b-27e7-4a82-a293-f356f55a711e",
+              "ConversationId": "86aee0b3-dbf6-4457-9020-0926e66ab7b7",
+              "RegistryId": "ground-default",
+              "Round": 0,
+              "Success": true,
+              "QueueMs": 354.4126,
+              "DecisionMs": 708.7208,
+              "Speech": "Hello, what have you found here? I prefer fishing to chopping trees.",
+              "Error": null
+            },
+            {
+              "ActorId": "71ed3f06-2664-44d6-ae37-9106cadcee94",
+              "ConversationId": "86aee0b3-dbf6-4457-9020-0926e66ab7b7",
+              "RegistryId": "sun-default",
+              "Round": 1,
+              "Success": true,
+              "QueueMs": 759.1006,
+              "DecisionMs": 763.1605,
+              "Speech": "What caught your eye? I saw the moss growing near the fence line.",
+              "Error": null
+            },
+            {
+              "ActorId": "1480c925-ba6e-41ad-8705-fd2922583c75",
+              "ConversationId": "88b5672e-5166-4804-9eff-7432177239fd",
+              "RegistryId": "ground-default",
+              "Round": 0,
+              "Success": true,
+              "QueueMs": 739.6731,
+              "DecisionMs": 724.799,
+              "Speech": "I prefer fishing to chopping trees.",
+              "Error": null
+            },
+            {
+              "ActorId": "1e20047c-909c-4f96-abe2-2a84558c5cb9",
+              "ConversationId": "88b5672e-5166-4804-9eff-7432177239fd",
+              "RegistryId": "sun-default",
+              "Round": 1,
+              "Success": true,
+              "QueueMs": 591.0326,
+              "DecisionMs": 729.4764,
+              "Speech": "My memory says the fish are delicious. What have you found here?",
+              "Error": null
+            },
+            {
+              "ActorId": "be2d8629-1e88-4f31-ba2b-a6543d74a780",
+              "ConversationId": "971f244a-1c34-4fc3-bb53-6e1a0c1cdcca",
+              "RegistryId": "ground-default",
+              "Round": 0,
+              "Success": true,
+              "QueueMs": 0.0001,
+              "DecisionMs": 354.5229,
+              "Speech": "You\u0027ve found a small creature near the shore.",
+              "Error": null
+            },
+            {
+              "ActorId": "c9109192-5fa5-4af5-9184-1ebe7e266bba",
+              "ConversationId": "971f244a-1c34-4fc3-bb53-6e1a0c1cdcca",
+              "RegistryId": "sun-default",
+              "Round": 1,
+              "Success": true,
+              "QueueMs": 1031.1748,
+              "DecisionMs": 436.6506,
+              "Speech": "What are you doing there today?",
+              "Error": null
+            },
+            {
+              "ActorId": "27f6cf81-e892-4855-b64c-113affaef9f5",
+              "ConversationId": "979de0a0-eec0-4457-af7c-46ab1badb242",
+              "RegistryId": "ground-default",
+              "Round": 0,
+              "Success": true,
+              "QueueMs": 640.9011,
+              "DecisionMs": 602.1188,
+              "Speech": "You are Probe Frong.",
+              "Error": null
+            },
+            {
+              "ActorId": "dd5b657d-6626-49b0-957b-287aafb227aa",
+              "ConversationId": "979de0a0-eec0-4457-af7c-46ab1badb242",
+              "RegistryId": "sun-default",
+              "Round": 1,
+              "Success": true,
+              "QueueMs": 425.2796,
+              "DecisionMs": 768.6257,
+              "Speech": "I heard you saying you like cooking fish, so I can\u0027t wait to see what your skills are when we\u0027re at\u2026",
+              "Error": null
+            },
+            {
+              "ActorId": "ff7c3bb8-5193-4da7-9870-044888b46bab",
+              "ConversationId": "b759b234-81b4-49b9-9a6d-5ae7c3e42406",
+              "RegistryId": "ground-default",
+              "Round": 0,
+              "Success": true,
+              "QueueMs": 920.082,
+              "DecisionMs": 454.12,
+              "Speech": "You asked me what I remember about your interests.",
+              "Error": null
+            },
+            {
+              "ActorId": "36841927-fd73-4038-b6a0-4cce75fd29ad",
+              "ConversationId": "b759b234-81b4-49b9-9a6d-5ae7c3e42406",
+              "RegistryId": "sun-default",
+              "Round": 1,
+              "Success": true,
+              "QueueMs": 855.8104,
+              "DecisionMs": 486.266,
+              "Speech": "I hear you think about fishing rods? That sounds like a solid plan.",
+              "Error": null
+            },
+            {
+              "ActorId": "fef0f160-aaa3-44af-909e-072d3869132c",
+              "ConversationId": "c63d5e1a-504c-4f0b-b608-55b7d10d5c81",
+              "RegistryId": "ground-default",
+              "Round": 0,
+              "Success": true,
+              "QueueMs": 876.6827,
+              "DecisionMs": 393.8629,
+              "Speech": "Friend mentioned they prefer fishing to chopping trees. I heard this after a long walk.",
+              "Error": null
+            },
+            {
+              "ActorId": "001d6a4e-92a9-4070-a35f-08994481258d",
+              "ConversationId": "c63d5e1a-504c-4f0b-b608-55b7d10d5c81",
+              "RegistryId": "sun-default",
+              "Round": 1,
+              "Success": true,
+              "QueueMs": 764.9703,
+              "DecisionMs": 497.8189,
+              "Speech": "I\u0027m checking the weather for a trip to the nearby lake. It looks sunny out there today.",
+              "Error": null
+            },
+            {
+              "ActorId": "176682de-409f-446a-bcf8-3c8ab689f3e9",
+              "ConversationId": "c8895277-91d9-48b7-ad94-6c3db1e336c2",
+              "RegistryId": "ground-default",
+              "Round": 0,
+              "Success": true,
+              "QueueMs": 1031.5477,
+              "DecisionMs": 400.914,
+              "Speech": "I prefer fishing to chopping trees.",
+              "Error": null
+            },
+            {
+              "ActorId": "451529d8-e082-4a2d-8d1f-00f37af12afa",
+              "ConversationId": "c8895277-91d9-48b7-ad94-6c3db1e336c2",
+              "RegistryId": "sun-default",
+              "Round": 1,
+              "Success": true,
+              "QueueMs": 919.5906,
+              "DecisionMs": 370.2398,
+              "Speech": "I think you\u0027re hungry?",
+              "Error": null
+            },
+            {
+              "ActorId": "aa23679c-e632-4a73-9f79-21b69a6119e7",
+              "ConversationId": "cfde77d0-725a-4759-af4a-f15b168cade3",
+              "RegistryId": "ground-default",
+              "Round": 0,
+              "Success": true,
+              "QueueMs": 910.297,
+              "DecisionMs": 330.3242,
+              "Speech": "I prefer fishing to chopping trees.",
+              "Error": null
+            },
+            {
+              "ActorId": "d7f368f8-5da2-4e34-8a7a-e3f7f41c3e34",
+              "ConversationId": "cfde77d0-725a-4759-af4a-f15b168cade3",
+              "RegistryId": "sun-default",
+              "Round": 1,
+              "Success": true,
+              "QueueMs": 490.0624,
+              "DecisionMs": 706.9674,
+              "Speech": "You\u0027re hungry? I\u0027ve been watching you work on the rod for hours now.",
+              "Error": null
+            },
+            {
+              "ActorId": "7162affa-8dae-4fe7-94b6-63df7c124ef4",
+              "ConversationId": "d03b7ebe-9c29-4313-8766-81020f010a63",
+              "RegistryId": "ground-default",
+              "Round": 0,
+              "Success": true,
+              "QueueMs": 1161.9477,
+              "DecisionMs": 429.6856,
+              "Speech": "Friend asked me to come along with my berries after a long walk.",
+              "Error": null
+            },
+            {
+              "ActorId": "10af9071-3f53-4b80-bb77-52de8fe69817",
+              "ConversationId": "d03b7ebe-9c29-4313-8766-81020f010a63",
+              "RegistryId": "sun-default",
+              "Round": 1,
+              "Success": true,
+              "QueueMs": 634.0131,
+              "DecisionMs": 543.8436,
+              "Speech": "I wonder if you\u0027ve been waiting for me to find a place where I can really make something fresh.",
+              "Error": null
+            },
+            {
+              "ActorId": "b903a236-f16c-4d5d-bf40-56539f92e367",
+              "ConversationId": "e67e0c6e-db47-4a69-82af-34792cbc1443",
+              "RegistryId": "ground-default",
+              "Round": 0,
+              "Success": true,
+              "QueueMs": 0,
+              "DecisionMs": 747.6356,
+              "Speech": "Friend, you seem to have a deep interest in nature. Have you tried fishing before? I\u0027ve noticed that",
+              "Error": null
+            },
+            {
+              "ActorId": "2b3f328c-7318-4875-96ee-74c0c0e03cfe",
+              "ConversationId": "e67e0c6e-db47-4a69-82af-34792cbc1443",
+              "RegistryId": "sun-default",
+              "Round": 1,
+              "Success": true,
+              "QueueMs": 1041.066,
+              "DecisionMs": 414.4377,
+              "Speech": "What have you found here?",
+              "Error": null
+            }
+          ],
+          "InputTokens": 33638,
+          "OutputTokens": 2164,
+          "ReasoningTokens": 0,
+          "PlanRequests": 40,
+          "Warnings": [],
+          "PeakPermits": 2,
+          "Passed": true,
+          "P95Ms": 781.0095
+        }
+      ]
+    }
+  ],
+  "Canceled": false,
+  "Interpretation": "Isolated queued gameplay calibration using exact configured model IDs. Permit probes mix ordinary decisions and two-permit self reviews; pairs speak serially in preset trials. Decision time includes backend/client-model waiting and extra planning calls; queue wait is measured separately. GPU telemetry is local device-wide, not proof of backend prediction slots or remote model placement. Short samples do not establish semantic quality, stable FPS or sustained capacity. Presets apply only when selected.",
+  "PermitSweep": [
+    {
+      "Preset": "permit probe",
+      "Participants": 8,
+      "PermitLimit": 1,
+      "PeakConcurrent": 1,
+      "PeakConversations": 0,
+      "Seconds": 0.6619255,
+      "Turns": [
+        {
+          "ActorId": "447223a6-de4e-4c7b-97be-ee39f3bf75c9",
+          "ConversationId": "00000000-0000-0000-0000-000000000000",
+          "RegistryId": "sun-default",
+          "Round": 0,
+          "Success": true,
+          "QueueMs": 569.5033,
+          "DecisionMs": 83.7306,
+          "Speech": "Chose to explore through qwen3.5-0.8b-artemis.",
+          "Error": null
+        },
+        {
+          "ActorId": "3b429cbe-72bc-4403-aa8d-3502832aa619",
+          "ConversationId": "00000000-0000-0000-0000-000000000000",
+          "RegistryId": "ground-default",
+          "Round": 0,
+          "Success": true,
+          "QueueMs": 501.4935,
+          "DecisionMs": 67.9989,
+          "Speech": "Chose to wait through qwen2.5-0.5b-instruct.",
+          "Error": null
+        },
+        {
+          "ActorId": "94224d0f-1a04-409b-95ec-7adbbac3627d",
+          "ConversationId": "00000000-0000-0000-0000-000000000000",
+          "RegistryId": "sun-default",
+          "Round": 0,
+          "Success": true,
+          "QueueMs": 423.6902,
+          "DecisionMs": 77.7882,
+          "Speech": "Chose to wait through qwen3.5-0.8b-artemis.",
+          "Error": null
+        },
+        {
+          "ActorId": "1b4ab3dd-5286-45c2-96a3-9f3372de067f",
+          "ConversationId": "00000000-0000-0000-0000-000000000000",
+          "RegistryId": "ground-default",
+          "Round": 0,
+          "Success": true,
+          "QueueMs": 349.4475,
+          "DecisionMs": 74.2258,
+          "Speech": "Chose to wait through qwen2.5-0.5b-instruct.",
+          "Error": null
+        },
+        {
+          "ActorId": "9f7659e9-4cbb-4a7f-b485-de9068aeb439",
+          "ConversationId": "00000000-0000-0000-0000-000000000000",
+          "RegistryId": "sun-default",
+          "Round": 0,
+          "Success": true,
+          "QueueMs": 275.9885,
+          "DecisionMs": 73.4467,
+          "Speech": "Chose to explore through qwen3.5-0.8b-artemis.",
+          "Error": null
+        },
+        {
+          "ActorId": "a6cf93d4-104d-4027-80e4-77e2aabe6759",
+          "ConversationId": "00000000-0000-0000-0000-000000000000",
+          "RegistryId": "ground-default",
+          "Round": 0,
+          "Success": true,
+          "QueueMs": 198.8764,
+          "DecisionMs": 77.105,
+          "Speech": "Chose to wait through qwen2.5-0.5b-instruct.",
+          "Error": null
+        },
+        {
+          "ActorId": "32ff5f35-8848-467d-8d45-697d9488517b",
+          "ConversationId": "00000000-0000-0000-0000-000000000000",
+          "RegistryId": "sun-default",
+          "Round": 0,
+          "Success": true,
+          "QueueMs": 88.1359,
+          "DecisionMs": 111.1405,
+          "Speech": "Chose to wait through qwen3.5-0.8b-artemis.",
+          "Error": null
+        },
+        {
+          "ActorId": "02fa6369-cbb5-473f-9bf3-98495f799d94",
+          "ConversationId": "00000000-0000-0000-0000-000000000000",
+          "RegistryId": "ground-default",
+          "Round": 2,
+          "Success": true,
+          "QueueMs": 0.4592,
+          "DecisionMs": 93.4188,
+          "Speech": "Explore with friend to discuss fishing interests",
+          "Error": null
+        }
+      ],
+      "InputTokens": 2311,
+      "OutputTokens": 114,
+      "ReasoningTokens": 0,
+      "PlanRequests": 0,
+      "Warnings": [],
+      "PeakPermits": 1,
+      "Passed": true,
+      "P95Ms": 111.1405
+    },
+    {
+      "Preset": "permit probe",
+      "Participants": 8,
+      "PermitLimit": 2,
+      "PeakConcurrent": 2,
+      "PeakConversations": 0,
+      "Seconds": 0.4514003,
+      "Turns": [
+        {
+          "ActorId": "cb1e47a8-dae0-43e5-b083-1f56e4905627",
+          "ConversationId": "00000000-0000-0000-0000-000000000000",
+          "RegistryId": "sun-default",
+          "Round": 0,
+          "Success": true,
+          "QueueMs": 350.1495,
+          "DecisionMs": 100.8782,
+          "Speech": "Chose to explore through qwen3.5-0.8b-artemis.",
+          "Error": null
+        },
+        {
+          "ActorId": "b5067114-9081-4756-976d-614f0f13263e",
+          "ConversationId": "00000000-0000-0000-0000-000000000000",
+          "RegistryId": "ground-default",
+          "Round": 0,
+          "Success": true,
+          "QueueMs": 286.2083,
+          "DecisionMs": 134.8673,
+          "Speech": "Chose to wait through qwen2.5-0.5b-instruct.",
+          "Error": null
+        },
+        {
+          "ActorId": "6e6d84cc-a7ad-40ff-b109-1f627c47d23f",
+          "ConversationId": "00000000-0000-0000-0000-000000000000",
+          "RegistryId": "sun-default",
+          "Round": 0,
+          "Success": true,
+          "QueueMs": 271.5081,
+          "DecisionMs": 78.6346,
+          "Speech": "Chose to wait through qwen3.5-0.8b-artemis.",
+          "Error": null
+        },
+        {
+          "ActorId": "80387c44-6a3a-4f5a-9492-14b7be1c846a",
+          "ConversationId": "00000000-0000-0000-0000-000000000000",
+          "RegistryId": "ground-default",
+          "Round": 0,
+          "Success": true,
+          "QueueMs": 187.1463,
+          "DecisionMs": 99.0561,
+          "Speech": "Chose to wait through qwen2.5-0.5b-instruct.",
+          "Error": null
+        },
+        {
+          "ActorId": "0e7124c7-75ae-4823-ba96-4f24de2a55d0",
+          "ConversationId": "00000000-0000-0000-0000-000000000000",
+          "RegistryId": "sun-default",
+          "Round": 0,
+          "Success": true,
+          "QueueMs": 178.5503,
+          "DecisionMs": 92.9455,
+          "Speech": "Chose to wait through qwen3.5-0.8b-artemis.",
+          "Error": null
+        },
+        {
+          "ActorId": "1776ae4c-0767-4fb5-9fa3-a5404ae3f6e3",
+          "ConversationId": "00000000-0000-0000-0000-000000000000",
+          "RegistryId": "ground-default",
+          "Round": 0,
+          "Success": true,
+          "QueueMs": 79.6812,
+          "DecisionMs": 107.4604,
+          "Speech": "Chose to wait through qwen2.5-0.5b-instruct.",
+          "Error": null
+        },
+        {
+          "ActorId": "a9da1a23-d909-448c-bcc3-7273c265bfb1",
+          "ConversationId": "00000000-0000-0000-0000-000000000000",
+          "RegistryId": "sun-default",
+          "Round": 0,
+          "Success": true,
+          "QueueMs": 79.4545,
+          "DecisionMs": 99.0973,
+          "Speech": "Chose to wait through qwen3.5-0.8b-artemis.",
+          "Error": null
+        },
+        {
+          "ActorId": "afce265d-ae6e-48e7-bb8c-3d8d522aafd6",
+          "ConversationId": "00000000-0000-0000-0000-000000000000",
+          "RegistryId": "ground-default",
+          "Round": 2,
+          "Success": true,
+          "QueueMs": 0.0035,
+          "DecisionMs": 79.6679,
+          "Speech": "Responding to friend\u0027s fishing request and avoiding immediate exploration of their interests.",
+          "Error": null
+        }
+      ],
+      "InputTokens": 2311,
+      "OutputTokens": 119,
+      "ReasoningTokens": 0,
+      "PlanRequests": 0,
+      "Warnings": [],
+      "PeakPermits": 2,
+      "Passed": true,
+      "P95Ms": 134.8673
+    },
+    {
+      "Preset": "permit probe",
+      "Participants": 8,
+      "PermitLimit": 4,
+      "PeakConcurrent": 4,
+      "PeakConversations": 0,
+      "Seconds": 0.4475547,
+      "Turns": [
+        {
+          "ActorId": "16fb7f17-a9d7-401c-a85d-187483b6a37b",
+          "ConversationId": "00000000-0000-0000-0000-000000000000",
+          "RegistryId": "ground-default",
+          "Round": 0,
+          "Success": true,
+          "QueueMs": 148.1039,
+          "DecisionMs": 172.2674,
+          "Speech": "Chose to wait through qwen2.5-0.5b-instruct.",
+          "Error": null
+        },
+        {
+          "ActorId": "0968441b-1a13-44a3-a76b-6dc6b58b9a4b",
+          "ConversationId": "00000000-0000-0000-0000-000000000000",
+          "RegistryId": "sun-default",
+          "Round": 0,
+          "Success": true,
+          "QueueMs": 148.1121,
+          "DecisionMs": 142.8512,
+          "Speech": "Chose to wait through qwen3.5-0.8b-artemis.",
+          "Error": null
+        },
+        {
+          "ActorId": "15fb4525-5b52-4903-a490-e729e7a3d691",
+          "ConversationId": "00000000-0000-0000-0000-000000000000",
+          "RegistryId": "ground-default",
+          "Round": 0,
+          "Success": true,
+          "QueueMs": 0.0007,
+          "DecisionMs": 237.3507,
+          "Speech": "Chose to wait through qwen2.5-0.5b-instruct.",
+          "Error": null
+        },
+        {
+          "ActorId": "09c51c75-21f8-4fb0-a02e-db023cafdae3",
+          "ConversationId": "00000000-0000-0000-0000-000000000000",
+          "RegistryId": "ground-default",
+          "Round": 0,
+          "Success": true,
+          "QueueMs": 196.2453,
+          "DecisionMs": 250.8567,
+          "Speech": "Chose to wait through qwen2.5-0.5b-instruct.",
+          "Error": null
+        },
+        {
+          "ActorId": "49ab875f-d0c8-460d-931c-de0cbd894a17",
+          "ConversationId": "00000000-0000-0000-0000-000000000000",
+          "RegistryId": "sun-default",
+          "Round": 0,
+          "Success": true,
+          "QueueMs": 237.3206,
+          "DecisionMs": 133.1884,
+          "Speech": "Chose to wait through qwen3.5-0.8b-artemis.",
+          "Error": null
+        },
+        {
+          "ActorId": "3ca1b0eb-78ec-4d64-bdc6-1e21bab60c41",
+          "ConversationId": "00000000-0000-0000-0000-000000000000",
+          "RegistryId": "sun-default",
+          "Round": 0,
+          "Success": true,
+          "QueueMs": 105.1143,
+          "DecisionMs": 91.1323,
+          "Speech": "Chose to explore through qwen3.5-0.8b-artemis.",
+          "Error": null
+        },
+        {
+          "ActorId": "c5cf2bd0-246f-4790-8aa2-9d9462a32781",
+          "ConversationId": "00000000-0000-0000-0000-000000000000",
+          "RegistryId": "ground-default",
+          "Round": 2,
+          "Success": true,
+          "QueueMs": 0.003,
+          "DecisionMs": 148.4621,
+          "Speech": "Wait for my friend to tell me more about their fishing preferences.",
+          "Error": null
+        },
+        {
+          "ActorId": "0a72c7c4-4358-43dd-87bb-834d880ab864",
+          "ConversationId": "00000000-0000-0000-0000-000000000000",
+          "RegistryId": "sun-default",
+          "Round": 0,
+          "Success": true,
+          "QueueMs": 0.0009,
+          "DecisionMs": 105.2268,
+          "Speech": "Chose to wait through qwen3.5-0.8b-artemis.",
+          "Error": null
+        }
+      ],
+      "InputTokens": 2311,
+      "OutputTokens": 114,
+      "ReasoningTokens": 0,
+      "PlanRequests": 0,
+      "Warnings": [],
+      "PeakPermits": 4,
+      "Passed": true,
+      "P95Ms": 250.8567
+    },
+    {
+      "Preset": "permit probe",
+      "Participants": 12,
+      "PermitLimit": 6,
+      "PeakConcurrent": 6,
+      "PeakConversations": 0,
+      "Seconds": 0.7047096,
+      "Turns": [
+        {
+          "ActorId": "adf38a8a-80f5-4fe1-a3ad-691d5d853597",
+          "ConversationId": "00000000-0000-0000-0000-000000000000",
+          "RegistryId": "ground-default",
+          "Round": 2,
+          "Success": true,
+          "QueueMs": 228.0745,
+          "DecisionMs": 317.7942,
+          "Speech": "Wait for my friend to join and provide more details on their fishing preferences.",
+          "Error": null
+        },
+        {
+          "ActorId": "d0601e37-f815-4b99-87bc-9fb84cc26012",
+          "ConversationId": "00000000-0000-0000-0000-000000000000",
+          "RegistryId": "sun-default",
+          "Round": 0,
+          "Success": true,
+          "QueueMs": 291.6625,
+          "DecisionMs": 196.4102,
+          "Speech": "Chose to wait through qwen3.5-0.8b-artemis.",
+          "Error": null
+        },
+        {
+          "ActorId": "bd2a3964-97f0-46fe-a5cb-3b7f44364951",
+          "ConversationId": "00000000-0000-0000-0000-000000000000",
+          "RegistryId": "ground-default",
+          "Round": 0,
+          "Success": true,
+          "QueueMs": 148.9134,
+          "DecisionMs": 269.918,
+          "Speech": "Chose to wait through qwen2.5-0.5b-instruct.",
+          "Error": null
+        },
+        {
+          "ActorId": "e788352c-1f5c-416b-ad54-e9ad5c02ff0f",
+          "ConversationId": "00000000-0000-0000-0000-000000000000",
+          "RegistryId": "ground-default",
+          "Round": 0,
+          "Success": true,
+          "QueueMs": 0.0001,
+          "DecisionMs": 333.5712,
+          "Speech": "Chose to wait through qwen2.5-0.5b-instruct.",
+          "Error": null
+        },
+        {
+          "ActorId": "3d8a5ddc-e0d3-466d-92ed-5a50f3ca59c8",
+          "ConversationId": "00000000-0000-0000-0000-000000000000",
+          "RegistryId": "ground-default",
+          "Round": 0,
+          "Success": true,
+          "QueueMs": 0.0006,
+          "DecisionMs": 228.1031,
+          "Speech": "Chose to wait through qwen2.5-0.5b-instruct.",
+          "Error": null
+        },
+        {
+          "ActorId": "cccf7b71-fc0a-4e3f-b5fa-3cb0704f6092",
+          "ConversationId": "00000000-0000-0000-0000-000000000000",
+          "RegistryId": "ground-default",
+          "Round": 0,
+          "Success": true,
+          "QueueMs": 333.4968,
+          "DecisionMs": 370.6585,
+          "Speech": "Chose to wait through qwen2.5-0.5b-instruct.",
+          "Error": null
+        },
+        {
+          "ActorId": "58b7dedd-8d37-4cca-9109-abc1bd51ba34",
+          "ConversationId": "00000000-0000-0000-0000-000000000000",
+          "RegistryId": "sun-default",
+          "Round": 0,
+          "Success": true,
+          "QueueMs": 390.4113,
+          "DecisionMs": 206.3553,
+          "Speech": "Chose to explore through qwen3.5-0.8b-artemis.",
+          "Error": null
+        },
+        {
+          "ActorId": "1413da78-95e8-4bb6-a069-a02ccecc96bf",
+          "ConversationId": "00000000-0000-0000-0000-000000000000",
+          "RegistryId": "sun-default",
+          "Round": 0,
+          "Success": true,
+          "QueueMs": 148.9095,
+          "DecisionMs": 241.5607,
+          "Speech": "Chose to wait through qwen3.5-0.8b-artemis.",
+          "Error": null
+        },
+        {
+          "ActorId": "9675dd6b-55b7-4395-b1e6-381a36dd6668",
+          "ConversationId": "00000000-0000-0000-0000-000000000000",
+          "RegistryId": "ground-default",
+          "Round": 2,
+          "Success": true,
+          "QueueMs": 0.0029,
+          "DecisionMs": 149.303,
+          "Speech": "Wait for more information or evidence to determine friend\u0027s preference.",
+          "Error": null
+        },
+        {
+          "ActorId": "de49a571-9cb5-4fa0-adcc-b17d94ca1a73",
+          "ConversationId": "00000000-0000-0000-0000-000000000000",
+          "RegistryId": "sun-default",
+          "Round": 0,
+          "Success": true,
+          "QueueMs": 127.1465,
+          "DecisionMs": 164.5558,
+          "Speech": "Chose to wait through qwen3.5-0.8b-artemis.",
+          "Error": null
+        },
+        {
+          "ActorId": "a4842bfe-39f3-4620-9d96-21d01e8bdc65",
+          "ConversationId": "00000000-0000-0000-0000-000000000000",
+          "RegistryId": "sun-default",
+          "Round": 0,
+          "Success": true,
+          "QueueMs": 0.0003,
+          "DecisionMs": 210.669,
+          "Speech": "Chose to wait through qwen3.5-0.8b-artemis.",
+          "Error": null
+        },
+        {
+          "ActorId": "21fa0dd7-9df3-4e96-abf1-d0c4c30ef992",
+          "ConversationId": "00000000-0000-0000-0000-000000000000",
+          "RegistryId": "sun-default",
+          "Round": 0,
+          "Success": true,
+          "QueueMs": 0.001,
+          "DecisionMs": 127.2843,
+          "Speech": "Chose to wait through qwen3.5-0.8b-artemis.",
+          "Error": null
+        }
+      ],
+      "InputTokens": 3500,
+      "OutputTokens": 186,
+      "ReasoningTokens": 0,
+      "PlanRequests": 0,
+      "Warnings": [],
+      "PeakPermits": 6,
+      "Passed": true,
+      "P95Ms": 370.6585
+    }
+  ],
+  "ResponsivePermits": 4
+}
