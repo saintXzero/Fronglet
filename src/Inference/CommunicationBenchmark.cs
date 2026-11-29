@@ -10,7 +10,7 @@ namespace Fronglet.Inference;
 
 public sealed record BenchmarkProgress(string Phase, int Completed, int Total, int ActiveRequests, long KnownPromptTokens, long KnownOutputTokens);
 public sealed record BenchmarkParticipant(Guid Id,string Name,string RegistryId);
-public sealed record BenchmarkAssignment(Guid Id,string Name,string RegistryId,string ApiModelId,bool EnableThinking,int ReasoningTokenBudget,int MaxOutputTokens);
+public sealed record BenchmarkAssignment(Guid Id,string Name,string RegistryId,string ApiModelId,bool EnableThinking,int ReasoningTokenBudget,int MaxOutputTokens,string ResponseMode="auto");
 public sealed record BenchmarkRequestResult(
     Guid ParticipantId, string Name, Guid PartnerId, int Round, string RegistryId, string ApiModelId,
     bool WasDispatched, bool Success, string? Speech, string? ReceivedMessage, string? Error,
@@ -53,7 +53,7 @@ public sealed record BenchmarkReport(
         text.AppendLine(OutputTokensPerSecond.HasValue ? $"Aggregate output throughput: {OutputTokensPerSecond:F1} tokens/s" : "Aggregate output throughput: unknown because some usage is missing");
         foreach (var backend in BackendModels)
             text.AppendLine($"{backend.ApiModelId}: backend parallel={backend.ParallelPredictions?.ToString() ?? "unknown"}, context={backend.ContextLength?.ToString() ?? "unknown"}, KV on GPU={backend.KvCacheOnGpu?.ToString() ?? "unknown"}");
-        foreach(var assignment in (Assignments??[]).GroupBy(a=>(a.RegistryId,a.ApiModelId,a.EnableThinking,a.ReasoningTokenBudget,a.MaxOutputTokens)))text.AppendLine($"{assignment.Key.ApiModelId}: {assignment.Count()} participants · thinking {(assignment.Key.EnableThinking?"on":"off")} · reasoning allowance {assignment.Key.ReasoningTokenBudget} · visible allowance {assignment.Key.MaxOutputTokens}");
+        foreach(var assignment in (Assignments??[]).GroupBy(a=>(a.RegistryId,a.ApiModelId,a.EnableThinking,a.ReasoningTokenBudget,a.MaxOutputTokens,a.ResponseMode)))text.AppendLine($"{assignment.Key.ApiModelId}: {assignment.Count()} participants · thinking {(assignment.Key.EnableThinking?"on":"off")} · reasoning allowance {assignment.Key.ReasoningTokenBudget} · visible allowance {assignment.Key.MaxOutputTokens} · transport {assignment.Key.ResponseMode}");
         foreach (var gpu in GpuSamples.GroupBy(s => (s.Index, s.Name)))
         {
             var utilization = gpu.Where(s => s.UtilizationPercent.HasValue).Select(s => s.UtilizationPercent!.Value).ToArray();
@@ -144,6 +144,9 @@ public static class CommunicationBenchmark
                 response_format = new { type = "json_schema", json_schema = new { name = "frong_benchmark_speech", strict = true,
                     schema = new { type = "object", properties = new { speech = new { type = "string", maxLength = 100 } }, required = new[] { "speech" }, additionalProperties = false } } }
             };
+            var prepared=ModelRequestPolicy.PrepareRequest(profile,body);
+            try{allowance=ModelRequestPolicy.Budget(profile,"benchmark",ModelRequestPolicy.PromptText(prepared),profile.MaxOutputTokens,backend.FirstOrDefault(b=>b.RegistryId==profile.RegistryId)?.ContextLength);prepared["max_tokens"]=allowance.TotalTokenLimit;}
+            catch(ModelResponseException error){Interlocked.Increment(ref completed);Notify("Configuration unavailable");return new(actor.Id,actor.Name,partner?.Id??Guid.Empty,round,profile.RegistryId,profile.ApiModelId,false,false,null,partnerGreeting?.Speech,error.Message,0,null,null,null,null);}
             int? usedPrompt = null, usedOutput = null, usedReasoning = null;
             string? finish = null;
             var latency = Stopwatch.StartNew();
@@ -153,7 +156,7 @@ public static class CommunicationBenchmark
                 if(limiter!=null){await limiter.WaitAsync(runToken);admitted=true;}
                 requestTimeout.CancelAfter(TimeSpan.FromSeconds(stress?Math.Clamp(profile.RequestTimeoutSeconds*3,30,180):profile.RequestTimeoutSeconds));
                 int current=Interlocked.Increment(ref active);dispatched=true;UpdatePeak(ref peak,current);Notify(participants==1?"Probing current model":$"Round {round}/2");
-                using var response = await Http.PostAsJsonAsync(profile.Endpoint.TrimEnd('/') + "/chat/completions", body, requestTimeout.Token).ConfigureAwait(false);
+                using var response = await Http.PostAsJsonAsync(profile.Endpoint.TrimEnd('/') + "/chat/completions", prepared, requestTimeout.Token).ConfigureAwait(false);
                 if (!response.IsSuccessStatusCode) throw new HttpRequestException($"HTTP {(int)response.StatusCode} from configured model.");
                 using var json = JsonDocument.Parse(await response.Content.ReadAsStringAsync(requestTimeout.Token).ConfigureAwait(false));
                 var root = json.RootElement;
@@ -213,7 +216,7 @@ public static class CommunicationBenchmark
         return new(started, participants, planned, dispatched.Length, valid.Length, dispatched.Count(r => !r.Success), requests.Count(r => !r.WasDispatched),
             participantsDone, conversationsDone, peak, timer.Elapsed.TotalSeconds, Percentile(latencySamples, .5), Percentile(latencySamples, .95),
             totals.TotalOutputTokens.HasValue && timer.Elapsed.TotalSeconds > 0 ? totals.TotalOutputTokens.Value / timer.Elapsed.TotalSeconds : null,
-            totals, deadline.IsCancellationRequested, stopped, backend, samples, gpuStatus, interpretation, requests,topology,actors.Select(a=>new BenchmarkAssignment(a.Id,a.Name,a.Profile.RegistryId,a.Profile.ApiModelId,a.Profile.EnableThinking,a.Profile.ReasoningTokenBudget,a.Profile.MaxOutputTokens)).ToArray());
+            totals, deadline.IsCancellationRequested, stopped, backend, samples, gpuStatus, interpretation, requests,topology,actors.Select(a=>new BenchmarkAssignment(a.Id,a.Name,a.Profile.RegistryId,a.Profile.ApiModelId,a.Profile.EnableThinking,a.Profile.ReasoningTokenBudget,a.Profile.MaxOutputTokens,ModelRequestPolicy.ResponseModeFor(a.Profile))).ToArray());
     }
 
     private static async Task<BackendModelObservation[]> ObserveBackendAsync(ModelProfile[] profiles, CancellationToken token)

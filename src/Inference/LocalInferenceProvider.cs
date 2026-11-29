@@ -21,13 +21,14 @@ public sealed record ModelProfile
     public float TopP { get; init; } = .9f;
     public bool EnableThinking { get; init; }
     public int ReasoningTokenBudget { get; init; } = 2048;
+    public string ResponseMode { get; init; } = "auto";
     public string SystemPrompt { get; init; } = "You are an independent small living creature with your own needs, personality and relationships. Learn who nearby individuals are. Be curious, ask meaningful questions and develop friendships or disagreements through what actually happens. Do not invent shared memories or repeat the same topic.";
     public string SocialPrompt { get; init; } = "Ask about the other creature's experiences, preferences, plans or feelings. Share something specific you actually noticed. Let the topic develop and avoid repetitive generic reassurances. You may disagree, request help, listen or leave.";
     public void Validate()
     {
         if (RegistryId is not ("ground-default" or "sun-default") || string.IsNullOrWhiteSpace(ApiModelId) || !Uri.TryCreate(Endpoint,UriKind.Absolute,out var uri) || uri.Scheme is not ("http" or "https") || !string.IsNullOrEmpty(uri.UserInfo) || !string.IsNullOrEmpty(uri.Query) || !string.IsNullOrEmpty(uri.Fragment) || ConcurrencyLimit is < 1 or > 50 || RequestTimeoutSeconds is < 1 or > 180 || ContextLength is < 512 or > 32768 || MaxFrongs is < 0 or > 1000 || MaxOutputTokens is < 16 or > 512 || !float.IsFinite(Temperature) || Temperature is < 0 or > 2 || !float.IsFinite(TopP) || TopP is <= 0 or > 1)
             throw new InvalidDataException("Invalid model profile: " + RegistryId);
-        if(ReasoningTokenBudget is <0 or >8192 || SystemPrompt is null || SocialPrompt is null || SystemPrompt.Length>4000 || SocialPrompt.Length>2000)throw new InvalidDataException("Invalid reasoning allowance or editable prompts: "+RegistryId);
+        if(ReasoningTokenBudget is <0 or >8192 || ResponseMode is not("auto" or "schema" or "prompt_json") || SystemPrompt is null || SocialPrompt is null || SystemPrompt.Length>4000 || SocialPrompt.Length>2000)throw new InvalidDataException("Invalid reasoning allowance, response mode or editable prompts: "+RegistryId);
     }
 }
 public sealed class ModelResponseException(string category,string stage,string message) : Exception(category+" ["+stage+"]: "+message)
@@ -205,13 +206,14 @@ public sealed class LocalInferenceProvider : IInferenceProvider
         {
             try
             {
-                var preliminary=JsonSerializer.SerializeToElement(body(budget,attempt>0));
-                string promptText=string.Join("\n",preliminary.GetProperty("messages").EnumerateArray().Select(m=>m.GetProperty("content").GetString()));
+                var preliminary=ModelRequestPolicy.PrepareRequest(profile,body(budget,attempt>0));
+                string promptText=ModelRequestPolicy.PromptText(preliminary);
                 var allowance=ModelRequestPolicy.Budget(profile,stage,promptText,budget,_loadedContexts.GetValueOrDefault(profile.RegistryId,profile.ContextLength));
                 Volatile.Write(ref _lastRequestBudget,allowance);
                 if(allowance.ContextLimited)_warningReasons.AddOrUpdate("ContextLimitedAllowance",1,(_,count)=>count+1);
+                if(ModelRequestPolicy.ResponseModeFor(profile)=="prompt_json")_warningReasons.AddOrUpdate("PromptValidatedJsonTransport",1,(_,count)=>count+1);
                 Interlocked.Increment(ref _httpRequests);
-                using var response=await _http.PostAsJsonAsync(profile.Endpoint.TrimEnd('/')+"/chat/completions",body(allowance.TotalTokenLimit,attempt>0),token);
+                using var response=await _http.PostAsJsonAsync(profile.Endpoint.TrimEnd('/')+"/chat/completions",ModelRequestPolicy.PrepareRequest(profile,body(allowance.TotalTokenLimit,attempt>0)),token);
                 response.EnsureSuccessStatusCode();
                 using var envelope=ParseJson(await response.Content.ReadAsStringAsync(token),stage);
                 var root=envelope.RootElement;RecordUsage(root);

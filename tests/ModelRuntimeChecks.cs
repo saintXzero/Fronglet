@@ -25,6 +25,31 @@ public static class ModelRuntimeChecks
         check(saved.SystemPrompt==customized.SystemPrompt&&saved.SocialPrompt==customized.SocialPrompt&&saved.ReasoningTokenBudget==2048,"editable identity and social prompts persist with their reasoning allowance");
         bool bad=false;try{(profile with{ReasoningTokenBudget=9000}).Validate();}catch(InvalidDataException){bad=true;}
         check(bad,"unbounded reasoning budgets are rejected by profile validation");
+        var affected=profile with{ApiModelId="qwen3.5-4b",Endpoint="http://127.0.0.1:1244/v1"};
+        check(ModelRequestPolicy.ResponseModeFor(affected)=="prompt_json"&&ModelRequestPolicy.ResponseModeFor(affected with{ApiModelId="qwen/qwen3.5-9b"})=="prompt_json"&&ModelRequestPolicy.ResponseModeFor(affected with{ApiModelId="qwen3.5-0.8b-artemis"})=="schema"&&ModelRequestPolicy.ResponseModeFor(affected with{Endpoint="http://another-host/v1"})=="schema","automatic grammar workaround is scoped to known managed Qwen 3.5 4B and 9B routes");
+        check(ModelRequestPolicy.ResponseModeFor(affected with{ResponseMode="schema"})=="schema"&&ModelRequestPolicy.ResponseModeFor(profile with{ResponseMode="prompt_json"})=="prompt_json","response transport overrides remain explicit per-profile choices");
+        var plainProfile=affected with{EnableThinking=false};
+        var plainProfiles=new[]{plainProfile,plainProfile with{RegistryId="sun-default"}};
+        using(var transport=new PromptTransport(affected.ApiModelId,_=>"{\"action\":\"wait\"}"))
+        using(var http=new HttpClient(transport))
+        {
+            var provider=new LocalInferenceProvider(plainProfiles,http);var context=new DecisionContext(Guid.NewGuid(),Guid.NewGuid(),0,30,100,default,null,default);var decision=await provider.DecideAsync(context,default);
+            using var request=JsonDocument.Parse(transport.Bodies.Single());string contract=request.RootElement.GetProperty("messages")[0].GetProperty("content").GetString()!;
+            check(decision.Action=="wait"&&!request.RootElement.TryGetProperty("response_format",out _)&&contract.Contains("\"enum\":[\"explore\",\"wait\"]")&&provider.WarningReasons.GetValueOrDefault("PromptValidatedJsonTransport")==1,"prompt-validated transport omits backend grammar while preserving the exact offered action contract");
+            check(!request.RootElement.GetProperty("enable_thinking").GetBoolean()&&request.RootElement.GetProperty("reasoning_effort").GetString()=="none"&&provider.LastRequestBudget!.ReasoningTokenAllowance==0,"grammar compatibility never silently enables thinking when its toggle is off");
+        }
+        using(var transport=new PromptTransport(affected.ApiModelId,_=>"{\"action\":\"rewrite_health\"}"))
+        using(var http=new HttpClient(transport))
+        {
+            var provider=new LocalInferenceProvider(plainProfiles,http);bool invalid=false;try{await provider.DecideAsync(new(Guid.NewGuid(),Guid.NewGuid(),0,30,100,default,null,default),default);}catch(ModelResponseException error){invalid=error.Category=="UnavailableAction";}
+            check(invalid&&provider.Completed==0&&provider.Retries==0,"removing host grammar does not weaken engine-side rejection of invented actions");
+        }
+        using(var transport=new PromptTransport(affected.ApiModelId,i=>i==1?"incomplete JSON":"{\"action\":\"wait\"}"))
+        using(var http=new HttpClient(transport))
+        {
+            var provider=new LocalInferenceProvider(plainProfiles,http);await provider.DecideAsync(new(Guid.NewGuid(),Guid.NewGuid(),0,30,100,default,null,default),default);
+            check(provider.Retries==1&&provider.HttpRequests==2&&provider.Completed==1&&transport.Bodies.All(b=>!JsonDocument.Parse(b).RootElement.TryGetProperty("response_format",out _)),"prompt JSON may recover malformed visible output once without enabling schema or adding an unbounded retry loop");
+        }
 
         var control=new FakeControl("user-preloaded-4b");var leases=new ModelLeaseManager(control);
         var preloaded=profile with{ApiModelId="user-preloaded-4b"};var gameModel=profile with{RegistryId="sun-default",ApiModelId="game-created-9b"};
@@ -76,6 +101,12 @@ public static class ModelRuntimeChecks
         public Task<HashSet<string>> LoadedAsync(CancellationToken token)=>Task.FromResult(Loaded.ToHashSet(StringComparer.Ordinal));
         public Task LoadAsync(ModelProfile profile,CancellationToken token){LoadCalls++;Loaded.Add(profile.ApiModelId);return Task.CompletedTask;}
         public Task UnloadAsync(string identifier,CancellationToken token){if(FailUnload)throw new IOException("Test cleanup failure");Unloaded.Add(identifier);Loaded.Remove(identifier);return Task.CompletedTask;}
+    }
+    private sealed class PromptTransport(string model,Func<int,string> visible) : HttpMessageHandler
+    {
+        public List<string> Bodies {get;}=[];
+        protected override async Task<HttpResponseMessage> SendAsync(HttpRequestMessage request,CancellationToken cancellationToken)
+        {Bodies.Add(await request.Content!.ReadAsStringAsync(cancellationToken));return new(HttpStatusCode.OK){Content=new StringContent(JsonSerializer.Serialize(new{model,choices=new[]{new{finish_reason="stop",message=new{content=visible(Bodies.Count),reasoning_content="never a substitute answer"}}},usage=new{prompt_tokens=20,completion_tokens=10,completion_tokens_details=new{reasoning_tokens=0}}}),Encoding.UTF8,"application/json")};}
     }
     private sealed class SetupServer : IAsyncDisposable
     {
