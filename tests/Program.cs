@@ -5,6 +5,8 @@ using Fronglet.Simulation;
 using Fronglet.Persistence;
 using Fronglet.Audio;
 
+if(args.Length==1&&args[0]=="--coda-review"){await CodaReviewChecks.RunAsync();return;}
+
 if(args.Length==2&&args[0] is "--six-frong" or "--six-frong-fast"){await SixFrongRun.RunAsync(args[1],args[0]=="--six-frong-fast");return;}
 if(args.Length==2&&args[0]=="--conversation-live"){await ConversationLiveRun.RunAsync(args[1]);return;}
 if(args.Length==2&&args[0]=="--thinking-probe"){await ThinkingProbeRun.RunAsync(args[1]);return;}

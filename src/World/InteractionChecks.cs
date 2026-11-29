@@ -20,6 +20,16 @@ public partial class FrongletApp
             _world.CancelCognition();
             await InteractionWait(.15);
 
+            if(OS.GetCmdlineUserArgs().Contains("--coda-preview-smoke"))
+            {
+                _voices.StopAll();_voices.Volume=.5f;_menu.Visible=true;ShowAudioSettings();await InteractionWait(.05);
+                var dialog=GetChildren().OfType<AcceptDialog>().Single(w=>w.Title=="Voices of the clearing");
+                dialog.FindChildren("*","Button",true,false).Cast<Button>().Single(b=>b.Text=="Listen to this world's words").EmitSignal(Button.SignalName.Pressed);
+                bool heard=false;for(int i=0;i<32;i++){await InteractionWait(.025);heard|=_voices.ActiveVoices>0;}
+                InteractionAssert(heard,"Voice preview button produced no playback while the pause menu was open.");
+                GD.Print("FRONGLET_CODA_PREVIEW_OK");return;
+            }
+
             var frong = _world.Creatures.First();
             NVector initialFrong = frong.Position;
             await InteractionDrag(frong.Id, initialFrong, () => frong.Held, "Frong");
