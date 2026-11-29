@@ -28,7 +28,8 @@ public static class ModelRuntimeChecks
         var affected=profile with{ApiModelId="qwen3.5-4b",Endpoint="http://127.0.0.1:1244/v1"};
         check(ModelRequestPolicy.ResponseModeFor(affected)=="prompt_json"&&ModelRequestPolicy.ResponseModeFor(affected with{ApiModelId="qwen/qwen3.5-9b"})=="prompt_json"&&ModelRequestPolicy.ResponseModeFor(affected with{ApiModelId="qwen3.5-0.8b-artemis"})=="schema"&&ModelRequestPolicy.ResponseModeFor(affected with{Endpoint="http://another-host/v1"})=="schema","automatic grammar workaround is scoped to known managed Qwen 3.5 4B and 9B routes");
         check(ModelRequestPolicy.ResponseModeFor(affected with{ResponseMode="schema"})=="schema"&&ModelRequestPolicy.ResponseModeFor(profile with{ResponseMode="prompt_json"})=="prompt_json","response transport overrides remain explicit per-profile choices");
-        var plainProfile=affected with{EnableThinking=false};
+        check(ModelRequestPolicy.ResponseModeFor(affected with{EnableThinking=false})=="qwen_direct","automatic non-thinking Qwen requests use the official closed-thinking template on the managed route");
+        var plainProfile=affected with{EnableThinking=false,ResponseMode="prompt_json"};
         var plainProfiles=new[]{plainProfile,plainProfile with{RegistryId="sun-default"}};
         using(var transport=new PromptTransport(affected.ApiModelId,_=>"{\"action\":\"wait\"}"))
         using(var http=new HttpClient(transport))
@@ -50,6 +51,24 @@ public static class ModelRuntimeChecks
             var provider=new LocalInferenceProvider(plainProfiles,http);await provider.DecideAsync(new(Guid.NewGuid(),Guid.NewGuid(),0,30,100,default,null,default),default);
             check(provider.Retries==1&&provider.HttpRequests==2&&provider.Completed==1&&transport.Bodies.All(b=>!JsonDocument.Parse(b).RootElement.TryGetProperty("response_format",out _)),"prompt JSON may recover malformed visible output once without enabling schema or adding an unbounded retry loop");
         }
+
+        var directProfile=affected with{EnableThinking=false};
+        using(var transport=new PromptTransport(affected.ApiModelId,_=>"{\"action\":\"wait\"}"))
+        using(var http=new HttpClient(transport))
+        {
+            var provider=new LocalInferenceProvider([directProfile,directProfile with{RegistryId="sun-default"}],http);var decision=await provider.DecideAsync(new(Guid.NewGuid(),Guid.NewGuid(),0,30,100,default,null,default),default);
+            using var request=JsonDocument.Parse(transport.Bodies.Single());string prompt=request.RootElement.GetProperty("prompt").GetString()!;
+            check(decision.Action=="wait"&&transport.Paths.Single().EndsWith("/completions")&&!transport.Paths.Single().EndsWith("/chat/completions")&&prompt.EndsWith("<|im_start|>assistant\n<think>\n\n</think>\n\n"),"direct Qwen sends the official closed-thinking prefix through raw completions and accepts only visible JSON");
+            check(!request.RootElement.TryGetProperty("messages",out _)&&!request.RootElement.TryGetProperty("response_format",out _)&&request.RootElement.GetProperty("stop").GetArrayLength()==3&&provider.LastRequestBudget!.ReasoningTokenAllowance==0,"direct Qwen avoids host chat templating and grammar while keeping explicit stops and no reasoning allowance");
+        }
+        using(var transport=new PromptTransport(affected.ApiModelId,_=>"<think>Hidden answer: {\"action\":\"wait\"}</think>"))
+        using(var http=new HttpClient(transport))
+        {
+            var provider=new LocalInferenceProvider([directProfile,directProfile with{RegistryId="sun-default"}],http);bool refused=false;try{await provider.DecideAsync(new(Guid.NewGuid(),Guid.NewGuid(),0,30,100,default,null,default),default);}catch(ModelResponseException error){refused=error.Category=="InvalidJson";}
+            check(refused&&provider.Completed==0&&provider.Retries==1,"direct completion never extracts a hidden reasoning answer or retries without a bound");
+        }
+        bool invalidMode=false;try{(directProfile with{ResponseMode="qwen_direct",EnableThinking=true}).Validate();}catch(InvalidDataException){invalidMode=true;}
+        check(invalidMode,"explicit direct Qwen mode cannot silently override an enabled thinking preference");
 
         var control=new FakeControl("user-preloaded-4b");var leases=new ModelLeaseManager(control);
         var preloaded=profile with{ApiModelId="user-preloaded-4b"};var gameModel=profile with{RegistryId="sun-default",ApiModelId="game-created-9b"};
@@ -104,9 +123,9 @@ public static class ModelRuntimeChecks
     }
     private sealed class PromptTransport(string model,Func<int,string> visible) : HttpMessageHandler
     {
-        public List<string> Bodies {get;}=[];
+        public List<string> Bodies {get;}=[];public List<string> Paths {get;}=[];
         protected override async Task<HttpResponseMessage> SendAsync(HttpRequestMessage request,CancellationToken cancellationToken)
-        {Bodies.Add(await request.Content!.ReadAsStringAsync(cancellationToken));return new(HttpStatusCode.OK){Content=new StringContent(JsonSerializer.Serialize(new{model,choices=new[]{new{finish_reason="stop",message=new{content=visible(Bodies.Count),reasoning_content="never a substitute answer"}}},usage=new{prompt_tokens=20,completion_tokens=10,completion_tokens_details=new{reasoning_tokens=0}}}),Encoding.UTF8,"application/json")};}
+        {Bodies.Add(await request.Content!.ReadAsStringAsync(cancellationToken));Paths.Add(request.RequestUri!.AbsolutePath);bool raw=Paths.Last().EndsWith("/completions")&&!Paths.Last().EndsWith("/chat/completions");object choice=raw?new{finish_reason="stop",text=visible(Bodies.Count)}:new{finish_reason="stop",message=new{content=visible(Bodies.Count),reasoning_content="never a substitute answer"}};return new(HttpStatusCode.OK){Content=new StringContent(JsonSerializer.Serialize(new{model,choices=new[]{choice},usage=new{prompt_tokens=20,completion_tokens=10,completion_tokens_details=new{reasoning_tokens=0}}}),Encoding.UTF8,"application/json")};}
     }
     private sealed class SetupServer : IAsyncDisposable
     {

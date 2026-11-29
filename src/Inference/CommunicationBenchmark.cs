@@ -49,6 +49,7 @@ public sealed record BenchmarkReport(
         text.AppendLine("Prompt tokens: " + Total(Tokens.TotalPromptTokens, Tokens.KnownPromptTokens, Tokens.RequestsWithPromptUsage, RequestsDispatched));
         text.AppendLine("Completion tokens: " + Total(Tokens.TotalOutputTokens, Tokens.KnownOutputTokens, Tokens.RequestsWithOutputUsage, RequestsDispatched));
         text.AppendLine("Reasoning tokens: " + Total(Tokens.TotalReasoningTokens, Tokens.KnownReasoningTokens, Tokens.RequestsWithReasoningUsage, RequestsDispatched));
+        if(Requests.Any(r=>r.Budget?.ThinkingRequested==false&&r.ReasoningTokens>0))text.AppendLine("Backend warning: reasoning was reported despite thinking being disabled in the request. Check the effective model settings in Bionic.");
         text.AppendLine("Visible output tokens: "+(Tokens.TotalVisibleTokens?.ToString(CultureInfo.InvariantCulture)??"unknown because completion/reasoning usage is incomplete"));
         text.AppendLine(OutputTokensPerSecond.HasValue ? $"Aggregate output throughput: {OutputTokensPerSecond:F1} tokens/s" : "Aggregate output throughput: unknown because some usage is missing");
         foreach (var backend in BackendModels)
@@ -156,7 +157,7 @@ public static class CommunicationBenchmark
                 if(limiter!=null){await limiter.WaitAsync(runToken);admitted=true;}
                 requestTimeout.CancelAfter(TimeSpan.FromSeconds(stress?Math.Clamp(profile.RequestTimeoutSeconds*3,30,180):profile.RequestTimeoutSeconds));
                 int current=Interlocked.Increment(ref active);dispatched=true;UpdatePeak(ref peak,current);Notify(participants==1?"Probing current model":$"Round {round}/2");
-                using var response = await Http.PostAsJsonAsync(profile.Endpoint.TrimEnd('/') + "/chat/completions", prepared, requestTimeout.Token).ConfigureAwait(false);
+                using var response = await Http.PostAsJsonAsync(profile.Endpoint.TrimEnd('/') + ModelRequestPolicy.RequestPath(profile), prepared, requestTimeout.Token).ConfigureAwait(false);
                 if (!response.IsSuccessStatusCode) throw new HttpRequestException($"HTTP {(int)response.StatusCode} from configured model.");
                 using var json = JsonDocument.Parse(await response.Content.ReadAsStringAsync(requestTimeout.Token).ConfigureAwait(false));
                 var root = json.RootElement;
@@ -170,7 +171,9 @@ public static class CommunicationBenchmark
                 if (root.GetProperty("model").GetString() != profile.ApiModelId) throw new InvalidDataException("Server substituted a different model.");
                 var choice = root.GetProperty("choices")[0]; finish = choice.GetProperty("finish_reason").GetString();
                 if (finish == "length") throw new InvalidDataException($"Speech response exhausted {allowance.TotalTokenLimit} total tokens (visible {allowance.VisibleTokenAllowance}, reasoning allowance {allowance.ReasoningTokenAllowance}).");
-                using var content = JsonDocument.Parse(choice.GetProperty("message").GetProperty("content").GetString() ?? "");
+                string visible=ModelRequestPolicy.ResponseModeFor(profile)=="qwen_direct"?choice.GetProperty("text").GetString()??"":choice.GetProperty("message").GetProperty("content").GetString()??"";
+                using var content = JsonDocument.Parse(visible);
+                if(content.RootElement.ValueKind!=JsonValueKind.Object||content.RootElement.EnumerateObject().Count()!=1||content.RootElement.GetProperty("speech").ValueKind!=JsonValueKind.String)throw new InvalidDataException("Invalid speech object.");
                 string speech = content.RootElement.GetProperty("speech").GetString() ?? "";
                 if (string.IsNullOrWhiteSpace(speech) || speech.Length > 100) throw new InvalidDataException("Invalid speech payload.");
                 return new(actor.Id, actor.Name, partner?.Id??Guid.Empty, round, profile.RegistryId, profile.ApiModelId, true, true,

@@ -44,7 +44,7 @@ public partial class ModelSettingsWindow : Window
             ConcurrencyLimit = (int)Concurrent.Value,
             RequestTimeoutSeconds = (int)Timeout.Value,
             MaxFrongs = (int)MaxFrongs.Value,
-            EnableThinking = Thinking.ButtonPressed,ResponseMode=new[]{"auto","schema","prompt_json"}[ResponseMode.Selected],ReasoningTokenBudget=(int)Reasoning.Value,SystemPrompt=SystemPrompt.Text.Trim(),SocialPrompt=SocialPrompt.Text.Trim()
+            EnableThinking = Thinking.ButtonPressed,ResponseMode=new[]{"auto","schema","prompt_json","qwen_direct"}[ResponseMode.Selected],ReasoningTokenBudget=(int)Reasoning.Value,SystemPrompt=SystemPrompt.Text.Trim(),SocialPrompt=SocialPrompt.Text.Trim()
         };
     }
 
@@ -89,7 +89,7 @@ public partial class ModelSettingsWindow : Window
             editor.Endpoint = new LineEdit { Text = profile.Endpoint, PlaceholderText = "http://127.0.0.1:1244/v1", SizeFlagsHorizontal = Control.SizeFlags.ExpandFill };
             Row(rows, "API address", editor.Endpoint);
             editor.Model = new LineEdit { Text = profile.ApiModelId, PlaceholderText = "Exact API model identifier", SizeFlagsHorizontal = Control.SizeFlags.ExpandFill };
-            Row(rows, "Model identifier", editor.Model);editor.ResponseMode=new OptionButton();foreach(string caption in new[]{"Automatic","JSON schema","Prompt-validated JSON"})editor.ResponseMode.AddItem(caption);editor.ResponseMode.Select(Array.IndexOf(new[]{"auto","schema","prompt_json"},profile.ResponseMode));Row(rows,"Response format",editor.ResponseMode);
+            Row(rows, "Model identifier", editor.Model);editor.ResponseMode=new OptionButton();foreach(string caption in new[]{"Automatic","JSON schema","Prompt-validated JSON","Direct Qwen · thinking off"})editor.ResponseMode.AddItem(caption);editor.ResponseMode.Select(Array.IndexOf(new[]{"auto","schema","prompt_json","qwen_direct"},profile.ResponseMode));Row(rows,"Response format",editor.ResponseMode);
             var discoveryRow = new HBoxContainer(); discoveryRow.AddThemeConstantOverride("separation", 8);
             editor.Discovered = new OptionButton { SizeFlagsHorizontal = Control.SizeFlags.ExpandFill, ClipText = true,FitToLongestItem=false };
             editor.Discovered.AddItem("Discover models from this address…");
@@ -108,6 +108,7 @@ public partial class ModelSettingsWindow : Window
             editor.Context = Number(rows, "Model context length", 512, 32768, 256, profile.ContextLength);
             editor.Thinking = new CheckBox { Text = "Enable thinking where the model supports it", ButtonPressed = profile.EnableThinking };
             Row(rows, "Thinking", editor.Thinking);
+            editor.Thinking.Disabled=profile.ResponseMode=="qwen_direct";editor.ResponseMode.ItemSelected+=index=>{bool direct=index==3;editor.Thinking.Disabled=direct;if(direct)editor.Thinking.ButtonPressed=false;};
             editor.Reasoning=Number(rows,"Thinking allowance (tokens)",0,8192,128,profile.ReasoningTokenBudget);editor.Reasoning.Editable=profile.EnableThinking;editor.Thinking.Toggled+=enabled=>editor.Reasoning.Editable=enabled;
             rows.AddChild(GameUi.Eyebrow("Individual decision guidance"));editor.SystemPrompt=new TextEdit{Text=profile.SystemPrompt,CustomMinimumSize=new(0,110),WrapMode=TextEdit.LineWrappingMode.Boundary,SizeFlagsHorizontal=Control.SizeFlags.ExpandFill};rows.AddChild(editor.SystemPrompt);
             rows.AddChild(GameUi.Eyebrow("Conversation guidance"));editor.SocialPrompt=new TextEdit{Text=profile.SocialPrompt,CustomMinimumSize=new(0,100),WrapMode=TextEdit.LineWrappingMode.Boundary,SizeFlagsHorizontal=Control.SizeFlags.ExpandFill};rows.AddChild(editor.SocialPrompt);

@@ -28,7 +28,8 @@ public sealed record ModelProfile
     {
         if (RegistryId is not ("ground-default" or "sun-default") || string.IsNullOrWhiteSpace(ApiModelId) || !Uri.TryCreate(Endpoint,UriKind.Absolute,out var uri) || uri.Scheme is not ("http" or "https") || !string.IsNullOrEmpty(uri.UserInfo) || !string.IsNullOrEmpty(uri.Query) || !string.IsNullOrEmpty(uri.Fragment) || ConcurrencyLimit is < 1 or > 50 || RequestTimeoutSeconds is < 1 or > 180 || ContextLength is < 512 or > 32768 || MaxFrongs is < 0 or > 1000 || MaxOutputTokens is < 16 or > 512 || !float.IsFinite(Temperature) || Temperature is < 0 or > 2 || !float.IsFinite(TopP) || TopP is <= 0 or > 1)
             throw new InvalidDataException("Invalid model profile: " + RegistryId);
-        if(ReasoningTokenBudget is <0 or >8192 || ResponseMode is not("auto" or "schema" or "prompt_json") || SystemPrompt is null || SocialPrompt is null || SystemPrompt.Length>4000 || SocialPrompt.Length>2000)throw new InvalidDataException("Invalid reasoning allowance, response mode or editable prompts: "+RegistryId);
+        if(ReasoningTokenBudget is <0 or >8192 || ResponseMode is not("auto" or "schema" or "prompt_json" or "qwen_direct") || SystemPrompt is null || SocialPrompt is null || SystemPrompt.Length>4000 || SocialPrompt.Length>2000)throw new InvalidDataException("Invalid reasoning allowance, response mode or editable prompts: "+RegistryId);
+        if(ResponseMode=="qwen_direct"&&(EnableThinking||!ApiModelId.Contains("qwen3.5",StringComparison.OrdinalIgnoreCase)))throw new InvalidDataException("Direct Qwen template requires a Qwen3.5 model and Thinking off.");
     }
 }
 public sealed class ModelResponseException(string category,string stage,string message) : Exception(category+" ["+stage+"]: "+message)
@@ -212,8 +213,9 @@ public sealed class LocalInferenceProvider : IInferenceProvider
                 Volatile.Write(ref _lastRequestBudget,allowance);
                 if(allowance.ContextLimited)_warningReasons.AddOrUpdate("ContextLimitedAllowance",1,(_,count)=>count+1);
                 if(ModelRequestPolicy.ResponseModeFor(profile)=="prompt_json")_warningReasons.AddOrUpdate("PromptValidatedJsonTransport",1,(_,count)=>count+1);
+                if(ModelRequestPolicy.ResponseModeFor(profile)=="qwen_direct")_warningReasons.AddOrUpdate("DirectQwenTemplateTransport",1,(_,count)=>count+1);
                 Interlocked.Increment(ref _httpRequests);
-                using var response=await _http.PostAsJsonAsync(profile.Endpoint.TrimEnd('/')+"/chat/completions",ModelRequestPolicy.PrepareRequest(profile,body(allowance.TotalTokenLimit,attempt>0)),token);
+                using var response=await _http.PostAsJsonAsync(profile.Endpoint.TrimEnd('/')+ModelRequestPolicy.RequestPath(profile),ModelRequestPolicy.PrepareRequest(profile,body(allowance.TotalTokenLimit,attempt>0)),token);
                 response.EnsureSuccessStatusCode();
                 using var envelope=ParseJson(await response.Content.ReadAsStringAsync(token),stage);
                 var root=envelope.RootElement;RecordUsage(root);
@@ -227,8 +229,12 @@ public sealed class LocalInferenceProvider : IInferenceProvider
                 if(!choice.TryGetProperty("finish_reason",out var finish)||finish.ValueKind!=JsonValueKind.String)throw new ModelResponseException("InvalidResponse",stage,"The completion has no finish reason.");
                 if(finish.GetString()=="length")throw new ModelResponseException("TruncatedModelResponse",stage,"The completion exhausted "+allowance.TotalTokenLimit+" total generation tokens (visible allowance "+allowance.VisibleTokenAllowance+", reasoning allowance "+allowance.ReasoningTokenAllowance+"). "+(profile.EnableThinking?"Increase the reasoning allowance or available context; hidden reasoning is never used as the answer.":"Thinking was disabled in this request; check the host's effective reasoning setting if it still generated reasoning."));
                 if(finish.GetString()!="stop")throw new ModelResponseException("InvalidResponse",stage,"Unsupported completion finish reason: "+finish.GetString());
-                if(choice.ValueKind!=JsonValueKind.Object||!choice.TryGetProperty("message",out var message)||message.ValueKind!=JsonValueKind.Object||!message.TryGetProperty("content",out var content)||content.ValueKind!=JsonValueKind.String)throw new ModelResponseException("InvalidResponse",stage,"The completion contains no visible string content.");
-                using var parsed=ParseJson(content.GetString()??"",stage);return parse(parsed.RootElement);
+                string visible;
+                if(ModelRequestPolicy.ResponseModeFor(profile)=="qwen_direct")
+                {if(!choice.TryGetProperty("text",out var text)||text.ValueKind!=JsonValueKind.String)throw new ModelResponseException("InvalidResponse",stage,"The direct completion contains no visible text.");visible=text.GetString()??"";}
+                else
+                {if(!choice.TryGetProperty("message",out var message)||message.ValueKind!=JsonValueKind.Object||!message.TryGetProperty("content",out var content)||content.ValueKind!=JsonValueKind.String)throw new ModelResponseException("InvalidResponse",stage,"The completion contains no visible string content.");visible=content.GetString()??"";}
+                using var parsed=ParseJson(visible,stage);return parse(parsed.RootElement);
             }
             catch(ModelResponseException error)
             {

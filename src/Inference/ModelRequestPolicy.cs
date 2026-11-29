@@ -7,19 +7,37 @@ public sealed record ModelRequestBudget(string ModelId,string Stage,int VisibleT
 public static class ModelRequestPolicy
 {
     public static string ResponseModeFor(ModelProfile profile)=>profile.ResponseMode=="auto"?
-        LocalModelSetup.UsesManagedEndpoint(profile.Endpoint)&&(profile.ApiModelId.Contains("qwen3.5-4b",StringComparison.OrdinalIgnoreCase)||profile.ApiModelId.Contains("qwen3.5-9b",StringComparison.OrdinalIgnoreCase))?"prompt_json":"schema":profile.ResponseMode;
+        LocalModelSetup.UsesManagedEndpoint(profile.Endpoint)&&(profile.ApiModelId.Contains("qwen3.5-4b",StringComparison.OrdinalIgnoreCase)||profile.ApiModelId.Contains("qwen3.5-9b",StringComparison.OrdinalIgnoreCase))?profile.EnableThinking?"prompt_json":"qwen_direct":"schema":profile.ResponseMode;
+    public static string RequestPath(ModelProfile profile)=>ResponseModeFor(profile)=="qwen_direct"?"/completions":"/chat/completions";
     public static JsonObject PrepareRequest(ModelProfile profile,object source)
     {
         var request=JsonSerializer.SerializeToNode(source)!.AsObject();
-        if(ResponseModeFor(profile)=="prompt_json"&&request["response_format"] is JsonObject format)
+        string mode=ResponseModeFor(profile);
+        if(mode is "prompt_json" or "qwen_direct"&&request["response_format"] is JsonObject format)
         {
             string contract=format["json_schema"]?["schema"]?.ToJsonString()??throw new InvalidDataException("Visible JSON contract is missing.");request.Remove("response_format");
             if(request["messages"] is not JsonArray messages||messages.FirstOrDefault() is not JsonObject system)throw new InvalidDataException("Visible JSON prompt has no system instruction.");
             system["content"]=(system["content"]?.GetValue<string>()??"")+"\nReturn one visible final JSON object conforming exactly to this schema: "+contract+"\nNo markdown, commentary, extra fields or unoffered values. Reasoning is never the final answer.";
         }
+        if(mode=="qwen_direct")
+        {
+            if(profile.EnableThinking)throw new InvalidDataException("The direct Qwen template requires Thinking off. Use Automatic for thinking requests.");
+            var prompt=new StringBuilder();
+            foreach(var item in request["messages"]!.AsArray().OfType<JsonObject>())
+            {
+                string role=item["role"]!.GetValue<string>();if(role is not("system" or "user"))throw new InvalidDataException("Direct Qwen requests accept system/user context only.");
+                string content=(item["content"]?.GetValue<string>()??"").Replace("<|","< |",StringComparison.Ordinal).Replace("</think>","< /think>",StringComparison.Ordinal).Replace("<think>","< think>",StringComparison.Ordinal);
+                prompt.Append("<|im_start|>").Append(role).Append('\n').Append(content).Append("<|im_end|>\n");
+            }
+            // Matches the official Qwen3.5 enable_thinking=false generation prefix.
+            prompt.Append("<|im_start|>assistant\n<think>\n\n</think>\n\n");
+            var direct=new JsonObject{["prompt"]=prompt.ToString(),["stop"]=new JsonArray("<|im_end|>","<|im_start|>","<|endoftext|>")};
+            foreach(string field in new[]{"model","temperature","top_p","max_tokens","stream"})direct[field]=request[field]?.DeepClone();
+            return direct;
+        }
         return request;
     }
-    public static string PromptText(JsonObject request)=>request["messages"] is JsonArray messages?string.Join("\n",messages.OfType<JsonObject>().Select(m=>m["content"]?.GetValue<string>()??"")):"";
+    public static string PromptText(JsonObject request)=>request["prompt"] is JsonValue prompt?prompt.GetValue<string>():request["messages"] is JsonArray messages?string.Join("\n",messages.OfType<JsonObject>().Select(m=>m["content"]?.GetValue<string>()??"")):"";
     public static string SystemInstruction(ModelProfile profile,string outputContract)=>profile.SystemPrompt.Trim()+"\n"+outputContract+(profile.EnableThinking?"":" /no_think");
     /// <summary>Reasoning is an additional combined generation allowance. OpenAI-compatible hosts do not guarantee a separate hard reasoning cap.</summary>
     public static ModelRequestBudget Budget(ModelProfile profile,string stage,string prompt,int visibleAllowance,int? loadedContext=null)
