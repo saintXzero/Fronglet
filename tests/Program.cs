@@ -7,6 +7,7 @@ using Fronglet.Audio;
 
 if(args.Length==2&&args[0] is "--six-frong" or "--six-frong-fast"){await SixFrongRun.RunAsync(args[1],args[0]=="--six-frong-fast");return;}
 if(args.Length==2&&args[0]=="--conversation-live"){await ConversationLiveRun.RunAsync(args[1]);return;}
+if(args.Length==2&&args[0]=="--thinking-probe"){await ThinkingProbeRun.RunAsync(args[1]);return;}
 if(args.Length==2&&args[0] is "--current-setup" or "--current-setup-fast"){await CurrentSetupRun.RunAsync(args[1],args[0]=="--current-setup-fast");return;}
 if(args.Any(a=>a.StartsWith("--soak"))){await EcosystemRun.RunAsync(args.Contains("--soak-final"),args.Contains("--soak-policy"));return;}
 

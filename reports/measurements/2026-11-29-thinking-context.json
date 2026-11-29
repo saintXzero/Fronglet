@@ -1,0 +1,83 @@
+{
+  "description": "Read-only saved Sun context; isolated probes, not a 40-Frong load test. Owner saves and profiles untouched. API requests may JIT-load models with host defaults; observed context is recorded per case. The temporary 8192-context alias uses 2048 answer plus 2048 reasoning ceilings and was unloaded afterward. No reasoning text is retained. The original Sun identifier was restored to its starting 2048 context, parallel 4 and 600-second idle TTL after the host JIT-loaded a larger default.",
+  "rows": [
+    {
+      "test": "saved-schema",
+      "seconds": 7.9471539,
+      "success": false,
+      "Action": null,
+      "Message": null,
+      "error": "TruncatedModelResponse [action]: qwen3.5-0.8b-artemis: exhausted 1487 total generation tokens (answer 120, reasoning 1367 of 2048 requested). Loaded context 2048; estimated input 561 tokens. The loaded context reduced this request's allowance. Increase context and reload the model in Bionic. The model did not finish within the combined limit; more room may help, but cannot guarantee it exits reasoning.",
+      "budget": {
+        "ModelId": "qwen3.5-0.8b-artemis",
+        "Stage": "action",
+        "VisibleTokenAllowance": 120,
+        "ReasoningTokenAllowance": 1367,
+        "TotalTokenLimit": 1487,
+        "ContextLength": 2048,
+        "EstimatedPromptTokens": 561,
+        "ContextLimited": true,
+        "ThinkingRequested": true
+      },
+      "HttpRequests": 1,
+      "OutputTokens": 1487,
+      "ReasoningTokens": 1463,
+      "ReturnedModel": "qwen3.5-0.8b-artemis",
+      "Finish": "length",
+      "VisibleCharacters": 0,
+      "VisibleJson": false
+    },
+    {
+      "test": "prompt-json",
+      "seconds": 9.435008,
+      "success": false,
+      "Action": null,
+      "Message": null,
+      "error": "TruncatedModelResponse [action]: qwen3.5-0.8b-artemis: exhausted 2168 total generation tokens (answer 120, reasoning 2048 of 2048 requested). Loaded context 262144; estimated input 718 tokens. The model did not finish within the combined limit; more room may help, but cannot guarantee it exits reasoning.",
+      "budget": {
+        "ModelId": "qwen3.5-0.8b-artemis",
+        "Stage": "action",
+        "VisibleTokenAllowance": 120,
+        "ReasoningTokenAllowance": 2048,
+        "TotalTokenLimit": 2168,
+        "ContextLength": 262144,
+        "EstimatedPromptTokens": 718,
+        "ContextLimited": false,
+        "ThinkingRequested": true
+      },
+      "HttpRequests": 1,
+      "OutputTokens": 2168,
+      "ReasoningTokens": 2112,
+      "ReturnedModel": "qwen3.5-0.8b-artemis",
+      "Finish": "length",
+      "VisibleCharacters": 0,
+      "VisibleJson": false
+    },
+    {
+      "test": "8192-context",
+      "seconds": 28.5855657,
+      "success": false,
+      "Action": null,
+      "Message": null,
+      "error": "TruncatedModelResponse [action]: fronglet-thinking-probe: exhausted 4096 total generation tokens (answer 2048, reasoning 2048 of 2048 requested). Loaded context 8192; estimated input 748 tokens. The model did not finish within the combined limit; more room may help, but cannot guarantee it exits reasoning.",
+      "budget": {
+        "ModelId": "fronglet-thinking-probe",
+        "Stage": "action",
+        "VisibleTokenAllowance": 2048,
+        "ReasoningTokenAllowance": 2048,
+        "TotalTokenLimit": 4096,
+        "ContextLength": 8192,
+        "EstimatedPromptTokens": 748,
+        "ContextLimited": false,
+        "ThinkingRequested": true
+      },
+      "HttpRequests": 2,
+      "OutputTokens": 6631,
+      "ReasoningTokens": 6473,
+      "ReturnedModel": "fronglet-thinking-probe",
+      "Finish": "length",
+      "VisibleCharacters": 0,
+      "VisibleJson": false
+    }
+  ]
+}

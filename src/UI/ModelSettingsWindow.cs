@@ -101,18 +101,24 @@ public partial class ModelSettingsWindow : Window
 
             editor.Temperature = Number(rows, "Temperature", 0, 2, .05, profile.Temperature);
             editor.TopP = Number(rows, "Top P", .01, 1, .01, profile.TopP);
-            editor.Tokens = Number(rows, "Visible reply budget (tokens)", 16, 512, 1, profile.MaxOutputTokens);
+            editor.Tokens = Number(rows, "Answer allowance (tokens)", 16, 2048, 1, profile.MaxOutputTokens);
             editor.Concurrent = Number(rows, "Concurrent requests / model", 1, 50, 1, profile.ConcurrencyLimit);
             editor.Timeout = Number(rows, "Request timeout (seconds)", 1, 180, 1, profile.RequestTimeoutSeconds);
             editor.MaxFrongs = Number(rows, "Maximum Frongs of this type", 0, 1000, 1, profile.MaxFrongs);
-            editor.Context = Number(rows, "Model context length", 512, 32768, 256, profile.ContextLength);
+            editor.Context = Number(rows, "Total context · input + generation", 512, 32768, 256, profile.ContextLength);
             editor.Thinking = new CheckBox { Text = "Enable thinking where the model supports it", ButtonPressed = profile.EnableThinking };
             Row(rows, "Thinking", editor.Thinking);
             editor.Thinking.Disabled=profile.ResponseMode=="qwen_direct";editor.ResponseMode.ItemSelected+=index=>{bool direct=index==3;editor.Thinking.Disabled=direct;if(direct)editor.Thinking.ButtonPressed=false;};
             editor.Reasoning=Number(rows,"Thinking allowance (tokens)",0,8192,128,profile.ReasoningTokenBudget);editor.Reasoning.Editable=profile.EnableThinking;editor.Thinking.Toggled+=enabled=>editor.Reasoning.Editable=enabled;
             rows.AddChild(GameUi.Eyebrow("Individual decision guidance"));editor.SystemPrompt=new TextEdit{Text=profile.SystemPrompt,CustomMinimumSize=new(0,110),WrapMode=TextEdit.LineWrappingMode.Boundary,SizeFlagsHorizontal=Control.SizeFlags.ExpandFill};rows.AddChild(editor.SystemPrompt);
             rows.AddChild(GameUi.Eyebrow("Conversation guidance"));editor.SocialPrompt=new TextEdit{Text=profile.SocialPrompt,CustomMinimumSize=new(0,100),WrapMode=TextEdit.LineWrappingMode.Boundary,SizeFlagsHorizontal=Control.SizeFlags.ExpandFill};rows.AddChild(editor.SocialPrompt);
-            var budgetNote=GameUi.Label("Thinking and visible allowances form a combined request limit. The host may spend that limit on reasoning; this is not a guaranteed hard thinking cap. The context guard bounds the total, and thinking support depends on the selected model.",13,GameUi.Muted);budgetNote.AutowrapMode=TextServer.AutowrapMode.WordSmart;rows.AddChild(budgetNote);
+            var budgetNote=GameUi.Label("",13,GameUi.Muted);budgetNote.AutowrapMode=TextServer.AutowrapMode.WordSmart;rows.AddChild(budgetNote);
+            void UpdateBudgetNote()
+            {
+                int answer=(int)editor.Tokens.Value,thinking=editor.Thinking.ButtonPressed?(int)editor.Reasoning.Value:0,total=answer+thinking,context=(int)editor.Context.Value;
+                budgetNote.Text=$"Requested generation ceiling: {answer:N0} answer + {thinking:N0} reasoning = {total:N0} tokens. The input prompt also needs room inside the {context:N0}-token context. "+(total>=context?"This context cannot fit the full allowance plus input. Increase context and reload the model in Bionic. ":"")+"The server controls how generation tokens are divided; neither allowance is a guaranteed separate hard cap. Short Frong speech still uses a short sentence. Thinking support and reliability depend on the model.";
+            }
+            editor.Tokens.ValueChanged+=_=>UpdateBudgetNote();editor.Reasoning.ValueChanged+=_=>UpdateBudgetNote();editor.Context.ValueChanged+=_=>UpdateBudgetNote();editor.Thinking.Toggled+=_=>UpdateBudgetNote();UpdateBudgetNote();
 
             var note = Text("Request limits, sampling and population caps apply when saved. Context length is a model-load setting: reload the model in Bionic to change it. Bionic's loaded parallel-prediction limit may be lower than this client's request limit.", 13, "#c3caa8");
             note.AutowrapMode = TextServer.AutowrapMode.WordSmart; note.CustomMinimumSize = new(640, 0); rows.AddChild(note);

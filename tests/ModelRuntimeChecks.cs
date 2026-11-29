@@ -12,6 +12,10 @@ public static class ModelRuntimeChecks
         var profile=new ModelProfile{RegistryId="ground-default",ApiModelId="qwen-4b",ContextLength=8192,MaxOutputTokens=120,EnableThinking=true,ReasoningTokenBudget=2048};
         var enabled=ModelRequestPolicy.Budget(profile,"speech","A brief prompt",120);
         check(enabled.VisibleTokenAllowance==120&&enabled.ReasoningTokenAllowance==2048&&enabled.TotalTokenLimit==2168,"thinking requests allocate reasoning in addition to the visible response allowance");
+        var generous=profile with{MaxOutputTokens=2048};generous.Validate();var split=ModelRequestPolicy.Budget(generous,"speech","A brief prompt",2048);
+        check(split.VisibleTokenAllowance==2048&&split.ReasoningTokenAllowance==2048&&split.TotalTokenLimit==4096,"2048 answer plus 2048 reasoning requires 4096 generation tokens beyond input");
+        var squeezed=ModelRequestPolicy.Budget(generous,"speech","A brief prompt",2048,2048);
+        check(squeezed.ContextLimited&&squeezed.TotalTokenLimit<2048&&squeezed.ReasoningTokenAllowance==0,"a 2048-token context cannot also hold 2048 answer and 2048 reasoning tokens");
         var disabled=ModelRequestPolicy.Budget(profile with{EnableThinking=false},"speech","A brief prompt",120);
         check(disabled.TotalTokenLimit==120&&disabled.ReasoningTokenAllowance==0&&!ModelRequestPolicy.SystemInstruction(profile,"Reply JSON").Contains("/no_think")&&ModelRequestPolicy.SystemInstruction(profile with{EnableThinking=false},"Reply JSON").Contains("/no_think"),"thinking toggle consistently changes total allowance and the system instruction");
         var constrained=ModelRequestPolicy.Budget(profile,"speech",new string('x',1600),120,1024);

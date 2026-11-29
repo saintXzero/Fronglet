@@ -47,6 +47,7 @@ public partial class FrongletApp
         InteractionAssert(!bootCheck.HasKnownProgress,"CRT startup invented a percentage when none was reported");bootCheck.Report(new("Loading",_profiles[0].ApiModelId,"Reported 37.5%",.375f));InteractionAssert(bootCheck.HasKnownProgress,"CRT startup ignored a reported percentage");
         bool fastRequested=false;bootCheck.UseFastMode=()=>fastRequested=true;bootCheck.Failed("Context exceeded fixture");var fastButton=bootCheck.FindChildren("*","Button",true,false).Cast<Button>().Single(b=>b.Text=="Use Thinking off and retry");fastButton.EmitSignal(Button.SignalName.Pressed);InteractionAssert(fastRequested,"CRT startup recovery button did not request explicit fast mode");bootCheck.QueueFree();await InteractionWait(.03);
         GD.Print("FRONGLET_CRT_BOOT_UI_OK unknown_progress=True reported_progress=True explicit_fast_recovery=True");
+        await CheckNewWorldTransitionAsync();
         var eggSession=await Task.Run(()=>_library.Create("Egg care check",_settings with{StartWithEgg=true},_profiles));await OpenSessionAsync(eggSession);_paused=true;
         var egg=_world.Eggs.Single();_camera.Position=PixelWorld.ToScreen(new(egg.Position.X,egg.Position.Y))+new Vector2(75,0);_camera.ResetSmoothing();await InteractionWait(.3);
         var eggPoint=GetViewport().GetCanvasTransform()*(PixelWorld.ToScreen(new(egg.Position.X,egg.Position.Y))-new Vector2(0,12));InteractionPointer(eggPoint,true);InteractionPointer(eggPoint,false);await InteractionWait(.05);
@@ -58,5 +59,17 @@ public partial class FrongletApp
         InteractionAssert(_world.Eggs.Count==0&&_world.Creatures.Count==1&&_world.Creatures[0].LifeStage=="juvenile"&&_selected==_world.Creatures[0].Id,"cared egg did not hatch and transition selection to the child");
         InteractionAssert(await SaveCurrentAsync(),"hatched world failed to save");
         GD.Print("FRONGLET_PREFERENCES_EGG_UI_OK settings=True real_care_buttons=True hatch=True child_selection=True save=True");
+    }
+    private async Task CheckNewWorldTransitionAsync()
+    {
+        var pending=new TaskCompletionSource<bool>(TaskCreationOptions.RunContinuationsAsynchronously);bool hiddenAtCallback=false;
+        var creation=new Fronglet.UI.CreateWorldWindow();AddChild(creation);creation.Initialize(_settings,_profiles,_=>{hiddenAtCallback=!creation.Visible;return pending.Task;},_lifetime.Token);Fronglet.UI.GameUi.Popup(creation,new(740,730));await InteractionWait(.03);
+        var begin=creation.FindChildren("*","Button",true,false).Cast<Button>().Single(b=>b.Text=="Begin this world");begin.EmitSignal(Button.SignalName.Pressed);
+        InteractionAssert(hiddenAtCallback&&!creation.Visible,"new-world native window remained over model startup while its callback was pending");
+        pending.SetException(new IOException("Creation failure fixture"));await InteractionWait(.06);
+        InteractionAssert(creation.Visible&&!begin.Disabled&&creation.FindChildren("*","Label",true,false).Cast<Label>().Any(l=>l.Text=="Creation failure fixture"),"failed creation did not restore an editable new-world window");
+        pending=new(TaskCreationOptions.RunContinuationsAsynchronously);begin.EmitSignal(Button.SignalName.Pressed);InteractionAssert(!creation.Visible,"retry left creation window visible");pending.SetResult(true);await InteractionWait(.06);
+        InteractionAssert(!IsInstanceValid(creation),"successful creation did not retire the hidden settings window");
+        GD.Print("FRONGLET_NEW_WORLD_TRANSITION_OK hidden_before_loading=True failure_restores=True success_closes=True");
     }
 }
