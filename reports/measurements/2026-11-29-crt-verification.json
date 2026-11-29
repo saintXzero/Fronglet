@@ -1,0 +1,10 @@
+{
+  "date": "2026-11-29",
+  "coreChecks": 366,
+  "crtUiPassed": true,
+  "liveStartupPassed": true,
+  "liveRecoverySavedProfiles": true,
+  "githubDesktop": "Existing local Fronglet repository added through native UI; History selected; no publishing.",
+  "expectedFailure": "Thinking-on recovery test intentionally reproduced a startup failure before recovery.",
+  "ownerSaveModifiedByTests": false
+}

@@ -1,0 +1,72 @@
+{
+  "description": "Isolated actual gameplay decision contexts from the owner\u0027s six-creature save; no save modifications.",
+  "thinkingOverrideOff": true,
+  "seconds": 23.7265604,
+  "participants": 6,
+  "Completed": 6,
+  "Failed": 0,
+  "HttpRequests": 11,
+  "FailureReasons": {},
+  "LastFailure": null,
+  "LastRequestBudget": {
+    "ModelId": "qwen3.5-4b",
+    "Stage": "speech",
+    "VisibleTokenAllowance": 96,
+    "ReasoningTokenAllowance": 0,
+    "TotalTokenLimit": 96,
+    "ContextLength": 16128,
+    "EstimatedPromptTokens": 908,
+    "ContextLimited": false,
+    "ThinkingRequested": false
+  },
+  "rows": [
+    {
+      "Name": "Bii-kru-pi",
+      "ModelProfile": "ground-default",
+      "success": true,
+      "Action": "eat",
+      "Message": "",
+      "error": null
+    },
+    {
+      "Name": "Wop-tik",
+      "ModelProfile": "sun-default",
+      "success": true,
+      "Action": "speak",
+      "Message": "I noticed you watching me closely; do you enjoy quiet observation?",
+      "error": null
+    },
+    {
+      "Name": "Mrr-3-bii",
+      "ModelProfile": "ground-default",
+      "success": true,
+      "Action": "speak",
+      "Message": "I\u0027m starving; what are you eating today?",
+      "error": null
+    },
+    {
+      "Name": "Mrr-4-bii",
+      "ModelProfile": "sun-default",
+      "success": true,
+      "Action": "speak",
+      "Message": "I saw a bright fruit; do you like that color?",
+      "error": null
+    },
+    {
+      "Name": "Mrr-5-bii",
+      "ModelProfile": "ground-default",
+      "success": true,
+      "Action": "speak",
+      "Message": "My hunger is full but I need your stories.",
+      "error": null
+    },
+    {
+      "Name": "Mrr-6-bii",
+      "ModelProfile": "sun-default",
+      "success": true,
+      "Action": "speak",
+      "Message": "Mrr-4-bii, you seem calm; what\u0027s your favorite spot to rest?",
+      "error": null
+    }
+  ]
+}

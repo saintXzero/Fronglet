@@ -3,26 +3,26 @@ TO: Peter
 PROJECT: Fronglet
 DATE: 2026-11-29
 
-MILESTONE: Extended prototype, reference GUI, persistent speech vocabulary and readable conversations
-STATUS: Implemented and verified for this prototype scope; limits below.
-IMPLEMENTATION: bb419db (word vocabulary), ceda752 (dialogue), 6387fe9 (Qwen template); earlier subsystem commits retained.
-REMOTE: None configured. Changes are committed locally; owner config/world.json changes remain separate.
+MILESTONE: Six-Frong failure diagnosis, CRT startup and GitHub Desktop visibility
+STATUS: Implemented and verified. Thinking-on limitations are explicit.
+IMPLEMENTATION: a19bb98 (request failures/deadlines), 5cee5a8 (CRT startup/recovery).
 
 DELIVERED
-- Illustrated floating-island menu, soft drifting clouds, original generated item/GUI atlas, modern native typography, graphical palettes and functional save/settings controls. New World actions remain visible at smaller windows. Asset provenance is documented.
-- Per-world sound vocabulary: new normalized words receive consecutive IDs and unique sound seeds; repeated words retain their motif across sentences. Speakers keep individual timbre. Complete-word synthesis adds contour, pulse, resonance, pitch and breath variations. SQLite snapshots retain the dictionary; frong-language.json exports beside each world and follows rollback/roll-forward. The old seven-syllable cutoff is removed.
-- Three recent outputs per conversation, speaker labels, smoothly rising earlier replies, cached wrapping and a font proportional to creature/world scale. Reduced motion settles immediately. Tiny cursor-local names, selected outlines and deduplicated vibrato death screams remain intact.
-- Editable personality means/variation and starting needs for future creatures; optional DEV control beside a selected living Frong applies and saves validated individual edits. Existing individuals retain their values.
-- Editable model identity/social guidance, thinking allowance and response format. Removed repeated safety priming. Current-setup communication tests use living IDs and actual assigned profiles/client limits; zero disables, one probes generation, odd populations exchange in a ring. Game-created model instances unload on leaving/profile change/normal exit; pre-existing instances are preserved.
-- Original eight-direction expressive sprites, varied scenery/open interiors, face-before-motion, local perception, causal emotional appraisals and inspectable exploration/social utility. Owned inventories, atomic barter, finite shared resources, joining/listening/addressed group conversations and subjective memories persist.
-- Basic egg care/hatching/juvenile growth, saved runtime settings and native-close checkpoints preserve earlier saves and three-backup rollback/roll-forward.
+- Added the existing C:\Users\GPT-CODEX\Documents\Fronglet repository to GitHub Desktop and selected its History tab. The owner chose local Desktop registration only; no repository was published and no remote added.
+- World loading now becomes a green phosphor CRT: curved glass/text, scanlines, glow, fine grain and subtle flicker. Reduced motion disables flicker. Model setup/retry/back controls remain outside the warped display.
+- Actual API checks, loaded-instance discovery, model loading, streamed CLI output and startup inference checks drive the terminal. Percentages come only from reported loader output; otherwise the terminal shows an indeterminate waiting indicator and elapsed time. Startup does not advance the simulation.
+- One actual gameplay context per represented model profile is checked before entering the world. Failed startup stays visible and offers an explicit Use Thinking off and retry action. That action checkpoints the selected profiles through the ordinary backup path; preferences are not silently changed.
+- HTTP failures now retain model, stage, status and the server explanation. Context overflow, transport failure, cancellation and deadline expiry are distinct. Each action/speech HTTP attempt receives its own deadline after client admission. Partial/cancelled model loads remain tracked for cleanup.
 
-VERIFICATION
-- tools/Test-Fronglet.ps1: 358 core checks passed; build zero warnings/errors. Mock runtime, lazy hub, native-close save and actual Godot pickup/render/audio/scream/selection/settings/DEV/egg/save/rollback integration passed.
-- Word tests establish repeated waveform identity across sentence positions, 64 distinct generated waveforms, all twelve words voiced, bounded amplitude and dictionary corruption/rollback recovery. Human vocabulary learnability is unmeasured.
-- Actual final renders captured and inspected at requested 1440x900, 1024x768 and 1920x1080, preserving viewport aspect. Dialogue was reviewed at wide/close zoom; small-window creation actions remain accessible.
-- Protocol checks include injected transport and real TCP loopback. Real Bionic 4B/9B with Thinking off / Automatic completed 4/4 requests in 7.63 seconds: 969 prompt / 73 completion tokens; reasoning usage unreported. The owner save was unchanged and test-created 9B unloaded. Thinking-on attempts still timed out/truncated; failed evidence is retained. See docs/MODEL_COMPATIBILITY.md.
-- Historical pre-refinement 40-Frong policy run: 60 seconds, 767 HTTP attempts, 741 completed decisions, three InvalidSpeech rejections and one shutdown cancellation; all 40 alive. This does not establish current large-model capacity, rendered FPS or simultaneous GPU predictions.
+REPRODUCED / VERIFIED
+- Original six-creature save: 0/6 decisions. Three 4B timeouts with Thinking on; three 9B HTTP 400 responses reporting Context size has been exceeded. The original generic exception names hid this explanation.
+- Isolated copy of those six actual gameplay contexts with Thinking off: 6/6 decisions, 11 HTTP requests, zero failures, 23.73 seconds. Owner save/settings unchanged by diagnostics. This is not a sustained ecosystem/capacity or matched performance benchmark.
+- Actual visible Godot startup of an isolated six-Frong world passed with real Bionic. A separate real recovery run deliberately reached the failure, invoked the actual recovery button, entered the world and verified saved Thinking-off profiles. Expected original-failure warnings remain in that diagnostic log.
+- tools/Test-Fronglet.ps1: 366 core checks passed; build zero warnings/errors. Mock runtime, lazy hub, native-close persistence, existing gameplay/audio/rollback checks and CRT unknown/reported progress plus explicit recovery controls passed.
+- Actual 1440x900 and requested 1024x768 CRT renders inspected. Real startup screenshot and explicitly labelled mock appearance/recovery previews are retained separately.
 
-LIMITS / NEXT
-Reproduction/Sun lineage, autonomous construction planning, complete solid wall/prop routing, angry combat, spreading fire and hierarchy remain deferred. Continue owner listening/input/appearance playtesting. Documentation, measured JSON, screenshots and audio examples are retained; no general-intelligence or matched performance-gain claim.
+OWNER ACTION
+Restart the running game. Load the affected world; if startup stops, choose Use Thinking off and retry. The selected world's profiles are then saved automatically. GitHub Desktop now lists Fronglet; History shows the implementation commits.
+
+LIMITS
+Thinking-on 4B/9B remains constrained by this host's context/time budgets. The startup check samples represented profiles, not every future population. Earlier extended gameplay/language work and its deferred systems remain documented in the previous dated report. Existing owner config/world.json changes remain separate.

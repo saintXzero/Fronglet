@@ -1,0 +1,67 @@
+{
+  "description": "Isolated actual gameplay decision contexts from the owner\u0027s six-creature save; no save modifications.",
+  "thinkingOverrideOff": false,
+  "seconds": 30.0300282,
+  "participants": 6,
+  "Completed": 0,
+  "Failed": 6,
+  "HttpRequests": 6,
+  "FailureReasons": {
+    "Timeout": 3,
+    "Http400": 3
+  },
+  "LastFailure": {
+    "Category": "Timeout",
+    "Stage": "action",
+    "Message": "Timeout [action]: qwen3.5-4b: action request exceeded 30 seconds. Thinking on; response mode prompt_json."
+  },
+  "LastRequestBudget": {
+    "ModelId": "qwen/qwen3.5-9b",
+    "Stage": "action",
+    "VisibleTokenAllowance": 120,
+    "ReasoningTokenAllowance": 1166,
+    "TotalTokenLimit": 1286,
+    "ContextLength": 2048,
+    "EstimatedPromptTokens": 762,
+    "ContextLimited": true,
+    "ThinkingRequested": true
+  },
+  "rows": [
+    {
+      "Name": "Bii-kru-pi",
+      "ModelProfile": "ground-default",
+      "success": false,
+      "error": "Timeout [action]: qwen3.5-4b: action request exceeded 30 seconds. Thinking on; response mode prompt_json."
+    },
+    {
+      "Name": "Wop-tik",
+      "ModelProfile": "sun-default",
+      "success": false,
+      "error": "Http400 [action]: qwen/qwen3.5-9b: HTTP 400 during action: Engine protocol predict stream returned an error: {\u0022code\u0022:500,\u0022message\u0022:\u0022Context size has been exceeded.\u0022,\u0022type\u0022:\u0022server_error\u0022}"
+    },
+    {
+      "Name": "Mrr-3-bii",
+      "ModelProfile": "ground-default",
+      "success": false,
+      "error": "Timeout [action]: qwen3.5-4b: action request exceeded 30 seconds. Thinking on; response mode prompt_json."
+    },
+    {
+      "Name": "Mrr-4-bii",
+      "ModelProfile": "sun-default",
+      "success": false,
+      "error": "Http400 [action]: qwen/qwen3.5-9b: HTTP 400 during action: Engine protocol predict stream returned an error: {\u0022code\u0022:500,\u0022message\u0022:\u0022Context size has been exceeded.\u0022,\u0022type\u0022:\u0022server_error\u0022}"
+    },
+    {
+      "Name": "Mrr-5-bii",
+      "ModelProfile": "ground-default",
+      "success": false,
+      "error": "Timeout [action]: qwen3.5-4b: action request exceeded 30 seconds. Thinking on; response mode prompt_json."
+    },
+    {
+      "Name": "Mrr-6-bii",
+      "ModelProfile": "sun-default",
+      "success": false,
+      "error": "Http400 [action]: qwen/qwen3.5-9b: HTTP 400 during action: Engine protocol predict stream returned an error: {\u0022code\u0022:500,\u0022message\u0022:\u0022Context size has been exceeded.\u0022,\u0022type\u0022:\u0022server_error\u0022}"
+    }
+  ]
+}
