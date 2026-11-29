@@ -27,7 +27,10 @@ public partial class ModelBootScreen : Control
         var bezel=new PanelContainer{CustomMinimumSize=new(1080,740)};bezel.AddThemeStyleboxOverride("panel",GameUi.Surface("#29312c",24,25,true));center.AddChild(bezel);
         var shell=new VBoxContainer();shell.AddThemeConstantOverride("separation",14);bezel.AddChild(shell);
         var brand=new HBoxContainer();shell.AddChild(brand);brand.AddChild(GameUi.Label("FRONGLET  /  PERSONAL WORLD TERMINAL",15,new Color("#a3ae9e")));brand.AddChild(new Control{SizeFlagsHorizontal=SizeFlags.ExpandFill});brand.AddChild(GameUi.Label("●  POWER",12,new Color("#9bd39d")));
-        _filter=new ShaderMaterial{Shader=GD.Load<Shader>("res://assets/crt-boot.gdshader")};_filter.SetShaderParameter("motion",ReducedMotion?0f:1f);
+        // The dummy headless renderer cannot compile sampler helpers. Native
+        // captures verify this filter; headless checks exercise the controls.
+        _filter=new ShaderMaterial();
+        if(DisplayServer.GetName()!="headless"){_filter.Shader=GD.Load<Shader>("res://assets/crt-boot.gdshader");_filter.SetShaderParameter("motion",ReducedMotion?0f:1f);}
         var screen=new SubViewportContainer{Stretch=true,TextureFilter=TextureFilterEnum.Linear,SizeFlagsVertical=SizeFlags.ExpandFill,SizeFlagsHorizontal=SizeFlags.ExpandFill,CustomMinimumSize=new(0,530),Material=_filter,MouseFilter=MouseFilterEnum.Ignore};shell.AddChild(screen);
         var viewport=new SubViewport{Size=new(1024,560),TransparentBg=false,GuiDisableInput=true,RenderTargetUpdateMode=SubViewport.UpdateMode.Always};screen.AddChild(viewport);
         var inside=new Control();viewport.AddChild(inside);inside.SetAnchorsAndOffsetsPreset(LayoutPreset.FullRect);

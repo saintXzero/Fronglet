@@ -221,7 +221,7 @@ public sealed partial class SimulationWorld
     }
     private void ReleaseConversationActor(ConversationState session,Frong self,string reason)
     {
-        self.FacingDirection=PerceptionFacing(self);self.ConversationPartnerId=null;self.FaceTarget=null;self.PendingRequest=null;self.Revision++;self.NextSocialTime=Time+25;
+        self.FacingDirection=PerceptionFacing(self);self.ConversationPartnerId=null;self.FaceTarget=null;self.PendingRequest=null;self.SpeechUntil=Time;self.Revision++;self.NextSocialTime=Time+25;
         if(self.IsDead||self.Held)return;
         var away=self.Position-session.Center;if(away.LengthSquared()<1)away=self.Id==session.FirstId?Vector2.UnitX:-Vector2.UnitX;
         var target=FindLand(self.Position+Vector2.Normalize(away)*65);self.Target=target;self.Route.Clear();self.Route.AddRange(Navigation.Route(this,self.Position,target));self.Action="explore";self.NextDecision=Time+3;self.LastIntent="Leaving the conversation: "+reason+".";

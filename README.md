@@ -42,6 +42,8 @@ Conversations include approaching, facing, alternating replies and departing. Ea
 
 The menu's **Test current setup** uses this world's actual living population and assigned profiles, respecting configured client limits. Two waves exchange messages in pairs, or a ring for odd populations. One Frong gets a clearly labelled generation probe; an unhatched egg cannot communicate. Reports retain exact/unknown provider token usage, latency, backend settings and device-wide NVIDIA telemetry. Client requests do not prove simultaneous GPU predictions. The older 50-context stress API remains only for explicit tooling/regression checks.
 
+Matching ground markers identify conversation groups; three dots mark a pending reply. Selected Frongs reveal their four-tile-wide hearing circle and eight-tile, 90-degree forward vision cone. **Bonds** shows each Frong's own alive/dead beliefs, reports, body sightings and witnessed proof. Death can provoke panic, a timid vibrato scream, local warnings and close body examination. Cause conclusions update causal emotions; a corpse alone cannot identify an attacker. These beliefs and investigations save and roll back with the world. See [perception and evidence rules](docs/PERCEPTION_AND_DEATH.md).
+
 ## Verification
 
 Run `tools/Test-Fronglet.ps1` for core checks, mock runtime, lazy main-menu check, actual Godot input/render/audio and save/rollback integration. `--live-smoke` checks real model decisions separately. Tests use isolated temporary worlds. Reproduction, autonomous construction, hierarchy and speaking platforms are future milestones. See docs/KNOWN_ISSUES.md and reports/LATEST.md for the current count and measured results.

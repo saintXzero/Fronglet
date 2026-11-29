@@ -210,6 +210,7 @@ public partial class PixelWorld : Node2D
             DrawTextureRect(_art.GetValueOrDefault(item.Kind,_art["timber"]),new(p-new Vector2(6,9),new(12,10)),false);
             if(item.Quantity>1)DrawRect(new(p+new Vector2(-4,-1),new(8,1)),new Color("#d7c698"));
         }
+        DrawConversationGround();
         _entities.Clear();
         foreach(var p in World.Props)if(_poses.TryGetValue(p.Id,out var pose))_entities.Add(new(pose.Lift?.Held==true?float.MaxValue:pose.Position.X+pose.Position.Y,p.Id,Prop:p));
         foreach(var f in World.Creatures)if(_poses.TryGetValue(f.Id,out var pose))_entities.Add(new(pose.Lift?.Held==true?float.MaxValue:pose.Position.X+pose.Position.Y-(f.IsDead?.1f:0),f.Id,Creature:f));
@@ -225,6 +226,7 @@ public partial class PixelWorld : Node2D
         }
         DrawAtmosphere();
         DrawNearbyNames();
+        DrawConversationActivity();
         DrawDialogue();
         if(BuildingPreviewKind!=null)
         {

@@ -88,7 +88,7 @@ public sealed partial class SimulationWorld
         if(victim.IsDead)return;
         var witnesses=Creatures.Where(f=>f.Id!=victim.Id&&CanSee(f,victim.Position)).ToArray();
         EndConversationFor(victim.Id,"ended when my companion was lost");
-        victim.IsDead=true;victim.Health=0;victim.DeathCause=cause;victim.Bleeding=0;victim.Action="dead";
+        victim.IsDead=true;victim.Health=0;victim.DeathCause=cause;victim.Bleeding=0;victim.Action="dead";victim.SpeechUntil=Time;
         victim.Held=false;victim.Velocity=Vector2.Zero;victim.Route.Clear();victim.PendingRequest=null;victim.Revision++;
         victim.ConversationPartnerId=null;victim.FaceTarget=null;victim.DeathResponse=null;victim.LastIntent=cause=="crushed"?"Crushed beneath a falling stone.":"Died from stab wounds and bleeding.";
         victim.WorkProgress=0;victim.ActiveTreeId=null;

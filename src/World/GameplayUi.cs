@@ -90,9 +90,15 @@ public partial class FrongletApp
                 if(f.LastSpeech is {} speech&&f.SpeechUntil>_world!.Time){var speaking=GameUi.Panel(Vector2.Zero,new(0,0),"#304d3e");_inspectorContents.AddChild(speaking);var line=GameUi.Label(_translation?"“"+speech+"”":"mrr-iaow?",14,GameUi.Gold);line.AutowrapMode=TextServer.AutowrapMode.WordSmart;line.CustomMinimumSize=new(340,0);speaking.AddChild(line);}
                 _inspectorContents.AddChild(GameUi.Eyebrow("A moment remembered"));if(f.Memories.Count==0)AddWrapped("A quiet beginning. There are stories still to make.",13);foreach(var memory in f.Memories.TakeLast(2).Reverse())AddWrapped(_translation?memory.Text:"A memory · turn Translation on to read it.",13);break;
             case "relationships":
-                if(f.Relationships.Count==0)AddWrapped("A world full of strangers, for now. Conversations turn faces into friends.");
-                foreach(var pair in f.Relationships.OrderByDescending(p=>p.Value)){var other=_world!.Creatures.Find(o=>o.Id==pair.Key);Guid id=pair.Key;_inspectorContents.AddChild(GameUi.Button((other?.Name??"Lost companion")+$"   {pair.Value:0}/100",()=>{_relationship=id;RebuildInspector();},_relationship==id));}
-                if(_relationship is {} partner)foreach(var memory in f.Memories.Where(m=>m.OtherId==partner).TakeLast(8).Reverse())AddWrapped(_translation?memory.Text:"A shared memory · turn Translation on to read it.",13);break;
+                AddWrapped("Their own knowledge · hearing a report does not confirm a death.",12);
+                if(f.Relationships.Count==0&&f.Beliefs.Count==0)AddWrapped("A world full of strangers, for now. Conversations turn faces into friends.");
+                foreach(var id in f.Relationships.Keys.Concat(f.Beliefs.Keys).Distinct().OrderByDescending(id=>f.Relationships.GetValueOrDefault(id,50)))
+                {
+                    var other=_world!.Creatures.Find(o=>o.Id==id);var belief=f.Beliefs.GetValueOrDefault(id);
+                    string status=belief==null?"unknown":belief.Status=="alive"?"last seen alive":belief.Confirmed?"dead · confirmed":"dead · reported";
+                    _inspectorContents.AddChild(GameUi.Button((other?.Name??"Unfamiliar Frong")+$"   {f.Relationships.GetValueOrDefault(id,50):0}/100 · "+status,()=>{_relationship=id;RebuildInspector();},_relationship==id));
+                }
+                if(_relationship is {} partner){AddWrapped(_world!.BeliefSummary(f,partner),13);foreach(var memory in f.Memories.Where(m=>m.OtherId==partner).TakeLast(8).Reverse())AddWrapped(_translation?memory.Text:"A shared memory · turn Translation on to read it.",13);}break;
             case "inventory":BuildPersonalInventory(f);break;
             case "mind":BuildMindInspector(f);break;
             default:
@@ -114,6 +120,7 @@ public partial class FrongletApp
     }
     private void BuildMindInspector(Frong f)
     {
+        AddWrapped("Senses · hearing 4 tiles across · vision 8 tiles ahead in a 90° cone. Pale blue dashes show hearing; the green sector shows vision.",12);
         _inspectorContents.AddChild(GameUi.Eyebrow("How they feel"));AddWrapped(char.ToUpper(f.Emotions.Dominant[0])+f.Emotions.Dominant[1..]+" · "+f.Emotions.Cause,14);
         _inspectorContents.AddChild(GameUi.Eyebrow("What matters now"));foreach(var motivation in f.Motivations.Take(2))AddWrapped(motivation.Goal+" · "+motivation.Reason,13);
         AddWrapped($"Generosity {f.Personality.Generosity*100:0}  ·  Greed {f.Personality.Greed*100:0}\nCuriosity {f.Personality.Curiosity*100:0}  ·  Sociability {f.Personality.Sociability*100:0}\nEmpathy {f.Personality.Empathy*100:0}  ·  Trust {f.Personality.Trust*100:0}\nAmbition {f.Personality.Ambition*100:0}  ·  Fearfulness {f.Personality.Fearfulness*100:0}",13);
@@ -139,12 +146,18 @@ public partial class FrongletApp
     private void UpdateInfo()
     {
         if(_world==null)return;var f=_world.Creatures.Find(f=>f.Id==_selected);_timeIcon.Badge=_paused?"II":_speed+"x";
+        if(f!=null&&_inspectorTab=="relationships")
+        {
+            string signature=f.Id+string.Join("|",f.Relationships.Keys.Concat(f.Beliefs.Keys).Distinct().Order().Select(id=>id+_world.BeliefSummary(f,id)+f.Relationships.GetValueOrDefault(id,50)));
+            if(_bondSignature!=signature){_bondSignature=signature;RebuildInspector();return;}
+        }
         foreach(var pair in _toolbar){pair.Value.Active=_openTools==pair.Key||(_openTools==""&&(pair.Key=="hand"&&_tool is "hand" or "knife"||pair.Key=="tools"&&_tool=="trees"||pair.Key=="inventory"&&(_food||_tool=="item")||pair.Key=="buildings"&&SimulationWorld.BuildingKinds.Contains(_tool)));pair.Value.QueueRedraw();}
         if(_status.Text!=_lastNotice){_lastNotice=_status.Text;_noticeAt=Time.GetTicksMsec();}_noticePanel.Visible=_tool!="hand"||Time.GetTicksMsec()-_noticeAt<6500;
-        if(_liveDetails!=null&&f!=null)_liveDetails.Text=(f.IsDead?f.DeathCause=="crushed"?"Crushed beneath a falling stone.":"Lost to their wounds.":f.Held?"Carried in your hands.":f.LastIntent)+(f.Bleeding>0?$"\nBleeding · {f.Bleeding:0.0} health/s":"");
+        if(_liveDetails!=null&&f!=null)_liveDetails.Text=(f.IsDead?f.DeathCause=="crushed"?"Crushed beneath a falling stone.":"Lost to their wounds.":f.Held?"Carried in your hands.":f.LastIntent)+(f.Bleeding>0?$"\nBleeding · {f.Bleeding:0.0} health/s":"")+(_world.ConversationFor(f.Id) is {} chat?"\n"+(chat.Phase=="approach"?"Meeting the group":chat.Joining.Contains(f.Id)?"Approaching a seat":chat.NextSpeakerId==f.Id&&f.PendingRequest!=null?"Preparing a reply…":"Talking with "+string.Join(", ",chat.Participants.Where(id=>id!=f.Id).Select(id=>_world.Creatures.Find(c=>c.Id==id)?.Name))):"");
         if(f!=null){if(_needHealth!=null)_needHealth.Value=f.Health;if(_needFood!=null)_needFood.Value=100-f.Hunger;if(_needEnergy!=null)_needEnergy.Value=f.Energy;}
         _diagnostics.Text=$"FPS {Engine.GetFramesPerSecond()} · Day {_world.DayNumber} · {_world.ClockMinutes/60:00}:{_world.ClockMinutes%60:00}\n{_settings.Mode} · requests {_cognition?.Active??0} · queued {_cognition?.Pending??0}\n{_world.Chunks.Count} chunks · {_world.Terrain.Plots.Count} plots\nVoices {_voices.ActiveVoices}"+(_provider is LocalInferenceProvider live?$"\nLLM {live.Completed} completed · {live.Failed} failed · last {live.LastLatencyMs:0} ms":"");
     }
+    private string _bondSignature="";
     private void ShowModels(){var window=new ModelSettingsWindow();AddChild(window);window.Initialize(_profiles,ApplyProfilesAsync,_lifetime.Token);GameUi.Popup(window,new(900,690));}
     private void ShowBenchmark(){var window=new BenchmarkWindow();AddChild(window);window.Initialize(_profiles,ProjectSettings.GlobalizePath("user://benchmarks"),_lifetime.Token,_world.Creatures.Where(f=>!f.IsDead).Select(f=>new BenchmarkParticipant(f.Id,f.Name,f.ModelProfile)).ToArray());GameUi.Popup(window,new(940,720));}
     private void ShowAudioSettings()

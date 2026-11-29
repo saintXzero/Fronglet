@@ -12,6 +12,7 @@ public partial class PixelWorld
     public int VisibleDialogueBubbles=>_dialogue.Values.Sum(s=>s.Entries.Count);
     private void UpdateDialogue(double delta)
     {
+        foreach(var key in _dialogue.Where(p=>World.Conversations.All(c=>c.Id!=p.Key)&&p.Value.Entries.Any(e=>World.Creatures.Any(f=>f.Id==e.Line.SpeakerId&&f.IsDead))).Select(p=>p.Key).ToArray())_dialogue.Remove(key);
         void Sync(Guid id,IEnumerable<ConversationLine> lines,Vector2 anchor)
         {
             if(!_dialogue.TryGetValue(id,out var stack))_dialogue[id]=stack=new();
@@ -19,7 +20,7 @@ public partial class PixelWorld
             var old=stack.Entries;stack.Entries=latest.Select(line=>old.FirstOrDefault(e=>e.Line==line)??new DialogueEntry(line)).ToList();
         }
         foreach(var session in World.Conversations.Where(c=>c.Lines.Count>0))Sync(session.Id,session.Lines,ToScreen(new(session.Center.X,session.Center.Y))-new Vector2(0,43));
-        foreach(var f in World.Creatures.Where(f=>f.SpeechUntil>World.Time&&!string.IsNullOrWhiteSpace(f.LastSpeech)&&World.ConversationFor(f.Id)==null&&!_dialogue.Any(d=>d.Key!=f.Id&&d.Value.Entries.Any(e=>e.Line.SpeakerId==f.Id&&e.Line.Text==f.LastSpeech))))
+        foreach(var f in World.Creatures.Where(f=>!f.IsDead&&f.SpeechUntil>World.Time&&!string.IsNullOrWhiteSpace(f.LastSpeech)&&World.ConversationFor(f.Id)==null&&!_dialogue.Any(d=>d.Key!=f.Id&&d.Value.Entries.Any(e=>e.Line.SpeakerId==f.Id&&e.Line.Text==f.LastSpeech))))
             Sync(f.Id,[new(f.Id,f.LastSpeech!,Math.Max(0,f.SpeechUntil-4.5))],BodyPoint(f.Id,f.Position)-new Vector2(0,26*LifeScale(f)+15));
         foreach(var key in _dialogue.Where(p=>World.Time-p.Value.LastSeen>7).Select(p=>p.Key).ToArray())_dialogue.Remove(key);
         float blend=(float)(1-Math.Exp(-Math.Min(delta,.1)*12));
@@ -63,6 +64,7 @@ public partial class PixelWorld
             Color Untint(string html){var color=new Color(html);return new(color.R/Math.Max(.1f,Modulate.R),color.G/Math.Max(.1f,Modulate.G),color.B/Math.Max(.1f,Modulate.B),alpha);}
             Vector2[] shape=[new(-88,-height+4),new(-84,-height),new(84,-height),new(88,-height+4),new(88,-4),new(84,0),new(-84,0),new(-88,-4)];
             DrawColoredPolygon(shape,Untint("#fff2ce"));DrawPolyline(shape.Concat(new[]{shape[0]}).ToArray(),Untint("#657456"),1,true);
+            if(World.ConversationFor(speaker.Id) is {} conversation)DrawRect(new(-82,-height+7,2,Math.Max(8,height-14)),new Color(ConversationColor(conversation.Id),alpha));
             string name=speaker.Name.Length>26?speaker.Name[..24]+"…":speaker.Name;
             DrawString(GameUi.Font,new(-80,-height+13),name,HorizontalAlignment.Left,160,10,Untint("#6f7957"));
             string[] lines=entry.TextLines;
@@ -82,6 +84,7 @@ public partial class PixelWorld
             conversation.Lines.Add(new(a.Id,"I enjoy fishing.",0,Id:Guid.NewGuid()));conversation.Lines.Add(new(b.Id,"Can I join you?",0,Id:Guid.NewGuid()));UpdateDialogue(.016);
             if(VisibleDialogueBubbles!=3||_dialogue[conversation.Id].Entries[0].Line.SpeakerId!=b.Id)throw new InvalidOperationException("Dialogue history must retain exactly its last three outputs.");
             ReducedMotion=true;UpdateDialogue(.016);if(_dialogue.Values.SelectMany(s=>s.Entries).Any(e=>e.Offset!=e.Target))throw new InvalidOperationException("Reduced-motion dialogue did not settle immediately.");
+            fixture.Conversations.Clear();for(int i=0;i<4;i++)fixture.Stab(a.Id);UpdateDialogue(.016);if(VisibleDialogueBubbles!=0)throw new InvalidOperationException("Interrupted conversation remained visible above a dead speaker.");
             GD.Print("FRONGLET_DIALOGUE_HISTORY_OK last_three=True smooth_push=True world_font=12 proportional_scale=True reduced_motion=True");
         }
         finally{World=original;_dialogue.Clear();ReducedMotion=original.Settings.ReducedMotion;}
