@@ -43,7 +43,7 @@ public partial class FrongletApp : Node2D
             _profiles=ModelConfigurationStore.Read(ProjectSettings.GlobalizePath("res://config"));
             _defaults=_settings;_defaultProfiles=_profiles;string preferencesPath=ProjectSettings.GlobalizePath("user://new-world-preferences.json");if(File.Exists(preferencesPath)){try{_defaults=WorldSettings.Load(preferencesPath);}catch(Exception e){GD.PushWarning("New world preferences ignored: "+e.Message);}}
             var args=OS.GetCmdlineUserArgs();bool interaction=args.Contains("--interaction-smoke");bool capture=args.Any(a=>a.StartsWith("--capture-"));
-            _smoke=args.Contains("--smoke-test")||args.Contains("--live-smoke");bool fixture=_smoke||interaction||capture||args.Contains("--exit-smoke");
+            _smoke=args.Contains("--smoke-test")||args.Contains("--live-smoke");bool bootLive=args.Contains("--boot-live-check")||args.Contains("--boot-recovery-check");bool fixture=_smoke||interaction||capture||args.Contains("--exit-smoke")||bootLive;
             if(args.Contains("--smoke-test")||interaction||capture||args.Contains("--exit-smoke"))_settings=_settings with{Mode="mock",StartWithEgg=false};
             _library=new(ProjectSettings.GlobalizePath(fixture?"res://work/engine-worlds-"+Guid.NewGuid().ToString("N"):"user://worlds"));
             _voices=new();AddChild(_voices);if(fixture)_voices.Volume=0;
@@ -55,6 +55,7 @@ public partial class FrongletApp : Node2D
             await _hub.RefreshAsync();
             if(capture)await CaptureVisualAsync("hub");
             if(args.Contains("--hub-smoke")){bool lazy=_world==null&&_entry==null&&!_modelReady&&_hub.Visible;GD.Print("FRONGLET_HUB_"+(lazy?"OK":"FAILED")+" world_loaded=False");GetTree().Quit(lazy?0:1);return;}
+            if(bootLive){await RunBootLiveCheckAsync(args.First(a=>a.StartsWith("--source-world="))[15..],args.Contains("--boot-recovery-check"));return;}
             if(fixture){await CreateWorldAsync(new("Engine check",_settings,_profiles));if(interaction)StartInteractionChecks();}
             if(capture)await RunVisualCaptureAsync();
             if(args.Contains("--exit-smoke")){_paused=true;_world.Step(.5f);Notification((int)NotificationWMCloseRequest);}
@@ -79,18 +80,29 @@ public partial class FrongletApp : Node2D
     private async Task InitializeInferenceAsync()
     {
         _modelReady=false;_enterButton.Disabled=true;_menuMode.Text="Checking this world's models…";
+        var boot=BeginModelBoot();using var bootStop=CancellationTokenSource.CreateLinkedTokenSource(_lifetime.Token);_bootStop=bootStop;
+        if(OS.GetCmdlineUserArgs().Contains("--boot-live-check"))_=CaptureLiveBootAsync(boot);
+        IProgress<ModelLoadProgress> progress=new Progress<ModelLoadProgress>(update=>{if(IsInstanceValid(boot))boot.Report(update);});
         try
         {
-            if(_settings.Mode=="real"){var live=new LocalInferenceProvider(_profiles);await live.ValidateAsync(_lifetime.Token);_menuMode.Text="Preparing this world's local models…";await LocalModelSetup.EnsureLoadedAsync(_profiles,_lifetime.Token);await live.RefreshLoadedContextsAsync(_lifetime.Token);_provider=live;}
-            else _provider=new MockInferenceProvider();
+            await ToSignal(GetTree(),SceneTree.SignalName.ProcessFrame);
+            if(_settings.Mode=="real")
+            {
+                progress.Report(new("API","","Checking configured API addresses and exact model IDs…"));
+                var live=new LocalInferenceProvider(_profiles);await live.ValidateAsync(bootStop.Token);
+                await LocalModelSetup.EnsureLoadedAsync(_profiles,bootStop.Token,progress);progress.Report(new("Context","","Reading actual loaded model contexts…"));
+                await live.RefreshLoadedContextsAsync(bootStop.Token);await VerifyStartupInferenceAsync(live,progress,bootStop.Token);_provider=live;
+            }
+            else{_provider=new MockInferenceProvider();progress.Report(new("Mock","","Development cognition · no model or API loading"));}
             if(_exiting)return;
-            _cognition=new(_provider,_settings.Mode=="real"?_profiles.Sum(p=>p.ConcurrencyLimit):_settings.MockConcurrency,_settings.PopulationCap,_profiles.Max(p=>p.RequestTimeoutSeconds)+5);
+            _cognition=new(_provider,_settings.Mode=="real"?_profiles.Sum(p=>p.ConcurrencyLimit):_settings.MockConcurrency,_settings.PopulationCap,_profiles.Max(p=>p.RequestTimeoutSeconds)*4+15);
             _modelReady=true;_enterButton.Text="Return to world";
             _menuMode.Text=_settings.Mode=="real"?"Bionic connected · local models":"Mock development cognition";
             _status.Text=_entry!.Name+" · "+(_settings.Mode=="real"?"local models":"mock cognition");
+            if(IsInstanceValid(boot))boot.Complete();
         }
-        catch(Exception error){_menuMode.Text="Bionic unavailable: "+error.Message;GD.PushWarning(_menuMode.Text);_enterButton.Text="Retry connection";if(_smoke)GetTree().Quit(1);}
-        finally{_enterButton.Disabled=false;}
+        catch(Exception error){_menuMode.Text=error is OperationCanceledException?"Model startup cancelled.":"Bionic unavailable: "+error.Message;if(IsInstanceValid(boot))boot.Failed(_menuMode.Text);GD.PushWarning(_menuMode.Text);_enterButton.Text="Retry connection";if(_smoke)GetTree().Quit(1);}
+        finally{if(ReferenceEquals(_bootStop,bootStop))_bootStop=null;_enterButton.Disabled=false;}
     }
     private async void StartWorld(){if(!_modelReady){await InitializeInferenceAsync();if(!_modelReady)return;}_started=true;_menu.Visible=false;_paused=false;}
     private async Task<bool> SaveCurrentAsync()
@@ -108,6 +120,7 @@ public partial class FrongletApp : Node2D
         if(!await SaveCurrentAsync())return;
         _started=false;_modelReady=false;if(_cognition!=null){await _cognition.DisposeAsync();_cognition=null!;}
         await ReleaseWorldModelsAsync();
+        if(IsInstanceValid(_boot))_boot!.QueueFree();_boot=null;
         _voices.StopAll();RemoveChild(_view);_view.QueueFree();_view=null!;_world=null!;_entry=null;
         _settings=_defaults;_profiles=_defaultProfiles;_hub.UpdateDefaults(_defaults,_defaultProfiles);
         _gameUi.Visible=false;_hub.Visible=true;await _hub.RefreshAsync();
@@ -170,7 +183,7 @@ public partial class FrongletApp : Node2D
                 if(!_smoke&&_settings.AutosaveEnabled&&!_saveBusy&&(_world.Time-_lastAutosave>=_settings.AutosaveIntervalSeconds||(_world.SaveRevision!=_savedRevision&&_world.Time-_lastRevisionSave>=8))){_lastAutosave=_world.Time;_lastRevisionSave=_world.Time;SaveWorld();}
             }
         }
-        foreach(var f in _world.Creatures.Where(f=>!f.IsDead&&f.LastSpeech!=null&&f.SpeechUntil>_world.Time))
+        foreach(var f in _world.Creatures.Where(f=>_started&&!f.IsDead&&f.LastSpeech!=null&&f.SpeechUntil>_world.Time))
             if(!_heard.TryGetValue(f.Id,out double until)||until!=f.SpeechUntil){_heard[f.Id]=f.SpeechUntil;_voices.Say(f.Id,f.LastSpeech!,PixelWorld.ToScreen(new(f.Position.X,f.Position.Y)),_world.EncodeSpeech(f.LastSpeech));}
         foreach(var f in _world.Creatures.Where(f=>!f.IsDead&&f.FearScreamSerial>_heardScreams.GetValueOrDefault(f.Id)))
         {_heardScreams[f.Id]=f.FearScreamSerial;_voices.Scream(f.Id,PixelWorld.ToScreen(new(f.Position.X,f.Position.Y)));}
@@ -226,7 +239,7 @@ public partial class FrongletApp : Node2D
     public override void _Notification(int what){if(what==NotificationWMCloseRequest)RequestExit();}
     private async void RequestExit()
     {
-        if(_closing)return;_closing=true;
+        if(_closing)return;_closing=true;_bootStop?.Cancel();
         if(_entry==null){GetTree().Quit();return;}
         _paused=true;_menu.Visible=true;EndPickup();
         try

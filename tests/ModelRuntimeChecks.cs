@@ -72,7 +72,10 @@ public static class ModelRuntimeChecks
 
         var control=new FakeControl("user-preloaded-4b");var leases=new ModelLeaseManager(control);
         var preloaded=profile with{ApiModelId="user-preloaded-4b"};var gameModel=profile with{RegistryId="sun-default",ApiModelId="game-created-9b"};
-        var loaded=await leases.EnsureLoadedAsync([preloaded,gameModel],default);
+        var progressEvents=new List<ModelLoadProgress>();var loaded=await leases.EnsureLoadedAsync([preloaded,gameModel],default,new InlineProgress<ModelLoadProgress>(progressEvents.Add));
+        check(progressEvents.Any(e=>e.ModelId=="user-preloaded-4b"&&e.Stage=="Ready")&&progressEvents.Any(e=>e.ModelId=="game-created-9b"&&e.Fraction==.5f)&&progressEvents.Last().Stage=="Ready","loader progress distinguishes preserved instances, reported percentages and verified completion");
+        check(ModelLoadProgress.FromOutput("model","Waiting for model weights...").Fraction==null&&ModelLoadProgress.FromOutput("model","Loading 120%").Fraction==null,"missing or invalid loader percentages remain unknown rather than fabricated");
+        check(ModelLoadProgress.FromOutput("model","\u001b[32mLoading 37.5%\u001b[0m").Fraction==.375f,"terminal color codes are removed before reading real loader percentages");
         check(loaded.SequenceEqual(new[]{"game-created-9b"})&&leases.OwnedModelIds.SequenceEqual(new[]{"game-created-9b"})&&control.LoadCalls==1,"using a preloaded user model never claims ownership while explicit game loading does");
         var released=await leases.ReleaseOwnedAsync(default);
         check(released.SequenceEqual(new[]{"game-created-9b"})&&control.Loaded.SetEquals(new[]{"user-preloaded-4b"})&&control.Unloaded.SequenceEqual(new[]{"game-created-9b"}),"world cleanup unloads only game-created exact identifiers and preserves pre-existing models");
@@ -82,6 +85,10 @@ public static class ModelRuntimeChecks
         control.FailUnload=false;await leases.ReleaseOwnedAsync(default);check(leases.OwnedModelIds.Count==0&&control.Loaded.Contains("user-preloaded-4b"),"cleanup retry frees the owned model without claiming the user's model");
         await leases.EnsureLoadedAsync([gameModel],default);control.Loaded.Remove("game-created-9b");int unloads=control.Unloaded.Count;await leases.ReleaseOwnedAsync(default);
         check(leases.OwnedModelIds.Count==0&&control.Unloaded.Count==unloads,"already-unloaded game instances are forgotten without touching another model");
+        var partialControl=new FakeControl("user-preloaded-4b"){CancelAfterLoad=true};var partialLease=new ModelLeaseManager(partialControl);bool loadCancelled=false;
+        try{await partialLease.EnsureLoadedAsync([gameModel],default);}catch(OperationCanceledException){loadCancelled=true;}
+        await partialLease.ReleaseOwnedAsync(default);
+        check(loadCancelled&&partialControl.Loaded.SetEquals(new[]{"user-preloaded-4b"})&&partialLease.OwnedModelIds.Count==0,"cancelled partial model loads remain tracked for cleanup without unloading pre-existing instances");
 
         await using(var server=new SetupServer())
         {
@@ -117,8 +124,9 @@ public static class ModelRuntimeChecks
         public List<string> Unloaded {get;}=[];
         public int LoadCalls {get;private set;}
         public bool FailUnload {get;set;}
+        public bool CancelAfterLoad {get;set;}
         public Task<HashSet<string>> LoadedAsync(CancellationToken token)=>Task.FromResult(Loaded.ToHashSet(StringComparer.Ordinal));
-        public Task LoadAsync(ModelProfile profile,CancellationToken token){LoadCalls++;Loaded.Add(profile.ApiModelId);return Task.CompletedTask;}
+        public Task LoadAsync(ModelProfile profile,CancellationToken token,IProgress<string>? output=null){LoadCalls++;Loaded.Add(profile.ApiModelId);output?.Report("Loading 50%");if(CancelAfterLoad)throw new OperationCanceledException("Fixture cancellation after the instance became visible.");return Task.CompletedTask;}
         public Task UnloadAsync(string identifier,CancellationToken token){if(FailUnload)throw new IOException("Test cleanup failure");Unloaded.Add(identifier);Loaded.Remove(identifier);return Task.CompletedTask;}
     }
     private sealed class PromptTransport(string model,Func<int,string> visible) : HttpMessageHandler
