@@ -26,3 +26,6 @@ Restart the running game. Load the affected world; if startup stops, choose Use 
 
 LIMITS
 Thinking-on 4B/9B remains constrained by this host's context/time budgets. The startup check samples represented profiles, not every future population. Earlier extended gameplay/language work and its deferred systems remain documented in the previous dated report. Existing owner config/world.json changes remain separate.
+
+VISUAL REFINEMENT
+The owner's later reference prompted an explicit phosphor-cell/cross-mesh filter. Its grid curves with the text/glass; rounded tube corners, linear filtering and a four-sample resolve soften the edges. Actual 1440x900 and requested 1024x768 renders were inspected after a clean build, without shader errors or model calls. Before/after evidence: reports/visuals/crt-grid. See 2026-11-29-crt-phosphor.md.

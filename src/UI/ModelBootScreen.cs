@@ -28,7 +28,7 @@ public partial class ModelBootScreen : Control
         var shell=new VBoxContainer();shell.AddThemeConstantOverride("separation",14);bezel.AddChild(shell);
         var brand=new HBoxContainer();shell.AddChild(brand);brand.AddChild(GameUi.Label("FRONGLET  /  PERSONAL WORLD TERMINAL",15,new Color("#a3ae9e")));brand.AddChild(new Control{SizeFlagsHorizontal=SizeFlags.ExpandFill});brand.AddChild(GameUi.Label("●  POWER",12,new Color("#9bd39d")));
         _filter=new ShaderMaterial{Shader=GD.Load<Shader>("res://assets/crt-boot.gdshader")};_filter.SetShaderParameter("motion",ReducedMotion?0f:1f);
-        var screen=new SubViewportContainer{Stretch=true,SizeFlagsVertical=SizeFlags.ExpandFill,SizeFlagsHorizontal=SizeFlags.ExpandFill,CustomMinimumSize=new(0,530),Material=_filter,MouseFilter=MouseFilterEnum.Ignore};shell.AddChild(screen);
+        var screen=new SubViewportContainer{Stretch=true,TextureFilter=TextureFilterEnum.Linear,SizeFlagsVertical=SizeFlags.ExpandFill,SizeFlagsHorizontal=SizeFlags.ExpandFill,CustomMinimumSize=new(0,530),Material=_filter,MouseFilter=MouseFilterEnum.Ignore};shell.AddChild(screen);
         var viewport=new SubViewport{Size=new(1024,560),TransparentBg=false,GuiDisableInput=true,RenderTargetUpdateMode=SubViewport.UpdateMode.Always};screen.AddChild(viewport);
         var inside=new Control();viewport.AddChild(inside);inside.SetAnchorsAndOffsetsPreset(LayoutPreset.FullRect);
         var black=new ColorRect{Color=new("#06120c"),MouseFilter=MouseFilterEnum.Ignore};inside.AddChild(black);black.SetAnchorsAndOffsetsPreset(LayoutPreset.FullRect);
