@@ -27,7 +27,6 @@ public partial class PixelWorld : Node2D
     private readonly Dictionary<string,Texture2D> _art=[];
     private readonly Dictionary<Guid,Pose> _poses=[];
     private readonly List<RenderItem> _entities=[];
-    private readonly StyleBoxFlat _bubble=new(){BgColor=new("#fff2c9"),BorderColor=new("#6b7152"),BorderWidthLeft=1,BorderWidthRight=1,BorderWidthTop=1,BorderWidthBottom=1,CornerRadiusTopLeft=3,CornerRadiusTopRight=3,CornerRadiusBottomLeft=3,CornerRadiusBottomRight=3};
     private PlotGround _floor=null!;
     private SimulationWorld? _renderedWorld;
     private long _terrainRevision=-1;
@@ -50,10 +49,10 @@ public partial class PixelWorld : Node2D
         foreach(var art in PixelArt.Create())_art[art.Key]=art.Value;
         _floor=new PlotGround{ZIndex=-1};AddChild(_floor);Refresh();
     }
-    public override void _ExitTree(){foreach(var texture in _art.Values.Distinct())texture.Dispose();_art.Clear();DisposeSelectionArt();_bubble.Dispose();}
+    public override void _ExitTree(){foreach(var texture in _art.Values.Distinct())texture.Dispose();_art.Clear();DisposeSelectionArt();}
     private void Refresh()
     {
-        if(_renderedWorld!=World){_poses.Clear();_held=null;_renderedWorld=World;}
+        if(_renderedWorld!=World){_poses.Clear();_dialogue.Clear();_held=null;_renderedWorld=World;}
         _floor.Sync(World,ShowGrid);
         _waterGlints.Clear();
         foreach(var tile in World.Terrain.Plots)
@@ -91,7 +90,7 @@ public partial class PixelWorld : Node2D
         float night=Math.Clamp((-sun+.08f)/.8f,0,1);
         float dusk=Math.Clamp(1-Math.Abs(sun)*4,0,1);
         Modulate=new Color(1-.34f*night,1-.38f*night-.04f*dusk,1-.21f*night-.1f*dusk);
-        QueueRedraw();
+        UpdateDialogue(delta);QueueRedraw();
     }
     private static int Direction(NVector delta)
     {
@@ -226,6 +225,7 @@ public partial class PixelWorld : Node2D
         }
         DrawAtmosphere();
         DrawNearbyNames();
+        DrawDialogue();
         if(BuildingPreviewKind!=null)
         {
             Vector2 ground=ToGround(GetGlobalMousePosition());var tile=PlotTerrain.At(new(ground.X,ground.Y));
@@ -280,7 +280,6 @@ public partial class PixelWorld : Node2D
                 Vector2 alarm=anchor-new Vector2(0,size.Y+height+4);Color color=new("#f5da8f");
                 DrawLine(alarm+new Vector2(-7,2),alarm+new Vector2(-10,-1),color,1);DrawLine(alarm+new Vector2(7,2),alarm+new Vector2(10,-1),color,1);DrawLine(alarm,alarm-new Vector2(0,4),color,1);
             }
-            if(f.SpeechUntil>World.Time && !string.IsNullOrWhiteSpace(f.LastSpeech))DrawBubble(anchor-new Vector2(0,size.Y+8+height),TranslationEnabled?TranslatedSpeech(f):"♪  mrr-iaow",TranslationEnabled);
         }
     }
     private void DrawCorpse(Frong f,Vector2 anchor)
@@ -362,21 +361,6 @@ public partial class PixelWorld : Node2D
         var p=Footprint(origin,width,height);Vector2 up=new(0,-rise);
         DrawColoredPolygon([p[1],p[2],p[2]+up,p[1]+up],top.Darkened(.25f));DrawColoredPolygon([p[2],p[3],p[3]+up,p[2]+up],top.Darkened(.12f));
         DrawColoredPolygon([p[0]+up,p[1]+up,p[2]+up,p[3]+up],top);
-    }
-    private void DrawBubble(Vector2 p,string text,bool translated)
-    {
-        var lines=Wrap(text,translated?25:16,translated?3:1);float width=translated?142:74,height=lines.Length*13+10;
-        DrawStyleBox(_bubble,new(p-new Vector2(width/2,height),new(width,height)));DrawColoredPolygon([p+new Vector2(-4,0),p+new Vector2(3,0),p+new Vector2(0,5)],new Color("#fff2c9"));
-        for(int i=0;i<lines.Length;i++)DrawString(ThemeDB.FallbackFont,p+new Vector2(-width/2+7,-height+15+i*13),lines[i],HorizontalAlignment.Left,width-12,10,new Color("#354a37"));
-    }
-    private static string[] Wrap(string text,int columns,int maxLines)
-    {
-        var lines=new List<string>();string line="";
-        foreach(var word in text.Replace('\n',' ').Split(' ',StringSplitOptions.RemoveEmptyEntries))
-        {
-            if(line.Length>0 && line.Length+word.Length+1>columns){lines.Add(line);line="";if(lines.Count==maxLines)break;}line+=(line.Length==0?"":" ")+word;
-        }
-        if(lines.Count<maxLines && line.Length>0)lines.Add(line);return lines.ToArray();
     }
     private void Shadow(Vector2 p,Vector2 radius,float opacity)
     {

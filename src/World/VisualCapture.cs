@@ -26,6 +26,11 @@ public partial class FrongletApp
         _settings=_world.Settings with{DevMode=true};_world.UpdatePreferences(_settings);UpdateDeveloperControl();ShowDeveloper(_world.Creatures[0]);await InteractionWait(.1);await CaptureVisualAsync("developer-editor");_developerWindow!.QueueFree();await InteractionWait(.05);_settings=_world.Settings with{DevMode=false};_world.UpdatePreferences(_settings);
         _selected=null;RebuildInspector();ShowTools("inventory");await CaptureVisualAsync("inventory");CloseTools();
         await RunUiVisualCaptureAsync();ShowSettings();await InteractionWait(.15);await CaptureVisualAsync("reference-settings");foreach(var window in GetChildren().OfType<Fronglet.UI.SettingsWindow>())window.QueueFree();await InteractionWait(.05);
+        _menu.Visible=false;_selected=null;RebuildInspector();var first=_world.Creatures[0];var second=_world.Creatures[1];
+        var dialogue=new ConversationState(Guid.NewGuid(),first.Id,second.Id,_world.Time,first.Position);_world.Conversations.Add(dialogue);
+        dialogue.Lines.Add(new(first.Id,"What do you enjoy doing?",_world.Time,Id:Guid.NewGuid()));dialogue.Lines.Add(new(second.Id,"I want to try fishing with you.",_world.Time,Id:Guid.NewGuid()));dialogue.Lines.Add(new(first.Id,"Let's ask someone how to make a rod.",_world.Time,Id:Guid.NewGuid()));
+        _camera.Position=PixelWorld.ToScreen(new(first.Position.X,first.Position.Y))-new Vector2(0,55);_camera.ResetSmoothing();
+        foreach(var zoom in new[]{1.1f,2.1f}){_targetZoom=zoom;_camera.Zoom=Vector2.One*zoom;await InteractionWait(.35);await CaptureVisualAsync(zoom<2?"dialogue-history-wide":"dialogue-history-close");}
         var eggSession=await Task.Run(()=>_library.Create("A new beginning",_settings with{StartWithEgg=true},_profiles));await OpenSessionAsync(eggSession);_paused=true;var egg=_world.Eggs.Single();_selectedEgg=egg.Id;_view.SelectedEgg=egg.Id;_camera.Position=PixelWorld.ToScreen(new(egg.Position.X,egg.Position.Y));_camera.ResetSmoothing();RebuildInspector();await CaptureVisualAsync("egg-care");
         foreach(string care in new[]{"feed","clean","play","warm"})_world.CareEgg(egg.Id,care);for(int i=0;i<80;i++)_world.Step(1);await InteractionWait(.4);await CaptureVisualAsync("hatched-juvenile");
         GD.Print("FRONGLET_VISUAL_CAPTURE_OK");GetTree().Quit();

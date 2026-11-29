@@ -74,11 +74,13 @@ public partial class FrongletApp
             GD.Print("FRONGLET_INTERACTION_DIRECTIONS_OK ground=8 sun=8");
             _view.VerifyVisualOverhaul();
             _view.VerifySelectionAndEggRendering();
+            _view.VerifyDialoguePresentation();
 
             await InteractionRendererChecks();
 
             _voices.Volume = .5f; _voices.MaxVoices = 3;
-            for (int i = 0; i < 6; i++) _voices.Say(Guid.NewGuid(), "Hello! A new friend?", _camera.Position);
+            var soundWords=_world.EncodeSpeech("Hello! A new friend?");
+            for (int i = 0; i < 6; i++) _voices.Say(Guid.NewGuid(), "Hello! A new friend?", _camera.Position,soundWords);
             bool activeObserved = false;
             for (int i = 0; i < 20; i++)
             {
@@ -87,7 +89,7 @@ public partial class FrongletApp
                 InteractionAssert(_voices.ActiveVoices <= 3, "voice limit exceeded");
             }
             InteractionAssert(activeObserved, "synthesized voice never entered playback");
-            GD.Print("FRONGLET_INTERACTION_AUDIO_OK playback=True limit=3");
+            GD.Print("FRONGLET_INTERACTION_AUDIO_OK playback=True limit=3 persistent_word_seeds=True");
             _voices.StopAll();var screamId=Guid.NewGuid();_voices.Scream(screamId,_camera.Position);_voices.Scream(screamId,_camera.Position);
             InteractionAssert(_voices.PendingVoices==1,"same frightened scream was queued twice");
             for(int i=0;i<5;i++)_voices.Scream(Guid.NewGuid(),_camera.Position);
