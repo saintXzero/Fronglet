@@ -226,11 +226,11 @@ public sealed partial class SimulationWorld
         var session=Conversations.Find(c=>c.Contains(creature.Id));
         if(session!=null)nearby=session.Participants.Where(id=>id!=creature.Id).Select(id=>Creatures.Find(f=>f.Id==id)).OfType<Frong>().OrderByDescending(f=>f.Id==session.LastSpeakerId).FirstOrDefault();
         var nearbyGroup=TryNearbyConversation(creature);var listening=ConversationFor(creature.Id)?.Listeners.Contains(creature.Id)==true;
-        string dossier=SocialDossier(creature,nearby,session?.Lines.LastOrDefault()?.Text??nearby?.Name??"");
+        string dossier=SocialDossier(creature,nearby,session?.Lines.LastOrDefault(l=>l.HeardBy==null||l.HeardBy.Contains(creature.Id))?.Text??nearby?.Name??"");
         var concern=creature.Perceptions.LastOrDefault(p=>p.Direct&&p.Severity>=.5f&&Time-p.Time<90);
         return new(creature.Id, Guid.NewGuid(), creature.Revision, creature.Hunger, creature.Energy, creature.Position, food?.Position, target,
             nearby == null ? null : new PerceivedFrong(nearby.Id, nearby.Name, nearby.Species), Time >= creature.NextSocialTime, nearby==null?creature.Memories.LastOrDefault()?.Text:creature.Memories.LastOrDefault(m=>m.OtherId==nearby.Id)?.Text, creature.ModelProfile, creature.Name, creature.Species,
-            session?.Phase=="talk", session==null?null:string.Join(" | ",session.Lines.Skip(session.HeardFrom.GetValueOrDefault(creature.Id,0)).Where(l=>l.HeardBy==null||l.HeardBy.Contains(creature.Id)).TakeLast(3).Select(l=>(Creatures.Find(f=>f.Id==l.SpeakerId)?.Name??"Someone")+": "+l.Text)), WorkAvailable(creature), IsNight,AwarenessSummary(creature,session?.Phase=="talk"),$"Greed {creature.Personality.Greed:0.0}; sociability {creature.Personality.Sociability:0.0}; curiosity {creature.Personality.Curiosity:0.0}; empathy {creature.Personality.Empathy:0.0}; trust {creature.Personality.Trust:0.0}; mood {creature.Mood:0}; fear {creature.Fear:0}; sadness {creature.Sadness:0}",GetEconomyOptions(creature).Take(6).ToArray(),EconomySummary(creature),nearbyGroup?.Id,ConversationFor(creature.Id)?.Id,session?.Participants.Select(id=>Creatures.First(f=>f.Id==id)).Select(f=>new PerceivedFrong(f.Id,f.Name,f.Species)).ToArray(),listening,concern,dossier,string.Join(" | ",creature.RecentOwnSpeech.TakeLast(3)),SocialNovelty(creature,nearby?.Id),creature.RetrievedMemories.ToArray(),nearby!=null&&(Settings.Minds.Planning=="social"||Settings.Minds.Planning=="important"&&concern!=null),$"{creature.Id}:{session?.Id}:{nearby?.Id}:{concern?.Id}:{(int)(Time/120)}",CanLeaveConversation:session==null||session.Lines.Count>=3||creature.Hunger>75||creature.Energy<25||creature.Fear>75);
+            session?.Phase=="talk", session==null?null:string.Join(" | ",session.Lines.Skip(session.HeardFrom.GetValueOrDefault(creature.Id,0)).Where(l=>l.HeardBy==null||l.HeardBy.Contains(creature.Id)).TakeLast(3).Select(l=>(Creatures.Find(f=>f.Id==l.SpeakerId)?.Name??"Someone")+": "+l.Text)), WorkAvailable(creature), IsNight,AwarenessSummary(creature,session?.Phase=="talk"),$"Greed {creature.Personality.Greed:0.0}; sociability {creature.Personality.Sociability:0.0}; curiosity {creature.Personality.Curiosity:0.0}; empathy {creature.Personality.Empathy:0.0}; trust {creature.Personality.Trust:0.0}; mood {creature.Mood:0}; fear {creature.Fear:0}; sadness {creature.Sadness:0}",GetEconomyOptions(creature).Take(6).ToArray(),EconomySummary(creature),nearbyGroup?.Id,ConversationFor(creature.Id)?.Id,session?.Participants.Select(id=>Creatures.First(f=>f.Id==id)).Select(f=>new PerceivedFrong(f.Id,f.Name,f.Species)).ToArray(),listening,concern,dossier,string.Join(" | ",creature.RecentOwnSpeech.TakeLast(3)),SocialNovelty(creature,nearby?.Id),creature.RetrievedMemories.ToArray(),nearby!=null&&(Settings.Minds.Planning=="social"||Settings.Minds.Planning=="important"&&concern!=null),$"{creature.Id}:{session?.Id}:{nearby?.Id}:{concern?.Id}:{(int)(Time/120)}",CanLeaveConversation:session==null||session.Lines.Count>=3||creature.Hunger>75||creature.Energy<25||creature.Fear>75,ConversationRevision:session?.TurnRevision??0);
     }
     public sealed record CognitionDiagnostic(Guid ActorId,Guid RequestId,string Profile,string Outcome,DecisionTiming? Timing);
     private readonly Queue<CognitionDiagnostic> _cognitionDiagnostics=new();
@@ -246,9 +246,15 @@ public sealed partial class SimulationWorld
         if (f == null || f.IsDead || f.Held || f.PendingRequest != response.Context.RequestId) {TraceCognition(response,"stale_actor_or_request");return false;}
         f.PendingRequest = null;
         if (f.Revision != response.Context.Revision) {TraceCognition(response,"stale_actor_revision");return false;}
+        if(response.Context.ConversationMode)
+        {
+            var turn=ConversationFor(f.Id,false);
+            if(turn==null||turn.Id!=response.Context.ConversationSessionId||turn.TurnRevision!=response.Context.ConversationRevision||!ConversationReadySpeaker(f.Id))
+            {TraceCognition(response,"stale_conversation_turn");return false;}
+        }
         TraceCognition(response,response.Error??"received");
         if(response.Context.MeditationMode)return ApplyMeditation(f,response);
-        if (response.Error != null) { f.LastIntent = "Cognition request failed: " + (response.ErrorDetail??response.Error) + ". Retrying later."; f.NextDecision = Time + 2;var session=Conversations.Find(c=>c.Contains(f.Id));if(session!=null)session.NextTurnAt=Time+2; return false; }
+        if (response.Error != null) { f.LastIntent = "Cognition request failed: " + (response.ErrorDetail??response.Error) + ". Retrying later."; f.NextDecision = Time + 2;var session=Conversations.Find(c=>c.Contains(f.Id));if(session!=null)ConversationFailure(session,response.Error); return false; }
         var d = response.Decision;
         if(d.Action=="leave"){if(response.Context.ConversationMode&&!response.Context.CanLeaveConversation){RejectedActions++;return false;}bool left=LeaveConversation(f.Id);if(!left)RejectedActions++;return left;}
         if(d.Action is "join" or "listen")
@@ -328,9 +334,11 @@ public sealed partial class SimulationWorld
         }
         return count;
     }
-    public void Step(float dt)
+    public void Step(float dt)=>Step(dt,true);
+    public void Step(float dt,bool advancePresentation)
     {
         if (!float.IsFinite(dt) || dt <= 0 || dt > 1) throw new ArgumentOutOfRangeException(nameof(dt));
+        if(advancePresentation)AdvanceConversationPresentation(dt);
         Time += dt;
         StepEconomy(dt);
         StepLifecycle(dt);

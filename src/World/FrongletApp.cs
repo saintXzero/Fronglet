@@ -158,6 +158,10 @@ public partial class FrongletApp : Node2D
     public override void _Process(double delta)
     {
         if(_world==null)return;
+        bool presentationRunning=_started&&!_menu.Visible&&!_paused&&_modelReady;
+        _voices.SetPresentationPaused(!presentationRunning);
+        if(presentationRunning)_world.AdvanceConversationPresentation(delta,_voices.IsTrackedSpeechPending);
+        _voices.RetainTrackedSpeech(_world.Conversations.Where(s=>s.PresentationId.HasValue).Select(s=>s.PresentationId!.Value));
         _camera.Zoom=_camera.Zoom.Lerp(Vector2.One*_targetZoom,(float)(1-Math.Exp(-delta*12)));
         if(_started&&!_menu.Visible)
         {
@@ -174,7 +178,7 @@ public partial class FrongletApp : Node2D
                 _accumulator=Math.Min(_accumulator+delta*_speed,.8);
                 while(_accumulator>=_settings.FixedStepSeconds)
                 {
-                    _world.Step(_settings.FixedStepSeconds);_accumulator-=_settings.FixedStepSeconds;_world.QueueDecisions(_cognition);
+                    _world.Step(_settings.FixedStepSeconds,false);_accumulator-=_settings.FixedStepSeconds;_world.QueueDecisions(_cognition);
                     if(_smoke&&++_smokeTicks==70)
                     {
                         bool valid=_world.Creatures.All(f=>f.Revision>0)&&(_provider is not LocalInferenceProvider live||live.Completed>=_world.Creatures.Count&&live.Failed==0);
@@ -184,9 +188,16 @@ public partial class FrongletApp : Node2D
                 if(!_smoke&&_settings.AutosaveEnabled&&!_saveBusy&&(_world.Time-_lastAutosave>=_settings.AutosaveIntervalSeconds||(_world.SaveRevision!=_savedRevision&&_world.Time-_lastRevisionSave>=8))){_lastAutosave=_world.Time;_lastRevisionSave=_world.Time;SaveWorld();}
             }
         }
-        foreach(var f in _world.Creatures.Where(f=>_started&&!f.IsDead&&f.LastSpeech!=null&&f.SpeechUntil>_world.Time))
+        _voices.RetainTrackedSpeech(_world.Conversations.Where(s=>s.PresentationId.HasValue).Select(s=>s.PresentationId!.Value));
+        if(presentationRunning)
+            foreach(var command in _world.TakeConversationPresentations())
+            {
+                var actor=_world.Creatures.Find(f=>f.Id==command.SpeakerId&&!f.IsDead&&!f.Held);
+                if(actor!=null)_voices.SayTracked(command.MessageId,actor.Id,command.Text,PixelWorld.ToScreen(new(actor.Position.X,actor.Position.Y)),_world.EncodeSpeech(command.Text));
+            }
+        foreach(var f in _world.Creatures.Where(f=>presentationRunning&&!f.IsDead&&f.LastSpeech!=null&&f.SpeechUntil>_world.Time&&_world.ConversationFor(f.Id,false)==null))
             if(!_heard.TryGetValue(f.Id,out double until)||until!=f.SpeechUntil){_heard[f.Id]=f.SpeechUntil;_voices.Say(f.Id,f.LastSpeech!,PixelWorld.ToScreen(new(f.Position.X,f.Position.Y)),_world.EncodeSpeech(f.LastSpeech));}
-        foreach(var f in _world.Creatures.Where(f=>!f.IsDead&&f.FearScreamSerial>_heardScreams.GetValueOrDefault(f.Id)))
+        foreach(var f in _world.Creatures.Where(f=>presentationRunning&&!f.IsDead&&f.FearScreamSerial>_heardScreams.GetValueOrDefault(f.Id)))
         {_heardScreams[f.Id]=f.FearScreamSerial;_voices.Scream(f.Id,PixelWorld.ToScreen(new(f.Position.X,f.Position.Y)));}
         _view.InterpolationAlpha=Math.Clamp((float)(_accumulator/_settings.FixedStepSeconds),0,1);_view.Animate=_started&&!_paused&&!_menu.Visible;
         UpdateDeveloperControl();

@@ -33,10 +33,16 @@ public partial class PixelWorld
     {
         foreach(var session in World.Conversations.Where(c=>c.Phase=="talk"))
         {
-            var waiting=World.Creatures.Find(f=>f.Id==session.NextSpeakerId&&f.PendingRequest!=null);if(waiting==null)continue;
+            var waiting=World.Creatures.Find(f=>f.Id==session.NextSpeakerId&&!session.Joining.Contains(f.Id));if(waiting==null)continue;
             var p=GroundPoint(waiting)-new Vector2(0,36*LifeScale(waiting));Color color=ConversationColor(session.Id);
             DrawColoredPolygon([p+new Vector2(-9,-5),p+new Vector2(9,-5),p+new Vector2(9,5),p+new Vector2(2,5),p+new Vector2(0,8),p+new Vector2(-2,5),p+new Vector2(-9,5)],new Color("#fff2ce"));
-            for(int i=0;i<3;i++){float glow=ReducedMotion?.85f:.5f+.5f*(.5f+.5f*Mathf.Sin((float)World.Time*4-i));DrawCircle(p+new Vector2((i-1)*4,0),1.15f,new Color(.17f,.29f,.22f,glow));}
+            if(waiting.PendingRequest!=null)
+            {
+                DrawRect(new Rect2(p-new Vector2(6,1),new Vector2(12,2)),new Color("#c2cfab"));
+                float offset=ReducedMotion?4:4+4*Mathf.Sin((float)World.Time*3);
+                DrawRect(new Rect2(p+new Vector2(-6+offset,-1),new Vector2(4,2)),new Color("#476047"));
+            }
+            else for(int i=0;i<3;i++)DrawCircle(p+new Vector2((i-1)*4,0),1.15f,new Color("#476047"));
         }
     }
 }

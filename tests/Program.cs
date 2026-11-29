@@ -95,6 +95,51 @@ Check(speaker.Memories.Count == 1 && listener.Memories.Count == 1 && social.Crea
 var tooSoon = social.Capture(speaker); speaker.PendingRequest = tooSoon.RequestId;
 Check(!social.Apply(new(tooSoon,new("speak",speaker.Position,"Again",listener.Id,"Hello"))), "conversation cooldown prevents relationship farming");
 
+// Separate fixture: do not advance the original save/terrain fixture.
+foreach(int speed in new[]{1,2,4})
+{
+    var timingWorld=new SimulationWorld(settings with{InitialPopulation=3});
+    timingWorld.Creatures[2].Position=new(100,100);
+    var a=timingWorld.Creatures[0];var b=timingWorld.Creatures[1];a.FaceTarget=b.Position;
+    var start=timingWorld.Capture(a);a.PendingRequest=start.RequestId;
+    Check(timingWorld.Apply(new(start,new("speak",a.Position,"Greeting",b.Id,"Hello friend!"))),"presentation fixture starts");
+    for(int i=0;i<240&&timingWorld.Conversations[0].Phase!="talk";i++)timingWorld.Step(.05f,false);
+    var session=timingWorld.Conversations[0];
+    Check(session.PresentationId.HasValue&&!timingWorld.ConversationReadySpeaker(b.Id),"opening holds next speaker");
+    var command=timingWorld.TakeConversationPresentations().Single();
+    Check(!timingWorld.TakeConversationPresentations().Any(),"speech command emitted once");
+    for(int i=0;i<100;i++)
+    {
+        timingWorld.AdvanceConversationPresentation(.05,_=>true);
+        for(int j=0;j<speed;j++)timingWorld.Step(.05f,false);
+    }
+    Check(!timingWorld.ConversationReadySpeaker(b.Id)&&session.PresentationId==command.MessageId,$"{speed}x: active voice holds the turn beyond minimum duration");
+    // No advancement means paused; no second dispatch or hidden state transition.
+    Check(!timingWorld.TakeConversationPresentations().Any()&&!timingWorld.ConversationReadySpeaker(b.Id),"paused presentation remains reserved");
+    timingWorld.AdvanceConversationPresentation(.05,_=>false);
+    Check(!timingWorld.ConversationReadySpeaker(b.Id),"comprehension follows completion");
+    timingWorld.AdvanceConversationPresentation(.9,_=>false);
+    Check(timingWorld.ConversationReadySpeaker(b.Id),$"{speed}x: responder eligible after completion and comprehension");
+    if(speed==1)
+    {
+        var stale=timingWorld.Capture(b);b.PendingRequest=stale.RequestId;
+        Check(!timingWorld.Apply(new(stale with{ConversationRevision=stale.ConversationRevision-1},new("speak",b.Position,"stale",a.Id,"Stale reply"))),"old conversation revision rejected");
+        string[] replies={"What games do you enjoy?","I like climbing rocks. Do you?","Do you ever feel lonely?","I miss the pond at night. What about you?","Want to explore the east bank?","Should we look for a quiet place?","What do you hope to learn?","I want to build a shelter. Will you help?","What would you like to do tomorrow?"};
+        foreach(string reply in replies)
+        {
+            var actor=timingWorld.Creatures.First(f=>f.Id==session.NextSpeakerId);
+            var peer=actor.Id==a.Id?b:a;
+            var turn=timingWorld.Capture(actor);actor.PendingRequest=turn.RequestId;
+            Check(timingWorld.Apply(new(turn,new("speak",actor.Position,"reply",peer.Id,reply))),"distinct scripted reply accepted");
+            Check(!timingWorld.ConversationReadySpeaker(peer.Id),"no next turn during presentation");
+            Check(timingWorld.TakeConversationPresentations().Count()==1,"one command per accepted reply");
+            timingWorld.AdvanceConversationPresentation(4.5,_=>false);
+            timingWorld.AdvanceConversationPresentation(1,_=>false);
+            timingWorld.Step(.05f,false);
+        }
+        Check(session.Lines.Count==10&&session.Lines.Select(l=>l.Id).Distinct().Count()==10,"two-person transcript accepts ten distinct outputs with muted fallback");
+    }
+}
 var beforeChunks = social.Chunks.ToHashSet(); var beforePosition = speaker.Position;
 social.Expand(true); social.Expand(false);
 Check(beforeChunks.IsSubsetOf(social.Chunks) && social.Chunks.Count == beforeChunks.Count+2 && speaker.Position == beforePosition, "adjacent chunk expansion preserves existing land and creatures");
