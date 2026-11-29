@@ -24,6 +24,8 @@ public sealed class WorldLibrary
     private static readonly ConcurrentDictionary<string, object> Gates = new(StringComparer.OrdinalIgnoreCase);
     private readonly string _root;
     public string RootDirectory => _root;
+    public string? VocabularyExportWarning {get;private set;}
+    public string VocabularyPath(string id)=>Path.Combine(WorldDirectory(id),"frong-language.json");
 
     public WorldLibrary(string rootDirectory)
     {
@@ -74,6 +76,7 @@ public sealed class WorldLibrary
             WorldSave snapshot = ReadCurrent(id);
             var profiles = RequiredProfiles(snapshot);
             var world = WorldSnapshots.Restore(snapshot);
+            ExportVocabulary(id,snapshot);
             return new(ToEntry(snapshot), world, profiles);
         }
     }
@@ -99,6 +102,7 @@ public sealed class WorldLibrary
             if (previous is not null) WriteBackup(id, previous);
             SqliteWorldStore.Save(path, saved);
             TrimBackups(id);
+            ExportVocabulary(id,saved);
             return ToEntry(saved);
         }
     }
@@ -159,6 +163,7 @@ public sealed class WorldLibrary
             WriteBackup(id, preserved);
             SqliteWorldStore.Save(DatabasePath(id), restored);
             TrimBackups(id);
+            ExportVocabulary(id,restored);
             return new(ToEntry(restored), world, profiles);
         }
     }
@@ -184,6 +189,20 @@ public sealed class WorldLibrary
         WorldSnapshots.ValidateEnvelope(snapshot);
         ValidateIdentity(snapshot, id); RequiredProfiles(snapshot);
         return snapshot;
+    }
+
+    // The transactional snapshot is authoritative. This human-readable sidecar is
+    // regenerated on load/rollback, so an interrupted export can never reassign IDs.
+    private void ExportVocabulary(string id,WorldSave snapshot)
+    {
+        string path=VocabularyPath(id),temporary=path+".tmp-"+Guid.NewGuid().ToString("N");
+        try
+        {
+            var vocabulary=snapshot.VocalLanguage??new VocalLanguage(snapshot.Settings.Seed).Capture();
+            File.WriteAllText(temporary,JsonSerializer.Serialize(vocabulary,new JsonSerializerOptions{WriteIndented=true}));File.Move(temporary,path,true);VocabularyExportWarning=null;
+        }
+        catch(Exception error)when(error is IOException or UnauthorizedAccessException){VocabularyExportWarning="World saved, but its vocabulary export could not be written: "+error.Message;}
+        finally{try{if(File.Exists(temporary))File.Delete(temporary);}catch(Exception error)when(error is IOException or UnauthorizedAccessException){}}
     }
 
     private static ModelProfile[] RequiredProfiles(WorldSave snapshot)

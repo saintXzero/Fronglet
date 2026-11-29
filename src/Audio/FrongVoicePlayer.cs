@@ -1,5 +1,6 @@
 using System.Collections.Concurrent;
 using Godot;
+using Fronglet.Simulation;
 
 namespace Fronglet.Audio;
 
@@ -40,7 +41,7 @@ public partial class FrongVoicePlayer : Node
     }
 
     /// <summary>Call once when a validated speech event occurs, using projected world coordinates.</summary>
-    public void Say(Guid creatureId, string? sentence, Vector2 position)
+    public void Say(Guid creatureId, string? sentence, Vector2 position,IReadOnlyList<VocalToken>? words=null)
     {
         if (_stopped || string.IsNullOrWhiteSpace(sentence) || Volume <= 0) return;
         ulong now = Time.GetTicksMsec();
@@ -48,7 +49,8 @@ public partial class FrongVoicePlayer : Node
         if (Volatile.Read(ref _pending) >= 8) { DroppedVoices++; return; }
         _lastUtterances[creatureId] = (sentence, now);
         Interlocked.Increment(ref _pending);
-        _ = SynthesizeAsync(creatureId, sentence,VoiceKind.Speech, position, Volatile.Read(ref _generation));
+        var stableWords=words?.ToArray();
+        _ = SynthesizeAsync(creatureId, sentence,VoiceKind.Speech, position, Volatile.Read(ref _generation),stableWords);
     }
 
     /// <summary>Queue one nonverbal fear cry for a validated awareness event. Shares the normal pool limits.</summary>
@@ -61,14 +63,14 @@ public partial class FrongVoicePlayer : Node
         _=SynthesizeAsync(creatureId,null,VoiceKind.Scream,position,Volatile.Read(ref _generation));
     }
 
-    public void TestVoice(Vector2 position)
-        => Say(Guid.Parse("9e279ea3-519a-4e6d-b5d4-eac304f88b17"), "Hello, friend! What have you found?", position);
+    public void TestVoice(Vector2 position,IReadOnlyList<VocalToken>? words=null)
+        => Say(Guid.Parse("9e279ea3-519a-4e6d-b5d4-eac304f88b17"), "Hello, friend! What have you found?", position,words??new VocalLanguage(0).Encode("Hello, friend! What have you found?"));
 
-    private async Task SynthesizeAsync(Guid id, string? sentence,VoiceKind kind, Vector2 position, int generation)
+    private async Task SynthesizeAsync(Guid id, string? sentence,VoiceKind kind, Vector2 position, int generation,IReadOnlyList<VocalToken>? words=null)
     {
         try
         {
-            byte[] pcm = await Task.Run(() => kind==VoiceKind.Scream?VoiceSynth.SynthesizeScream(id):VoiceSynth.Synthesize(id, sentence));
+            byte[] pcm = await Task.Run(() => kind==VoiceKind.Scream?VoiceSynth.SynthesizeScream(id):words!=null?VoiceSynth.SynthesizeVocabulary(id,words).Pcm:VoiceSynth.Synthesize(id, sentence));
             if (!_stopped && generation == Volatile.Read(ref _generation))
             {var voice=new ReadyVoice(pcm,position,generation,kind);if(kind==VoiceKind.Scream)_screams.Enqueue(voice);else _ready.Enqueue(voice);}
             else Interlocked.Decrement(ref _pending);

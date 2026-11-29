@@ -6,7 +6,7 @@ namespace Fronglet.Audio;
 /// Original, deterministic creature-language synthesizer. Sentence rhythm shapes mews;
 /// it does not speak, record, or send the human sentence to any speech service.
 /// </summary>
-public static class VoiceSynth
+public static partial class VoiceSynth
 {
     public const int DefaultSampleRate = 22050;
     public const double MaximumDurationSeconds = 3;

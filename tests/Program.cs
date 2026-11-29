@@ -5,11 +5,12 @@ using Fronglet.Simulation;
 using Fronglet.Persistence;
 using Fronglet.Audio;
 
-if(args.Length==2&&args[0]=="--current-setup"){await CurrentSetupRun.RunAsync(args[1]);return;}
+if(args.Length==2&&args[0] is "--current-setup" or "--current-setup-fast"){await CurrentSetupRun.RunAsync(args[1],args[0]=="--current-setup-fast");return;}
 if(args.Any(a=>a.StartsWith("--soak"))){await EcosystemRun.RunAsync(args.Contains("--soak-final"),args.Contains("--soak-policy"));return;}
 
 int checks = 0;
 void Check(bool condition, string label) { if (!condition) throw new Exception("FAIL " + label); checks++; Console.WriteLine("PASS " + label); }
+VocalLanguageChecks.Run(Check);
 var settings = new WorldSettings();
 var world = new SimulationWorld(settings);
 Check(world.Creatures.Count == 2 && world.Creatures.Select(c => c.Species).Distinct().Count() == 2, "Genesis contains both species");

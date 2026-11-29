@@ -98,7 +98,7 @@ public partial class FrongletApp : Node2D
         while(_saveBusy&&!_exiting)await ToSignal(GetTree().CreateTimer(.03),SceneTreeTimer.SignalName.Timeout);
         if(_entry==null||_exiting)return false;
         _saveBusy=true;var snapshot=WorldSnapshots.Capture(_world);var profiles=_profiles;var entry=_entry;long revision=_world.SaveRevision;
-        try{_entry=await Task.Run(()=>_library.Save(entry.Id,entry.Name,snapshot,profiles));_savedRevision=revision;_status.Text="Saved "+_entry.Name+" · three previous saves retained";if(_menu.Visible)_menuMode.Text="Saved "+_entry.SavedUtc.ToLocalTime().ToString("HH:mm:ss")+" · "+_entry.Name;return true;}
+        try{_entry=await Task.Run(()=>_library.Save(entry.Id,entry.Name,snapshot,profiles));_savedRevision=revision;_status.Text=_library.VocabularyExportWarning??"Saved "+_entry.Name+" · three previous saves retained";if(_menu.Visible)_menuMode.Text=_library.VocabularyExportWarning??"Saved "+_entry.SavedUtc.ToLocalTime().ToString("HH:mm:ss")+" · "+_entry.Name;return true;}
         catch(Exception error){_status.Text="Save failed: "+error.Message;if(_menu.Visible)_menuMode.Text=_status.Text;GD.PushWarning(_status.Text);return false;}
         finally{_saveBusy=false;}
     }
@@ -171,7 +171,7 @@ public partial class FrongletApp : Node2D
             }
         }
         foreach(var f in _world.Creatures.Where(f=>!f.IsDead&&f.LastSpeech!=null&&f.SpeechUntil>_world.Time))
-            if(!_heard.TryGetValue(f.Id,out double until)||until!=f.SpeechUntil){_heard[f.Id]=f.SpeechUntil;_voices.Say(f.Id,f.LastSpeech!,PixelWorld.ToScreen(new(f.Position.X,f.Position.Y)));}
+            if(!_heard.TryGetValue(f.Id,out double until)||until!=f.SpeechUntil){_heard[f.Id]=f.SpeechUntil;_voices.Say(f.Id,f.LastSpeech!,PixelWorld.ToScreen(new(f.Position.X,f.Position.Y)),_world.EncodeSpeech(f.LastSpeech));}
         foreach(var f in _world.Creatures.Where(f=>!f.IsDead&&f.FearScreamSerial>_heardScreams.GetValueOrDefault(f.Id)))
         {_heardScreams[f.Id]=f.FearScreamSerial;_voices.Scream(f.Id,PixelWorld.ToScreen(new(f.Position.X,f.Position.Y)));}
         _view.InterpolationAlpha=Math.Clamp((float)(_accumulator/_settings.FixedStepSeconds),0,1);_view.Animate=_started&&!_paused&&!_menu.Visible;

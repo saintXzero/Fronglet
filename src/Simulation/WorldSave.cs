@@ -16,7 +16,7 @@ public sealed record WorldSave(int Version, WorldSettings Settings, double Time,
     List<Plot>? Plots = null, List<PropSave>? Props = null, GameplaySnapshot? Gameplay = null,
     ModelProfile[]? ModelProfiles = null, string? SaveId = null, string? SaveName = null,
     DateTimeOffset? CreatedUtc = null, DateTimeOffset? SavedUtc = null, int TerrainVersion = 1,
-    string? LegacyImportKey = null, AwarenessSnapshot? Awareness = null,EconomySnapshot? Economy=null,LifecycleSnapshot? Lifecycle=null);
+    string? LegacyImportKey = null, AwarenessSnapshot? Awareness = null,EconomySnapshot? Economy=null,LifecycleSnapshot? Lifecycle=null,VocalLanguageSnapshot? VocalLanguage=null);
 
 public static class WorldSnapshots
 {
@@ -37,7 +37,7 @@ public static class WorldSnapshots
         world.Foods.Select(f => new FoodSave(f.Id, f.Position.X, f.Position.Y, f.Portions, f.Kind)).ToList(),
         world.Terrain.Plots.OrderBy(p => p.X).ThenBy(p => p.Y).ToList(),
         world.Props.Select(p => new PropSave(p.Id, p.Kind, p.Position.X, p.Position.Y)).ToList(),
-        world.CaptureGameplay(), TerrainVersion: world.Terrain.AlgorithmVersion, Awareness:world.CaptureAwareness(),Economy:world.CaptureEconomy(),Lifecycle:world.CaptureLifecycle());
+        world.CaptureGameplay(), TerrainVersion: world.Terrain.AlgorithmVersion, Awareness:world.CaptureAwareness(),Economy:world.CaptureEconomy(),Lifecycle:world.CaptureLifecycle(),VocalLanguage:world.Language.Capture());
 
     public static SimulationWorld Restore(WorldSave save)
     {
@@ -95,6 +95,7 @@ public static class WorldSnapshots
         world.RestoreEconomy(save.Version>=3?save.Economy:null);
         if(save.Version>=3)world.RestoreAwareness(save.Awareness);
         world.RestoreLifecycle(save.Version>=3?save.Lifecycle:null);
+        world.Language.Restore(save.Version>=3?save.VocalLanguage:null);
         return world;
     }
 
@@ -103,6 +104,7 @@ public static class WorldSnapshots
         if (save.Settings is null || save.Chunks is null || save.Creatures is null || save.Foods is null)
             throw new InvalidDataException("World save is missing required state.");
         save.Settings.Validate();
+        VocalLanguage.Validate(save.VocalLanguage);
         if (save.Version is not (1 or 2 or 3) || !double.IsFinite(save.Time) || save.Time < 0
             || save.Chunks.Any(c => c is null) || save.Creatures.Any(c => c is null) || save.Foods.Any(f => f is null)
             || save.Chunks.Count is < 1 or > 64 || save.Chunks.Distinct().Count() != save.Chunks.Count

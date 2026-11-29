@@ -151,7 +151,7 @@ public partial class FrongletApp
     {
         var dialog=new AcceptDialog{Title="Voices of the clearing",Theme=GameUi.CreateTheme()};AddChild(dialog);var box=new VBoxContainer{Position=new(20,20),Size=new(500,220)};box.AddThemeConstantOverride("separation",14);dialog.AddChild(box);
         box.AddChild(GameUi.Label("Every Frong has a voice of its own.",20));box.AddChild(GameUi.Label("Turn Translation on to read the words behind the meows.",12,GameUi.Muted));var volume=new HSlider{MinValue=0,MaxValue=1,Step=.05,Value=_voices.Volume,CustomMinimumSize=new(450,28),TooltipText="Creature voice volume"};volume.ValueChanged+=value=>_voices.Volume=(float)value;box.AddChild(volume);
-        box.AddChild(GameUi.Button("Listen to a meow",()=>_voices.TestVoice(_camera.Position)));dialog.Confirmed+=dialog.QueueFree;dialog.CloseRequested+=dialog.QueueFree;GameUi.Popup(dialog,new(580,340));
+        box.AddChild(GameUi.Button("Listen to this world's words",()=>_voices.TestVoice(_camera.Position,_world.EncodeSpeech("Hello, friend! What have you found?"))));dialog.Confirmed+=dialog.QueueFree;dialog.CloseRequested+=dialog.QueueFree;GameUi.Popup(dialog,new(580,340));
     }
 }
 

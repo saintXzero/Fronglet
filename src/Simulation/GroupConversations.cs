@@ -5,7 +5,7 @@ namespace Fronglet.Simulation;
 
 public sealed record ConversationLine(Guid SpeakerId,string Text,double Time,Guid? RecipientId=null,Guid? Id=null);
 public sealed record ConversationSeatSave(Guid Id,float X,float Y);
-public sealed class ConversationState(Guid id,Guid first,Guid second,double started)
+public sealed class ConversationState(Guid id,Guid first,Guid second,double started,Vector2 center=default)
 {
     public Guid Id {get;}=id;
     public Guid FirstId {get;}=first;
@@ -24,7 +24,7 @@ public sealed class ConversationState(Guid id,Guid first,Guid second,double star
     public Guid LastSpeakerId {get;internal set;}=first;
     public string Topic {get;internal set;}="the clearing";
     public double LastActivity {get;internal set;}=started;
-    public Vector2 Center {get;internal set;}
+    public Vector2 Center {get;internal set;}=center;
     internal string Opening {get;set;}="";
     internal List<Guid> HistoryParticipants {get;}=[first,second];
     internal Dictionary<Guid,int> HeardFrom {get;}=new(){{first,0},{second,0}};
@@ -177,6 +177,7 @@ public sealed partial class SimulationWorld
     }
     private void SayInSession(Frong speaker,ConversationState session,string speech,Guid? recipientId=null)
     {
+        EncodeSpeech(speech);
         var line=new ConversationLine(speaker.Id,speech,Time,recipientId,Guid.NewGuid());speaker.LastSpeech=speech;speaker.SpeechUntil=Time+4.5;speaker.Action="converse";
         session.Lines.Add(line);session.LastSpeakerId=speaker.Id;session.LastSpoke[speaker.Id]=Time;session.LastActivity=Time;session.Topic=TopicFor(speech);
         if(IsNoteworthyClaim(speech))
