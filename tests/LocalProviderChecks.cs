@@ -47,6 +47,7 @@ public static class LocalProviderChecks
             check(provider.InputTokens==40&&provider.TotalOutputTokens==14&&provider.OutputTokens==14&&provider.ReasoningTokens==0,"provider counts every reported action and speech token exactly once");
             using var speechRequest=JsonDocument.Parse(transport.Bodies[1]);var schema=speechRequest.RootElement.GetProperty("response_format").GetProperty("json_schema").GetProperty("schema").GetProperty("properties");
             check(schema.GetProperty("leave").GetProperty("enum").GetArrayLength()==1&&!schema.GetProperty("leave").GetProperty("enum")[0].GetBoolean(),"opening speech schema forbids leaving before a conversation has begun");
+            check(schema.GetProperty("speech").GetProperty("minLength").GetInt32()==1,"opening speech requires visible text in the schema as well as the response validator");
             check(transport.Bodies.Select(body=>JsonDocument.Parse(body).RootElement.GetProperty("max_tokens").GetInt32()).All(budget=>budget<=120),"all action and speech requests respect the configured output token cap");
         }
         using(var transport=new Stub((request,number,token)=>Task.FromResult(Envelope(number==1?"not JSON":"{\"action\":\"wait\"}"))))

@@ -8,6 +8,10 @@ using Fronglet.Audio;
 if(args.Length==2&&args[0] is "--six-frong" or "--six-frong-fast"){await SixFrongRun.RunAsync(args[1],args[0]=="--six-frong-fast");return;}
 if(args.Length==2&&args[0]=="--conversation-live"){await ConversationLiveRun.RunAsync(args[1]);return;}
 if(args.Length==2&&args[0]=="--thinking-probe"){await ThinkingProbeRun.RunAsync(args[1]);return;}
+if(args.Length==2&&args[0]=="--calibrate-play"){await PlayCalibrationRun.RunAsync(args[1]);return;}
+if(args.Length==1&&args[0]=="--calibrated-soak"){await CalibratedSoakRun.RunAsync();return;}
+if(args.Length==1&&args[0]=="--calibrated-soak-serial"){await CalibratedSoakRun.RunAsync(true);return;}
+if(args.Length==1&&args[0]=="--soak-context-probe"){await CalibratedSoakRun.ProbeAsync();return;}
 if(args.Length==2&&args[0] is "--current-setup" or "--current-setup-fast"){await CurrentSetupRun.RunAsync(args[1],args[0]=="--current-setup-fast");return;}
 if(args.Any(a=>a.StartsWith("--soak"))){await EcosystemRun.RunAsync(args.Contains("--soak-final"),args.Contains("--soak-policy"));return;}
 
@@ -145,6 +149,8 @@ Check(imported.Creatures[0].Id==social.Creatures[0].Id && imported.CanWalk(impor
 GameplayChecks.Run(Check);
 MotionChecks.Run(Check);
 AwarenessChecks.Run(Check);
+await SocialCognitionChecks.RunAsync(Check);
+await ObservationReviewChecks.RunAsync(Check);
 PerceptionKnowledgeChecks.Run(Check);
 EconomyChecks.Run(Check);
 ScreamChecks.Run(Check);

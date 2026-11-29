@@ -1,5 +1,13 @@
 # Architecture
 
+## Queued cognition in v0.02
+
+WorldSettings.Minds stores per-world CognitionTuning. A saved conversation-admission queue separates population from engaged speakers. CognitionScheduler uses a weighted InferencePermits gate: ordinary requests cost one; self review costs two. Queue ordering favors survival, ready responders and older routine eligibility. Existing per-profile HTTP admission remains independent of the global budget.
+
+SocialMemory owns bounded attributed utterance archives, cached lexical retrieval and recent own speech. LocalInferenceProvider compacts offered evidence to the observed model context and optionally caches one short social focus per exchange/evidence key. Meditation is a single pending decision with an offered-goal contract and a saved intention summary. ObservationJournal persists a bounded event list; its influence forest is derived per observer, never a global authority assignment. Optional snapshot fields preserve older v3 worlds and ordinary rollback.
+
+PlayCalibration observes hardware/backend configuration, probes mixed permit loads and runs serial paired conversations for each preset. A report records failures, usage and queue/decision times. Explicit UI selection alone applies verified profiles/tuning. The simulation scheduler is drained before calibration and restored after close/cancel. See COGNITION_AND_CALIBRATION.md for measurement limits.
+
 ## Simulation and cognition
 
 Fronglet.Core is engine independent. SimulationWorld owns physical state, needs, inventory, jobs, blood/death, conversations, relationships and memories. Fixed 0.05-second default steps are independent of asynchronous inference. Each creature owns one pending request. Responses validate identity, revision and allowed actions; pickup, injuries, jobs and social invitations invalidate obsolete requests. Corpse state is retained separately from the living population cap.

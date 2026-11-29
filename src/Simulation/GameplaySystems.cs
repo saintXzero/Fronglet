@@ -21,7 +21,7 @@ public sealed record BloodMark(Vector2 Position,string Cause,double Time);
 public sealed record FrongGameplaySave(Guid Id,bool IsDead,string DeathCause,float Bleeding,Guid? ConversationPartnerId,float? FaceX,float? FaceY,Guid? HomeId,Guid? WorkplaceId,string WorkRole,string Tool,float WorkProgress,Guid? ActiveTreeId);
 public sealed record BuildingGameplaySave(Guid Id,string Kind,float X,float Y,Guid? ResidentId,List<Guid> WorkerIds,Dictionary<string,int> Stock,string Recipe,float Progress);
 public sealed record BloodGameplaySave(float X,float Y,string Cause,double Time);
-public sealed record GameplaySnapshot(int Version,List<FrongGameplaySave> Frongs,List<BuildingGameplaySave> Buildings,Dictionary<string,int> Inventory,List<Guid> DesignatedTrees,List<BloodGameplaySave> BloodMarks,List<ConversationGameplaySave> Conversations,long SaveRevision);
+public sealed record GameplaySnapshot(int Version,List<FrongGameplaySave> Frongs,List<BuildingGameplaySave> Buildings,Dictionary<string,int> Inventory,List<Guid> DesignatedTrees,List<BloodGameplaySave> BloodMarks,List<ConversationGameplaySave> Conversations,long SaveRevision,List<SocialMemoryState>? SocialMemories=null,List<ConversationInvitation>? WaitingConversations=null,List<SelfReviewState>? SelfReviews=null);
 
 public sealed partial class SimulationWorld
 {
@@ -77,6 +77,7 @@ public sealed partial class SimulationWorld
     {
         var stone=Props.Find(p=>p.Id==stoneId && p.Kind=="rock" && !p.Held);
         if(stone==null || !float.IsFinite(dropHeight) || dropHeight<12 || !_resolvedStoneDrops.Add(stoneId))return 0;
+        PublishEvent("impact",stone.Position,stone.Id,.25f,"A stone struck the ground nearby.",audible:true);
         int killed=0;
         foreach(var victim in Creatures.Where(f=>!f.IsDead && !f.Held && (PlotTerrain.At(f.Position)==PlotTerrain.At(stone.Position) || Vector2.DistanceSquared(f.Position,stone.Position)<11*11)).ToArray())
         {Kill(victim,"crushed");killed++;}
@@ -220,6 +221,7 @@ public sealed partial class SimulationWorld
             {
                 Props.Remove(tree);DesignatedTrees.Remove(tree.Id);int produced=f.Tool=="axe"?10:6;int carried=f.PersonalInventory.TryAdd("timber",2)?2:0;Inventory["timber"]=Inventory.GetValueOrDefault("timber")+produced-carried;
                 f.LastIntent="Gathered timber from the tree.";f.ActiveTreeId=null;f.WorkProgress=0;SaveRevision++;Finish(f);
+                PublishEvent("work_completed",f.Position,f.Id,.2f,f.Name+" gathered timber from a tree.",f.Id);
             }
             return true;
         }
@@ -240,6 +242,7 @@ public sealed partial class SimulationWorld
             {
                 Inventory["raw_fish"]=Inventory.GetValueOrDefault("raw_fish")+1;workplace.Stock["raw_fish"]=workplace.Stock.GetValueOrDefault("raw_fish")+1;
                 f.WorkProgress=0;SaveRevision++;
+                PublishEvent("work_completed",f.Position,f.Id,.2f,f.Name+" caught a fish.",f.Id);
                 if(f.WorkRole=="both"){f.Action="cook";f.Route.Clear();}
             }
             return true;
@@ -260,6 +263,7 @@ public sealed partial class SimulationWorld
             {
                 workplace.Stock["raw_fish"]--;Inventory["raw_fish"]=Math.Max(0,Inventory.GetValueOrDefault("raw_fish")-1);
                 var meal=new Food(Foods.Count,FindLand(workplace.Center+new Vector2(0,30)),"cooked_fish"){Portions=1};Foods.Add(meal);
+                PublishEvent("work_completed",f.Position,f.Id,.2f,f.Name+" cooked a fish meal at the restaurant.",f.Id);
                 workplace.Stock["meals_served"]=workplace.Stock.GetValueOrDefault("meals_served")+1;
                 f.WorkProgress=0;workplace.Progress=0;SaveRevision++;
                 if(f.WorkRole=="both"){f.Action="fish";f.Route.Clear();}
@@ -276,6 +280,7 @@ public sealed partial class SimulationWorld
             {
                 foreach(var item in cost)Inventory[item.Key]-=item.Value;
                 Inventory[workplace.Recipe]=Inventory.GetValueOrDefault(workplace.Recipe)+1;workplace.Stock[workplace.Recipe]=workplace.Stock.GetValueOrDefault(workplace.Recipe)+1;
+                PublishEvent("work_completed",f.Position,f.Id,.2f,f.Name+" made a "+workplace.Recipe+" at the workshop.",f.Id);
                 f.WorkProgress=0;workplace.Progress=0;SaveRevision++;
             }
             return true;
@@ -313,7 +318,7 @@ public sealed partial class SimulationWorld
         Creatures.Select(f=>new FrongGameplaySave(f.Id,f.IsDead,f.DeathCause,f.Bleeding,f.ConversationPartnerId,f.FaceTarget?.X,f.FaceTarget?.Y,f.HomeId,f.WorkplaceId,f.WorkRole,f.Tool,f.WorkProgress,f.ActiveTreeId)).ToList(),
         Buildings.Select(b=>new BuildingGameplaySave(b.Id,b.Kind,b.Position.X,b.Position.Y,b.ResidentId,b.WorkerIds.ToList(),new(b.Stock),b.Recipe,b.Progress)).ToList(),new(Inventory),DesignatedTrees.ToList(),
         BloodMarks.Select(b=>new BloodGameplaySave(b.Position.X,b.Position.Y,b.Cause,b.Time)).ToList(),
-        Conversations.Select(CaptureConversation).ToList(),SaveRevision);
+        Conversations.Select(CaptureConversation).ToList(),SaveRevision,CaptureSocialMemories(),WaitingConversations.ToList(),CaptureSelfReviews());
 
     public void RestoreGameplay(GameplaySnapshot snapshot)
     {
@@ -340,6 +345,8 @@ public sealed partial class SimulationWorld
         }
         BloodMarks.Clear();foreach(var b in snapshot.BloodMarks)if(b!=null && float.IsFinite(b.X) && float.IsFinite(b.Y) && double.IsFinite(b.Time))BloodMarks.Add(new(new(b.X,b.Y),b.Cause,b.Time));
         RestoreConversations(snapshot.Conversations);
+        RestoreSocialMemories(snapshot.SocialMemories);RestoreConversationAdmission(snapshot.WaitingConversations);
+        RestoreSelfReviews(snapshot.SelfReviews);
         SaveRevision=snapshot.SaveRevision;
     }
 }

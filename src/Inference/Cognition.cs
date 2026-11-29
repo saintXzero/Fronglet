@@ -6,8 +6,8 @@ using Fronglet.Simulation;
 namespace Fronglet.Inference;
 
 public sealed record PerceivedFrong(Guid Id, string Name, string Species);
-public sealed record DecisionContext(Guid CreatureId, Guid RequestId, int Revision, float Hunger, float Energy, Vector2 Position, Vector2? NearestFood, Vector2 ExploreTarget, PerceivedFrong? Nearby = null, bool SocialOpportunity = false, string? RecentMemory = null, string ModelProfile = "ground-default", string Name = "Frong", string Species = "ground", bool ConversationMode = false, string? ConversationMessage = null, bool WorkOpportunity = false, bool Night = false,string Awareness="",string Personality="",IReadOnlyList<EconomyOption>? Economy=null,string Possessions="",Guid? NearbyConversationId=null,Guid? ConversationSessionId=null,IReadOnlyList<PerceivedFrong>? GroupMembers=null,bool Listening=false,PerceptionEvent? Concern=null);
-public sealed record Decision(string Action, Vector2 Target, string Intent, Guid? RecipientId = null, string? Message = null);
+public sealed record DecisionContext(Guid CreatureId, Guid RequestId, int Revision, float Hunger, float Energy, Vector2 Position, Vector2? NearestFood, Vector2 ExploreTarget, PerceivedFrong? Nearby = null, bool SocialOpportunity = false, string? RecentMemory = null, string ModelProfile = "ground-default", string Name = "Frong", string Species = "ground", bool ConversationMode = false, string? ConversationMessage = null, bool WorkOpportunity = false, bool Night = false,string Awareness="",string Personality="",IReadOnlyList<EconomyOption>? Economy=null,string Possessions="",Guid? NearbyConversationId=null,Guid? ConversationSessionId=null,IReadOnlyList<PerceivedFrong>? GroupMembers=null,bool Listening=false,PerceptionEvent? Concern=null,string SocialMemory="",string RecentOwnSpeech="",string SocialNovelty="",IReadOnlyList<RetrievedMemory>? Evidence=null,bool PlanSocialTurn=false,string PlanningKey="",bool MeditationMode=false,string ReviewContext="",IReadOnlyList<string>? ReviewGoals=null,bool CanLeaveConversation=true);
+public sealed record Decision(string Action, Vector2 Target, string Intent, Guid? RecipientId = null, string? Message = null,string? ReflectionSummary=null,string? ReflectionGoal=null);
 public sealed record DecisionResult(DecisionContext Context, Decision Decision, string? Error = null,string? ErrorDetail=null);
 public interface IInferenceProvider
 {
@@ -20,6 +20,7 @@ public sealed class MockInferenceProvider : IInferenceProvider
     public async Task<Decision> DecideAsync(DecisionContext c, CancellationToken cancellationToken)
     {
         await Task.Delay(35, cancellationToken);
+        if(c.MeditationMode)return new("reflect",c.Position,"Reflecting.",ReflectionSummary:"I will explore and learn something new about my companions.",ReflectionGoal:c.ReviewGoals?.FirstOrDefault()??"wait");
         if(c.ConversationMode && c.Nearby is {} partner)return c.Hunger>78||c.Energy<20?new("leave",c.Position,"I need food or rest."):new("speak",c.Position,"Answering "+partner.Name+".",c.GroupMembers?.Count>2?null:partner.Id,c.ConversationMessage?.Contains("found",StringComparison.OrdinalIgnoreCase)==true?"I found food and a quiet place. Want to explore?":"That sounds good. We can help each other here.");
         if(c.Economy is {} belongings)
         {
@@ -40,11 +41,15 @@ public sealed class CognitionScheduler : IAsyncDisposable
     private readonly ConcurrentQueue<DecisionResult> _results = new();
     private readonly CancellationTokenSource _stop = new();
     private readonly Task[] _workers;
+    private readonly InferencePermits _permits;
     private int _pending, _active;
     public int Pending => Volatile.Read(ref _pending);
     public int Active => Volatile.Read(ref _active);
+    public int ActivePermits=>_permits.InUse;
+    public int PermitLimit=>_permits.Capacity;
     public CognitionScheduler(IInferenceProvider provider, int concurrency, int capacity, int timeoutSeconds = 10)
     {
+        _permits=new(concurrency);
         _queue = Channel.CreateBounded<DecisionContext>(new BoundedChannelOptions(capacity) { FullMode = BoundedChannelFullMode.Wait });
         _workers = Enumerable.Range(0, concurrency).Select(_ => Task.Run(async () =>
         {
@@ -52,9 +57,11 @@ public sealed class CognitionScheduler : IAsyncDisposable
             {
                 await foreach (var context in _queue.Reader.ReadAllAsync(_stop.Token))
                 {
-                    Interlocked.Decrement(ref _pending); Interlocked.Increment(ref _active);
+                    bool started=false;
                     try
                     {
+                        using var permits=await _permits.AcquireAsync(context.MeditationMode?2:1,_stop.Token);
+                        Interlocked.Decrement(ref _pending); Interlocked.Increment(ref _active);started=true;
                         using var timeout = CancellationTokenSource.CreateLinkedTokenSource(_stop.Token);
                         timeout.CancelAfter(TimeSpan.FromSeconds(timeoutSeconds));
                         var decision = await provider.DecideAsync(context, timeout.Token).WaitAsync(timeout.Token);
@@ -66,7 +73,7 @@ public sealed class CognitionScheduler : IAsyncDisposable
                         string detail=e is OperationCanceledException?category=="Cancelled"?"Local cognition stopped.":$"Decision deadline exceeded ({timeoutSeconds} seconds).":e.Message;
                         _results.Enqueue(new(context,new("wait",context.Position,"Waiting."),category,detail.Length>600?detail[..600]:detail));
                     }
-                    finally { Interlocked.Decrement(ref _active); }
+                    finally {if(started)Interlocked.Decrement(ref _active);else Interlocked.Decrement(ref _pending);}
                 }
             }
             catch (OperationCanceledException) { }
@@ -82,6 +89,6 @@ public sealed class CognitionScheduler : IAsyncDisposable
     public async ValueTask DisposeAsync()
     {
         _queue.Writer.TryComplete(); _stop.Cancel();
-        await Task.WhenAll(_workers); _stop.Dispose();
+        await Task.WhenAll(_workers); _stop.Dispose();_permits.Dispose();
     }
 }

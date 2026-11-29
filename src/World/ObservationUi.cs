@@ -1,0 +1,25 @@
+using Godot;
+using Fronglet.Simulation;
+namespace Fronglet.World;
+public partial class FrongletApp
+{
+    private void BuildObservationJournal(Frong f)
+    {
+        _inspectorContents.AddChild(Fronglet.UI.GameUi.Eyebrow($"Remembered events · {f.EventJournal.Count}/160"));
+        AddWrapped("Observed events and things heard remain distinct. Important death proof also stays in Bonds.",12);
+        foreach(var entry in f.EventJournal.TakeLast(35).Reverse())AddWrapped($"Day {(int)(entry.Time/_world.Settings.DayLengthSeconds)+1} · "+(entry.Direct?"Observed":"Heard / uncertain")+" · "+entry.Description,12);
+    }
+    private void BuildInfluenceTree(Frong f)
+    {
+        _inspectorContents.AddChild(Fronglet.UI.GameUi.Eyebrow("How I see the group"));AddWrapped("A personal picture of influence. Lines mean someone appears to look up to another; impressions can differ between Frongs.",12);
+        var nodes=_world.PerceivedHierarchy(f);var tree=new Tree{HideRoot=true,CustomMinimumSize=new(360,180),SizeFlagsHorizontal=Control.SizeFlags.ExpandFill};_inspectorContents.AddChild(tree);var root=tree.CreateItem();var items=new Dictionary<Guid,TreeItem>();
+        TreeItem Add(InfluenceNode node)
+        {
+            if(items.TryGetValue(node.PersonId,out var existing))return existing;
+            var parent=nodes.FirstOrDefault(n=>n.PersonId==node.LooksUpTo);var item=tree.CreateItem(parent==null?root:Add(parent));items[node.PersonId]=item;
+            string name=node.PersonId==f.Id?"Me":_world.Creatures.Find(o=>o.Id==node.PersonId)?.Name??"Someone";item.SetText(0,name+" · "+node.Role);item.SetMetadata(0,node.PersonId.ToString());item.SetTooltipText(0,node.Basis+$"\nConfidence {node.Confidence:P0}");return item;
+        }
+        foreach(var node in nodes.OrderBy(n=>n.PersonId==f.Id?0:1).ThenBy(n=>n.Role))Add(node);
+        tree.ItemSelected+=()=>{if(Guid.TryParse(tree.GetSelected()?.GetMetadata(0).AsString(),out var id)){_relationship=id;RebuildInspector();}};
+    }
+}

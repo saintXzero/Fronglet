@@ -20,6 +20,7 @@ public partial class MenuBackdrop : Control
         if(_cloud==null)return;
         foreach(var layer in new[]{(new Vector2(320,-30),new Vector2(590,250),.8f),(new Vector2(1010,0),new Vector2(600,250),.7f),(new Vector2(1180,320),new Vector2(500,230),.5f),(new Vector2(270,370),new Vector2(450,200),.3f),(new Vector2(700,570),new Vector2(650,190),.22f)})
         {Vector2 drift=new(MathF.Sin(_time*.035f+layer.Item1.X)*18,MathF.Sin(_time*.025f+layer.Item1.Y)*7);DrawTextureRect(_cloud,new(layer.Item1+drift,layer.Item2),false,new Color(1,1,1,layer.Item3));}
+        DrawString(GameUi.Font,new(Size.X-90,Size.Y-18),"v"+ProjectSettings.GetSetting("application/config/version","0.01").AsString(),HorizontalAlignment.Right,70,12,GameUi.Muted);
     }
 }
 public partial class MenuIsland : Control

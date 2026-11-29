@@ -32,7 +32,7 @@ public sealed record BenchmarkReport(
     int PeakClientHttpRequests, double ElapsedSeconds, double? MedianLatencyMs, double? P95LatencyMs,
     double? OutputTokensPerSecond, BenchmarkTokenUsage Tokens, bool WasCanceled, string StopReason,
     BackendModelObservation[] BackendModels, GpuSample[] GpuSamples, string GpuTelemetryStatus,
-    string Interpretation, BenchmarkRequestResult[] Requests,string Topology="pairs",BenchmarkAssignment[]? Assignments=null)
+    string Interpretation, BenchmarkRequestResult[] Requests,string Topology="pairs",BenchmarkAssignment[]? Assignments=null,int? InferencePermitLimit=null)
 {
     public string ToSummary()
     {
@@ -44,6 +44,7 @@ public sealed record BenchmarkReport(
         else if(Participants>1)text.AppendLine($"Two-way communication: {ParticipantsCommunicatingBothRounds}/{Participants} Frongs; {SuccessfulPairedConversations}/{Participants / 2} pairs");
         else text.AppendLine("This probes generation only; it cannot establish communication between creatures.");
         text.AppendLine($"HTTP requests: {SuccessfulRequests} successful, {FailedRequests} failed, {SkippedRequests} skipped / {PlannedRequests} planned");
+        if(InferencePermitLimit.HasValue)text.AppendLine($"Inference permits: {InferencePermitLimit} · one per request in this communication probe. Two-permit meditation is tested by play calibration.");
         text.AppendLine($"Elapsed: {ElapsedSeconds:F2}s · peak client HTTP requests: {PeakClientHttpRequests}");
         text.AppendLine(MedianLatencyMs.HasValue ? $"Successful request latency: median {MedianLatencyMs:F0}ms · p95 {P95LatencyMs:F0}ms" : "Successful request latency: unavailable");
         text.AppendLine("Prompt tokens: " + Total(Tokens.TotalPromptTokens, Tokens.KnownPromptTokens, Tokens.RequestsWithPromptUsage, RequestsDispatched));
@@ -86,20 +87,22 @@ public static class CommunicationBenchmark
         var actors = Enumerable.Range(0, participants).Select(i => new Actor(Guid.NewGuid(), $"Bii-{i + 1:00}", orderedProfiles[i % orderedProfiles.Length])).ToArray();
         return RunActorsAsync(orderedProfiles,actors,true,progress,token);
     }
-    public static Task<BenchmarkReport> RunForSetupAsync(ModelProfile[] profiles,IReadOnlyList<BenchmarkParticipant> participants,IProgress<BenchmarkProgress>? progress=null,CancellationToken token=default)
+    public static Task<BenchmarkReport> RunForSetupAsync(ModelProfile[] profiles,IReadOnlyList<BenchmarkParticipant> participants,IProgress<BenchmarkProgress>? progress=null,CancellationToken token=default,int? inferencePermits=null)
     {
         if(participants.Count is <1 or >1000||participants.Any(p=>p==null||p.Id==Guid.Empty||string.IsNullOrWhiteSpace(p.Name)||p.Name.Length>100)||participants.Select(p=>p.Id).Distinct().Count()!=participants.Count)throw new ArgumentException("Select one to 1000 distinct living participants.",nameof(participants));
         var configured=ModelConfigurationStore.NormalizeAndValidate(profiles).ToDictionary(p=>p.RegistryId);
         if(participants.Any(p=>!configured.ContainsKey(p.RegistryId)))throw new ArgumentException("Every participant must reference a configured model profile.",nameof(participants));
         var actors=participants.Select(p=>new Actor(p.Id,p.Name,configured[p.RegistryId])).ToArray();
-        return RunActorsAsync(actors.Select(a=>a.Profile).DistinctBy(p=>p.RegistryId).ToArray(),actors,false,progress,token);
+        if(inferencePermits is <1 or >12)throw new ArgumentOutOfRangeException(nameof(inferencePermits));
+        return RunActorsAsync(actors.Select(a=>a.Profile).DistinctBy(p=>p.RegistryId).ToArray(),actors,false,progress,token,inferencePermits);
     }
-    private static async Task<BenchmarkReport> RunActorsAsync(ModelProfile[] profiles,Actor[] actors,bool stress,IProgress<BenchmarkProgress>? progress,CancellationToken token)
+    private static async Task<BenchmarkReport> RunActorsAsync(ModelProfile[] profiles,Actor[] actors,bool stress,IProgress<BenchmarkProgress>? progress,CancellationToken token,int? inferencePermits=null)
     {
         token.ThrowIfCancellationRequested();int participants=actors.Length,planned=participants==1?1:participants*2;
         int PartnerIndex(int index,int round)=>participants==1?-1:participants%2==0?index^1:round==1?(index+1)%participants:(index-1+participants)%participants;
         string topology=participants==1?"single":participants%2==0?"pairs":"ring";
         var limits=stress?null:profiles.ToDictionary(p=>p.RegistryId,p=>new SemaphoreSlim(p.ConcurrencyLimit));
+        using var permits=inferencePermits.HasValue?new SemaphoreSlim(inferencePermits.Value):null;
         var backend = await ObserveBackendAsync(profiles, token).ConfigureAwait(false);
         var started = DateTimeOffset.UtcNow;
         var timer = Stopwatch.StartNew();
@@ -151,9 +154,10 @@ public static class CommunicationBenchmark
             int? usedPrompt = null, usedOutput = null, usedReasoning = null;
             string? finish = null;
             var latency = Stopwatch.StartNew();
-            bool admitted=false,dispatched=false;SemaphoreSlim? limiter=limits?.GetValueOrDefault(profile.RegistryId);
+            bool admitted=false,dispatched=false,permitAdmitted=false;SemaphoreSlim? limiter=limits?.GetValueOrDefault(profile.RegistryId);
             try
             {
+                if(permits!=null){await permits.WaitAsync(runToken);permitAdmitted=true;}
                 if(limiter!=null){await limiter.WaitAsync(runToken);admitted=true;}
                 requestTimeout.CancelAfter(TimeSpan.FromSeconds(stress?Math.Clamp(profile.RequestTimeoutSeconds*3,30,180):profile.RequestTimeoutSeconds));
                 int current=Interlocked.Increment(ref active);dispatched=true;UpdatePeak(ref peak,current);Notify(participants==1?"Probing current model":$"Round {round}/2");
@@ -186,7 +190,7 @@ public static class CommunicationBenchmark
                 return new(actor.Id, actor.Name, partner?.Id??Guid.Empty, round, profile.RegistryId, profile.ApiModelId, dispatched, false,
                     null, partnerGreeting?.Speech, reason, latency.Elapsed.TotalMilliseconds, usedPrompt, usedOutput, usedReasoning, finish,allowance);
             }
-            finally {if(dispatched)Interlocked.Decrement(ref active);if(admitted)limiter!.Release();Interlocked.Increment(ref completed);Notify(participants==1?"Finished probe":$"Round {round}/2");}
+            finally {if(dispatched)Interlocked.Decrement(ref active);if(admitted)limiter!.Release();if(permitAdmitted)permits!.Release();Interlocked.Increment(ref completed);Notify(participants==1?"Finished probe":$"Round {round}/2");}
         }
 
         // RunContinuationsAsynchronously releases all independent participants without a serial caller loop.
@@ -219,10 +223,10 @@ public static class CommunicationBenchmark
         return new(started, participants, planned, dispatched.Length, valid.Length, dispatched.Count(r => !r.Success), requests.Count(r => !r.WasDispatched),
             participantsDone, conversationsDone, peak, timer.Elapsed.TotalSeconds, Percentile(latencySamples, .5), Percentile(latencySamples, .95),
             totals.TotalOutputTokens.HasValue && timer.Elapsed.TotalSeconds > 0 ? totals.TotalOutputTokens.Value / timer.Elapsed.TotalSeconds : null,
-            totals, deadline.IsCancellationRequested, stopped, backend, samples, gpuStatus, interpretation, requests,topology,actors.Select(a=>new BenchmarkAssignment(a.Id,a.Name,a.Profile.RegistryId,a.Profile.ApiModelId,a.Profile.EnableThinking,a.Profile.ReasoningTokenBudget,a.Profile.MaxOutputTokens,ModelRequestPolicy.ResponseModeFor(a.Profile))).ToArray());
+            totals, deadline.IsCancellationRequested, stopped, backend, samples, gpuStatus, interpretation, requests,topology,actors.Select(a=>new BenchmarkAssignment(a.Id,a.Name,a.Profile.RegistryId,a.Profile.ApiModelId,a.Profile.EnableThinking,a.Profile.ReasoningTokenBudget,a.Profile.MaxOutputTokens,ModelRequestPolicy.ResponseModeFor(a.Profile))).ToArray(),inferencePermits);
     }
 
-    private static async Task<BackendModelObservation[]> ObserveBackendAsync(ModelProfile[] profiles, CancellationToken token)
+    internal static async Task<BackendModelObservation[]> ObserveBackendAsync(ModelProfile[] profiles, CancellationToken token)
     {
         var results = new List<BackendModelObservation>();
         foreach (var group in profiles.GroupBy(p => p.Endpoint))
@@ -256,7 +260,7 @@ public static class CommunicationBenchmark
         return results.ToArray();
     }
 
-    private static async Task SampleGpuAsync(Stopwatch timer, ConcurrentBag<GpuSample> samples, ConcurrentBag<string> errors, CancellationToken token)
+    internal static async Task SampleGpuAsync(Stopwatch timer, ConcurrentBag<GpuSample> samples, ConcurrentBag<string> errors, CancellationToken token)
     {
         while (!token.IsCancellationRequested)
         {

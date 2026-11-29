@@ -48,6 +48,7 @@ public partial class FrongletApp
         bool fastRequested=false;bootCheck.UseFastMode=()=>fastRequested=true;bootCheck.Failed("Context exceeded fixture");var fastButton=bootCheck.FindChildren("*","Button",true,false).Cast<Button>().Single(b=>b.Text=="Use Thinking off and retry");fastButton.EmitSignal(Button.SignalName.Pressed);InteractionAssert(fastRequested,"CRT startup recovery button did not request explicit fast mode");bootCheck.QueueFree();await InteractionWait(.03);
         GD.Print("FRONGLET_CRT_BOOT_UI_OK unknown_progress=True reported_progress=True explicit_fast_recovery=True");
         await CheckNewWorldTransitionAsync();
+        await CheckCognitionUiAsync();
         var eggSession=await Task.Run(()=>_library.Create("Egg care check",_settings with{StartWithEgg=true},_profiles));await OpenSessionAsync(eggSession);_paused=true;
         var egg=_world.Eggs.Single();_camera.Position=PixelWorld.ToScreen(new(egg.Position.X,egg.Position.Y))+new Vector2(75,0);_camera.ResetSmoothing();await InteractionWait(.3);
         var eggPoint=GetViewport().GetCanvasTransform()*(PixelWorld.ToScreen(new(egg.Position.X,egg.Position.Y))-new Vector2(0,12));InteractionPointer(eggPoint,true);InteractionPointer(eggPoint,false);await InteractionWait(.05);

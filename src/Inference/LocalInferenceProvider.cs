@@ -39,7 +39,7 @@ public sealed class ModelResponseException(string category,string stage,string m
 }
 public sealed record ModelFailure(string Category,string Stage,string Message);
 
-public sealed class LocalInferenceProvider : IInferenceProvider
+public sealed partial class LocalInferenceProvider : IInferenceProvider
 {
     private static readonly HttpClient SharedHttp=new(){Timeout=Timeout.InfiniteTimeSpan};
     private readonly HttpClient _http;
@@ -119,7 +119,8 @@ public sealed class LocalInferenceProvider : IInferenceProvider
         {
             await limiter.WaitAsync(cancellationToken);entered=true;
             Decision decision;
-            if(context.ConversationMode)
+            if(context.MeditationMode)decision=await ReviewAsync(context,profile,cancellationToken);
+            else if(context.ConversationMode)
             {
                 if(context.Nearby==null)throw new ModelResponseException("MissingContext","speech","Conversation partner is missing.");
                 var reply=await RequestSpeechAsync(context,profile,cancellationToken);
@@ -160,7 +161,7 @@ public sealed class LocalInferenceProvider : IInferenceProvider
     private static List<string> AvailableActions(DecisionContext context)
     {
         var actions=new List<string>{"explore","wait"};
-        if(context.Energy<95)actions.Insert(1,"sleep");
+        if(context.Energy<45||context.Night&&context.Energy<85)actions.Insert(1,"sleep");
         if(context.NearestFood!=null)actions.Insert(context.Hunger>45?0:1,"eat");
         if(context.Nearby!=null&&context.SocialOpportunity)actions.Insert(context.Hunger<=45?0:1,"speak");
         if(context.Energy<25){actions.Remove("sleep");actions.Insert(0,"sleep");}
@@ -171,30 +172,32 @@ public sealed class LocalInferenceProvider : IInferenceProvider
     }
     private static string ActionPrompt(DecisionContext c,List<string> actions)=>$"You are {c.Name}, a {c.Species} Frong.\nHunger {(int)c.Hunger}/100 (100=starving). Energy {(int)c.Energy}/100 (0=exhausted).\n"+
         (c.NearestFood!=null?"Food is available: eat relieves hunger.\n":"No food seen.\n")+(c.Nearby!=null?"Nearby: "+c.Nearby.Name+". Speak lets you talk to them.\n":"Nobody nearby.\n")+
-        (c.RecentMemory==null?"":"Recent memory: "+c.RecentMemory+"\n")+(c.Awareness.Length==0?"":"Noticed locally: "+c.Awareness+"\n")+c.Personality+"\n"+c.Possessions+"\n"+
+        (c.RecentMemory==null?"":"Recent memory: "+c.RecentMemory+"\n")+(c.Awareness.Length==0?"":"Noticed locally: "+c.Awareness+"\n")+(c.SocialMemory.Length==0?"":"About the nearby person: "+c.SocialMemory[..Math.Min(600,c.SocialMemory.Length)]+"\n")+c.Personality+"\n"+c.Possessions+"\n"+
         (c.Economy==null?"":string.Join("\n",c.Economy.Select((o,i)=>"item"+i+": "+o.Label)))+"\n"+(c.NearbyConversationId!=null?"A nearby group is talking: join them or listen quietly.\n":"")+
         (c.Concern!=null?"You may inspect the worrying event, avoid its location, tell someone, or continue your day.\n":"")+(c.WorkOpportunity?"Work is available: gather marked timber or help at a building.\n":"")+
         "Explore discovers your surroundings; sleep restores energy; wait stays still.\nAvailable actions: "+string.Join(", ",actions)+".\nChoose your next action.";
-    private Task<(string Speech,bool Leave,Guid? Recipient)> RequestSpeechAsync(DecisionContext c,ModelProfile profile,CancellationToken token)
+    private async Task<(string Speech,bool Leave,Guid? Recipient)> RequestSpeechAsync(DecisionContext c,ModelProfile profile,CancellationToken token)
     {
+        c=CompactSocialContext(c,profile);
+        string plan=await SocialPlanAsync(c,profile,token);
         var people=(c.GroupMembers??new[]{c.Nearby!}).Where(p=>p!=null&&p.Id!=c.CreatureId).ToArray();string[] recipients=new[]{"all"}.Concat(people.Select((p,i)=>"p"+i)).ToArray();
         string prompt="You are "+c.Name+", a "+c.Species+" Frong, speaking to "+c.Nearby!.Name+".\n"+(c.ConversationMessage is {} heard?"Recent audible turns (speaker names label each turn): "+heard+"\nReply to the most recent other speaker. Answer their question before asking one of your own. Do not repeat the greeting or your earlier sentence.\n":"Start a friendly conversation.\n")+
             (c.RecentMemory is {} memory?"Your memory: "+memory+"\n":"")+(c.Awareness.Length==0?"":"What you know: "+c.Awareness+"\n")+c.Personality+"\n"+
-            "Recipients: all = whole group; "+string.Join(", ",people.Select((p,i)=>"p"+i+" = "+p.Name))+".\n"+(c.ConversationMode?"You may leave if uninterested, hungry, tired or afraid: leave true with empty speech. Otherwise leave false.\n":"You are starting a conversation. Set leave false.\n")+
-            profile.SocialPrompt+"\nBody: small furry biped with paws and ears. Base factual claims on supplied evidence; do not invent physical abilities.\n"+$"Hunger {(int)c.Hunger}, energy {(int)c.Energy}. One short natural sentence, no more than 12 words and 100 characters.";
+            "Recipients: all = whole group; "+string.Join(", ",people.Select((p,i)=>"p"+i+" = "+p.Name))+".\n"+(c.ConversationMode&&c.CanLeaveConversation?"You may leave if uninterested, hungry, tired or afraid: leave true with empty speech. Otherwise leave false.\n":"This exchange is beginning. Give one brief response and set leave false.\n")+
+            "Personal relationship and retrieved evidence:\n"+c.SocialMemory+"\nMy recent sentences (do not repeat): "+c.RecentOwnSpeech+"\n"+c.SocialNovelty+"\n"+plan+"\n"+profile.SocialPrompt+"\nBody: small furry biped with paws and ears. Base factual claims on supplied evidence; do not invent physical abilities.\n"+$"Hunger {(int)c.Hunger}, energy {(int)c.Energy}. One short natural sentence, no more than 12 words and 100 characters.";
         int initial=profile.EnableThinking?profile.MaxOutputTokens:Math.Min(96,profile.MaxOutputTokens);
-        return RequestStructuredAsync(profile,"speech",initial,(budget,retry)=>new
+        return await RequestStructuredAsync(profile,"speech",initial,(budget,retry)=>new
         {
             model=profile.ApiModelId,messages=new[]{new{role="system",content=ModelRequestPolicy.SystemInstruction(profile,"Reply complete JSON with speech, leave and to fields.")},new{role="user",content=prompt+(retry?"\nPrevious output was incomplete or malformed. Reply with the three JSON fields and a very short sentence.":"")}},
             temperature=retry?0:profile.Temperature,top_p=profile.TopP,max_tokens=budget,stream=false,reasoning_effort=profile.EnableThinking?"low":"none",enable_thinking=profile.EnableThinking,chat_template_kwargs=new{enable_thinking=profile.EnableThinking},
-            response_format=new{type="json_schema",json_schema=new{name="frong_speech",strict=true,schema=new{type="object",properties=new{speech=new{type="string",maxLength=100},leave=new{type="boolean",@enum=c.ConversationMode?new[]{false,true}:new[]{false}},to=new{type="string",@enum=recipients}},required=new[]{"speech","leave","to"},additionalProperties=false}}}
+            response_format=new{type="json_schema",json_schema=new{name="frong_speech",strict=true,schema=new{type="object",properties=new{speech=new{type="string",minLength=c.ConversationMode&&c.CanLeaveConversation?0:1,maxLength=100},leave=new{type="boolean",@enum=c.ConversationMode&&c.CanLeaveConversation?new[]{false,true}:new[]{false}},to=new{type="string",@enum=recipients}},required=new[]{"speech","leave","to"},additionalProperties=false}}}
         },content=>
         {
             if(content.ValueKind!=JsonValueKind.Object||content.EnumerateObject().Count()!=3||!content.TryGetProperty("speech",out var speechValue)||speechValue.ValueKind!=JsonValueKind.String||!content.TryGetProperty("leave",out var leaveValue)||leaveValue.ValueKind is not(JsonValueKind.True or JsonValueKind.False)||!content.TryGetProperty("to",out var toValue)||toValue.ValueKind!=JsonValueKind.String)throw new ModelResponseException("InvalidResponse","speech","Expected string speech, boolean leave and string to fields.");
             string speech=speechValue.GetString()?.Trim()??"",to=toValue.GetString()??"";bool leave=leaveValue.GetBoolean();
             if(speech.Length>100)throw new ModelResponseException("InvalidSpeech","speech","Visible speech exceeds the 100 character limit.");
             if(!leave&&speech.Length<1)throw new ModelResponseException("InvalidSpeech","speech","A speaking response contains no visible speech.");
-            if(leave&&!c.ConversationMode)throw new ModelResponseException("InvalidSpeech","speech","Leaving was not offered while starting a conversation.");
+            if(leave&&(!c.ConversationMode||!c.CanLeaveConversation))throw new ModelResponseException("InvalidSpeech","speech","Leaving was not offered during the opening of this conversation.");
             if(!recipients.Contains(to))throw new ModelResponseException("UnavailableAction","speech","The model selected an unavailable speech recipient.");
             Guid? recipient=to=="all"?null:people[Array.IndexOf(recipients,to)-1].Id;return(speech,leave,recipient);
         },token);
@@ -223,7 +226,7 @@ public sealed class LocalInferenceProvider : IInferenceProvider
                     try{using var failure=JsonDocument.Parse(payload);var errorRoot=failure.RootElement;if(errorRoot.ValueKind==JsonValueKind.Object){if(errorRoot.TryGetProperty("error",out var error))message=error.ValueKind==JsonValueKind.String?error.GetString()??"":error.ValueKind==JsonValueKind.Object&&error.TryGetProperty("message",out var description)&&description.ValueKind==JsonValueKind.String?description.GetString()??"":payload;else if(errorRoot.TryGetProperty("message",out var description)&&description.ValueKind==JsonValueKind.String)message=description.GetString()??"";}}catch(JsonException){}
                     message=message.Replace('\r',' ').Replace('\n',' ');if(message.Length>400)message=message[..400];if(string.IsNullOrWhiteSpace(message))message=response.ReasonPhrase??"No server explanation.";
                     bool contextFailure=message.Contains("context",StringComparison.OrdinalIgnoreCase)&&(message.Contains("exceed",StringComparison.OrdinalIgnoreCase)||message.Contains("too long",StringComparison.OrdinalIgnoreCase));
-                    throw new ModelResponseException(contextFailure?"ContextExceeded":"Http"+(int)response.StatusCode,stage,$"{profile.ApiModelId}: HTTP {(int)response.StatusCode} during {stage}: {message}"+(contextFailure?" Use Thinking off or increase the loaded model context.":""));
+                    throw new ModelResponseException(contextFailure?"ContextExceeded":"Http"+(int)response.StatusCode,stage,$"{profile.ApiModelId}: HTTP {(int)response.StatusCode} during {stage}: {message}"+(contextFailure?$" Estimated input {allowance.EstimatedPromptTokens}, generation {allowance.TotalTokenLimit}, loaded context {allowance.ContextLength}. Shorten input or increase the loaded model context.":""));
                 }
                 using var envelope=ParseJson(payload,stage);
                 var root=envelope.RootElement;RecordUsage(root);

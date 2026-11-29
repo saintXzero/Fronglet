@@ -22,7 +22,7 @@ public static class WorldSnapshots
 {
     private static readonly HashSet<string> Actions = [
         "wait", "explore", "eat", "sleep", "speak", "move", "converse", "cut_tree", "work",
-        "fish", "cook", "dead", "go_home", "craft", "panic", "investigate"
+        "fish", "cook", "dead", "go_home", "craft", "panic", "investigate", "meditate"
     ];
 
     /// <summary>Call on the simulation thread; the resulting snapshot contains no live collections.</summary>

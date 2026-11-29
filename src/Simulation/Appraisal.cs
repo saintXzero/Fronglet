@@ -57,7 +57,8 @@ public sealed partial class SimulationWorld
         float bond=self.Relationships.GetValueOrDefault(other.Id,40)/100;
         float unfamiliar=self.KnownFrongs.Contains(other.Id)?0:1;
         float distance=Vector2.Distance(self.Position,other.Position)/100;
-        return self.Personality.Sociability*.5f+bond*.9f+self.Emotions.Curiosity*unfamiliar*.35f+self.Emotions.Sadness*bond*.3f-self.Emotions.Fear*unfamiliar*.9f-distance*.28f;
+        float recentlyTalked=self.SocialEpisodes.Where(e=>e.OtherId==other.Id).Select(e=>Math.Max(0,1-(float)(Time-e.Time)/120)).DefaultIfEmpty(0).Max();
+        return self.Personality.Sociability*.5f+bond*.9f+self.Emotions.Curiosity*unfamiliar*.35f+self.Emotions.Sadness*bond*.3f-self.Emotions.Fear*unfamiliar*.9f-distance*.28f-recentlyTalked*.65f;
     }
     private Vector2 ChooseExploration(Frong f,IEnumerable<Vector2> candidates)
     {

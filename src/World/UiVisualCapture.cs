@@ -12,6 +12,8 @@ public partial class FrongletApp
         _selected=frong.Id;_view.Selected=_selected;_inspectorTab="inventory";int before=frong.PersonalInventory.Count("apple");RebuildInspector();
         if(frong.PersonalInventory.Count("apple")!=before)throw new InvalidOperationException("Inspecting items mutated ownership");
         await CaptureVisualAsync("ui-personal-items");_inspectorTab="mind";RebuildInspector();await CaptureVisualAsync("ui-awareness");
+        await CheckCognitionUiAsync(true);
+        await CaptureMeditationAsync();
         _selected=null;RebuildInspector();_menu.Visible=true;await CaptureVisualAsync("ui-pause-menu");
         var preferences=new SettingsWindow();AddChild(preferences);preferences.Initialize(PreferencesFor(_settings),_=>Task.CompletedTask,()=>{},_profiles,true,_lifetime.Token);GameUi.Popup(preferences,new(1100,750));
         foreach(var category in new[]{(0,"gameplay"),(1,"graphics"),(2,"audio"),(3,"models"),(4,"accessibility")}){preferences.SelectCategory(category.Item1);await InteractionWait(.08);await CaptureVisualAsync("ui-settings-"+category.Item2);}preferences.QueueFree();await InteractionWait(.05);

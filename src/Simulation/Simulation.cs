@@ -6,6 +6,8 @@ namespace Fronglet.Simulation;
 
 public sealed record WorldSettings
 {
+    private CognitionTuning _minds=new();
+    public CognitionTuning Minds {get=>_minds;init=>_minds=value??new();}
     public int Seed { get; init; } = 4317;
     public int PopulationCap { get; init; } = 40;
     public int InitialPopulation { get; init; } = 2;
@@ -45,6 +47,7 @@ public sealed record WorldSettings
     {
         var settings = this;
         PersonalityDefaults.Validate();
+        Minds.Validate();
         if(!float.IsFinite(StartingHunger)||StartingHunger is <0 or >100||!float.IsFinite(StartingEnergy)||StartingEnergy is <0 or >100||!float.IsFinite(StartingHealth)||StartingHealth is <1 or >100)throw new InvalidDataException("Invalid starting creature values.");
         if(!float.IsFinite(DayLengthSeconds)||DayLengthSeconds is <60 or >3600||!float.IsFinite(SimulationSpeed)||SimulationSpeed is <.25f or >4||!float.IsFinite(AutosaveIntervalSeconds)||AutosaveIntervalSeconds is <15 or >1800||!float.IsFinite(ZoomSensitivity)||ZoomSensitivity is <.25f or >3||!float.IsFinite(ObservationSensitivity)||ObservationSensitivity is <0 or >3||VoiceLimit is <1 or >8||!float.IsFinite(VoiceVolume)||VoiceVolume is <0 or >1)throw new InvalidDataException("Invalid world preferences.");
         if(InventorySlots is <1 or >24 || MaxConversationParticipants is <2 or >16)throw new InvalidDataException("Invalid inventory or conversation limits.");
@@ -174,7 +177,7 @@ public sealed partial class SimulationWorld
     }
     public void CancelCognition()
     {
-        foreach(var f in Creatures) { f.PendingRequest=null;f.Revision++;f.NextDecision=Time+.5; }
+        foreach(var f in Creatures) { f.PendingRequest=null;f.Revision++;f.NextDecision=Time+.5;if(f.Action=="meditate")f.Action="wait"; }
     }
     public bool BeginPickup(Guid id)
     {
@@ -223,9 +226,11 @@ public sealed partial class SimulationWorld
         var session=Conversations.Find(c=>c.Contains(creature.Id));
         if(session!=null)nearby=session.Participants.Where(id=>id!=creature.Id).Select(id=>Creatures.Find(f=>f.Id==id)).OfType<Frong>().OrderByDescending(f=>f.Id==session.LastSpeakerId).FirstOrDefault();
         var nearbyGroup=TryNearbyConversation(creature);var listening=ConversationFor(creature.Id)?.Listeners.Contains(creature.Id)==true;
+        string dossier=SocialDossier(creature,nearby,session?.Lines.LastOrDefault()?.Text??nearby?.Name??"");
+        var concern=creature.Perceptions.LastOrDefault(p=>p.Direct&&p.Severity>=.5f&&Time-p.Time<90);
         return new(creature.Id, Guid.NewGuid(), creature.Revision, creature.Hunger, creature.Energy, creature.Position, food?.Position, target,
-            nearby == null ? null : new PerceivedFrong(nearby.Id, nearby.Name, nearby.Species), Time >= creature.NextSocialTime, creature.Memories.LastOrDefault()?.Text, creature.ModelProfile, creature.Name, creature.Species,
-            session?.Phase=="talk", session==null?null:string.Join(" | ",session.Lines.Skip(session.HeardFrom.GetValueOrDefault(creature.Id,0)).Where(l=>l.HeardBy==null||l.HeardBy.Contains(creature.Id)).TakeLast(3).Select(l=>(Creatures.Find(f=>f.Id==l.SpeakerId)?.Name??"Someone")+": "+l.Text)), WorkAvailable(creature), IsNight,AwarenessSummary(creature,session?.Phase=="talk"),$"Greed {creature.Personality.Greed:0.0}; sociability {creature.Personality.Sociability:0.0}; curiosity {creature.Personality.Curiosity:0.0}; empathy {creature.Personality.Empathy:0.0}; trust {creature.Personality.Trust:0.0}; mood {creature.Mood:0}; fear {creature.Fear:0}; sadness {creature.Sadness:0}",GetEconomyOptions(creature).Take(6).ToArray(),EconomySummary(creature),nearbyGroup?.Id,ConversationFor(creature.Id)?.Id,session?.Participants.Select(id=>Creatures.First(f=>f.Id==id)).Select(f=>new PerceivedFrong(f.Id,f.Name,f.Species)).ToArray(),listening,creature.Perceptions.LastOrDefault(p=>p.Direct&&p.Severity>=.5f&&Time-p.Time<90));
+            nearby == null ? null : new PerceivedFrong(nearby.Id, nearby.Name, nearby.Species), Time >= creature.NextSocialTime, nearby==null?creature.Memories.LastOrDefault()?.Text:creature.Memories.LastOrDefault(m=>m.OtherId==nearby.Id)?.Text, creature.ModelProfile, creature.Name, creature.Species,
+            session?.Phase=="talk", session==null?null:string.Join(" | ",session.Lines.Skip(session.HeardFrom.GetValueOrDefault(creature.Id,0)).Where(l=>l.HeardBy==null||l.HeardBy.Contains(creature.Id)).TakeLast(3).Select(l=>(Creatures.Find(f=>f.Id==l.SpeakerId)?.Name??"Someone")+": "+l.Text)), WorkAvailable(creature), IsNight,AwarenessSummary(creature,session?.Phase=="talk"),$"Greed {creature.Personality.Greed:0.0}; sociability {creature.Personality.Sociability:0.0}; curiosity {creature.Personality.Curiosity:0.0}; empathy {creature.Personality.Empathy:0.0}; trust {creature.Personality.Trust:0.0}; mood {creature.Mood:0}; fear {creature.Fear:0}; sadness {creature.Sadness:0}",GetEconomyOptions(creature).Take(6).ToArray(),EconomySummary(creature),nearbyGroup?.Id,ConversationFor(creature.Id)?.Id,session?.Participants.Select(id=>Creatures.First(f=>f.Id==id)).Select(f=>new PerceivedFrong(f.Id,f.Name,f.Species)).ToArray(),listening,concern,dossier,string.Join(" | ",creature.RecentOwnSpeech.TakeLast(3)),SocialNovelty(creature,nearby?.Id),creature.RetrievedMemories.ToArray(),nearby!=null&&(Settings.Minds.Planning=="social"||Settings.Minds.Planning=="important"&&concern!=null),$"{creature.Id}:{session?.Id}:{nearby?.Id}:{concern?.Id}:{(int)(Time/120)}",CanLeaveConversation:session==null||session.Lines.Count>=3||creature.Hunger>75||creature.Energy<25||creature.Fear>75);
     }
     public bool Apply(DecisionResult response)
     {
@@ -233,11 +238,12 @@ public sealed partial class SimulationWorld
         if (f == null || f.IsDead || f.Held || f.PendingRequest != response.Context.RequestId) return false;
         f.PendingRequest = null;
         if (f.Revision != response.Context.Revision) return false;
+        if(response.Context.MeditationMode)return ApplyMeditation(f,response);
         if (response.Error != null) { f.LastIntent = "Cognition request failed: " + (response.ErrorDetail??response.Error) + ". Retrying later."; f.NextDecision = Time + 2;var session=Conversations.Find(c=>c.Contains(f.Id));if(session!=null)session.NextTurnAt=Time+2; return false; }
         var d = response.Decision;
-        if(d.Action=="leave"){bool left=LeaveConversation(f.Id);if(!left)RejectedActions++;return left;}
+        if(d.Action=="leave"){if(response.Context.ConversationMode&&!response.Context.CanLeaveConversation){RejectedActions++;return false;}bool left=LeaveConversation(f.Id);if(!left)RejectedActions++;return left;}
         if(d.Action is "join" or "listen")
-        {bool joined=response.Context.NearbyConversationId is {} group&&JoinConversation(f.Id,group,d.Action=="listen");f.NextDecision=Time+Settings.DecisionIntervalSeconds;if(!joined)RejectedActions++;return joined;}
+        {bool joined=response.Context.NearbyConversationId is {} group&&JoinConversation(f.Id,group,d.Action=="listen");f.NextDecision=Time+Math.Max(Settings.DecisionIntervalSeconds,Settings.Minds.RoutineInterval);if(!joined)RejectedActions++;return joined;}
         if(d.Action is "inspect" or "avoid"&&response.Context.Concern is {} concern&&f.Perceptions.Any(p=>p.Id==concern.Id))
         {
             var at=new Vector2(concern.X,concern.Y);var away=f.Position-at;if(away.LengthSquared()<1)away=Vector2.UnitX;
@@ -246,7 +252,7 @@ public sealed partial class SimulationWorld
         }
         if(d.Action.StartsWith("item")&&int.TryParse(d.Action[4..],out int choice)&&response.Context.Economy is {} options&&choice>=0&&choice<options.Count)
         {
-            bool applied=ApplyEconomyOption(f.Id,options[choice].Key);f.NextDecision=Time+Settings.DecisionIntervalSeconds;if(!applied)RejectedActions++;return applied;
+            bool applied=ApplyEconomyOption(f.Id,options[choice].Key);f.NextDecision=Time+Math.Max(Settings.DecisionIntervalSeconds,Settings.Minds.RoutineInterval);if(!applied)RejectedActions++;return applied;
         }
         if(f.ConversationPartnerId!=null)
             return ApplyConversationSpeech(f,d);
@@ -273,10 +279,10 @@ public sealed partial class SimulationWorld
             f.Route.AddRange(route);
         }
         f.Action = d.Action; f.Target = d.Target; f.LastIntent = d.Intent; f.Revision++;
-        f.NextDecision = Time + Settings.DecisionIntervalSeconds;
+        f.NextDecision = Time + Math.Max(Settings.DecisionIntervalSeconds,Settings.Minds.RoutineInterval);
         if (recipient != null)
         {
-            BeginConversation(f,recipient,d.Message!);
+            if(!AdmitOrQueueConversation(f,recipient,d.Message!)){RejectedActions++;return false;}
         }
         return true;
     }
@@ -289,9 +295,13 @@ public sealed partial class SimulationWorld
     public int QueueDecisions(CognitionScheduler scheduler)
     {
         int count = 0;
-        foreach (var f in Creatures)
+        foreach (var f in Creatures.OrderByDescending(f=>f.Hunger>80||f.Energy<20?3:ConversationReadySpeaker(f.Id)?2:1).ThenBy(f=>f.NextDecision))
         {
             if(f.IsDead || f.Held||f.DeathResponse!=null)continue;
+            if(f.PendingRequest==null&&ShouldMeditate(f))
+            {
+                var review=CaptureMeditation(f);if(scheduler.TryEnqueue(review)){f.PendingRequest=review.RequestId;f.Action="meditate";f.NextMeditation=Time+Settings.Minds.MeditationInterval;f.Route.Clear();f.Velocity=Vector2.Zero;f.FaceTarget=null;f.LastIntent="Sitting down to review my needs, memories and relationships. This reserves two inference permits.";count++;}continue;
+            }
             var conversation=Conversations.Find(c=>c.Contains(f.Id));
             if(conversation!=null)
             {
@@ -305,7 +315,7 @@ public sealed partial class SimulationWorld
             var context = Capture(f);
             if (!scheduler.TryEnqueue(context)) break;
             f.PendingRequest = context.RequestId;
-            f.NextDecision = Time + Settings.DecisionIntervalSeconds; count++;
+            f.NextDecision = Time + Math.Max(Settings.DecisionIntervalSeconds,Settings.Minds.RoutineInterval); count++;
         }
         return count;
     }
@@ -330,6 +340,7 @@ public sealed partial class SimulationWorld
             if(f.Held) continue;
             f.Hunger = Math.Clamp(f.Hunger + dt * .32f, 0, 100);
             f.Energy = Math.Clamp(f.Energy + dt * (f.Action == "sleep" ? 3 : -.14f), 0, 100);
+            if(f.Action=="meditate"&&(f.Hunger>75||f.Energy<25)){f.PendingRequest=null;f.Revision++;f.Action="wait";f.NextDecision=Time;f.LastIntent="I need to care for myself before reflecting further.";}
             if (f.Action == "sleep" && f.Energy >= 95) Finish(f);
             if (f.Action == "speak" && Time >= f.ActionUntil) Finish(f);
             if(f.ConversationPartnerId!=null)continue;

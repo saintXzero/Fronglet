@@ -34,14 +34,16 @@ public partial class FrongletApp
     private void BuildPauseMenu()
     {
         var shade=new ColorRect{Color=new(.02f,.06f,.05f,.82f)};shade.SetAnchorsAndOffsetsPreset(Control.LayoutPreset.FullRect);_gameUi.AddChild(shade);_menu=shade;
-        var panel=GameUi.Panel(new(448,70),new(544,760));shade.AddChild(panel);var box=new VBoxContainer();box.AddThemeConstantOverride("separation",12);panel.AddChild(box);
+        var panel=GameUi.Panel(new(448,70),new(544,760));shade.AddChild(panel);var scroll=new ScrollContainer{CustomMinimumSize=new(500,700),HorizontalScrollMode=ScrollContainer.ScrollMode.Disabled};panel.AddChild(scroll);var box=new VBoxContainer{SizeFlagsHorizontal=Control.SizeFlags.ExpandFill};box.AddThemeConstantOverride("separation",12);scroll.AddChild(box);
         box.AddChild(GameUi.Eyebrow("The clearing is resting"));box.AddChild(GameUi.Label("A moment, kept.",33));_menuMode=GameUi.Label("",13,GameUi.Muted);_menuMode.AutowrapMode=TextServer.AutowrapMode.WordSmart;_menuMode.CustomMinimumSize=new(495,52);box.AddChild(_menuMode);
         _enterButton=GameUi.Button("Return to the clearing",StartWorld,true);_enterButton.CustomMinimumSize=new(0,45);box.AddChild(_enterButton);
         var saves=new HBoxContainer();saves.AddThemeConstantOverride("separation",10);box.AddChild(saves);var save=GameUi.Button("Save this moment",SaveWorld);save.SizeFlagsHorizontal=Control.SizeFlags.ExpandFill;saves.AddChild(save);var rollback=GameUi.Button("Previous saves",()=>{if(_entry!=null)ShowBackups(_entry.Id);});rollback.TooltipText="Restore any of the last three saves. Your current moment is kept as a backup.";rollback.SizeFlagsHorizontal=Control.SizeFlags.ExpandFill;saves.AddChild(rollback);
         box.AddChild(GameUi.Eyebrow("World settings"));box.AddChild(GameUi.Button("Settings · gameplay, graphics and sound",ShowSettings));box.AddChild(GameUi.Button("Creature minds · models and API",ShowModels));box.AddChild(GameUi.Button("Voices and sound",ShowAudioSettings));
         box.AddChild(GameUi.Button("Communication performance test",ShowBenchmark));box.AddChild(new Control{CustomMinimumSize=new(0,8)});
+        box.AddChild(GameUi.Button("Calibrate Slow / Normal / Fast",ShowPlayCalibration));
+        box.AddChild(GameUi.Button("Inference permits and reflection",ShowMindLimits));
         box.AddChild(GameUi.Button("Save and return to your worlds",ReturnToHub));box.AddChild(GameUi.Button("Save and leave",RequestExit));
-        var foot=GameUi.Label("Time stands still while this menu is open.\nEach world remembers three previous saves.",13,GameUi.Muted);foot.AddThemeConstantOverride("line_spacing",5);box.AddChild(foot);
+        var foot=GameUi.Label("Fronglet v"+ProjectSettings.GetSetting("application/config/version","0.01").AsString()+"\nTime stands still while this menu is open.\nEach world remembers three previous saves.",13,GameUi.Muted);foot.AddThemeConstantOverride("line_spacing",5);box.AddChild(foot);
     }
     private void CloseTools(){_toolPanel.Visible=false;_openTools="";}
     private void ShowTools(string name)
@@ -80,7 +82,7 @@ public partial class FrongletApp
         Clear(_inspectorContents);_liveDetails=null;_needHealth=_needFood=_needEnergy=null;if(TryBuildEggInspector())return;var f=_world?.Creatures.Find(f=>f.Id==_selected);var b=_world?.Buildings.Find(b=>b.Id==_selectedBuilding);_inspector.Visible=f!=null||b!=null;if(!_inspector.Visible)return;if(b!=null){BuildBuildingInspector(b);return;}
         var header=new HBoxContainer();header.AddThemeConstantOverride("separation",12);header.AddChild(new FrongPortrait{Species=f!.Species,Hurt=f.Bleeding>0||f.IsDead});var identity=new VBoxContainer{SizeFlagsHorizontal=Control.SizeFlags.ExpandFill};identity.AddChild(GameUi.Eyebrow(f.Species+" Frong"));identity.AddChild(GameUi.Label(f.Name,23));identity.AddChild(GameUi.Label(f.IsDead?"Remembered":f.Held?"In your hands":f.Action.Replace('_',' '),13,GameUi.Muted));header.AddChild(identity);_inspectorContents.AddChild(header);
         var tabs=new HBoxContainer();tabs.AddThemeConstantOverride("separation",4);_inspectorContents.AddChild(tabs);
-        foreach(var tab in new[]{("overview","Life"),("relationships","Bonds"),("inventory","Items"),("mind","Mind"),("work","Work")}){string current=tab.Item1;var button=GameUi.Button(tab.Item2,()=>{_inspectorTab=current;RebuildInspector();},_inspectorTab==current);button.SizeFlagsHorizontal=Control.SizeFlags.ExpandFill;button.AddThemeFontSizeOverride("font_size",12);tabs.AddChild(button);}
+        foreach(var tab in new[]{("overview","Life"),("relationships","Bonds"),("inventory","Items"),("mind","Mind"),("journal","Events"),("work","Work")}){string current=tab.Item1;var button=GameUi.Button(tab.Item2,()=>{_inspectorTab=current;RebuildInspector();},_inspectorTab==current);button.SizeFlagsHorizontal=Control.SizeFlags.ExpandFill;button.AddThemeFontSizeOverride("font_size",12);tabs.AddChild(button);}
         switch(_inspectorTab)
         {
             case "overview":
@@ -90,6 +92,7 @@ public partial class FrongletApp
                 if(f.LastSpeech is {} speech&&f.SpeechUntil>_world!.Time){var speaking=GameUi.Panel(Vector2.Zero,new(0,0),"#304d3e");_inspectorContents.AddChild(speaking);var line=GameUi.Label(_translation?"“"+speech+"”":"mrr-iaow?",14,GameUi.Gold);line.AutowrapMode=TextServer.AutowrapMode.WordSmart;line.CustomMinimumSize=new(340,0);speaking.AddChild(line);}
                 _inspectorContents.AddChild(GameUi.Eyebrow("A moment remembered"));if(f.Memories.Count==0)AddWrapped("A quiet beginning. There are stories still to make.",13);foreach(var memory in f.Memories.TakeLast(2).Reverse())AddWrapped(_translation?memory.Text:"A memory · turn Translation on to read it.",13);break;
             case "relationships":
+                BuildInfluenceTree(f);
                 AddWrapped("Their own knowledge · hearing a report does not confirm a death.",12);
                 if(f.Relationships.Count==0&&f.Beliefs.Count==0)AddWrapped("A world full of strangers, for now. Conversations turn faces into friends.");
                 foreach(var id in f.Relationships.Keys.Concat(f.Beliefs.Keys).Distinct().OrderByDescending(id=>f.Relationships.GetValueOrDefault(id,50)))
@@ -101,6 +104,7 @@ public partial class FrongletApp
                 if(_relationship is {} partner){AddWrapped(_world!.BeliefSummary(f,partner),13);foreach(var memory in f.Memories.Where(m=>m.OtherId==partner).TakeLast(8).Reverse())AddWrapped(_translation?memory.Text:"A shared memory · turn Translation on to read it.",13);}break;
             case "inventory":BuildPersonalInventory(f);break;
             case "mind":BuildMindInspector(f);break;
+            case "journal":BuildObservationJournal(f);break;
             default:
                 AddWrapped("HOME  "+(_world!.Buildings.Find(b=>b.Id==f.HomeId)?.Kind??"not yet assigned")+"\nWORK  "+(string.IsNullOrEmpty(f.WorkRole)?"free to wander":f.WorkRole)+"\nTOOL  "+(string.IsNullOrEmpty(f.Tool)?"empty hands":f.Tool.Replace('_',' ')));
                 AddWrapped("Click a house or workplace to offer a place. Mark trees with World tools to make timber available.",13);break;
@@ -120,6 +124,11 @@ public partial class FrongletApp
     }
     private void BuildMindInspector(Frong f)
     {
+        _inspectorContents.AddChild(GameUi.Eyebrow("Last meditation"));AddWrapped(f.MeditationCount==0?"No completed reflection yet. A calm Frong will occasionally sit and review its own state.":$"{f.MeditationCount} reviews · {f.MeditationSummary}",12);
+        _inspectorContents.AddChild(GameUi.Eyebrow("Relevant memories found"));
+        if(f.RetrievedMemories.Count==0)AddWrapped("Relevant personal memories will appear when they consider someone nearby.",12);
+        foreach(var memory in f.RetrievedMemories)AddWrapped(memory.Key+" · "+memory.Text,12);
+        AddWrapped($"{_world!.ActiveTalkers}/{_settings.Minds.ActiveTalkers} talking · {_world.WaitingConversations.Count} waiting conversations · {_settings.Minds.InferencePermits} inference permits",12);
         AddWrapped("Senses · hearing 4 tiles across · vision 8 tiles ahead in a 90° cone. Pale blue dashes show hearing; the green sector shows vision.",12);
         _inspectorContents.AddChild(GameUi.Eyebrow("How they feel"));AddWrapped(char.ToUpper(f.Emotions.Dominant[0])+f.Emotions.Dominant[1..]+" · "+f.Emotions.Cause,14);
         _inspectorContents.AddChild(GameUi.Eyebrow("What matters now"));foreach(var motivation in f.Motivations.Take(2))AddWrapped(motivation.Goal+" · "+motivation.Reason,13);
@@ -146,9 +155,9 @@ public partial class FrongletApp
     private void UpdateInfo()
     {
         if(_world==null)return;var f=_world.Creatures.Find(f=>f.Id==_selected);_timeIcon.Badge=_paused?"II":_speed+"x";
-        if(f!=null&&_inspectorTab=="relationships")
+        if(f!=null&&(_inspectorTab=="relationships"||_inspectorTab=="journal"))
         {
-            string signature=f.Id+string.Join("|",f.Relationships.Keys.Concat(f.Beliefs.Keys).Distinct().Order().Select(id=>id+_world.BeliefSummary(f,id)+f.Relationships.GetValueOrDefault(id,50)));
+            string signature=f.Id.ToString()+f.EventJournal.Count+f.EventJournal.LastOrDefault()?.Id+string.Join("|",f.Relationships.Keys.Concat(f.Beliefs.Keys).Distinct().Order().Select(id=>id+_world.BeliefSummary(f,id)+f.Relationships.GetValueOrDefault(id,50)));
             if(_bondSignature!=signature){_bondSignature=signature;RebuildInspector();return;}
         }
         foreach(var pair in _toolbar){pair.Value.Active=_openTools==pair.Key||(_openTools==""&&(pair.Key=="hand"&&_tool is "hand" or "knife"||pair.Key=="tools"&&_tool=="trees"||pair.Key=="inventory"&&(_food||_tool=="item")||pair.Key=="buildings"&&SimulationWorld.BuildingKinds.Contains(_tool)));pair.Value.QueueRedraw();}
@@ -159,7 +168,7 @@ public partial class FrongletApp
     }
     private string _bondSignature="";
     private void ShowModels(){var window=new ModelSettingsWindow();AddChild(window);window.Initialize(_profiles,ApplyProfilesAsync,_lifetime.Token);GameUi.Popup(window,new(900,690));}
-    private void ShowBenchmark(){var window=new BenchmarkWindow();AddChild(window);window.Initialize(_profiles,ProjectSettings.GlobalizePath("user://benchmarks"),_lifetime.Token,_world.Creatures.Where(f=>!f.IsDead).Select(f=>new BenchmarkParticipant(f.Id,f.Name,f.ModelProfile)).ToArray());GameUi.Popup(window,new(940,720));}
+    private void ShowBenchmark(){var window=new BenchmarkWindow();AddChild(window);window.Initialize(_profiles,ProjectSettings.GlobalizePath("user://benchmarks"),_lifetime.Token,_world.Creatures.Where(f=>!f.IsDead).Select(f=>new BenchmarkParticipant(f.Id,f.Name,f.ModelProfile)).ToArray(),_settings.Minds.InferencePermits);GameUi.Popup(window,new(940,720));}
     private void ShowAudioSettings()
     {
         var dialog=new AcceptDialog{Title="Voices of the clearing",Theme=GameUi.CreateTheme()};AddChild(dialog);var box=new VBoxContainer{Position=new(20,20),Size=new(500,220)};box.AddThemeConstantOverride("separation",14);dialog.AddChild(box);

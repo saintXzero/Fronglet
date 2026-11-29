@@ -27,6 +27,14 @@ public static class BenchmarkProtocolChecks
                 "benchmark sums exact reported prompt, output and reasoning token usage");
         }
 
+        await using (var server = new BenchmarkStubServer())
+        {
+            var actors = Enumerable.Range(0,6).Select(i => new BenchmarkParticipant(Guid.NewGuid(), $"Limited-{i}",server.Profiles[i%2].RegistryId)).ToArray();
+            var report = await CommunicationBenchmark.RunForSetupAsync(server.Profiles, actors, inferencePermits: 1);
+            check(report.SuccessfulRequests == 12 && report.PeakClientHttpRequests == 1 && report.InferencePermitLimit == 1,
+                "current-setup benchmark shares the world's inference permit budget across both model profiles");
+        }
+
         await using (var server = new BenchmarkStubServer(missingUsage: true))
         {
             var report = await CommunicationBenchmark.RunAsync(server.Profiles, 4);

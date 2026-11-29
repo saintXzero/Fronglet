@@ -174,7 +174,7 @@ public sealed partial class SimulationWorld
     {
         var sender=AvailableOwner(senderId);var recipient=AvailableOwner(recipientId);
         if(sender==null||recipient==null||!NearOwners(sender,recipient)||!TransferItems(sender,recipient,kind,quantity))return false;
-        ChangeTradeBond(sender,recipient,1+recipient.Personality.Empathy,2);RememberExchange(sender,recipient,"I gave "+quantity+" "+kind+" to "+recipient.Name+".","I received "+quantity+" "+kind+" from "+sender.Name+".");return true;
+        ChangeTradeBond(sender,recipient,1+recipient.Personality.Empathy,2);RememberExchange(sender,recipient,"I gave "+quantity+" "+kind+" to "+recipient.Name+".","I received "+quantity+" "+kind+" from "+sender.Name+".");PublishEvent("gift",recipient.Position,recipient.Id,.3f,sender.Name+" gave "+quantity+" "+kind+" to "+recipient.Name+".",sender.Id);return true;
     }
     public TradeOffer? RequestItem(Guid requesterId,Guid recipientId,string kind,int quantity=1)=>ProposeTrade(requesterId,recipientId,"",0,kind,quantity);
     public TradeOffer? ProposeTrade(Guid senderId,Guid recipientId,string giveKind,int giveQuantity,string wantKind,int wantQuantity,double duration=20)
@@ -196,7 +196,7 @@ public sealed partial class SimulationWorld
         var from=sender.PersonalInventory.Copy();var to=recipient.PersonalInventory.Copy();
         if((offer.GiveQuantity>0&&!from.TryRemove(offer.GiveKind,offer.GiveQuantity))||(offer.WantQuantity>0&&!to.TryRemove(offer.WantKind,offer.WantQuantity))||(offer.WantQuantity>0&&!from.TryAdd(offer.WantKind,offer.WantQuantity))||(offer.GiveQuantity>0&&!to.TryAdd(offer.GiveKind,offer.GiveQuantity)))return false;
         sender.PersonalInventory.ReplaceWith(from);recipient.PersonalInventory.ReplaceWith(to);offer.Status="accepted";TrimTradeHistory();OwnershipChanged(sender,recipient);
-        ChangeTradeBond(sender,recipient,1,1);RememberExchange(sender,recipient,"I exchanged "+offer.Description+" with "+recipient.Name+".","I accepted "+sender.Name+"'s "+offer.Description+".");return true;
+        ChangeTradeBond(sender,recipient,1,1);RememberExchange(sender,recipient,"I exchanged "+offer.Description+" with "+recipient.Name+".","I accepted "+sender.Name+"'s "+offer.Description+".");PublishEvent("trade",sender.Position,sender.Id,.2f,sender.Name+" completed an exchange with "+recipient.Name+".",sender.Id);return true;
     }
     public bool RejectTrade(Guid recipientId,Guid offerId)
     {

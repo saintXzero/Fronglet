@@ -5,10 +5,10 @@ namespace Fronglet.UI;
 
 public partial class BenchmarkWindow : Window
 {
-    private RichTextLabel _results=null!;private Button _run=null!,_cancel=null!;private ModelProfile[] _profiles=[];private BenchmarkParticipant[] _participants=[];private string _directory="";private CancellationTokenSource? _runStop;private CancellationTokenSource _life=null!;private bool _closed;
-    public void Initialize(ModelProfile[] profiles,string resultDirectory,CancellationToken token,IReadOnlyList<BenchmarkParticipant>? participants=null)
+    private RichTextLabel _results=null!;private Button _run=null!,_cancel=null!;private ModelProfile[] _profiles=[];private BenchmarkParticipant[] _participants=[];private string _directory="";private CancellationTokenSource? _runStop;private CancellationTokenSource _life=null!;private bool _closed;private int? _inferencePermits;
+    public void Initialize(ModelProfile[] profiles,string resultDirectory,CancellationToken token,IReadOnlyList<BenchmarkParticipant>? participants=null,int? inferencePermits=null)
     {
-        _profiles=profiles;_participants=participants?.ToArray()??[];_directory=resultDirectory;_life=CancellationTokenSource.CreateLinkedTokenSource(token);Theme=GameUi.CreateTheme();Title="Fronglet · Test current setup";Size=new(940,720);MinSize=new(800,600);Transient=true;Exclusive=true;
+        _inferencePermits=inferencePermits;_profiles=profiles;_participants=participants?.ToArray()??[];_directory=resultDirectory;_life=CancellationTokenSource.CreateLinkedTokenSource(token);Theme=GameUi.CreateTheme();Title="Fronglet · Test current setup";Size=new(940,720);MinSize=new(800,600);Transient=true;Exclusive=true;
         var panel=GameUi.Panel(Vector2.Zero,Vector2.Zero,"#14352e");AddChild(panel);panel.SetAnchorsAndOffsetsPreset(Control.LayoutPreset.FullRect);var layout=new VBoxContainer();layout.AddThemeConstantOverride("separation",16);panel.AddChild(layout);
         layout.AddChild(GameUi.Label("Test this world’s minds",28));var intro=GameUi.Label(_participants.Length==0?"No living Frongs are available yet. Hatch the egg or load a populated world.":_participants.Length==1?"1 living Frong · generation probe\nA second Frong is needed to test communication.":$"{_participants.Length} living Frongs · actual assigned models · two message rounds",15,GameUi.Muted);intro.AutowrapMode=TextServer.AutowrapMode.WordSmart;layout.AddChild(intro);
         foreach(var group in _participants.GroupBy(p=>p.RegistryId)){var profile=profiles.FirstOrDefault(p=>p.RegistryId==group.Key);layout.AddChild(GameUi.Label($"{group.Count()} × {profile?.ApiModelId??group.Key}",14,GameUi.Gold));}
@@ -21,7 +21,7 @@ public partial class BenchmarkWindow : Window
         var progress=new Progress<BenchmarkProgress>(p=>{if(!_closed)_results.Text=$"{p.Phase}\nRequests finished: {p.Completed}/{p.Total}\nActive HTTP: {p.ActiveRequests}\nReported prompt tokens: {p.KnownPromptTokens}\nReported output tokens: {p.KnownOutputTokens}\n\nWaiting for the local models…";});
         try
         {
-            var result=await CommunicationBenchmark.RunForSetupAsync(_profiles,_participants,progress,_runStop.Token);string file=Path.Combine(_directory,$"current-setup-{_participants.Length}-{DateTime.UtcNow:yyyyMMdd-HHmmss-fff}.json");await Task.Run(()=>{Directory.CreateDirectory(_directory);File.WriteAllText(file,JsonSerializer.Serialize(result,new JsonSerializerOptions{WriteIndented=true}));});if(!_closed)_results.Text=result.ToSummary()+"\n\nDetailed report saved:\n"+file;
+            var result=await CommunicationBenchmark.RunForSetupAsync(_profiles,_participants,progress,_runStop.Token,_inferencePermits);string file=Path.Combine(_directory,$"current-setup-{_participants.Length}-{DateTime.UtcNow:yyyyMMdd-HHmmss-fff}.json");await Task.Run(()=>{Directory.CreateDirectory(_directory);File.WriteAllText(file,JsonSerializer.Serialize(result,new JsonSerializerOptions{WriteIndented=true}));});if(!_closed)_results.Text=result.ToSummary()+"\n\nDetailed report saved:\n"+file;
         }
         catch(Exception error){if(!_closed)_results.Text=error is OperationCanceledException?"Test canceled.":"Test failed: "+error.Message;}
         finally{if(!_closed){_run.Disabled=_participants.Length==0;_cancel.Disabled=true;}_runStop.Dispose();_runStop=null;}

@@ -82,7 +82,7 @@ public sealed partial class SimulationWorld
         }
         else
         {
-            if(session.Participants.Count>=Settings.MaxConversationParticipants)return false;
+            if(session.Participants.Count>=Settings.MaxConversationParticipants||ActiveTalkers>=Settings.Minds.ActiveTalkers)return false;
             session.Listeners.Remove(f.Id);session.Participants.Add(f.Id);session.Joining.Add(f.Id);session.HeardFrom.TryAdd(f.Id,session.Lines.Count);session.Summarized.Remove(f.Id);
             if(!session.HistoryParticipants.Contains(f.Id))session.HistoryParticipants.Add(f.Id);
             session.Seats[f.Id]=ChooseConversationSeat(session,f,false);EngageConversation(f);
@@ -119,6 +119,7 @@ public sealed partial class SimulationWorld
     private void EndConversationFor(Guid id,string reason)=>LeaveConversation(id,reason);
     private void StepConversations(float dt)
     {
+        StepConversationAdmission();
         foreach(var session in Conversations.ToArray())
         {
             foreach(var id in session.Participants.ToArray())
@@ -145,7 +146,12 @@ public sealed partial class SimulationWorld
             foreach(var id in session.Joining.ToArray())
             {
                 var joining=Creatures.Find(f=>f.Id==id);if(joining==null){session.Joining.Remove(id);continue;}
-                if(MoveToConversationSeat(joining,session.Seats[id],dt)){session.Joining.Remove(id);joining.FaceTarget=ConversationFace(session,joining);joining.LastIntent="Joined the conversation.";session.LastActivity=Time;}
+                if(MoveToConversationSeat(joining,session.Seats[id],dt))
+                {
+                    session.Joining.Remove(id);joining.FaceTarget=ConversationFace(session,joining);joining.LastIntent="Joined the conversation.";session.LastActivity=Time;
+                    if(session.Participants.Count>=3&&session.Lines.FirstOrDefault() is {} opening)
+                        foreach(var observer in Creatures.Where(f=>opening.HeardBy?.Contains(f.Id)==true&&CanSee(f,session.Center)))Notice(observer,"gathering:"+session.Id,session.Id,"group_organized",session.FirstId,session.Center,.2f,"I heard "+(Creatures.Find(f=>f.Id==session.FirstId)?.Name??"someone")+" open a conversation and saw others join.",true,session.FirstId);
+                }
             }
             foreach(var member in session.Participants.Select(id=>Creatures.Find(f=>f.Id==id)).OfType<Frong>())member.FaceTarget=ConversationFace(session,member);
             foreach(var id in session.Listeners.ToArray())
@@ -182,6 +188,12 @@ public sealed partial class SimulationWorld
     {
         var session=ConversationFor(speaker.Id,false);
         if(session==null||session.Phase!="talk"||Time<session.NextTurnAt||session.Joining.Contains(speaker.Id)||session.NextSpeakerId!=speaker.Id||decision.Action!="speak"||(decision.RecipientId is {} target&&(target==speaker.Id||!session.Contains(target)))||decision.Message is not{Length:>0 and <=120}){RejectedActions++;return false;}
+        if(RepeatedSpeech(speaker,decision.Message))
+        {
+            speaker.RepeatedReplies++;speaker.RepetitionHint="Your last proposed reply repeated an earlier sentence. Refer to a specific memory or ask a new follow-up.";speaker.LastIntent="Looking for something new to say.";speaker.Revision++;session.NextTurnAt=Time+.35;
+            if(speaker.RepeatedReplies>=2)LeaveConversation(speaker.Id,"paused after running out of new things to say");return false;
+        }
+        speaker.RepeatedReplies=0;speaker.RepetitionHint="";
         SayInSession(speaker,session,decision.Message,decision.RecipientId);speaker.Revision++;
         session.NextSpeakerId=SelectConversationSpeaker(session,decision.RecipientId);session.NextTurnAt=Time+.35;session.EndAt=Time+20;UpdateConversationPartners(session);return true;
     }
@@ -199,12 +211,14 @@ public sealed partial class SimulationWorld
         EncodeSpeech(speech);
         var line=new ConversationLine(speaker.Id,speech,Time,recipientId,Guid.NewGuid(),Creatures.Where(f=>f.Id==speaker.Id||CanHear(f,speaker.Position)).Select(f=>f.Id).ToList());speaker.LastSpeech=speech;speaker.SpeechUntil=Time+4.5;speaker.Action="converse";
         session.Lines.Add(line);session.LastSpeakerId=speaker.Id;session.LastSpoke[speaker.Id]=Time;session.LastActivity=Time;session.Topic=TopicFor(speech);
+        RememberAudibleSpeech(speaker,session,line);
+        NoticeSocialSignals(speaker,session,line);
         if(IsNoteworthyClaim(speech))
             foreach(var listener in Creatures.Where(f=>f.Id!=speaker.Id&&CanHear(f,speaker.Position)).ToArray())LearnReport(listener.Id,speaker.Id,speech,line.Id!.Value);
         SaveRevision++;
     }
     private static bool IsNoteworthyClaim(string text)=>new[]{"dead","died","hurt","danger","fire","found","food","fish","berries","help","need","avoid","killed","attack"}.Any(word=>text.Contains(word,StringComparison.OrdinalIgnoreCase));
-    private static string TopicFor(string text)=>text.Contains("fire",StringComparison.OrdinalIgnoreCase)||text.Contains("danger",StringComparison.OrdinalIgnoreCase)?"safety":text.Contains("dead",StringComparison.OrdinalIgnoreCase)||text.Contains("died",StringComparison.OrdinalIgnoreCase)?"a lost companion":new[]{"food","fish","berries","eat"}.Any(word=>text.Contains(word,StringComparison.OrdinalIgnoreCase))?"food":"the clearing";
+    private static string TopicFor(string text)=>new[]{"enjoy","prefer","favorite","like doing"}.Any(w=>text.Contains(w,StringComparison.OrdinalIgnoreCase))?"preferences":new[]{"plan","want to","learn","make a","build"}.Any(w=>text.Contains(w,StringComparison.OrdinalIgnoreCase))?"plans":text.Contains("fishing",StringComparison.OrdinalIgnoreCase)?"fishing":text.Contains("fire",StringComparison.OrdinalIgnoreCase)||text.Contains("danger",StringComparison.OrdinalIgnoreCase)?"safety":text.Contains("dead",StringComparison.OrdinalIgnoreCase)||text.Contains("died",StringComparison.OrdinalIgnoreCase)?"a lost companion":new[]{"food","fish","berries","eat"}.Any(word=>text.Contains(word,StringComparison.OrdinalIgnoreCase))?"food":"the clearing";
     private void WriteConversationSummary(ConversationState session,Frong self,string reason)
     {
         if(!session.Summarized.Add(self.Id))return;

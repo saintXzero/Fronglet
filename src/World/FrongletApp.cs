@@ -39,6 +39,7 @@ public partial class FrongletApp : Node2D
         try
         {
             GetTree().AutoAcceptQuit=false;
+            DisplayServer.WindowSetTitle("Fronglet v"+ProjectSettings.GetSetting("application/config/version","0.01").AsString());
             _settings=WorldSettings.Load(ProjectSettings.GlobalizePath("res://config/world.json"));
             _profiles=ModelConfigurationStore.Read(ProjectSettings.GlobalizePath("res://config"));
             _defaults=_settings;_defaultProfiles=_profiles;string preferencesPath=ProjectSettings.GlobalizePath("user://new-world-preferences.json");if(File.Exists(preferencesPath)){try{_defaults=WorldSettings.Load(preferencesPath);}catch(Exception e){GD.PushWarning("New world preferences ignored: "+e.Message);}}
@@ -95,7 +96,7 @@ public partial class FrongletApp : Node2D
             }
             else{_provider=new MockInferenceProvider();progress.Report(new("Mock","","Development cognition · no model or API loading"));}
             if(_exiting)return;
-            _cognition=new(_provider,_settings.Mode=="real"?_profiles.Sum(p=>p.ConcurrencyLimit):_settings.MockConcurrency,_settings.PopulationCap,_profiles.Max(p=>p.RequestTimeoutSeconds)*4+15);
+            _cognition=new(_provider,Math.Min(_settings.Minds.InferencePermits,_settings.Mode=="real"?_profiles.Sum(p=>p.ConcurrencyLimit):_settings.MockConcurrency),Math.Min(_settings.PopulationCap,_settings.Minds.InferencePermits*2),_profiles.Max(p=>p.RequestTimeoutSeconds)*(_settings.Minds.Planning=="off"?4:6)+15);
             _modelReady=true;_enterButton.Text="Return to world";
             _menuMode.Text=_settings.Mode=="real"?"Bionic connected · local models":"Mock development cognition";
             _status.Text=_entry!.Name+" · "+(_settings.Mode=="real"?"local models":"mock cognition");

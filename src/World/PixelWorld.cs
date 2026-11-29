@@ -265,7 +265,8 @@ public partial class PixelWorld : Node2D
         if(f.IsDead)DrawCorpse(f,anchor);
         else
         {
-            int frame=WalkFrame(pose.Walk,pose.Moving);Vector2 size=(f.Action=="sleep"?new Vector2(24,17):new Vector2(23,26))*lifeScale;
+            int frame=WalkFrame(pose.Walk,pose.Moving);Vector2 size=(f.Action=="sleep"?new Vector2(24,17):f.Action=="meditate"?new Vector2(23,20):new Vector2(23,26))*lifeScale;
+            if(f.Action=="meditate")DrawPolyline(Enumerable.Range(0,25).Select(i=>anchor+new Vector2(Mathf.Cos(i*Mathf.Tau/24)*12,Mathf.Sin(i*Mathf.Tau/24)*4)).ToArray(),new Color(.85f,.8f,.55f,.65f),1,true);
             string state=FrongExpression(f,pose);
             var texture=state.Length>0?_art[$"{f.Species}:{pose.Direction}:{state}"]:_art[$"{f.Species}:{pose.Direction}:{frame}"];
             float breath=!pose.Moving&&f.Action!="sleep"?MathF.Sin((float)_ambienceTime*2.2f+(f.Id.GetHashCode()&31))*.18f:0;
@@ -309,7 +310,7 @@ public partial class PixelWorld : Node2D
         if(f.Bleeding>0)return "hurt";
         if(f.Fear>40)return "fear";
         if(f.Sadness>48)return "sad";
-        if(f.Action=="sleep")return "sleep";
+        if(f.Action is "sleep" or "meditate")return "sleep";
         if(f.SpeechUntil>World.Time)return ((int)(_ambienceTime*7)%3)!=0?"talk":"happy";
         if(f.Action=="eat"&&!pose.Moving)return "eat";
         if(!pose.Moving&&f.Mood>70)return "happy";

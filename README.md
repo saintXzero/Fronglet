@@ -1,4 +1,8 @@
-# Fronglet
+# Fronglet v0.02
+
+Updates advance as v0.01, v0.02 and onward, with matching annotated Git tags. The version appears in the menu and window title. Public collaboration: https://github.com/saintXzero/Fronglet — see CONTRIBUTING.md for author labels and rollback.
+
+This update adds measured Slow / Normal / Fast presets, inference permits, queued conversations, personal memory retrieval, meditation, an Events journal and each Frong's subjective influence tree in Bonds. See [the cognition guide](docs/COGNITION_AND_CALIBRATION.md). Existing worlds receive additive defaults; calibration settings apply only when selected.
 
 Godot 4.7.2 .NET / C# artificial-life prototype for Windows x64.
 

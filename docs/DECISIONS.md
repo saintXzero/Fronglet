@@ -1,5 +1,13 @@
 # Decisions — 2026-11-28
 
+## Owner directions — v0.02, 2026-11-29
+
+- Publish the project publicly under saintXzero/Fronglet. This supersedes the earlier Desktop-only instruction. Keep AI changes attributable with `Codex (AI)` / `codex-ai@fronglet.invalid`; authentication remains the owner's account. Do not invent a personal AI GitHub account or rewrite old authors.
+- Finished updates advance by 0.01 with matching annotated tags; working commits do not each bump the release. v0.01 marks the prior stable baseline; this milestone is v0.02.
+- Use the owner's term **inference permits**. Population, conversation participants, client permits and backend prediction slots are different quantities. Meditation reserves two permits as one pending actor decision.
+- Subjective hierarchy impressions are allowed by the new owner direction; global political authority, orders and imposed social ranks remain outside this milestone.
+- Calibration does not apply itself. Native thinking requires observed reasoning plus completed workload; short retrieved-memory planning is an explicit fallback, not a hidden reinterpretation of reasoning.
+
 ## Latest gameplay and save-library revision
 
 - Schema v3 is the current save format: one independent GUID world directory, embedded model profiles, and three rotating prior commits. Rollback validates its target before rotation and preserves the exact live current point for roll-forward. Legacy imports are non-destructive and keep algorithm-1 water geography.
