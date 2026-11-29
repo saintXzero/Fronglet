@@ -1,0 +1,126 @@
+{
+  "Version": 1,
+  "NextId": 21,
+  "Words": [
+    {
+      "Id": 1,
+      "Text": "hello",
+      "Seed": 1262587042,
+      "SoundKey": "word-000001-4b418ca2"
+    },
+    {
+      "Id": 2,
+      "Text": "friend",
+      "Seed": 3294646749,
+      "SoundKey": "word-000002-c46051dd"
+    },
+    {
+      "Id": 3,
+      "Text": "come",
+      "Seed": 3454320552,
+      "SoundKey": "word-000003-cde4bfa8"
+    },
+    {
+      "Id": 4,
+      "Text": "see",
+      "Seed": 1325897422,
+      "SoundKey": "word-000004-4f0796ce"
+    },
+    {
+      "Id": 5,
+      "Text": "this",
+      "Seed": 2865973118,
+      "SoundKey": "word-000005-aad3477e"
+    },
+    {
+      "Id": 6,
+      "Text": "tree",
+      "Seed": 474846329,
+      "SoundKey": "word-000006-1c4d9479"
+    },
+    {
+      "Id": 7,
+      "Text": "we\u0027re",
+      "Seed": 3975472772,
+      "SoundKey": "word-000007-ecf4e684"
+    },
+    {
+      "Id": 8,
+      "Text": "bii-kru-pi",
+      "Seed": 3165310532,
+      "SoundKey": "word-000008-bcaace44"
+    },
+    {
+      "Id": 9,
+      "Text": "one",
+      "Seed": 2959171434,
+      "SoundKey": "word-000009-b0615f6a"
+    },
+    {
+      "Id": 10,
+      "Text": "two",
+      "Seed": 440017472,
+      "SoundKey": "word-000010-1a3a2240"
+    },
+    {
+      "Id": 11,
+      "Text": "three",
+      "Seed": 2421404093,
+      "SoundKey": "word-000011-9053b1bd"
+    },
+    {
+      "Id": 12,
+      "Text": "four",
+      "Seed": 360760276,
+      "SoundKey": "word-000012-1580c3d4"
+    },
+    {
+      "Id": 13,
+      "Text": "five",
+      "Seed": 3213555469,
+      "SoundKey": "word-000013-bf8af70d"
+    },
+    {
+      "Id": 14,
+      "Text": "six",
+      "Seed": 381803286,
+      "SoundKey": "word-000014-16c1db16"
+    },
+    {
+      "Id": 15,
+      "Text": "seven",
+      "Seed": 968222916,
+      "SoundKey": "word-000015-39b5e8c4"
+    },
+    {
+      "Id": 16,
+      "Text": "eight",
+      "Seed": 2713808071,
+      "SoundKey": "word-000016-a1c16cc7"
+    },
+    {
+      "Id": 17,
+      "Text": "nine",
+      "Seed": 296860145,
+      "SoundKey": "word-000017-11b1b9f1"
+    },
+    {
+      "Id": 18,
+      "Text": "ten",
+      "Seed": 2709694249,
+      "SoundKey": "word-000018-a182a729"
+    },
+    {
+      "Id": 19,
+      "Text": "eleven",
+      "Seed": 1991145674,
+      "SoundKey": "word-000019-76ae78ca"
+    },
+    {
+      "Id": 20,
+      "Text": "twelve",
+      "Seed": 2401892494,
+      "SoundKey": "word-000020-8f29f88e"
+    }
+  ]
+}

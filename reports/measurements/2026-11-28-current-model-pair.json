@@ -1,0 +1,2569 @@
+{
+  "description": "Read-only owner saved-profile probe; timeout increased from saved 30 to 90 seconds for diagnosis; default new reasoning allowance 2048; no saved settings modified.",
+  "saveName": "test 2 think",
+  "report": {
+    "StartedUtc": "2026-11-28T22:17:48.4941336+00:00",
+    "Participants": 2,
+    "PlannedRequests": 4,
+    "RequestsDispatched": 2,
+    "SuccessfulRequests": 0,
+    "FailedRequests": 2,
+    "SkippedRequests": 2,
+    "ParticipantsCommunicatingBothRounds": 0,
+    "SuccessfulPairedConversations": 0,
+    "PeakClientHttpRequests": 2,
+    "ElapsedSeconds": 90.0210902,
+    "MedianLatencyMs": null,
+    "P95LatencyMs": null,
+    "OutputTokensPerSecond": null,
+    "Tokens": {
+      "KnownPromptTokens": 167,
+      "KnownOutputTokens": 2228,
+      "KnownReasoningTokens": 2093,
+      "RequestsWithPromptUsage": 1,
+      "RequestsWithOutputUsage": 1,
+      "RequestsWithReasoningUsage": 1,
+      "DispatchedRequests": 2,
+      "TotalPromptTokens": null,
+      "TotalOutputTokens": null,
+      "TotalReasoningTokens": null
+    },
+    "WasCanceled": false,
+    "StopReason": "",
+    "BackendModels": [
+      {
+        "RegistryId": "ground-default",
+        "ApiModelId": "qwen3.5-4b",
+        "Endpoint": "http://127.0.0.1:1244/v1",
+        "ParallelPredictions": 4,
+        "ContextLength": 16128,
+        "KvCacheOnGpu": true,
+        "Status": "Loaded instance reported by native API."
+      },
+      {
+        "RegistryId": "sun-default",
+        "ApiModelId": "qwen/qwen3.5-9b",
+        "Endpoint": "http://127.0.0.1:1244/v1",
+        "ParallelPredictions": 4,
+        "ContextLength": 4096,
+        "KvCacheOnGpu": true,
+        "Status": "Loaded instance reported by native API."
+      }
+    ],
+    "GpuSamples": [
+      {
+        "ElapsedSeconds": 0.0532435,
+        "Index": 0,
+        "Name": "NVIDIA GeForce RTX 4070",
+        "UtilizationPercent": 2,
+        "UsedMemoryMiB": 7732,
+        "TotalMemoryMiB": 12282
+      },
+      {
+        "ElapsedSeconds": 0.3574982,
+        "Index": 0,
+        "Name": "NVIDIA GeForce RTX 4070",
+        "UtilizationPercent": 4,
+        "UsedMemoryMiB": 7778,
+        "TotalMemoryMiB": 12282
+      },
+      {
+        "ElapsedSeconds": 0.6591817,
+        "Index": 0,
+        "Name": "NVIDIA GeForce RTX 4070",
+        "UtilizationPercent": 93,
+        "UsedMemoryMiB": 7778,
+        "TotalMemoryMiB": 12282
+      },
+      {
+        "ElapsedSeconds": 0.9557741,
+        "Index": 0,
+        "Name": "NVIDIA GeForce RTX 4070",
+        "UtilizationPercent": 93,
+        "UsedMemoryMiB": 7778,
+        "TotalMemoryMiB": 12282
+      },
+      {
+        "ElapsedSeconds": 1.2574389,
+        "Index": 0,
+        "Name": "NVIDIA GeForce RTX 4070",
+        "UtilizationPercent": 93,
+        "UsedMemoryMiB": 7829,
+        "TotalMemoryMiB": 12282
+      },
+      {
+        "ElapsedSeconds": 1.5480027,
+        "Index": 0,
+        "Name": "NVIDIA GeForce RTX 4070",
+        "UtilizationPercent": 93,
+        "UsedMemoryMiB": 7829,
+        "TotalMemoryMiB": 12282
+      },
+      {
+        "ElapsedSeconds": 1.8419562,
+        "Index": 0,
+        "Name": "NVIDIA GeForce RTX 4070",
+        "UtilizationPercent": 93,
+        "UsedMemoryMiB": 7828,
+        "TotalMemoryMiB": 12282
+      },
+      {
+        "ElapsedSeconds": 2.1596008,
+        "Index": 0,
+        "Name": "NVIDIA GeForce RTX 4070",
+        "UtilizationPercent": 91,
+        "UsedMemoryMiB": 7796,
+        "TotalMemoryMiB": 12282
+      },
+      {
+        "ElapsedSeconds": 2.4616449,
+        "Index": 0,
+        "Name": "NVIDIA GeForce RTX 4070",
+        "UtilizationPercent": 91,
+        "UsedMemoryMiB": 7786,
+        "TotalMemoryMiB": 12282
+      },
+      {
+        "ElapsedSeconds": 2.759459,
+        "Index": 0,
+        "Name": "NVIDIA GeForce RTX 4070",
+        "UtilizationPercent": 92,
+        "UsedMemoryMiB": 7824,
+        "TotalMemoryMiB": 12282
+      },
+      {
+        "ElapsedSeconds": 3.0659789,
+        "Index": 0,
+        "Name": "NVIDIA GeForce RTX 4070",
+        "UtilizationPercent": 92,
+        "UsedMemoryMiB": 7825,
+        "TotalMemoryMiB": 12282
+      },
+      {
+        "ElapsedSeconds": 3.3632819,
+        "Index": 0,
+        "Name": "NVIDIA GeForce RTX 4070",
+        "UtilizationPercent": 92,
+        "UsedMemoryMiB": 7825,
+        "TotalMemoryMiB": 12282
+      },
+      {
+        "ElapsedSeconds": 3.6580131,
+        "Index": 0,
+        "Name": "NVIDIA GeForce RTX 4070",
+        "UtilizationPercent": 92,
+        "UsedMemoryMiB": 7826,
+        "TotalMemoryMiB": 12282
+      },
+      {
+        "ElapsedSeconds": 3.9569927,
+        "Index": 0,
+        "Name": "NVIDIA GeForce RTX 4070",
+        "UtilizationPercent": 92,
+        "UsedMemoryMiB": 7826,
+        "TotalMemoryMiB": 12282
+      },
+      {
+        "ElapsedSeconds": 4.2481201,
+        "Index": 0,
+        "Name": "NVIDIA GeForce RTX 4070",
+        "UtilizationPercent": 93,
+        "UsedMemoryMiB": 7826,
+        "TotalMemoryMiB": 12282
+      },
+      {
+        "ElapsedSeconds": 4.555837,
+        "Index": 0,
+        "Name": "NVIDIA GeForce RTX 4070",
+        "UtilizationPercent": 93,
+        "UsedMemoryMiB": 7826,
+        "TotalMemoryMiB": 12282
+      },
+      {
+        "ElapsedSeconds": 4.8524873,
+        "Index": 0,
+        "Name": "NVIDIA GeForce RTX 4070",
+        "UtilizationPercent": 93,
+        "UsedMemoryMiB": 7826,
+        "TotalMemoryMiB": 12282
+      },
+      {
+        "ElapsedSeconds": 5.1583012,
+        "Index": 0,
+        "Name": "NVIDIA GeForce RTX 4070",
+        "UtilizationPercent": 91,
+        "UsedMemoryMiB": 7826,
+        "TotalMemoryMiB": 12282
+      },
+      {
+        "ElapsedSeconds": 5.4609017,
+        "Index": 0,
+        "Name": "NVIDIA GeForce RTX 4070",
+        "UtilizationPercent": 91,
+        "UsedMemoryMiB": 7826,
+        "TotalMemoryMiB": 12282
+      },
+      {
+        "ElapsedSeconds": 5.7617354,
+        "Index": 0,
+        "Name": "NVIDIA GeForce RTX 4070",
+        "UtilizationPercent": 93,
+        "UsedMemoryMiB": 7826,
+        "TotalMemoryMiB": 12282
+      },
+      {
+        "ElapsedSeconds": 6.0645231,
+        "Index": 0,
+        "Name": "NVIDIA GeForce RTX 4070",
+        "UtilizationPercent": 93,
+        "UsedMemoryMiB": 7825,
+        "TotalMemoryMiB": 12282
+      },
+      {
+        "ElapsedSeconds": 6.3576562,
+        "Index": 0,
+        "Name": "NVIDIA GeForce RTX 4070",
+        "UtilizationPercent": 92,
+        "UsedMemoryMiB": 7810,
+        "TotalMemoryMiB": 12282
+      },
+      {
+        "ElapsedSeconds": 6.6635387,
+        "Index": 0,
+        "Name": "NVIDIA GeForce RTX 4070",
+        "UtilizationPercent": 93,
+        "UsedMemoryMiB": 7810,
+        "TotalMemoryMiB": 12282
+      },
+      {
+        "ElapsedSeconds": 6.9581117,
+        "Index": 0,
+        "Name": "NVIDIA GeForce RTX 4070",
+        "UtilizationPercent": 93,
+        "UsedMemoryMiB": 7810,
+        "TotalMemoryMiB": 12282
+      },
+      {
+        "ElapsedSeconds": 7.2552621,
+        "Index": 0,
+        "Name": "NVIDIA GeForce RTX 4070",
+        "UtilizationPercent": 92,
+        "UsedMemoryMiB": 7810,
+        "TotalMemoryMiB": 12282
+      },
+      {
+        "ElapsedSeconds": 7.5650778,
+        "Index": 0,
+        "Name": "NVIDIA GeForce RTX 4070",
+        "UtilizationPercent": 92,
+        "UsedMemoryMiB": 7811,
+        "TotalMemoryMiB": 12282
+      },
+      {
+        "ElapsedSeconds": 7.8613527,
+        "Index": 0,
+        "Name": "NVIDIA GeForce RTX 4070",
+        "UtilizationPercent": 93,
+        "UsedMemoryMiB": 7808,
+        "TotalMemoryMiB": 12282
+      },
+      {
+        "ElapsedSeconds": 8.1633656,
+        "Index": 0,
+        "Name": "NVIDIA GeForce RTX 4070",
+        "UtilizationPercent": 92,
+        "UsedMemoryMiB": 7808,
+        "TotalMemoryMiB": 12282
+      },
+      {
+        "ElapsedSeconds": 8.4693355,
+        "Index": 0,
+        "Name": "NVIDIA GeForce RTX 4070",
+        "UtilizationPercent": 92,
+        "UsedMemoryMiB": 7807,
+        "TotalMemoryMiB": 12282
+      },
+      {
+        "ElapsedSeconds": 8.7745607,
+        "Index": 0,
+        "Name": "NVIDIA GeForce RTX 4070",
+        "UtilizationPercent": 92,
+        "UsedMemoryMiB": 7809,
+        "TotalMemoryMiB": 12282
+      },
+      {
+        "ElapsedSeconds": 9.0633615,
+        "Index": 0,
+        "Name": "NVIDIA GeForce RTX 4070",
+        "UtilizationPercent": 92,
+        "UsedMemoryMiB": 7809,
+        "TotalMemoryMiB": 12282
+      },
+      {
+        "ElapsedSeconds": 9.3543944,
+        "Index": 0,
+        "Name": "NVIDIA GeForce RTX 4070",
+        "UtilizationPercent": 92,
+        "UsedMemoryMiB": 7809,
+        "TotalMemoryMiB": 12282
+      },
+      {
+        "ElapsedSeconds": 9.6608143,
+        "Index": 0,
+        "Name": "NVIDIA GeForce RTX 4070",
+        "UtilizationPercent": 93,
+        "UsedMemoryMiB": 7809,
+        "TotalMemoryMiB": 12282
+      },
+      {
+        "ElapsedSeconds": 9.9469784,
+        "Index": 0,
+        "Name": "NVIDIA GeForce RTX 4070",
+        "UtilizationPercent": 93,
+        "UsedMemoryMiB": 7809,
+        "TotalMemoryMiB": 12282
+      },
+      {
+        "ElapsedSeconds": 10.243209,
+        "Index": 0,
+        "Name": "NVIDIA GeForce RTX 4070",
+        "UtilizationPercent": 93,
+        "UsedMemoryMiB": 7809,
+        "TotalMemoryMiB": 12282
+      },
+      {
+        "ElapsedSeconds": 10.5434991,
+        "Index": 0,
+        "Name": "NVIDIA GeForce RTX 4070",
+        "UtilizationPercent": 93,
+        "UsedMemoryMiB": 7765,
+        "TotalMemoryMiB": 12282
+      },
+      {
+        "ElapsedSeconds": 10.857471,
+        "Index": 0,
+        "Name": "NVIDIA GeForce RTX 4070",
+        "UtilizationPercent": 92,
+        "UsedMemoryMiB": 7718,
+        "TotalMemoryMiB": 12282
+      },
+      {
+        "ElapsedSeconds": 11.1481548,
+        "Index": 0,
+        "Name": "NVIDIA GeForce RTX 4070",
+        "UtilizationPercent": 92,
+        "UsedMemoryMiB": 7718,
+        "TotalMemoryMiB": 12282
+      },
+      {
+        "ElapsedSeconds": 11.4554264,
+        "Index": 0,
+        "Name": "NVIDIA GeForce RTX 4070",
+        "UtilizationPercent": 92,
+        "UsedMemoryMiB": 7758,
+        "TotalMemoryMiB": 12282
+      },
+      {
+        "ElapsedSeconds": 11.7505917,
+        "Index": 0,
+        "Name": "NVIDIA GeForce RTX 4070",
+        "UtilizationPercent": 93,
+        "UsedMemoryMiB": 7759,
+        "TotalMemoryMiB": 12282
+      },
+      {
+        "ElapsedSeconds": 12.0515661,
+        "Index": 0,
+        "Name": "NVIDIA GeForce RTX 4070",
+        "UtilizationPercent": 93,
+        "UsedMemoryMiB": 7759,
+        "TotalMemoryMiB": 12282
+      },
+      {
+        "ElapsedSeconds": 12.3492361,
+        "Index": 0,
+        "Name": "NVIDIA GeForce RTX 4070",
+        "UtilizationPercent": 93,
+        "UsedMemoryMiB": 7759,
+        "TotalMemoryMiB": 12282
+      },
+      {
+        "ElapsedSeconds": 12.648531,
+        "Index": 0,
+        "Name": "NVIDIA GeForce RTX 4070",
+        "UtilizationPercent": 93,
+        "UsedMemoryMiB": 7807,
+        "TotalMemoryMiB": 12282
+      },
+      {
+        "ElapsedSeconds": 12.9550023,
+        "Index": 0,
+        "Name": "NVIDIA GeForce RTX 4070",
+        "UtilizationPercent": 93,
+        "UsedMemoryMiB": 7807,
+        "TotalMemoryMiB": 12282
+      },
+      {
+        "ElapsedSeconds": 13.2458313,
+        "Index": 0,
+        "Name": "NVIDIA GeForce RTX 4070",
+        "UtilizationPercent": 93,
+        "UsedMemoryMiB": 7807,
+        "TotalMemoryMiB": 12282
+      },
+      {
+        "ElapsedSeconds": 13.5452974,
+        "Index": 0,
+        "Name": "NVIDIA GeForce RTX 4070",
+        "UtilizationPercent": 93,
+        "UsedMemoryMiB": 7723,
+        "TotalMemoryMiB": 12282
+      },
+      {
+        "ElapsedSeconds": 13.8476414,
+        "Index": 0,
+        "Name": "NVIDIA GeForce RTX 4070",
+        "UtilizationPercent": 93,
+        "UsedMemoryMiB": 7718,
+        "TotalMemoryMiB": 12282
+      },
+      {
+        "ElapsedSeconds": 14.1792277,
+        "Index": 0,
+        "Name": "NVIDIA GeForce RTX 4070",
+        "UtilizationPercent": 92,
+        "UsedMemoryMiB": 7718,
+        "TotalMemoryMiB": 12282
+      },
+      {
+        "ElapsedSeconds": 14.4734563,
+        "Index": 0,
+        "Name": "NVIDIA GeForce RTX 4070",
+        "UtilizationPercent": 92,
+        "UsedMemoryMiB": 7718,
+        "TotalMemoryMiB": 12282
+      },
+      {
+        "ElapsedSeconds": 14.7745134,
+        "Index": 0,
+        "Name": "NVIDIA GeForce RTX 4070",
+        "UtilizationPercent": 92,
+        "UsedMemoryMiB": 7718,
+        "TotalMemoryMiB": 12282
+      },
+      {
+        "ElapsedSeconds": 15.072714,
+        "Index": 0,
+        "Name": "NVIDIA GeForce RTX 4070",
+        "UtilizationPercent": 92,
+        "UsedMemoryMiB": 7718,
+        "TotalMemoryMiB": 12282
+      },
+      {
+        "ElapsedSeconds": 15.3683404,
+        "Index": 0,
+        "Name": "NVIDIA GeForce RTX 4070",
+        "UtilizationPercent": 93,
+        "UsedMemoryMiB": 7718,
+        "TotalMemoryMiB": 12282
+      },
+      {
+        "ElapsedSeconds": 15.6637905,
+        "Index": 0,
+        "Name": "NVIDIA GeForce RTX 4070",
+        "UtilizationPercent": 93,
+        "UsedMemoryMiB": 7758,
+        "TotalMemoryMiB": 12282
+      },
+      {
+        "ElapsedSeconds": 15.9611785,
+        "Index": 0,
+        "Name": "NVIDIA GeForce RTX 4070",
+        "UtilizationPercent": 93,
+        "UsedMemoryMiB": 7758,
+        "TotalMemoryMiB": 12282
+      },
+      {
+        "ElapsedSeconds": 16.2570422,
+        "Index": 0,
+        "Name": "NVIDIA GeForce RTX 4070",
+        "UtilizationPercent": 93,
+        "UsedMemoryMiB": 7758,
+        "TotalMemoryMiB": 12282
+      },
+      {
+        "ElapsedSeconds": 16.5529377,
+        "Index": 0,
+        "Name": "NVIDIA GeForce RTX 4070",
+        "UtilizationPercent": 93,
+        "UsedMemoryMiB": 7806,
+        "TotalMemoryMiB": 12282
+      },
+      {
+        "ElapsedSeconds": 16.8542933,
+        "Index": 0,
+        "Name": "NVIDIA GeForce RTX 4070",
+        "UtilizationPercent": 91,
+        "UsedMemoryMiB": 7806,
+        "TotalMemoryMiB": 12282
+      },
+      {
+        "ElapsedSeconds": 17.1653947,
+        "Index": 0,
+        "Name": "NVIDIA GeForce RTX 4070",
+        "UtilizationPercent": 91,
+        "UsedMemoryMiB": 7806,
+        "TotalMemoryMiB": 12282
+      },
+      {
+        "ElapsedSeconds": 17.4623023,
+        "Index": 0,
+        "Name": "NVIDIA GeForce RTX 4070",
+        "UtilizationPercent": 91,
+        "UsedMemoryMiB": 7724,
+        "TotalMemoryMiB": 12282
+      },
+      {
+        "ElapsedSeconds": 17.7651798,
+        "Index": 0,
+        "Name": "NVIDIA GeForce RTX 4070",
+        "UtilizationPercent": 92,
+        "UsedMemoryMiB": 7720,
+        "TotalMemoryMiB": 12282
+      },
+      {
+        "ElapsedSeconds": 18.0753361,
+        "Index": 0,
+        "Name": "NVIDIA GeForce RTX 4070",
+        "UtilizationPercent": 92,
+        "UsedMemoryMiB": 7758,
+        "TotalMemoryMiB": 12282
+      },
+      {
+        "ElapsedSeconds": 18.3685627,
+        "Index": 0,
+        "Name": "NVIDIA GeForce RTX 4070",
+        "UtilizationPercent": 92,
+        "UsedMemoryMiB": 7760,
+        "TotalMemoryMiB": 12282
+      },
+      {
+        "ElapsedSeconds": 18.6606757,
+        "Index": 0,
+        "Name": "NVIDIA GeForce RTX 4070",
+        "UtilizationPercent": 92,
+        "UsedMemoryMiB": 7761,
+        "TotalMemoryMiB": 12282
+      },
+      {
+        "ElapsedSeconds": 18.9702231,
+        "Index": 0,
+        "Name": "NVIDIA GeForce RTX 4070",
+        "UtilizationPercent": 92,
+        "UsedMemoryMiB": 7762,
+        "TotalMemoryMiB": 12282
+      },
+      {
+        "ElapsedSeconds": 19.26096,
+        "Index": 0,
+        "Name": "NVIDIA GeForce RTX 4070",
+        "UtilizationPercent": 93,
+        "UsedMemoryMiB": 7762,
+        "TotalMemoryMiB": 12282
+      },
+      {
+        "ElapsedSeconds": 19.5569126,
+        "Index": 0,
+        "Name": "NVIDIA GeForce RTX 4070",
+        "UtilizationPercent": 93,
+        "UsedMemoryMiB": 7762,
+        "TotalMemoryMiB": 12282
+      },
+      {
+        "ElapsedSeconds": 19.8590093,
+        "Index": 0,
+        "Name": "NVIDIA GeForce RTX 4070",
+        "UtilizationPercent": 93,
+        "UsedMemoryMiB": 7762,
+        "TotalMemoryMiB": 12282
+      },
+      {
+        "ElapsedSeconds": 20.1661162,
+        "Index": 0,
+        "Name": "NVIDIA GeForce RTX 4070",
+        "UtilizationPercent": 93,
+        "UsedMemoryMiB": 7810,
+        "TotalMemoryMiB": 12282
+      },
+      {
+        "ElapsedSeconds": 20.4606881,
+        "Index": 0,
+        "Name": "NVIDIA GeForce RTX 4070",
+        "UtilizationPercent": 93,
+        "UsedMemoryMiB": 7810,
+        "TotalMemoryMiB": 12282
+      },
+      {
+        "ElapsedSeconds": 20.7552641,
+        "Index": 0,
+        "Name": "NVIDIA GeForce RTX 4070",
+        "UtilizationPercent": 92,
+        "UsedMemoryMiB": 7810,
+        "TotalMemoryMiB": 12282
+      },
+      {
+        "ElapsedSeconds": 21.0652145,
+        "Index": 0,
+        "Name": "NVIDIA GeForce RTX 4070",
+        "UtilizationPercent": 92,
+        "UsedMemoryMiB": 7810,
+        "TotalMemoryMiB": 12282
+      },
+      {
+        "ElapsedSeconds": 21.354449,
+        "Index": 0,
+        "Name": "NVIDIA GeForce RTX 4070",
+        "UtilizationPercent": 93,
+        "UsedMemoryMiB": 7810,
+        "TotalMemoryMiB": 12282
+      },
+      {
+        "ElapsedSeconds": 21.6483676,
+        "Index": 0,
+        "Name": "NVIDIA GeForce RTX 4070",
+        "UtilizationPercent": 93,
+        "UsedMemoryMiB": 7760,
+        "TotalMemoryMiB": 12282
+      },
+      {
+        "ElapsedSeconds": 21.9476589,
+        "Index": 0,
+        "Name": "NVIDIA GeForce RTX 4070",
+        "UtilizationPercent": 93,
+        "UsedMemoryMiB": 7719,
+        "TotalMemoryMiB": 12282
+      },
+      {
+        "ElapsedSeconds": 22.2569331,
+        "Index": 0,
+        "Name": "NVIDIA GeForce RTX 4070",
+        "UtilizationPercent": 93,
+        "UsedMemoryMiB": 7719,
+        "TotalMemoryMiB": 12282
+      },
+      {
+        "ElapsedSeconds": 22.5504667,
+        "Index": 0,
+        "Name": "NVIDIA GeForce RTX 4070",
+        "UtilizationPercent": 93,
+        "UsedMemoryMiB": 7719,
+        "TotalMemoryMiB": 12282
+      },
+      {
+        "ElapsedSeconds": 22.8492271,
+        "Index": 0,
+        "Name": "NVIDIA GeForce RTX 4070",
+        "UtilizationPercent": 92,
+        "UsedMemoryMiB": 7719,
+        "TotalMemoryMiB": 12282
+      },
+      {
+        "ElapsedSeconds": 23.1454258,
+        "Index": 0,
+        "Name": "NVIDIA GeForce RTX 4070",
+        "UtilizationPercent": 92,
+        "UsedMemoryMiB": 7758,
+        "TotalMemoryMiB": 12282
+      },
+      {
+        "ElapsedSeconds": 23.4435657,
+        "Index": 0,
+        "Name": "NVIDIA GeForce RTX 4070",
+        "UtilizationPercent": 93,
+        "UsedMemoryMiB": 7759,
+        "TotalMemoryMiB": 12282
+      },
+      {
+        "ElapsedSeconds": 23.7429103,
+        "Index": 0,
+        "Name": "NVIDIA GeForce RTX 4070",
+        "UtilizationPercent": 93,
+        "UsedMemoryMiB": 7759,
+        "TotalMemoryMiB": 12282
+      },
+      {
+        "ElapsedSeconds": 24.0378123,
+        "Index": 0,
+        "Name": "NVIDIA GeForce RTX 4070",
+        "UtilizationPercent": 93,
+        "UsedMemoryMiB": 7807,
+        "TotalMemoryMiB": 12282
+      },
+      {
+        "ElapsedSeconds": 24.3310076,
+        "Index": 0,
+        "Name": "NVIDIA GeForce RTX 4070",
+        "UtilizationPercent": 93,
+        "UsedMemoryMiB": 7807,
+        "TotalMemoryMiB": 12282
+      },
+      {
+        "ElapsedSeconds": 24.6313778,
+        "Index": 0,
+        "Name": "NVIDIA GeForce RTX 4070",
+        "UtilizationPercent": 93,
+        "UsedMemoryMiB": 7807,
+        "TotalMemoryMiB": 12282
+      },
+      {
+        "ElapsedSeconds": 24.9271539,
+        "Index": 0,
+        "Name": "NVIDIA GeForce RTX 4070",
+        "UtilizationPercent": 92,
+        "UsedMemoryMiB": 7807,
+        "TotalMemoryMiB": 12282
+      },
+      {
+        "ElapsedSeconds": 25.2273478,
+        "Index": 0,
+        "Name": "NVIDIA GeForce RTX 4070",
+        "UtilizationPercent": 93,
+        "UsedMemoryMiB": 7758,
+        "TotalMemoryMiB": 12282
+      },
+      {
+        "ElapsedSeconds": 25.5241159,
+        "Index": 0,
+        "Name": "NVIDIA GeForce RTX 4070",
+        "UtilizationPercent": 93,
+        "UsedMemoryMiB": 7718,
+        "TotalMemoryMiB": 12282
+      },
+      {
+        "ElapsedSeconds": 25.8253899,
+        "Index": 0,
+        "Name": "NVIDIA GeForce RTX 4070",
+        "UtilizationPercent": 92,
+        "UsedMemoryMiB": 7718,
+        "TotalMemoryMiB": 12282
+      },
+      {
+        "ElapsedSeconds": 26.1256516,
+        "Index": 0,
+        "Name": "NVIDIA GeForce RTX 4070",
+        "UtilizationPercent": 92,
+        "UsedMemoryMiB": 7718,
+        "TotalMemoryMiB": 12282
+      },
+      {
+        "ElapsedSeconds": 26.4214629,
+        "Index": 0,
+        "Name": "NVIDIA GeForce RTX 4070",
+        "UtilizationPercent": 92,
+        "UsedMemoryMiB": 7718,
+        "TotalMemoryMiB": 12282
+      },
+      {
+        "ElapsedSeconds": 26.7158953,
+        "Index": 0,
+        "Name": "NVIDIA GeForce RTX 4070",
+        "UtilizationPercent": 93,
+        "UsedMemoryMiB": 7718,
+        "TotalMemoryMiB": 12282
+      },
+      {
+        "ElapsedSeconds": 27.0093447,
+        "Index": 0,
+        "Name": "NVIDIA GeForce RTX 4070",
+        "UtilizationPercent": 93,
+        "UsedMemoryMiB": 7718,
+        "TotalMemoryMiB": 12282
+      },
+      {
+        "ElapsedSeconds": 27.3166427,
+        "Index": 0,
+        "Name": "NVIDIA GeForce RTX 4070",
+        "UtilizationPercent": 93,
+        "UsedMemoryMiB": 7758,
+        "TotalMemoryMiB": 12282
+      },
+      {
+        "ElapsedSeconds": 27.6301655,
+        "Index": 0,
+        "Name": "NVIDIA GeForce RTX 4070",
+        "UtilizationPercent": 93,
+        "UsedMemoryMiB": 7758,
+        "TotalMemoryMiB": 12282
+      },
+      {
+        "ElapsedSeconds": 27.9220321,
+        "Index": 0,
+        "Name": "NVIDIA GeForce RTX 4070",
+        "UtilizationPercent": 93,
+        "UsedMemoryMiB": 7758,
+        "TotalMemoryMiB": 12282
+      },
+      {
+        "ElapsedSeconds": 28.2289806,
+        "Index": 0,
+        "Name": "NVIDIA GeForce RTX 4070",
+        "UtilizationPercent": 93,
+        "UsedMemoryMiB": 7806,
+        "TotalMemoryMiB": 12282
+      },
+      {
+        "ElapsedSeconds": 28.5260324,
+        "Index": 0,
+        "Name": "NVIDIA GeForce RTX 4070",
+        "UtilizationPercent": 93,
+        "UsedMemoryMiB": 7806,
+        "TotalMemoryMiB": 12282
+      },
+      {
+        "ElapsedSeconds": 28.8252446,
+        "Index": 0,
+        "Name": "NVIDIA GeForce RTX 4070",
+        "UtilizationPercent": 93,
+        "UsedMemoryMiB": 7806,
+        "TotalMemoryMiB": 12282
+      },
+      {
+        "ElapsedSeconds": 29.1214624,
+        "Index": 0,
+        "Name": "NVIDIA GeForce RTX 4070",
+        "UtilizationPercent": 93,
+        "UsedMemoryMiB": 7764,
+        "TotalMemoryMiB": 12282
+      },
+      {
+        "ElapsedSeconds": 29.4183599,
+        "Index": 0,
+        "Name": "NVIDIA GeForce RTX 4070",
+        "UtilizationPercent": 92,
+        "UsedMemoryMiB": 7717,
+        "TotalMemoryMiB": 12282
+      },
+      {
+        "ElapsedSeconds": 29.7289729,
+        "Index": 0,
+        "Name": "NVIDIA GeForce RTX 4070",
+        "UtilizationPercent": 93,
+        "UsedMemoryMiB": 7717,
+        "TotalMemoryMiB": 12282
+      },
+      {
+        "ElapsedSeconds": 30.0256071,
+        "Index": 0,
+        "Name": "NVIDIA GeForce RTX 4070",
+        "UtilizationPercent": 93,
+        "UsedMemoryMiB": 7717,
+        "TotalMemoryMiB": 12282
+      },
+      {
+        "ElapsedSeconds": 30.3384693,
+        "Index": 0,
+        "Name": "NVIDIA GeForce RTX 4070",
+        "UtilizationPercent": 91,
+        "UsedMemoryMiB": 7717,
+        "TotalMemoryMiB": 12282
+      },
+      {
+        "ElapsedSeconds": 30.639475,
+        "Index": 0,
+        "Name": "NVIDIA GeForce RTX 4070",
+        "UtilizationPercent": 91,
+        "UsedMemoryMiB": 7717,
+        "TotalMemoryMiB": 12282
+      },
+      {
+        "ElapsedSeconds": 30.9353862,
+        "Index": 0,
+        "Name": "NVIDIA GeForce RTX 4070",
+        "UtilizationPercent": 92,
+        "UsedMemoryMiB": 7720,
+        "TotalMemoryMiB": 12282
+      },
+      {
+        "ElapsedSeconds": 31.2386593,
+        "Index": 0,
+        "Name": "NVIDIA GeForce RTX 4070",
+        "UtilizationPercent": 93,
+        "UsedMemoryMiB": 7760,
+        "TotalMemoryMiB": 12282
+      },
+      {
+        "ElapsedSeconds": 31.5523625,
+        "Index": 0,
+        "Name": "NVIDIA GeForce RTX 4070",
+        "UtilizationPercent": 93,
+        "UsedMemoryMiB": 7760,
+        "TotalMemoryMiB": 12282
+      },
+      {
+        "ElapsedSeconds": 31.8556725,
+        "Index": 0,
+        "Name": "NVIDIA GeForce RTX 4070",
+        "UtilizationPercent": 2,
+        "UsedMemoryMiB": 7760,
+        "TotalMemoryMiB": 12282
+      },
+      {
+        "ElapsedSeconds": 32.1672704,
+        "Index": 0,
+        "Name": "NVIDIA GeForce RTX 4070",
+        "UtilizationPercent": 2,
+        "UsedMemoryMiB": 7808,
+        "TotalMemoryMiB": 12282
+      },
+      {
+        "ElapsedSeconds": 32.4663084,
+        "Index": 0,
+        "Name": "NVIDIA GeForce RTX 4070",
+        "UtilizationPercent": 2,
+        "UsedMemoryMiB": 7808,
+        "TotalMemoryMiB": 12282
+      },
+      {
+        "ElapsedSeconds": 32.7703916,
+        "Index": 0,
+        "Name": "NVIDIA GeForce RTX 4070",
+        "UtilizationPercent": 2,
+        "UsedMemoryMiB": 7808,
+        "TotalMemoryMiB": 12282
+      },
+      {
+        "ElapsedSeconds": 33.0750138,
+        "Index": 0,
+        "Name": "NVIDIA GeForce RTX 4070",
+        "UtilizationPercent": 2,
+        "UsedMemoryMiB": 7808,
+        "TotalMemoryMiB": 12282
+      },
+      {
+        "ElapsedSeconds": 33.3833074,
+        "Index": 0,
+        "Name": "NVIDIA GeForce RTX 4070",
+        "UtilizationPercent": 2,
+        "UsedMemoryMiB": 7822,
+        "TotalMemoryMiB": 12282
+      },
+      {
+        "ElapsedSeconds": 33.6983091,
+        "Index": 0,
+        "Name": "NVIDIA GeForce RTX 4070",
+        "UtilizationPercent": 7,
+        "UsedMemoryMiB": 7874,
+        "TotalMemoryMiB": 12282
+      },
+      {
+        "ElapsedSeconds": 33.9876464,
+        "Index": 0,
+        "Name": "NVIDIA GeForce RTX 4070",
+        "UtilizationPercent": 7,
+        "UsedMemoryMiB": 7880,
+        "TotalMemoryMiB": 12282
+      },
+      {
+        "ElapsedSeconds": 34.2820046,
+        "Index": 0,
+        "Name": "NVIDIA GeForce RTX 4070",
+        "UtilizationPercent": 8,
+        "UsedMemoryMiB": 7881,
+        "TotalMemoryMiB": 12282
+      },
+      {
+        "ElapsedSeconds": 34.5898328,
+        "Index": 0,
+        "Name": "NVIDIA GeForce RTX 4070",
+        "UtilizationPercent": 8,
+        "UsedMemoryMiB": 7881,
+        "TotalMemoryMiB": 12282
+      },
+      {
+        "ElapsedSeconds": 34.8861277,
+        "Index": 0,
+        "Name": "NVIDIA GeForce RTX 4070",
+        "UtilizationPercent": 4,
+        "UsedMemoryMiB": 7881,
+        "TotalMemoryMiB": 12282
+      },
+      {
+        "ElapsedSeconds": 35.180605,
+        "Index": 0,
+        "Name": "NVIDIA GeForce RTX 4070",
+        "UtilizationPercent": 19,
+        "UsedMemoryMiB": 7881,
+        "TotalMemoryMiB": 12282
+      },
+      {
+        "ElapsedSeconds": 35.4916592,
+        "Index": 0,
+        "Name": "NVIDIA GeForce RTX 4070",
+        "UtilizationPercent": 19,
+        "UsedMemoryMiB": 7881,
+        "TotalMemoryMiB": 12282
+      },
+      {
+        "ElapsedSeconds": 35.7892723,
+        "Index": 0,
+        "Name": "NVIDIA GeForce RTX 4070",
+        "UtilizationPercent": 11,
+        "UsedMemoryMiB": 7881,
+        "TotalMemoryMiB": 12282
+      },
+      {
+        "ElapsedSeconds": 36.0949888,
+        "Index": 0,
+        "Name": "NVIDIA GeForce RTX 4070",
+        "UtilizationPercent": 11,
+        "UsedMemoryMiB": 7881,
+        "TotalMemoryMiB": 12282
+      },
+      {
+        "ElapsedSeconds": 36.3971769,
+        "Index": 0,
+        "Name": "NVIDIA GeForce RTX 4070",
+        "UtilizationPercent": 18,
+        "UsedMemoryMiB": 7881,
+        "TotalMemoryMiB": 12282
+      },
+      {
+        "ElapsedSeconds": 36.6914693,
+        "Index": 0,
+        "Name": "NVIDIA GeForce RTX 4070",
+        "UtilizationPercent": 6,
+        "UsedMemoryMiB": 7881,
+        "TotalMemoryMiB": 12282
+      },
+      {
+        "ElapsedSeconds": 36.9901486,
+        "Index": 0,
+        "Name": "NVIDIA GeForce RTX 4070",
+        "UtilizationPercent": 6,
+        "UsedMemoryMiB": 7881,
+        "TotalMemoryMiB": 12282
+      },
+      {
+        "ElapsedSeconds": 37.2796884,
+        "Index": 0,
+        "Name": "NVIDIA GeForce RTX 4070",
+        "UtilizationPercent": 5,
+        "UsedMemoryMiB": 7881,
+        "TotalMemoryMiB": 12282
+      },
+      {
+        "ElapsedSeconds": 37.5842737,
+        "Index": 0,
+        "Name": "NVIDIA GeForce RTX 4070",
+        "UtilizationPercent": 5,
+        "UsedMemoryMiB": 7881,
+        "TotalMemoryMiB": 12282
+      },
+      {
+        "ElapsedSeconds": 37.8939428,
+        "Index": 0,
+        "Name": "NVIDIA GeForce RTX 4070",
+        "UtilizationPercent": 29,
+        "UsedMemoryMiB": 7881,
+        "TotalMemoryMiB": 12282
+      },
+      {
+        "ElapsedSeconds": 38.1820284,
+        "Index": 0,
+        "Name": "NVIDIA GeForce RTX 4070",
+        "UtilizationPercent": 5,
+        "UsedMemoryMiB": 7865,
+        "TotalMemoryMiB": 12282
+      },
+      {
+        "ElapsedSeconds": 38.4841761,
+        "Index": 0,
+        "Name": "NVIDIA GeForce RTX 4070",
+        "UtilizationPercent": 5,
+        "UsedMemoryMiB": 7846,
+        "TotalMemoryMiB": 12282
+      },
+      {
+        "ElapsedSeconds": 38.785257,
+        "Index": 0,
+        "Name": "NVIDIA GeForce RTX 4070",
+        "UtilizationPercent": 17,
+        "UsedMemoryMiB": 7846,
+        "TotalMemoryMiB": 12282
+      },
+      {
+        "ElapsedSeconds": 39.0804619,
+        "Index": 0,
+        "Name": "NVIDIA GeForce RTX 4070",
+        "UtilizationPercent": 17,
+        "UsedMemoryMiB": 7846,
+        "TotalMemoryMiB": 12282
+      },
+      {
+        "ElapsedSeconds": 39.3756649,
+        "Index": 0,
+        "Name": "NVIDIA GeForce RTX 4070",
+        "UtilizationPercent": 14,
+        "UsedMemoryMiB": 7847,
+        "TotalMemoryMiB": 12282
+      },
+      {
+        "ElapsedSeconds": 39.6657656,
+        "Index": 0,
+        "Name": "NVIDIA GeForce RTX 4070",
+        "UtilizationPercent": 15,
+        "UsedMemoryMiB": 7847,
+        "TotalMemoryMiB": 12282
+      },
+      {
+        "ElapsedSeconds": 39.9618689,
+        "Index": 0,
+        "Name": "NVIDIA GeForce RTX 4070",
+        "UtilizationPercent": 15,
+        "UsedMemoryMiB": 7847,
+        "TotalMemoryMiB": 12282
+      },
+      {
+        "ElapsedSeconds": 40.2550391,
+        "Index": 0,
+        "Name": "NVIDIA GeForce RTX 4070",
+        "UtilizationPercent": 11,
+        "UsedMemoryMiB": 7847,
+        "TotalMemoryMiB": 12282
+      },
+      {
+        "ElapsedSeconds": 40.5603252,
+        "Index": 0,
+        "Name": "NVIDIA GeForce RTX 4070",
+        "UtilizationPercent": 11,
+        "UsedMemoryMiB": 7847,
+        "TotalMemoryMiB": 12282
+      },
+      {
+        "ElapsedSeconds": 40.8732516,
+        "Index": 0,
+        "Name": "NVIDIA GeForce RTX 4070",
+        "UtilizationPercent": 12,
+        "UsedMemoryMiB": 7879,
+        "TotalMemoryMiB": 12282
+      },
+      {
+        "ElapsedSeconds": 41.1722196,
+        "Index": 0,
+        "Name": "NVIDIA GeForce RTX 4070",
+        "UtilizationPercent": 12,
+        "UsedMemoryMiB": 7879,
+        "TotalMemoryMiB": 12282
+      },
+      {
+        "ElapsedSeconds": 41.4688365,
+        "Index": 0,
+        "Name": "NVIDIA GeForce RTX 4070",
+        "UtilizationPercent": 12,
+        "UsedMemoryMiB": 7879,
+        "TotalMemoryMiB": 12282
+      },
+      {
+        "ElapsedSeconds": 41.7650192,
+        "Index": 0,
+        "Name": "NVIDIA GeForce RTX 4070",
+        "UtilizationPercent": 6,
+        "UsedMemoryMiB": 7879,
+        "TotalMemoryMiB": 12282
+      },
+      {
+        "ElapsedSeconds": 42.0597079,
+        "Index": 0,
+        "Name": "NVIDIA GeForce RTX 4070",
+        "UtilizationPercent": 6,
+        "UsedMemoryMiB": 7879,
+        "TotalMemoryMiB": 12282
+      },
+      {
+        "ElapsedSeconds": 42.3757048,
+        "Index": 0,
+        "Name": "NVIDIA GeForce RTX 4070",
+        "UtilizationPercent": 5,
+        "UsedMemoryMiB": 7879,
+        "TotalMemoryMiB": 12282
+      },
+      {
+        "ElapsedSeconds": 42.6860087,
+        "Index": 0,
+        "Name": "NVIDIA GeForce RTX 4070",
+        "UtilizationPercent": 13,
+        "UsedMemoryMiB": 7878,
+        "TotalMemoryMiB": 12282
+      },
+      {
+        "ElapsedSeconds": 42.9905432,
+        "Index": 0,
+        "Name": "NVIDIA GeForce RTX 4070",
+        "UtilizationPercent": 13,
+        "UsedMemoryMiB": 7833,
+        "TotalMemoryMiB": 12282
+      },
+      {
+        "ElapsedSeconds": 43.309571,
+        "Index": 0,
+        "Name": "NVIDIA GeForce RTX 4070",
+        "UtilizationPercent": 24,
+        "UsedMemoryMiB": 7808,
+        "TotalMemoryMiB": 12282
+      },
+      {
+        "ElapsedSeconds": 43.6239152,
+        "Index": 0,
+        "Name": "NVIDIA GeForce RTX 4070",
+        "UtilizationPercent": 24,
+        "UsedMemoryMiB": 7809,
+        "TotalMemoryMiB": 12282
+      },
+      {
+        "ElapsedSeconds": 43.9327522,
+        "Index": 0,
+        "Name": "NVIDIA GeForce RTX 4070",
+        "UtilizationPercent": 24,
+        "UsedMemoryMiB": 7809,
+        "TotalMemoryMiB": 12282
+      },
+      {
+        "ElapsedSeconds": 44.249451,
+        "Index": 0,
+        "Name": "NVIDIA GeForce RTX 4070",
+        "UtilizationPercent": 27,
+        "UsedMemoryMiB": 7809,
+        "TotalMemoryMiB": 12282
+      },
+      {
+        "ElapsedSeconds": 44.5407251,
+        "Index": 0,
+        "Name": "NVIDIA GeForce RTX 4070",
+        "UtilizationPercent": 27,
+        "UsedMemoryMiB": 7809,
+        "TotalMemoryMiB": 12282
+      },
+      {
+        "ElapsedSeconds": 44.8521692,
+        "Index": 0,
+        "Name": "NVIDIA GeForce RTX 4070",
+        "UtilizationPercent": 25,
+        "UsedMemoryMiB": 7809,
+        "TotalMemoryMiB": 12282
+      },
+      {
+        "ElapsedSeconds": 45.1638967,
+        "Index": 0,
+        "Name": "NVIDIA GeForce RTX 4070",
+        "UtilizationPercent": 11,
+        "UsedMemoryMiB": 7809,
+        "TotalMemoryMiB": 12282
+      },
+      {
+        "ElapsedSeconds": 45.4757203,
+        "Index": 0,
+        "Name": "NVIDIA GeForce RTX 4070",
+        "UtilizationPercent": 11,
+        "UsedMemoryMiB": 7809,
+        "TotalMemoryMiB": 12282
+      },
+      {
+        "ElapsedSeconds": 45.7903733,
+        "Index": 0,
+        "Name": "NVIDIA GeForce RTX 4070",
+        "UtilizationPercent": 12,
+        "UsedMemoryMiB": 7811,
+        "TotalMemoryMiB": 12282
+      },
+      {
+        "ElapsedSeconds": 46.0976679,
+        "Index": 0,
+        "Name": "NVIDIA GeForce RTX 4070",
+        "UtilizationPercent": 12,
+        "UsedMemoryMiB": 7811,
+        "TotalMemoryMiB": 12282
+      },
+      {
+        "ElapsedSeconds": 46.3960903,
+        "Index": 0,
+        "Name": "NVIDIA GeForce RTX 4070",
+        "UtilizationPercent": 40,
+        "UsedMemoryMiB": 7811,
+        "TotalMemoryMiB": 12282
+      },
+      {
+        "ElapsedSeconds": 46.6855337,
+        "Index": 0,
+        "Name": "NVIDIA GeForce RTX 4070",
+        "UtilizationPercent": 4,
+        "UsedMemoryMiB": 7811,
+        "TotalMemoryMiB": 12282
+      },
+      {
+        "ElapsedSeconds": 46.9837667,
+        "Index": 0,
+        "Name": "NVIDIA GeForce RTX 4070",
+        "UtilizationPercent": 4,
+        "UsedMemoryMiB": 7811,
+        "TotalMemoryMiB": 12282
+      },
+      {
+        "ElapsedSeconds": 47.2928729,
+        "Index": 0,
+        "Name": "NVIDIA GeForce RTX 4070",
+        "UtilizationPercent": 5,
+        "UsedMemoryMiB": 7811,
+        "TotalMemoryMiB": 12282
+      },
+      {
+        "ElapsedSeconds": 47.5821237,
+        "Index": 0,
+        "Name": "NVIDIA GeForce RTX 4070",
+        "UtilizationPercent": 5,
+        "UsedMemoryMiB": 7811,
+        "TotalMemoryMiB": 12282
+      },
+      {
+        "ElapsedSeconds": 47.8852315,
+        "Index": 0,
+        "Name": "NVIDIA GeForce RTX 4070",
+        "UtilizationPercent": 13,
+        "UsedMemoryMiB": 7811,
+        "TotalMemoryMiB": 12282
+      },
+      {
+        "ElapsedSeconds": 48.1746517,
+        "Index": 0,
+        "Name": "NVIDIA GeForce RTX 4070",
+        "UtilizationPercent": 13,
+        "UsedMemoryMiB": 7772,
+        "TotalMemoryMiB": 12282
+      },
+      {
+        "ElapsedSeconds": 48.48361,
+        "Index": 0,
+        "Name": "NVIDIA GeForce RTX 4070",
+        "UtilizationPercent": 13,
+        "UsedMemoryMiB": 7773,
+        "TotalMemoryMiB": 12282
+      },
+      {
+        "ElapsedSeconds": 48.7712572,
+        "Index": 0,
+        "Name": "NVIDIA GeForce RTX 4070",
+        "UtilizationPercent": 15,
+        "UsedMemoryMiB": 7773,
+        "TotalMemoryMiB": 12282
+      },
+      {
+        "ElapsedSeconds": 49.0651091,
+        "Index": 0,
+        "Name": "NVIDIA GeForce RTX 4070",
+        "UtilizationPercent": 15,
+        "UsedMemoryMiB": 7773,
+        "TotalMemoryMiB": 12282
+      },
+      {
+        "ElapsedSeconds": 49.3612727,
+        "Index": 0,
+        "Name": "NVIDIA GeForce RTX 4070",
+        "UtilizationPercent": 9,
+        "UsedMemoryMiB": 7773,
+        "TotalMemoryMiB": 12282
+      },
+      {
+        "ElapsedSeconds": 49.655272,
+        "Index": 0,
+        "Name": "NVIDIA GeForce RTX 4070",
+        "UtilizationPercent": 8,
+        "UsedMemoryMiB": 7805,
+        "TotalMemoryMiB": 12282
+      },
+      {
+        "ElapsedSeconds": 49.9477419,
+        "Index": 0,
+        "Name": "NVIDIA GeForce RTX 4070",
+        "UtilizationPercent": 8,
+        "UsedMemoryMiB": 7805,
+        "TotalMemoryMiB": 12282
+      },
+      {
+        "ElapsedSeconds": 50.2492667,
+        "Index": 0,
+        "Name": "NVIDIA GeForce RTX 4070",
+        "UtilizationPercent": 7,
+        "UsedMemoryMiB": 7805,
+        "TotalMemoryMiB": 12282
+      },
+      {
+        "ElapsedSeconds": 50.5641021,
+        "Index": 0,
+        "Name": "NVIDIA GeForce RTX 4070",
+        "UtilizationPercent": 7,
+        "UsedMemoryMiB": 7809,
+        "TotalMemoryMiB": 12282
+      },
+      {
+        "ElapsedSeconds": 50.857432,
+        "Index": 0,
+        "Name": "NVIDIA GeForce RTX 4070",
+        "UtilizationPercent": 27,
+        "UsedMemoryMiB": 7811,
+        "TotalMemoryMiB": 12282
+      },
+      {
+        "ElapsedSeconds": 51.1643583,
+        "Index": 0,
+        "Name": "NVIDIA GeForce RTX 4070",
+        "UtilizationPercent": 11,
+        "UsedMemoryMiB": 7811,
+        "TotalMemoryMiB": 12282
+      },
+      {
+        "ElapsedSeconds": 51.4600973,
+        "Index": 0,
+        "Name": "NVIDIA GeForce RTX 4070",
+        "UtilizationPercent": 11,
+        "UsedMemoryMiB": 7810,
+        "TotalMemoryMiB": 12282
+      },
+      {
+        "ElapsedSeconds": 51.7509397,
+        "Index": 0,
+        "Name": "NVIDIA GeForce RTX 4070",
+        "UtilizationPercent": 9,
+        "UsedMemoryMiB": 7849,
+        "TotalMemoryMiB": 12282
+      },
+      {
+        "ElapsedSeconds": 52.045627,
+        "Index": 0,
+        "Name": "NVIDIA GeForce RTX 4070",
+        "UtilizationPercent": 9,
+        "UsedMemoryMiB": 7849,
+        "TotalMemoryMiB": 12282
+      },
+      {
+        "ElapsedSeconds": 52.3396589,
+        "Index": 0,
+        "Name": "NVIDIA GeForce RTX 4070",
+        "UtilizationPercent": 10,
+        "UsedMemoryMiB": 7850,
+        "TotalMemoryMiB": 12282
+      },
+      {
+        "ElapsedSeconds": 52.6389252,
+        "Index": 0,
+        "Name": "NVIDIA GeForce RTX 4070",
+        "UtilizationPercent": 10,
+        "UsedMemoryMiB": 7850,
+        "TotalMemoryMiB": 12282
+      },
+      {
+        "ElapsedSeconds": 52.9505483,
+        "Index": 0,
+        "Name": "NVIDIA GeForce RTX 4070",
+        "UtilizationPercent": 16,
+        "UsedMemoryMiB": 7850,
+        "TotalMemoryMiB": 12282
+      },
+      {
+        "ElapsedSeconds": 53.251926,
+        "Index": 0,
+        "Name": "NVIDIA GeForce RTX 4070",
+        "UtilizationPercent": 11,
+        "UsedMemoryMiB": 7850,
+        "TotalMemoryMiB": 12282
+      },
+      {
+        "ElapsedSeconds": 53.5566696,
+        "Index": 0,
+        "Name": "NVIDIA GeForce RTX 4070",
+        "UtilizationPercent": 11,
+        "UsedMemoryMiB": 7850,
+        "TotalMemoryMiB": 12282
+      },
+      {
+        "ElapsedSeconds": 53.8567357,
+        "Index": 0,
+        "Name": "NVIDIA GeForce RTX 4070",
+        "UtilizationPercent": 7,
+        "UsedMemoryMiB": 7850,
+        "TotalMemoryMiB": 12282
+      },
+      {
+        "ElapsedSeconds": 54.1591955,
+        "Index": 0,
+        "Name": "NVIDIA GeForce RTX 4070",
+        "UtilizationPercent": 11,
+        "UsedMemoryMiB": 7850,
+        "TotalMemoryMiB": 12282
+      },
+      {
+        "ElapsedSeconds": 54.4579261,
+        "Index": 0,
+        "Name": "NVIDIA GeForce RTX 4070",
+        "UtilizationPercent": 11,
+        "UsedMemoryMiB": 7850,
+        "TotalMemoryMiB": 12282
+      },
+      {
+        "ElapsedSeconds": 54.7519712,
+        "Index": 0,
+        "Name": "NVIDIA GeForce RTX 4070",
+        "UtilizationPercent": 9,
+        "UsedMemoryMiB": 7850,
+        "TotalMemoryMiB": 12282
+      },
+      {
+        "ElapsedSeconds": 55.0637921,
+        "Index": 0,
+        "Name": "NVIDIA GeForce RTX 4070",
+        "UtilizationPercent": 9,
+        "UsedMemoryMiB": 7746,
+        "TotalMemoryMiB": 12282
+      },
+      {
+        "ElapsedSeconds": 55.3534819,
+        "Index": 0,
+        "Name": "NVIDIA GeForce RTX 4070",
+        "UtilizationPercent": 10,
+        "UsedMemoryMiB": 7746,
+        "TotalMemoryMiB": 12282
+      },
+      {
+        "ElapsedSeconds": 55.6637062,
+        "Index": 0,
+        "Name": "NVIDIA GeForce RTX 4070",
+        "UtilizationPercent": 17,
+        "UsedMemoryMiB": 7746,
+        "TotalMemoryMiB": 12282
+      },
+      {
+        "ElapsedSeconds": 55.9804306,
+        "Index": 0,
+        "Name": "NVIDIA GeForce RTX 4070",
+        "UtilizationPercent": 17,
+        "UsedMemoryMiB": 7746,
+        "TotalMemoryMiB": 12282
+      },
+      {
+        "ElapsedSeconds": 56.271452,
+        "Index": 0,
+        "Name": "NVIDIA GeForce RTX 4070",
+        "UtilizationPercent": 20,
+        "UsedMemoryMiB": 7786,
+        "TotalMemoryMiB": 12282
+      },
+      {
+        "ElapsedSeconds": 56.615531,
+        "Index": 0,
+        "Name": "NVIDIA GeForce RTX 4070",
+        "UtilizationPercent": 20,
+        "UsedMemoryMiB": 7786,
+        "TotalMemoryMiB": 12282
+      },
+      {
+        "ElapsedSeconds": 56.9297146,
+        "Index": 0,
+        "Name": "NVIDIA GeForce RTX 4070",
+        "UtilizationPercent": 15,
+        "UsedMemoryMiB": 7786,
+        "TotalMemoryMiB": 12282
+      },
+      {
+        "ElapsedSeconds": 57.2406016,
+        "Index": 0,
+        "Name": "NVIDIA GeForce RTX 4070",
+        "UtilizationPercent": 7,
+        "UsedMemoryMiB": 7834,
+        "TotalMemoryMiB": 12282
+      },
+      {
+        "ElapsedSeconds": 57.5347305,
+        "Index": 0,
+        "Name": "NVIDIA GeForce RTX 4070",
+        "UtilizationPercent": 7,
+        "UsedMemoryMiB": 7834,
+        "TotalMemoryMiB": 12282
+      },
+      {
+        "ElapsedSeconds": 57.8279769,
+        "Index": 0,
+        "Name": "NVIDIA GeForce RTX 4070",
+        "UtilizationPercent": 16,
+        "UsedMemoryMiB": 7834,
+        "TotalMemoryMiB": 12282
+      },
+      {
+        "ElapsedSeconds": 58.1188347,
+        "Index": 0,
+        "Name": "NVIDIA GeForce RTX 4070",
+        "UtilizationPercent": 16,
+        "UsedMemoryMiB": 7830,
+        "TotalMemoryMiB": 12282
+      },
+      {
+        "ElapsedSeconds": 58.4113813,
+        "Index": 0,
+        "Name": "NVIDIA GeForce RTX 4070",
+        "UtilizationPercent": 18,
+        "UsedMemoryMiB": 7830,
+        "TotalMemoryMiB": 12282
+      },
+      {
+        "ElapsedSeconds": 58.7067067,
+        "Index": 0,
+        "Name": "NVIDIA GeForce RTX 4070",
+        "UtilizationPercent": 10,
+        "UsedMemoryMiB": 7830,
+        "TotalMemoryMiB": 12282
+      },
+      {
+        "ElapsedSeconds": 59.0150721,
+        "Index": 0,
+        "Name": "NVIDIA GeForce RTX 4070",
+        "UtilizationPercent": 10,
+        "UsedMemoryMiB": 7830,
+        "TotalMemoryMiB": 12282
+      },
+      {
+        "ElapsedSeconds": 59.3263165,
+        "Index": 0,
+        "Name": "NVIDIA GeForce RTX 4070",
+        "UtilizationPercent": 9,
+        "UsedMemoryMiB": 7830,
+        "TotalMemoryMiB": 12282
+      },
+      {
+        "ElapsedSeconds": 59.6425739,
+        "Index": 0,
+        "Name": "NVIDIA GeForce RTX 4070",
+        "UtilizationPercent": 9,
+        "UsedMemoryMiB": 7830,
+        "TotalMemoryMiB": 12282
+      },
+      {
+        "ElapsedSeconds": 59.9448906,
+        "Index": 0,
+        "Name": "NVIDIA GeForce RTX 4070",
+        "UtilizationPercent": 8,
+        "UsedMemoryMiB": 7830,
+        "TotalMemoryMiB": 12282
+      },
+      {
+        "ElapsedSeconds": 60.2390577,
+        "Index": 0,
+        "Name": "NVIDIA GeForce RTX 4070",
+        "UtilizationPercent": 23,
+        "UsedMemoryMiB": 7781,
+        "TotalMemoryMiB": 12282
+      },
+      {
+        "ElapsedSeconds": 60.5547169,
+        "Index": 0,
+        "Name": "NVIDIA GeForce RTX 4070",
+        "UtilizationPercent": 23,
+        "UsedMemoryMiB": 7782,
+        "TotalMemoryMiB": 12282
+      },
+      {
+        "ElapsedSeconds": 60.8641941,
+        "Index": 0,
+        "Name": "NVIDIA GeForce RTX 4070",
+        "UtilizationPercent": 25,
+        "UsedMemoryMiB": 7782,
+        "TotalMemoryMiB": 12282
+      },
+      {
+        "ElapsedSeconds": 61.1563162,
+        "Index": 0,
+        "Name": "NVIDIA GeForce RTX 4070",
+        "UtilizationPercent": 24,
+        "UsedMemoryMiB": 7830,
+        "TotalMemoryMiB": 12282
+      },
+      {
+        "ElapsedSeconds": 61.451676,
+        "Index": 0,
+        "Name": "NVIDIA GeForce RTX 4070",
+        "UtilizationPercent": 24,
+        "UsedMemoryMiB": 7830,
+        "TotalMemoryMiB": 12282
+      },
+      {
+        "ElapsedSeconds": 61.765874,
+        "Index": 0,
+        "Name": "NVIDIA GeForce RTX 4070",
+        "UtilizationPercent": 5,
+        "UsedMemoryMiB": 7830,
+        "TotalMemoryMiB": 12282
+      },
+      {
+        "ElapsedSeconds": 62.0812234,
+        "Index": 0,
+        "Name": "NVIDIA GeForce RTX 4070",
+        "UtilizationPercent": 5,
+        "UsedMemoryMiB": 7830,
+        "TotalMemoryMiB": 12282
+      },
+      {
+        "ElapsedSeconds": 62.3751803,
+        "Index": 0,
+        "Name": "NVIDIA GeForce RTX 4070",
+        "UtilizationPercent": 7,
+        "UsedMemoryMiB": 7830,
+        "TotalMemoryMiB": 12282
+      },
+      {
+        "ElapsedSeconds": 62.667924,
+        "Index": 0,
+        "Name": "NVIDIA GeForce RTX 4070",
+        "UtilizationPercent": 14,
+        "UsedMemoryMiB": 7830,
+        "TotalMemoryMiB": 12282
+      },
+      {
+        "ElapsedSeconds": 62.9828846,
+        "Index": 0,
+        "Name": "NVIDIA GeForce RTX 4070",
+        "UtilizationPercent": 14,
+        "UsedMemoryMiB": 7830,
+        "TotalMemoryMiB": 12282
+      },
+      {
+        "ElapsedSeconds": 63.2742941,
+        "Index": 0,
+        "Name": "NVIDIA GeForce RTX 4070",
+        "UtilizationPercent": 7,
+        "UsedMemoryMiB": 7735,
+        "TotalMemoryMiB": 12282
+      },
+      {
+        "ElapsedSeconds": 63.581741,
+        "Index": 0,
+        "Name": "NVIDIA GeForce RTX 4070",
+        "UtilizationPercent": 7,
+        "UsedMemoryMiB": 7742,
+        "TotalMemoryMiB": 12282
+      },
+      {
+        "ElapsedSeconds": 63.899864,
+        "Index": 0,
+        "Name": "NVIDIA GeForce RTX 4070",
+        "UtilizationPercent": 8,
+        "UsedMemoryMiB": 7742,
+        "TotalMemoryMiB": 12282
+      },
+      {
+        "ElapsedSeconds": 64.2098586,
+        "Index": 0,
+        "Name": "NVIDIA GeForce RTX 4070",
+        "UtilizationPercent": 24,
+        "UsedMemoryMiB": 7781,
+        "TotalMemoryMiB": 12282
+      },
+      {
+        "ElapsedSeconds": 64.5053123,
+        "Index": 0,
+        "Name": "NVIDIA GeForce RTX 4070",
+        "UtilizationPercent": 24,
+        "UsedMemoryMiB": 7782,
+        "TotalMemoryMiB": 12282
+      },
+      {
+        "ElapsedSeconds": 64.8044136,
+        "Index": 0,
+        "Name": "NVIDIA GeForce RTX 4070",
+        "UtilizationPercent": 17,
+        "UsedMemoryMiB": 7782,
+        "TotalMemoryMiB": 12282
+      },
+      {
+        "ElapsedSeconds": 65.1178875,
+        "Index": 0,
+        "Name": "NVIDIA GeForce RTX 4070",
+        "UtilizationPercent": 17,
+        "UsedMemoryMiB": 7830,
+        "TotalMemoryMiB": 12282
+      },
+      {
+        "ElapsedSeconds": 65.4139556,
+        "Index": 0,
+        "Name": "NVIDIA GeForce RTX 4070",
+        "UtilizationPercent": 22,
+        "UsedMemoryMiB": 7830,
+        "TotalMemoryMiB": 12282
+      },
+      {
+        "ElapsedSeconds": 65.7029554,
+        "Index": 0,
+        "Name": "NVIDIA GeForce RTX 4070",
+        "UtilizationPercent": 14,
+        "UsedMemoryMiB": 7830,
+        "TotalMemoryMiB": 12282
+      },
+      {
+        "ElapsedSeconds": 66.0182429,
+        "Index": 0,
+        "Name": "NVIDIA GeForce RTX 4070",
+        "UtilizationPercent": 14,
+        "UsedMemoryMiB": 7830,
+        "TotalMemoryMiB": 12282
+      },
+      {
+        "ElapsedSeconds": 66.3147902,
+        "Index": 0,
+        "Name": "NVIDIA GeForce RTX 4070",
+        "UtilizationPercent": 16,
+        "UsedMemoryMiB": 7742,
+        "TotalMemoryMiB": 12282
+      },
+      {
+        "ElapsedSeconds": 66.6282361,
+        "Index": 0,
+        "Name": "NVIDIA GeForce RTX 4070",
+        "UtilizationPercent": 16,
+        "UsedMemoryMiB": 7781,
+        "TotalMemoryMiB": 12282
+      },
+      {
+        "ElapsedSeconds": 66.9194401,
+        "Index": 0,
+        "Name": "NVIDIA GeForce RTX 4070",
+        "UtilizationPercent": 27,
+        "UsedMemoryMiB": 7782,
+        "TotalMemoryMiB": 12282
+      },
+      {
+        "ElapsedSeconds": 67.2304899,
+        "Index": 0,
+        "Name": "NVIDIA GeForce RTX 4070",
+        "UtilizationPercent": 34,
+        "UsedMemoryMiB": 7784,
+        "TotalMemoryMiB": 12282
+      },
+      {
+        "ElapsedSeconds": 67.5304992,
+        "Index": 0,
+        "Name": "NVIDIA GeForce RTX 4070",
+        "UtilizationPercent": 34,
+        "UsedMemoryMiB": 7784,
+        "TotalMemoryMiB": 12282
+      },
+      {
+        "ElapsedSeconds": 67.8412089,
+        "Index": 0,
+        "Name": "NVIDIA GeForce RTX 4070",
+        "UtilizationPercent": 27,
+        "UsedMemoryMiB": 7784,
+        "TotalMemoryMiB": 12282
+      },
+      {
+        "ElapsedSeconds": 68.1564481,
+        "Index": 0,
+        "Name": "NVIDIA GeForce RTX 4070",
+        "UtilizationPercent": 37,
+        "UsedMemoryMiB": 7784,
+        "TotalMemoryMiB": 12282
+      },
+      {
+        "ElapsedSeconds": 68.4641031,
+        "Index": 0,
+        "Name": "NVIDIA GeForce RTX 4070",
+        "UtilizationPercent": 37,
+        "UsedMemoryMiB": 7784,
+        "TotalMemoryMiB": 12282
+      },
+      {
+        "ElapsedSeconds": 68.7636203,
+        "Index": 0,
+        "Name": "NVIDIA GeForce RTX 4070",
+        "UtilizationPercent": 19,
+        "UsedMemoryMiB": 7832,
+        "TotalMemoryMiB": 12282
+      },
+      {
+        "ElapsedSeconds": 69.0552232,
+        "Index": 0,
+        "Name": "NVIDIA GeForce RTX 4070",
+        "UtilizationPercent": 19,
+        "UsedMemoryMiB": 7832,
+        "TotalMemoryMiB": 12282
+      },
+      {
+        "ElapsedSeconds": 69.3480185,
+        "Index": 0,
+        "Name": "NVIDIA GeForce RTX 4070",
+        "UtilizationPercent": 9,
+        "UsedMemoryMiB": 7832,
+        "TotalMemoryMiB": 12282
+      },
+      {
+        "ElapsedSeconds": 69.6521058,
+        "Index": 0,
+        "Name": "NVIDIA GeForce RTX 4070",
+        "UtilizationPercent": 7,
+        "UsedMemoryMiB": 7832,
+        "TotalMemoryMiB": 12282
+      },
+      {
+        "ElapsedSeconds": 69.9456643,
+        "Index": 0,
+        "Name": "NVIDIA GeForce RTX 4070",
+        "UtilizationPercent": 7,
+        "UsedMemoryMiB": 7832,
+        "TotalMemoryMiB": 12282
+      },
+      {
+        "ElapsedSeconds": 70.2544977,
+        "Index": 0,
+        "Name": "NVIDIA GeForce RTX 4070",
+        "UtilizationPercent": 9,
+        "UsedMemoryMiB": 7832,
+        "TotalMemoryMiB": 12282
+      },
+      {
+        "ElapsedSeconds": 70.5678847,
+        "Index": 0,
+        "Name": "NVIDIA GeForce RTX 4070",
+        "UtilizationPercent": 9,
+        "UsedMemoryMiB": 7832,
+        "TotalMemoryMiB": 12282
+      },
+      {
+        "ElapsedSeconds": 70.8775024,
+        "Index": 0,
+        "Name": "NVIDIA GeForce RTX 4070",
+        "UtilizationPercent": 16,
+        "UsedMemoryMiB": 7743,
+        "TotalMemoryMiB": 12282
+      },
+      {
+        "ElapsedSeconds": 71.1919838,
+        "Index": 0,
+        "Name": "NVIDIA GeForce RTX 4070",
+        "UtilizationPercent": 14,
+        "UsedMemoryMiB": 7743,
+        "TotalMemoryMiB": 12282
+      },
+      {
+        "ElapsedSeconds": 71.5000845,
+        "Index": 0,
+        "Name": "NVIDIA GeForce RTX 4070",
+        "UtilizationPercent": 14,
+        "UsedMemoryMiB": 7743,
+        "TotalMemoryMiB": 12282
+      },
+      {
+        "ElapsedSeconds": 71.813186,
+        "Index": 0,
+        "Name": "NVIDIA GeForce RTX 4070",
+        "UtilizationPercent": 21,
+        "UsedMemoryMiB": 7782,
+        "TotalMemoryMiB": 12282
+      },
+      {
+        "ElapsedSeconds": 72.1052923,
+        "Index": 0,
+        "Name": "NVIDIA GeForce RTX 4070",
+        "UtilizationPercent": 21,
+        "UsedMemoryMiB": 7782,
+        "TotalMemoryMiB": 12282
+      },
+      {
+        "ElapsedSeconds": 72.419655,
+        "Index": 0,
+        "Name": "NVIDIA GeForce RTX 4070",
+        "UtilizationPercent": 14,
+        "UsedMemoryMiB": 7782,
+        "TotalMemoryMiB": 12282
+      },
+      {
+        "ElapsedSeconds": 72.7217036,
+        "Index": 0,
+        "Name": "NVIDIA GeForce RTX 4070",
+        "UtilizationPercent": 23,
+        "UsedMemoryMiB": 7831,
+        "TotalMemoryMiB": 12282
+      },
+      {
+        "ElapsedSeconds": 73.018794,
+        "Index": 0,
+        "Name": "NVIDIA GeForce RTX 4070",
+        "UtilizationPercent": 23,
+        "UsedMemoryMiB": 7831,
+        "TotalMemoryMiB": 12282
+      },
+      {
+        "ElapsedSeconds": 73.3099975,
+        "Index": 0,
+        "Name": "NVIDIA GeForce RTX 4070",
+        "UtilizationPercent": 6,
+        "UsedMemoryMiB": 7831,
+        "TotalMemoryMiB": 12282
+      },
+      {
+        "ElapsedSeconds": 73.6237602,
+        "Index": 0,
+        "Name": "NVIDIA GeForce RTX 4070",
+        "UtilizationPercent": 6,
+        "UsedMemoryMiB": 7831,
+        "TotalMemoryMiB": 12282
+      },
+      {
+        "ElapsedSeconds": 73.9339844,
+        "Index": 0,
+        "Name": "NVIDIA GeForce RTX 4070",
+        "UtilizationPercent": 10,
+        "UsedMemoryMiB": 7831,
+        "TotalMemoryMiB": 12282
+      },
+      {
+        "ElapsedSeconds": 74.2392235,
+        "Index": 0,
+        "Name": "NVIDIA GeForce RTX 4070",
+        "UtilizationPercent": 11,
+        "UsedMemoryMiB": 7831,
+        "TotalMemoryMiB": 12282
+      },
+      {
+        "ElapsedSeconds": 74.5263225,
+        "Index": 0,
+        "Name": "NVIDIA GeForce RTX 4070",
+        "UtilizationPercent": 11,
+        "UsedMemoryMiB": 7831,
+        "TotalMemoryMiB": 12282
+      },
+      {
+        "ElapsedSeconds": 74.8441438,
+        "Index": 0,
+        "Name": "NVIDIA GeForce RTX 4070",
+        "UtilizationPercent": 10,
+        "UsedMemoryMiB": 7735,
+        "TotalMemoryMiB": 12282
+      },
+      {
+        "ElapsedSeconds": 75.1526423,
+        "Index": 0,
+        "Name": "NVIDIA GeForce RTX 4070",
+        "UtilizationPercent": 12,
+        "UsedMemoryMiB": 7742,
+        "TotalMemoryMiB": 12282
+      },
+      {
+        "ElapsedSeconds": 75.4504292,
+        "Index": 0,
+        "Name": "NVIDIA GeForce RTX 4070",
+        "UtilizationPercent": 12,
+        "UsedMemoryMiB": 7742,
+        "TotalMemoryMiB": 12282
+      },
+      {
+        "ElapsedSeconds": 75.7637195,
+        "Index": 0,
+        "Name": "NVIDIA GeForce RTX 4070",
+        "UtilizationPercent": 24,
+        "UsedMemoryMiB": 7781,
+        "TotalMemoryMiB": 12282
+      },
+      {
+        "ElapsedSeconds": 76.075806,
+        "Index": 0,
+        "Name": "NVIDIA GeForce RTX 4070",
+        "UtilizationPercent": 24,
+        "UsedMemoryMiB": 7782,
+        "TotalMemoryMiB": 12282
+      },
+      {
+        "ElapsedSeconds": 76.3885989,
+        "Index": 0,
+        "Name": "NVIDIA GeForce RTX 4070",
+        "UtilizationPercent": 22,
+        "UsedMemoryMiB": 7782,
+        "TotalMemoryMiB": 12282
+      },
+      {
+        "ElapsedSeconds": 76.6951143,
+        "Index": 0,
+        "Name": "NVIDIA GeForce RTX 4070",
+        "UtilizationPercent": 16,
+        "UsedMemoryMiB": 7830,
+        "TotalMemoryMiB": 12282
+      },
+      {
+        "ElapsedSeconds": 76.9951905,
+        "Index": 0,
+        "Name": "NVIDIA GeForce RTX 4070",
+        "UtilizationPercent": 16,
+        "UsedMemoryMiB": 7830,
+        "TotalMemoryMiB": 12282
+      },
+      {
+        "ElapsedSeconds": 77.3069311,
+        "Index": 0,
+        "Name": "NVIDIA GeForce RTX 4070",
+        "UtilizationPercent": 5,
+        "UsedMemoryMiB": 7830,
+        "TotalMemoryMiB": 12282
+      },
+      {
+        "ElapsedSeconds": 77.6069939,
+        "Index": 0,
+        "Name": "NVIDIA GeForce RTX 4070",
+        "UtilizationPercent": 5,
+        "UsedMemoryMiB": 7830,
+        "TotalMemoryMiB": 12282
+      },
+      {
+        "ElapsedSeconds": 77.8929425,
+        "Index": 0,
+        "Name": "NVIDIA GeForce RTX 4070",
+        "UtilizationPercent": 14,
+        "UsedMemoryMiB": 7830,
+        "TotalMemoryMiB": 12282
+      },
+      {
+        "ElapsedSeconds": 78.2037605,
+        "Index": 0,
+        "Name": "NVIDIA GeForce RTX 4070",
+        "UtilizationPercent": 5,
+        "UsedMemoryMiB": 7805,
+        "TotalMemoryMiB": 12282
+      },
+      {
+        "ElapsedSeconds": 78.5069602,
+        "Index": 0,
+        "Name": "NVIDIA GeForce RTX 4070",
+        "UtilizationPercent": 5,
+        "UsedMemoryMiB": 7742,
+        "TotalMemoryMiB": 12282
+      },
+      {
+        "ElapsedSeconds": 78.8006906,
+        "Index": 0,
+        "Name": "NVIDIA GeForce RTX 4070",
+        "UtilizationPercent": 10,
+        "UsedMemoryMiB": 7742,
+        "TotalMemoryMiB": 12282
+      },
+      {
+        "ElapsedSeconds": 79.0982588,
+        "Index": 0,
+        "Name": "NVIDIA GeForce RTX 4070",
+        "UtilizationPercent": 10,
+        "UsedMemoryMiB": 7742,
+        "TotalMemoryMiB": 12282
+      },
+      {
+        "ElapsedSeconds": 79.4109551,
+        "Index": 0,
+        "Name": "NVIDIA GeForce RTX 4070",
+        "UtilizationPercent": 10,
+        "UsedMemoryMiB": 7742,
+        "TotalMemoryMiB": 12282
+      },
+      {
+        "ElapsedSeconds": 79.7186261,
+        "Index": 0,
+        "Name": "NVIDIA GeForce RTX 4070",
+        "UtilizationPercent": 34,
+        "UsedMemoryMiB": 7781,
+        "TotalMemoryMiB": 12282
+      },
+      {
+        "ElapsedSeconds": 80.0150589,
+        "Index": 0,
+        "Name": "NVIDIA GeForce RTX 4070",
+        "UtilizationPercent": 34,
+        "UsedMemoryMiB": 7783,
+        "TotalMemoryMiB": 12282
+      },
+      {
+        "ElapsedSeconds": 80.3032559,
+        "Index": 0,
+        "Name": "NVIDIA GeForce RTX 4070",
+        "UtilizationPercent": 36,
+        "UsedMemoryMiB": 7783,
+        "TotalMemoryMiB": 12282
+      },
+      {
+        "ElapsedSeconds": 80.6148255,
+        "Index": 0,
+        "Name": "NVIDIA GeForce RTX 4070",
+        "UtilizationPercent": 36,
+        "UsedMemoryMiB": 7783,
+        "TotalMemoryMiB": 12282
+      },
+      {
+        "ElapsedSeconds": 80.9098206,
+        "Index": 0,
+        "Name": "NVIDIA GeForce RTX 4070",
+        "UtilizationPercent": 36,
+        "UsedMemoryMiB": 7783,
+        "TotalMemoryMiB": 12282
+      },
+      {
+        "ElapsedSeconds": 81.2230605,
+        "Index": 0,
+        "Name": "NVIDIA GeForce RTX 4070",
+        "UtilizationPercent": 35,
+        "UsedMemoryMiB": 7783,
+        "TotalMemoryMiB": 12282
+      },
+      {
+        "ElapsedSeconds": 81.5170147,
+        "Index": 0,
+        "Name": "NVIDIA GeForce RTX 4070",
+        "UtilizationPercent": 35,
+        "UsedMemoryMiB": 7832,
+        "TotalMemoryMiB": 12282
+      },
+      {
+        "ElapsedSeconds": 81.8244807,
+        "Index": 0,
+        "Name": "NVIDIA GeForce RTX 4070",
+        "UtilizationPercent": 6,
+        "UsedMemoryMiB": 7832,
+        "TotalMemoryMiB": 12282
+      },
+      {
+        "ElapsedSeconds": 82.1352537,
+        "Index": 0,
+        "Name": "NVIDIA GeForce RTX 4070",
+        "UtilizationPercent": 6,
+        "UsedMemoryMiB": 7832,
+        "TotalMemoryMiB": 12282
+      },
+      {
+        "ElapsedSeconds": 82.4258611,
+        "Index": 0,
+        "Name": "NVIDIA GeForce RTX 4070",
+        "UtilizationPercent": 5,
+        "UsedMemoryMiB": 7832,
+        "TotalMemoryMiB": 12282
+      },
+      {
+        "ElapsedSeconds": 82.7358968,
+        "Index": 0,
+        "Name": "NVIDIA GeForce RTX 4070",
+        "UtilizationPercent": 16,
+        "UsedMemoryMiB": 7832,
+        "TotalMemoryMiB": 12282
+      },
+      {
+        "ElapsedSeconds": 83.0251828,
+        "Index": 0,
+        "Name": "NVIDIA GeForce RTX 4070",
+        "UtilizationPercent": 16,
+        "UsedMemoryMiB": 7832,
+        "TotalMemoryMiB": 12282
+      },
+      {
+        "ElapsedSeconds": 83.3231742,
+        "Index": 0,
+        "Name": "NVIDIA GeForce RTX 4070",
+        "UtilizationPercent": 5,
+        "UsedMemoryMiB": 7832,
+        "TotalMemoryMiB": 12282
+      },
+      {
+        "ElapsedSeconds": 83.6256134,
+        "Index": 0,
+        "Name": "NVIDIA GeForce RTX 4070",
+        "UtilizationPercent": 5,
+        "UsedMemoryMiB": 7783,
+        "TotalMemoryMiB": 12282
+      },
+      {
+        "ElapsedSeconds": 83.9268894,
+        "Index": 0,
+        "Name": "NVIDIA GeForce RTX 4070",
+        "UtilizationPercent": 9,
+        "UsedMemoryMiB": 7742,
+        "TotalMemoryMiB": 12282
+      },
+      {
+        "ElapsedSeconds": 84.224421,
+        "Index": 0,
+        "Name": "NVIDIA GeForce RTX 4070",
+        "UtilizationPercent": 9,
+        "UsedMemoryMiB": 7742,
+        "TotalMemoryMiB": 12282
+      },
+      {
+        "ElapsedSeconds": 84.5213447,
+        "Index": 0,
+        "Name": "NVIDIA GeForce RTX 4070",
+        "UtilizationPercent": 9,
+        "UsedMemoryMiB": 7781,
+        "TotalMemoryMiB": 12282
+      },
+      {
+        "ElapsedSeconds": 84.8216822,
+        "Index": 0,
+        "Name": "NVIDIA GeForce RTX 4070",
+        "UtilizationPercent": 22,
+        "UsedMemoryMiB": 7782,
+        "TotalMemoryMiB": 12282
+      },
+      {
+        "ElapsedSeconds": 85.1326536,
+        "Index": 0,
+        "Name": "NVIDIA GeForce RTX 4070",
+        "UtilizationPercent": 22,
+        "UsedMemoryMiB": 7782,
+        "TotalMemoryMiB": 12282
+      },
+      {
+        "ElapsedSeconds": 85.4296175,
+        "Index": 0,
+        "Name": "NVIDIA GeForce RTX 4070",
+        "UtilizationPercent": 18,
+        "UsedMemoryMiB": 7782,
+        "TotalMemoryMiB": 12282
+      },
+      {
+        "ElapsedSeconds": 85.7416673,
+        "Index": 0,
+        "Name": "NVIDIA GeForce RTX 4070",
+        "UtilizationPercent": 15,
+        "UsedMemoryMiB": 7831,
+        "TotalMemoryMiB": 12282
+      },
+      {
+        "ElapsedSeconds": 86.0382689,
+        "Index": 0,
+        "Name": "NVIDIA GeForce RTX 4070",
+        "UtilizationPercent": 15,
+        "UsedMemoryMiB": 7831,
+        "TotalMemoryMiB": 12282
+      },
+      {
+        "ElapsedSeconds": 86.3449191,
+        "Index": 0,
+        "Name": "NVIDIA GeForce RTX 4070",
+        "UtilizationPercent": 22,
+        "UsedMemoryMiB": 7831,
+        "TotalMemoryMiB": 12282
+      },
+      {
+        "ElapsedSeconds": 86.649987,
+        "Index": 0,
+        "Name": "NVIDIA GeForce RTX 4070",
+        "UtilizationPercent": 22,
+        "UsedMemoryMiB": 7831,
+        "TotalMemoryMiB": 12282
+      },
+      {
+        "ElapsedSeconds": 86.9616456,
+        "Index": 0,
+        "Name": "NVIDIA GeForce RTX 4070",
+        "UtilizationPercent": 6,
+        "UsedMemoryMiB": 7831,
+        "TotalMemoryMiB": 12282
+      },
+      {
+        "ElapsedSeconds": 87.2579361,
+        "Index": 0,
+        "Name": "NVIDIA GeForce RTX 4070",
+        "UtilizationPercent": 6,
+        "UsedMemoryMiB": 7831,
+        "TotalMemoryMiB": 12282
+      },
+      {
+        "ElapsedSeconds": 87.5486576,
+        "Index": 0,
+        "Name": "NVIDIA GeForce RTX 4070",
+        "UtilizationPercent": 6,
+        "UsedMemoryMiB": 7788,
+        "TotalMemoryMiB": 12282
+      },
+      {
+        "ElapsedSeconds": 87.8687886,
+        "Index": 0,
+        "Name": "NVIDIA GeForce RTX 4070",
+        "UtilizationPercent": 52,
+        "UsedMemoryMiB": 7829,
+        "TotalMemoryMiB": 12282
+      },
+      {
+        "ElapsedSeconds": 88.1759858,
+        "Index": 0,
+        "Name": "NVIDIA GeForce RTX 4070",
+        "UtilizationPercent": 6,
+        "UsedMemoryMiB": 7829,
+        "TotalMemoryMiB": 12282
+      },
+      {
+        "ElapsedSeconds": 88.4737558,
+        "Index": 0,
+        "Name": "NVIDIA GeForce RTX 4070",
+        "UtilizationPercent": 6,
+        "UsedMemoryMiB": 7832,
+        "TotalMemoryMiB": 12282
+      },
+      {
+        "ElapsedSeconds": 88.7696525,
+        "Index": 0,
+        "Name": "NVIDIA GeForce RTX 4070",
+        "UtilizationPercent": 84,
+        "UsedMemoryMiB": 7833,
+        "TotalMemoryMiB": 12282
+      },
+      {
+        "ElapsedSeconds": 89.061272,
+        "Index": 0,
+        "Name": "NVIDIA GeForce RTX 4070",
+        "UtilizationPercent": 84,
+        "UsedMemoryMiB": 7833,
+        "TotalMemoryMiB": 12282
+      },
+      {
+        "ElapsedSeconds": 89.3570871,
+        "Index": 0,
+        "Name": "NVIDIA GeForce RTX 4070",
+        "UtilizationPercent": 14,
+        "UsedMemoryMiB": 7833,
+        "TotalMemoryMiB": 12282
+      },
+      {
+        "ElapsedSeconds": 89.6560766,
+        "Index": 0,
+        "Name": "NVIDIA GeForce RTX 4070",
+        "UtilizationPercent": 6,
+        "UsedMemoryMiB": 7834,
+        "TotalMemoryMiB": 12282
+      },
+      {
+        "ElapsedSeconds": 89.9458501,
+        "Index": 0,
+        "Name": "NVIDIA GeForce RTX 4070",
+        "UtilizationPercent": 6,
+        "UsedMemoryMiB": 7834,
+        "TotalMemoryMiB": 12282
+      }
+    ],
+    "GpuTelemetryStatus": "GPU readings are device-wide nvidia-smi samples; other applications may contribute.",
+    "Interpretation": "This isolated current-setup test routes 2 participants through their actual assigned profiles and respects each configured client concurrency limit. Backend parallel values describe configured prediction slots. Device-wide GPU utilization and KV-cache offload do not establish weight placement or simultaneous GPU predictions. This is not a sustained ecosystem or semantic-quality benchmark.",
+    "Requests": [
+      {
+        "ParticipantId": "c71a443d-6b88-4acc-b62e-3c5d611f454a",
+        "Name": "Bii-kru-pi",
+        "PartnerId": "22ef173d-3ac0-4809-a2e9-99de98e70ee1",
+        "Round": 1,
+        "RegistryId": "ground-default",
+        "ApiModelId": "qwen3.5-4b",
+        "WasDispatched": true,
+        "Success": false,
+        "Speech": null,
+        "ReceivedMessage": null,
+        "Error": "Request timed out.",
+        "LatencyMs": 90011.525,
+        "PromptTokens": null,
+        "OutputTokens": null,
+        "ReasoningTokens": null,
+        "FinishReason": null,
+        "Budget": {
+          "ModelId": "qwen3.5-4b",
+          "Stage": "benchmark",
+          "VisibleTokenAllowance": 180,
+          "ReasoningTokenAllowance": 2048,
+          "TotalTokenLimit": 2228,
+          "ContextLength": 16128,
+          "EstimatedPromptTokens": 426,
+          "ContextLimited": false,
+          "ThinkingRequested": true
+        }
+      },
+      {
+        "ParticipantId": "22ef173d-3ac0-4809-a2e9-99de98e70ee1",
+        "Name": "Wop-tik",
+        "PartnerId": "c71a443d-6b88-4acc-b62e-3c5d611f454a",
+        "Round": 1,
+        "RegistryId": "sun-default",
+        "ApiModelId": "qwen/qwen3.5-9b",
+        "WasDispatched": true,
+        "Success": false,
+        "Speech": null,
+        "ReceivedMessage": null,
+        "Error": "Speech response exhausted 2228 total tokens (visible 180, reasoning allowance 2048).",
+        "LatencyMs": 31349.7067,
+        "PromptTokens": 167,
+        "OutputTokens": 2228,
+        "ReasoningTokens": 2093,
+        "FinishReason": "length",
+        "Budget": {
+          "ModelId": "qwen/qwen3.5-9b",
+          "Stage": "benchmark",
+          "VisibleTokenAllowance": 180,
+          "ReasoningTokenAllowance": 2048,
+          "TotalTokenLimit": 2228,
+          "ContextLength": 4096,
+          "EstimatedPromptTokens": 428,
+          "ContextLimited": false,
+          "ThinkingRequested": true
+        }
+      },
+      {
+        "ParticipantId": "c71a443d-6b88-4acc-b62e-3c5d611f454a",
+        "Name": "Bii-kru-pi",
+        "PartnerId": "22ef173d-3ac0-4809-a2e9-99de98e70ee1",
+        "Round": 2,
+        "RegistryId": "ground-default",
+        "ApiModelId": "qwen3.5-4b",
+        "WasDispatched": false,
+        "Success": false,
+        "Speech": null,
+        "ReceivedMessage": null,
+        "Error": "No valid partner greeting was available.",
+        "LatencyMs": 0,
+        "PromptTokens": null,
+        "OutputTokens": null,
+        "ReasoningTokens": null,
+        "FinishReason": null,
+        "Budget": null
+      },
+      {
+        "ParticipantId": "22ef173d-3ac0-4809-a2e9-99de98e70ee1",
+        "Name": "Wop-tik",
+        "PartnerId": "c71a443d-6b88-4acc-b62e-3c5d611f454a",
+        "Round": 2,
+        "RegistryId": "sun-default",
+        "ApiModelId": "qwen/qwen3.5-9b",
+        "WasDispatched": false,
+        "Success": false,
+        "Speech": null,
+        "ReceivedMessage": null,
+        "Error": "No valid partner greeting was available.",
+        "LatencyMs": 0,
+        "PromptTokens": null,
+        "OutputTokens": null,
+        "ReasoningTokens": null,
+        "FinishReason": null,
+        "Budget": null
+      }
+    ],
+    "Topology": "pairs",
+    "Assignments": [
+      {
+        "Id": "c71a443d-6b88-4acc-b62e-3c5d611f454a",
+        "Name": "Bii-kru-pi",
+        "RegistryId": "ground-default",
+        "ApiModelId": "qwen3.5-4b",
+        "EnableThinking": true,
+        "ReasoningTokenBudget": 2048,
+        "MaxOutputTokens": 180
+      },
+      {
+        "Id": "22ef173d-3ac0-4809-a2e9-99de98e70ee1",
+        "Name": "Wop-tik",
+        "RegistryId": "sun-default",
+        "ApiModelId": "qwen/qwen3.5-9b",
+        "EnableThinking": true,
+        "ReasoningTokenBudget": 2048,
+        "MaxOutputTokens": 180
+      }
+    ]
+  }
+}

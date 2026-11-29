@@ -1,0 +1,54 @@
+{
+  "date": "2026-11-29",
+  "coreChecks": 358,
+  "engineMarkers": {
+    "FRONGLET_SMOKE_OK": true,
+    "FRONGLET_HUB_OK": true,
+    "FRONGLET_EXIT_SAVE_OK": true,
+    "FRONGLET_DIALOGUE_HISTORY_OK": true,
+    "FRONGLET_INTERACTION_AUDIO_OK": true,
+    "FRONGLET_DEVELOPER_UI_OK": true,
+    "FRONGLET_PREFERENCES_EGG_UI_OK": true,
+    "FRONGLET_INTERACTION_CHECKS_OK": true
+  },
+  "buildWarnings": 0,
+  "buildErrors": 0,
+  "captures": [
+    {
+      "requestedWindow": "1440x900",
+      "passed": true
+    },
+    {
+      "requestedWindow": "1024x768",
+      "passed": true
+    },
+    {
+      "requestedWindow": "1920x1080",
+      "passed": true
+    }
+  ],
+  "audioArtifacts": [
+    {
+      "file": "frightened-vibrato.wav",
+      "sampleRate": 22050,
+      "channels": 1,
+      "sampleBytes": 2,
+      "seconds": 0.9099773242630386
+    },
+    {
+      "file": "vocabulary-first-six.wav",
+      "sampleRate": 22050,
+      "channels": 1,
+      "sampleBytes": 2,
+      "seconds": 1.6362358276643991
+    },
+    {
+      "file": "vocabulary-repeat-words.wav",
+      "sampleRate": 22050,
+      "channels": 1,
+      "sampleBytes": 2,
+      "seconds": 1.172063492063492
+    }
+  ],
+  "limits": "Engine-injected input and actual viewport captures, not a new native Windows manual playtest or a sustained FPS benchmark."
+}

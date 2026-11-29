@@ -11,3 +11,11 @@ Public research references inspected (reference only):
 - https://www.netflix.com/tudum/galleries/black-mirror-thronglets-game-easter-eggs
 - https://www.netflix.com/tudum/articles/black-mirror-thronglets-mobile-game-guide
 - Official Netflix promotional material referenced in docs/OWNER_DIRECTION.md.
+
+## Item and interface atlas
+
+Asset: assets/item-gui-atlas.png. Generated on 2026-11-28 with the built-in image_gen tool, followed by an image_gen transparency edit. Original illustrated icons, arranged in six columns and four rows on a 1536 by 1024 RGBA image (256-pixel cells). Empty background pixels have zero alpha. Native AtlasTexture regions select individual icons; labels and controls remain interactive Godot UI.
+
+Generation brief: A production six-column, four-row icon atlas for the original Fronglet simulation. Modern retro game icons with rounded pine outlines, warm ivory and gold, sage and teal, restrained coral accents, readable silhouettes at small sizes and consistent shading. Transparent background, uniform cells and generous spacing, no letters, labels or watermarks. Row one: apple, berries, mushroom, bread, raw fish, cooked fish. Row two: stew, timber, stone, axe, knife, fishing rod. Row three: house, workshop, restaurant, backpack inventory, hourglass time, crossed tools. Row four: eye, settings, save, load, conversation, world. The follow-up edit removed the background while preserving every icon, position, cell and color.
+
+Generated source identifiers: exec-da82b117-dee5-434d-9dd6-a0f07273032e.png; transparent revision exec-4d01093a-c945-4e68-83bf-a3c5b19d09e0.png. The committed project copy is the runtime source. Additional navigation glyphs use original native vector geometry.

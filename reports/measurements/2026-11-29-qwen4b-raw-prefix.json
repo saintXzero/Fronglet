@@ -1,0 +1,12 @@
+{
+  "model": "qwen3.5-4b",
+  "seconds": 2.381694799998513,
+  "format": "qwen_closed_thinking_prefix_raw",
+  "finish": "stop",
+  "usage": {
+    "prompt_tokens": 49,
+    "completion_tokens": 13,
+    "total_tokens": 62
+  },
+  "visible": "{\"speech\": \"Hello! What is your name?\"}"
+}

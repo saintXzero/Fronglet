@@ -1,0 +1,17 @@
+{
+  "model": "qwen3.5-4b",
+  "seconds": 23.94663059999948,
+  "thinkingRequested": false,
+  "responseFormat": "prompt_json",
+  "finish": "length",
+  "usage": {
+    "prompt_tokens": 51,
+    "completion_tokens": 180,
+    "total_tokens": 231,
+    "completion_tokens_details": {
+      "reasoning_tokens": 171
+    }
+  },
+  "visible": "",
+  "reasoningCharacters": 592
+}

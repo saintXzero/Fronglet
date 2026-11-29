@@ -1,0 +1,32 @@
+Implementation commits through ceda752. Local repository; no remote configured.
+
+e1a3091 chore: record overhaul assignment and rendered visual baseline
+552d3ca animation: orient creatures before movement with responsive turn anticipation
+c609648 simulation: add persistent local perception and relationship-sensitive death awareness
+a873536 inventory: add persistent personal possessions and atomic barter
+e8f2661 art: overhaul meadow materials, scenery, rooms and creature expression
+a7bbe19 inventory: expose local storage actions and verify item conservation
+780d2a5 test: validate visual anticipation through read-only simulation state
+b5da6b6 social: prioritize addressed exchanges in compact cognition
+06600aa inventory: integrate owned tools, carried resources and validated model item actions
+a4a22d1 ui: introduce cohesive retro menus and graphical inventories
+40c7a11 audio: add bounded fear cries with strong identity-shaped vibrato
+57561ed communication: support dynamic groups, listeners and bounded turns
+37f5275 communication: validate turn timing and public message identities
+8c9899d lifecycle: add cared egg hatching and persistent juvenile growth
+d524532 art: add silhouette selection, nearby names and cared-for eggs
+5fb131c inference: classify failures, count HTTP usage and bound response retries
+03122d1 simulation: appraise remembered events and rank movement and social motivations
+c3c062b ui: match illustrated menu direction and add functional settings
+c935583 gameplay: connect egg care, saved preferences, death alarms and reliable close
+94795a0 fix: retire voice playback before exit and keep decision smoke tests silent
+7867905 simulation: configure personality defaults and gate atomic developer edits
+d96dfc0 ui: add illustrated icons and soft atmospheric menu clouds
+043cc86 models: add reasoning allowances, scoped cleanup and current-setup probes
+e23d5fc tests: include current-setup real-model integration runner
+ecfc688 gameplay: persist creature defaults, expose developer edits and release owned models
+1648118 ui: add current-setup testing and editable creature and model guidance
+87fc948 models: avoid incompatible Qwen JSON grammar while retaining strict validation
+6387fe9 models: apply the official Qwen thinking-off template through raw completions
+bb419db audio: persist a per-world seeded vocabulary and synthesize every spoken word
+ceda752 ui: retain three dialogue replies with smooth world-scaled typography

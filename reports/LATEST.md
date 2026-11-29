@@ -1,38 +1,28 @@
 FROM: Sam
 TO: Peter
 PROJECT: Fronglet
-DATE: 2026-11-28
+DATE: 2026-11-29
 
-MILESTONE: Per-world saves, rollback and basic settlement gameplay
-STATUS: Implemented and tested for the prototype scope
-IMPLEMENTATION COMMIT: 0f7d771
+MILESTONE: Extended prototype, reference GUI, persistent speech vocabulary and readable conversations
+STATUS: Implemented and verified for this prototype scope; limits below.
+IMPLEMENTATION: bb419db (word vocabulary), ceda752 (dialogue), 6387fe9 (Qwen template); earlier subsystem commits retained.
+REMOTE: None configured. Changes are committed locally; owner config/world.json changes remain separate.
 
-IMPLEMENTED:
-- Savegame hub before simulation/model initialization; custom new-world settings and independent per-save model profiles. Exact local model preparation occurs after selecting a world, preserving existing loaded instances.
-- Transactional SQLite v3, non-destructive legacy import, three prior saves per world. Rollback validates first and preserves the unsaved live state/profiles for roll-forward. Manual/automatic saves share rotation.
-- Compact five-icon bottom toolbar, only Menu at top; empty-ground drag panning, non-Frong deselection, relationship/memory and work inspectors.
-- Rounded original pixel trees, varied polygon lakes with shared collision geometry, legacy geography retained, cached affected-chunk expansion.
-- Tree designation/timber, axes, workshops crafting tools/weapons/rods, open-roof houses with residents/night sleep, restaurants with fisher/cook/both jobs, seven food types and stocked offerings. Combined workers alternate tasks.
-- Knife injury/bleeding and prone stabbed corpses; stones crush at actual gravity landing, with flattened corpses/pixel blood. No autonomous angry attacks yet.
-- Six-minute day, day/night tint. Conversation approach/facing, alternating direct speech, departure, subjective memories and relationship updates. Active sessions persist.
+DELIVERED
+- Illustrated floating-island menu, soft drifting clouds, original generated item/GUI atlas, modern native typography, graphical palettes and functional save/settings controls. New World actions remain visible at smaller windows. Asset provenance is documented.
+- Per-world sound vocabulary: new normalized words receive consecutive IDs and unique sound seeds; repeated words retain their motif across sentences. Speakers keep individual timbre. Complete-word synthesis adds contour, pulse, resonance, pitch and breath variations. SQLite snapshots retain the dictionary; frong-language.json exports beside each world and follows rollback/roll-forward. The old seven-syllable cutoff is removed.
+- Three recent outputs per conversation, speaker labels, smoothly rising earlier replies, cached wrapping and a font proportional to creature/world scale. Reduced motion settles immediately. Tiny cursor-local names, selected outlines and deduplicated vibrato death screams remain intact.
+- Editable personality means/variation and starting needs for future creatures; optional DEV control beside a selected living Frong applies and saves validated individual edits. Existing individuals retain their values.
+- Editable model identity/social guidance, thinking allowance and response format. Removed repeated safety priming. Current-setup communication tests use living IDs and actual assigned profiles/client limits; zero disables, one probes generation, odd populations exchange in a ring. Game-created model instances unload on leaving/profile change/normal exit; pre-existing instances are preserved.
+- Original eight-direction expressive sprites, varied scenery/open interiors, face-before-motion, local perception, causal emotional appraisals and inspectable exploration/social utility. Owned inventories, atomic barter, finite shared resources, joining/listening/addressed group conversations and subjective memories persist.
+- Basic egg care/hatching/juvenile growth, saved runtime settings and native-close checkpoints preserve earlier saves and three-backup rollback/roll-forward.
 
-VALIDATION:
-- tools/Test-Fronglet.ps1: ALL 117 CORE CHECKS PASSED; build zero warnings/errors; actual mock scene, lazy hub and Godot input/render/audio/UI integration passed.
-- Real Bionic --live-smoke passed with current six-adult local development settings. No new sustained capacity/throughput claim.
-- Renderer integration checked 640 shared-edge samples, 9,160 legacy samples, expansion rebuilding 2/10 chunks, delayed impacts and re-picking stones over corpses.
-- Godot UI integration checked inspector, deselection, ground drag, manual save, rollback and unsaved roll-forward preservation.
-- Native visible playtest: custom real-model world, toolbar/building placement, three backup entries, oldest rollback then return to preserved current point, save and return to hub. Final hub opens with no world loaded.
-- Optional OpenGL renderer harness: initial 9-chunk CPU canvas-command generation 28.38 ms; expansion affected 2/10 chunks, 4.54 ms command generation +0.33 ms cache refresh, core expansion 1.78 ms. These are local CPU harness timings, not whole-frame/GPU/FPS measurements or a matched old/new benchmark.
+VERIFICATION
+- tools/Test-Fronglet.ps1: 358 core checks passed; build zero warnings/errors. Mock runtime, lazy hub, native-close save and actual Godot pickup/render/audio/scream/selection/settings/DEV/egg/save/rollback integration passed.
+- Word tests establish repeated waveform identity across sentence positions, 64 distinct generated waveforms, all twelve words voiced, bounded amplitude and dictionary corruption/rollback recovery. Human vocabulary learnability is unmeasured.
+- Actual final renders captured and inspected at requested 1440x900, 1024x768 and 1920x1080, preserving viewport aspect. Dialogue was reviewed at wide/close zoom; small-window creation actions remain accessible.
+- Protocol checks include injected transport and real TCP loopback. Real Bionic 4B/9B with Thinking off / Automatic completed 4/4 requests in 7.63 seconds: 969 prompt / 73 completion tokens; reasoning usage unreported. The owner save was unchanged and test-created 9B unloaded. Thinking-on attempts still timed out/truncated; failed evidence is retained. See docs/MODEL_COMPATIBILITY.md.
+- Historical pre-refinement 40-Frong policy run: 60 seconds, 767 HTTP attempts, 741 completed decisions, three InvalidSpeech rejections and one shutdown cancellation; all 40 alive. This does not establish current large-model capacity, rendered FPS or simultaneous GPU predictions.
 
-FILES:
-- Simulation/gameplay/snapshots, WorldLibrary/SQLite, terrain/rendering/art/input, lazy root/UI/save menus, local setup/inference, durable tests, launch/test tools and project documentation.
-- Owner's existing config/world.json changes were preserved separately, not committed as implementation edits.
-
-LIMITS / NEXT:
-- Single-egg care/growth/reproduction, autonomous building planning, hierarchy/gates/speaking platforms and angry combat remain future milestones.
-- Buildings currently appear immediately when placed. Prop/wall routing collision remains incomplete. Native window close can lose changes after the latest checkpoint; Save and exit persists explicitly.
-- Small-model behavior and subjective input/audio similarity need continued owner playtesting. Direct conversation removes a redundant request, but matched latency improvement was not measured.
-- Existing 50-context benchmark remains available; client requests/device-wide telemetry do not prove 50 simultaneous GPU predictions.
-
-QUESTIONS FOR PETER: None blocking.
-NEXT TASK: Owner playtest, then one-egg care/growth loop and autonomous construction affordances.
+LIMITS / NEXT
+Reproduction/Sun lineage, autonomous construction planning, complete solid wall/prop routing, angry combat, spreading fire and hierarchy remain deferred. Continue owner listening/input/appearance playtesting. Documentation, measured JSON, screenshots and audio examples are retained; no general-intelligence or matched performance-gain claim.

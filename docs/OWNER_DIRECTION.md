@@ -32,3 +32,11 @@ Downloaded reference images are research scratch files, not shipped assets. Spri
 ## Detailed refinement — 2026-11-28
 
 The owner requested editable API/model/inference settings and limits; a larger more attractive starting map; synthesized sentence-shaped meows with optional readable translation; smooth Frong and stone pickup; smaller, fluid, eight-direction actors; shaded pixel trees on square plots; diagonal half-water/half-land tiles; and ragged tile edges extending into the void, with no curved stream/bridge. The owner additionally requested a menu test for 50 concurrent Frong communication contexts on GPU with measured token usage. These are implemented as the current prototype update, with benchmark client/backend/GPU distinctions reported explicitly. One-egg care/growth and construction remain subsequent work.
+
+## Later owner refinement — 2026-11-28
+
+The owner resumed after a usage reset and supplied two visual reference images: an illustrated floating-island main menu and grouped forest/cream Settings panel. They requested tiny cursor-radius names, an outline on the selected Frong, and algorithmic emotions/movement/social preferences rather than simple independent emotion-point data. They also requested strong-vibrato screams from easily frightened Frongs when a death is perceived. These refinements extend the ongoing assignment; they do not replace it. The chosen technical basis is persistent causal appraisal episodes, local evidence/uncertainty, explicit utility proposals, bounded inference and authoritative physical state. Technological ambition is a direction, not evidence of intelligence or consciousness.
+
+## Continued refinement — 2026-11-29
+
+The owner requested a persistent, learnable sound code: each normalized word receives a sequential ID and seed in its saved world's dictionary, then reuses a unique procedural motif across sentences and speakers. Export the mapping per save while retaining authoritative rollback snapshots. They also requested improved dialogue typography proportional to Frong size, three recent outputs and smooth upward reflow when another speaker replies. These additions preserve the ongoing GUI, personality and local-model work.

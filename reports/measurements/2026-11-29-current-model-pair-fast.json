@@ -1,0 +1,408 @@
+{
+  "description": "Isolated exact saved 4B/9B assignments with Thinking disabled for this probe, 30-second saved timeout and automatic direct Qwen template. Owner save/settings are untouched.",
+  "saveName": "test 2 think",
+  "report": {
+    "StartedUtc": "2026-11-29T03:24:12.1662312+00:00",
+    "Participants": 2,
+    "PlannedRequests": 4,
+    "RequestsDispatched": 4,
+    "SuccessfulRequests": 4,
+    "FailedRequests": 0,
+    "SkippedRequests": 0,
+    "ParticipantsCommunicatingBothRounds": 2,
+    "SuccessfulPairedConversations": 1,
+    "PeakClientHttpRequests": 2,
+    "ElapsedSeconds": 7.6270664,
+    "MedianLatencyMs": 855.1357,
+    "P95LatencyMs": 4429.8971,
+    "OutputTokensPerSecond": 9.571176671544382,
+    "Tokens": {
+      "KnownPromptTokens": 969,
+      "KnownOutputTokens": 73,
+      "KnownReasoningTokens": 0,
+      "RequestsWithPromptUsage": 4,
+      "RequestsWithOutputUsage": 4,
+      "RequestsWithReasoningUsage": 0,
+      "DispatchedRequests": 4,
+      "TotalPromptTokens": 969,
+      "TotalOutputTokens": 73,
+      "TotalReasoningTokens": null,
+      "TotalVisibleTokens": null
+    },
+    "WasCanceled": false,
+    "StopReason": "",
+    "BackendModels": [
+      {
+        "RegistryId": "ground-default",
+        "ApiModelId": "qwen3.5-4b",
+        "Endpoint": "http://127.0.0.1:1244/v1",
+        "ParallelPredictions": 4,
+        "ContextLength": 16128,
+        "KvCacheOnGpu": true,
+        "Status": "Loaded instance reported by native API."
+      },
+      {
+        "RegistryId": "sun-default",
+        "ApiModelId": "qwen/qwen3.5-9b",
+        "Endpoint": "http://127.0.0.1:1244/v1",
+        "ParallelPredictions": 4,
+        "ContextLength": 4096,
+        "KvCacheOnGpu": true,
+        "Status": "Loaded instance reported by native API."
+      }
+    ],
+    "GpuSamples": [
+      {
+        "ElapsedSeconds": 0.052753,
+        "Index": 0,
+        "Name": "NVIDIA GeForce RTX 4070",
+        "UtilizationPercent": 3,
+        "UsedMemoryMiB": 7661,
+        "TotalMemoryMiB": 12282
+      },
+      {
+        "ElapsedSeconds": 0.3486529,
+        "Index": 0,
+        "Name": "NVIDIA GeForce RTX 4070",
+        "UtilizationPercent": 3,
+        "UsedMemoryMiB": 7665,
+        "TotalMemoryMiB": 12282
+      },
+      {
+        "ElapsedSeconds": 0.6438054,
+        "Index": 0,
+        "Name": "NVIDIA GeForce RTX 4070",
+        "UtilizationPercent": 20,
+        "UsedMemoryMiB": 7665,
+        "TotalMemoryMiB": 12282
+      },
+      {
+        "ElapsedSeconds": 0.9494481,
+        "Index": 0,
+        "Name": "NVIDIA GeForce RTX 4070",
+        "UtilizationPercent": 20,
+        "UsedMemoryMiB": 7657,
+        "TotalMemoryMiB": 12282
+      },
+      {
+        "ElapsedSeconds": 1.2429061,
+        "Index": 0,
+        "Name": "NVIDIA GeForce RTX 4070",
+        "UtilizationPercent": 2,
+        "UsedMemoryMiB": 7658,
+        "TotalMemoryMiB": 12282
+      },
+      {
+        "ElapsedSeconds": 1.5390753,
+        "Index": 0,
+        "Name": "NVIDIA GeForce RTX 4070",
+        "UtilizationPercent": 2,
+        "UsedMemoryMiB": 7658,
+        "TotalMemoryMiB": 12282
+      },
+      {
+        "ElapsedSeconds": 1.8466794,
+        "Index": 0,
+        "Name": "NVIDIA GeForce RTX 4070",
+        "UtilizationPercent": 2,
+        "UsedMemoryMiB": 7663,
+        "TotalMemoryMiB": 12282
+      },
+      {
+        "ElapsedSeconds": 2.1374139,
+        "Index": 0,
+        "Name": "NVIDIA GeForce RTX 4070",
+        "UtilizationPercent": 3,
+        "UsedMemoryMiB": 7664,
+        "TotalMemoryMiB": 12282
+      },
+      {
+        "ElapsedSeconds": 2.4433612,
+        "Index": 0,
+        "Name": "NVIDIA GeForce RTX 4070",
+        "UtilizationPercent": 3,
+        "UsedMemoryMiB": 7664,
+        "TotalMemoryMiB": 12282
+      },
+      {
+        "ElapsedSeconds": 2.737181,
+        "Index": 0,
+        "Name": "NVIDIA GeForce RTX 4070",
+        "UtilizationPercent": 6,
+        "UsedMemoryMiB": 7664,
+        "TotalMemoryMiB": 12282
+      },
+      {
+        "ElapsedSeconds": 3.0508638,
+        "Index": 0,
+        "Name": "NVIDIA GeForce RTX 4070",
+        "UtilizationPercent": 6,
+        "UsedMemoryMiB": 7665,
+        "TotalMemoryMiB": 12282
+      },
+      {
+        "ElapsedSeconds": 3.3426481,
+        "Index": 0,
+        "Name": "NVIDIA GeForce RTX 4070",
+        "UtilizationPercent": 7,
+        "UsedMemoryMiB": 7665,
+        "TotalMemoryMiB": 12282
+      },
+      {
+        "ElapsedSeconds": 3.6503589,
+        "Index": 0,
+        "Name": "NVIDIA GeForce RTX 4070",
+        "UtilizationPercent": 2,
+        "UsedMemoryMiB": 7665,
+        "TotalMemoryMiB": 12282
+      },
+      {
+        "ElapsedSeconds": 3.9603137,
+        "Index": 0,
+        "Name": "NVIDIA GeForce RTX 4070",
+        "UtilizationPercent": 2,
+        "UsedMemoryMiB": 7665,
+        "TotalMemoryMiB": 12282
+      },
+      {
+        "ElapsedSeconds": 4.2565664,
+        "Index": 0,
+        "Name": "NVIDIA GeForce RTX 4070",
+        "UtilizationPercent": 5,
+        "UsedMemoryMiB": 7665,
+        "TotalMemoryMiB": 12282
+      },
+      {
+        "ElapsedSeconds": 4.5571093,
+        "Index": 0,
+        "Name": "NVIDIA GeForce RTX 4070",
+        "UtilizationPercent": 5,
+        "UsedMemoryMiB": 7665,
+        "TotalMemoryMiB": 12282
+      },
+      {
+        "ElapsedSeconds": 4.8530925,
+        "Index": 0,
+        "Name": "NVIDIA GeForce RTX 4070",
+        "UtilizationPercent": 10,
+        "UsedMemoryMiB": 7664,
+        "TotalMemoryMiB": 12282
+      },
+      {
+        "ElapsedSeconds": 5.16963,
+        "Index": 0,
+        "Name": "NVIDIA GeForce RTX 4070",
+        "UtilizationPercent": 100,
+        "UsedMemoryMiB": 7660,
+        "TotalMemoryMiB": 12282
+      },
+      {
+        "ElapsedSeconds": 5.4661384,
+        "Index": 0,
+        "Name": "NVIDIA GeForce RTX 4070",
+        "UtilizationPercent": 100,
+        "UsedMemoryMiB": 7660,
+        "TotalMemoryMiB": 12282
+      },
+      {
+        "ElapsedSeconds": 5.7620562,
+        "Index": 0,
+        "Name": "NVIDIA GeForce RTX 4070",
+        "UtilizationPercent": 1,
+        "UsedMemoryMiB": 7660,
+        "TotalMemoryMiB": 12282
+      },
+      {
+        "ElapsedSeconds": 6.0545942,
+        "Index": 0,
+        "Name": "NVIDIA GeForce RTX 4070",
+        "UtilizationPercent": 1,
+        "UsedMemoryMiB": 7666,
+        "TotalMemoryMiB": 12282
+      },
+      {
+        "ElapsedSeconds": 6.3521462,
+        "Index": 0,
+        "Name": "NVIDIA GeForce RTX 4070",
+        "UtilizationPercent": 3,
+        "UsedMemoryMiB": 7666,
+        "TotalMemoryMiB": 12282
+      },
+      {
+        "ElapsedSeconds": 6.6416435,
+        "Index": 0,
+        "Name": "NVIDIA GeForce RTX 4070",
+        "UtilizationPercent": 3,
+        "UsedMemoryMiB": 7666,
+        "TotalMemoryMiB": 12282
+      },
+      {
+        "ElapsedSeconds": 6.9300522,
+        "Index": 0,
+        "Name": "NVIDIA GeForce RTX 4070",
+        "UtilizationPercent": 3,
+        "UsedMemoryMiB": 7667,
+        "TotalMemoryMiB": 12282
+      },
+      {
+        "ElapsedSeconds": 7.2248955,
+        "Index": 0,
+        "Name": "NVIDIA GeForce RTX 4070",
+        "UtilizationPercent": 2,
+        "UsedMemoryMiB": 7667,
+        "TotalMemoryMiB": 12282
+      },
+      {
+        "ElapsedSeconds": 7.5224603,
+        "Index": 0,
+        "Name": "NVIDIA GeForce RTX 4070",
+        "UtilizationPercent": 2,
+        "UsedMemoryMiB": 7667,
+        "TotalMemoryMiB": 12282
+      }
+    ],
+    "GpuTelemetryStatus": "GPU readings are device-wide nvidia-smi samples; other applications may contribute.",
+    "Interpretation": "This isolated current-setup test routes 2 participants through their actual assigned profiles and respects each configured client concurrency limit. Backend parallel values describe configured prediction slots. Device-wide GPU utilization and KV-cache offload do not establish weight placement or simultaneous GPU predictions. This is not a sustained ecosystem or semantic-quality benchmark.",
+    "Requests": [
+      {
+        "ParticipantId": "c71a443d-6b88-4acc-b62e-3c5d611f454a",
+        "Name": "Bii-kru-pi",
+        "PartnerId": "22ef173d-3ac0-4809-a2e9-99de98e70ee1",
+        "Round": 1,
+        "RegistryId": "ground-default",
+        "ApiModelId": "qwen3.5-4b",
+        "WasDispatched": true,
+        "Success": true,
+        "Speech": "Wop-tik, I saw your glowing tail flicker earlier. How does that feel?",
+        "ReceivedMessage": null,
+        "Error": null,
+        "LatencyMs": 4429.8971,
+        "PromptTokens": 236,
+        "OutputTokens": 24,
+        "ReasoningTokens": null,
+        "FinishReason": "stop",
+        "Budget": {
+          "ModelId": "qwen3.5-4b",
+          "Stage": "benchmark",
+          "VisibleTokenAllowance": 180,
+          "ReasoningTokenAllowance": 0,
+          "TotalTokenLimit": 180,
+          "ContextLength": 16128,
+          "EstimatedPromptTokens": 628,
+          "ContextLimited": false,
+          "ThinkingRequested": false
+        }
+      },
+      {
+        "ParticipantId": "22ef173d-3ac0-4809-a2e9-99de98e70ee1",
+        "Name": "Wop-tik",
+        "PartnerId": "c71a443d-6b88-4acc-b62e-3c5d611f454a",
+        "Round": 1,
+        "RegistryId": "sun-default",
+        "ApiModelId": "qwen/qwen3.5-9b",
+        "WasDispatched": true,
+        "Success": true,
+        "Speech": "Greetings! Your shiny shell glimmers in the sun.",
+        "ReceivedMessage": null,
+        "Error": null,
+        "LatencyMs": 412.6963,
+        "PromptTokens": 238,
+        "OutputTokens": 16,
+        "ReasoningTokens": null,
+        "FinishReason": "stop",
+        "Budget": {
+          "ModelId": "qwen/qwen3.5-9b",
+          "Stage": "benchmark",
+          "VisibleTokenAllowance": 180,
+          "ReasoningTokenAllowance": 0,
+          "TotalTokenLimit": 180,
+          "ContextLength": 4096,
+          "EstimatedPromptTokens": 629,
+          "ContextLimited": false,
+          "ThinkingRequested": false
+        }
+      },
+      {
+        "ParticipantId": "c71a443d-6b88-4acc-b62e-3c5d611f454a",
+        "Name": "Bii-kru-pi",
+        "PartnerId": "22ef173d-3ac0-4809-a2e9-99de98e70ee1",
+        "Round": 2,
+        "RegistryId": "ground-default",
+        "ApiModelId": "qwen3.5-4b",
+        "WasDispatched": true,
+        "Success": true,
+        "Speech": "Did you notice my tiny shell crack last morning?",
+        "ReceivedMessage": "Greetings! Your shiny shell glimmers in the sun.",
+        "Error": null,
+        "LatencyMs": 3179.6206,
+        "PromptTokens": 243,
+        "OutputTokens": 15,
+        "ReasoningTokens": null,
+        "FinishReason": "stop",
+        "Budget": {
+          "ModelId": "qwen3.5-4b",
+          "Stage": "benchmark",
+          "VisibleTokenAllowance": 180,
+          "ReasoningTokenAllowance": 0,
+          "TotalTokenLimit": 180,
+          "ContextLength": 16128,
+          "EstimatedPromptTokens": 639,
+          "ContextLimited": false,
+          "ThinkingRequested": false
+        }
+      },
+      {
+        "ParticipantId": "22ef173d-3ac0-4809-a2e9-99de98e70ee1",
+        "Name": "Wop-tik",
+        "PartnerId": "c71a443d-6b88-4acc-b62e-3c5d611f454a",
+        "Round": 2,
+        "RegistryId": "sun-default",
+        "ApiModelId": "qwen/qwen3.5-9b",
+        "WasDispatched": true,
+        "Success": true,
+        "Speech": "It tingles like warm sparks! What do your wings feel?",
+        "ReceivedMessage": "Wop-tik, I saw your glowing tail flicker earlier. How does that feel?",
+        "Error": null,
+        "LatencyMs": 855.1357,
+        "PromptTokens": 252,
+        "OutputTokens": 18,
+        "ReasoningTokens": null,
+        "FinishReason": "stop",
+        "Budget": {
+          "ModelId": "qwen/qwen3.5-9b",
+          "Stage": "benchmark",
+          "VisibleTokenAllowance": 180,
+          "ReasoningTokenAllowance": 0,
+          "TotalTokenLimit": 180,
+          "ContextLength": 4096,
+          "EstimatedPromptTokens": 651,
+          "ContextLimited": false,
+          "ThinkingRequested": false
+        }
+      }
+    ],
+    "Topology": "pairs",
+    "Assignments": [
+      {
+        "Id": "c71a443d-6b88-4acc-b62e-3c5d611f454a",
+        "Name": "Bii-kru-pi",
+        "RegistryId": "ground-default",
+        "ApiModelId": "qwen3.5-4b",
+        "EnableThinking": false,
+        "ReasoningTokenBudget": 2048,
+        "MaxOutputTokens": 180,
+        "ResponseMode": "qwen_direct"
+      },
+      {
+        "Id": "22ef173d-3ac0-4809-a2e9-99de98e70ee1",
+        "Name": "Wop-tik",
+        "RegistryId": "sun-default",
+        "ApiModelId": "qwen/qwen3.5-9b",
+        "EnableThinking": false,
+        "ReasoningTokenBudget": 2048,
+        "MaxOutputTokens": 180,
+        "ResponseMode": "qwen_direct"
+      }
+    ]
+  }
+}

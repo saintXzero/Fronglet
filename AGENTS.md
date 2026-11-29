@@ -21,3 +21,14 @@ Sam is the implementation engineer; Peter is the external architect. The owner r
 - Keep player placement resources unlimited; personal inventories and building stock remain finite, owned and transactional. Never duplicate items or infer attackers from corpse discovery.
 - Perception is local, salient, deduplicated and persistent; reported claims remain distinct from witnessing. One active decision per creature, bounded group turns, survival priority.
 - Commit independently tested subsystems throughout; push only to an authorized configured remote, never force push. Preserve owner config and personal saves.
+
+## Owner refinement after usage reset
+
+- Follow the two supplied menu/settings images as visual direction using original assets. Keep controls functional and ordinary diagnostics hidden.
+- Tiny Frong names reveal near the cursor; selected Frongs have a silhouette outline.
+- Emotional state derives from causal appraisals and changing needs, not simple independent point increments. Movement/social proposals consider utility, memory and local evidence. Keep motivations inspectable.
+- Easily frightened Frongs use a deduplicated original vibrato scream when witnessing/discovering a death.
+- Personal inventories, barter, dynamic groups, optional egg care and saved runtime settings are implemented; preserve their additive v3 migration and rollback tests.
+- Word speech now uses a persistent per-world ID/seed dictionary. Register words on accepted speech, preserve motifs across sentences, retain complete utterances, and keep the readable frong-language.json export subordinate to authoritative SQLite/rollback state. Preserve the bounded audio pool and nonverbal fear screams.
+- Dialogue keeps the latest three conversation outputs with smooth upward movement and a world/life-stage-scaled font. Cache layout and honor reduced motion.
+- Current-setup benchmarking supersedes the fixed 50-context GUI test. The local Qwen3.5 4B/9B pair is verified with Thinking off and the official direct template; thinking-on runs remain host-limited. See docs/MODEL_COMPATIBILITY.md; never silently change saved thinking preferences or interpret hidden reasoning as the answer.

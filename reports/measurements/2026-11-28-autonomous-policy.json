@@ -1,0 +1,60 @@
+{
+  "description": "Isolated real-model autonomous ecosystems, no rendered frame/FPS measurement, no scripted conversations. Individual phases use a fresh finite-food world. Client activity is not GPU prediction concurrency.",
+  "models": [
+    {
+      "ApiModelId": "qwen2.5-0.5b-instruct",
+      "ConcurrencyLimit": 4,
+      "ContextLength": 2048
+    },
+    {
+      "ApiModelId": "qwen3.5-0.8b-artemis",
+      "ConcurrencyLimit": 4,
+      "ContextLength": 2048
+    }
+  ],
+  "phases": [
+    {
+      "population": 40,
+      "wallSeconds": 60.1312063,
+      "simulationSeconds": 60.00000089406967,
+      "steps": 1200,
+      "queued": 745,
+      "received": 744,
+      "accepted": 701,
+      "errorResults": 3,
+      "errorKinds": {
+        "InvalidSpeech": 3
+      },
+      "completedDecisions": 741,
+      "failedDecisions": 4,
+      "httpRequests": 767,
+      "retries": 0,
+      "failureReasons": {
+        "Cancelled": 1,
+        "InvalidSpeech": 3
+      },
+      "responseFailures": {
+        "InvalidSpeech": 3
+      },
+      "inputTokens": null,
+      "outputTokens": null,
+      "knownOutputTokenSubtotal": 12496,
+      "reasoningTokens": null,
+      "engineRejectedActions": 36,
+      "activeClientPeak": 8,
+      "queuedClientPeak": 32,
+      "groupPeak": 8,
+      "largestGroup": 5,
+      "physicsAndSchedulingMeanMs": 0.4831316666666665,
+      "physicsAndSchedulingP95Ms": 1.3748,
+      "physicsAndSchedulingMaxMs": 33.056,
+      "living": 40,
+      "averageHunger": 39.999123,
+      "memories": 134,
+      "perceptions": 960,
+      "tradeOffers": 0,
+      "personalItems": 7,
+      "checkpointRoundTrip": true
+    }
+  ]
+}
