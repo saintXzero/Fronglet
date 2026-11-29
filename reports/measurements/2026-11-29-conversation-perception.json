@@ -1,0 +1,52 @@
+{
+  "description": "Isolated two-creature conversation using the owner\u0027s exact 4B/9B assignments and editable guidance; Thinking off only in this probe. Fixed fixture opening followed by up to four real model turns. No owner save/profile writes. No baseline speed or sustained population claim.",
+  "Completed": 4,
+  "Failed": 0,
+  "HttpRequests": 4,
+  "rows": [
+    {
+      "turn": 1,
+      "Name": "Wop-tik",
+      "ModelProfile": "sun-default",
+      "seconds": 0.6783084,
+      "accepted": true,
+      "Action": "speak",
+      "Message": "I like your calm aura, Bii-kru-pi. What do you enjoy most?",
+      "distance": 36,
+      "ConversationMessage": "Bii-kru-pi: What would you like to learn about me?"
+    },
+    {
+      "turn": 2,
+      "Name": "Bii-kru-pi",
+      "ModelProfile": "ground-default",
+      "seconds": 5.5046449,
+      "accepted": true,
+      "Action": "speak",
+      "Message": "I enjoy watching the moss grow slowly.",
+      "distance": 36,
+      "ConversationMessage": "Bii-kru-pi: What would you like to learn about me? | Wop-tik: I like your calm aura, Bii-kru-pi. What do you enjoy most?"
+    },
+    {
+      "turn": 3,
+      "Name": "Wop-tik",
+      "ModelProfile": "sun-default",
+      "seconds": 0.9205781,
+      "accepted": true,
+      "Action": "speak",
+      "Message": "I saw moss growing slowly too, Bii-kru-pi.",
+      "distance": 36,
+      "ConversationMessage": "Bii-kru-pi: What would you like to learn about me? | Wop-tik: I like your calm aura, Bii-kru-pi. What do you enjoy most? | Bii-kru-pi: I enjoy watching the moss grow slowly."
+    },
+    {
+      "turn": 4,
+      "Name": "Bii-kru-pi",
+      "ModelProfile": "ground-default",
+      "seconds": 5.6992911,
+      "accepted": true,
+      "Action": "speak",
+      "Message": "I see you too, but tell me what calm feels like to you.",
+      "distance": 36,
+      "ConversationMessage": "Wop-tik: I like your calm aura, Bii-kru-pi. What do you enjoy most? | Bii-kru-pi: I enjoy watching the moss grow slowly. | Wop-tik: I saw moss growing slowly too, Bii-kru-pi."
+    }
+  ]
+}

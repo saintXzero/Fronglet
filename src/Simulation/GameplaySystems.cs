@@ -86,14 +86,17 @@ public sealed partial class SimulationWorld
     private void Kill(Frong victim,string cause)
     {
         if(victim.IsDead)return;
+        var witnesses=Creatures.Where(f=>f.Id!=victim.Id&&CanSee(f,victim.Position)).ToArray();
         EndConversationFor(victim.Id,"ended when my companion was lost");
         victim.IsDead=true;victim.Health=0;victim.DeathCause=cause;victim.Bleeding=0;victim.Action="dead";
         victim.Held=false;victim.Velocity=Vector2.Zero;victim.Route.Clear();victim.PendingRequest=null;victim.Revision++;
-        victim.ConversationPartnerId=null;victim.FaceTarget=null;victim.LastIntent=cause=="crushed"?"Crushed beneath a falling stone.":"Died from stab wounds and bleeding.";
+        victim.ConversationPartnerId=null;victim.FaceTarget=null;victim.DeathResponse=null;victim.LastIntent=cause=="crushed"?"Crushed beneath a falling stone.":"Died from stab wounds and bleeding.";
         victim.WorkProgress=0;victim.ActiveTreeId=null;
         foreach(var building in Buildings){building.WorkerIds.Remove(victim.Id);if(building.ResidentId==victim.Id)building.ResidentId=null;}
         BloodMarks.Add(new(victim.Position,cause,Time));if(BloodMarks.Count>256)BloodMarks.RemoveAt(0);
-        PublishEvent("death",victim.Position,victim.Id,.9f,"A Frong died here.");
+        string description=victim.Name+(cause=="crushed"?" was crushed by a falling stone.":" died with stab wounds and bleeding.");
+        var eventId=PublishEvent("death",victim.Position,victim.Id,.9f,description);
+        foreach(var witness in witnesses)Notice(witness,"event:"+eventId,eventId,"death",victim.Id,victim.Position,.9f,description);
         SaveRevision++;
     }
 

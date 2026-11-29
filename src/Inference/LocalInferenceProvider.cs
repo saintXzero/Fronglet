@@ -178,10 +178,10 @@ public sealed class LocalInferenceProvider : IInferenceProvider
     private Task<(string Speech,bool Leave,Guid? Recipient)> RequestSpeechAsync(DecisionContext c,ModelProfile profile,CancellationToken token)
     {
         var people=(c.GroupMembers??new[]{c.Nearby!}).Where(p=>p!=null&&p.Id!=c.CreatureId).ToArray();string[] recipients=new[]{"all"}.Concat(people.Select((p,i)=>"p"+i)).ToArray();
-        string prompt="You are "+c.Name+", a "+c.Species+" Frong, speaking to "+c.Nearby!.Name+".\n"+(c.ConversationMessage is {} heard?"They said: "+heard+"\n":"Start a friendly conversation.\n")+
+        string prompt="You are "+c.Name+", a "+c.Species+" Frong, speaking to "+c.Nearby!.Name+".\n"+(c.ConversationMessage is {} heard?"Recent audible turns (speaker names label each turn): "+heard+"\nReply to the most recent other speaker. Answer their question before asking one of your own. Do not repeat the greeting or your earlier sentence.\n":"Start a friendly conversation.\n")+
             (c.RecentMemory is {} memory?"Your memory: "+memory+"\n":"")+(c.Awareness.Length==0?"":"What you know: "+c.Awareness+"\n")+c.Personality+"\n"+
             "Recipients: all = whole group; "+string.Join(", ",people.Select((p,i)=>"p"+i+" = "+p.Name))+".\n"+(c.ConversationMode?"You may leave if uninterested, hungry, tired or afraid: leave true with empty speech. Otherwise leave false.\n":"You are starting a conversation. Set leave false.\n")+
-            profile.SocialPrompt+"\n"+$"Hunger {(int)c.Hunger}, energy {(int)c.Energy}. One short natural sentence, no more than 12 words and 100 characters.";
+            profile.SocialPrompt+"\nBody: small furry biped with paws and ears. Base factual claims on supplied evidence; do not invent physical abilities.\n"+$"Hunger {(int)c.Hunger}, energy {(int)c.Energy}. One short natural sentence, no more than 12 words and 100 characters.";
         int initial=profile.EnableThinking?profile.MaxOutputTokens:Math.Min(96,profile.MaxOutputTokens);
         return RequestStructuredAsync(profile,"speech",initial,(budget,retry)=>new
         {

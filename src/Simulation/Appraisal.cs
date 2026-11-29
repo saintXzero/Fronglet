@@ -21,7 +21,7 @@ public sealed partial class SimulationWorld
         float closeness=perception.SubjectId is {} person?Math.Clamp((f.Relationships.GetValueOrDefault(person,30)-10)/90,0,1):0;
         bool self=perception.SubjectId==f.Id;
         float certainty=perception.Direct?1:perception.SourceId is {} source?.25f+.5f*f.TradeTrust.GetValueOrDefault(source,50)/100:.3f;
-        bool death=perception.Type is "death" or "corpse"||!perception.Direct&&(perception.Description.Contains("dead",StringComparison.OrdinalIgnoreCase)||perception.Description.Contains("died",StringComparison.OrdinalIgnoreCase));
+        bool death=perception.Type is "death" or "corpse" or "death_report"||!perception.Direct&&(perception.Description.Contains("dead",StringComparison.OrdinalIgnoreCase)||perception.Description.Contains("died",StringComparison.OrdinalIgnoreCase));
         bool harm=perception.Type is "injury" or "attack" or "fire"||!perception.Direct&&new[]{"fire","danger","hurt"}.Any(w=>perception.Description.Contains(w,StringComparison.OrdinalIgnoreCase));
         float threat=(death||harm)?perception.Severity*(.15f+.8f*f.Personality.Fearfulness)*(self?1.2f:1):0;
         float loss=death?perception.Severity*(.08f*f.Personality.Empathy+MathF.Pow(closeness,1.4f)*(.3f+.7f*f.Personality.Empathy)):0;

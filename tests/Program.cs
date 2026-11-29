@@ -6,6 +6,7 @@ using Fronglet.Persistence;
 using Fronglet.Audio;
 
 if(args.Length==2&&args[0] is "--six-frong" or "--six-frong-fast"){await SixFrongRun.RunAsync(args[1],args[0]=="--six-frong-fast");return;}
+if(args.Length==2&&args[0]=="--conversation-live"){await ConversationLiveRun.RunAsync(args[1]);return;}
 if(args.Length==2&&args[0] is "--current-setup" or "--current-setup-fast"){await CurrentSetupRun.RunAsync(args[1],args[0]=="--current-setup-fast");return;}
 if(args.Any(a=>a.StartsWith("--soak"))){await EcosystemRun.RunAsync(args.Contains("--soak-final"),args.Contains("--soak-policy"));return;}
 
@@ -81,8 +82,10 @@ foreach (int population in new[] { 2, 10, 20, 40 })
 var social = new SimulationWorld(settings with { InitialPopulation = 3 });
 social.Creatures[2].Position = new(100,100);
 var speaker = social.Creatures[0]; var listener = social.Creatures[1];
+speaker.FaceTarget=listener.Position;
 var hello = social.Capture(speaker); speaker.PendingRequest = hello.RequestId;
 Check(social.Apply(new(hello,new("speak",speaker.Position,"Greeting a neighbor.",listener.Id,"Hello, it's Bii!"))), "nearby communication is a validated world action");
+for(int i=0;i<80&&social.Conversations[0].Phase!="talk";i++)social.Step(.05f);
 Check(speaker.Memories.Count == 1 && listener.Memories.Count == 1 && social.Creatures[2].Memories.Count == 0 && listener.Relationships[speaker.Id] == 51, "only participants remember local speech and gain affinity");
 var tooSoon = social.Capture(speaker); speaker.PendingRequest = tooSoon.RequestId;
 Check(!social.Apply(new(tooSoon,new("speak",speaker.Position,"Again",listener.Id,"Hello"))), "conversation cooldown prevents relationship farming");
@@ -141,6 +144,7 @@ Check(imported.Creatures[0].Id==social.Creatures[0].Id && imported.CanWalk(impor
 GameplayChecks.Run(Check);
 MotionChecks.Run(Check);
 AwarenessChecks.Run(Check);
+PerceptionKnowledgeChecks.Run(Check);
 EconomyChecks.Run(Check);
 ScreamChecks.Run(Check);
 GroupConversationChecks.Run(Check);

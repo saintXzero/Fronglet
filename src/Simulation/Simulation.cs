@@ -208,7 +208,7 @@ public sealed partial class SimulationWorld
     }
     public DecisionContext Capture(Frong creature)
     {
-        var food = Foods.Where(f => f.Portions > 0 && Vector2.DistanceSquared(f.Position,creature.Position)<170*170).OrderBy(f => Vector2.DistanceSquared(f.Position, creature.Position)).FirstOrDefault();
+        var food = Foods.Where(f => f.Portions > 0 && CanSee(creature,f.Position)).OrderBy(f => Vector2.DistanceSquared(f.Position, creature.Position)).FirstOrDefault();
         var destinations=new List<Vector2>();
         for (int i = 0; i < 12; i++)
         {
@@ -217,7 +217,7 @@ public sealed partial class SimulationWorld
         }
         if(food!=null)destinations.Add(food.Position);
         Vector2 target=ChooseExploration(creature,destinations);
-        var nearby = Creatures.Where(f => f.Id != creature.Id && !f.IsDead && !f.Held && (f.ConversationPartnerId==null || f.ConversationPartnerId==creature.Id) && CanPerceive(creature,f.Position,100)).OrderByDescending(f=>SocialUtility(creature,f)).FirstOrDefault();
+        var nearby = Creatures.Where(f => f.Id != creature.Id && !f.IsDead && !f.Held && f.DeathResponse==null && (f.ConversationPartnerId==null || f.ConversationPartnerId==creature.Id) && CanSee(creature,f.Position)).OrderByDescending(f=>SocialUtility(creature,f)).FirstOrDefault();
         if(nearby!=null)creature.Motivations.Add(new("seek company",SocialUtility(creature,nearby),"Affinity, curiosity, fear, familiarity and travel effort.",nearby.Id));
         if(creature.ConversationPartnerId is {} partnerId) nearby=Creatures.Find(f=>f.Id==partnerId && !f.IsDead);
         var session=Conversations.Find(c=>c.Contains(creature.Id));
@@ -225,7 +225,7 @@ public sealed partial class SimulationWorld
         var nearbyGroup=TryNearbyConversation(creature);var listening=ConversationFor(creature.Id)?.Listeners.Contains(creature.Id)==true;
         return new(creature.Id, Guid.NewGuid(), creature.Revision, creature.Hunger, creature.Energy, creature.Position, food?.Position, target,
             nearby == null ? null : new PerceivedFrong(nearby.Id, nearby.Name, nearby.Species), Time >= creature.NextSocialTime, creature.Memories.LastOrDefault()?.Text, creature.ModelProfile, creature.Name, creature.Species,
-            session?.Phase=="talk", session==null?null:string.Join(" | ",session.Lines.Skip(session.HeardFrom.GetValueOrDefault(creature.Id,0)).TakeLast(3).Select(l=>(Creatures.Find(f=>f.Id==l.SpeakerId)?.Name??"Someone")+": "+l.Text)), WorkAvailable(creature), IsNight,AwarenessSummary(creature),$"Greed {creature.Personality.Greed:0.0}; sociability {creature.Personality.Sociability:0.0}; curiosity {creature.Personality.Curiosity:0.0}; empathy {creature.Personality.Empathy:0.0}; trust {creature.Personality.Trust:0.0}; mood {creature.Mood:0}; fear {creature.Fear:0}; sadness {creature.Sadness:0}",GetEconomyOptions(creature).Take(6).ToArray(),EconomySummary(creature),nearbyGroup?.Id,ConversationFor(creature.Id)?.Id,session?.Participants.Select(id=>Creatures.First(f=>f.Id==id)).Select(f=>new PerceivedFrong(f.Id,f.Name,f.Species)).ToArray(),listening,creature.Perceptions.LastOrDefault(p=>p.Direct&&p.Severity>=.5f&&Time-p.Time<90));
+            session?.Phase=="talk", session==null?null:string.Join(" | ",session.Lines.Skip(session.HeardFrom.GetValueOrDefault(creature.Id,0)).Where(l=>l.HeardBy==null||l.HeardBy.Contains(creature.Id)).TakeLast(3).Select(l=>(Creatures.Find(f=>f.Id==l.SpeakerId)?.Name??"Someone")+": "+l.Text)), WorkAvailable(creature), IsNight,AwarenessSummary(creature,session?.Phase=="talk"),$"Greed {creature.Personality.Greed:0.0}; sociability {creature.Personality.Sociability:0.0}; curiosity {creature.Personality.Curiosity:0.0}; empathy {creature.Personality.Empathy:0.0}; trust {creature.Personality.Trust:0.0}; mood {creature.Mood:0}; fear {creature.Fear:0}; sadness {creature.Sadness:0}",GetEconomyOptions(creature).Take(6).ToArray(),EconomySummary(creature),nearbyGroup?.Id,ConversationFor(creature.Id)?.Id,session?.Participants.Select(id=>Creatures.First(f=>f.Id==id)).Select(f=>new PerceivedFrong(f.Id,f.Name,f.Species)).ToArray(),listening,creature.Perceptions.LastOrDefault(p=>p.Direct&&p.Severity>=.5f&&Time-p.Time<90));
     }
     public bool Apply(DecisionResult response)
     {
@@ -262,7 +262,7 @@ public sealed partial class SimulationWorld
         if (d.Action == "speak")
         {
             recipient = Creatures.Find(c => c.Id == d.RecipientId && c.Id != f.Id);
-            valid = recipient != null && !recipient.IsDead && !recipient.Held && recipient.ConversationPartnerId==null && Vector2.Distance(recipient.Position, f.Position) < 100 && Time >= f.NextSocialTime && d.Message is { Length: > 0 and <= 120 };
+            valid = recipient != null && !recipient.IsDead && !recipient.Held && recipient.DeathResponse==null && recipient.ConversationPartnerId==null && CanSee(f,recipient.Position) && Time >= f.NextSocialTime && d.Message is { Length: > 0 and <= 120 };
         }
         if (!valid) { RejectedActions++; f.NextDecision = Time + 1; return false; }
         f.Route.Clear();
@@ -291,7 +291,7 @@ public sealed partial class SimulationWorld
         int count = 0;
         foreach (var f in Creatures)
         {
-            if(f.IsDead || f.Held)continue;
+            if(f.IsDead || f.Held||f.DeathResponse!=null)continue;
             var conversation=Conversations.Find(c=>c.Contains(f.Id));
             if(conversation!=null)
             {
@@ -333,6 +333,7 @@ public sealed partial class SimulationWorld
             if (f.Action == "sleep" && f.Energy >= 95) Finish(f);
             if (f.Action == "speak" && Time >= f.ActionUntil) Finish(f);
             if(f.ConversationPartnerId!=null)continue;
+            if(StepDeathResponse(f,dt))continue;
             if(StepWork(f,dt))continue;
             if(f.Action=="wait" && f.PendingRequest==null && IsNight && f.HomeId!=null && f.Energy<85){StartHomeRest(f);continue;}
             if (f.Action is not ("explore" or "eat")) continue;

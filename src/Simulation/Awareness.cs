@@ -2,7 +2,7 @@ using System.Numerics;
 namespace Fronglet.Simulation;
 public sealed record PerceptionEvent(Guid Id,string Type,Guid? SubjectId,float X,float Y,double Time,float Severity,bool Direct,string Description,Guid? SourceId=null);
 public sealed record LocalWorldEvent(Guid Id,string Type,Guid? SubjectId,float X,float Y,double Time,float Severity,string Description,Guid? SourceId=null);
-public sealed record AwarenessState(Guid Id,float Mood,float Fear,float Sadness,float ObserverAffinity,float ObserverTrust,float ObserverDiscomfort,float ObservedSeconds,List<PerceptionEvent> Perceptions,List<string> Seen,List<Guid> Known,float FacingX,float FacingY,int FearScreamSerial=0,double LastFearScream=-1000,List<AppraisalEpisode>? Appraisals=null,List<VisitedPlace>? Visits=null);
+public sealed record AwarenessState(Guid Id,float Mood,float Fear,float Sadness,float ObserverAffinity,float ObserverTrust,float ObserverDiscomfort,float ObservedSeconds,List<PerceptionEvent> Perceptions,List<string> Seen,List<Guid> Known,float FacingX,float FacingY,int FearScreamSerial=0,double LastFearScream=-1000,List<AppraisalEpisode>? Appraisals=null,List<VisitedPlace>? Visits=null,List<PersonBelief>? Beliefs=null,DeathResponse? DeathResponse=null);
 public sealed record AwarenessSnapshot(List<AwarenessState> Frongs,List<LocalWorldEvent> Events);
 public sealed partial class Frong
 {
@@ -28,14 +28,27 @@ public sealed partial class SimulationWorld
     {
         if(!float.IsFinite(position.X)||!float.IsFinite(position.Y)||!float.IsFinite(severity)||description.Length>300)throw new ArgumentException("Invalid local event");
         var e=new LocalWorldEvent(Guid.NewGuid(),type,subjectId,position.X,position.Y,Time,Math.Clamp(severity,0,1),description,sourceId);
-        LocalEvents.Add(e);if(LocalEvents.Count>128)LocalEvents.RemoveAt(0);return e.Id;
+        LocalEvents.Add(e);if(LocalEvents.Count>128)LocalEvents.RemoveAt(0);
+        if(type!="death")foreach(var witness in Creatures.Where(f=>!f.IsDead&&(f.Id==subjectId||CanSee(f,position))).ToArray())Notice(witness,"event:"+e.Id,e.Id,e.Type,e.SubjectId,position,e.Severity,e.Description,true,e.SourceId);
+        return e.Id;
     }
-    public bool CanPerceive(Frong observer,Vector2 point,float radius=135)
+    public const float HearingRadius=PlotTerrain.Size*2;
+    public const float VisionRadius=PlotTerrain.Size*8;
+    public bool CanHear(Frong observer,Vector2 point)=>!observer.IsDead&&!observer.Held&&observer.Action!="sleep"&&Vector2.DistanceSquared(observer.Position,point)<=HearingRadius*HearingRadius;
+    public bool CanPerceive(Frong observer,Vector2 point,float radius=VisionRadius)=>CanSee(observer,point,radius);
+    public Vector2 PerceptionFacing(Frong observer)
     {
-        if(observer.Action=="sleep")radius=Math.Min(radius,55);
-        float distance=Vector2.DistanceSquared(observer.Position,point);if(observer.IsDead||observer.Held||distance>radius*radius)return false;
-        // Nearby events are legible; at a distance, thick tree crowns obscure a ray.
-        if(distance<45*45)return true;Vector2 ray=point-observer.Position;
+        var facing=observer.FaceTarget is {} target&&observer.Velocity.LengthSquared()<1?target-observer.Position:observer.FacingDirection;
+        return facing.LengthSquared()>.01f?Vector2.Normalize(facing):observer.FacingDirection;
+    }
+    public bool CanSee(Frong observer,Vector2 point,float radius=VisionRadius)
+    {
+        radius=Math.Min(VisionRadius,radius);
+        float distance=Vector2.DistanceSquared(observer.Position,point);if(observer.IsDead||observer.Held||observer.Action=="sleep"||distance>radius*radius)return false;
+        if(distance<1)return true;Vector2 ray=point-observer.Position;
+        var facing=PerceptionFacing(observer);
+        if(facing.LengthSquared()<.01f||Vector2.Dot(Vector2.Normalize(facing),Vector2.Normalize(ray))<.7071067f)return false;
+        // Tree crowns obscure sight, never the circular hearing sense.
         int blockers=0;foreach(var tree in Props.Where(p=>p.Kind=="tree"))
         {float t=Vector2.Dot(tree.Position-observer.Position,ray)/distance;if(t>.1f&&t<.9f&&Vector2.DistanceSquared(tree.Position,observer.Position+ray*t)<9*9&&++blockers>=2)return false;}
         return true;
@@ -47,6 +60,7 @@ public sealed partial class SimulationWorld
         if(f.SeenPerceptions.Count>4096)f.SeenPerceptions.Remove(f.SeenPerceptions.First());
         f.Perceptions.Add(new(id,type,subject,at.X,at.Y,Time,severity,direct,description,source));if(f.Perceptions.Count>24)f.Perceptions.RemoveAt(0);
         Appraise(f,f.Perceptions[^1]);
+        if(type is "corpse" or "death"&&subject is {} bodyId&&Creatures.Find(o=>o.Id==bodyId&&o.IsDead) is {} body)ObserveDeath(f,body,id,type=="death");
         if(type=="offering"&&f.Hunger>45&&Time>=f.NextObserverReward){f.NextObserverReward=Time+30;f.ObserverAffinity=Math.Min(100,f.ObserverAffinity+1);f.ObserverTrust=Math.Min(100,f.ObserverTrust+.5f);}
         if(severity>=.45f)
         {
@@ -64,8 +78,8 @@ public sealed partial class SimulationWorld
         {
             EvaluateEmotion(f);f.ObserverDiscomfort=Math.Max(0,f.ObserverDiscomfort-dt*.025f);
             if(Time<f.NextPerception||f.Held)continue;f.NextPerception=Time+.8;
-            foreach(var e in LocalEvents.Where(e=>Time-e.Time<10).OrderByDescending(e=>e.Severity).Take(16))
-                if(CanPerceive(f,new(e.X,e.Y)))Notice(f,"event:"+e.Id,e.Id,e.Type,e.SubjectId,new(e.X,e.Y),e.Severity,e.Description,true,e.SourceId);
+            // Witnessing death is captured at the actual occurrence; a later glance only discovers a body.
+            // Event witnesses were recorded by PublishEvent at occurrence, not from a later view.
             foreach(var other in Creatures.Where(o=>o.Id!=f.Id).OrderBy(o=>Vector2.DistanceSquared(o.Position,f.Position)).Take(12))
             {
                 if(!CanPerceive(f,other.Position))continue;
@@ -77,17 +91,19 @@ public sealed partial class SimulationWorld
                 else
                 {
                     f.KnownFrongs.Add(other.Id);
+                    ObserveAlive(f,other);
                     if(other.Bleeding>0||other.Health<70)Notice(f,"injury:"+other.Id,other.Id,"injury",other.Id,other.Position,.55f,other.Name+" looks injured.");
                     else Notice(f,"living:"+other.Id,other.Id,"living",other.Id,other.Position,.1f,other.Name+" is nearby.");
                 }
             }
-            foreach(var food in Foods.Where(p=>p.Portions>0&&Vector2.DistanceSquared(p.Position,f.Position)<110*110).Take(3))Notice(f,"food:"+food.Id,Guid.Empty,"food",null,food.Position,.1f,"There is "+food.Kind+" nearby.");
-            foreach(var prop in Props.Where(p=>Vector2.DistanceSquared(p.Position,f.Position)<80*80).Take(2))Notice(f,"resource:"+prop.Id,prop.Id,"resource",prop.Id,prop.Position,.05f,"A "+prop.Kind+" is within reach.");
-            foreach(var item in DroppedItems.Where(p=>Vector2.DistanceSquared(p.Position,f.Position)<80*80).Take(2))Notice(f,"item:"+item.Id,item.Id,"item",item.Id,item.Position,.1f,"Someone dropped "+item.Kind+" nearby.");
+            foreach(var food in Foods.Where(p=>p.Portions>0&&CanSee(f,p.Position)).Take(3))Notice(f,"food:"+food.Id,Guid.Empty,"food",null,food.Position,.1f,"There is "+food.Kind+" nearby.");
+            foreach(var prop in Props.Where(p=>CanSee(f,p.Position)).Take(2))Notice(f,"resource:"+prop.Id,prop.Id,"resource",prop.Id,prop.Position,.05f,"A "+prop.Kind+" is within reach.");
+            foreach(var item in DroppedItems.Where(p=>CanSee(f,p.Position)).Take(2))Notice(f,"item:"+item.Id,item.Id,"item",item.Id,item.Position,.1f,"Someone dropped "+item.Kind+" nearby.");
             foreach(var group in Conversations.Where(c=>!c.Contains(f.Id)))
             {
-                var host=Creatures.Find(o=>o.Id==group.FirstId);if(host!=null&&CanPerceive(f,host.Position,110))Notice(f,"conversation:"+group.Id,group.Id,"conversation",group.Id,host.Position,.2f,"I can hear a nearby conversation.");
+                var host=Creatures.Find(o=>o.Id==group.LastSpeakerId);if(host!=null&&group.Lines.Count>0&&Time-group.Lines[^1].Time<4.5&&CanHear(f,host.Position))Notice(f,"conversation:"+group.Id,group.Id,"conversation",group.Id,host.Position,.2f,"I can hear a nearby conversation.");
             }
+            if(f.DeathResponse==null&&f.Beliefs.Values.FirstOrDefault(b=>b.Status=="dead"&&!b.Warned) is {} warning)StartDeathResponse(f,warning,warning.Confirmed);
         }
     }
     public void Observe(Guid creatureId,float seconds)
@@ -101,11 +117,11 @@ public sealed partial class SimulationWorld
     public bool LearnReport(Guid listenerId,Guid speakerId,string claim,Guid reportId)
     {
         var listener=Creatures.Find(f=>f.Id==listenerId&&!f.IsDead);var speaker=Creatures.Find(f=>f.Id==speakerId&&!f.IsDead);
-        if(listener==null||speaker==null||claim.Length is <1 or >240||!CanPerceive(listener,speaker.Position,110))return false;
-        Notice(listener,"report:"+reportId,reportId,"reported_claim",null,speaker.Position,.5f,speaker.Name+" said: "+claim,false,speaker.Id);return true;
+        if(listener==null||speaker==null||claim.Length is <1 or >240||!CanHear(listener,speaker.Position))return false;
+        if(!ShareDeathBeliefs(speaker,listener,claim,reportId))Notice(listener,"report:"+reportId,reportId,"reported_claim",null,speaker.Position,.5f,speaker.Name+" said: "+claim,false,speaker.Id);return true;
     }
-    public string AwarenessSummary(Frong f)=>MotivationSummary(f)+" "+string.Join(" ",f.Perceptions.Where(p=>p.Severity>=.2f&&Time-p.Time<90).TakeLast(2).Select(p=>(p.Direct?"Observed: ":"Unverified report: ")+p.Description));
-    public AwarenessSnapshot CaptureAwareness()=>new(Creatures.Select(f=>new AwarenessState(f.Id,f.Mood,f.Fear,f.Sadness,f.ObserverAffinity,f.ObserverTrust,f.ObserverDiscomfort,f.ObservedSeconds,f.Perceptions.ToList(),f.SeenPerceptions.ToList(),f.KnownFrongs.ToList(),f.FacingDirection.X,f.FacingDirection.Y,f.FearScreamSerial,f.LastFearScream,f.Appraisals.ToList(),f.Visited.Select(v=>new VisitedPlace(v.Key.X,v.Key.Y,v.Value)).ToList())).ToList(),LocalEvents.ToList());
+    public string AwarenessSummary(Frong f,bool conversation=false)=>(conversation?"Feeling "+f.Emotions.Dominant+(f.Fear>10||f.Sadness>10||f.Emotions.Anger>.1f?": "+f.Emotions.Cause:"."):MotivationSummary(f))+" "+string.Join(" ",f.Perceptions.Where(p=>p.Severity>=(conversation?.5f:.2f)&&Time-p.Time<90).TakeLast(2).Select(p=>(p.Direct?"Observed: ":"Unverified report: ")+p.Description))+" "+string.Join(" ",f.Beliefs.Values.Where(b=>b.Status=="dead").OrderByDescending(b=>b.LearnedAt).Take(2).Select(b=>(Creatures.Find(o=>o.Id==b.SubjectId)?.Name??"Someone")+": "+BeliefSummary(f,b.SubjectId)));
+    public AwarenessSnapshot CaptureAwareness()=>new(Creatures.Select(f=>new AwarenessState(f.Id,f.Mood,f.Fear,f.Sadness,f.ObserverAffinity,f.ObserverTrust,f.ObserverDiscomfort,f.ObservedSeconds,f.Perceptions.ToList(),f.SeenPerceptions.ToList(),f.KnownFrongs.ToList(),f.FacingDirection.X,f.FacingDirection.Y,f.FearScreamSerial,f.LastFearScream,f.Appraisals.ToList(),f.Visited.Select(v=>new VisitedPlace(v.Key.X,v.Key.Y,v.Value)).ToList(),f.Beliefs.Values.ToList(),f.DeathResponse)).ToList(),LocalEvents.ToList());
     public void RestoreAwareness(AwarenessSnapshot? snapshot)
     {
         if(snapshot==null)return;
@@ -122,6 +138,7 @@ public sealed partial class SimulationWorld
             {f.Appraisals.Add(new(Guid.NewGuid(),"A feeling remembered from an earlier save.",null,Time,1,state.Fear/100,state.Sadness/100,0,0,0));EvaluateEmotion(f);}
             if(state.Visits!=null){if(state.Visits.Count>256||state.Visits.Any(v=>v==null||v.X<0||v.Y<0||!double.IsFinite(v.Time)||v.Time<0||v.Time>Time+.01))throw new InvalidDataException("Invalid exploration history");f.Visited.Clear();foreach(var visit in state.Visits)f.Visited[new(visit.X,visit.Y)]=visit.Time;}
             f.Perceptions.Clear();f.Perceptions.AddRange(state.Perceptions);f.SeenPerceptions.Clear();f.SeenPerceptions.UnionWith(state.Seen);f.KnownFrongs.Clear();f.KnownFrongs.UnionWith(state.Known);
+            RestoreDeathKnowledge(f,state);
             var facing=new Vector2(state.FacingX,state.FacingY);if(facing.LengthSquared()>.01)f.FacingDirection=f.IntendedDirection=Vector2.Normalize(facing);
         }
         if(snapshot.Events.Any(e=>e==null||e.Description==null||e.Description.Length>300||!double.IsFinite(e.Time)||!float.IsFinite(e.X)||!float.IsFinite(e.Y)||!float.IsFinite(e.Severity)))throw new InvalidDataException("Invalid local events");

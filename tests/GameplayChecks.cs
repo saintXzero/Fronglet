@@ -41,7 +41,7 @@ fisher.Position=fisher.PreviousPosition=restaurant.Center;fisher.WorkProgress=0;
 Check(restaurant.Stock.GetValueOrDefault("meals_served")==mealsBeforeOffer+1&&restaurant.Stock.GetValueOrDefault("raw_fish")==0,"cook consumes its own caught fish separately from creative player offerings");
 var home=Place(jobs,"house");jobs.AssignHouse(home.Id,crafter.Id);while(!jobs.IsNight)jobs.Step(.05f);crafter.Position=crafter.PreviousPosition=home.Center;crafter.Action="wait";crafter.Energy=50;Tick(jobs,1);
 Check(crafter.Action=="sleep" && crafter.HomeId==home.Id,"resident goes home and sleeps at night");
-var social=World();var first=social.Creatures[0];var second=social.Creatures[1];var context=social.Capture(first);first.PendingRequest=context.RequestId;
+var social=World();var first=social.Creatures[0];var second=social.Creatures[1];first.FaceTarget=second.Position;var context=social.Capture(first);first.PendingRequest=context.RequestId;
 Check(social.Apply(new(context,new("speak",first.Position,"Greeting",second.Id,"Hello friend, I found berries."))) && first.ConversationPartnerId==second.Id,"validated speech begins a two creature conversation");
 Tick(social,2);Check(social.Conversations.Single().Phase=="talk" && first.FaceTarget!=null && second.FaceTarget!=null,"participants rendezvous and face one another");
 Tick(social,1);var turn=social.Capture(second);second.PendingRequest=turn.RequestId;
