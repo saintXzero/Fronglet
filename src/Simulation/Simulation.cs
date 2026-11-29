@@ -233,7 +233,7 @@ public sealed partial class SimulationWorld
         if (f == null || f.IsDead || f.Held || f.PendingRequest != response.Context.RequestId) return false;
         f.PendingRequest = null;
         if (f.Revision != response.Context.Revision) return false;
-        if (response.Error != null) { f.LastIntent = "Cognition request failed (" + response.Error + "). Continuing current action; retrying later."; f.NextDecision = Time + 2;var session=Conversations.Find(c=>c.Contains(f.Id));if(session!=null)session.NextTurnAt=Time+2; return false; }
+        if (response.Error != null) { f.LastIntent = "Cognition request failed: " + (response.ErrorDetail??response.Error) + ". Retrying later."; f.NextDecision = Time + 2;var session=Conversations.Find(c=>c.Contains(f.Id));if(session!=null)session.NextTurnAt=Time+2; return false; }
         var d = response.Decision;
         if(d.Action=="leave"){bool left=LeaveConversation(f.Id);if(!left)RejectedActions++;return left;}
         if(d.Action is "join" or "listen")

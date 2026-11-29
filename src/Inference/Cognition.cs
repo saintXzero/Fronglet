@@ -8,7 +8,7 @@ namespace Fronglet.Inference;
 public sealed record PerceivedFrong(Guid Id, string Name, string Species);
 public sealed record DecisionContext(Guid CreatureId, Guid RequestId, int Revision, float Hunger, float Energy, Vector2 Position, Vector2? NearestFood, Vector2 ExploreTarget, PerceivedFrong? Nearby = null, bool SocialOpportunity = false, string? RecentMemory = null, string ModelProfile = "ground-default", string Name = "Frong", string Species = "ground", bool ConversationMode = false, string? ConversationMessage = null, bool WorkOpportunity = false, bool Night = false,string Awareness="",string Personality="",IReadOnlyList<EconomyOption>? Economy=null,string Possessions="",Guid? NearbyConversationId=null,Guid? ConversationSessionId=null,IReadOnlyList<PerceivedFrong>? GroupMembers=null,bool Listening=false,PerceptionEvent? Concern=null);
 public sealed record Decision(string Action, Vector2 Target, string Intent, Guid? RecipientId = null, string? Message = null);
-public sealed record DecisionResult(DecisionContext Context, Decision Decision, string? Error = null);
+public sealed record DecisionResult(DecisionContext Context, Decision Decision, string? Error = null,string? ErrorDetail=null);
 public interface IInferenceProvider
 {
     string Label { get; }
@@ -60,7 +60,12 @@ public sealed class CognitionScheduler : IAsyncDisposable
                         var decision = await provider.DecideAsync(context, timeout.Token).WaitAsync(timeout.Token);
                         _results.Enqueue(new(context, decision));
                     }
-                    catch (Exception e) { _results.Enqueue(new(context, new("wait", context.Position, "Waiting."), e is ModelResponseException responseError?responseError.Category:e.GetType().Name)); }
+                    catch (Exception e)
+                    {
+                        string category=e is ModelResponseException responseError?responseError.Category:e is OperationCanceledException?_stop.IsCancellationRequested?"Cancelled":"Timeout":e is HttpRequestException?"ConnectionFailed":e.GetType().Name;
+                        string detail=e is OperationCanceledException?category=="Cancelled"?"Local cognition stopped.":$"Decision deadline exceeded ({timeoutSeconds} seconds).":e.Message;
+                        _results.Enqueue(new(context,new("wait",context.Position,"Waiting."),category,detail.Length>600?detail[..600]:detail));
+                    }
                     finally { Interlocked.Decrement(ref _active); }
                 }
             }

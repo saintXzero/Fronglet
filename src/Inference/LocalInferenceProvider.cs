@@ -114,16 +114,15 @@ public sealed class LocalInferenceProvider : IInferenceProvider
     public async Task<Decision> DecideAsync(DecisionContext context,CancellationToken cancellationToken)
     {
         var profile=_profiles[context.ModelProfile];
-        using var timeout=CancellationTokenSource.CreateLinkedTokenSource(cancellationToken);timeout.CancelAfter(TimeSpan.FromSeconds(profile.RequestTimeoutSeconds));
         var limiter=_limits[profile.RegistryId];bool entered=false;var timer=Stopwatch.StartNew();
         try
         {
-            await limiter.WaitAsync(timeout.Token);entered=true;
+            await limiter.WaitAsync(cancellationToken);entered=true;
             Decision decision;
             if(context.ConversationMode)
             {
                 if(context.Nearby==null)throw new ModelResponseException("MissingContext","speech","Conversation partner is missing.");
-                var reply=await RequestSpeechAsync(context,profile,timeout.Token);
+                var reply=await RequestSpeechAsync(context,profile,cancellationToken);
                 decision=new(reply.Leave?"leave":"speak",context.Position,reply.Leave?"I am leaving this conversation.":"Speaking with the group.",reply.Recipient,reply.Speech);
             }
             else
@@ -139,12 +138,12 @@ public sealed class LocalInferenceProvider : IInferenceProvider
                 {
                     if(content.ValueKind!=JsonValueKind.Object||content.EnumerateObject().Count()!=1||!content.TryGetProperty("action",out var value)||value.ValueKind!=JsonValueKind.String)throw new ModelResponseException("InvalidResponse","action","Expected exactly one string action field.");
                     string chosen=value.GetString()??"";if(!actions.Contains(chosen))throw new ModelResponseException("UnavailableAction","action","The model selected an action that was not offered.");return chosen;
-                },timeout.Token);
+                },cancellationToken);
                 string speech="";Guid? recipient=null;
                 if(action=="speak")
                 {
                     if(context.Nearby==null)throw new ModelResponseException("MissingContext","speech","No nearby recipient is available.");
-                    var reply=await RequestSpeechAsync(context,profile,timeout.Token);speech=reply.Speech;recipient=context.Nearby.Id;
+                    var reply=await RequestSpeechAsync(context,profile,cancellationToken);speech=reply.Speech;recipient=context.Nearby.Id;
                 }
                 decision=new(action,action=="eat"?context.NearestFood!.Value:action=="explore"?context.ExploreTarget:context.Position,"Chose to "+action+" through "+profile.ApiModelId+".",recipient,speech);
             }
@@ -215,9 +214,18 @@ public sealed class LocalInferenceProvider : IInferenceProvider
                 if(ModelRequestPolicy.ResponseModeFor(profile)=="prompt_json")_warningReasons.AddOrUpdate("PromptValidatedJsonTransport",1,(_,count)=>count+1);
                 if(ModelRequestPolicy.ResponseModeFor(profile)=="qwen_direct")_warningReasons.AddOrUpdate("DirectQwenTemplateTransport",1,(_,count)=>count+1);
                 Interlocked.Increment(ref _httpRequests);
-                using var response=await _http.PostAsJsonAsync(profile.Endpoint.TrimEnd('/')+ModelRequestPolicy.RequestPath(profile),ModelRequestPolicy.PrepareRequest(profile,body(allowance.TotalTokenLimit,attempt>0)),token);
-                response.EnsureSuccessStatusCode();
-                using var envelope=ParseJson(await response.Content.ReadAsStringAsync(token),stage);
+                using var deadline=CancellationTokenSource.CreateLinkedTokenSource(token);deadline.CancelAfter(TimeSpan.FromSeconds(profile.RequestTimeoutSeconds));
+                using var response=await _http.PostAsJsonAsync(profile.Endpoint.TrimEnd('/')+ModelRequestPolicy.RequestPath(profile),ModelRequestPolicy.PrepareRequest(profile,body(allowance.TotalTokenLimit,attempt>0)),deadline.Token);
+                string payload=await response.Content.ReadAsStringAsync(deadline.Token);
+                if(!response.IsSuccessStatusCode)
+                {
+                    string message=payload;
+                    try{using var failure=JsonDocument.Parse(payload);var errorRoot=failure.RootElement;if(errorRoot.ValueKind==JsonValueKind.Object){if(errorRoot.TryGetProperty("error",out var error))message=error.ValueKind==JsonValueKind.String?error.GetString()??"":error.ValueKind==JsonValueKind.Object&&error.TryGetProperty("message",out var description)&&description.ValueKind==JsonValueKind.String?description.GetString()??"":payload;else if(errorRoot.TryGetProperty("message",out var description)&&description.ValueKind==JsonValueKind.String)message=description.GetString()??"";}}catch(JsonException){}
+                    message=message.Replace('\r',' ').Replace('\n',' ');if(message.Length>400)message=message[..400];if(string.IsNullOrWhiteSpace(message))message=response.ReasonPhrase??"No server explanation.";
+                    bool contextFailure=message.Contains("context",StringComparison.OrdinalIgnoreCase)&&(message.Contains("exceed",StringComparison.OrdinalIgnoreCase)||message.Contains("too long",StringComparison.OrdinalIgnoreCase));
+                    throw new ModelResponseException(contextFailure?"ContextExceeded":"Http"+(int)response.StatusCode,stage,$"{profile.ApiModelId}: HTTP {(int)response.StatusCode} during {stage}: {message}"+(contextFailure?" Use Thinking off or increase the loaded model context.":""));
+                }
+                using var envelope=ParseJson(payload,stage);
                 var root=envelope.RootElement;RecordUsage(root);
                 if(!profile.EnableThinking&&root.ValueKind==JsonValueKind.Object&&root.TryGetProperty("usage",out var used)&&used.ValueKind==JsonValueKind.Object&&used.TryGetProperty("completion_tokens_details",out var details)&&details.ValueKind==JsonValueKind.Object&&ReportedCount(details,"reasoning_tokens") is >0)_warningReasons.AddOrUpdate("BackendReasoningWhileDisabled",1,(_,count)=>count+1);
                 if(root.ValueKind!=JsonValueKind.Object)throw new ModelResponseException("InvalidResponse",stage,"Expected an object completion envelope.");
@@ -243,6 +251,10 @@ public sealed class LocalInferenceProvider : IInferenceProvider
                 if(attempt>0||!retryable)throw;
                 Interlocked.Increment(ref _retries);budget=profile.MaxOutputTokens;
             }
+            catch(OperationCanceledException)when(!token.IsCancellationRequested)
+            {throw new ModelResponseException("Timeout",stage,$"{profile.ApiModelId}: {stage} request exceeded {profile.RequestTimeoutSeconds} seconds. Thinking {(profile.EnableThinking?"on":"off")}; response mode {ModelRequestPolicy.ResponseModeFor(profile)}.");}
+            catch(HttpRequestException error)
+            {throw new ModelResponseException("ConnectionFailed",stage,$"{profile.ApiModelId}: API connection failed during {stage}: {error.Message}");}
         }
     }
     private static JsonDocument ParseJson(string content,string stage)

@@ -13,6 +13,32 @@ public static class LocalProviderChecks
         HttpResponseMessage Envelope(string content,string finish="stop",string model="ground-model",bool usage=true)=>new(HttpStatusCode.OK){Content=new StringContent(JsonSerializer.Serialize(new{model,choices=new[]{new{finish_reason=finish,message=new{content}}},usage=usage?new{prompt_tokens=20,completion_tokens=7,completion_tokens_details=new{reasoning_tokens=0}}:null}),Encoding.UTF8,"application/json")};
         async Task<string?> Failure(Func<Task> operation){try{await operation();return null;}catch(ModelResponseException failure){return failure.Category;}catch(OperationCanceledException){return "Cancelled";}}
 
+        using(var transport=new Stub((request,number,token)=>Task.FromResult(new HttpResponseMessage(HttpStatusCode.BadRequest){Content=new StringContent("{\"error\":{\"message\":\"Context size has been exceeded.\"}}",Encoding.UTF8,"application/json")})))
+        using(var http=new HttpClient(transport))
+        {
+            var provider=new LocalInferenceProvider(Profiles(),http);string? category=await Failure(()=>provider.DecideAsync(Context(),default));
+            check(category=="ContextExceeded"&&provider.LastFailure!.Message.Contains("HTTP 400")&&provider.LastFailure.Message.Contains("Context size")&&provider.LastFailure.Stage=="action","context rejection retains model, HTTP status, server explanation and request stage");
+        }
+        using(var transport=new Stub(async(request,number,token)=>{await Task.Delay(650,token);return Envelope("{\"action\":\"wait\"}");}))
+        using(var http=new HttpClient(transport))
+        {
+            var provider=new LocalInferenceProvider(Profiles(timeout:1),http);await Task.WhenAll(provider.DecideAsync(Context(),default),provider.DecideAsync(Context(),default));
+            check(provider.Completed==2&&provider.Failed==0&&provider.HttpRequests==2,"waiting for a model slot does not consume the following request's network deadline");
+        }
+        using(var transport=new Stub(async(request,number,token)=>{await Task.Delay(650,token);return Envelope(number==1?"{\"action\":\"speak\"}":"{\"speech\":\"Hello\",\"leave\":false,\"to\":\"all\"}");}))
+        using(var http=new HttpClient(transport))
+        {
+            var provider=new LocalInferenceProvider(Profiles(timeout:1),http);await provider.DecideAsync(Context() with{Nearby=new(Guid.NewGuid(),"Neighbor","sun"),SocialOpportunity=true},default);
+            check(provider.Completed==1&&provider.HttpRequests==2&&provider.Failed==0,"action and speech each receive their configured request deadline instead of sharing an exhausted timer");
+        }
+        using(var transport=new Stub((request,number,token)=>throw new HttpRequestException("Connection refused by the local API.")))
+        using(var http=new HttpClient(transport))
+        {
+            var provider=new LocalInferenceProvider(Profiles(),http);await using var scheduler=new CognitionScheduler(provider,1,2,4);scheduler.TryEnqueue(Context());DecisionResult? result=null;
+            for(int i=0;i<100&&result==null;i++){scheduler.TryTake(out result);if(result==null)await Task.Delay(5);}
+            check(result?.Error=="ConnectionFailed"&&result.ErrorDetail!.Contains("Connection refused")&&result.ErrorDetail.Contains("ground-model"),"scheduler keeps actionable transport details instead of exposing a generic exception name");
+        }
+
         using(var transport=new Stub(async(request,number,token)=>{await Task.Yield();return Envelope(number==1?"{\"action\":\"speak\"}":"{\"speech\":\"Hello friend\",\"leave\":false,\"to\":\"all\"}");}))
         using(var http=new HttpClient(transport))
         {
@@ -70,8 +96,8 @@ public static class LocalProviderChecks
         using(var transport=new Stub((request,number,token)=>Task.FromResult(new HttpResponseMessage(HttpStatusCode.ServiceUnavailable))))
         using(var http=new HttpClient(transport))
         {
-            var provider=new LocalInferenceProvider(Profiles(),http);try{await provider.DecideAsync(Context(),default);}catch(HttpRequestException){}
-            check(provider.FailureReasons.GetValueOrDefault("Http")==1&&provider.HttpRequests==1&&provider.Retries==0&&provider.InputTokens==null,"HTTP failures are counted separately with unknown usage and no hidden retry");
+            var provider=new LocalInferenceProvider(Profiles(),http);string? category=await Failure(()=>provider.DecideAsync(Context(),default));
+            check(category=="Http503"&&provider.FailureReasons.GetValueOrDefault("Http503")==1&&provider.HttpRequests==1&&provider.Retries==0&&provider.InputTokens==null,"HTTP failures retain their status with unknown usage and no hidden retry");
         }
         using(var transport=new Stub(async(request,number,token)=>{await Task.Delay(Timeout.Infinite,token);return Envelope("{}");}))
         using(var http=new HttpClient(transport))
