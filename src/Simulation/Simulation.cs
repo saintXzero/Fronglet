@@ -232,12 +232,21 @@ public sealed partial class SimulationWorld
             nearby == null ? null : new PerceivedFrong(nearby.Id, nearby.Name, nearby.Species), Time >= creature.NextSocialTime, nearby==null?creature.Memories.LastOrDefault()?.Text:creature.Memories.LastOrDefault(m=>m.OtherId==nearby.Id)?.Text, creature.ModelProfile, creature.Name, creature.Species,
             session?.Phase=="talk", session==null?null:string.Join(" | ",session.Lines.Skip(session.HeardFrom.GetValueOrDefault(creature.Id,0)).Where(l=>l.HeardBy==null||l.HeardBy.Contains(creature.Id)).TakeLast(3).Select(l=>(Creatures.Find(f=>f.Id==l.SpeakerId)?.Name??"Someone")+": "+l.Text)), WorkAvailable(creature), IsNight,AwarenessSummary(creature,session?.Phase=="talk"),$"Greed {creature.Personality.Greed:0.0}; sociability {creature.Personality.Sociability:0.0}; curiosity {creature.Personality.Curiosity:0.0}; empathy {creature.Personality.Empathy:0.0}; trust {creature.Personality.Trust:0.0}; mood {creature.Mood:0}; fear {creature.Fear:0}; sadness {creature.Sadness:0}",GetEconomyOptions(creature).Take(6).ToArray(),EconomySummary(creature),nearbyGroup?.Id,ConversationFor(creature.Id)?.Id,session?.Participants.Select(id=>Creatures.First(f=>f.Id==id)).Select(f=>new PerceivedFrong(f.Id,f.Name,f.Species)).ToArray(),listening,concern,dossier,string.Join(" | ",creature.RecentOwnSpeech.TakeLast(3)),SocialNovelty(creature,nearby?.Id),creature.RetrievedMemories.ToArray(),nearby!=null&&(Settings.Minds.Planning=="social"||Settings.Minds.Planning=="important"&&concern!=null),$"{creature.Id}:{session?.Id}:{nearby?.Id}:{concern?.Id}:{(int)(Time/120)}",CanLeaveConversation:session==null||session.Lines.Count>=3||creature.Hunger>75||creature.Energy<25||creature.Fear>75);
     }
+    public sealed record CognitionDiagnostic(Guid ActorId,Guid RequestId,string Profile,string Outcome,DecisionTiming? Timing);
+    private readonly Queue<CognitionDiagnostic> _cognitionDiagnostics=new();
+    public IReadOnlyList<CognitionDiagnostic> CognitionDiagnostics=>_cognitionDiagnostics.ToArray();
+    private void TraceCognition(DecisionResult response,string outcome)
+    {
+        _cognitionDiagnostics.Enqueue(new(response.Context.CreatureId,response.Context.RequestId,response.Context.ModelProfile,outcome,response.Timing));
+        while(_cognitionDiagnostics.Count>256)_cognitionDiagnostics.Dequeue();
+    }
     public bool Apply(DecisionResult response)
     {
         var f = Creatures.Find(c => c.Id == response.Context.CreatureId);
-        if (f == null || f.IsDead || f.Held || f.PendingRequest != response.Context.RequestId) return false;
+        if (f == null || f.IsDead || f.Held || f.PendingRequest != response.Context.RequestId) {TraceCognition(response,"stale_actor_or_request");return false;}
         f.PendingRequest = null;
-        if (f.Revision != response.Context.Revision) return false;
+        if (f.Revision != response.Context.Revision) {TraceCognition(response,"stale_actor_revision");return false;}
+        TraceCognition(response,response.Error??"received");
         if(response.Context.MeditationMode)return ApplyMeditation(f,response);
         if (response.Error != null) { f.LastIntent = "Cognition request failed: " + (response.ErrorDetail??response.Error) + ". Retrying later."; f.NextDecision = Time + 2;var session=Conversations.Find(c=>c.Contains(f.Id));if(session!=null)session.NextTurnAt=Time+2; return false; }
         var d = response.Decision;

@@ -1,4 +1,5 @@
 using System.Collections.Concurrent;
+using System.Diagnostics;
 using System.Numerics;
 using System.Threading.Channels;
 using Fronglet.Simulation;
@@ -8,7 +9,9 @@ namespace Fronglet.Inference;
 public sealed record PerceivedFrong(Guid Id, string Name, string Species);
 public sealed record DecisionContext(Guid CreatureId, Guid RequestId, int Revision, float Hunger, float Energy, Vector2 Position, Vector2? NearestFood, Vector2 ExploreTarget, PerceivedFrong? Nearby = null, bool SocialOpportunity = false, string? RecentMemory = null, string ModelProfile = "ground-default", string Name = "Frong", string Species = "ground", bool ConversationMode = false, string? ConversationMessage = null, bool WorkOpportunity = false, bool Night = false,string Awareness="",string Personality="",IReadOnlyList<EconomyOption>? Economy=null,string Possessions="",Guid? NearbyConversationId=null,Guid? ConversationSessionId=null,IReadOnlyList<PerceivedFrong>? GroupMembers=null,bool Listening=false,PerceptionEvent? Concern=null,string SocialMemory="",string RecentOwnSpeech="",string SocialNovelty="",IReadOnlyList<RetrievedMemory>? Evidence=null,bool PlanSocialTurn=false,string PlanningKey="",bool MeditationMode=false,string ReviewContext="",IReadOnlyList<string>? ReviewGoals=null,bool CanLeaveConversation=true);
 public sealed record Decision(string Action, Vector2 Target, string Intent, Guid? RecipientId = null, string? Message = null,string? ReflectionSummary=null,string? ReflectionGoal=null);
-public sealed record DecisionResult(DecisionContext Context, Decision Decision, string? Error = null,string? ErrorDetail=null);
+// ProviderElapsed includes provider-side admission; it is not GPU generation latency.
+public sealed record DecisionTiming(double QueueMilliseconds,double? PermitWaitMilliseconds,double? ProviderMilliseconds);
+public sealed record DecisionResult(DecisionContext Context, Decision Decision, string? Error = null,string? ErrorDetail=null,DecisionTiming? Timing=null);
 public interface IInferenceProvider
 {
     string Label { get; }
@@ -37,7 +40,8 @@ public sealed class MockInferenceProvider : IInferenceProvider
 }
 public sealed class CognitionScheduler : IAsyncDisposable
 {
-    private readonly Channel<DecisionContext> _queue;
+    private sealed record QueuedDecision(DecisionContext Context,long Enqueued);
+    private readonly Channel<QueuedDecision> _queue;
     private readonly ConcurrentQueue<DecisionResult> _results = new();
     private readonly CancellationTokenSource _stop = new();
     private readonly Task[] _workers;
@@ -50,28 +54,33 @@ public sealed class CognitionScheduler : IAsyncDisposable
     public CognitionScheduler(IInferenceProvider provider, int concurrency, int capacity, int timeoutSeconds = 10)
     {
         _permits=new(concurrency);
-        _queue = Channel.CreateBounded<DecisionContext>(new BoundedChannelOptions(capacity) { FullMode = BoundedChannelFullMode.Wait });
+        _queue = Channel.CreateBounded<QueuedDecision>(new BoundedChannelOptions(capacity) { FullMode = BoundedChannelFullMode.Wait });
         _workers = Enumerable.Range(0, concurrency).Select(_ => Task.Run(async () =>
         {
             try
             {
-                await foreach (var context in _queue.Reader.ReadAllAsync(_stop.Token))
+                await foreach (var entry in _queue.Reader.ReadAllAsync(_stop.Token))
                 {
+                    var context=entry.Context;
+                    long dequeued=Stopwatch.GetTimestamp(),admitted=0;
+                    DecisionTiming Timing()=>new(Stopwatch.GetElapsedTime(entry.Enqueued,dequeued).TotalMilliseconds,
+                        admitted==0?Stopwatch.GetElapsedTime(dequeued).TotalMilliseconds:Stopwatch.GetElapsedTime(dequeued,admitted).TotalMilliseconds,
+                        admitted==0?null:Stopwatch.GetElapsedTime(admitted).TotalMilliseconds);
                     bool started=false;
                     try
                     {
                         using var permits=await _permits.AcquireAsync(context.MeditationMode?2:1,_stop.Token);
-                        Interlocked.Decrement(ref _pending); Interlocked.Increment(ref _active);started=true;
+                        admitted=Stopwatch.GetTimestamp();Interlocked.Decrement(ref _pending); Interlocked.Increment(ref _active);started=true;
                         using var timeout = CancellationTokenSource.CreateLinkedTokenSource(_stop.Token);
                         timeout.CancelAfter(TimeSpan.FromSeconds(timeoutSeconds));
                         var decision = await provider.DecideAsync(context, timeout.Token).WaitAsync(timeout.Token);
-                        _results.Enqueue(new(context, decision));
+                        _results.Enqueue(new(context, decision,Timing:Timing()));
                     }
                     catch (Exception e)
                     {
                         string category=e is ModelResponseException responseError?responseError.Category:e is OperationCanceledException?_stop.IsCancellationRequested?"Cancelled":"Timeout":e is HttpRequestException?"ConnectionFailed":e.GetType().Name;
                         string detail=e is OperationCanceledException?category=="Cancelled"?"Local cognition stopped.":$"Decision deadline exceeded ({timeoutSeconds} seconds).":e.Message;
-                        _results.Enqueue(new(context,new("wait",context.Position,"Waiting."),category,detail.Length>600?detail[..600]:detail));
+                        _results.Enqueue(new(context,new("wait",context.Position,"Waiting."),category,detail.Length>600?detail[..600]:detail,Timing()));
                     }
                     finally {if(started)Interlocked.Decrement(ref _active);else Interlocked.Decrement(ref _pending);}
                 }
@@ -82,7 +91,7 @@ public sealed class CognitionScheduler : IAsyncDisposable
     public bool TryEnqueue(DecisionContext context)
     {
         Interlocked.Increment(ref _pending);
-        if (_queue.Writer.TryWrite(context)) return true;
+        if (_queue.Writer.TryWrite(new(context,Stopwatch.GetTimestamp()))) return true;
         Interlocked.Decrement(ref _pending); return false;
     }
     public bool TryTake(out DecisionResult? result) => _results.TryDequeue(out result);

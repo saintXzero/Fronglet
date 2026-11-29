@@ -5,6 +5,7 @@ namespace Fronglet.Simulation;
 
 public sealed record ConversationLine(Guid SpeakerId,string Text,double Time,Guid? RecipientId=null,Guid? Id=null,List<Guid>? HeardBy=null);
 public sealed record ConversationSeatSave(Guid Id,float X,float Y);
+public sealed record ConversationDiagnostic(Guid SessionId,Guid? ActorId,double SimulationTime,int AcceptedOutputs,string Cause);
 public sealed class ConversationState(Guid id,Guid first,Guid second,double started,Vector2 center=default)
 {
     public Guid Id {get;}=id;
@@ -37,6 +38,36 @@ public sealed record ConversationGameplaySave(Guid Id,Guid FirstId,Guid SecondId
 
 public sealed partial class SimulationWorld
 {
+    private readonly Queue<ConversationDiagnostic> _conversationDiagnostics=new();
+    public IReadOnlyList<ConversationDiagnostic> ConversationDiagnostics=>_conversationDiagnostics.ToArray();
+    private void TraceConversation(ConversationState session,Guid? actorId,string cause)
+    {
+        _conversationDiagnostics.Enqueue(new(session.Id,actorId,Time,session.Lines.Count,cause));
+        while(_conversationDiagnostics.Count>256)_conversationDiagnostics.Dequeue();
+    }
+    private static string ConversationCause(string reason)=>reason switch
+    {
+        "left voluntarily"=>"voluntary",
+        "interrupted when I was picked up"=>"player_intervention",
+        "ended when I was hurt"=>"injury",
+        "ended when my companion was lost"=>"death",
+        "ended because I started work"=>"work",
+        "left for food"=>"hunger",
+        "left for rest"=>"exhaustion",
+        "left for safety"=>"fear",
+        "left for food, rest or safety"=>"physical_need",
+        "paused after running out of new things to say"=>"repetition",
+        "could not find a comfortable meeting place" or "could not find room to stand apart"=>"distance",
+        "finished and parted ways"=>"natural_conclusion",
+        "conversation inactivity"=>"inactivity",
+        "conversation watchdog"=>"watchdog",
+        "inference timeout"=>"inference_timeout",
+        "invalid model response"=>"invalid_response",
+        "inference unavailable"=>"backend_failure",
+        "accepted output ceiling"=>"output_ceiling",
+        "ended when companions left"=>"insufficient_participants",
+        _=>"other"
+    };
     public ConversationState? ConversationFor(Guid id,bool includeListeners=true)=>Conversations.Find(c=>includeListeners?c.Includes(id):c.Contains(id));
     public ConversationState? TryNearbyConversation(Frong f)=>Conversations.Where(c=>!c.Contains(f.Id)&&c.Participants.Count>1&&(CanSee(f,c.Center)||CanHear(f,c.Center))).OrderBy(c=>Vector2.DistanceSquared(c.Center,f.Position)).FirstOrDefault();
     public bool ConversationReadySpeaker(Guid id)=>ConversationFor(id,false) is {} session&&session.Phase=="talk"&&session.NextSpeakerId==id&&!session.Joining.Contains(id)&&Time>=session.NextTurnAt;
@@ -111,6 +142,7 @@ public sealed partial class SimulationWorld
         {
             session.Seats.Remove(creatureId);session.HeardFrom.Remove(creatureId);f.FacingDirection=PerceptionFacing(f);f.FaceTarget=null;if(f.Action=="wait"){f.Route.Clear();f.Velocity=Vector2.Zero;}SaveRevision++;return true;
         }
+        TraceConversation(session,creatureId,ConversationCause(reason));
         WriteConversationSummary(session,f,reason);session.Participants.Remove(creatureId);session.Joining.Remove(creatureId);session.Seats.Remove(creatureId);ReleaseConversationActor(session,f,reason);
         if(session.Participants.Count<2){EndConversation(session,reason);return true;}
         if(session.NextSpeakerId==creatureId){session.NextSpeakerId=SelectConversationSpeaker(session,null);session.NextTurnAt=Time+1;}
@@ -125,7 +157,11 @@ public sealed partial class SimulationWorld
             foreach(var id in session.Participants.ToArray())
             {
                 var f=Creatures.Find(f=>f.Id==id);
-                if(f==null||f.IsDead||f.Held||f.Hunger>85||f.Energy<15||f.Fear>85){if(f!=null)LeaveConversation(id,"left for food, rest or safety");else session.Participants.Remove(id);}
+                if(f==null||f.IsDead||f.Held||f.Hunger>85||f.Energy<15||f.Fear>85)
+                {
+                    if(f!=null)LeaveConversation(id,f.IsDead?"ended when my companion was lost":f.Held?"interrupted when I was picked up":f.Hunger>85?"left for food":f.Energy<15?"left for rest":"left for safety");
+                    else {TraceConversation(session,id,"missing_participant");session.Participants.Remove(id);}
+                }
             }
             if(!Conversations.Contains(session))continue;
             if(session.Participants.Count<2){EndConversation(session,"ended when companions left");continue;}
@@ -243,6 +279,7 @@ public sealed partial class SimulationWorld
     private void EndConversation(ConversationState session,string reason)
     {
         if(!Conversations.Remove(session))return;
+        TraceConversation(session,null,ConversationCause(reason));
         foreach(var id in session.Participants){var f=Creatures.Find(f=>f.Id==id);if(f==null)continue;WriteConversationSummary(session,f,reason);ReleaseConversationActor(session,f,reason);}
         foreach(var id in session.Listeners){var f=Creatures.Find(f=>f.Id==id);if(f!=null){f.FacingDirection=PerceptionFacing(f);f.FaceTarget=null;if(f.Action=="wait")f.NextDecision=Time+.5;}}
         SaveRevision++;
