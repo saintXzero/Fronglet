@@ -38,10 +38,10 @@ public sealed partial class SimulationWorld
     }
     private void RememberAudibleSpeech(Frong speaker,ConversationState session,ConversationLine line)
     {
-        speaker.RecentOwnSpeech.Add(line.Text);while(speaker.RecentOwnSpeech.Count>24)speaker.RecentOwnSpeech.RemoveAt(0);
         foreach(var listener in Creatures.Where(f=>line.HeardBy?.Contains(f.Id)==true&&!f.IsDead))
         {
             Guid other=listener.Id==speaker.Id?(line.RecipientId??session.Participants.First(id=>id!=speaker.Id)):speaker.Id;
+            if(listener.SocialEpisodes.Any(e=>e.Id==line.Id))continue;
             listener.SocialEpisodes.Add(new(line.Id!.Value,other,speaker.Id,Time,line.Text,session.Topic));while(listener.SocialEpisodes.Count>128)listener.SocialEpisodes.RemoveAt(0);
         }
     }

@@ -42,23 +42,24 @@ public static class GroupConversationChecks
         Check(basic.LeaveConversation(fourth.Id)&&basic.Conversations.Contains(group)&&group.Participants.Count==4&&fourth.ConversationPartnerId==null&&fourth.Action=="explore","a participant can leave while the remaining conversation continues");
         var far=basic.Creatures[7];far.Position=basic.FindLand(group.Center+new Vector2(200,0));
         Check(basic.TryNearbyConversation(far)==null&&!basic.JoinConversation(far.Id,group.Id)&&!basic.JoinConversation(far.Id,group.Id,true),"conversation joining and listening require local perception distance");
-        Tick(basic,3);group.NextSpeakerId=second.Id;group.NextTurnAt=basic.Time;
+        Tick(basic,3);ConversationFixture.UntilReady(basic,group);group.NextSpeakerId=second.Id;
         Check(Say(basic,group,"Thanks friend",joiner.Id)&&group.NextSpeakerId==joiner.Id,"directly addressed seated participants receive the next speaking turn");
         var excludedSpeaker=group.NextSpeakerId;var wrong=basic.Creatures.First(f=>group.Contains(f.Id)&&f.Id!=excludedSpeaker);var badContext=basic.Capture(wrong);wrong.PendingRequest=badContext.RequestId;
         Check(!basic.Apply(new(badContext,new("speak",wrong.Position,"Interrupting",null,"I interrupt")))&&group.NextSpeakerId==excludedSpeaker,"ordinary group speech rejects out-of-turn responses");
-        group.NextTurnAt=basic.Time;Check(Say(basic,group,"I found food near the pond"),"a participant can address the entire group rather than one recipient");
+        ConversationFixture.UntilReady(basic,group);Check(Say(basic,group,"I found food near the pond"),"a participant can address the entire group rather than one recipient");
         Check(group.NextSpeakerId!=excludedSpeaker&&!group.Joining.Contains(group.NextSpeakerId)&&group.Participants.Contains(group.NextSpeakerId),"broadcast speaker selection chooses one ready responder rather than replying with every participant");
-        var speakerOfClaim=basic.Creatures.First(f=>f.Id==group.LastSpeakerId);var hearer=basic.Creatures.First(f=>group.Contains(f.Id)&&f.Id!=speakerOfClaim.Id);
+        ConversationFixture.UntilReady(basic,group);var speakerOfClaim=basic.Creatures.First(f=>f.Id==group.LastSpeakerId);var hearer=basic.Creatures.First(f=>group.Contains(f.Id)&&f.Id!=speakerOfClaim.Id);
         Check(hearer.Perceptions.Any(p=>p.Type=="reported_claim"&&!p.Direct&&p.SourceId==speakerOfClaim.Id&&p.Description.Contains("food")),"important public speech is remembered as an attributed claim rather than firsthand observation");
 
-        var listening=World();var heardGroup=Open(listening);Settle(listening,heardGroup);var eavesdropper=listening.Creatures[2];listening.JoinConversation(eavesdropper.Id,heardGroup.Id,true);heardGroup.NextSpeakerId=listening.Creatures[1].Id;heardGroup.NextTurnAt=listening.Time;
-        Check(Say(listening,heardGroup,"I saw a fire near the trees")&&eavesdropper.Perceptions.Any(p=>p.Type=="reported_claim"&&!p.Direct&&p.Description.Contains("fire")),"nearby listeners learn significant warnings without generating their own response request");
+        var listening=World();var heardGroup=Open(listening);Settle(listening,heardGroup);var eavesdropper=listening.Creatures[2];listening.JoinConversation(eavesdropper.Id,heardGroup.Id,true);ConversationFixture.UntilReady(listening,heardGroup);heardGroup.NextSpeakerId=listening.Creatures[1].Id;
+        bool warningAccepted=Say(listening,heardGroup,"I saw a fire near the trees");ConversationFixture.UntilReady(listening,heardGroup);
+        Check(warningAccepted&&eavesdropper.Perceptions.Any(p=>p.Type=="reported_claim"&&!p.Direct&&p.Description.Contains("fire")),"nearby listeners learn significant warnings without generating their own response request");
         Check(listening.LeaveConversation(eavesdropper.Id)&&!heardGroup.Listeners.Contains(eavesdropper.Id)&&eavesdropper.FaceTarget==null,"listeners may leave without terminating or taking over a conversation");
 
         var simultaneous=World();for(int i=4;i<8;i++){var f=simultaneous.Creatures[i];f.Position=f.PreviousPosition=simultaneous.FindLand(new(1150+(i-4)*24,490));}
         var one=Open(simultaneous,0,1);var two=Open(simultaneous,4,5);simultaneous.JoinConversation(simultaneous.Creatures[2].Id,one.Id);simultaneous.JoinConversation(simultaneous.Creatures[6].Id,two.Id);Tick(simultaneous,4);
         Check(simultaneous.Conversations.Count==2&&!simultaneous.JoinConversation(simultaneous.Creatures[2].Id,two.Id)&&one.Participants.Intersect(two.Participants).Count()==0,"multiple spatially separate groups maintain exclusive membership");
-        foreach(var f in simultaneous.Creatures)f.NextDecision=1000;one.NextTurnAt=two.NextTurnAt=simultaneous.Time;
+        foreach(var f in simultaneous.Creatures)f.NextDecision=1000;ConversationFixture.UntilReady(simultaneous,one);ConversationFixture.UntilReady(simultaneous,two);
         var scheduler=new CognitionScheduler(new MockInferenceProvider(),2,8);
         int queued=simultaneous.QueueDecisions(scheduler),again=simultaneous.QueueDecisions(scheduler);
         Check(queued==2&&again==0&&simultaneous.Creatures.Count(f=>f.PendingRequest!=null)==2,"two simultaneous groups queue one responder each and deduplicate outstanding decisions");
@@ -74,7 +75,7 @@ public static class GroupConversationChecks
         Check(Rejects(()=>restored.RestoreGameplay(overlap)),"one creature cannot load into two simultaneous conversations");
         var orphan=json with{Conversations=json.Conversations.Select(c=>c with{Joining=[Guid.NewGuid()]}).ToList()};
         Check(Rejects(()=>restored.RestoreGameplay(orphan)),"unknown approaching speakers are rejected before session replacement");
-        var old=json with{Conversations=json.Conversations.Select(c=>c with{Participants=null,Listeners=null,Joining=null,Seats=null,LastSpoke=null,LastSpeakerId=null,Topic=null,LastActivity=null,CenterX=null,CenterY=null,HistoryParticipants=null,HeardFrom=null,Summarized=null}).ToList()};
+        var old=json with{Conversations=json.Conversations.Select(c=>c with{Participants=null,Listeners=null,Joining=null,Seats=null,LastSpoke=null,LastSpeakerId=null,Topic=null,LastActivity=null,CenterX=null,CenterY=null,HistoryParticipants=null,HeardFrom=null,Summarized=null,Progress=null,Lines=c.Lines.Select(l=>l with{Delivery="legacy"}).ToList()}).ToList()};
         var oldWorld=WorldSnapshots.Restore(saved with{Gameplay=old});
         Check(oldWorld.Conversations.Single().Participants.SequenceEqual(new[]{original.FirstId,original.SecondId}),"legacy paired conversation snapshots migrate without inventing group members");
 

@@ -17,7 +17,12 @@ public partial class PixelWorld
         {
             if(!_dialogue.TryGetValue(id,out var stack))_dialogue[id]=stack=new();
             stack.Anchor=anchor;stack.LastSeen=World.Time;var latest=lines.TakeLast(3).ToArray();
-            var old=stack.Entries;stack.Entries=latest.Select(line=>old.FirstOrDefault(e=>e.Line==line)??new DialogueEntry(line)).ToList();
+            var old=stack.Entries;stack.Entries=latest.Select(line=>
+            {
+                // Delivery changes only audience metadata; preserve the bubble's layout/animation by stable message ID.
+                var entry=old.FirstOrDefault(e=>line.Id.HasValue?e.Line.Id==line.Id:e.Line==line)??new DialogueEntry(line);
+                entry.Line=line;return entry;
+            }).ToList();
         }
         foreach(var session in World.Conversations.Where(c=>c.Lines.Count>0))Sync(session.Id,session.Lines,ToScreen(new(session.Center.X,session.Center.Y))-new Vector2(0,43));
         foreach(var f in World.Creatures.Where(f=>!f.IsDead&&f.SpeechUntil>World.Time&&!string.IsNullOrWhiteSpace(f.LastSpeech)&&World.ConversationFor(f.Id)==null&&!_dialogue.Any(d=>d.Key!=f.Id&&d.Value.Entries.Any(e=>e.Line.SpeakerId==f.Id&&e.Line.Text==f.LastSpeech))))

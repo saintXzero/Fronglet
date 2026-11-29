@@ -25,8 +25,8 @@ public partial class FrongletApp
                 _voices.StopAll();_voices.Volume=.5f;_menu.Visible=true;ShowAudioSettings();await InteractionWait(.05);
                 var dialog=GetChildren().OfType<AcceptDialog>().Single(w=>w.Title=="Voices of the clearing");
                 dialog.FindChildren("*","Button",true,false).Cast<Button>().Single(b=>b.Text=="Listen to this world's words").EmitSignal(Button.SignalName.Pressed);
-                bool heard=false;for(int i=0;i<32;i++){await InteractionWait(.025);heard|=_voices.ActiveVoices>0;}
-                InteractionAssert(heard,"Voice preview button produced no playback while the pause menu was open.");
+                bool heard=false;for(int i=0;i<32;i++){await InteractionWait(.025);heard|=_voices.ActivePreviewVoices>0;}
+                InteractionAssert(heard&&_voices.ActiveWorldAudibleVoices==0,"Voice preview button produced no preview playback or allowed world audio while paused.");
                 GD.Print("FRONGLET_CODA_PREVIEW_OK");return;
             }
 
@@ -90,6 +90,16 @@ public partial class FrongletApp
 
             _voices.Volume = .5f; _voices.MaxVoices = 3;
             var soundWords=_world.EncodeSpeech("Hello! A new friend?");
+            _voices.StopAll();
+            _voices.Say(Guid.NewGuid(),"Hello! A new friend?",_camera.Position,soundWords);
+            await InteractionWait(.15);
+            InteractionAssert(_voices.ActiveWorldAudibleVoices==0&&_voices.PendingVoices>0,"paused world voice must remain queued");
+            _paused=false;
+            bool resumed=false;for(int i=0;i<40;i++){await InteractionWait(.025);resumed|=_voices.ActiveWorldAudibleVoices>0;if(resumed)break;}
+            InteractionAssert(resumed,"world voice did not resume after unpausing");
+            _paused=true;await InteractionWait(.05);
+            InteractionAssert(_voices.ActiveWorldAudibleVoices==0,"world voice remained audible while paused");
+            _voices.StopAll();_paused=false;await InteractionWait(.05);
             for (int i = 0; i < 6; i++) _voices.Say(Guid.NewGuid(), "Hello! A new friend?", _camera.Position,soundWords);
             bool activeObserved = false;
             for (int i = 0; i < 20; i++)
@@ -100,12 +110,39 @@ public partial class FrongletApp
             }
             InteractionAssert(activeObserved, "synthesized voice never entered playback");
             GD.Print("FRONGLET_INTERACTION_AUDIO_OK playback=True limit=3 persistent_word_seeds=True");
+            _paused=true;_voices.StopAll();await InteractionWait(.05);
+            // Independent tracked mixer avoids coupling test message IDs to the live world's command bridge.
+            var trackedMixer=new Fronglet.Audio.FrongVoicePlayer{Volume=.5f,MaxVoices=1};AddChild(trackedMixer);
+            try
+            {
+                var trackedId=Guid.NewGuid();var actorId=Guid.NewGuid();
+                trackedMixer.SetPresentationPaused(true);
+                trackedMixer.SayTracked(trackedId,actorId,"Hello! A new friend?",_camera.Position,soundWords);
+                await InteractionWait(.1);
+                InteractionAssert(trackedMixer.TrackedSpeechState(trackedId)==SpeechPlayback.Pending&&trackedMixer.ActiveWorldAudibleVoices==0,"tracked world speech waits while paused");
+                trackedMixer.SetPresentationPaused(false);
+                bool playing=false;for(int i=0;i<40;i++){await InteractionWait(.025);playing|=trackedMixer.ActiveWorldAudibleVoices>0;if(playing)break;}
+                InteractionAssert(playing,"tracked world speech did not enter native playback");
+                trackedMixer.SetPresentationPaused(true);
+                await InteractionWait(.05);
+                InteractionAssert(trackedMixer.ActiveWorldAudibleVoices==0&&trackedMixer.TrackedSpeechState(trackedId)==SpeechPlayback.Pending,"pausing native playback retains its pending identity");
+                trackedMixer.TestVoice(_camera.Position);
+                bool preview=false;for(int i=0;i<40;i++){await InteractionWait(.025);preview|=trackedMixer.ActivePreviewVoices>0;if(preview)break;}
+                InteractionAssert(preview&&trackedMixer.ActiveWorldAudibleVoices==0&&trackedMixer.TrackedSpeechState(trackedId)==SpeechPlayback.Interrupted,"a full paused pool admits preview and marks preempted speech interrupted");
+                trackedMixer.RetainTrackedSpeech(Array.Empty<Guid>());
+                trackedMixer.SetPresentationPaused(false);
+                InteractionAssert(trackedMixer.ActiveWorldAudibleVoices==0,"retired tracked message cannot replay after resume");
+            }
+            finally {trackedMixer.StopAll();trackedMixer.QueueFree();}
+            GD.Print("FRONGLET_TRACKED_AUDIO_SCOPE_OK");
+            _paused=false;await InteractionWait(.05);
             _voices.StopAll();var screamId=Guid.NewGuid();_voices.Scream(screamId,_camera.Position);_voices.Scream(screamId,_camera.Position);
             InteractionAssert(_voices.PendingVoices==1,"same frightened scream was queued twice");
             for(int i=0;i<5;i++)_voices.Scream(Guid.NewGuid(),_camera.Position);
             bool screamHeard=false;for(int i=0;i<12;i++){await InteractionWait(.025);screamHeard|=_voices.ActiveVoices>0;InteractionAssert(_voices.ActiveVoices<=3,"scream exceeded voice channel cap");}
             _voices.StopAll();await InteractionWait(.2);InteractionAssert(screamHeard&&_voices.ActiveVoices==0&&_voices.PendingVoices==0,"scream playback or cancellation failed");
             GD.Print("FRONGLET_INTERACTION_SCREAM_OK vibrato=True deduplicated=True bounded=True cancellation=True");
+            _paused=true;
             await CheckGameUiAsync();
             GD.Print("FRONGLET_INTERACTION_CHECKS_OK");
         }

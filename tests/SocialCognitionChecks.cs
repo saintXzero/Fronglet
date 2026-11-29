@@ -18,7 +18,7 @@ internal static class SocialCognitionChecks
         bool Open(SimulationWorld w,int a,int b,string speech="What do you enjoy doing?")
         {var f=w.Creatures[a];var other=w.Creatures[b];f.FaceTarget=other.Position;var c=w.Capture(f);f.PendingRequest=c.RequestId;return w.Apply(new(c,new("speak",f.Position,"Greeting",other.Id,speech)));}
         bool Say(SimulationWorld w,ConversationState group,string speech)
-        {group.NextTurnAt=w.Time;var f=w.Creatures.First(f=>f.Id==group.NextSpeakerId);var c=w.Capture(f);f.PendingRequest=c.RequestId;return w.Apply(new(c,new("speak",f.Position,"Reply",Message:speech)));}
+        {ConversationFixture.UntilReady(w,group);var f=w.Creatures.First(f=>f.Id==group.NextSpeakerId);var c=w.Capture(f);f.PendingRequest=c.RequestId;return w.Apply(new(c,new("speak",f.Position,"Reply",Message:speech)));}
         var queued=World(limit:2);check(Open(queued,0,1)&&Open(queued,2,3)&&Open(queued,4,5)&&queued.ActiveTalkers==2&&queued.WaitingConversations.Count==2,"global talker cap queues new conversations independently of living population");
         check(queued.Creatures.Count==6&&queued.Creatures.Skip(2).All(f=>f.ConversationPartnerId==null),"waiting invitations do not freeze the remaining population into conversation mode");
         var saved=WorldSnapshots.Capture(queued);var load=WorldSnapshots.Restore(JsonSerializer.Deserialize<WorldSave>(JsonSerializer.Serialize(saved))!);
@@ -31,10 +31,10 @@ internal static class SocialCognitionChecks
         var found=memories.RetrieveSocialMemory(self,friend.Id,"fishing rod plans");check(found.Count>=2&&found[0].OtherId==friend.Id&&found[0].Text.Contains("rod"),"retrieval ranks the named person's relevant experience above unrelated recent memories");
         self.FaceTarget=friend.Position;var context=memories.Capture(self);
         check(context.SocialMemory.Contains("affinity")&&context.SocialMemory.Contains("fishing")&&context.Evidence!.Count>0,"actual decision context includes an attributed relationship dossier and selected memories");
-        check(Open(memories,0,1),"memory fixture starts conversation");Tick(memories,2);var group=memories.Conversations.Single();
+        check(Open(memories,0,1),"memory fixture starts conversation");Tick(memories,2);var group=memories.Conversations.Single();ConversationFixture.UntilReady(memories,group);
         check(self.SocialEpisodes.Count>0&&friend.SocialEpisodes.Count>0&&self.RecentOwnSpeech.Count==1,"accepted audible speech enters participants' persistent personal histories");
         check(Say(memories,group,"I prefer fishing to chopping trees."),"new social reply is accepted");
-        var speaker=memories.Creatures.First(f=>f.Id==group.LastSpeakerId);group.NextSpeakerId=speaker.Id;
+        var speaker=memories.Creatures.First(f=>f.Id==group.LastSpeakerId);ConversationFixture.UntilReady(memories,group);group.NextSpeakerId=speaker.Id;
         check(!Say(memories,group,"I prefer fishing to chopping trees.")&&speaker.RepetitionHint.Length>0,"repetition guard requests one grounded alternative instead of replaying a sentence");
         check(!Say(memories,group,"I prefer fishing to chopping trees.")&&!memories.Conversations.Contains(group),"a second repeated reply ends the exchange instead of creating an infinite retry loop");
         var archive=WorldSnapshots.Restore(JsonSerializer.Deserialize<WorldSave>(JsonSerializer.Serialize(WorldSnapshots.Capture(memories)))!);

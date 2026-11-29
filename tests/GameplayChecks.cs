@@ -44,12 +44,12 @@ Check(crafter.Action=="sleep" && crafter.HomeId==home.Id,"resident goes home and
 var social=World();var first=social.Creatures[0];var second=social.Creatures[1];first.FaceTarget=second.Position;var context=social.Capture(first);first.PendingRequest=context.RequestId;
 Check(social.Apply(new(context,new("speak",first.Position,"Greeting",second.Id,"Hello friend, I found berries."))) && first.ConversationPartnerId==second.Id,"validated speech begins a two creature conversation");
 Tick(social,2);Check(social.Conversations.Single().Phase=="talk" && first.FaceTarget!=null && second.FaceTarget!=null,"participants rendezvous and face one another");
-Tick(social,1);var turn=social.Capture(second);second.PendingRequest=turn.RequestId;
+ConversationFixture.UntilReady(social,social.Conversations.Single());var turn=social.Capture(second);second.PendingRequest=turn.RequestId;
 Check(turn.ConversationMode && social.Apply(new(turn,new("speak",second.Position,"Reply",first.Id,"Thank you, I will look near the trees."))),"conversation turn accepts partner reply");
 var mid=JsonSerializer.Deserialize<GameplaySnapshot>(JsonSerializer.Serialize(social.CaptureGameplay()))!;
 var saved=Fronglet.Simulation.WorldSnapshots.Capture(social);var restored=Fronglet.Simulation.WorldSnapshots.Restore(saved);
 Check(restored.Conversations.Count==1 && restored.Conversations[0].Lines.Count==2 && restored.Creatures[0].FaceTarget!=null,"save roundtrip preserves active conversation and facing state");
-long revision=social.SaveRevision;Tick(social,23);
+long revision=social.SaveRevision;ConversationFixture.UntilReady(social,social.Conversations.Single());Tick(social,21);
 Check(social.Conversations.Count==0 && first.ConversationPartnerId==null && second.ConversationPartnerId==null && first.Memories[^1].Text.Contains("Thank you") && second.Memories[^1].Text.Contains("berries") && first.Relationships[second.Id]>51 && social.SaveRevision>revision,"finished conversation stores both perspectives, updates bonds and requests save");
 var deadRestored=WorldSnapshots.Restore(WorldSnapshots.Capture(crush));
 Check(deadRestored.Creatures.All(f=>f.IsDead && f.DeathCause=="crushed") && deadRestored.BloodMarks.Count>0,"corpse causes and blood persist through save");

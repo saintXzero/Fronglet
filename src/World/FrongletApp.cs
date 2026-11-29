@@ -160,7 +160,7 @@ public partial class FrongletApp : Node2D
         if(_world==null)return;
         bool presentationRunning=_started&&!_menu.Visible&&!_paused&&_modelReady;
         _voices.SetPresentationPaused(!presentationRunning);
-        if(presentationRunning)_world.AdvanceConversationPresentation(delta,_voices.IsTrackedSpeechPending);
+        if(presentationRunning)_world.AdvanceConversationPresentation(delta,playback:_voices.TrackedSpeechState);
         _voices.RetainTrackedSpeech(_world.Conversations.Where(s=>s.PresentationId.HasValue).Select(s=>s.PresentationId!.Value));
         _camera.Zoom=_camera.Zoom.Lerp(Vector2.One*_targetZoom,(float)(1-Math.Exp(-delta*12)));
         if(_started&&!_menu.Visible)
@@ -192,6 +192,7 @@ public partial class FrongletApp : Node2D
         if(presentationRunning)
             foreach(var command in _world.TakeConversationPresentations())
             {
+                if(!_world.Conversations.Any(c=>c.Id==command.SessionId&&c.PresentationId==command.MessageId&&c.ActiveSpeakerId==command.SpeakerId))continue;
                 var actor=_world.Creatures.Find(f=>f.Id==command.SpeakerId&&!f.IsDead&&!f.Held);
                 if(actor!=null)_voices.SayTracked(command.MessageId,actor.Id,command.Text,PixelWorld.ToScreen(new(actor.Position.X,actor.Position.Y)),_world.EncodeSpeech(command.Text));
             }
@@ -199,6 +200,7 @@ public partial class FrongletApp : Node2D
             if(!_heard.TryGetValue(f.Id,out double until)||until!=f.SpeechUntil){_heard[f.Id]=f.SpeechUntil;_voices.Say(f.Id,f.LastSpeech!,PixelWorld.ToScreen(new(f.Position.X,f.Position.Y)),_world.EncodeSpeech(f.LastSpeech));}
         foreach(var f in _world.Creatures.Where(f=>presentationRunning&&!f.IsDead&&f.FearScreamSerial>_heardScreams.GetValueOrDefault(f.Id)))
         {_heardScreams[f.Id]=f.FearScreamSerial;_voices.Scream(f.Id,PixelWorld.ToScreen(new(f.Position.X,f.Position.Y)));}
+        if(presentationRunning)_world.RefreshConversationRequestStages(_cognition);
         _view.InterpolationAlpha=Math.Clamp((float)(_accumulator/_settings.FixedStepSeconds),0,1);_view.Animate=_started&&!_paused&&!_menu.Visible;
         UpdateDeveloperControl();
         _uiTimer+=delta;if(_uiTimer>.25){SyncEggSelection();UpdateInfo();_uiTimer=0;}

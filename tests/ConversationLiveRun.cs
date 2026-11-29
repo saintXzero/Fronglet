@@ -22,7 +22,7 @@ internal static class ConversationLiveRun
             for(int i=0;i<240&&world.Conversations.Single().Phase=="approach";i++)world.Step(.05f);
             for(int turn=0;turn<4&&world.Conversations.Count>0;turn++)
             {
-                var group=world.Conversations.Single();while(world.Time<group.NextTurnAt)world.Step(.05f);
+                var group=world.Conversations.Single();ConversationFixture.UntilReady(world,group);
                 var actor=world.Creatures.First(f=>f.Id==group.NextSpeakerId);var context=world.Capture(actor);actor.PendingRequest=context.RequestId;
                 var timer=Stopwatch.StartNew();var task=provider.DecideAsync(context,deadline.Token);double last=0;
                 while(!task.IsCompleted){await Task.Delay(50,deadline.Token);double now=timer.Elapsed.TotalSeconds;world.Step((float)Math.Min(.5,now-last));last=now;}

@@ -39,7 +39,7 @@ public sealed class ModelResponseException(string category,string stage,string m
 }
 public sealed record ModelFailure(string Category,string Stage,string Message);
 
-public sealed partial class LocalInferenceProvider : IInferenceProvider
+public sealed partial class LocalInferenceProvider : IInferenceProvider,IInferenceActivity
 {
     private static readonly HttpClient SharedHttp=new(){Timeout=Timeout.InfiniteTimeSpan};
     private readonly HttpClient _http;
@@ -47,6 +47,8 @@ public sealed partial class LocalInferenceProvider : IInferenceProvider
     private readonly Dictionary<string,SemaphoreSlim> _limits;
     private readonly ConcurrentDictionary<string,long> _failureReasons=new(),_responseFailures=new();
     private readonly ConcurrentDictionary<string,int> _loadedContexts=new();
+    private readonly ConcurrentDictionary<Guid,string> _requestStages=new();
+    public string RequestStage(Guid id)=>_requestStages.GetValueOrDefault(id,"queued");
     private readonly ConcurrentDictionary<string,long> _warningReasons=new();
     private long _completed,_failed,_httpRequests,_discoveryRequests,_retries,_outputTokens,_inputTokens,_reasoningTokens,_visibleTokens,_inputUsageResponses,_outputUsageResponses,_reasoningUsageResponses,_visibleUsageResponses;
     private double _lastLatency;
@@ -117,7 +119,7 @@ public sealed partial class LocalInferenceProvider : IInferenceProvider
         var limiter=_limits[profile.RegistryId];bool entered=false;var timer=Stopwatch.StartNew();
         try
         {
-            await limiter.WaitAsync(cancellationToken);entered=true;
+            await limiter.WaitAsync(cancellationToken);entered=true;_requestStages[context.RequestId]="generating";
             Decision decision;
             if(context.MeditationMode)decision=await ReviewAsync(context,profile,cancellationToken);
             else if(context.ConversationMode)
@@ -156,7 +158,7 @@ public sealed partial class LocalInferenceProvider : IInferenceProvider
             _failureReasons.AddOrUpdate(category,1,(_,count)=>count+1);Interlocked.Increment(ref _failed);
             Volatile.Write(ref _lastFailure,new(category,error is ModelResponseException m?m.Stage:"request",error.Message.Length>300?error.Message[..300]:error.Message));throw;
         }
-        finally{Volatile.Write(ref _lastLatency,timer.Elapsed.TotalMilliseconds);if(entered)limiter.Release();}
+        finally{_requestStages.TryRemove(context.RequestId,out _);Volatile.Write(ref _lastLatency,timer.Elapsed.TotalMilliseconds);if(entered)limiter.Release();}
     }
     private static List<string> AvailableActions(DecisionContext context)
     {
@@ -180,6 +182,7 @@ public sealed partial class LocalInferenceProvider : IInferenceProvider
     {
         c=CompactSocialContext(c,profile);
         string plan=await SocialPlanAsync(c,profile,token);
+        _requestStages[c.RequestId]="generating";
         var people=(c.GroupMembers??new[]{c.Nearby!}).Where(p=>p!=null&&p.Id!=c.CreatureId).ToArray();string[] recipients=new[]{"all"}.Concat(people.Select((p,i)=>"p"+i)).ToArray();
         string prompt="You are "+c.Name+", a "+c.Species+" Frong, speaking to "+c.Nearby!.Name+".\n"+(c.ConversationMessage is {} heard?"Recent audible turns (speaker names label each turn): "+heard+"\nReply to the most recent other speaker. Answer their question before asking one of your own. Do not repeat the greeting or your earlier sentence.\n":"Start a friendly conversation.\n")+
             (c.RecentMemory is {} memory?"Your memory: "+memory+"\n":"")+(c.Awareness.Length==0?"":"What you know: "+c.Awareness+"\n")+c.Personality+"\n"+

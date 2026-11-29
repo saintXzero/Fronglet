@@ -30,6 +30,7 @@ public sealed partial class LocalInferenceProvider
         if(_socialPlans.TryGetValue(key,out var saved))return saved;
         string[] goals=["answer","ask","share","clarify","help"];
         string[] memories=new[]{"none"}.Concat(c.Evidence?.Select(e=>e.Key)??[]).ToArray();
+        _requestStages[c.RequestId]="planning";
         Interlocked.Increment(ref _socialPlanRequests);
         string plan;
         try

@@ -104,7 +104,7 @@ public sealed partial class SimulationWorld
             foreach(var item in DroppedItems.Where(p=>CanSee(f,p.Position)).Take(2))Notice(f,"item:"+item.Id,item.Id,"item",item.Id,item.Position,.1f,"Someone dropped "+item.Kind+" nearby.");
             foreach(var group in Conversations.Where(c=>!c.Contains(f.Id)))
             {
-                var host=Creatures.Find(o=>o.Id==group.LastSpeakerId);if(host!=null&&group.Lines.Count>0&&Time-group.Lines[^1].Time<4.5&&CanHear(f,host.Position))Notice(f,"conversation:"+group.Id,group.Id,"conversation",group.Id,host.Position,.2f,"I can hear a nearby conversation.");
+                var host=Creatures.Find(o=>o.Id==group.LastSpeakerId);if(host!=null&&group.PresentationSubmitted&&group.PresentationId.HasValue&&CanHear(f,host.Position))Notice(f,"conversation:"+group.Id,group.Id,"conversation",group.Id,host.Position,.2f,"I can hear a nearby conversation.");
             }
             if(f.DeathResponse==null&&f.Beliefs.Values.FirstOrDefault(b=>b.Status=="dead"&&!b.Warned) is {} warning)StartDeathResponse(f,warning,warning.Confirmed);
         }

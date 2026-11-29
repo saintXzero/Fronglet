@@ -76,6 +76,7 @@ public sealed partial class Frong
     public string LastIntent { get; internal set; } = "Taking in a new world.";
     public double NextDecision { get; internal set; }
     public Guid? PendingRequest { get; internal set; }
+    public string CognitionStage {get;internal set;}="idle";
     public int Revision { get; internal set; }
     public double NextSocialTime { get; internal set; }
     public double ActionUntil { get; internal set; }
@@ -177,7 +178,8 @@ public sealed partial class SimulationWorld
     }
     public void CancelCognition()
     {
-        foreach(var f in Creatures) { f.PendingRequest=null;f.Revision++;f.NextDecision=Time+.5;if(f.Action=="meditate")f.Action="wait"; }
+        foreach(var session in Conversations)InvalidateConversationTurn(session);
+        foreach(var f in Creatures) { f.PendingRequest=null;f.CognitionStage="idle";f.Revision++;f.NextDecision=Time+.5;if(f.Action=="meditate")f.Action="wait"; }
     }
     public bool BeginPickup(Guid id)
     {
@@ -224,13 +226,14 @@ public sealed partial class SimulationWorld
         if(nearby!=null)creature.Motivations.Add(new("seek company",SocialUtility(creature,nearby),"Affinity, curiosity, fear, familiarity and travel effort.",nearby.Id));
         if(creature.ConversationPartnerId is {} partnerId) nearby=Creatures.Find(f=>f.Id==partnerId && !f.IsDead);
         var session=Conversations.Find(c=>c.Contains(creature.Id));
-        if(session!=null)nearby=session.Participants.Where(id=>id!=creature.Id).Select(id=>Creatures.Find(f=>f.Id==id)).OfType<Frong>().OrderByDescending(f=>f.Id==session.LastSpeakerId).FirstOrDefault();
+        if(session!=null)nearby=session.Participants.Where(id=>id!=creature.Id&&!session.Joining.Contains(id)).Select(id=>Creatures.Find(f=>f.Id==id)).OfType<Frong>().OrderByDescending(f=>f.Id==session.LastSpeakerId).FirstOrDefault();
         var nearbyGroup=TryNearbyConversation(creature);var listening=ConversationFor(creature.Id)?.Listeners.Contains(creature.Id)==true;
-        string dossier=SocialDossier(creature,nearby,session?.Lines.LastOrDefault(l=>l.HeardBy==null||l.HeardBy.Contains(creature.Id))?.Text??nearby?.Name??"");
+        var heardLines=session==null?Array.Empty<ConversationLine>():session.Lines.Skip(session.HeardFrom.GetValueOrDefault(creature.Id,0)).Where(l=>l.WasHeardBy(creature.Id)).ToArray();
+        string dossier=SocialDossier(creature,nearby,heardLines.LastOrDefault()?.Text??nearby?.Name??"");
         var concern=creature.Perceptions.LastOrDefault(p=>p.Direct&&p.Severity>=.5f&&Time-p.Time<90);
         return new(creature.Id, Guid.NewGuid(), creature.Revision, creature.Hunger, creature.Energy, creature.Position, food?.Position, target,
             nearby == null ? null : new PerceivedFrong(nearby.Id, nearby.Name, nearby.Species), Time >= creature.NextSocialTime, nearby==null?creature.Memories.LastOrDefault()?.Text:creature.Memories.LastOrDefault(m=>m.OtherId==nearby.Id)?.Text, creature.ModelProfile, creature.Name, creature.Species,
-            session?.Phase=="talk", session==null?null:string.Join(" | ",session.Lines.Skip(session.HeardFrom.GetValueOrDefault(creature.Id,0)).Where(l=>l.HeardBy==null||l.HeardBy.Contains(creature.Id)).TakeLast(3).Select(l=>(Creatures.Find(f=>f.Id==l.SpeakerId)?.Name??"Someone")+": "+l.Text)), WorkAvailable(creature), IsNight,AwarenessSummary(creature,session?.Phase=="talk"),$"Greed {creature.Personality.Greed:0.0}; sociability {creature.Personality.Sociability:0.0}; curiosity {creature.Personality.Curiosity:0.0}; empathy {creature.Personality.Empathy:0.0}; trust {creature.Personality.Trust:0.0}; mood {creature.Mood:0}; fear {creature.Fear:0}; sadness {creature.Sadness:0}",GetEconomyOptions(creature).Take(6).ToArray(),EconomySummary(creature),nearbyGroup?.Id,ConversationFor(creature.Id)?.Id,session?.Participants.Select(id=>Creatures.First(f=>f.Id==id)).Select(f=>new PerceivedFrong(f.Id,f.Name,f.Species)).ToArray(),listening,concern,dossier,string.Join(" | ",creature.RecentOwnSpeech.TakeLast(3)),SocialNovelty(creature,nearby?.Id),creature.RetrievedMemories.ToArray(),nearby!=null&&(Settings.Minds.Planning=="social"||Settings.Minds.Planning=="important"&&concern!=null),$"{creature.Id}:{session?.Id}:{nearby?.Id}:{concern?.Id}:{(int)(Time/120)}",CanLeaveConversation:session==null||session.Lines.Count>=3||creature.Hunger>75||creature.Energy<25||creature.Fear>75,ConversationRevision:session?.TurnRevision??0);
+            session?.Phase=="talk", session==null?null:string.Join(" | ",heardLines.TakeLast(3).Select(l=>(Creatures.Find(f=>f.Id==l.SpeakerId)?.Name??"Someone")+": "+l.Text)), WorkAvailable(creature), IsNight,AwarenessSummary(creature,session?.Phase=="talk"),$"Greed {creature.Personality.Greed:0.0}; sociability {creature.Personality.Sociability:0.0}; curiosity {creature.Personality.Curiosity:0.0}; empathy {creature.Personality.Empathy:0.0}; trust {creature.Personality.Trust:0.0}; mood {creature.Mood:0}; fear {creature.Fear:0}; sadness {creature.Sadness:0}",GetEconomyOptions(creature).Take(6).ToArray(),EconomySummary(creature),nearbyGroup?.Id,ConversationFor(creature.Id)?.Id,session?.Participants.Where(id=>!session.Joining.Contains(id)).Select(id=>Creatures.First(f=>f.Id==id)).Select(f=>new PerceivedFrong(f.Id,f.Name,f.Species)).ToArray(),listening,concern,dossier,string.Join(" | ",creature.RecentOwnSpeech.TakeLast(3)),SocialNovelty(creature,nearby?.Id),creature.RetrievedMemories.ToArray(),nearby!=null&&(Settings.Minds.Planning=="social"||Settings.Minds.Planning=="important"&&concern!=null),$"{creature.Id}:{session?.Id}:{nearby?.Id}:{concern?.Id}:{(int)(Time/120)}",CanLeaveConversation:session==null||session.Lines.Count>=3||creature.Hunger>75||creature.Energy<25||creature.Fear>75,ConversationRevision:session?.TurnRevision??0);
     }
     public sealed record CognitionDiagnostic(Guid ActorId,Guid RequestId,string Profile,string Outcome,DecisionTiming? Timing);
     private readonly Queue<CognitionDiagnostic> _cognitionDiagnostics=new();
@@ -244,19 +247,31 @@ public sealed partial class SimulationWorld
     {
         var f = Creatures.Find(c => c.Id == response.Context.CreatureId);
         if (f == null || f.IsDead || f.Held || f.PendingRequest != response.Context.RequestId) {TraceCognition(response,"stale_actor_or_request");return false;}
-        f.PendingRequest = null;
+        f.PendingRequest = null;f.CognitionStage="idle";
+        var reserved=ConversationFor(f.Id,false);
+        bool wrongReservation=reserved?.ReservedRequestId is {} request&&request!=response.Context.RequestId;
+        if(reserved is {} reservation&&reservation.ReservedRequestId==response.Context.RequestId){reservation.ReservedRequestId=null;reservation.RequestStage="selecting";}
         if (f.Revision != response.Context.Revision) {TraceCognition(response,"stale_actor_revision");return false;}
         if(response.Context.ConversationMode)
         {
             var turn=ConversationFor(f.Id,false);
-            if(turn==null||turn.Id!=response.Context.ConversationSessionId||turn.TurnRevision!=response.Context.ConversationRevision||!ConversationReadySpeaker(f.Id))
+            if(wrongReservation||turn==null||turn.Id!=response.Context.ConversationSessionId||turn.TurnRevision!=response.Context.ConversationRevision||!ConversationReadySpeaker(f.Id))
             {TraceCognition(response,"stale_conversation_turn");return false;}
         }
         TraceCognition(response,response.Error??"received");
         if(response.Context.MeditationMode)return ApplyMeditation(f,response);
         if (response.Error != null) { f.LastIntent = "Cognition request failed: " + (response.ErrorDetail??response.Error) + ". Retrying later."; f.NextDecision = Time + 2;var session=Conversations.Find(c=>c.Contains(f.Id));if(session!=null)ConversationFailure(session,response.Error); return false; }
         var d = response.Decision;
-        if(d.Action=="leave"){if(response.Context.ConversationMode&&!response.Context.CanLeaveConversation){RejectedActions++;return false;}bool left=LeaveConversation(f.Id);if(!left)RejectedActions++;return left;}
+        if(response.Context.ConversationMode)
+        {
+            if(d.Action=="leave")
+            {
+                if(!response.Context.CanLeaveConversation){RejectedActions++;ConversationFailure(reserved!,"InvalidResponse");return false;}
+                return LeaveConversation(f.Id);
+            }
+            return ApplyConversationSpeech(f,d);
+        }
+        if(d.Action=="leave"){bool left=LeaveConversation(f.Id);if(!left)RejectedActions++;return left;}
         if(d.Action is "join" or "listen")
         {bool joined=response.Context.NearbyConversationId is {} group&&JoinConversation(f.Id,group,d.Action=="listen");f.NextDecision=Time+Math.Max(Settings.DecisionIntervalSeconds,Settings.Minds.RoutineInterval);if(!joined)RejectedActions++;return joined;}
         if(d.Action is "inspect" or "avoid"&&response.Context.Concern is {} concern&&f.Perceptions.Any(p=>p.Id==concern.Id))
@@ -322,7 +337,7 @@ public sealed partial class SimulationWorld
             {
                 if(!ConversationReadySpeaker(f.Id)||f.PendingRequest!=null)continue;
                 var turn=Capture(f);
-                if(scheduler.TryEnqueue(turn)){f.PendingRequest=turn.RequestId;count++;}
+                if(scheduler.TryEnqueue(turn)){f.PendingRequest=turn.RequestId;conversation.ReservedRequestId=turn.RequestId;conversation.RequestStage="queued";f.CognitionStage="queued";count++;}
                 continue;
             }
             if(IsWorkingAction(f.Action))continue;
@@ -333,6 +348,16 @@ public sealed partial class SimulationWorld
             f.NextDecision = Time + Math.Max(Settings.DecisionIntervalSeconds,Settings.Minds.RoutineInterval); count++;
         }
         return count;
+    }
+    public void RefreshConversationRequestStages(CognitionScheduler scheduler)
+    {
+        foreach(var f in Creatures)f.CognitionStage=f.PendingRequest is {} id?scheduler.RequestStage(id):"idle";
+        foreach(var session in Conversations)
+        {
+            var actor=Creatures.Find(f=>f.Id==session.NextSpeakerId);
+            if(actor is {} responder&&responder.PendingRequest is {} id&&session.ReservedRequestId==id)session.RequestStage=responder.CognitionStage;
+            else {session.RequestStage="selecting";session.ReservedRequestId=null;}
+        }
     }
     public void Step(float dt)=>Step(dt,true);
     public void Step(float dt,bool advancePresentation)

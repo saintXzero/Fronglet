@@ -17,6 +17,10 @@ public interface IInferenceProvider
     string Label { get; }
     Task<Decision> DecideAsync(DecisionContext context, CancellationToken cancellationToken);
 }
+public interface IInferenceActivity
+{
+    string RequestStage(Guid requestId);
+}
 public sealed class MockInferenceProvider : IInferenceProvider
 {
     public string Label => "MOCK · rule-based decisions · no LLM";
@@ -46,6 +50,9 @@ public sealed class CognitionScheduler : IAsyncDisposable
     private readonly CancellationTokenSource _stop = new();
     private readonly Task[] _workers;
     private readonly InferencePermits _permits;
+    private readonly ConcurrentDictionary<Guid,byte> _executing=[];
+    private readonly IInferenceActivity? _providerActivity;
+    public string RequestStage(Guid requestId)=>_executing.ContainsKey(requestId)?_providerActivity?.RequestStage(requestId)??"generating":"queued";
     private int _pending, _active;
     public int Pending => Volatile.Read(ref _pending);
     public int Active => Volatile.Read(ref _active);
@@ -53,6 +60,7 @@ public sealed class CognitionScheduler : IAsyncDisposable
     public int PermitLimit=>_permits.Capacity;
     public CognitionScheduler(IInferenceProvider provider, int concurrency, int capacity, int timeoutSeconds = 10)
     {
+        _providerActivity=provider as IInferenceActivity;
         _permits=new(concurrency);
         _queue = Channel.CreateBounded<QueuedDecision>(new BoundedChannelOptions(capacity) { FullMode = BoundedChannelFullMode.Wait });
         _workers = Enumerable.Range(0, concurrency).Select(_ => Task.Run(async () =>
@@ -70,7 +78,7 @@ public sealed class CognitionScheduler : IAsyncDisposable
                     try
                     {
                         using var permits=await _permits.AcquireAsync(context.MeditationMode?2:1,_stop.Token);
-                        admitted=Stopwatch.GetTimestamp();Interlocked.Decrement(ref _pending); Interlocked.Increment(ref _active);started=true;
+                        _executing[context.RequestId]=0;admitted=Stopwatch.GetTimestamp();Interlocked.Decrement(ref _pending); Interlocked.Increment(ref _active);started=true;
                         using var timeout = CancellationTokenSource.CreateLinkedTokenSource(_stop.Token);
                         timeout.CancelAfter(TimeSpan.FromSeconds(timeoutSeconds));
                         var decision = await provider.DecideAsync(context, timeout.Token).WaitAsync(timeout.Token);
@@ -82,7 +90,7 @@ public sealed class CognitionScheduler : IAsyncDisposable
                         string detail=e is OperationCanceledException?category=="Cancelled"?"Local cognition stopped.":$"Decision deadline exceeded ({timeoutSeconds} seconds).":e.Message;
                         _results.Enqueue(new(context,new("wait",context.Position,"Waiting."),category,detail.Length>600?detail[..600]:detail,Timing()));
                     }
-                    finally {if(started)Interlocked.Decrement(ref _active);else Interlocked.Decrement(ref _pending);}
+                    finally {_executing.TryRemove(context.RequestId,out var ignored);if(started)Interlocked.Decrement(ref _active);else Interlocked.Decrement(ref _pending);}
                 }
             }
             catch (OperationCanceledException) { }

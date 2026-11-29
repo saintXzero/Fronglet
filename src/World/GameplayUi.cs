@@ -162,7 +162,17 @@ public partial class FrongletApp
         }
         foreach(var pair in _toolbar){pair.Value.Active=_openTools==pair.Key||(_openTools==""&&(pair.Key=="hand"&&_tool is "hand" or "knife"||pair.Key=="tools"&&_tool=="trees"||pair.Key=="inventory"&&(_food||_tool=="item")||pair.Key=="buildings"&&SimulationWorld.BuildingKinds.Contains(_tool)));pair.Value.QueueRedraw();}
         if(_status.Text!=_lastNotice){_lastNotice=_status.Text;_noticeAt=Time.GetTicksMsec();}_noticePanel.Visible=_tool!="hand"||Time.GetTicksMsec()-_noticeAt<6500;
-        if(_liveDetails!=null&&f!=null)_liveDetails.Text=(f.IsDead?f.DeathCause=="crushed"?"Crushed beneath a falling stone.":"Lost to their wounds.":f.Held?"Carried in your hands.":f.LastIntent)+(f.Bleeding>0?$"\nBleeding · {f.Bleeding:0.0} health/s":"")+(_world.ConversationFor(f.Id) is {} chat?"\n"+(chat.Phase=="approach"?"Meeting the group":chat.Joining.Contains(f.Id)?"Approaching a seat":chat.NextSpeakerId==f.Id&&f.PendingRequest!=null?"Preparing a reply…":"Talking with "+string.Join(", ",chat.Participants.Where(id=>id!=f.Id).Select(id=>_world.Creatures.Find(c=>c.Id==id)?.Name))):"");
+        if(_liveDetails!=null&&f!=null)
+        {
+            string conversation="";
+            if(_world.ConversationFor(f.Id) is {} chat)
+            {
+                string Name(Guid? id)=>_world.Creatures.Find(c=>c.Id==id)?.Name??"none";
+                string role=chat.Phase=="approach"?"Meeting the group":chat.Joining.Contains(f.Id)?"Approaching a seat":chat.ActiveSpeakerId==f.Id?"Speaking":chat.NextSpeakerId==f.Id?"Next responder":chat.Listeners.Contains(f.Id)?"Listening nearby":"Listening";
+                conversation=$"\n{role} · {chat.TurnStage}\nSpeaker: {Name(chat.ActiveSpeakerId)} · addressed: {Name(chat.Lines.LastOrDefault()?.RecipientId)}\nNext: {Name(chat.NextSpeakerId)}\nQueue: "+string.Join(" → ",chat.ResponderQueue.Select(id=>Name(id)))+"\nMembers: "+string.Join(", ",chat.Participants.Select(id=>Name(id)));
+            }
+            _liveDetails.Text=(f.IsDead?f.DeathCause=="crushed"?"Crushed beneath a falling stone.":"Lost to their wounds.":f.Held?"Carried in your hands.":f.LastIntent)+(f.Bleeding>0?$"\nBleeding · {f.Bleeding:0.0} health/s":"")+conversation+$"\nEmotion: {f.Emotions.Dominant} · cognition: {f.CognitionStage}";
+        }
         if(f!=null){if(_needHealth!=null)_needHealth.Value=f.Health;if(_needFood!=null)_needFood.Value=100-f.Hunger;if(_needEnergy!=null)_needEnergy.Value=f.Energy;}
         _diagnostics.Text=$"FPS {Engine.GetFramesPerSecond()} · Day {_world.DayNumber} · {_world.ClockMinutes/60:00}:{_world.ClockMinutes%60:00}\n{_settings.Mode} · requests {_cognition?.Active??0} · queued {_cognition?.Pending??0}\n{_world.Chunks.Count} chunks · {_world.Terrain.Plots.Count} plots\nVoices {_voices.ActiveVoices}"+(_provider is LocalInferenceProvider live?$"\nLLM {live.Completed} completed · {live.Failed} failed · last {live.LastLatencyMs:0} ms":"");
     }

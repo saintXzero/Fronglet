@@ -93,6 +93,7 @@ speaker.FaceTarget=listener.Position;
 var hello = social.Capture(speaker); speaker.PendingRequest = hello.RequestId;
 Check(social.Apply(new(hello,new("speak",speaker.Position,"Greeting a neighbor.",listener.Id,"Hello, it's Bii!"))), "nearby communication is a validated world action");
 for(int i=0;i<80&&social.Conversations[0].Phase!="talk";i++)social.Step(.05f);
+ConversationFixture.UntilReady(social,social.Conversations.Single());
 Check(speaker.Memories.Count == 1 && listener.Memories.Count == 1 && social.Creatures[2].Memories.Count == 0 && listener.Relationships[speaker.Id] == 51, "only participants remember local speech and gain affinity");
 var tooSoon = social.Capture(speaker); speaker.PendingRequest = tooSoon.RequestId;
 Check(!social.Apply(new(tooSoon,new("speak",speaker.Position,"Again",listener.Id,"Hello"))), "conversation cooldown prevents relationship farming");
@@ -142,6 +143,7 @@ foreach(int speed in new[]{1,2,4})
         Check(session.Lines.Count==10&&session.Lines.Select(l=>l.Id).Distinct().Count()==10,"two-person transcript accepts ten distinct outputs with muted fallback");
     }
 }
+ConversationRepairChecks.Run(Check);
 var beforeChunks = social.Chunks.ToHashSet(); var beforePosition = speaker.Position;
 social.Expand(true); social.Expand(false);
 Check(beforeChunks.IsSubsetOf(social.Chunks) && social.Chunks.Count == beforeChunks.Count+2 && speaker.Position == beforePosition, "adjacent chunk expansion preserves existing land and creatures");
