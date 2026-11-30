@@ -1,3 +1,7 @@
+# P4 candidate implementation (Coda)
+
+2026-11-30. Added named setup store, disposable exact-profile preflight, shared capacity laboratory and coordinated hub cleanup. Candidate only: patch replay verified separately; compilation, native and real-model acceptance remain pending. See [P4 contracts and validation](../docs/P4_MODEL_SETUPS_AND_LAB.md). P2 semantic quality, P5 and P6 remain open. No version bump or owner save/config changes.
+
 # v0.03 candidate — P2 repair contracts verified; dialogue quality open
 
 2026-11-30 — Branch `coda/v003-p2-repair`. Coda repair `c16539c61bb3ebee3e1d336bb0764a58e578510d` matches its expected tree. **647 core checks**, **10/10 repair probes**, **22/22 aggregate suites** and native regressions pass; builds have zero warnings/errors. Nine completed live evaluations preserve exact settings and borrowed inventory. Repaired six-case planning-off prompts use about **27% fewer reported input tokens** on repeated small-model cohorts.
