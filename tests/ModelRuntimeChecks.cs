@@ -74,25 +74,62 @@ public static class ModelRuntimeChecks
         bool invalidMode=false;try{(directProfile with{ResponseMode="qwen_direct",EnableThinking=true}).Validate();}catch(InvalidDataException){invalidMode=true;}
         check(invalidMode,"explicit direct Qwen mode cannot silently override an enabled thinking preference");
 
-        var control=new FakeControl("user-preloaded-4b");var leases=new ModelLeaseManager(control);
-        var preloaded=profile with{ApiModelId="user-preloaded-4b"};var gameModel=profile with{RegistryId="sun-default",ApiModelId="game-created-9b"};
+        string leaseRoot=Path.Combine(Path.GetTempPath(),"fronglet-lease-test-"+Guid.NewGuid().ToString("N"));
+        var control=new FakeControl("user-preloaded-4b");using var leases=new ModelLeaseManager(control,leaseRoot);
+        var preloaded=profile with{ApiModelId="user-preloaded-4b"};var gameModel=profile with{RegistryId="sun-default",ApiModelId="game-created-9b",BackendParallelPredictions=1};
         var progressEvents=new List<ModelLoadProgress>();var loaded=await leases.EnsureLoadedAsync([preloaded,gameModel],default,new InlineProgress<ModelLoadProgress>(progressEvents.Add));
+        string alias=loaded.Single();
         check(progressEvents.Any(e=>e.ModelId=="user-preloaded-4b"&&e.Stage=="Ready")&&progressEvents.Any(e=>e.ModelId=="game-created-9b"&&e.Fraction==.5f)&&progressEvents.Last().Stage=="Ready","loader progress distinguishes preserved instances, reported percentages and verified completion");
         check(ModelLoadProgress.FromOutput("model","Waiting for model weights...").Fraction==null&&ModelLoadProgress.FromOutput("model","Loading 120%").Fraction==null,"missing or invalid loader percentages remain unknown rather than fabricated");
         check(ModelLoadProgress.FromOutput("model","\u001b[32mLoading 37.5%\u001b[0m").Fraction==.375f,"terminal color codes are removed before reading real loader percentages");
-        check(loaded.SequenceEqual(new[]{"game-created-9b"})&&leases.OwnedModelIds.SequenceEqual(new[]{"game-created-9b"})&&control.LoadCalls==1,"using a preloaded user model never claims ownership while explicit game loading does");
+        check(alias!=gameModel.ApiModelId&&leases.OwnedModelIds.SequenceEqual(new[]{alias})&&control.LoadCalls==1&&leases.BindingFor(gameModel).InstanceId==alias&&leases.BindingFor(preloaded).InstanceId==preloaded.ApiModelId,"using a preloaded user model never claims ownership; successful explicit loading creates a distinct verified alias");
+        check(control.Instances[alias].ParallelPredictions==1&&gameModel.ConcurrencyLimit==4,"new backend prediction slots are independent of client concurrency");
+        check(Directory.EnumerateFiles(leaseRoot,"*.json").Any(path=>File.ReadAllText(path).Contains(alias)),"owned receipt is persisted outside repository before requests use its binding");
         var released=await leases.ReleaseOwnedAsync(default);
-        check(released.SequenceEqual(new[]{"game-created-9b"})&&control.Loaded.SetEquals(new[]{"user-preloaded-4b"})&&control.Unloaded.SequenceEqual(new[]{"game-created-9b"}),"world cleanup unloads only game-created exact identifiers and preserves pre-existing models");
+        check(released.SequenceEqual(new[]{alias})&&control.Instances.Keys.SequenceEqual(new[]{"user-preloaded-4b"})&&control.Unloaded.SequenceEqual(new[]{alias}),"world cleanup unloads only game-created exact identifiers and preserves pre-existing models");
         check((await leases.ReleaseOwnedAsync(default)).Count==0&&control.Unloaded.Count==1,"repeated cleanup does not unload additional or unrelated instances");
-        await leases.EnsureLoadedAsync([gameModel],default);control.FailUnload=true;bool cleanupFailed=false;try{await leases.ReleaseOwnedAsync(default);}catch(IOException){cleanupFailed=true;}
-        check(cleanupFailed&&leases.OwnedModelIds.Contains("game-created-9b"),"failed cleanup retains the owned identifier for an explicit retry");
-        control.FailUnload=false;await leases.ReleaseOwnedAsync(default);check(leases.OwnedModelIds.Count==0&&control.Loaded.Contains("user-preloaded-4b"),"cleanup retry frees the owned model without claiming the user's model");
-        await leases.EnsureLoadedAsync([gameModel],default);control.Loaded.Remove("game-created-9b");int unloads=control.Unloaded.Count;await leases.ReleaseOwnedAsync(default);
+        alias=(await leases.EnsureLoadedAsync([gameModel],default)).Single();control.FailUnload=true;bool cleanupFailed=false;try{await leases.ReleaseOwnedAsync(default);}catch(IOException){cleanupFailed=true;}
+        check(cleanupFailed&&leases.OwnedModelIds.Contains(alias),"failed cleanup retains the owned identifier for an explicit retry");
+        control.FailUnload=false;await leases.ReleaseOwnedAsync(default);check(leases.OwnedModelIds.Count==0&&control.Instances.ContainsKey("user-preloaded-4b"),"cleanup retry frees the owned model without claiming the user's model");
+        alias=(await leases.EnsureLoadedAsync([gameModel],default)).Single();control.Instances.Remove(alias);int unloads=control.Unloaded.Count;await leases.ReleaseOwnedAsync(default);
         check(leases.OwnedModelIds.Count==0&&control.Unloaded.Count==unloads,"already-unloaded game instances are forgotten without touching another model");
-        var partialControl=new FakeControl("user-preloaded-4b"){CancelAfterLoad=true};var partialLease=new ModelLeaseManager(partialControl);bool loadCancelled=false;
-        try{await partialLease.EnsureLoadedAsync([gameModel],default);}catch(OperationCanceledException){loadCancelled=true;}
-        await partialLease.ReleaseOwnedAsync(default);
-        check(loadCancelled&&partialControl.Loaded.SetEquals(new[]{"user-preloaded-4b"})&&partialLease.OwnedModelIds.Count==0,"cancelled partial model loads remain tracked for cleanup without unloading pre-existing instances");
+        alias=(await leases.EnsureLoadedAsync([gameModel],default)).Single();
+        using(var other=new ModelLeaseManager(control,leaseRoot))
+        {
+            var otherAlias=(await other.EnsureLoadedAsync([gameModel],default)).Single();
+            check(otherAlias!=alias&&other.OwnedModelIds.SequenceEqual(new[]{otherAlias}),"concurrent sessions create distinct aliases and do not claim one another's instances");
+            await other.ReleaseOwnedAsync(default);check(control.Instances.ContainsKey(alias)&&!control.Instances.ContainsKey(otherAlias),"second session cleanup cannot unload first session's instance");
+        }
+        control.Instances[alias]=control.Instances[alias] with{ModelKey="unrelated-resource"};
+        cleanupFailed=false;try{await leases.ReleaseOwnedAsync(default);}catch(IOException){cleanupFailed=true;}
+        check(cleanupFailed&&leases.HasPendingCleanup&&control.Instances.ContainsKey(alias)&&!control.Unloaded.Contains(alias),"changed resource evidence is ambiguous and never unloaded");
+        string partialRoot=Path.Combine(Path.GetTempPath(),"fronglet-lease-test-"+Guid.NewGuid().ToString("N"));
+        var partialControl=new FakeControl("user-preloaded-4b"){CancelAfterLoad=true};string partialAlias;
+        using(var partialLease=new ModelLeaseManager(partialControl,partialRoot))
+        {
+            bool loadCancelled=false;try{await partialLease.EnsureLoadedAsync([gameModel],default);}catch(OperationCanceledException){loadCancelled=true;}
+            partialAlias=partialControl.Instances.Keys.Single(id=>id!="user-preloaded-4b");
+            cleanupFailed=false;try{await partialLease.ReleaseOwnedAsync(default);}catch(IOException){cleanupFailed=true;}
+            check(loadCancelled&&cleanupFailed&&partialLease.HasPendingCleanup&&partialLease.OwnedModelIds.Count==0&&partialControl.Unloaded.Count==0,"cancelled partial loads keep durable intent but do not grant ownership without a successful load receipt");
+        }
+        using(var recovered=new ModelLeaseManager(partialControl,partialRoot))
+        {
+            partialControl.CancelAfterLoad=false;bool refused=false;
+            try{await recovered.EnsureLoadedAsync([gameModel],default);}catch(InvalidOperationException){refused=true;}
+            check(refused&&recovered.RecoveryWarnings.Any(w=>w.Contains(partialAlias))&&partialControl.Instances.ContainsKey(partialAlias)&&partialControl.Unloaded.Count==0,"restart reconciles ambiguous prior intent, refuses duplicate load and preserves unverified instance");
+        }
+        string crashRoot=Path.Combine(Path.GetTempPath(),"fronglet-lease-test-"+Guid.NewGuid().ToString("N"));
+        var crashControl=new FakeControl("user-preloaded-4b");string crashedAlias;
+        using(var crashed=new ModelLeaseManager(crashControl,crashRoot))crashedAlias=(await crashed.EnsureLoadedAsync([gameModel],default)).Single();
+        using(var recovered=new ModelLeaseManager(crashControl,crashRoot))
+        {
+            bool refused=false;try{await recovered.EnsureLoadedAsync([gameModel],default);}catch(InvalidOperationException){refused=true;}
+            check(refused&&recovered.RecoveryWarnings.Any(w=>w.Contains(crashedAlias))&&crashControl.Unloaded.Count==0,"successful old receipt alone does not prove a new host incarnation after crash");
+            crashControl.Instances.Remove(crashedAlias);
+            string fresh=(await recovered.EnsureLoadedAsync([gameModel],default)).Single();await recovered.ReleaseOwnedAsync(default);
+            check(fresh!=crashedAlias&&crashControl.Unloaded.SequenceEqual(new[]{fresh})&&crashControl.Instances.ContainsKey("user-preloaded-4b"),"absent stale receipt does not block a verified fresh load or authorize stale cleanup");
+        }
+        check(LocalModelSetup.ParseInventory("{\"models\":[{\"key\":\"resource\",\"loaded_instances\":[{\"id\":\"alias\",\"config\":{\"context_length\":4096}}]}]}").Single()==new ModelInstanceEvidence("alias","resource",4096,null),"native instance parsing preserves exact resource identity and unknown slots");
 
         await using(var server=new SetupServer())
         {
@@ -122,16 +159,17 @@ public static class ModelRuntimeChecks
             check(body.GetProperty("enable_thinking").GetBoolean()&&body.GetProperty("max_tokens").GetInt32()==576&&report.Requests.Single().Budget!.ReasoningTokenAllowance==512&&report.Assignments!.Single().EnableThinking,"current-setup probes honor thinking and visible/reasoning settings instead of silently disabling them");
         }
     }
-    private sealed class FakeControl(params string[] preloaded) : IModelControl
+    private sealed class FakeControl : IModelControl
     {
-        public HashSet<string> Loaded {get;}=new(preloaded,StringComparer.Ordinal);
+        public Dictionary<string,ModelInstanceEvidence> Instances {get;}=new(StringComparer.Ordinal);
         public List<string> Unloaded {get;}=[];
         public int LoadCalls {get;private set;}
         public bool FailUnload {get;set;}
         public bool CancelAfterLoad {get;set;}
-        public Task<HashSet<string>> LoadedAsync(CancellationToken token)=>Task.FromResult(Loaded.ToHashSet(StringComparer.Ordinal));
-        public Task LoadAsync(ModelProfile profile,CancellationToken token,IProgress<string>? output=null){LoadCalls++;Loaded.Add(profile.ApiModelId);output?.Report("Loading 50%");if(CancelAfterLoad)throw new OperationCanceledException("Fixture cancellation after the instance became visible.");return Task.CompletedTask;}
-        public Task UnloadAsync(string identifier,CancellationToken token){if(FailUnload)throw new IOException("Test cleanup failure");Unloaded.Add(identifier);Loaded.Remove(identifier);return Task.CompletedTask;}
+        public FakeControl(params string[] preloaded){foreach(string id in preloaded)Instances[id]=new(id,id,2048,4);}
+        public Task<IReadOnlyList<ModelInstanceEvidence>> InventoryAsync(CancellationToken token){token.ThrowIfCancellationRequested();return Task.FromResult<IReadOnlyList<ModelInstanceEvidence>>(Instances.Values.ToArray());}
+        public Task LoadAsync(ModelProfile profile,string identifier,CancellationToken token,IProgress<string>? output=null){token.ThrowIfCancellationRequested();LoadCalls++;Instances.Add(identifier,new(identifier,profile.ApiModelId,profile.ContextLength,profile.RequestedBackendParallel));output?.Report("Loading 50%");if(CancelAfterLoad)throw new OperationCanceledException("Fixture cancellation after the instance became visible.");return Task.CompletedTask;}
+        public Task UnloadAsync(string identifier,CancellationToken token){token.ThrowIfCancellationRequested();if(FailUnload)throw new IOException("Test cleanup failure");Unloaded.Add(identifier);Instances.Remove(identifier);return Task.CompletedTask;}
     }
     private sealed class PromptTransport(string model,Func<int,string> visible) : HttpMessageHandler
     {

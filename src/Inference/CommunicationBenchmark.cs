@@ -101,7 +101,12 @@ public static class CommunicationBenchmark
         token.ThrowIfCancellationRequested();int participants=actors.Length,planned=participants==1?1:participants*2;
         int PartnerIndex(int index,int round)=>participants==1?-1:participants%2==0?index^1:round==1?(index+1)%participants:(index-1+participants)%participants;
         string topology=participants==1?"single":participants%2==0?"pairs":"ring";
-        var limits=stress?null:profiles.ToDictionary(p=>p.RegistryId,p=>new SemaphoreSlim(p.ConcurrencyLimit));
+        var bindings=profiles.ToDictionary(p=>p.RegistryId,LocalModelSetup.BindingFor);
+        var limits=new Dictionary<string,SemaphoreSlim>();
+        if(!stress)foreach(var group in profiles.GroupBy(p=>bindings[p.RegistryId].ResourceKey))
+        {
+            var limiter=new SemaphoreSlim(group.Min(p=>p.ConcurrencyLimit));foreach(var p in group)limits[p.RegistryId]=limiter;
+        }
         using var permits=inferencePermits.HasValue?new SemaphoreSlim(inferencePermits.Value):null;
         var backend = await ObserveBackendAsync(profiles, token).ConfigureAwait(false);
         var started = DateTimeOffset.UtcNow;
@@ -154,11 +159,12 @@ public static class CommunicationBenchmark
             int? usedPrompt = null, usedOutput = null, usedReasoning = null;
             string? finish = null;
             var latency = Stopwatch.StartNew();
-            bool admitted=false,dispatched=false,permitAdmitted=false;SemaphoreSlim? limiter=limits?.GetValueOrDefault(profile.RegistryId);
+            bool admitted=false,dispatched=false,permitAdmitted=false;SemaphoreSlim? limiter=limits.GetValueOrDefault(profile.RegistryId);
             try
             {
-                if(permits!=null){await permits.WaitAsync(runToken);permitAdmitted=true;}
                 if(limiter!=null){await limiter.WaitAsync(runToken);admitted=true;}
+                if(permits!=null){await permits.WaitAsync(runToken);permitAdmitted=true;}
+                var binding=bindings[profile.RegistryId];if(binding.Managed)await LocalModelSetup.VerifyBindingAsync(binding,Http,runToken);prepared["model"]=binding.InstanceId;
                 requestTimeout.CancelAfter(TimeSpan.FromSeconds(stress?Math.Clamp(profile.RequestTimeoutSeconds*3,30,180):profile.RequestTimeoutSeconds));
                 int current=Interlocked.Increment(ref active);dispatched=true;UpdatePeak(ref peak,current);Notify(participants==1?"Probing current model":$"Round {round}/2");
                 using var response = await Http.PostAsJsonAsync(profile.Endpoint.TrimEnd('/') + ModelRequestPolicy.RequestPath(profile), prepared, requestTimeout.Token).ConfigureAwait(false);
@@ -172,7 +178,7 @@ public static class CommunicationBenchmark
                 }
                 if (usedPrompt.HasValue) Interlocked.Add(ref promptTokens, usedPrompt.Value);
                 if (usedOutput.HasValue) Interlocked.Add(ref outputTokens, usedOutput.Value);
-                if (root.GetProperty("model").GetString() != profile.ApiModelId) throw new InvalidDataException("Server substituted a different model.");
+                if (root.GetProperty("model").GetString() != binding.InstanceId) throw new InvalidDataException("Server substituted a different model.");
                 var choice = root.GetProperty("choices")[0]; finish = choice.GetProperty("finish_reason").GetString();
                 if (finish == "length") throw new InvalidDataException($"Speech response exhausted {allowance.TotalTokenLimit} total tokens (visible {allowance.VisibleTokenAllowance}, reasoning allowance {allowance.ReasoningTokenAllowance}).");
                 string visible=ModelRequestPolicy.ResponseModeFor(profile)=="qwen_direct"?choice.GetProperty("text").GetString()??"":choice.GetProperty("message").GetProperty("content").GetString()??"";
@@ -183,14 +189,14 @@ public static class CommunicationBenchmark
                 return new(actor.Id, actor.Name, partner?.Id??Guid.Empty, round, profile.RegistryId, profile.ApiModelId, true, true,
                     speech, partnerGreeting?.Speech, null, latency.Elapsed.TotalMilliseconds, usedPrompt, usedOutput, usedReasoning, finish,allowance);
             }
-            catch (Exception e) when (e is HttpRequestException or OperationCanceledException or JsonException or InvalidDataException or KeyNotFoundException or InvalidOperationException or IndexOutOfRangeException)
+            catch (Exception e) when (e is HttpRequestException or OperationCanceledException or JsonException or InvalidDataException or KeyNotFoundException or InvalidOperationException or IndexOutOfRangeException or ModelResponseException)
             {
                 string reason = e is OperationCanceledException ? (runToken.IsCancellationRequested ? "Test canceled or overall deadline reached." : "Request timed out.") : e.Message;
                 if (reason.Length > 240) reason = reason[..240];
                 return new(actor.Id, actor.Name, partner?.Id??Guid.Empty, round, profile.RegistryId, profile.ApiModelId, dispatched, false,
                     null, partnerGreeting?.Speech, reason, latency.Elapsed.TotalMilliseconds, usedPrompt, usedOutput, usedReasoning, finish,allowance);
             }
-            finally {if(dispatched)Interlocked.Decrement(ref active);if(admitted)limiter!.Release();if(permitAdmitted)permits!.Release();Interlocked.Increment(ref completed);Notify(participants==1?"Finished probe":$"Round {round}/2");}
+            finally {if(dispatched)Interlocked.Decrement(ref active);if(permitAdmitted)permits!.Release();if(admitted)limiter!.Release();Interlocked.Increment(ref completed);Notify(participants==1?"Finished probe":$"Round {round}/2");}
         }
 
         // RunContinuationsAsynchronously releases all independent participants without a serial caller loop.
@@ -219,7 +225,7 @@ public static class CommunicationBenchmark
         interpretation+=" Backend parallel values describe configured prediction slots. Device-wide GPU utilization and KV-cache offload do not establish weight placement or simultaneous GPU predictions. This is not a sustained ecosystem or semantic-quality benchmark.";
         string stopped = token.IsCancellationRequested ? "Stopped by cancellation." : deadline.IsCancellationRequested ? "Stopped at the three-minute overall deadline." : "";
         Notify("Finished");
-        foreach(var limiter in limits?.Values??Enumerable.Empty<SemaphoreSlim>())limiter.Dispose();
+        foreach(var limiter in limits.Values.Distinct())limiter.Dispose();
         return new(started, participants, planned, dispatched.Length, valid.Length, dispatched.Count(r => !r.Success), requests.Count(r => !r.WasDispatched),
             participantsDone, conversationsDone, peak, timer.Elapsed.TotalSeconds, Percentile(latencySamples, .5), Percentile(latencySamples, .95),
             totals.TotalOutputTokens.HasValue && timer.Elapsed.TotalSeconds > 0 ? totals.TotalOutputTokens.Value / timer.Elapsed.TotalSeconds : null,
@@ -244,7 +250,7 @@ public static class CommunicationBenchmark
                     foreach (var model in models.EnumerateArray())
                         if (model.TryGetProperty("loaded_instances", out var loaded))
                             foreach (var instance in loaded.EnumerateArray())
-                                if (instance.GetProperty("id").GetString() == profile.ApiModelId) match = instance;
+                                if (instance.GetProperty("id").GetString() == LocalModelSetup.BindingFor(profile).InstanceId) match = instance;
                     if (match is { } selected && selected.TryGetProperty("config", out var config))
                         results.Add(new(profile.RegistryId, profile.ApiModelId, profile.Endpoint, IntOrNull(config, "parallel"), IntOrNull(config, "context_length"),
                             config.TryGetProperty("offload_kv_cache_to_gpu", out var kv) && kv.ValueKind is JsonValueKind.True or JsonValueKind.False ? kv.GetBoolean() : null, "Loaded instance reported by native API."));

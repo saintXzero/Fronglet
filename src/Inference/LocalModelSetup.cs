@@ -1,4 +1,5 @@
 using System.Diagnostics;
+using System.Net.Http;
 using System.Globalization;
 using System.Text.Json;
 using System.Text;
@@ -10,24 +11,30 @@ namespace Fronglet.Inference;
 public static class LocalModelSetup
 {
     private static readonly SemaphoreSlim SetupGate=new(1,1);
-    private static readonly ModelLeaseManager Leases=new(new CliModelControl());
-    public static IReadOnlyList<string> OwnedModelIds=>Leases.OwnedModelIds;
+    private static readonly HttpClient InventoryHttp=new(){Timeout=Timeout.InfiniteTimeSpan};
+    private static readonly Lazy<ModelLeaseManager> Leases=new(()=>new(new CliModelControl(),Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),"Fronglet","model-leases")));
+    public static IReadOnlyList<string> OwnedModelIds=>Leases.IsValueCreated?Leases.Value.OwnedModelIds:[];
+    public static IReadOnlyList<string> RecoveryWarnings=>Leases.IsValueCreated?Leases.Value.RecoveryWarnings:[];
+    public static bool HasPendingCleanup=>Leases.IsValueCreated&&Leases.Value.HasPendingCleanup;
+    internal static RuntimeModelBinding BindingFor(ModelProfile p)=>UsesManagedEndpoint(p.Endpoint)&&Leases.IsValueCreated?Leases.Value.BindingFor(p):new(p.Endpoint,p.ApiModelId,p.ApiModelId,false);
     internal static bool UsesManagedEndpoint(string endpoint)=>string.Equals(endpoint.TrimEnd('/'),"http://127.0.0.1:1244/v1",StringComparison.Ordinal);
 
-    /// <summary>Leaves already loaded models and every other endpoint unchanged. A missing CLI permits server JIT loading.</summary>
+    /// <summary>Leaves already loaded models and every other endpoint unchanged. Managed loads require verifiable native inventory.</summary>
     public static async Task<IReadOnlyList<string>> EnsureLoadedAsync(ModelProfile[] profiles,CancellationToken cancellationToken,IProgress<ModelLoadProgress>? progress=null)
+        =>await EnsureCoreAsync(profiles,cancellationToken,progress,false);
+    internal static Task<IReadOnlyList<string>> EnsureIsolatedLoadedAsync(ModelProfile[] profiles,CancellationToken token)=>EnsureCoreAsync(profiles,token,null,true);
+    private static async Task<IReadOnlyList<string>> EnsureCoreAsync(ModelProfile[] profiles,CancellationToken cancellationToken,IProgress<ModelLoadProgress>? progress,bool isolated)
     {
         cancellationToken.ThrowIfCancellationRequested();
         foreach(var profile in profiles)profile.Validate();
-        var local=profiles.Where(p=>UsesManagedEndpoint(p.Endpoint)).DistinctBy(p=>p.ApiModelId,StringComparer.Ordinal).ToArray();
-        string cli=Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.UserProfile),".lmstudio","bin","lms.exe");
-        if(local.Length==0 || !OperatingSystem.IsWindows() || !File.Exists(cli)){progress?.Report(new("Server","","The configured API server controls model loading."));return Array.Empty<string>();}
+        var local=profiles.Where(p=>UsesManagedEndpoint(p.Endpoint)).ToArray();
+        if(local.Length==0){progress?.Report(new("Server","","The configured API server controls model loading."));return Array.Empty<string>();}
         await SetupGate.WaitAsync(cancellationToken);
-        try{return await Leases.EnsureLoadedAsync(local,cancellationToken,progress);}finally{SetupGate.Release();}
+        try{return await Leases.Value.EnsureLoadedAsync(local,cancellationToken,progress,isolated);}finally{SetupGate.Release();}
     }
     /// <summary>Call after cognition stops. Only instances created by this game process are released; pre-existing user models are preserved.</summary>
     public static async Task<IReadOnlyList<string>> ReleaseOwnedAsync(CancellationToken cancellationToken=default)
-    {await SetupGate.WaitAsync(cancellationToken);try{return await Leases.ReleaseOwnedAsync(cancellationToken);}finally{SetupGate.Release();}}
+    {await SetupGate.WaitAsync(cancellationToken);try{return Leases.IsValueCreated?await Leases.Value.ReleaseOwnedAsync(cancellationToken):Array.Empty<string>();}finally{SetupGate.Release();}}
 
     internal static HashSet<string> ParseLoadedIdentifiers(string json)
     {
@@ -75,11 +82,65 @@ public static class LocalModelSetup
             throw;
         }
     }
+    internal static IReadOnlyList<ModelInstanceEvidence> ParseInventory(string json)
+    {
+        using var document=JsonDocument.Parse(json);var result=new List<ModelInstanceEvidence>();
+        foreach(var model in document.RootElement.GetProperty("models").EnumerateArray())
+        {
+            if(!model.TryGetProperty("loaded_instances",out var instances))continue;
+            foreach(var instance in instances.EnumerateArray())
+            {
+                string key=model.GetProperty("key").GetString()??throw new InvalidDataException("Missing model resource key.");
+                string id=instance.GetProperty("id").GetString()??throw new InvalidDataException("Missing loaded instance ID.");
+                if(string.IsNullOrWhiteSpace(id)||string.IsNullOrWhiteSpace(key)||result.Any(i=>i.InstanceId==id))throw new InvalidDataException("Ambiguous loaded inventory.");
+                int? Field(string name)=>instance.TryGetProperty("config",out var config)&&config.ValueKind==JsonValueKind.Object&&config.TryGetProperty(name,out var value)&&value.ValueKind==JsonValueKind.Number&&value.TryGetInt32(out int n)?n:null;
+                result.Add(new(id,key,Field("context_length"),Field("parallel")));
+            }
+        }
+        return result;
+    }
+    internal static async Task<IReadOnlyList<ModelInstanceEvidence>> ReadInventoryAsync(string endpoint,HttpClient http,CancellationToken token)
+    {
+        using var deadline=CancellationTokenSource.CreateLinkedTokenSource(token);deadline.CancelAfter(TimeSpan.FromSeconds(5));
+        var uri=new UriBuilder(endpoint){Path="/api/v1/models",Query="",Fragment=""}.Uri;
+        using var response=await http.GetAsync(uri,deadline.Token);response.EnsureSuccessStatusCode();
+        return ParseInventory(await response.Content.ReadAsStringAsync(deadline.Token));
+    }
+    internal static async Task<ModelInstanceEvidence> VerifyBindingAsync(RuntimeModelBinding binding,HttpClient http,CancellationToken token)
+    {
+        try
+        {
+            var inventory=await ReadInventoryAsync(binding.Endpoint,http,token);
+            return inventory.SingleOrDefault(i=>i.InstanceId==binding.InstanceId&&i.ModelKey==binding.ModelKey)??throw new ModelResponseException("MissingInstance","admission","Bound model instance is missing or has a different resource identity; no request dispatched.");
+        }
+        catch(Exception e)when(e is HttpRequestException or JsonException or KeyNotFoundException or InvalidDataException or InvalidOperationException or OperationCanceledException)
+        {token.ThrowIfCancellationRequested();throw new ModelResponseException("MissingInstance","admission","Native instance inventory could not verify the binding; no request dispatched.");}
+    }
     private sealed class CliModelControl : IModelControl
     {
         private string Cli=>Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.UserProfile),".lmstudio","bin","lms.exe");
-        public async Task<HashSet<string>> LoadedAsync(CancellationToken token)=>ParseLoadedIdentifiers(await RunCliAsync(Cli,["ps","--json"],TimeSpan.FromSeconds(10),token));
-        public async Task LoadAsync(ModelProfile profile,CancellationToken token,IProgress<string>? output=null)=>await RunCliAsync(Cli,["load",profile.ApiModelId,"--identifier",profile.ApiModelId,"--context-length",profile.ContextLength.ToString(CultureInfo.InvariantCulture),"--parallel",profile.ConcurrencyLimit.ToString(CultureInfo.InvariantCulture),"--ttl","600","--yes"],TimeSpan.FromMinutes(3),token,output);
+        public async Task<IReadOnlyList<ModelInstanceEvidence>> InventoryAsync(CancellationToken token)
+        {
+            var native=await ReadInventoryAsync("http://127.0.0.1:1244/v1",InventoryHttp,token);
+            if(OperatingSystem.IsWindows()&&File.Exists(Cli))
+            {
+                var cli=ParseLoadedIdentifiers(await RunCliAsync(Cli,["ps","--json"],TimeSpan.FromSeconds(10),token));
+                // CLI may list non-text models too; every native LLM instance must be visible to the CLI.
+                if(!native.All(i=>cli.Contains(i.InstanceId)))throw new InvalidDataException("CLI and native inventory differ; refusing to establish ownership.");
+            }
+            return native;
+        }
+        public async Task LoadAsync(ModelProfile profile,string identifier,CancellationToken token,IProgress<string>? output=null)
+        {
+            if(!OperatingSystem.IsWindows()||!File.Exists(Cli))throw new InvalidOperationException("Managed model is not loaded and the supported Windows CLI is unavailable. Load the exact model explicitly first.");
+            using(var deadline=CancellationTokenSource.CreateLinkedTokenSource(token))
+            {
+                deadline.CancelAfter(TimeSpan.FromSeconds(5));using var response=await InventoryHttp.GetAsync("http://127.0.0.1:1244/api/v1/models",deadline.Token);response.EnsureSuccessStatusCode();
+                using var document=JsonDocument.Parse(await response.Content.ReadAsStringAsync(deadline.Token));
+                if(!document.RootElement.GetProperty("models").EnumerateArray().Any(m=>m.TryGetProperty("key",out var k)&&k.GetString()==profile.ApiModelId))throw new InvalidOperationException("The exact downloadable model resource key is not reported by native inventory.");
+            }
+            await RunCliAsync(Cli,["load",profile.ApiModelId,"--identifier",identifier,"--context-length",profile.ContextLength.ToString(CultureInfo.InvariantCulture),"--parallel",profile.RequestedBackendParallel.ToString(CultureInfo.InvariantCulture),"--ttl","600","--yes"],TimeSpan.FromMinutes(3),token,output);
+        }
         public async Task UnloadAsync(string identifier,CancellationToken token)=>await RunCliAsync(Cli,["unload",identifier],TimeSpan.FromSeconds(15),token);
     }
 }

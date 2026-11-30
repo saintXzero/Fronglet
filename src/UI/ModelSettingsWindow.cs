@@ -29,6 +29,7 @@ public partial class ModelSettingsWindow : Window
         public SpinBox Context { get; set; } = null!;
         public SpinBox Reasoning { get; set; } = null!;public TextEdit SystemPrompt { get; set; } = null!;public TextEdit SocialPrompt { get; set; } = null!;
         public SpinBox Concurrent { get; set; } = null!;
+        public SpinBox BackendParallel { get; set; } = null!;
         public SpinBox Timeout { get; set; } = null!;
         public SpinBox MaxFrongs { get; set; } = null!;
         public CheckBox Thinking { get; set; } = null!;
@@ -42,6 +43,7 @@ public partial class ModelSettingsWindow : Window
             MaxOutputTokens = (int)Tokens.Value,
             ContextLength = (int)Context.Value,
             ConcurrencyLimit = (int)Concurrent.Value,
+            BackendParallelPredictions = (int)BackendParallel.Value,
             RequestTimeoutSeconds = (int)Timeout.Value,
             MaxFrongs = (int)MaxFrongs.Value,
             EnableThinking = Thinking.ButtonPressed,ResponseMode=new[]{"auto","schema","prompt_json","qwen_direct"}[ResponseMode.Selected],ReasoningTokenBudget=(int)Reasoning.Value,SystemPrompt=SystemPrompt.Text.Trim(),SocialPrompt=SocialPrompt.Text.Trim()
@@ -102,7 +104,8 @@ public partial class ModelSettingsWindow : Window
             editor.Temperature = Number(rows, "Temperature", 0, 2, .05, profile.Temperature);
             editor.TopP = Number(rows, "Top P", .01, 1, .01, profile.TopP);
             editor.Tokens = Number(rows, "Answer allowance (tokens)", 16, 2048, 1, profile.MaxOutputTokens);
-            editor.Concurrent = Number(rows, "Concurrent requests / model", 1, 50, 1, profile.ConcurrencyLimit);
+            editor.Concurrent = Number(rows, "Client concurrent requests / instance", 1, 50, 1, profile.ConcurrencyLimit);
+            editor.BackendParallel = Number(rows, "Backend prediction slots (new owned load only)", 1, 50, 1, profile.RequestedBackendParallel);
             editor.Timeout = Number(rows, "Request timeout (seconds)", 1, 180, 1, profile.RequestTimeoutSeconds);
             editor.MaxFrongs = Number(rows, "Maximum Frongs of this type", 0, 1000, 1, profile.MaxFrongs);
             editor.Context = Number(rows, "Total context · input + generation", 512, 32768, 256, profile.ContextLength);

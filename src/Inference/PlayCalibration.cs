@@ -21,8 +21,8 @@ public static class PlayCalibration
 {
     internal static ModelProfile[] WithCacheGuard(ModelProfile[] profiles,BackendModelObservation[] backend)=>profiles.Select(p=>
         LocalModelSetup.UsesManagedEndpoint(p.Endpoint)&&backend.FirstOrDefault(b=>b.RegistryId==p.RegistryId)?.ContextLength is <=4096
-        ?p with{ConcurrencyLimit=1}:p).ToArray();
-    public static string Fingerprint(ModelProfile[] profiles)=>string.Join("|",profiles.OrderBy(p=>p.RegistryId).Select(p=>$"{p.RegistryId}:{p.Endpoint}:{p.ApiModelId}:{p.ContextLength}:{p.ResponseMode}:{p.SystemPrompt}:{p.SocialPrompt}"));
+        ?p with{BackendParallelPredictions=p.RequestedBackendParallel,ConcurrencyLimit=1}:p).ToArray();
+    public static string Fingerprint(ModelProfile[] profiles)=>string.Join("|",profiles.OrderBy(p=>p.RegistryId).Select(p=>$"{p.RegistryId}:{p.Endpoint}:{p.ApiModelId}:{p.ContextLength}:{p.RequestedBackendParallel}:{p.ResponseMode}:{p.SystemPrompt}:{p.SocialPrompt}"));
     public static async Task<PlayCalibrationReport> RunAsync(ModelProfile[] source,int population=40,bool probeThinking=true,IProgress<CalibrationProgress>? progress=null,CancellationToken token=default)
     {
         var profiles=ModelConfigurationStore.NormalizeAndValidate(source);if(population is <2 or >200||population%2!=0)throw new ArgumentOutOfRangeException(nameof(population),"Use an even paired-test target between 2 and 200.");
@@ -98,12 +98,12 @@ public static class PlayCalibration
                 for(int round=0;round<2&&index*2+round<population;round++)
                 {
                     var p=ordered[(index*2+round)%ordered.Length];Guid actor=round==0?a:b,peer=round==0?b:a;var context=Fixture(p.RegistryId,actor,peer,session,name,round,minds) with{ConversationMessage="Friend: "+heard,PlanSocialTurn=minds.Planning=="social",PlanningKey=actor+":"+session};
-                    var queue=Stopwatch.StartNew();await requests.WaitAsync(token);double queueMs=queue.Elapsed.TotalMilliseconds;var watch=Stopwatch.StartNew();bool success=false;string? speech=null,error=null;
+                    var queue=Stopwatch.StartNew();using var model=await ReserveModelAsync(provider,context,token);await requests.WaitAsync(token);double queueMs=queue.Elapsed.TotalMilliseconds;var watch=Stopwatch.StartNew();bool success=false;string? speech=null,error=null;
                     try
                     {
                         int count=Interlocked.Increment(ref active);Max(ref peak,count);
                         using var deadline=CancellationTokenSource.CreateLinkedTokenSource(token);deadline.CancelAfter(TimeSpan.FromSeconds(p.RequestTimeoutSeconds*6+15));
-                        var decision=await provider.DecideAsync(context,deadline.Token);speech=decision.Message;success=decision.Action=="speak"&&speech is{Length:>0 and <=100};if(!success)error="Probe did not produce a conversational reply.";
+                        var decision=await provider.DecideReservedAsync(context,deadline.Token);speech=decision.Message;success=decision.Action=="speak"&&speech is{Length:>0 and <=100};if(!success)error="Probe did not produce a conversational reply.";
                     }
                     catch(Exception e)when(e is ModelResponseException or OperationCanceledException or HttpRequestException){token.ThrowIfCancellationRequested();error=e.Message;}
                     finally{Interlocked.Decrement(ref active);requests.Release();}
@@ -121,14 +121,18 @@ public static class PlayCalibration
         void Max(ref int location,int value){int previous;do{previous=Volatile.Read(ref location);if(previous>=value)return;}while(Interlocked.CompareExchange(ref location,value,previous)!=previous);}
         await Task.WhenAll(Enumerable.Range(0,population).Select(async index=>
         {
-            var profile=profiles[index%profiles.Length];Guid id=Guid.NewGuid();bool meditation=index%8==0;var c=Fixture(profile.RegistryId,id,Guid.NewGuid(),Guid.NewGuid(),"normal",0) with{ConversationMode=false,Nearby=null,SocialOpportunity=false,MeditationMode=meditation,ReviewGoals=["explore","wait"],ReviewContext="Own state: health 95; hunger 20; energy 85; curiosity .6; fear .1. My last event was hearing a friend say they enjoy fishing. This is their statement, not proof about the world. I want to choose between exploring and waiting.\n"+Fixture(profile.RegistryId,id,Guid.NewGuid(),Guid.NewGuid(),"slow",0).SocialMemory};
-            var queue=Stopwatch.StartNew();using var lease=await permits.AcquireAsync(meditation?2:1,token);double queued=queue.Elapsed.TotalMilliseconds;int n=Interlocked.Increment(ref active);Max(ref peak,n);Max(ref peakPermits,permits.InUse);var watch=Stopwatch.StartNew();bool success=false;string? speech=null,error=null;
-            try{using var deadline=CancellationTokenSource.CreateLinkedTokenSource(token);deadline.CancelAfter(TimeSpan.FromSeconds(profile.RequestTimeoutSeconds*6+15));var d=await provider.DecideAsync(c,deadline.Token);success=meditation?d.Action=="reflect"&&d.ReflectionSummary is{Length:>0}:d.Action is "explore" or "wait" or "sleep";speech=meditation?d.ReflectionSummary:d.Intent;if(!success)error="Unsupported probe decision.";}
+            var profile=profiles[index%profiles.Length];Guid id=Guid.NewGuid();bool meditation=limit>=2&&index%8==0;var c=Fixture(profile.RegistryId,id,Guid.NewGuid(),Guid.NewGuid(),"normal",0) with{ConversationMode=false,Nearby=null,SocialOpportunity=false,MeditationMode=meditation,ReviewGoals=["explore","wait"],ReviewContext="Own state: health 95; hunger 20; energy 85; curiosity .6; fear .1. My last event was hearing a friend say they enjoy fishing. This is their statement, not proof about the world. I want to choose between exploring and waiting.\n"+Fixture(profile.RegistryId,id,Guid.NewGuid(),Guid.NewGuid(),"slow",0).SocialMemory};
+            var queue=Stopwatch.StartNew();using var model=await ReserveModelAsync(provider,c,token);using var lease=await permits.AcquireAsync(meditation?2:1,token);double queued=queue.Elapsed.TotalMilliseconds;int n=Interlocked.Increment(ref active);Max(ref peak,n);Max(ref peakPermits,permits.InUse);var watch=Stopwatch.StartNew();bool success=false;string? speech=null,error=null;
+            try{using var deadline=CancellationTokenSource.CreateLinkedTokenSource(token);deadline.CancelAfter(TimeSpan.FromSeconds(profile.RequestTimeoutSeconds*6+15));var d=await provider.DecideReservedAsync(c,deadline.Token);success=meditation?d.Action=="reflect"&&d.ReflectionSummary is{Length:>0}:d.Action is "explore" or "wait" or "sleep";speech=meditation?d.ReflectionSummary:d.Intent;if(!success)error="Unsupported probe decision.";}
             catch(Exception e)when(e is ModelResponseException or OperationCanceledException or HttpRequestException){token.ThrowIfCancellationRequested();error=e.Message;}
             finally{Interlocked.Decrement(ref active);}
             rows.Add(new(id,Guid.Empty,profile.RegistryId,meditation?2:0,success,queued,watch.Elapsed.TotalMilliseconds,speech,error));int done=Interlocked.Increment(ref complete);progress?.Report(new($"Testing {limit} inference permits",done,population,permits.InUse));
         }));
         return new("permit probe",population,limit,peak,0,timer.Elapsed.TotalSeconds,rows.ToArray(),provider.InputTokens,provider.TotalOutputTokens,provider.ReasoningTokens,provider.SocialPlanRequests,[],peakPermits);
+    }
+    private static async Task<IDisposable> ReserveModelAsync(LocalInferenceProvider provider,DecisionContext context,CancellationToken token)
+    {
+        while(true){token.ThrowIfCancellationRequested();if(provider.TryReserveModel(context) is {} lease)return lease;await Task.Delay(10,token);}
     }
     internal static DecisionContext Fixture(string registry,Guid self,Guid peer,Guid session,string preset,int round,CognitionTuning? minds=null)
     {

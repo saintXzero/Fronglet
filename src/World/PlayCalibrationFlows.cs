@@ -18,25 +18,50 @@ public partial class FrongletApp
             {
                 var next=current with{Preset="custom",InferencePermits=(int)permits.Value,ActiveTalkers=(int)talkers.Value,MeditationInterval=(float)interval.Value,MeditationCharacters=(int)memory.Value};next.Validate();
                 if(_cognition!=null)await _cognition.DisposeAsync();_world.CancelCognition();_world.UpdatePreferences(_settings with{Minds=next});_settings=_world.Settings;
-                _cognition=new(_provider,next.InferencePermits,Math.Min(_settings.PopulationCap,next.InferencePermits*2),_profiles.Max(p=>p.RequestTimeoutSeconds)*(next.Planning=="off"?4:6)+15);
+                _cognition=new(_provider,next.InferencePermits,DecisionQueueCapacity,_profiles.Max(p=>p.RequestTimeoutSeconds)*(next.Planning=="off"?4:6)+15);
                 if(!await SaveCurrentAsync())throw new IOException("The checkpoint could not be saved.");status.Text="Saved for this world.";RebuildInspector();
             }catch(Exception e){status.Text=e.Message;}finally{if(IsInstanceValid(save))save.Disabled=false;}
         },true);box.AddChild(save);box.AddChild(GameUi.Button("Close",window.QueueFree));GameUi.Popup(window,new(650,540));
     }
-    private bool _calibrationOpen;
+    private bool _calibrationOpen,_applyingCalibration;
+    private PlayCalibrationWindow? _calibrationWindow;
     private async void ShowPlayCalibration()
     {
-        if(_calibrationOpen)return;_calibrationOpen=true;
-        if(_cognition!=null){await _cognition.DisposeAsync();_cognition=null!;}_world.CancelCognition();
-        string fingerprint=PlayCalibration.Fingerprint(_profiles),worldId=_entry!.Id;var window=new PlayCalibrationWindow();AddChild(window);
+        if(_calibrationOpen||_benchmarkOpen||_closing)return;_calibrationOpen=true;_paused=true;
+        try{if(_cognition!=null){await _cognition.DisposeAsync();_cognition=null!;}_world.CancelCognition();}
+        catch(Exception e){_calibrationOpen=false;_modelReady=false;_menuMode.Text="Cannot start calibration until cognition drains: "+e.Message;return;}
+        if(_closing){_calibrationOpen=false;return;}
+        string fingerprint=PlayCalibration.Fingerprint(_profiles),worldId=_entry!.Id;var window=new PlayCalibrationWindow();_calibrationWindow=window;AddChild(window);
         window.Initialize(_profiles,Math.Min(200,_settings.PopulationCap),ProjectSettings.GlobalizePath("user://benchmarks"),async preset=>
         {
             if(_entry?.Id!=worldId||PlayCalibration.Fingerprint(_profiles)!=fingerprint)throw new InvalidOperationException("This world's model settings changed. Run calibration again.");
-            _world.UpdatePreferences(_settings with{Minds=preset.Minds});_settings=_world.Settings;
-            await ApplyProfilesAsync(preset.Profiles);fingerprint=PlayCalibration.Fingerprint(_profiles);
-            if(!_modelReady)throw new InvalidOperationException("The preset was saved, but model startup failed. Check the CRT diagnostics.");
-            RebuildInspector();
+            _applyingCalibration=true;
+            try
+            {
+                _world.UpdatePreferences(_settings with{Minds=preset.Minds});_settings=_world.Settings;
+                await ApplyProfilesAsync(preset.Profiles);fingerprint=PlayCalibration.Fingerprint(_profiles);
+                if(!_modelReady)throw new InvalidOperationException("The preset was saved, but model startup failed. Check the CRT diagnostics.");
+                RebuildInspector();
+            }
+            finally{_applyingCalibration=false;}
         },_lifetime.Token);
-        window.Closed=()=>{_calibrationOpen=false;if(!_exiting&&!_lifetime.IsCancellationRequested&&_world!=null&&_entry?.Id==worldId&&_cognition==null)_cognition=new(_provider,_settings.Minds.InferencePermits,Math.Min(_settings.PopulationCap,_settings.Minds.InferencePermits*2),_profiles.Max(p=>p.RequestTimeoutSeconds)*6+15);};GameUi.Popup(window,new(960,750));
+        window.Closed=()=>{_calibrationOpen=false;_calibrationWindow=null;RestartCognitionAfterTool(worldId);};GameUi.Popup(window,new(960,750));
+    }
+    private void RestartCognitionAfterTool(string worldId)
+    {
+        if(!_closing&&!_exiting&&!_lifetime.IsCancellationRequested&&_world!=null&&_entry?.Id==worldId&&_modelReady&&_cognition==null)
+            _cognition=new(_provider,_settings.Minds.InferencePermits,DecisionQueueCapacity,_profiles.Max(p=>p.RequestTimeoutSeconds)*6+15);
+    }
+    private async Task DrainBackendToolsAsync()
+    {
+        if(_applyingCalibration)throw new InvalidOperationException("A preset is being applied; retry exit after its startup completes.");
+        if(IsInstanceValid(_benchmarkWindow))_benchmarkWindow!.Close();
+        if(IsInstanceValid(_calibrationWindow))_calibrationWindow!.Close();
+        var deadline=System.Diagnostics.Stopwatch.StartNew();
+        while(_benchmarkOpen||_calibrationOpen)
+        {
+            if(deadline.Elapsed.TotalSeconds>=10)throw new TimeoutException("The backend tool has not drained; models were not unloaded.");
+            await ToSignal(GetTree().CreateTimer(.03),SceneTreeTimer.SignalName.Timeout);
+        }
     }
 }

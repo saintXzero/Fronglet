@@ -15,6 +15,9 @@ public sealed record ModelProfile
     public int MaxOutputTokens { get; init; } = 120;
     public float Temperature { get; init; } = .65f;
     public int ConcurrencyLimit { get; init; } = 4;
+    // Null preserves the former load-time default for older v3 saves; client edits are independent once explicit.
+    public int? BackendParallelPredictions { get; init; }
+    [System.Text.Json.Serialization.JsonIgnore] public int RequestedBackendParallel=>BackendParallelPredictions??ConcurrencyLimit;
     public int RequestTimeoutSeconds { get; init; } = 30;
     public int ContextLength { get; init; } = 2048;
     public int MaxFrongs { get; init; } = 40;
@@ -26,7 +29,7 @@ public sealed record ModelProfile
     public string SocialPrompt { get; init; } = "Ask about the other creature's experiences, preferences, plans or feelings. Share something specific you actually noticed. Let the topic develop and avoid repetitive generic reassurances. You may disagree, request help, listen or leave.";
     public void Validate()
     {
-        if (RegistryId is not ("ground-default" or "sun-default") || string.IsNullOrWhiteSpace(ApiModelId) || !Uri.TryCreate(Endpoint,UriKind.Absolute,out var uri) || uri.Scheme is not ("http" or "https") || !string.IsNullOrEmpty(uri.UserInfo) || !string.IsNullOrEmpty(uri.Query) || !string.IsNullOrEmpty(uri.Fragment) || ConcurrencyLimit is < 1 or > 50 || RequestTimeoutSeconds is < 1 or > 180 || ContextLength is < 512 or > 32768 || MaxFrongs is < 0 or > 1000 || MaxOutputTokens is < 16 or > 2048 || !float.IsFinite(Temperature) || Temperature is < 0 or > 2 || !float.IsFinite(TopP) || TopP is <= 0 or > 1)
+        if (RegistryId is not ("ground-default" or "sun-default") || string.IsNullOrWhiteSpace(ApiModelId) || ApiModelId.StartsWith("fronglet-owned-",StringComparison.Ordinal) || !Uri.TryCreate(Endpoint,UriKind.Absolute,out var uri) || uri.Scheme is not ("http" or "https") || !string.IsNullOrEmpty(uri.UserInfo) || !string.IsNullOrEmpty(uri.Query) || !string.IsNullOrEmpty(uri.Fragment) || ConcurrencyLimit is < 1 or > 50 || BackendParallelPredictions is <1 or >50 || RequestTimeoutSeconds is < 1 or > 180 || ContextLength is < 512 or > 32768 || MaxFrongs is < 0 or > 1000 || MaxOutputTokens is < 16 or > 2048 || !float.IsFinite(Temperature) || Temperature is < 0 or > 2 || !float.IsFinite(TopP) || TopP is <= 0 or > 1)
             throw new InvalidDataException("Invalid model profile: " + RegistryId);
         if(ReasoningTokenBudget is <0 or >8192 || ResponseMode is not("auto" or "schema" or "prompt_json" or "qwen_direct") || SystemPrompt is null || SocialPrompt is null || SystemPrompt.Length>4000 || SocialPrompt.Length>2000)throw new InvalidDataException("Invalid reasoning allowance, response mode or editable prompts: "+RegistryId);
         if(ResponseMode=="qwen_direct"&&(EnableThinking||!ApiModelId.Contains("qwen3.5",StringComparison.OrdinalIgnoreCase)))throw new InvalidDataException("Direct Qwen template requires a Qwen3.5 model and Thinking off.");
@@ -39,19 +42,21 @@ public sealed class ModelResponseException(string category,string stage,string m
 }
 public sealed record ModelFailure(string Category,string Stage,string Message);
 
-public sealed partial class LocalInferenceProvider : IInferenceProvider,IInferenceActivity
+public sealed partial class LocalInferenceProvider : IInferenceProvider,IInferenceActivity,IModelAdmission
 {
     private static readonly HttpClient SharedHttp=new(){Timeout=Timeout.InfiniteTimeSpan};
     private readonly HttpClient _http;
     private readonly Dictionary<string,ModelProfile> _profiles;
-    private readonly Dictionary<string,SemaphoreSlim> _limits;
+    private readonly Dictionary<string,ModelAdmissionGate> _limits;
+    private readonly Dictionary<string,RuntimeModelBinding> _bindings;
     private readonly ConcurrentDictionary<string,long> _failureReasons=new(),_responseFailures=new();
-    private readonly ConcurrentDictionary<string,int> _loadedContexts=new();
+    private readonly ConcurrentDictionary<string,int> _loadedContexts=new(),_loadedParallel=new();
     private readonly ConcurrentDictionary<Guid,string> _requestStages=new();
     public string RequestStage(Guid id)=>_requestStages.GetValueOrDefault(id,"queued");
     private readonly ConcurrentDictionary<string,long> _warningReasons=new();
     private long _completed,_failed,_httpRequests,_discoveryRequests,_retries,_outputTokens,_inputTokens,_reasoningTokens,_visibleTokens,_inputUsageResponses,_outputUsageResponses,_reasoningUsageResponses,_visibleUsageResponses;
-    private double _lastLatency;
+    private double _lastLatency,_lastHttpLatency;
+    private long _httpResponsesRead;
     private ModelFailure? _lastFailure;
     private ModelRequestBudget? _lastRequestBudget;
     public string Label=>"LIVE · configured API · individual creature cognition";
@@ -74,26 +79,36 @@ public sealed partial class LocalInferenceProvider : IInferenceProvider,IInferen
     public ModelRequestBudget? LastRequestBudget=>Volatile.Read(ref _lastRequestBudget);
     public IReadOnlyDictionary<string,long> WarningReasons=>new Dictionary<string,long>(_warningReasons);
     public double LastLatencyMs=>Volatile.Read(ref _lastLatency);
-    public LocalInferenceProvider(IEnumerable<ModelProfile> profiles,HttpClient? httpClient=null)
+    public double? LastHttpLatencyMs=>Interlocked.Read(ref _httpResponsesRead)==0?null:Volatile.Read(ref _lastHttpLatency);
+    public LocalInferenceProvider(IEnumerable<ModelProfile> profiles,HttpClient? httpClient=null):this(profiles,httpClient,LocalModelSetup.BindingFor){}
+    internal LocalInferenceProvider(IEnumerable<ModelProfile> profiles,HttpClient? httpClient,Func<ModelProfile,RuntimeModelBinding> bind)
     {
         _http=httpClient??SharedHttp;_profiles=profiles.ToDictionary(p=>p.RegistryId);
         if(_profiles.Count!=2)throw new InvalidDataException("Two valid local model profiles are required.");
         foreach(var profile in _profiles.Values)profile.Validate();
-        _limits=_profiles.ToDictionary(p=>p.Key,p=>new SemaphoreSlim(p.Value.ConcurrencyLimit));
+        _bindings=_profiles.ToDictionary(p=>p.Key,p=>bind(p.Value));
+        _limits=new();
+        foreach(var group in _profiles.Values.GroupBy(p=>_bindings[p.RegistryId].ResourceKey))
+        {
+            var gate=new ModelAdmissionGate(group.Min(p=>p.ConcurrencyLimit));
+            foreach(var p in group)_limits[p.RegistryId]=gate;
+        }
     }
     public static ModelProfile[] LoadProfiles(string directory)=>Directory.GetFiles(directory,"*.json").Select(path=>JsonSerializer.Deserialize<ModelProfile>(File.ReadAllText(path),new JsonSerializerOptions{PropertyNameCaseInsensitive=true})??throw new InvalidDataException(path)).ToArray();
-    public async Task ValidateAsync(CancellationToken token)
+    public async Task ValidateAsync(CancellationToken token,bool beforeManagedLoad=false)
     {
-        foreach(var group in _profiles.Values.GroupBy(p=>p.Endpoint))
+        foreach(var group in _profiles.Values.Where(p=>!beforeManagedLoad||!LocalModelSetup.UsesManagedEndpoint(p.Endpoint)).GroupBy(p=>p.Endpoint))
         {
             using var timeout=CancellationTokenSource.CreateLinkedTokenSource(token);timeout.CancelAfter(TimeSpan.FromSeconds(5));
             Interlocked.Increment(ref _discoveryRequests);
             using var response=await _http.GetAsync(group.Key.TrimEnd('/')+"/models",timeout.Token);response.EnsureSuccessStatusCode();
             using var json=JsonDocument.Parse(await response.Content.ReadAsStringAsync(timeout.Token));
             var ids=json.RootElement.GetProperty("data").EnumerateArray().Select(m=>m.GetProperty("id").GetString()).ToHashSet();
-            foreach(var profile in group)if(!ids.Contains(profile.ApiModelId))throw new InvalidOperationException("Bionic does not list required model "+profile.ApiModelId+". Load it before entering the world.");
+            foreach(var profile in group)if(!ids.Contains(_bindings[profile.RegistryId].InstanceId)&&!_bindings[profile.RegistryId].Managed)throw new InvalidOperationException("Bionic does not list required model "+profile.ApiModelId+". Load it before entering the world.");
         }
+        if(beforeManagedLoad)return;
         await RefreshLoadedContextsAsync(token);
+        foreach(var profile in _profiles.Values.Where(p=>_bindings[p.RegistryId].Managed))await VerifyBoundProfileAsync(profile,token);
     }
     public async Task RefreshLoadedContextsAsync(CancellationToken token)
     {
@@ -107,19 +122,46 @@ public sealed partial class LocalInferenceProvider : IInferenceProvider,IInferen
                 using var json=JsonDocument.Parse(await response.Content.ReadAsStringAsync(deadline.Token));
                 foreach(var model in json.RootElement.GetProperty("models").EnumerateArray())
                     if(model.TryGetProperty("loaded_instances",out var instances))foreach(var instance in instances.EnumerateArray())
-                        if(instance.TryGetProperty("id",out var id)&&instance.TryGetProperty("config",out var config)&&config.TryGetProperty("context_length",out var length)&&length.TryGetInt32(out int contextLength)&&contextLength>=512)
-                            foreach(var profile in group.Where(p=>p.ApiModelId==id.GetString()))_loadedContexts[profile.RegistryId]=contextLength;
+                        if(instance.TryGetProperty("id",out var id)&&instance.TryGetProperty("config",out var config))
+                            foreach(var profile in group.Where(p=>_bindings[p.RegistryId].InstanceId==id.GetString()))
+                            {
+                                if(config.TryGetProperty("context_length",out var length)&&length.TryGetInt32(out int contextLength)&&contextLength>=512)_loadedContexts[profile.RegistryId]=contextLength;
+                                if(config.TryGetProperty("parallel",out var parallel)&&parallel.TryGetInt32(out int slots)&&slots>=1)_loadedParallel[profile.RegistryId]=slots;
+                            }
             }
             catch(Exception error)when(error is HttpRequestException or JsonException or KeyNotFoundException or InvalidOperationException or OperationCanceledException){token.ThrowIfCancellationRequested();}
         }
     }
+    public IReadOnlyList<BackendModelObservation> EffectiveBackend=>_profiles.Values.Select(p=>new BackendModelObservation(p.RegistryId,p.ApiModelId,p.Endpoint,_loadedParallel.TryGetValue(p.RegistryId,out int slots)?slots:null,_loadedContexts.TryGetValue(p.RegistryId,out int context)?context:null,null,"Runtime instance: "+_bindings[p.RegistryId].InstanceId)).ToArray();
+    private async Task VerifyBoundProfileAsync(ModelProfile profile,CancellationToken token)
+    {
+        Interlocked.Increment(ref _discoveryRequests);var evidence=await LocalModelSetup.VerifyBindingAsync(_bindings[profile.RegistryId],_http,token);
+        if(evidence.ContextLength is >=512)_loadedContexts[profile.RegistryId]=evidence.ContextLength.Value;else _loadedContexts.TryRemove(profile.RegistryId,out _);
+        if(evidence.ParallelPredictions is >=1)_loadedParallel[profile.RegistryId]=evidence.ParallelPredictions.Value;else _loadedParallel.TryRemove(profile.RegistryId,out _);
+    }
+    public bool ModelAvailable(DecisionContext context)=>_limits[context.ModelProfile].Available;
+    public IDisposable? TryReserveModel(DecisionContext context)=>_limits[context.ModelProfile].TryReserve();
     public async Task<Decision> DecideAsync(DecisionContext context,CancellationToken cancellationToken)
     {
-        var profile=_profiles[context.ModelProfile];
-        var limiter=_limits[profile.RegistryId];bool entered=false;var timer=Stopwatch.StartNew();
+        IDisposable? reservation=null;var wait=Stopwatch.StartNew();
         try
         {
-            await limiter.WaitAsync(cancellationToken);entered=true;_requestStages[context.RequestId]="generating";
+            cancellationToken.ThrowIfCancellationRequested();
+            while((reservation=TryReserveModel(context))==null)
+            {
+                if(wait.Elapsed.TotalSeconds>=120)throw new ModelResponseException("QueueExpired","admission","Model admission expired.");
+                await Task.Delay(10,cancellationToken);
+            }
+        }
+        catch(Exception error){RecordFailure(error,cancellationToken);throw;}
+        using(reservation)return await DecideReservedAsync(context,cancellationToken);
+    }
+    public async Task<Decision> DecideReservedAsync(DecisionContext context,CancellationToken cancellationToken)
+    {
+        var profile=_profiles[context.ModelProfile];var limiter=_limits[profile.RegistryId];var timer=Stopwatch.StartNew();
+        try
+        {
+            cancellationToken.ThrowIfCancellationRequested();_requestStages[context.RequestId]="generating";
             Decision decision;
             if(context.MeditationMode)decision=await ReviewAsync(context,profile,cancellationToken);
             else if(context.ConversationMode)
@@ -150,15 +192,19 @@ public sealed partial class LocalInferenceProvider : IInferenceProvider,IInferen
                 }
                 decision=new(action,action=="eat"?context.NearestFood!.Value:action=="explore"?context.ExploreTarget:context.Position,"Chose to "+action+" through "+profile.ApiModelId+".",recipient,speech);
             }
-            Interlocked.Increment(ref _completed);return decision;
+            limiter.ObserveSuccess();Interlocked.Increment(ref _completed);return decision;
         }
         catch(Exception error)
         {
-            string category=error is ModelResponseException model?model.Category:error is OperationCanceledException?cancellationToken.IsCancellationRequested?"Cancelled":"Timeout":error is HttpRequestException?"Http":"Other";
-            _failureReasons.AddOrUpdate(category,1,(_,count)=>count+1);Interlocked.Increment(ref _failed);
-            Volatile.Write(ref _lastFailure,new(category,error is ModelResponseException m?m.Stage:"request",error.Message.Length>300?error.Message[..300]:error.Message));throw;
+            string category=RecordFailure(error,cancellationToken);limiter.ObserveFailure(category,profile.RequestTimeoutSeconds);throw;
         }
-        finally{_requestStages.TryRemove(context.RequestId,out _);Volatile.Write(ref _lastLatency,timer.Elapsed.TotalMilliseconds);if(entered)limiter.Release();}
+        finally{_requestStages.TryRemove(context.RequestId,out _);Volatile.Write(ref _lastLatency,timer.Elapsed.TotalMilliseconds);}
+    }
+    private string RecordFailure(Exception error,CancellationToken token)
+    {
+        string category=error is ModelResponseException model?model.Category:error is OperationCanceledException?token.IsCancellationRequested?"Cancelled":"Timeout":error is HttpRequestException?"ConnectionFailed":"Other";
+        _failureReasons.AddOrUpdate(category,1,(_,count)=>count+1);Interlocked.Increment(ref _failed);
+        Volatile.Write(ref _lastFailure,new(category,error is ModelResponseException m?m.Stage:"request",error.Message.Length>300?error.Message[..300]:error.Message));return category;
     }
     private static List<string> AvailableActions(DecisionContext context)
     {
@@ -212,17 +258,22 @@ public sealed partial class LocalInferenceProvider : IInferenceProvider,IInferen
         {
             try
             {
+                var binding=_bindings[profile.RegistryId];
+                if(binding.Managed)await VerifyBoundProfileAsync(profile,token);
                 var preliminary=ModelRequestPolicy.PrepareRequest(profile,body(budget,attempt>0));
                 string promptText=ModelRequestPolicy.PromptText(preliminary);
-                var allowance=ModelRequestPolicy.Budget(profile,stage,promptText,budget,_loadedContexts.GetValueOrDefault(profile.RegistryId,profile.ContextLength));
+                var allowance=ModelRequestPolicy.Budget(profile,stage,promptText,budget,_loadedContexts.TryGetValue(profile.RegistryId,out int observedContext)?observedContext:null);
                 Volatile.Write(ref _lastRequestBudget,allowance);
                 if(allowance.ContextLimited)_warningReasons.AddOrUpdate("ContextLimitedAllowance",1,(_,count)=>count+1);
                 if(ModelRequestPolicy.ResponseModeFor(profile)=="prompt_json")_warningReasons.AddOrUpdate("PromptValidatedJsonTransport",1,(_,count)=>count+1);
                 if(ModelRequestPolicy.ResponseModeFor(profile)=="qwen_direct")_warningReasons.AddOrUpdate("DirectQwenTemplateTransport",1,(_,count)=>count+1);
+                var prepared=ModelRequestPolicy.PrepareRequest(profile,body(allowance.TotalTokenLimit,attempt>0));prepared["model"]=binding.InstanceId;
                 Interlocked.Increment(ref _httpRequests);
                 using var deadline=CancellationTokenSource.CreateLinkedTokenSource(token);deadline.CancelAfter(TimeSpan.FromSeconds(profile.RequestTimeoutSeconds));
-                using var response=await _http.PostAsJsonAsync(profile.Endpoint.TrimEnd('/')+ModelRequestPolicy.RequestPath(profile),ModelRequestPolicy.PrepareRequest(profile,body(allowance.TotalTokenLimit,attempt>0)),deadline.Token);
+                var httpTimer=Stopwatch.StartNew();
+                using var response=await _http.PostAsJsonAsync(profile.Endpoint.TrimEnd('/')+ModelRequestPolicy.RequestPath(profile),prepared,deadline.Token);
                 string payload=await response.Content.ReadAsStringAsync(deadline.Token);
+                Volatile.Write(ref _lastHttpLatency,httpTimer.Elapsed.TotalMilliseconds);Interlocked.Increment(ref _httpResponsesRead);
                 if(!response.IsSuccessStatusCode)
                 {
                     string message=payload;
@@ -236,7 +287,7 @@ public sealed partial class LocalInferenceProvider : IInferenceProvider,IInferen
                 if(!profile.EnableThinking&&root.ValueKind==JsonValueKind.Object&&root.TryGetProperty("usage",out var used)&&used.ValueKind==JsonValueKind.Object&&used.TryGetProperty("completion_tokens_details",out var details)&&details.ValueKind==JsonValueKind.Object&&ReportedCount(details,"reasoning_tokens") is >0)_warningReasons.AddOrUpdate("BackendReasoningWhileDisabled",1,(_,count)=>count+1);
                 if(root.ValueKind!=JsonValueKind.Object)throw new ModelResponseException("InvalidResponse",stage,"Expected an object completion envelope.");
                 if(!root.TryGetProperty("model",out var model)||model.ValueKind!=JsonValueKind.String)throw new ModelResponseException("InvalidResponse",stage,"The server omitted the model identifier.");
-                if(model.GetString()!=profile.ApiModelId)throw new ModelResponseException("ModelMismatch",stage,"The server returned a different model; substitution was refused.");
+                if(model.GetString()!=binding.InstanceId)throw new ModelResponseException("ModelMismatch",stage,"The server returned a different model; substitution was refused.");
                 if(!root.TryGetProperty("choices",out var choices)||choices.ValueKind!=JsonValueKind.Array||choices.GetArrayLength()!=1)throw new ModelResponseException("InvalidResponse",stage,"Expected exactly one completion choice.");
                 var choice=choices[0];
                 if(choice.ValueKind!=JsonValueKind.Object)throw new ModelResponseException("InvalidResponse",stage,"Expected an object completion choice.");
@@ -255,7 +306,7 @@ public sealed partial class LocalInferenceProvider : IInferenceProvider,IInferen
                 _responseFailures.AddOrUpdate(error.Category,1,(_,count)=>count+1);
                 bool retryable=error.Category=="InvalidJson"||(error.Category=="TruncatedModelResponse"&&budget<profile.MaxOutputTokens);
                 if(attempt>0||!retryable)throw;
-                Interlocked.Increment(ref _retries);budget=profile.MaxOutputTokens;
+                Interlocked.Increment(ref _retries);budget=profile.MaxOutputTokens;await Task.Delay(100,token);
             }
             catch(OperationCanceledException)when(!token.IsCancellationRequested)
             {throw new ModelResponseException("Timeout",stage,$"{profile.ApiModelId}: {stage} request exceeded {profile.RequestTimeoutSeconds} seconds. Thinking {(profile.EnableThinking?"on":"off")}; response mode {ModelRequestPolicy.ResponseModeFor(profile)}.");}

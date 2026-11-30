@@ -68,8 +68,10 @@ public partial class FrongletApp : Node2D
     private async Task LoadWorldAsync(string id)=>await OpenSessionAsync(await Task.Run(()=>_library.Load(id)));
     private async Task OpenSessionAsync(WorldSession session)
     {
+        if(_benchmarkOpen||_calibrationOpen)throw new InvalidOperationException("Close and drain the backend test before switching worlds.");
         _modelReady=false;_started=false;EndPickup();
         if(_cognition!=null){await _cognition.DisposeAsync();_cognition=null!;}
+        if(_world!=null)await ReleaseWorldModelsAsync();
         _voices.StopAll();_heard.Clear();_heardScreams.Clear();foreach(var creature in session.World.Creatures)_heardScreams[creature.Id]=creature.FearScreamSerial;if(_view!=null){RemoveChild(_view);_view.QueueFree();}
         _world=session.World;_settings=_world.Settings;_profiles=session.Profiles;_entry=session.Entry;
         _selected=null;_selectedBuilding=null;_pressCandidate=null;_accumulator=0;_lastAutosave=_world.Time;_savedRevision=_world.SaveRevision;
@@ -78,6 +80,7 @@ public partial class FrongletApp : Node2D
         _hub.Visible=false;_gameUi.Visible=true;_menu.Visible=true;SetTool("hand");FocusFrongs();RebuildInspector();
         await InitializeInferenceAsync();if(_modelReady)StartWorld();
     }
+    private int DecisionQueueCapacity=>Math.Max(1,Math.Max(_settings.PopulationCap,_world.Creatures.Count(f=>!f.IsDead)));
     private async Task InitializeInferenceAsync()
     {
         _modelReady=false;_enterButton.Disabled=true;_menuMode.Text="Checking this world's models…";
@@ -90,22 +93,29 @@ public partial class FrongletApp : Node2D
             if(_settings.Mode=="real")
             {
                 progress.Report(new("API","","Checking configured API addresses and exact model IDs…"));
-                var live=new LocalInferenceProvider(_profiles);await live.ValidateAsync(bootStop.Token);
+                var discovery=new LocalInferenceProvider(_profiles);await discovery.ValidateAsync(bootStop.Token,beforeManagedLoad:true);
                 await LocalModelSetup.EnsureLoadedAsync(_profiles,bootStop.Token,progress);progress.Report(new("Context","","Reading actual loaded model contexts…"));
-                await live.RefreshLoadedContextsAsync(bootStop.Token);await VerifyStartupInferenceAsync(live,progress,bootStop.Token);_provider=live;
+                // Capture runtime bindings only after the explicit loader has verified them.
+                var live=new LocalInferenceProvider(_profiles);await live.ValidateAsync(bootStop.Token);await VerifyStartupInferenceAsync(live,progress,bootStop.Token);_provider=live;
             }
             else{_provider=new MockInferenceProvider();progress.Report(new("Mock","","Development cognition · no model or API loading"));}
             if(_exiting)return;
-            _cognition=new(_provider,Math.Min(_settings.Minds.InferencePermits,_settings.Mode=="real"?_profiles.Sum(p=>p.ConcurrencyLimit):_settings.MockConcurrency),Math.Min(_settings.PopulationCap,_settings.Minds.InferencePermits*2),_profiles.Max(p=>p.RequestTimeoutSeconds)*(_settings.Minds.Planning=="off"?4:6)+15);
+            _cognition=new(_provider,Math.Min(_settings.Minds.InferencePermits,_settings.Mode=="real"?_profiles.Sum(p=>p.ConcurrencyLimit):_settings.MockConcurrency),DecisionQueueCapacity,_profiles.Max(p=>p.RequestTimeoutSeconds)*(_settings.Minds.Planning=="off"?4:6)+15);
             _modelReady=true;_enterButton.Text="Return to world";
             _menuMode.Text=_settings.Mode=="real"?"Bionic connected · local models":"Mock development cognition";
+            if(LocalModelSetup.RecoveryWarnings.Count>0){string warning="Earlier model leases need review; no uncertain instance was unloaded.";_menuMode.Text+=" | "+warning;GD.PushWarning(warning+" "+string.Join("; ",LocalModelSetup.RecoveryWarnings));}
             _status.Text=_entry!.Name+" · "+(_settings.Mode=="real"?"local models":"mock cognition");
             if(IsInstanceValid(boot))boot.Complete();
         }
-        catch(Exception error){_menuMode.Text=error is OperationCanceledException?"Model startup cancelled.":"Bionic unavailable: "+error.Message;if(IsInstanceValid(boot))boot.Failed(_menuMode.Text);GD.PushWarning(_menuMode.Text);_enterButton.Text="Retry connection";if(_smoke)GetTree().Quit(1);}
+        catch(Exception error)
+        {
+            string message=error is OperationCanceledException?"Model startup cancelled.":"Bionic unavailable: "+error.Message;
+            string? cleanup=await ReleaseWorldModelsAsync();if(cleanup!=null)message+=" | "+cleanup;
+            _menuMode.Text=message;if(IsInstanceValid(boot))boot.Failed(message);GD.PushWarning(message);_enterButton.Text="Retry connection";if(_smoke)GetTree().Quit(1);
+        }
         finally{if(ReferenceEquals(_bootStop,bootStop))_bootStop=null;_enterButton.Disabled=false;}
     }
-    private async void StartWorld(){if(!_modelReady){await InitializeInferenceAsync();if(!_modelReady)return;}_started=true;_menu.Visible=false;_paused=false;}
+    private async void StartWorld(){if(_benchmarkOpen||_calibrationOpen||_closing)return;if(!_modelReady){if(_cognition!=null){_menuMode.Text="Previous cognition has not drained. Return to worlds or exit to retry cleanup.";return;}await InitializeInferenceAsync();if(!_modelReady)return;}_started=true;_menu.Visible=false;_paused=false;}
     private async Task<bool> SaveCurrentAsync()
     {
         while(_saveBusy&&!_exiting)await ToSignal(GetTree().CreateTimer(.03),SceneTreeTimer.SignalName.Timeout);
@@ -118,13 +128,17 @@ public partial class FrongletApp : Node2D
     private async void SaveWorld()=>await SaveCurrentAsync();
     private async void ReturnToHub()
     {
+        if(_benchmarkOpen||_calibrationOpen){_menuMode.Text="Close and drain the backend test before leaving.";return;}
+        _paused=true;_menu.Visible=true;EndPickup();
         if(!await SaveCurrentAsync())return;
-        _started=false;_modelReady=false;if(_cognition!=null){await _cognition.DisposeAsync();_cognition=null!;}
-        await ReleaseWorldModelsAsync();
+        _started=false;_modelReady=false;
+        try{if(_cognition!=null){await _cognition.DisposeAsync();_cognition=null!;}}
+        catch(Exception error){_menuMode.Text="Cannot leave: cognition has not drained. "+error.Message;return;}
+        string? cleanup=await ReleaseWorldModelsAsync();
         if(IsInstanceValid(_boot))_boot!.QueueFree();_boot=null;
         _voices.StopAll();RemoveChild(_view);_view.QueueFree();_view=null!;_world=null!;_entry=null;
         _settings=_defaults;_profiles=_defaultProfiles;_hub.UpdateDefaults(_defaults,_defaultProfiles);
-        _gameUi.Visible=false;_hub.Visible=true;await _hub.RefreshAsync();
+        _gameUi.Visible=false;_hub.Visible=true;await _hub.RefreshAsync();if(cleanup!=null)_hub.SetMessage(cleanup);
     }
     private async void ImportLegacy()
     {
@@ -133,10 +147,11 @@ public partial class FrongletApp : Node2D
     }
     private async Task ApplyProfilesAsync(ModelProfile[] profiles)
     {
+        if(_benchmarkOpen||(_calibrationOpen&&!_applyingCalibration))throw new InvalidOperationException("Close and drain the backend test before replacing profiles.");
         var validated=ModelConfigurationStore.NormalizeAndValidate(profiles);
-        if(_settings.Mode=="real"){var next=new LocalInferenceProvider(validated);await next.ValidateAsync(_lifetime.Token);}
+        if(_settings.Mode=="real"){var next=new LocalInferenceProvider(validated);await next.ValidateAsync(_lifetime.Token,beforeManagedLoad:true);}
         if(_saveBusy)throw new InvalidOperationException("A save is still being written. Try again shortly.");
-        if(_cognition!=null){await _cognition.DisposeAsync();_cognition=null!;}_world.CancelCognition();await ReleaseWorldModelsAsync();_profiles=validated;
+        _paused=true;_modelReady=false;if(_cognition!=null){await _cognition.DisposeAsync();_cognition=null!;}_world.CancelCognition();await ReleaseWorldModelsAsync();_profiles=validated;
         _world.UpdateSpeciesLimits(validated.Single(p=>p.RegistryId=="ground-default").MaxFrongs,validated.Single(p=>p.RegistryId=="sun-default").MaxFrongs);_settings=_world.Settings;
         await InitializeInferenceAsync();if(!await SaveCurrentAsync())throw new IOException("The model settings could not be saved with this world.");
     }
@@ -171,7 +186,7 @@ public partial class FrongletApp : Node2D
                 if(_picking)_view.MovePickup(PixelWorld.ToGround(GetGlobalMousePosition()+new Vector2(0,9)));
             }
             Vector2 direction=new((Input.IsPhysicalKeyPressed(Key.D)?1:0)-(Input.IsPhysicalKeyPressed(Key.A)?1:0),(Input.IsPhysicalKeyPressed(Key.S)?1:0)-(Input.IsPhysicalKeyPressed(Key.W)?1:0));_camera.Position+=direction.Normalized()*(float)delta*380/_targetZoom;
-            if(!_paused&&_modelReady)
+            if(!_paused&&_modelReady&&_cognition!=null)
             {
                 if(_selected is {} observed)_world.Observe(observed,(float)Math.Min(1,delta)*_settings.ObservationSensitivity);
                 while(_cognition.TryTake(out var result))if(result!=null)_world.Apply(result);
@@ -200,7 +215,7 @@ public partial class FrongletApp : Node2D
             if(!_heard.TryGetValue(f.Id,out double until)||until!=f.SpeechUntil){_heard[f.Id]=f.SpeechUntil;_voices.Say(f.Id,f.LastSpeech!,PixelWorld.ToScreen(new(f.Position.X,f.Position.Y)),_world.EncodeSpeech(f.LastSpeech));}
         foreach(var f in _world.Creatures.Where(f=>presentationRunning&&!f.IsDead&&f.FearScreamSerial>_heardScreams.GetValueOrDefault(f.Id)))
         {_heardScreams[f.Id]=f.FearScreamSerial;_voices.Scream(f.Id,PixelWorld.ToScreen(new(f.Position.X,f.Position.Y)));}
-        if(presentationRunning)_world.RefreshConversationRequestStages(_cognition);
+        if(presentationRunning&&_cognition!=null)_world.RefreshConversationRequestStages(_cognition);
         _view.InterpolationAlpha=Math.Clamp((float)(_accumulator/_settings.FixedStepSeconds),0,1);_view.Animate=_started&&!_paused&&!_menu.Visible;
         UpdateDeveloperControl();
         _uiTimer+=delta;if(_uiTimer>.25){SyncEggSelection();UpdateInfo();_uiTimer=0;}
@@ -251,6 +266,7 @@ public partial class FrongletApp : Node2D
     }
     private void EndPickup(Vector2? projected=null){if(_picking&&_view!=null)_view.DropPickup(PixelWorld.ToGround((projected??GetGlobalMousePosition())+new Vector2(0,9)));_picking=false;_pressCandidate=null;}
     public override void _Notification(int what){if(what==NotificationWMCloseRequest)RequestExit();}
+    private bool _cleanupExitAcknowledged;
     private async void RequestExit()
     {
         if(_closing)return;_closing=true;_bootStop?.Cancel();
@@ -258,6 +274,8 @@ public partial class FrongletApp : Node2D
         _paused=true;_menu.Visible=true;EndPickup();
         try
         {
+            await DrainBackendToolsAsync();
+            while(_bootStop!=null)await ToSignal(GetTree().CreateTimer(.03),SceneTreeTimer.SignalName.Timeout);
             if(!await SaveCurrentAsync()){_menuMode.Text="Exit paused: saving failed. Your world is still open; retry Save game now.";_closing=false;return;}
             if(OS.GetCmdlineUserArgs().Contains("--exit-smoke"))
             {
@@ -266,18 +284,22 @@ public partial class FrongletApp : Node2D
                 GD.Print("FRONGLET_EXIT_SAVE_OK native_close=True simulation_time="+expected);
             }
             if(_cognition!=null){await _cognition.DisposeAsync();_cognition=null!;}
-            await ReleaseWorldModelsAsync();
+            _modelReady=false;
+            string? cleanup=await ReleaseWorldModelsAsync();
+            if(cleanup!=null&&!_cleanupExitAcknowledged)
+            {
+                _cleanupExitAcknowledged=true;_closing=false;_menuMode.Text=cleanup+". Exit again to leave the unresolved ledger for review.";return;
+            }
             _voices.StopAll();await ToSignal(GetTree().CreateTimer(.15),SceneTreeTimer.SignalName.Timeout);GetTree().Quit();
         }
         catch(Exception error){_closing=false;_menuMode.Text="Exit save failed: "+error.Message;if(OS.GetCmdlineUserArgs().Contains("--exit-smoke"))GetTree().Quit(1);}
     }
-    private async Task ReleaseWorldModelsAsync()
+    private async Task<string?> ReleaseWorldModelsAsync()
     {
-        if(LocalModelSetup.OwnedModelIds.Count==0)return;
-        _menuMode.Text="Releasing this world's local models…";
+        if(LocalModelSetup.HasPendingCleanup)_menuMode.Text="Releasing this world's local models…";
         using var timeout=new CancellationTokenSource(TimeSpan.FromSeconds(35));
-        try{await LocalModelSetup.ReleaseOwnedAsync(timeout.Token);}
-        catch(Exception error){GD.PushWarning("Local model release failed; Bionic may still hold game-loaded models: "+error.Message);_status.Text="Model cleanup failed: "+error.Message;}
+        try{await LocalModelSetup.ReleaseOwnedAsync(timeout.Token);return null;}
+        catch(Exception error){string message="Model cleanup unresolved (local ledger retained): "+error.Message;GD.PushWarning(message);_status.Text=message;return message;}
     }
     public override void _ExitTree(){_exiting=true;_lifetime.Cancel();if(_cognition!=null)_=_cognition.DisposeAsync();}
 }

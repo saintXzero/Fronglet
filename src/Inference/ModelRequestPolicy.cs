@@ -3,7 +3,7 @@ using System.Text.Json;
 using System.Text.Json.Nodes;
 namespace Fronglet.Inference;
 
-public sealed record ModelRequestBudget(string ModelId,string Stage,int VisibleTokenAllowance,int ReasoningTokenAllowance,int TotalTokenLimit,int ContextLength,int EstimatedPromptTokens,bool ContextLimited,bool ThinkingRequested);
+public sealed record ModelRequestBudget(string ModelId,string Stage,int VisibleTokenAllowance,int ReasoningTokenAllowance,int TotalTokenLimit,int ContextLength,int EstimatedPromptTokens,bool ContextLimited,bool ThinkingRequested,bool ContextObserved=false);
 public static class ModelRequestPolicy
 {
     public static string ResponseModeFor(ModelProfile profile)=>profile.ResponseMode=="auto"?
@@ -49,6 +49,6 @@ public static class ModelRequestPolicy
         int visible=Math.Min(Math.Clamp(visibleAllowance,16,profile.MaxOutputTokens),available);
         int requestedReasoning=profile.EnableThinking?profile.ReasoningTokenBudget:0;
         int reasoning=Math.Min(requestedReasoning,Math.Max(0,available-visible));
-        return new(profile.ApiModelId,stage,visible,reasoning,visible+reasoning,context,estimate,reasoning<requestedReasoning||visible<visibleAllowance,profile.EnableThinking);
+        return new(profile.ApiModelId,stage,visible,reasoning,visible+reasoning,context,estimate,reasoning<requestedReasoning||visible<visibleAllowance,profile.EnableThinking,loadedContext.HasValue);
     }
 }

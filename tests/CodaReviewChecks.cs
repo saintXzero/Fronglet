@@ -30,6 +30,7 @@ internal static class CodaReviewChecks
         await Run("Developer",()=>Sync(()=>DeveloperChecks.Run(Check)));
         await Run("LocalProvider",()=>LocalProviderChecks.RunAsync(Check));
         await Run("ModelRuntime",()=>ModelRuntimeChecks.RunAsync(Check));
+        await Run("BackendStability",()=>BackendStabilityChecks.RunAsync(Check));
         await Run("SaveLibrary",()=>Sync(()=>SaveLibraryChecks.Run(Check)));
         await Run("BenchmarkProtocol",()=>BenchmarkProtocolChecks.RunAsync(Check));
         await Run("DeferredHearingBeforePresentation",()=>Sync(()=>

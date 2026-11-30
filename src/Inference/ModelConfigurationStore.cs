@@ -33,7 +33,8 @@ public static class ModelConfigurationStore
         {
             ApiModelId = profile.ApiModelId.Trim(),
             Endpoint = profile.Endpoint.Trim().TrimEnd('/'),
-            DisplayName = profile.DisplayName.Trim()
+            DisplayName = profile.DisplayName.Trim(),
+            BackendParallelPredictions = profile.RequestedBackendParallel
         }).OrderBy(profile => profile.RegistryId, StringComparer.Ordinal).ToArray();
 
         if (normalized.Length != 2 || normalized[0].RegistryId != "ground-default" || normalized[1].RegistryId != "sun-default")

@@ -174,11 +174,22 @@ public partial class FrongletApp
             _liveDetails.Text=(f.IsDead?f.DeathCause=="crushed"?"Crushed beneath a falling stone.":"Lost to their wounds.":f.Held?"Carried in your hands.":f.LastIntent)+(f.Bleeding>0?$"\nBleeding · {f.Bleeding:0.0} health/s":"")+conversation+$"\nEmotion: {f.Emotions.Dominant} · cognition: {f.CognitionStage}";
         }
         if(f!=null){if(_needHealth!=null)_needHealth.Value=f.Health;if(_needFood!=null)_needFood.Value=100-f.Hunger;if(_needEnergy!=null)_needEnergy.Value=f.Energy;}
-        _diagnostics.Text=$"FPS {Engine.GetFramesPerSecond()} · Day {_world.DayNumber} · {_world.ClockMinutes/60:00}:{_world.ClockMinutes%60:00}\n{_settings.Mode} · requests {_cognition?.Active??0} · queued {_cognition?.Pending??0}\n{_world.Chunks.Count} chunks · {_world.Terrain.Plots.Count} plots\nVoices {_voices.ActiveVoices}"+(_provider is LocalInferenceProvider live?$"\nLLM {live.Completed} completed · {live.Failed} failed · last {live.LastLatencyMs:0} ms":"");
+        _diagnostics.Text=$"FPS {Engine.GetFramesPerSecond()} · Day {_world.DayNumber} · {_world.ClockMinutes/60:00}:{_world.ClockMinutes%60:00}\n{_settings.Mode} · requests {_cognition?.Active??0} · queued {_cognition?.Pending??0}\n{_world.Chunks.Count} chunks · {_world.Terrain.Plots.Count} plots\nVoices {_voices.ActiveVoices}"+(_provider is LocalInferenceProvider live?$"\nLLM {live.Completed} completed · {live.Failed} failed · last decision {live.LastLatencyMs:0} ms · HTTP {(live.LastHttpLatencyMs?.ToString("0")??"unknown")} ms":"");
     }
     private string _bondSignature="";
     private void ShowModels(){var window=new ModelSettingsWindow();AddChild(window);window.Initialize(_profiles,ApplyProfilesAsync,_lifetime.Token);GameUi.Popup(window,new(900,690));}
-    private void ShowBenchmark(){var window=new BenchmarkWindow();AddChild(window);window.Initialize(_profiles,ProjectSettings.GlobalizePath("user://benchmarks"),_lifetime.Token,_world.Creatures.Where(f=>!f.IsDead).Select(f=>new BenchmarkParticipant(f.Id,f.Name,f.ModelProfile)).ToArray(),_settings.Minds.InferencePermits);GameUi.Popup(window,new(940,720));}
+    private BenchmarkWindow? _benchmarkWindow;
+    private bool _benchmarkOpen;
+    private async void ShowBenchmark()
+    {
+        if(_benchmarkOpen||_calibrationOpen||_closing)return;_benchmarkOpen=true;_paused=true;
+        try{if(_cognition!=null){await _cognition.DisposeAsync();_cognition=null!;}_world.CancelCognition();}
+        catch(Exception e){_benchmarkOpen=false;_modelReady=false;_menuMode.Text="Cannot start benchmark until cognition drains: "+e.Message;return;}
+        if(_closing){_benchmarkOpen=false;return;}
+        var worldId=_entry!.Id;var window=new BenchmarkWindow();_benchmarkWindow=window;AddChild(window);
+        window.Initialize(_profiles,ProjectSettings.GlobalizePath("user://benchmarks"),_lifetime.Token,_world.Creatures.Where(f=>!f.IsDead).Select(f=>new BenchmarkParticipant(f.Id,f.Name,f.ModelProfile)).ToArray(),_settings.Minds.InferencePermits);
+        window.ClosedAfterDrain=()=>{_benchmarkOpen=false;_benchmarkWindow=null;RestartCognitionAfterTool(worldId);};GameUi.Popup(window,new(940,720));
+    }
     private void ShowAudioSettings()
     {
         var dialog=new AcceptDialog{Title="Voices of the clearing",Theme=GameUi.CreateTheme()};AddChild(dialog);var box=new VBoxContainer{Position=new(20,20),Size=new(500,220)};box.AddThemeConstantOverride("separation",14);dialog.AddChild(box);

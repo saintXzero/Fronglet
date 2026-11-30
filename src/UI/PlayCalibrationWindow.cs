@@ -60,7 +60,7 @@ public partial class PlayCalibrationWindow : Window
         catch(Exception e){if(!_closed){Show();_results.Text+="\n\nCould not apply: "+e.Message;}}
         finally{if(!_closed)foreach(var choice in _choices)choice.Button.Disabled=!choice.Preset.Verified||_reportCanceled;}
     }
-    private void Close(){_closed=true;_life.Cancel();_running?.Cancel();QueueFree();}
+    public void Close(){if(_closed)return;_closed=true;_life.Cancel();_running?.Cancel();QueueFree();}
     private void NotifyClosed(){if(!_notifiedClosed){_notifiedClosed=true;Closed?.Invoke();}}
     public override void _ExitTree(){_closed=true;_life?.Cancel();_running?.Cancel();if(_running==null)NotifyClosed();}
 }

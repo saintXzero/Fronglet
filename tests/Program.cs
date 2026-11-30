@@ -7,6 +7,7 @@ using Fronglet.Audio;
 
 if(args.Length==1&&args[0]=="--coda-review"){await CodaReviewChecks.RunAsync();return;}
 
+if(args.Length==2&&args[0] is "--backend-smoke" or "--backend-smoke-isolated"){await BackendSmokeRun.RunAsync(args[1],args[0]=="--backend-smoke-isolated");return;}
 if(args.Length==2&&args[0] is "--six-frong" or "--six-frong-fast"){await SixFrongRun.RunAsync(args[1],args[0]=="--six-frong-fast");return;}
 if(args.Length==2&&args[0]=="--conversation-live"){await ConversationLiveRun.RunAsync(args[1]);return;}
 if(args.Length==2&&args[0]=="--thinking-probe"){await ThinkingProbeRun.RunAsync(args[1]);return;}
@@ -211,6 +212,7 @@ PreferenceChecks.Run(Check);
 DeveloperChecks.Run(Check);
 await LocalProviderChecks.RunAsync(Check);
 await ModelRuntimeChecks.RunAsync(Check);
+await BackendStabilityChecks.RunAsync(Check);
 SaveLibraryChecks.Run(Check);
 await BenchmarkProtocolChecks.RunAsync(Check);
 Console.WriteLine($"ALL {checks} CORE CHECKS PASSED");

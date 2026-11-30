@@ -1,3 +1,9 @@
+# v0.03 candidate — backend stability implementation pending validation
+
+2026-11-30 — Coda backend candidate on Sam's validated conversation repair. See [backend contracts and limits](../docs/BACKEND_STABILITY.md). New code and regression scenarios are uncompiled here; no live capacity or native pass claimed. The previously validated conversation report below remains the last executed integration evidence.
+
+---
+
 # v0.03 candidate — conversation repair validated
 
 Date: 2026-11-30. Branch: `coda/v003-conversations-stability`. This is an isolated, unfinished candidate; playable master and the release number remain v0.02. No release tag or main merge.
