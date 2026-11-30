@@ -1,6 +1,8 @@
-# v0.03 candidate -- P2 implementation awaiting validation
+# v0.03 candidate — P2 reviewed; changes required
 
-2026-11-30 -- Coda delivered the P2 prompt, acquaintance, retrieval and continuation candidate with regression fixtures and a disposable live evaluator. See [P2 contracts and evaluation](../docs/P2_CONVERSATION_QUALITY.md). No build, native, semantic or token-saving result is claimed for this candidate. Sam must validate before acceptance. P4-P6 and large-population evidence remain open. No release bump or merge.
+2026-11-30 — Branch `coda/v003-p2-conversation`. Build is clean; 637 standard core checks and 21/21 existing aggregate suites pass, along with native audio/UI/save/backend regressions. Three new isolated P2 review probes fail: spoken metadata, answer-plus-follow-up tracking and cached references to absent evidence. Live matched prompts use 20.7% fewer reported input tokens in fixed planning-off contexts, but compact replies still copy scaffolding, invent facts and end early on repetition. Eight evaluations cover the tiny pair and copied current 0.5B/2B profiles; borrowed inventory/configuration was preserved.
+
+See [the detailed review and measured limits](2026-11-30-coda-p2-review.md). P2 is not accepted yet. Next external Coda unit: repair these contracts and grounded conversation quality using actual traces. Main remains v0.02; P4–P6 remain open. No release bump, merge, remote writes or owner configuration/save changes.
 
 ---
 

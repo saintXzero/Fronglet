@@ -1,5 +1,7 @@
 # P2 conversation quality — implementation candidate
 
+Sam's 2026-11-30 runtime review found that existing regressions pass and matched prompt token counts fall, but additional contracts and live conversation quality still require repair. See [the review](../reports/2026-11-30-coda-p2-review.md). The original Coda environment limitations below are historical delivery notes, not Sam's subsequent runtime results. This candidate is not accepted or released.
+
 ## Contracts
 
 Acceptance records the speaker's own output. Only completed eligible audible or virtual delivery updates a listener's attributed acquaintance notes and unresolved question. Interruption, late joining and missed range do not confer hearing. Optional acquaintance data is additive to v3: old saves start with empty acquaintance notes, and retain existing speech archives. Capture/restore copy the bounded notes; source IDs and validation prevent unsupported or malformed state. No transient audio/HTTP handles or aliases are persisted. Identity known from perception is not a learned preference or shared experience. Statements about feelings are self-reports, not numeric-state authority.

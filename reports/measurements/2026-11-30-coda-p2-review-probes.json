@@ -1,0 +1,20 @@
+{
+  "failedProbes": 3,
+  "probes": [
+    {
+      "name": "spoken_dossier_metadata_is_rejected",
+      "passed": false,
+      "error": null
+    },
+    {
+      "name": "delivered_answer_plus_followup_clears_prior_question_attempt",
+      "passed": false,
+      "error": null
+    },
+    {
+      "name": "cached_plan_never_names_absent_evidence_key",
+      "passed": false,
+      "error": null
+    }
+  ]
+}

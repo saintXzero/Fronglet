@@ -1,0 +1,714 @@
+{
+  "method": "Five matched contexts per builder/run, same P2 snapshots, alternating builder order; all HTTP stages included. Legacy comparison isolates prompt construction, not historical simulation. Free sessions are unpaired semantic samples capped at 16 decisions; their totals are not token-efficiency comparisons. No automatic semantic quality score.",
+  "planningOffGroups": [
+    {
+      "modelIds": [
+        "qwen2.5-0.5b-instruct",
+        "qwen3.5-0.8b-artemis"
+      ],
+      "planning": "off",
+      "runs": 3,
+      "matchedContextsPerBuilder": 15,
+      "inputUsageComplete": true,
+      "legacyPromptTokens": 7653,
+      "compactPromptTokens": 6066,
+      "promptTokenReductionPercent": 20.736965895727167
+    },
+    {
+      "modelIds": [
+        "qwen2.5-0.5b-instruct",
+        "qwen3.5-2b"
+      ],
+      "planning": "off",
+      "runs": 3,
+      "matchedContextsPerBuilder": 15,
+      "inputUsageComplete": true,
+      "legacyPromptTokens": 7653,
+      "compactPromptTokens": 6066,
+      "promptTokenReductionPercent": 20.736965895727167
+    }
+  ],
+  "runs": [
+    {
+      "file": "coda-p2-owner-off-01.jsonl",
+      "planning": "off",
+      "modelIds": [
+        "qwen2.5-0.5b-instruct",
+        "qwen3.5-2b"
+      ],
+      "inventoryEvidencePreserved": true,
+      "matched": {
+        "legacy-builder": {
+          "contexts": 5,
+          "httpAttempts": 5,
+          "stages": {
+            "speech": 5
+          },
+          "input": {
+            "knownSubtotal": 2551,
+            "knownAttempts": 5,
+            "totalAttempts": 5
+          },
+          "output": {
+            "knownSubtotal": 185,
+            "knownAttempts": 5,
+            "totalAttempts": 5
+          },
+          "reasoning": {
+            "knownSubtotal": 0,
+            "knownAttempts": 5,
+            "totalAttempts": 5
+          },
+          "acceptedResults": 5,
+          "rejectedSpeakWithoutProviderError": 0,
+          "providerErrors": 0
+        },
+        "compact-builder": {
+          "contexts": 5,
+          "httpAttempts": 5,
+          "stages": {
+            "speech": 5
+          },
+          "input": {
+            "knownSubtotal": 2022,
+            "knownAttempts": 5,
+            "totalAttempts": 5
+          },
+          "output": {
+            "knownSubtotal": 165,
+            "knownAttempts": 5,
+            "totalAttempts": 5
+          },
+          "reasoning": {
+            "knownSubtotal": 0,
+            "knownAttempts": 5,
+            "totalAttempts": 5
+          },
+          "acceptedResults": 4,
+          "rejectedSpeakWithoutProviderError": 1,
+          "providerErrors": 0
+        }
+      },
+      "free": {
+        "legacy-builder": {
+          "decisions": 13,
+          "acceptedNewSpeech": 11,
+          "rejectedSpeakWithoutProviderError": 2,
+          "providerErrors": 0,
+          "stillActiveAtHarnessLimit": false,
+          "endCauses": [
+            "topic_fatigue"
+          ]
+        },
+        "compact-builder": {
+          "decisions": 3,
+          "acceptedNewSpeech": 1,
+          "rejectedSpeakWithoutProviderError": 2,
+          "providerErrors": 0,
+          "stillActiveAtHarnessLimit": false,
+          "endCauses": [
+            "repetition",
+            "repetition"
+          ]
+        }
+      }
+    },
+    {
+      "file": "coda-p2-owner-off-02.jsonl",
+      "planning": "off",
+      "modelIds": [
+        "qwen2.5-0.5b-instruct",
+        "qwen3.5-2b"
+      ],
+      "inventoryEvidencePreserved": true,
+      "matched": {
+        "legacy-builder": {
+          "contexts": 5,
+          "httpAttempts": 5,
+          "stages": {
+            "speech": 5
+          },
+          "input": {
+            "knownSubtotal": 2551,
+            "knownAttempts": 5,
+            "totalAttempts": 5
+          },
+          "output": {
+            "knownSubtotal": 180,
+            "knownAttempts": 5,
+            "totalAttempts": 5
+          },
+          "reasoning": {
+            "knownSubtotal": 0,
+            "knownAttempts": 5,
+            "totalAttempts": 5
+          },
+          "acceptedResults": 5,
+          "rejectedSpeakWithoutProviderError": 0,
+          "providerErrors": 0
+        },
+        "compact-builder": {
+          "contexts": 5,
+          "httpAttempts": 5,
+          "stages": {
+            "speech": 5
+          },
+          "input": {
+            "knownSubtotal": 2022,
+            "knownAttempts": 5,
+            "totalAttempts": 5
+          },
+          "output": {
+            "knownSubtotal": 162,
+            "knownAttempts": 5,
+            "totalAttempts": 5
+          },
+          "reasoning": {
+            "knownSubtotal": 0,
+            "knownAttempts": 5,
+            "totalAttempts": 5
+          },
+          "acceptedResults": 5,
+          "rejectedSpeakWithoutProviderError": 0,
+          "providerErrors": 0
+        }
+      },
+      "free": {
+        "legacy-builder": {
+          "decisions": 12,
+          "acceptedNewSpeech": 9,
+          "rejectedSpeakWithoutProviderError": 3,
+          "providerErrors": 0,
+          "stillActiveAtHarnessLimit": false,
+          "endCauses": [
+            "repetition",
+            "repetition"
+          ]
+        },
+        "compact-builder": {
+          "decisions": 3,
+          "acceptedNewSpeech": 1,
+          "rejectedSpeakWithoutProviderError": 2,
+          "providerErrors": 0,
+          "stillActiveAtHarnessLimit": false,
+          "endCauses": [
+            "repetition",
+            "repetition"
+          ]
+        }
+      }
+    },
+    {
+      "file": "coda-p2-owner-off-03.jsonl",
+      "planning": "off",
+      "modelIds": [
+        "qwen2.5-0.5b-instruct",
+        "qwen3.5-2b"
+      ],
+      "inventoryEvidencePreserved": true,
+      "matched": {
+        "legacy-builder": {
+          "contexts": 5,
+          "httpAttempts": 5,
+          "stages": {
+            "speech": 5
+          },
+          "input": {
+            "knownSubtotal": 2551,
+            "knownAttempts": 5,
+            "totalAttempts": 5
+          },
+          "output": {
+            "knownSubtotal": 157,
+            "knownAttempts": 5,
+            "totalAttempts": 5
+          },
+          "reasoning": {
+            "knownSubtotal": 0,
+            "knownAttempts": 5,
+            "totalAttempts": 5
+          },
+          "acceptedResults": 4,
+          "rejectedSpeakWithoutProviderError": 1,
+          "providerErrors": 0
+        },
+        "compact-builder": {
+          "contexts": 5,
+          "httpAttempts": 5,
+          "stages": {
+            "speech": 5
+          },
+          "input": {
+            "knownSubtotal": 2022,
+            "knownAttempts": 5,
+            "totalAttempts": 5
+          },
+          "output": {
+            "knownSubtotal": 157,
+            "knownAttempts": 5,
+            "totalAttempts": 5
+          },
+          "reasoning": {
+            "knownSubtotal": 0,
+            "knownAttempts": 5,
+            "totalAttempts": 5
+          },
+          "acceptedResults": 4,
+          "rejectedSpeakWithoutProviderError": 1,
+          "providerErrors": 0
+        }
+      },
+      "free": {
+        "legacy-builder": {
+          "decisions": 9,
+          "acceptedNewSpeech": 6,
+          "rejectedSpeakWithoutProviderError": 3,
+          "providerErrors": 0,
+          "stillActiveAtHarnessLimit": false,
+          "endCauses": [
+            "repetition",
+            "repetition"
+          ]
+        },
+        "compact-builder": {
+          "decisions": 9,
+          "acceptedNewSpeech": 5,
+          "rejectedSpeakWithoutProviderError": 4,
+          "providerErrors": 0,
+          "stillActiveAtHarnessLimit": false,
+          "endCauses": [
+            "repetition",
+            "repetition"
+          ]
+        }
+      }
+    },
+    {
+      "file": "coda-p2-tiny-important-01.jsonl",
+      "planning": "important",
+      "modelIds": [
+        "qwen2.5-0.5b-instruct",
+        "qwen3.5-0.8b-artemis"
+      ],
+      "inventoryEvidencePreserved": true,
+      "matched": {
+        "legacy-builder": {
+          "contexts": 5,
+          "httpAttempts": 5,
+          "stages": {
+            "speech": 5
+          },
+          "input": {
+            "knownSubtotal": 2551,
+            "knownAttempts": 5,
+            "totalAttempts": 5
+          },
+          "output": {
+            "knownSubtotal": 188,
+            "knownAttempts": 5,
+            "totalAttempts": 5
+          },
+          "reasoning": {
+            "knownSubtotal": 0,
+            "knownAttempts": 5,
+            "totalAttempts": 5
+          },
+          "acceptedResults": 5,
+          "rejectedSpeakWithoutProviderError": 0,
+          "providerErrors": 0
+        },
+        "compact-builder": {
+          "contexts": 5,
+          "httpAttempts": 5,
+          "stages": {
+            "speech": 5
+          },
+          "input": {
+            "knownSubtotal": 2022,
+            "knownAttempts": 5,
+            "totalAttempts": 5
+          },
+          "output": {
+            "knownSubtotal": 162,
+            "knownAttempts": 5,
+            "totalAttempts": 5
+          },
+          "reasoning": {
+            "knownSubtotal": 0,
+            "knownAttempts": 5,
+            "totalAttempts": 5
+          },
+          "acceptedResults": 5,
+          "rejectedSpeakWithoutProviderError": 0,
+          "providerErrors": 0
+        }
+      },
+      "free": {
+        "legacy-builder": {
+          "decisions": 6,
+          "acceptedNewSpeech": 4,
+          "rejectedSpeakWithoutProviderError": 2,
+          "providerErrors": 0,
+          "stillActiveAtHarnessLimit": false,
+          "endCauses": [
+            "repetition",
+            "repetition"
+          ]
+        },
+        "compact-builder": {
+          "decisions": 6,
+          "acceptedNewSpeech": 3,
+          "rejectedSpeakWithoutProviderError": 3,
+          "providerErrors": 0,
+          "stillActiveAtHarnessLimit": false,
+          "endCauses": [
+            "repetition",
+            "repetition"
+          ]
+        }
+      }
+    },
+    {
+      "file": "coda-p2-tiny-off-01.jsonl",
+      "planning": "off",
+      "modelIds": [
+        "qwen2.5-0.5b-instruct",
+        "qwen3.5-0.8b-artemis"
+      ],
+      "inventoryEvidencePreserved": true,
+      "matched": {
+        "legacy-builder": {
+          "contexts": 5,
+          "httpAttempts": 5,
+          "stages": {
+            "speech": 5
+          },
+          "input": {
+            "knownSubtotal": 2551,
+            "knownAttempts": 5,
+            "totalAttempts": 5
+          },
+          "output": {
+            "knownSubtotal": 186,
+            "knownAttempts": 5,
+            "totalAttempts": 5
+          },
+          "reasoning": {
+            "knownSubtotal": 0,
+            "knownAttempts": 5,
+            "totalAttempts": 5
+          },
+          "acceptedResults": 5,
+          "rejectedSpeakWithoutProviderError": 0,
+          "providerErrors": 0
+        },
+        "compact-builder": {
+          "contexts": 5,
+          "httpAttempts": 5,
+          "stages": {
+            "speech": 5
+          },
+          "input": {
+            "knownSubtotal": 2022,
+            "knownAttempts": 5,
+            "totalAttempts": 5
+          },
+          "output": {
+            "knownSubtotal": 174,
+            "knownAttempts": 5,
+            "totalAttempts": 5
+          },
+          "reasoning": {
+            "knownSubtotal": 0,
+            "knownAttempts": 5,
+            "totalAttempts": 5
+          },
+          "acceptedResults": 4,
+          "rejectedSpeakWithoutProviderError": 1,
+          "providerErrors": 0
+        }
+      },
+      "free": {
+        "legacy-builder": {
+          "decisions": 8,
+          "acceptedNewSpeech": 5,
+          "rejectedSpeakWithoutProviderError": 3,
+          "providerErrors": 0,
+          "stillActiveAtHarnessLimit": false,
+          "endCauses": [
+            "repetition",
+            "repetition"
+          ]
+        },
+        "compact-builder": {
+          "decisions": 3,
+          "acceptedNewSpeech": 1,
+          "rejectedSpeakWithoutProviderError": 2,
+          "providerErrors": 0,
+          "stillActiveAtHarnessLimit": false,
+          "endCauses": [
+            "repetition",
+            "repetition"
+          ]
+        }
+      }
+    },
+    {
+      "file": "coda-p2-tiny-off-02.jsonl",
+      "planning": "off",
+      "modelIds": [
+        "qwen2.5-0.5b-instruct",
+        "qwen3.5-0.8b-artemis"
+      ],
+      "inventoryEvidencePreserved": true,
+      "matched": {
+        "legacy-builder": {
+          "contexts": 5,
+          "httpAttempts": 5,
+          "stages": {
+            "speech": 5
+          },
+          "input": {
+            "knownSubtotal": 2551,
+            "knownAttempts": 5,
+            "totalAttempts": 5
+          },
+          "output": {
+            "knownSubtotal": 189,
+            "knownAttempts": 5,
+            "totalAttempts": 5
+          },
+          "reasoning": {
+            "knownSubtotal": 0,
+            "knownAttempts": 5,
+            "totalAttempts": 5
+          },
+          "acceptedResults": 4,
+          "rejectedSpeakWithoutProviderError": 1,
+          "providerErrors": 0
+        },
+        "compact-builder": {
+          "contexts": 5,
+          "httpAttempts": 5,
+          "stages": {
+            "speech": 5
+          },
+          "input": {
+            "knownSubtotal": 2022,
+            "knownAttempts": 5,
+            "totalAttempts": 5
+          },
+          "output": {
+            "knownSubtotal": 154,
+            "knownAttempts": 5,
+            "totalAttempts": 5
+          },
+          "reasoning": {
+            "knownSubtotal": 0,
+            "knownAttempts": 5,
+            "totalAttempts": 5
+          },
+          "acceptedResults": 5,
+          "rejectedSpeakWithoutProviderError": 0,
+          "providerErrors": 0
+        }
+      },
+      "free": {
+        "legacy-builder": {
+          "decisions": 14,
+          "acceptedNewSpeech": 10,
+          "rejectedSpeakWithoutProviderError": 4,
+          "providerErrors": 0,
+          "stillActiveAtHarnessLimit": false,
+          "endCauses": [
+            "repetition",
+            "repetition"
+          ]
+        },
+        "compact-builder": {
+          "decisions": 3,
+          "acceptedNewSpeech": 1,
+          "rejectedSpeakWithoutProviderError": 2,
+          "providerErrors": 0,
+          "stillActiveAtHarnessLimit": false,
+          "endCauses": [
+            "repetition",
+            "repetition"
+          ]
+        }
+      }
+    },
+    {
+      "file": "coda-p2-tiny-off-03.jsonl",
+      "planning": "off",
+      "modelIds": [
+        "qwen2.5-0.5b-instruct",
+        "qwen3.5-0.8b-artemis"
+      ],
+      "inventoryEvidencePreserved": true,
+      "matched": {
+        "legacy-builder": {
+          "contexts": 5,
+          "httpAttempts": 5,
+          "stages": {
+            "speech": 5
+          },
+          "input": {
+            "knownSubtotal": 2551,
+            "knownAttempts": 5,
+            "totalAttempts": 5
+          },
+          "output": {
+            "knownSubtotal": 198,
+            "knownAttempts": 5,
+            "totalAttempts": 5
+          },
+          "reasoning": {
+            "knownSubtotal": 0,
+            "knownAttempts": 5,
+            "totalAttempts": 5
+          },
+          "acceptedResults": 5,
+          "rejectedSpeakWithoutProviderError": 0,
+          "providerErrors": 0
+        },
+        "compact-builder": {
+          "contexts": 5,
+          "httpAttempts": 5,
+          "stages": {
+            "speech": 5
+          },
+          "input": {
+            "knownSubtotal": 2022,
+            "knownAttempts": 5,
+            "totalAttempts": 5
+          },
+          "output": {
+            "knownSubtotal": 158,
+            "knownAttempts": 5,
+            "totalAttempts": 5
+          },
+          "reasoning": {
+            "knownSubtotal": 0,
+            "knownAttempts": 5,
+            "totalAttempts": 5
+          },
+          "acceptedResults": 5,
+          "rejectedSpeakWithoutProviderError": 0,
+          "providerErrors": 0
+        }
+      },
+      "free": {
+        "legacy-builder": {
+          "decisions": 4,
+          "acceptedNewSpeech": 2,
+          "rejectedSpeakWithoutProviderError": 2,
+          "providerErrors": 0,
+          "stillActiveAtHarnessLimit": false,
+          "endCauses": [
+            "repetition",
+            "repetition"
+          ]
+        },
+        "compact-builder": {
+          "decisions": 3,
+          "acceptedNewSpeech": 1,
+          "rejectedSpeakWithoutProviderError": 2,
+          "providerErrors": 0,
+          "stillActiveAtHarnessLimit": false,
+          "endCauses": [
+            "repetition",
+            "repetition"
+          ]
+        }
+      }
+    },
+    {
+      "file": "coda-p2-tiny-social-01.jsonl",
+      "planning": "social",
+      "modelIds": [
+        "qwen2.5-0.5b-instruct",
+        "qwen3.5-0.8b-artemis"
+      ],
+      "inventoryEvidencePreserved": true,
+      "matched": {
+        "legacy-builder": {
+          "contexts": 5,
+          "httpAttempts": 8,
+          "stages": {
+            "social focus": 3,
+            "speech": 5
+          },
+          "input": {
+            "knownSubtotal": 3491,
+            "knownAttempts": 8,
+            "totalAttempts": 8
+          },
+          "output": {
+            "knownSubtotal": 227,
+            "knownAttempts": 8,
+            "totalAttempts": 8
+          },
+          "reasoning": {
+            "knownSubtotal": 0,
+            "knownAttempts": 8,
+            "totalAttempts": 8
+          },
+          "acceptedResults": 4,
+          "rejectedSpeakWithoutProviderError": 1,
+          "providerErrors": 0
+        },
+        "compact-builder": {
+          "contexts": 5,
+          "httpAttempts": 8,
+          "stages": {
+            "social focus": 3,
+            "speech": 5
+          },
+          "input": {
+            "knownSubtotal": 2930,
+            "knownAttempts": 8,
+            "totalAttempts": 8
+          },
+          "output": {
+            "knownSubtotal": 211,
+            "knownAttempts": 8,
+            "totalAttempts": 8
+          },
+          "reasoning": {
+            "knownSubtotal": 0,
+            "knownAttempts": 8,
+            "totalAttempts": 8
+          },
+          "acceptedResults": 4,
+          "rejectedSpeakWithoutProviderError": 1,
+          "providerErrors": 0
+        }
+      },
+      "free": {
+        "legacy-builder": {
+          "decisions": 5,
+          "acceptedNewSpeech": 3,
+          "rejectedSpeakWithoutProviderError": 2,
+          "providerErrors": 0,
+          "stillActiveAtHarnessLimit": false,
+          "endCauses": [
+            "repetition",
+            "repetition"
+          ]
+        },
+        "compact-builder": {
+          "decisions": 3,
+          "acceptedNewSpeech": 1,
+          "rejectedSpeakWithoutProviderError": 2,
+          "providerErrors": 0,
+          "stillActiveAtHarnessLimit": false,
+          "endCauses": [
+            "repetition",
+            "repetition"
+          ]
+        }
+      }
+    }
+  ]
+}
