@@ -22,7 +22,7 @@ public static class PlayCalibration
     internal static ModelProfile[] WithCacheGuard(ModelProfile[] profiles,BackendModelObservation[] backend)=>profiles.Select(p=>
         LocalModelSetup.UsesManagedEndpoint(p.Endpoint)&&backend.FirstOrDefault(b=>b.RegistryId==p.RegistryId)?.ContextLength is <=4096
         ?p with{BackendParallelPredictions=p.RequestedBackendParallel,ConcurrencyLimit=1}:p).ToArray();
-    public static string Fingerprint(ModelProfile[] profiles)=>string.Join("|",profiles.OrderBy(p=>p.RegistryId).Select(p=>$"{p.RegistryId}:{p.Endpoint}:{p.ApiModelId}:{p.ContextLength}:{p.RequestedBackendParallel}:{p.ResponseMode}:{p.SystemPrompt}:{p.SocialPrompt}"));
+    public static string Fingerprint(ModelProfile[] profiles)=>SetupFingerprint.Compute(profiles);
     public static async Task<PlayCalibrationReport> RunAsync(ModelProfile[] source,int population=40,bool probeThinking=true,IProgress<CalibrationProgress>? progress=null,CancellationToken token=default)
     {
         var profiles=ModelConfigurationStore.NormalizeAndValidate(source);if(population is <2 or >200||population%2!=0)throw new ArgumentOutOfRangeException(nameof(population),"Use an even paired-test target between 2 and 200.");
