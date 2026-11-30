@@ -21,6 +21,7 @@ public sealed partial class LocalInferenceProvider
         return stripped with{SocialMemory=string.Join("\n",kept)+"\nRemembered claims are attributed, not verified facts.",Evidence=c.Evidence?.Where(e=>keys.Contains(e.Key)).ToArray()};
     }
     private readonly ConcurrentDictionary<string,string> _socialPlans=[];
+    private readonly object _socialPlanCacheGate=new();
     private long _socialPlanRequests;
     public long SocialPlanRequests=>Interlocked.Read(ref _socialPlanRequests);
     private async Task<string> SocialPlanAsync(DecisionContext c,ModelProfile profile,CancellationToken token)
@@ -43,12 +44,12 @@ public sealed partial class LocalInferenceProvider
             {
                 if(json.ValueKind!=JsonValueKind.Object||json.EnumerateObject().Count()!=2||!json.TryGetProperty("goal",out var goal)||goal.ValueKind!=JsonValueKind.String||!goals.Contains(goal.GetString())||!json.TryGetProperty("memory",out var memory)||memory.ValueKind!=JsonValueKind.String||!memories.Contains(memory.GetString()))throw new ModelResponseException("InvalidSocialFocus","social focus","The model did not select an offered goal/memory key.");
                 return "Intention for this exchange: "+goal.GetString()+"; relevant memory: "+memory.GetString()+". Respond to the latest speaker first; do not invent evidence.";
-            },token);
+            },token,c.RequestId);
         }
         catch(ModelResponseException error)when(error.Category is "InvalidJson" or "InvalidSocialFocus" or "TruncatedModelResponse")
         {
             _warningReasons.AddOrUpdate("SocialFocusFallback",1,(_,n)=>n+1);plan="Use the retrieved evidence to answer first, then ask one specific new follow-up.";
         }
-        if(_socialPlans.Count>=512)_socialPlans.Clear();_socialPlans[key]=plan;return plan;
+        lock(_socialPlanCacheGate){if(_socialPlans.Count>=512)_socialPlans.Clear();_socialPlans[key]=plan;}return plan;
     }
 }

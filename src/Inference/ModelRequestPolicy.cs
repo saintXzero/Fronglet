@@ -39,11 +39,12 @@ public static class ModelRequestPolicy
     }
     public static string PromptText(JsonObject request)=>request["prompt"] is JsonValue prompt?prompt.GetValue<string>():request["messages"] is JsonArray messages?string.Join("\n",messages.OfType<JsonObject>().Select(m=>m["content"]?.GetValue<string>()??"")):"";
     public static string SystemInstruction(ModelProfile profile,string outputContract)=>profile.SystemPrompt.Trim()+"\n"+outputContract+(profile.EnableThinking?"":" /no_think");
+    public static int EstimatePromptTokens(string prompt)=>Math.Max(64,Encoding.UTF8.GetByteCount(prompt)/2+64);
     /// <summary>Reasoning is an additional combined generation allowance. OpenAI-compatible hosts do not guarantee a separate hard reasoning cap.</summary>
     public static ModelRequestBudget Budget(ModelProfile profile,string stage,string prompt,int visibleAllowance,int? loadedContext=null)
     {
         int context=loadedContext??profile.ContextLength;
-        int estimate=Math.Max(64,Encoding.UTF8.GetByteCount(prompt)/2+64);
+        int estimate=EstimatePromptTokens(prompt);
         int available=context-estimate;
         if(available<16)throw new ModelResponseException("ContextBudget",stage,"The prompt leaves fewer than 16 generation tokens in the available context. Increase context or shorten the editable prompts.");
         int visible=Math.Min(Math.Clamp(visibleAllowance,16,profile.MaxOutputTokens),available);

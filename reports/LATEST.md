@@ -1,3 +1,9 @@
+# v0.03 candidate -- P2 implementation awaiting validation
+
+2026-11-30 -- Coda delivered the P2 prompt, acquaintance, retrieval and continuation candidate with regression fixtures and a disposable live evaluator. See [P2 contracts and evaluation](../docs/P2_CONVERSATION_QUALITY.md). No build, native, semantic or token-saving result is claimed for this candidate. Sam must validate before acceptance. P4-P6 and large-population evidence remain open. No release bump or merge.
+
+---
+
 # v0.03 candidate — backend stability locally validated
 
 2026-11-30 — Branch `coda/v003-backend-stability`. Sam accepted this prototype unit after correcting failed-drain readiness. **592 core checks**, **20/20 aggregate suites**, zero-warning final build, actual Godot regressions, scoped preview and native failure/lifecycle tests pass. Live two-creature probes accepted 27 small-model and 14 borrowed-4B decisions with no received errors. Five real native world-return cycles and final close released owned aliases; exact borrowed inventory/configuration was preserved.

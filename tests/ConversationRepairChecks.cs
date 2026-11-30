@@ -50,6 +50,7 @@ internal static class ConversationRepairChecks
         exiting.Position=world.FindLand(session.Center+new Vector2(0,20)); // returning cannot requalify
         world.AdvanceConversationPresentation(3,playback:_=>SpeechPlayback.Completed);
         check(session.Lines.Single().Delivery=="delivered"&&session.Lines.Single().HeardBy!.Contains(listener.Id)&&HasEpisode(listener,message)&&HasReport(listener,"berries")&&listener.Memories.Count==2&&listener.Memories.Count(m=>m.OtherId==speaker.Id&&m.Text.StartsWith("I heard "+speaker.Name+" greet me: ",StringComparison.Ordinal))==1&&listener.Memories.Count(m=>m.Text.StartsWith("I heard a claim: ",StringComparison.Ordinal))==1&&listener.Relationships[speaker.Id]==51,"complete playback commits one greeting memory and one attributable claim memory, with hearing and affinity effects once");
+        check(listener.KnownPartner(speaker.Id)?.Notes.Count(n=>n.MessageId==message)==1&&exiting.KnownPartner(speaker.Id)==null&&arriving.KnownPartner(speaker.Id)==null,"P2 only uninterrupted eligible listeners learn a partner note");
         var deliveredMemories=listener.Memories.ToArray();
         check(!HasEpisode(exiting,message)&&!HasEpisode(arriving,message)&&!HasReport(exiting,"berries")&&!HasReport(arriving,"berries"),"late arrivals and listeners who left hearing range receive no complete sentence");
         check(!world.ConversationReadySpeaker(listener.Id),"comprehension starts after presentation, not before");
@@ -73,6 +74,7 @@ internal static class ConversationRepairChecks
             }
             check(c.PresentationId==null&&!w.ConversationReadySpeaker(b.Id),$"{outcome}: presentation ends in comprehension");
             check(HasEpisode(b,cmd.MessageId)==(outcome==SpeechPlayback.Virtual)&&c.Lines.Single().Delivery==(outcome==SpeechPlayback.Virtual?"delivered":"interrupted"),$"{outcome}: only complete virtual speech is attributable; interrupted or stuck audio is not");
+            check((b.KnownPartner(a.Id)!=null)==(outcome==SpeechPlayback.Virtual),$"P2 {outcome}: acquaintance obeys the delivered/virtual gate");
             w.AdvanceConversationPresentation(2,playback:_=>outcome);
             check(w.ConversationReadySpeaker(b.Id),$"{outcome}: subsequent turn cannot deadlock");
         }
@@ -100,9 +102,11 @@ internal static class ConversationRepairChecks
         var prior=library.ListBackups(entry.Id).First();
         var rollback=library.RestoreBackup(entry.Id,prior.BackupId,after,profiles).World;
         check(rollback.Conversations.Single().Lines.Single().Delivery=="interrupted"&&!HasEpisode(rollback.Creatures.Single(f=>f.Id==midListener.Id),midCommand.MessageId)&&!rollback.TakeConversationPresentations().Any(),"SQLite rollback to mid-speech never fabricates delivered speech");
+        check(rollback.Creatures.Single(f=>f.Id==midListener.Id).KnownPartner(midSpeaker.Id)==null,"P2 rollback to mid-speech has no partner knowledge");
         var forward=library.RestoreBackup(entry.Id,library.ListBackups(entry.Id).First().BackupId).World;
         check(forward.Creatures.Single(f=>f.Id==midListener.Id).SocialEpisodes.Count(e=>e.Id==midCommand.MessageId)==1&&forward.Conversations.Single().Lines.Single().Delivery=="delivered","SQLite roll-forward restores exactly one delivered episode and marker");
 
+        check(forward.Creatures.Single(f=>f.Id==midListener.Id).KnownPartner(midSpeaker.Id)?.Notes.Count(n=>n.MessageId==midCommand.MessageId)==1,"P2 SQLite roll-forward restores exactly one attributed partner note");
         var (held,heldSession,heldSpeaker,heldListener)=Open(2);
         var heldId=held.TakeConversationPresentations().Single().MessageId;
         held.AdvanceConversationPresentation(1,playback:_=>SpeechPlayback.Pending);

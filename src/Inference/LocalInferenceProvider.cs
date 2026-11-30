@@ -173,7 +173,7 @@ public sealed partial class LocalInferenceProvider : IInferenceProvider,IInferen
             else
             {
                 var actions=AvailableActions(context);
-                string prompt=ActionPrompt(context,actions);
+                string prompt=LegacyPromptsForEvaluation?ActionPrompt(context,actions):CompactActionPrompt(context,actions);
                 string action=await RequestStructuredAsync(profile,"action",profile.EnableThinking?profile.MaxOutputTokens:Math.Min(32,profile.MaxOutputTokens),(budget,retry)=>new
                 {
                     model=profile.ApiModelId,messages=new[]{new{role="system",content=ModelRequestPolicy.SystemInstruction(profile,"Reply exactly JSON with one action field.")},new{role="user",content=prompt+(retry?"\nReturn one allowed action in complete JSON. No explanation.":"")}},
@@ -183,7 +183,7 @@ public sealed partial class LocalInferenceProvider : IInferenceProvider,IInferen
                 {
                     if(content.ValueKind!=JsonValueKind.Object||content.EnumerateObject().Count()!=1||!content.TryGetProperty("action",out var value)||value.ValueKind!=JsonValueKind.String)throw new ModelResponseException("InvalidResponse","action","Expected exactly one string action field.");
                     string chosen=value.GetString()??"";if(!actions.Contains(chosen))throw new ModelResponseException("UnavailableAction","action","The model selected an action that was not offered.");return chosen;
-                },cancellationToken);
+                },cancellationToken,context.RequestId);
                 string speech="";Guid? recipient=null;
                 if(action=="speak")
                 {
@@ -226,54 +226,72 @@ public sealed partial class LocalInferenceProvider : IInferenceProvider,IInferen
         "Explore discovers your surroundings; sleep restores energy; wait stays still.\nAvailable actions: "+string.Join(", ",actions)+".\nChoose your next action.";
     private async Task<(string Speech,bool Leave,Guid? Recipient)> RequestSpeechAsync(DecisionContext c,ModelProfile profile,CancellationToken token)
     {
-        c=CompactSocialContext(c,profile);
-        string plan=await SocialPlanAsync(c,profile,token);
+        if(LegacyPromptsForEvaluation)c=CompactSocialContext(c,profile);
+        string plan=await SocialPlanAsync(LegacyPromptsForEvaluation?c:CompactPlanningContext(c),profile,token);
         _requestStages[c.RequestId]="generating";
         var people=(c.GroupMembers??new[]{c.Nearby!}).Where(p=>p!=null&&p.Id!=c.CreatureId).ToArray();string[] recipients=new[]{"all"}.Concat(people.Select((p,i)=>"p"+i)).ToArray();
-        string prompt="You are "+c.Name+", a "+c.Species+" Frong, speaking to "+c.Nearby!.Name+".\n"+(c.ConversationMessage is {} heard?"Recent audible turns (speaker names label each turn): "+heard+"\nReply to the most recent other speaker. Answer their question before asking one of your own. Do not repeat the greeting or your earlier sentence.\n":"Start a friendly conversation.\n")+
+        string prompt=LegacyPromptsForEvaluation?"You are "+c.Name+", a "+c.Species+" Frong, speaking to "+c.Nearby!.Name+".\n"+(c.ConversationMessage is {} heard?"Recent audible turns (speaker names label each turn): "+heard+"\nReply to the most recent other speaker. Answer their question before asking one of your own. Do not repeat the greeting or your earlier sentence.\n":"Start a friendly conversation.\n")+
             (c.RecentMemory is {} memory?"Your memory: "+memory+"\n":"")+(c.Awareness.Length==0?"":"What you know: "+c.Awareness+"\n")+c.Personality+"\n"+
             "Recipients: all = whole group; "+string.Join(", ",people.Select((p,i)=>"p"+i+" = "+p.Name))+".\n"+(c.ConversationMode&&c.CanLeaveConversation?"You may leave if uninterested, hungry, tired or afraid: leave true with empty speech. Otherwise leave false.\n":"This exchange is beginning. Give one brief response and set leave false.\n")+
-            "Personal relationship and retrieved evidence:\n"+c.SocialMemory+"\nMy recent sentences (do not repeat): "+c.RecentOwnSpeech+"\n"+c.SocialNovelty+"\n"+plan+"\n"+profile.SocialPrompt+"\nBody: small furry biped with paws and ears. Base factual claims on supplied evidence; do not invent physical abilities.\n"+$"Hunger {(int)c.Hunger}, energy {(int)c.Energy}. One short natural sentence, no more than 12 words and 100 characters.";
+            "Personal relationship and retrieved evidence:\n"+c.SocialMemory+"\nMy recent sentences (do not repeat): "+c.RecentOwnSpeech+"\n"+c.SocialNovelty+"\n"+plan+"\n"+profile.SocialPrompt+"\nBody: small furry biped with paws and ears. Base factual claims on supplied evidence; do not invent physical abilities.\n"+$"Hunger {(int)c.Hunger}, energy {(int)c.Energy}. One short natural sentence, no more than 12 words and 100 characters.":CompactSpeechPrompt(c,profile,people,plan,3,true);
         int initial=profile.EnableThinking?profile.MaxOutputTokens:Math.Min(96,profile.MaxOutputTokens);
-        return await RequestStructuredAsync(profile,"speech",initial,(budget,retry)=>new
+        object Body(int budget,bool retry)=>new
         {
             model=profile.ApiModelId,messages=new[]{new{role="system",content=ModelRequestPolicy.SystemInstruction(profile,"Reply complete JSON with speech, leave and to fields.")},new{role="user",content=prompt+(retry?"\nPrevious output was incomplete or malformed. Reply with the three JSON fields and a very short sentence.":"")}},
             temperature=retry?0:profile.Temperature,top_p=profile.TopP,max_tokens=budget,stream=false,reasoning_effort=profile.EnableThinking?"low":"none",enable_thinking=profile.EnableThinking,chat_template_kwargs=new{enable_thinking=profile.EnableThinking},
             response_format=new{type="json_schema",json_schema=new{name="frong_speech",strict=true,schema=new{type="object",properties=new{speech=new{type="string",minLength=c.ConversationMode&&c.CanLeaveConversation?0:1,maxLength=100},leave=new{type="boolean",@enum=c.ConversationMode&&c.CanLeaveConversation?new[]{false,true}:new[]{false}},to=new{type="string",@enum=recipients}},required=new[]{"speech","leave","to"},additionalProperties=false}}}
-        },content=>
+        };
+        if(!LegacyPromptsForEvaluation)
+        {
+            int context=_loadedContexts.GetValueOrDefault(profile.RegistryId,profile.ContextLength);
+            // Measure the actual transport-specific prompt (including direct JSON
+            // schema text), then remove complete optional records before allowing
+            // the existing policy to report a context-limited generation allowance.
+            int desired=initial+(profile.EnableThinking?profile.ReasoningTokenBudget:0);
+            int Estimate()=>ModelRequestPolicy.EstimatePromptTokens(ModelRequestPolicy.PromptText(ModelRequestPolicy.PrepareRequest(profile,Body(initial,true))));
+            for(int count=EvidenceLines(c).Length-1;count>=0&&Estimate()+desired>context;count--)prompt=CompactSpeechPrompt(c,profile,people,plan,count,true);
+            if(Estimate()+desired>context)prompt=CompactSpeechPrompt(c,profile,people,plan,0,false);
+        }
+        return await RequestStructuredAsync(profile,"speech",initial,Body,content=>
         {
             if(content.ValueKind!=JsonValueKind.Object||content.EnumerateObject().Count()!=3||!content.TryGetProperty("speech",out var speechValue)||speechValue.ValueKind!=JsonValueKind.String||!content.TryGetProperty("leave",out var leaveValue)||leaveValue.ValueKind is not(JsonValueKind.True or JsonValueKind.False)||!content.TryGetProperty("to",out var toValue)||toValue.ValueKind!=JsonValueKind.String)throw new ModelResponseException("InvalidResponse","speech","Expected string speech, boolean leave and string to fields.");
             string speech=speechValue.GetString()?.Trim()??"",to=toValue.GetString()??"";bool leave=leaveValue.GetBoolean();
+            if(speech.Contains("<think>",StringComparison.OrdinalIgnoreCase)||speech.Contains("</think>",StringComparison.OrdinalIgnoreCase)||speech.Contains("<|im_",StringComparison.OrdinalIgnoreCase))throw new ModelResponseException("InvalidSpeech","speech","Speech contains reasoning or template delimiters.");
             if(speech.Length>100)throw new ModelResponseException("InvalidSpeech","speech","Visible speech exceeds the 100 character limit.");
             if(!leave&&speech.Length<1)throw new ModelResponseException("InvalidSpeech","speech","A speaking response contains no visible speech.");
             if(leave&&(!c.ConversationMode||!c.CanLeaveConversation))throw new ModelResponseException("InvalidSpeech","speech","Leaving was not offered during the opening of this conversation.");
             if(!recipients.Contains(to))throw new ModelResponseException("UnavailableAction","speech","The model selected an unavailable speech recipient.");
             Guid? recipient=to=="all"?null:people[Array.IndexOf(recipients,to)-1].Id;return(speech,leave,recipient);
-        },token);
+        },token,c.RequestId);
     }
-    private async Task<T> RequestStructuredAsync<T>(ModelProfile profile,string stage,int initialBudget,Func<int,bool,object> body,Func<JsonElement,T> parse,CancellationToken token)
+    private async Task<T> RequestStructuredAsync<T>(ModelProfile profile,string stage,int initialBudget,Func<int,bool,object> body,Func<JsonElement,T> parse,CancellationToken token,Guid requestId)
     {
         int budget=initialBudget;
         for(int attempt=0;;attempt++)
         {
+            string? tracedPrompt=null,tracedSchema=null,tracedFinish=null,tracedVisible=null;
+            string tracedOutcome="not_dispatched";ModelRequestBudget? tracedBudget=null;
+            (long? Input,long? Output,long? Reasoning,long? Cached) tracedUsage=(null,null,null,null);
+            double? tracedMs=null;
             try
             {
                 var binding=_bindings[profile.RegistryId];
                 if(binding.Managed)await VerifyBoundProfileAsync(profile,token);
                 var preliminary=ModelRequestPolicy.PrepareRequest(profile,body(budget,attempt>0));
                 string promptText=ModelRequestPolicy.PromptText(preliminary);
+                if(EvaluationTrace!=null){tracedPrompt=promptText;tracedSchema=preliminary["response_format"]?.ToJsonString();}
                 var allowance=ModelRequestPolicy.Budget(profile,stage,promptText,budget,_loadedContexts.TryGetValue(profile.RegistryId,out int observedContext)?observedContext:null);
-                Volatile.Write(ref _lastRequestBudget,allowance);
+                tracedBudget=allowance;Volatile.Write(ref _lastRequestBudget,allowance);
                 if(allowance.ContextLimited)_warningReasons.AddOrUpdate("ContextLimitedAllowance",1,(_,count)=>count+1);
                 if(ModelRequestPolicy.ResponseModeFor(profile)=="prompt_json")_warningReasons.AddOrUpdate("PromptValidatedJsonTransport",1,(_,count)=>count+1);
                 if(ModelRequestPolicy.ResponseModeFor(profile)=="qwen_direct")_warningReasons.AddOrUpdate("DirectQwenTemplateTransport",1,(_,count)=>count+1);
                 var prepared=ModelRequestPolicy.PrepareRequest(profile,body(allowance.TotalTokenLimit,attempt>0));prepared["model"]=binding.InstanceId;
-                Interlocked.Increment(ref _httpRequests);
+                tracedOutcome="dispatched";Interlocked.Increment(ref _httpRequests);
                 using var deadline=CancellationTokenSource.CreateLinkedTokenSource(token);deadline.CancelAfter(TimeSpan.FromSeconds(profile.RequestTimeoutSeconds));
                 var httpTimer=Stopwatch.StartNew();
                 using var response=await _http.PostAsJsonAsync(profile.Endpoint.TrimEnd('/')+ModelRequestPolicy.RequestPath(profile),prepared,deadline.Token);
                 string payload=await response.Content.ReadAsStringAsync(deadline.Token);
-                Volatile.Write(ref _lastHttpLatency,httpTimer.Elapsed.TotalMilliseconds);Interlocked.Increment(ref _httpResponsesRead);
+                tracedMs=httpTimer.Elapsed.TotalMilliseconds;Volatile.Write(ref _lastHttpLatency,tracedMs.Value);Interlocked.Increment(ref _httpResponsesRead);
                 if(!response.IsSuccessStatusCode)
                 {
                     string message=payload;
@@ -283,7 +301,7 @@ public sealed partial class LocalInferenceProvider : IInferenceProvider,IInferen
                     throw new ModelResponseException(contextFailure?"ContextExceeded":"Http"+(int)response.StatusCode,stage,$"{profile.ApiModelId}: HTTP {(int)response.StatusCode} during {stage}: {message}"+(contextFailure?$" Estimated input {allowance.EstimatedPromptTokens}, generation {allowance.TotalTokenLimit}, loaded context {allowance.ContextLength}. Shorten input or increase the loaded model context.":""));
                 }
                 using var envelope=ParseJson(payload,stage);
-                var root=envelope.RootElement;RecordUsage(root);
+                var root=envelope.RootElement;RecordUsage(root);if(EvaluationTrace!=null)tracedUsage=ReadEvaluationUsage(root);
                 if(!profile.EnableThinking&&root.ValueKind==JsonValueKind.Object&&root.TryGetProperty("usage",out var used)&&used.ValueKind==JsonValueKind.Object&&used.TryGetProperty("completion_tokens_details",out var details)&&details.ValueKind==JsonValueKind.Object&&ReportedCount(details,"reasoning_tokens") is >0)_warningReasons.AddOrUpdate("BackendReasoningWhileDisabled",1,(_,count)=>count+1);
                 if(root.ValueKind!=JsonValueKind.Object)throw new ModelResponseException("InvalidResponse",stage,"Expected an object completion envelope.");
                 if(!root.TryGetProperty("model",out var model)||model.ValueKind!=JsonValueKind.String)throw new ModelResponseException("InvalidResponse",stage,"The server omitted the model identifier.");
@@ -292,6 +310,7 @@ public sealed partial class LocalInferenceProvider : IInferenceProvider,IInferen
                 var choice=choices[0];
                 if(choice.ValueKind!=JsonValueKind.Object)throw new ModelResponseException("InvalidResponse",stage,"Expected an object completion choice.");
                 if(!choice.TryGetProperty("finish_reason",out var finish)||finish.ValueKind!=JsonValueKind.String)throw new ModelResponseException("InvalidResponse",stage,"The completion has no finish reason.");
+                tracedFinish=finish.GetString();
                 if(finish.GetString()=="length")throw new ModelResponseException("TruncatedModelResponse",stage,profile.ApiModelId+": exhausted "+allowance.TotalTokenLimit+" total generation tokens (answer "+allowance.VisibleTokenAllowance+", reasoning "+allowance.ReasoningTokenAllowance+" of "+(profile.EnableThinking?profile.ReasoningTokenBudget:0)+" requested). Loaded context "+allowance.ContextLength+"; estimated input "+allowance.EstimatedPromptTokens+" tokens. "+(allowance.ContextLimited?"The loaded context reduced this request's allowance. Increase context and reload the model in Bionic. ":"")+(profile.EnableThinking?"The model did not finish within the combined limit; more room may help, but cannot guarantee it exits reasoning.":"Thinking was disabled in this request; check the host's effective reasoning setting if it still generated reasoning."));
                 if(finish.GetString()!="stop")throw new ModelResponseException("InvalidResponse",stage,"Unsupported completion finish reason: "+finish.GetString());
                 string visible;
@@ -299,19 +318,27 @@ public sealed partial class LocalInferenceProvider : IInferenceProvider,IInferen
                 {if(!choice.TryGetProperty("text",out var text)||text.ValueKind!=JsonValueKind.String)throw new ModelResponseException("InvalidResponse",stage,"The direct completion contains no visible text.");visible=text.GetString()??"";}
                 else
                 {if(!choice.TryGetProperty("message",out var message)||message.ValueKind!=JsonValueKind.Object||!message.TryGetProperty("content",out var content)||content.ValueKind!=JsonValueKind.String)throw new ModelResponseException("InvalidResponse",stage,"The completion contains no visible string content.");visible=content.GetString()??"";}
-                using var parsed=ParseJson(visible,stage);return parse(parsed.RootElement);
+                using var parsed=ParseJson(visible,stage);var result=parse(parsed.RootElement);
+                // Only validated visible JSON, never reasoning_content or a raw error payload.
+                if(EvaluationTrace!=null)tracedVisible=visible;tracedOutcome="validated";return result;
             }
             catch(ModelResponseException error)
             {
-                _responseFailures.AddOrUpdate(error.Category,1,(_,count)=>count+1);
+                tracedOutcome=error.Category;_responseFailures.AddOrUpdate(error.Category,1,(_,count)=>count+1);
                 bool retryable=error.Category=="InvalidJson"||(error.Category=="TruncatedModelResponse"&&budget<profile.MaxOutputTokens);
                 if(attempt>0||!retryable)throw;
                 Interlocked.Increment(ref _retries);budget=profile.MaxOutputTokens;await Task.Delay(100,token);
             }
             catch(OperationCanceledException)when(!token.IsCancellationRequested)
-            {throw new ModelResponseException("Timeout",stage,$"{profile.ApiModelId}: {stage} request exceeded {profile.RequestTimeoutSeconds} seconds. Thinking {(profile.EnableThinking?"on":"off")}; response mode {ModelRequestPolicy.ResponseModeFor(profile)}.");}
+            {tracedOutcome="Timeout";throw new ModelResponseException("Timeout",stage,$"{profile.ApiModelId}: {stage} request exceeded {profile.RequestTimeoutSeconds} seconds. Thinking {(profile.EnableThinking?"on":"off")}; response mode {ModelRequestPolicy.ResponseModeFor(profile)}.");}
             catch(HttpRequestException error)
-            {throw new ModelResponseException("ConnectionFailed",stage,$"{profile.ApiModelId}: API connection failed during {stage}: {error.Message}");}
+            {tracedOutcome="ConnectionFailed";throw new ModelResponseException("ConnectionFailed",stage,$"{profile.ApiModelId}: API connection failed during {stage}: {error.Message}");}
+            catch(OperationCanceledException){tracedOutcome="Cancelled";throw;}
+            catch(Exception){tracedOutcome="Other";throw;}
+            finally
+            {
+                EvaluationTrace?.Invoke(new(requestId,profile.RegistryId,stage,attempt+1,tracedPrompt,tracedSchema,tracedBudget,tracedFinish,tracedUsage.Input,tracedUsage.Output,tracedUsage.Reasoning,tracedUsage.Cached,tracedMs,tracedVisible,tracedOutcome));
+            }
         }
     }
     private static JsonDocument ParseJson(string content,string stage)

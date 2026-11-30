@@ -6,6 +6,7 @@ using Fronglet.Persistence;
 using Fronglet.Audio;
 
 if(args.Length==1&&args[0]=="--coda-review"){await CodaReviewChecks.RunAsync();return;}
+if(args.Length==4&&args[0] is "--p2-eval" or "--p2-eval-isolated"){await P2ConversationRun.RunAsync(args[1],args[2],args[3],args[0]=="--p2-eval-isolated");return;}
 
 if(args.Length==2&&args[0] is "--backend-smoke" or "--backend-smoke-isolated"){await BackendSmokeRun.RunAsync(args[1],args[0]=="--backend-smoke-isolated");return;}
 if(args.Length==2&&args[0] is "--six-frong" or "--six-frong-fast"){await SixFrongRun.RunAsync(args[1],args[0]=="--six-frong-fast");return;}
@@ -201,6 +202,7 @@ GameplayChecks.Run(Check);
 MotionChecks.Run(Check);
 AwarenessChecks.Run(Check);
 await SocialCognitionChecks.RunAsync(Check);
+await P2ConversationChecks.RunAsync(Check);
 await ObservationReviewChecks.RunAsync(Check);
 PerceptionKnowledgeChecks.Run(Check);
 EconomyChecks.Run(Check);

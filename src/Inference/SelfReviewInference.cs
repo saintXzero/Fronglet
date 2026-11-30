@@ -13,6 +13,6 @@ public sealed partial class LocalInferenceProvider
         {
             if(json.ValueKind!=JsonValueKind.Object||json.EnumerateObject().Count()!=2||!json.TryGetProperty("goal",out var goal)||goal.ValueKind!=JsonValueKind.String||!goals.Contains(goal.GetString())||!json.TryGetProperty("summary",out var summary)||summary.ValueKind!=JsonValueKind.String||summary.GetString() is not{Length:>0 and <=160})throw new ModelResponseException("InvalidSelfReview","meditation","Expected one offered goal and a short visible summary.");
             return new Decision("reflect",c.Position,"Reviewing my memories.",ReflectionSummary:summary.GetString(),ReflectionGoal:goal.GetString());
-        },token);return result;
+        },token,c.RequestId);return result;
     }
 }
