@@ -266,7 +266,7 @@ public static class CommunicationBenchmark
         return results.ToArray();
     }
 
-    internal static async Task SampleGpuAsync(Stopwatch timer, ConcurrentBag<GpuSample> samples, ConcurrentBag<string> errors, CancellationToken token)
+    internal static async Task SampleGpuAsync(Stopwatch timer, ConcurrentBag<GpuSample> samples, ConcurrentBag<string> errors, CancellationToken token,int sampleIntervalMs=250)
     {
         while (!token.IsCancellationRequested)
         {
@@ -297,7 +297,7 @@ public static class CommunicationBenchmark
             }
             catch (Exception e) when (e is System.ComponentModel.Win32Exception or InvalidOperationException or IOException)
             { errors.Add("nvidia-smi unavailable (" + e.GetType().Name + ")."); return; }
-            try { await Task.Delay(250, token).ConfigureAwait(false); } catch (OperationCanceledException) { return; }
+            try { await Task.Delay(sampleIntervalMs, token).ConfigureAwait(false); } catch (OperationCanceledException) { return; }
         }
     }
 

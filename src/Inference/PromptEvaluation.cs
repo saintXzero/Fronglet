@@ -4,7 +4,7 @@ namespace Fronglet.Inference;
 
 // Explicit opt-in local evaluation only. Never part of game saves, normal logs,
 // reports or developer telemetry. Prompt text can contain private owner guidance.
-internal sealed record PromptAttempt(Guid RequestId,string Profile,string Stage,int Attempt,string? Prompt,string? Schema,ModelRequestBudget? Budget,string? FinishReason,long? InputTokens,long? OutputTokens,long? ReasoningTokens,long? CachedInputTokens,double? HttpMilliseconds,string? VisibleJson,string Outcome);
+internal sealed record PromptAttempt(Guid RequestId,string Profile,string Stage,int Attempt,string? Prompt,string? Schema,ModelRequestBudget? Budget,string? FinishReason,long? InputTokens,long? OutputTokens,long? ReasoningTokens,long? CachedInputTokens,double? HttpMilliseconds,string? VisibleJson,string Outcome,bool WasDispatched=false,double? AttemptMilliseconds=null);
 public sealed partial class LocalInferenceProvider
 {
     internal Action<PromptAttempt>? EvaluationTrace {get;init;}

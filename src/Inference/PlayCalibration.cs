@@ -57,7 +57,7 @@ public static class PlayCalibration
                 token.ThrowIfCancellationRequested();int concurrent=name=="fast"?6:name=="normal"?4:2;int talkers=name=="slow"?10:12;
                 concurrent=Math.Min(concurrent,Math.Max(2,responsive));
                 if(gpu.Any(g=>g.UsedMemoryMiB.HasValue&&g.TotalMemoryMiB>0&&g.UsedMemoryMiB/g.TotalMemoryMiB>.88))concurrent=Math.Min(concurrent,2);
-                concurrent=Math.Min(concurrent,Math.Max(1,guarded.Sum(p=>p.ConcurrencyLimit)));
+                concurrent=Math.Max(2,Math.Min(concurrent,guarded.Sum(p=>p.ConcurrencyLimit)));
                 var minds=new CognitionTuning{Preset=name,ActiveTalkers=talkers,InferencePermits=concurrent,RetrievedMemories=name=="slow"?8:name=="normal"?5:2,MemoryCharacters=name=="slow"?2000:name=="normal"?1400:700,RoutineInterval=name=="slow"?4:name=="normal"?6:10,Planning=name=="slow"?"social":name=="normal"?"important":"off",MeditationInterval=name=="slow"?90:name=="normal"?150:240,MeditationCharacters=name=="slow"?3000:name=="normal"?2200:1600};
                 var selected=guarded.Select(p=>p with{EnableThinking=name=="slow"&&thinking.Any(t=>t.RegistryId==p.RegistryId&&t.Completed&&t.ReasoningObserved),ReasoningTokenBudget=name=="slow"?512:0,MaxOutputTokens=name=="slow"?128:name=="normal"?96:64,ConcurrencyLimit=Math.Min(p.ConcurrencyLimit,concurrent)}).ToArray();
                 // Start small, then measure the actual queued target rather than extrapolating.

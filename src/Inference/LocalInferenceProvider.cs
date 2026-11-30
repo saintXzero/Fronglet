@@ -272,7 +272,7 @@ public sealed partial class LocalInferenceProvider : IInferenceProvider,IInferen
             string? tracedPrompt=null,tracedSchema=null,tracedFinish=null,tracedVisible=null;
             string tracedOutcome="not_dispatched";ModelRequestBudget? tracedBudget=null;
             (long? Input,long? Output,long? Reasoning,long? Cached) tracedUsage=(null,null,null,null);
-            double? tracedMs=null;
+            double? tracedMs=null;bool dispatched=false,httpActive=false;Stopwatch? attemptTimer=null;
             try
             {
                 var binding=_bindings[profile.RegistryId];
@@ -282,15 +282,15 @@ public sealed partial class LocalInferenceProvider : IInferenceProvider,IInferen
                 if(EvaluationTrace!=null){tracedPrompt=promptText;tracedSchema=preliminary["response_format"]?.ToJsonString();}
                 var allowance=ModelRequestPolicy.Budget(profile,stage,promptText,budget,_loadedContexts.TryGetValue(profile.RegistryId,out int observedContext)?observedContext:null);
                 tracedBudget=allowance;Volatile.Write(ref _lastRequestBudget,allowance);
-                if(allowance.ContextLimited)_warningReasons.AddOrUpdate("ContextLimitedAllowance",1,(_,count)=>count+1);
+                if(allowance.ContextLimited){_warningReasons.AddOrUpdate("ContextLimitedAllowance",1,(_,count)=>count+1);if(RequireFullAllowance)throw new ModelResponseException("ContextBudget",stage,"Observed or configured context cannot fit this task and requested reasoning allowance without reduction. Edit settings or explicitly load a larger context.");}
                 if(ModelRequestPolicy.ResponseModeFor(profile)=="prompt_json")_warningReasons.AddOrUpdate("PromptValidatedJsonTransport",1,(_,count)=>count+1);
                 if(ModelRequestPolicy.ResponseModeFor(profile)=="qwen_direct")_warningReasons.AddOrUpdate("DirectQwenTemplateTransport",1,(_,count)=>count+1);
                 var prepared=ModelRequestPolicy.PrepareRequest(profile,body(allowance.TotalTokenLimit,attempt>0));prepared["model"]=binding.InstanceId;
-                tracedOutcome="dispatched";Interlocked.Increment(ref _httpRequests);
+                tracedOutcome="dispatched";Interlocked.Increment(ref _httpRequests);dispatched=httpActive=true;attemptTimer=Stopwatch.StartNew();BeginLabHttp(profile.RegistryId);
                 using var deadline=CancellationTokenSource.CreateLinkedTokenSource(token);deadline.CancelAfter(TimeSpan.FromSeconds(profile.RequestTimeoutSeconds));
                 var httpTimer=Stopwatch.StartNew();
                 using var response=await _http.PostAsJsonAsync(profile.Endpoint.TrimEnd('/')+ModelRequestPolicy.RequestPath(profile),prepared,deadline.Token);
-                string payload=await response.Content.ReadAsStringAsync(deadline.Token);
+                string payload=await response.Content.ReadAsStringAsync(deadline.Token);EndLabHttp(profile.RegistryId);httpActive=false;
                 tracedMs=httpTimer.Elapsed.TotalMilliseconds;Volatile.Write(ref _lastHttpLatency,tracedMs.Value);Interlocked.Increment(ref _httpResponsesRead);
                 if(!response.IsSuccessStatusCode)
                 {
@@ -298,7 +298,8 @@ public sealed partial class LocalInferenceProvider : IInferenceProvider,IInferen
                     try{using var failure=JsonDocument.Parse(payload);var errorRoot=failure.RootElement;if(errorRoot.ValueKind==JsonValueKind.Object){if(errorRoot.TryGetProperty("error",out var error))message=error.ValueKind==JsonValueKind.String?error.GetString()??"":error.ValueKind==JsonValueKind.Object&&error.TryGetProperty("message",out var description)&&description.ValueKind==JsonValueKind.String?description.GetString()??"":payload;else if(errorRoot.TryGetProperty("message",out var description)&&description.ValueKind==JsonValueKind.String)message=description.GetString()??"";}}catch(JsonException){}
                     message=message.Replace('\r',' ').Replace('\n',' ');if(message.Length>400)message=message[..400];if(string.IsNullOrWhiteSpace(message))message=response.ReasonPhrase??"No server explanation.";
                     bool contextFailure=message.Contains("context",StringComparison.OrdinalIgnoreCase)&&(message.Contains("exceed",StringComparison.OrdinalIgnoreCase)||message.Contains("too long",StringComparison.OrdinalIgnoreCase));
-                    throw new ModelResponseException(contextFailure?"ContextExceeded":"Http"+(int)response.StatusCode,stage,$"{profile.ApiModelId}: HTTP {(int)response.StatusCode} during {stage}: {message}"+(contextFailure?$" Estimated input {allowance.EstimatedPromptTokens}, generation {allowance.TotalTokenLimit}, loaded context {allowance.ContextLength}. Shorten input or increase the loaded model context.":""));
+                    bool kvFailure=message.Contains("KV",StringComparison.OrdinalIgnoreCase)&&(message.Contains("allocat",StringComparison.OrdinalIgnoreCase)||message.Contains("space",StringComparison.OrdinalIgnoreCase));
+                    throw new ModelResponseException(kvFailure?"KvCapacity":contextFailure?"ContextExceeded":"Http"+(int)response.StatusCode,stage,$"{profile.ApiModelId}: HTTP {(int)response.StatusCode} during {stage}: {message}"+(contextFailure?$" Estimated input {allowance.EstimatedPromptTokens}, generation {allowance.TotalTokenLimit}, loaded context {allowance.ContextLength}. Shorten input or increase the loaded model context.":""));
                 }
                 using var envelope=ParseJson(payload,stage);
                 var root=envelope.RootElement;RecordUsage(root);if(EvaluationTrace!=null)tracedUsage=ReadEvaluationUsage(root);
@@ -324,7 +325,7 @@ public sealed partial class LocalInferenceProvider : IInferenceProvider,IInferen
             }
             catch(ModelResponseException error)
             {
-                tracedOutcome=error.Category;_responseFailures.AddOrUpdate(error.Category,1,(_,count)=>count+1);
+                if(httpActive){EndLabHttp(profile.RegistryId);httpActive=false;}tracedOutcome=error.Category;_responseFailures.AddOrUpdate(error.Category,1,(_,count)=>count+1);
                 bool retryable=error.Category=="InvalidJson"||(error.Category=="TruncatedModelResponse"&&budget<profile.MaxOutputTokens);
                 if(attempt>0||!retryable)throw;
                 Interlocked.Increment(ref _retries);budget=profile.MaxOutputTokens;await Task.Delay(100,token);
@@ -337,7 +338,8 @@ public sealed partial class LocalInferenceProvider : IInferenceProvider,IInferen
             catch(Exception){tracedOutcome="Other";throw;}
             finally
             {
-                EvaluationTrace?.Invoke(new(requestId,profile.RegistryId,stage,attempt+1,tracedPrompt,tracedSchema,tracedBudget,tracedFinish,tracedUsage.Input,tracedUsage.Output,tracedUsage.Reasoning,tracedUsage.Cached,tracedMs,tracedVisible,tracedOutcome));
+                if(httpActive)EndLabHttp(profile.RegistryId);
+                EvaluationTrace?.Invoke(new(requestId,profile.RegistryId,stage,attempt+1,tracedPrompt,tracedSchema,tracedBudget,tracedFinish,tracedUsage.Input,tracedUsage.Output,tracedUsage.Reasoning,tracedUsage.Cached,tracedMs,tracedVisible,tracedOutcome,dispatched,attemptTimer?.Elapsed.TotalMilliseconds));
             }
         }
     }

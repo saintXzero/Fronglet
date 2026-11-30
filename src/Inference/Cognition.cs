@@ -76,6 +76,9 @@ public sealed class CognitionScheduler : IAsyncDisposable
     private Task? _shutdownCancellation;
     private int _disposed;
     private int _active,_used;
+    private int _peakPermits,_peakPending;
+    public int PeakPermits{get{lock(_gate)return _peakPermits;}}
+    public int PeakPending{get{lock(_gate)return _peakPending;}}
     public string RequestStage(Guid requestId)=>_executing.ContainsKey(requestId)?_providerActivity?.RequestStage(requestId)??"generating":"queued";
     public int Pending {get{lock(_gate)return _queue.Count;}}
     public int Active {get{lock(_gate)return _active;}}
@@ -121,7 +124,7 @@ public sealed class CognitionScheduler : IAsyncDisposable
                         if(PermitLimit-_used<e.Weight)break;
                         IDisposable? model=_admission?.TryReserveModel(e.Context);
                         if(_admission!=null&&model==null)continue;
-                        _queue.Remove(e);_used+=e.Weight;_active++;_executing[e.Context.RequestId]=0;
+                        _queue.Remove(e);_used+=e.Weight;_peakPermits=Math.Max(_peakPermits,_used);_active++;_executing[e.Context.RequestId]=0;
                         e.ActiveStop=CancellationTokenSource.CreateLinkedTokenSource(_stop.Token);_running[e.Context.RequestId]=e;
                         long admitted=Stopwatch.GetTimestamp();_ = Task.Run(()=>ExecuteAsync(e,model,admitted));
                     }
@@ -178,7 +181,7 @@ public sealed class CognitionScheduler : IAsyncDisposable
         lock(_gate)
         {
             if(_closing||_queue.Count>=_capacity||_actors.Count>=_capacity+PermitLimit||context.MeditationMode&&PermitLimit<2||_actors.Contains(context.CreatureId)||_requests.Contains(context.RequestId))return false;
-            _actors.Add(context.CreatureId);_requests.Add(context.RequestId);_queue.Add(new(context));return true;
+            _actors.Add(context.CreatureId);_requests.Add(context.RequestId);_queue.Add(new(context));_peakPending=Math.Max(_peakPending,_queue.Count);return true;
         }
     }
     public bool TryTake(out DecisionResult? result)
