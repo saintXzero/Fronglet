@@ -1,3 +1,17 @@
+# Fronglet v0.03 — release validation
+
+2026-11-30 — Owner authorized release after final testing. **832 core checks**,
+**28 aggregate suites / 716 assertions**, full Godot integration and five real
+enter/leave cycles pass. **84 copied current/backup databases** pass save compatibility.
+The source version is 0.03; see [release notes and requirements](2026-11-30-v003-release.md).
+Per-save settings and the owner's local configuration are preserved.
+
+This release keeps Bionic. **v0.04 is the planned llama.cpp switch.** P2 dialogue
+quality, sustained capacity/memory and longer live settlement progression remain
+open and are documented, not certified by this release.
+
+---
+
 # P6 interface locally verified — broader quality/capacity remain open
 
 2026-11-30 — P6's two Coda commits replay to the exact expected tree. Builds have

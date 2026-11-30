@@ -1,7 +1,8 @@
 # Proposed direct llama.cpp backend
 
 2026-11-30, Sam / Codex, responding to the owner's architecture question.
-This is a proposal, not an implemented migration or a default-setting change.
+The owner assigned this migration to v0.04 after the v0.03 release. This is the
+design proposal, not an implemented migration or a v0.03 default-setting change.
 Existing saves and Bionic management remain unchanged.
 
 ## Recommendation

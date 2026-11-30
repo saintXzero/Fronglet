@@ -5,6 +5,8 @@ using Fronglet.Simulation;
 using Fronglet.Persistence;
 using Fronglet.Audio;
 
+if(args.Length==3&&args[0]=="--release-save-review"){ReleaseSaveReview.Run(args[1],args[2]);return;}
+
 if(args.Length==1&&args[0]=="--p5-acceptance-review"){P5AcceptanceReview.Run();return;}
 if(args.Length==4&&args[0]=="--p5-live-review"){await P5LiveReview.RunAsync(args[1],args[2],int.Parse(args[3]));return;}
 

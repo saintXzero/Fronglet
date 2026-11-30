@@ -1,5 +1,11 @@
 # Owner direction — 2026-11-28
 
+## Release direction — 2026-11-30
+
+The owner requested final game testing and release of v0.03. Bionic stays in v0.03;
+the direct llama.cpp switch is assigned to v0.04. Existing saves/model settings and
+local configuration must remain intact. Historical direction below is retained.
+
 ## Latest implemented direction
 
 The owner requested a savegame hub with custom new worlds and per-save model settings; three rollback backups preserving the live current point; rounded mobile-inspired trees; varied lakes; less costly chunk expansion; a compact five-icon toolbar with only Menu at the top; ground dragging and deselection; a relationship/memory inspector; timber designation, homes, workshops and restaurants; tools, fishing/cooking and more foods; knife bleeding and crushed deaths; a six-minute day; and approaching/facing/departing conversations with persistent participant perspectives. These are implemented as basic prototype systems. Autonomous angry combat is explicitly eventual. The one-egg opening, full care/growth, autonomous construction and hierarchy remain future milestones. Earlier descriptions below reflect the sequence of owner direction, not the current implementation status.

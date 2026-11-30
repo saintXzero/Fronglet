@@ -1,5 +1,17 @@
 # Known issues and remaining work
 
+## Current v0.03 release limits
+
+- This is a Windows source/prototype release requiring Godot .NET, .NET 11, Bionic and local models. The direct llama.cpp switch is planned for v0.04.
+- General small-model dialogue quality, long-run memory and sustained/Thinking capacity remain unverified. Short samples are not safe population guarantees; invalid/stale decisions are rejected.
+- Controlled finite hall/house completion passes, but neither hall finished in the short live adoption sample. Longer autonomous settlement completion and project recovery need playtesting.
+- Props/walls do not yet provide complete solid routing/visibility collision. Reproduction, angry combat, gates, speaking platforms and political systems remain future work.
+- Wider manual DPI/native interaction and subjective audio playtesting remain useful. Source-image export warnings persist; no standalone packaged export is claimed.
+
+See [v0.03 release evidence](../reports/2026-11-30-v003-release.md). The dated implementation notes below describe their original review stage and may mention blockers subsequently repaired.
+
+## Historical validation notes
+
 - P6 interface is locally verified: 832 core checks, 28 aggregate suites, two native viewport sizes, parsed keyboard input and save/rollback/exit/drain paths pass. See [P6 review](../reports/2026-11-30-coda-p6-runtime-review.md). Wider manual DPI/input QA, P2 semantic quality, longer P5 live completion, sustained capacity and memory behavior remain open. Direct llama.cpp is a proposal, not a migrated or benchmarked backend. No v0.03 release yet.
 
 
