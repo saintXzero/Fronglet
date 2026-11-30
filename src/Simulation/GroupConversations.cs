@@ -84,6 +84,7 @@ public sealed partial class SimulationWorld
         "conversation inactivity"=>"inactivity",
         "conversation watchdog"=>"watchdog",
         "inference timeout"=>"inference_timeout",
+        "inference queue expired"=>"queue_expired",
         "invalid model response"=>"invalid_response",
         "inference unavailable"=>"backend_failure",
         "accepted output ceiling"=>"output_ceiling",
@@ -192,7 +193,7 @@ public sealed partial class SimulationWorld
     private void ConversationFailure(ConversationState session,string error)
     {
         session.ReservedRequestId=null;session.RequestStage="selecting";session.ConsecutiveFailures++;
-        string cause=error=="Timeout"?"inference timeout":(error is "ConnectionFailed" or "Cancelled" or "ContextExceeded")||error.StartsWith("Http",StringComparison.Ordinal)?"inference unavailable":"invalid model response";
+        string cause=error=="QueueExpired"?"inference queue expired":error=="Timeout"?"inference timeout":(error is "ConnectionFailed" or "Cancelled" or "ContextExceeded" or "ContextBudget" or "MissingInstance")||error.StartsWith("Http",StringComparison.Ordinal)?"inference unavailable":"invalid model response";
         TraceConversation(session,session.NextSpeakerId,ConversationCause(cause));
         if(session.ConsecutiveFailures>=2)EndConversation(session,cause);
         else {session.ComprehensionRemaining=2;session.IdleAge=0;session.NextTurnAt=Time;}

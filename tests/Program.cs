@@ -73,7 +73,8 @@ var blocked = new BlockingProvider();
 var bounded = new CognitionScheduler(blocked, 1, 1);
 Check(bounded.TryEnqueue(context), "bounded queue accepts first item");
 await blocked.Entered.Task.WaitAsync(TimeSpan.FromSeconds(2));
-Check(bounded.TryEnqueue(context with { RequestId = Guid.NewGuid() }) && !bounded.TryEnqueue(context with { RequestId = Guid.NewGuid() }), "backpressure rejects overflow without blocking");
+Check(!bounded.TryEnqueue(context with { RequestId = Guid.NewGuid() }), "scheduler refuses duplicate outstanding actor work");
+Check(bounded.TryEnqueue(context with { CreatureId=Guid.NewGuid(),RequestId = Guid.NewGuid() }) && !bounded.TryEnqueue(context with { CreatureId=Guid.NewGuid(),RequestId = Guid.NewGuid() }), "backpressure rejects overflow without blocking");
 var stop = Stopwatch.StartNew(); await bounded.DisposeAsync();
 Check(stop.Elapsed < TimeSpan.FromSeconds(2), "cancellation stops in-flight work");
 

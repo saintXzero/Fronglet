@@ -324,6 +324,7 @@ public sealed partial class SimulationWorld
     }
     public int QueueDecisions(CognitionScheduler scheduler)
     {
+        scheduler.CancelObsolete(Creatures.Where(f=>!f.IsDead&&!f.Held&&f.PendingRequest.HasValue).Select(f=>f.PendingRequest!.Value).ToHashSet());
         int count = 0;
         foreach (var f in Creatures.OrderByDescending(f=>f.Hunger>80||f.Energy<20?3:ConversationReadySpeaker(f.Id)?2:1).ThenBy(f=>f.NextDecision))
         {
@@ -343,7 +344,7 @@ public sealed partial class SimulationWorld
             if(IsWorkingAction(f.Action))continue;
             if (f.Held || f.PendingRequest != null || f.NextDecision > Time || f.Action == "sleep" || (f.Action == "eat" && f.Hunger > 5) || (f.Action=="explore" && f.Route.Count>0 && f.Hunger<65)) continue;
             var context = Capture(f);
-            if (!scheduler.TryEnqueue(context)) break;
+            if (!scheduler.TryEnqueue(context)) continue;
             f.PendingRequest = context.RequestId;
             f.NextDecision = Time + Math.Max(Settings.DecisionIntervalSeconds,Settings.Minds.RoutineInterval); count++;
         }
