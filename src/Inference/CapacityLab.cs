@@ -11,16 +11,17 @@ public sealed record CapacityLabRequest(string Mode,int Ground,int Sun,float Acc
     public int Population=>Ground+Sun;
     public void Validate(NamedModelSetup setup)
     {
-        if(Mode is not("quick" or "extended" or "soak")||Ground<0||Sun<0||Ground>40||Sun>40||Population>40||!float.IsFinite(Acceleration)||Acceleration is <.25f or >4||SoakMinutes is <30 or >120||Seed<0)throw new InvalidDataException("Invalid laboratory workload (0–40 actors, .25–4x, 30–120 minute soak).");
+        if(Mode is not("quick" or "extended" or "soak" or "settlement")||Ground<0||Sun<0||Ground>40||Sun>40||Population>40||!float.IsFinite(Acceleration)||Acceleration is <.25f or >4||SoakMinutes is <30 or >120||Seed<0)throw new InvalidDataException("Invalid laboratory workload (0–40 actors, .25–4x, 30–120 minute soak).");
         if(Ground>setup.Profiles[0].MaxFrongs||Sun>setup.Profiles[1].MaxFrongs)throw new InvalidDataException("Requested mix exceeds a selected species cap.");
         if(Population==0&&Mode!="quick")throw new InvalidDataException("Zero living actors support readiness only, not a population test.");
     }
 }
 public sealed record LabProgress(string Stage,double WallSeconds,double SimSeconds,int Received,int Accepted,int Pending,int Permits,string Detail);
 public sealed record LabStageReport(string Name,string Preset,int PlannedGround,int PlannedSun,int InitialGround,int InitialSun,int FinalLiving,double PlannedSeconds,double WallSeconds,double SimulationSeconds,float Acceleration,int PermitLimit,int PeakPermits,int PeakPending,int PeakTalkers,double? SampledPermitUtilization,int PeakHttp,IReadOnlyDictionary<string,int> PeakHttpByProfile,
-    RequestedModelSettings[] Requested,CognitionTuning Minds,float DecisionIntervalSeconds,int MaxConversationParticipants,RuntimeBindingObservation[] Observed,string Fingerprint,LabModelMetrics[] Metrics,LabMemorySample[] Memory,GpuSample[] Gpu,string[] GpuStatus,long? PostWarmupPrivateDelta,int Checkpoints,string? Error,bool Completed,double AdmissionCooldownSeconds=0);
+    RequestedModelSettings[] Requested,CognitionTuning Minds,float DecisionIntervalSeconds,int MaxConversationParticipants,RuntimeBindingObservation[] Observed,string Fingerprint,LabModelMetrics[] Metrics,LabMemorySample[] Memory,GpuSample[] Gpu,string[] GpuStatus,long? PostWarmupPrivateDelta,int Checkpoints,string? Error,bool Completed,double AdmissionCooldownSeconds=0,SettlementEvaluationReport? Settlement=null);
 public sealed record LabRecommendation(string Name,bool Eligible,string Reason,string? TestedFingerprint,CognitionTuning? Minds);
 public sealed record CapacityLabReport(DateTimeOffset StartedUtc,CapacityLabRequest Workload,string SetupName,string SetupFingerprint,PreflightReport? Preflight,double ColdAndReadinessSeconds,LabStageReport[] Stages,LabModelMetrics[] Overall,LabRecommendation[] Recommendations,string? Error,string Cleanup,bool Canceled,PcObservation Pc,string Interpretation);
+public sealed record SettlementEvaluationReport(IReadOnlyDictionary<string,long> ReceivedOffers,IReadOnlyDictionary<string,long> AcceptedGoals,SettlementTotals? InitialTimber,SettlementTotals? FinalTimber,long? UnexplainedTimberDelta,ConstructionSite[] Sites,int HallBeds,int OccupiedHallBeds,int HallFoodPortions,string Interpretation,IReadOnlyDictionary<string,long>? EventCounts=null,SettlementEvent[]? RecentEvents=null);
 internal sealed record LabStage(string Name,NamedModelSetup Setup,int Ground,int Sun,double Seconds,string? SkipReason=null);
 
 /// <summary>One engine-independent run. Owns the exclusive workload lock and
@@ -57,6 +58,7 @@ public sealed class CapacityLabSession
             string? skip=ground>s.Profiles[0].MaxFrongs||sun>s.Profiles[1].MaxFrongs?"Stage mix exceeds selected species caps; not measured.":null;
             stages.Add(new(name,s,ground,sun,seconds,skip));
         }
+        if(request.Mode=="settlement"){Add("settlement adoption",setup,request.Population,Math.Max(180,request.SoakMinutes*60));return stages.ToArray();}
         if(request.Mode=="soak"){Add("soak selected setup",setup,request.Population,request.SoakMinutes*60);return stages.ToArray();}
         // A lower client limit is an explicit test candidate, never a backend reload.
         var low=setup with{Profiles=setup.Profiles.Select(p=>p with{BackendParallelPredictions=p.RequestedBackendParallel,ConcurrencyLimit=1}).ToArray(),Minds=setup.Minds with{InferencePermits=2}};
@@ -66,7 +68,7 @@ public sealed class CapacityLabSession
         foreach(string name in new[]{"fast","normal","slow"})Add("sustained candidate "+name,Preset(setup,name),request.Population,120);
         return stages.ToArray();
     }
-    internal static SimulationWorld CreateWorld(LabStage stage,int seed)
+    internal static SimulationWorld CreateWorld(LabStage stage,int seed,bool settlement=false)
     {
         int population=stage.Ground+stage.Sun;if(population<1)throw new InvalidOperationException("No actors for representative simulation.");
         var s=stage.Setup;var world=new SimulationWorld(new(){Mode="real",Seed=seed,PopulationCap=population,InitialPopulation=population,GroundPopulationCap=stage.Ground,SunPopulationCap=stage.Sun,Minds=s.Minds,DecisionIntervalSeconds=s.DecisionIntervalSeconds,MaxConversationParticipants=s.MaxConversationParticipants,StartingHunger=25,StartingEnergy=85,AutosaveEnabled=false});
@@ -78,7 +80,7 @@ public sealed class CapacityLabSession
             var f=world.Creatures[i];f.NextDecision=i*.13;f.Hunger=i%7==0?72:i%5==0?50:20;f.Energy=i%9==0?23:85;f.NextMeditation=world.Time+8+i%6*3;
             if(i%4==0)world.PlaceFood(world.FindLand(f.Position+new Vector2(18,0)));
         }
-        foreach(var tree in world.Props.Where(p=>p.Kind=="tree").OrderBy(p=>Vector2.DistanceSquared(p.Position,new Vector2(790,500))).Take(6))world.DesignateTree(tree.Id);
+        if(!settlement)foreach(var tree in world.Props.Where(p=>p.Kind=="tree").OrderBy(p=>Vector2.DistanceSquared(p.Position,new Vector2(790,500))).Take(6))world.DesignateTree(tree.Id);
         return world;
     }
     public async Task<CapacityLabReport> RunAsync(NamedModelSetup input,CapacityLabRequest request,string privateScratchDirectory,IProgress<LabProgress>? progress,CancellationToken token)
@@ -122,6 +124,8 @@ public sealed class CapacityLabSession
         using var sampleStop=new CancellationTokenSource();Task? sampleTask=null;SimulationWorld? world=null;LocalInferenceProvider? provider=null;RuntimeBindingObservation[] observed=[];BackendModelObservation[] backend=[];
         int initialGround=0,initialSun=0,peakPermits=0,peakPending=0,peakTalkers=0,checkpoints=0,received=0,accepted=0;double nextSample=0,nextCheckpoint=300,lastTick=0,accumulator=0,permitWork=0,sampledSeconds=0,cooldownSeconds=0;bool complete=false;string? error=stage.SkipReason;
         var queued=new Dictionary<Guid,long>();string? temp=null;
+        bool settlement=request.Mode=="settlement";SettlementTotals? initialTimber=null;
+        var offersSeen=new Dictionary<string,long>();var goalsAccepted=new Dictionary<string,long>();
         void CapturePeaks(){if(_scheduler!=null){peakPermits=Math.Max(peakPermits,_scheduler.PeakPermits);peakPending=Math.Max(peakPending,_scheduler.PeakPending);}}
         void Consume(bool afterWindow=false)
         {
@@ -130,6 +134,12 @@ public sealed class CapacityLabSession
             {
                 double? reaction=queued.Remove(result.Context.RequestId,out long at)?Stopwatch.GetElapsedTime(at).TotalMilliseconds:null;
                 bool applied=!afterWindow&&world.Apply(result);string outcome=afterWindow?"drained":world.CognitionDiagnostics.LastOrDefault()?.Outcome??"unknown";
+                if(settlement&&!afterWindow&&result.Context.SettlementOffers is {} offers)
+                {
+                    foreach(var offer in offers)offersSeen[offer.Action]=offersSeen.GetValueOrDefault(offer.Action)+1;
+                    if(applied&&result.Decision.Action.StartsWith("settle",StringComparison.Ordinal)&&int.TryParse(result.Decision.Action[6..],out int choice)&&choice>=0&&choice<offers.Count)
+                        goalsAccepted[offers[choice].Action]=goalsAccepted.GetValueOrDefault(offers[choice].Action)+1;
+                }
                 metrics.Decision(result,applied,outcome,reaction,afterWindow);all.Decision(result,applied,outcome,reaction,afterWindow);if(!afterWindow){received++;if(applied)accepted++;}
             }
         }
@@ -158,7 +168,7 @@ public sealed class CapacityLabSession
                 finally{cooldownSeconds=cooldownWatch.Elapsed.TotalSeconds;}
                 foreach(var actual in observed.Where(o=>(o.RegistryId=="ground-default"?stage.Ground:stage.Sun)>0))
                     if(actual.ContextLength is int context&&context<setup.Profiles.Single(p=>p.RegistryId==actual.RegistryId).ContextLength)throw new ModelResponseException("ContextMismatch","stage","Observed context below exact requested setup; no stage inference dispatched.");
-                world=CreateWorld(stage,request.Seed);initialGround=world.Creatures.Count(f=>f.Species=="ground");initialSun=world.Creatures.Count(f=>f.Species=="sun");_scheduler=NewScheduler();
+                world=CreateWorld(stage,request.Seed,settlement);if(settlement)initialTimber=world.TimberTotals();initialGround=world.Creatures.Count(f=>f.Species=="ground");initialSun=world.Creatures.Count(f=>f.Species=="sun");_scheduler=NewScheduler();
                 timer.Start();if(!_runtime.Synthetic)sampleTask=CommunicationBenchmark.SampleGpuAsync(timer,gpu,gpuErrors,sampleStop.Token,1000);else gpuErrors.Add("Synthetic fixture; no GPU measurement.");
                 while(timer.Elapsed.TotalSeconds<stage.Seconds)
                 {
@@ -198,7 +208,15 @@ public sealed class CapacityLabSession
         var gpuRows=gpu.OrderBy(g=>g.ElapsedSeconds).ToArray();var warm=memory.Where(m=>m.WallSeconds>=30&&m.Game.PrivateBytes.HasValue).ToArray();long? growth=warm.Length>=2?warm[^1].Game.PrivateBytes!.Value-warm[0].Game.PrivateBytes!.Value:null;
         if(provider!=null){observed=provider.ObserveBindings();backend=provider.EffectiveBackend.ToArray();}
         string fingerprint=SetupFingerprint.Compute(setup.Profiles,minds,new{setup.DecisionIntervalSeconds,setup.MaxConversationParticipants,stage.Ground,stage.Sun,stage.Seconds,request.Acceleration,request.Seed,Kind="lab-v1",ResourceKeys=observed.Select(o=>o.ResourceKey).ToArray(),Gpu=gpuRows.Select(g=>new{g.Index,g.Name,g.TotalMemoryMiB}).Distinct().OrderBy(g=>g.Index).ToArray()},backend,pc);
-        return new(stage.Name,minds.Preset,stage.Ground,stage.Sun,initialGround,initialSun,world?.Creatures.Count(f=>!f.IsDead)??0,stage.Seconds,timer.Elapsed.TotalSeconds,world?.Time??0,request.Acceleration,minds.InferencePermits,peakPermits,peakPending,peakTalkers,sampledSeconds>0?permitWork/(sampledSeconds*minds.InferencePermits):null,provider?.PeakClientHttp??0,setup.Profiles.ToDictionary(p=>p.RegistryId,p=>provider?.PeakClientHttpFor(p.RegistryId)??0),setup.Profiles.Select(RequestedModelSettings.From).ToArray(),minds,setup.DecisionIntervalSeconds,setup.MaxConversationParticipants,observed,fingerprint,metrics.Snapshot(),memory.ToArray(),gpuRows,gpuErrors.Distinct().ToArray(),growth,checkpoints,error,complete,cooldownSeconds);
+        SettlementEvaluationReport? settlementReport=null;
+        if(settlement)
+        {
+            var final=world?.TimberTotals();long? unexplained=initialTimber!=null&&final!=null?final.Accounted-initialTimber.Accounted-(final.Harvested-initialTimber.Harvested)+(final.WorkshopConsumed-initialTimber.WorkshopConsumed):null;
+            var halls=world?.Buildings.Where(b=>b.Kind=="town_hall").ToArray()??[];
+            settlementReport=new(offersSeen,goalsAccepted,initialTimber,final,unexplained,world?.ConstructionSites.ToArray()??[],halls.Sum(b=>b.SleepingSlots.Length),halls.Sum(b=>b.SleepingSlots.Count(id=>id!=null)),halls.Sum(b=>b.Stock.Where(kv=>ItemCatalog.IsFood(kv.Key)).Sum(kv=>kv.Value)),"Received captured offers only; no scripted decisions. Zero accepted goals is a valid negative result. Accounting covers timber not food creation by observer. No semantic or capacity certification.",world?.SettlementEventCounts,world?.RecentSettlementEvents.ToArray());
+            if(unexplained is not null and not 0){error=(error==null?"":error+" | ")+"Unexplained timber conservation delta: "+unexplained;complete=false;}
+        }
+        return new(stage.Name,minds.Preset,stage.Ground,stage.Sun,initialGround,initialSun,world?.Creatures.Count(f=>!f.IsDead)??0,stage.Seconds,timer.Elapsed.TotalSeconds,world?.Time??0,request.Acceleration,minds.InferencePermits,peakPermits,peakPending,peakTalkers,sampledSeconds>0?permitWork/(sampledSeconds*minds.InferencePermits):null,provider?.PeakClientHttp??0,setup.Profiles.ToDictionary(p=>p.RegistryId,p=>provider?.PeakClientHttpFor(p.RegistryId)??0),setup.Profiles.Select(RequestedModelSettings.From).ToArray(),minds,setup.DecisionIntervalSeconds,setup.MaxConversationParticipants,observed,fingerprint,metrics.Snapshot(),memory.ToArray(),gpuRows,gpuErrors.Distinct().ToArray(),growth,checkpoints,error,complete,cooldownSeconds,settlementReport);
     }
     internal static LabRecommendation[] Recommendations(List<LabStageReport> stages,CapacityLabRequest request,bool incomplete)
     {

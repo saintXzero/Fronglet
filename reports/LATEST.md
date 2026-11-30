@@ -1,3 +1,9 @@
+# P5 candidate — settlement implementation, runtime pending
+
+2026-11-30 — Coda implementation against Sam's `073355b728e44d54a5d04a89478903592ce2bc97` baseline. Finite model-selected harvesting/construction, three-bed halls, additive persistence, native mock capture and optional real-model settlement workload authored. See [settlement contracts and acceptance limits](../docs/SETTLEMENTS.md). No C# compilation, native captures or backend evaluation executed by Coda. Prior P4 runtime evidence is unchanged. P2 semantics and P6 remain open. No release bump.
+
+---
+
 # P4 prototype unit — acceptance repair verified locally
 
 2026-11-30 — All six defects pass. Build: zero warnings/errors; **778 core checks**,
