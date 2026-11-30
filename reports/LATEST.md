@@ -1,3 +1,9 @@
+# P4 candidate -- acceptance repair implemented, runtime pending
+
+2026-11-30 -- Coda repair against Sam's `20d1b535fc61c5ed414d727dbabaf5f75edec55b` source tree. Capacity failures are hard vetoes; represented profiles require coherent actual binding evidence; numeric defaults and quarter-step display corrected in source. Added real-path synthetic lifecycle and native numeric fixtures to the regression entry points. See [repair status and validation](2026-11-30-coda-p4-acceptance-repair.md). No new C# compilation, native or backend tests executed here. P4 acceptance pending Sam's revalidation; P2 semantics open, P5/P6 deferred. No release or owner-state changes.
+
+---
+
 # P4 candidate — runtime baseline verified; repairs required
 
 2026-11-30 — Five Coda commits replay with exact expected tree. Build has zero

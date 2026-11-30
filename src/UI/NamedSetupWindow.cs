@@ -19,7 +19,7 @@ public partial class NamedSetupWindow : Window
         _list=new OptionButton{SizeFlagsHorizontal=Control.SizeFlags.ExpandFill,ClipText=true,FitToLongestItem=false};shell.AddChild(_list);_list.ItemSelected+=index=>Select((int)index);
         var scroll=new ScrollContainer{SizeFlagsVertical=Control.SizeFlags.ExpandFill,HorizontalScrollMode=ScrollContainer.ScrollMode.Disabled};shell.AddChild(scroll);var box=new VBoxContainer{SizeFlagsHorizontal=Control.SizeFlags.ExpandFill};box.AddThemeConstantOverride("separation",8);scroll.AddChild(box);
         void Row(string caption,Control field){var row=new HBoxContainer();var label=GameUi.Label(caption,14);label.CustomMinimumSize=new(230,0);row.AddChild(label);field.SizeFlagsHorizontal=Control.SizeFlags.ExpandFill;row.AddChild(field);box.AddChild(row);}
-        SpinBox Number(string label,double min,double max,double step=1){var n=new SpinBox{MinValue=min,MaxValue=max,Step=step};Row(label,n);return n;}
+        SpinBox Number(string label,double min,double max,double step=1){var n=new SpinBox{MinValue=min,MaxValue=max,Step=step==.25 ? .01 : step,CustomArrowStep=step};Row(label,n);return n;}
         _name=new LineEdit{MaxLength=64};Row("Setup name",_name);_summary=GameUi.Label("",13,GameUi.Muted);_summary.AutowrapMode=TextServer.AutowrapMode.WordSmart;box.AddChild(_summary);
         box.AddChild(GameUi.Button("Edit exact Ground / Sun profiles",()=>{
             if(_busy)return;var editor=new ModelSettingsWindow();AddChild(editor);editor.Initialize(_draft.Profiles,p=>{_draft=_draft with{Profiles=p,Minds=_draft.Minds with{Preset="custom"}};UpdateSummary();return Task.CompletedTask;},_token,validateOnSave:false);GameUi.Popup(editor,new(900,690));}));

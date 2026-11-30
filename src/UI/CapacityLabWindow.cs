@@ -19,10 +19,10 @@ public partial class CapacityLabWindow : Window
         box.AddChild(GameUi.Label("Capacity laboratory",29));var hint=GameUi.Label("Disposable simulation, never a personal save. Explicit Run may prepare missing exact models. Borrowed instances are preserved. External workload and native reasoning enforcement may be unknown.",13,GameUi.Muted);hint.AutowrapMode=TextServer.AutowrapMode.WordSmart;box.AddChild(hint);
         var saved=Array.Empty<NamedModelSetup>();string? loadError=null;try{saved=store.List();}catch(Exception e){loadError=e.Message;}_setups=[current.Validated(),..saved.Where(s=>s.Id!=current.Id)];
         var grid=new GridContainer{Columns=2};box.AddChild(grid);void Row(string title,Control control){grid.AddChild(GameUi.Label(title,14));control.SizeFlagsHorizontal=Control.SizeFlags.ExpandFill;grid.AddChild(control);}
-        SpinBox Number(string title,double min,double max,double value,double step=1){var spin=new SpinBox{MinValue=min,MaxValue=max,Value=value,Step=step};Row(title,spin);return spin;}
+        SpinBox Number(string title,double min,double max,double value,double step=1){var spin=new SpinBox{MinValue=min,MaxValue=max,Step=step,Value=value};Row(title,spin);return spin;}
         _setup=new OptionButton{ClipText=true,FitToLongestItem=false};foreach(var s in _setups)_setup.AddItem(s.Name);Row("Exact setup",_setup);_setup.Select(0);
         _mode=new OptionButton();_mode.AddItem("Quick · 70s sampling + readiness");_mode.AddItem("Extended · ~10 min sampling + readiness");_mode.AddItem("Soak · selected wall minutes + readiness");Row("Mode",_mode);_mode.Select(0);
-        _ground=Number("Ground actors",0,40,Math.Min(10,current.Profiles[0].MaxFrongs));_sun=Number("Sun actors",0,40,Math.Min(10,current.Profiles[1].MaxFrongs));_speed=Number("Simulation acceleration",.25,4,1,.25);_minutes=Number("Soak wall minutes",30,120,30);_minutes.Editable=false;_mode.ItemSelected+=i=>_minutes.Editable=i==2;
+        _ground=Number("Ground actors",0,40,Math.Min(10,current.Profiles[0].MaxFrongs));_sun=Number("Sun actors",0,40,Math.Min(10,current.Profiles[1].MaxFrongs));_speed=Number("Simulation acceleration",.25,4,1,.01);_speed.CustomArrowStep=.25;_minutes=Number("Soak wall minutes",30,120,30);_minutes.Editable=false;_mode.ItemSelected+=i=>_minutes.Editable=i==2;
         _examples=new CheckBox{Text="Keep private prompt/reply/error examples",ButtonPressed=false};box.AddChild(_examples);
         _status=GameUi.Label(loadError??"Ready. No backend has been contacted.",13,GameUi.Gold);_status.AutowrapMode=TextServer.AutowrapMode.WordSmart;box.AddChild(_status);
         var actions=new HBoxContainer();box.AddChild(actions);_run=GameUi.Button("Run exact setup",Start,true);_cancel=GameUi.Button("Cancel and drain",()=>_stop?.Cancel());_retry=GameUi.Button("Retry cleanup",Retry);actions.AddChild(_run);actions.AddChild(_cancel);actions.AddChild(_retry);actions.AddChild(GameUi.Button("Close",Close));
@@ -32,6 +32,8 @@ public partial class CapacityLabWindow : Window
     }
     private void Invalidate(){if(_runTask!=null)return;_report=null;_testedSetup=null;_recommend.Clear();_results.Text="Configuration changed. Run again to obtain current evidence.";UpdateButtons();}
     private void UpdateButtons(){bool busy=_runTask!=null;_run.Disabled=busy||_session.CleanupPending;_cancel.Disabled=!busy;_retry.Disabled=busy||!_session.CleanupPending;_setup.Disabled=_mode.Disabled=_examples.Disabled=busy;foreach(var n in new[]{_ground,_sun,_speed})n.Editable=!busy;_minutes.Editable=!busy&&_mode.Selected==2;_save.Disabled=busy||_report==null||!_report.Recommendations.Any(r=>r.Eligible)||_session.CleanupPending;}
+    internal CapacityLabRequest ReadRequest()=>new(new[]{"quick","extended","soak"}[_mode.Selected],(int)_ground.Value,(int)_sun.Value,(float)_speed.Value,(int)_minutes.Value,PrivateExamples:_examples.ButtonPressed);
+    internal NamedModelSetup SelectedSetup=>_setups[_setup.Selected].Validated();
     private void Start(){if(_runTask!=null||_session.CleanupPending)return;_stop=CancellationTokenSource.CreateLinkedTokenSource(_life);_runTask=RunUiAsync();UpdateButtons();}
     private async Task RunUiAsync()
     {
@@ -39,7 +41,7 @@ public partial class CapacityLabWindow : Window
         await ToSignal(GetTree(),SceneTree.SignalName.ProcessFrame);
         try
         {
-            var setup=_setups[_setup.Selected].Validated();var request=new CapacityLabRequest(new[]{"quick","extended","soak"}[_mode.Selected],(int)_ground.Value,(int)_sun.Value,(float)_speed.Value,(int)_minutes.Value,PrivateExamples:_examples.ButtonPressed);request.Validate(setup);_testedSetup=setup;_report=null;_recommend.Clear();
+            var setup=SelectedSetup;var request=ReadRequest();request.Validate(setup);_testedSetup=setup;_report=null;_recommend.Clear();
             var token=_stop!.Token;
             IProgress<LabProgress> progress=new Progress<LabProgress>(p=>{if(IsInstanceValid(this)&&_runTask!=null)_status.Text=$"{p.Stage} · wall {p.WallSeconds:F1}s / sim {p.SimSeconds:F1}s · {p.Accepted}/{p.Received} accepted · queue {p.Pending} · permits {p.Permits}\n{p.Detail}";});
             var report=await Task.Run(()=>_session.RunAsync(setup,request,Path.Combine(_directory,"disposable"),progress,token));_report=report;
@@ -52,7 +54,7 @@ public partial class CapacityLabWindow : Window
     private static string Summarize(CapacityLabReport r)
     {
         var lines=new List<string>{$"Preflight: {(r.Preflight?.Passed==true?"passed":"not passed")} · {r.ColdAndReadinessSeconds:F1}s (load + readiness, not sample)",r.Preflight?.Detail??"",r.Interpretation};
-        foreach(var s in r.Stages){var m=s.Metrics.Single(x=>x.Profile=="overall");lines.Add($"\n{s.Name}: {s.InitialGround}/{s.InitialSun} actual Ground/Sun; {s.FinalLiving} living; {s.WallSeconds:F1}s wall, {s.SimulationSeconds:F1}s sim; completed={s.Completed}. {s.Error}");lines.Add($"HTTP {m.ValidHttp}/{m.HttpAttempts} validated; decisions {m.Accepted}/{m.DecisionsReceived} accepted; stale {m.Stale}; cancelled {m.Cancelled}; drained {m.DrainedAfterWindow}. Input {m.Input.Total?.ToString()??"unknown"}; output {m.Output.Total?.ToString()??"unknown"}; p95 reaction {m.Reaction.P95?.ToString("F0")??"unknown"} ms ({m.Reaction.Samples} samples); peak permits {s.PeakPermits}, HTTP {s.PeakHttp}, queue {s.PeakPending}.");}
+        foreach(var s in r.Stages){var m=s.Metrics.Single(x=>x.Profile=="overall");lines.Add($"\n{s.Name}: {s.InitialGround}/{s.InitialSun} actual Ground/Sun; {s.FinalLiving} living; {s.WallSeconds:F1}s wall, {s.SimulationSeconds:F1}s sim; cooldown {s.AdmissionCooldownSeconds:F2}s (outside sample); completed={s.Completed}. {s.Error}");lines.Add($"HTTP {m.ValidHttp}/{m.HttpAttempts} validated; decisions {m.Accepted}/{m.DecisionsReceived} accepted; stale {m.Stale}; cancelled {m.Cancelled}; drained {m.DrainedAfterWindow}. Input {m.Input.Total?.ToString()??"unknown"}; output {m.Output.Total?.ToString()??"unknown"}; p95 reaction {m.Reaction.P95?.ToString("F0")??"unknown"} ms ({m.Reaction.Samples} samples); peak permits {s.PeakPermits}, HTTP {s.PeakHttp}, queue {s.PeakPending}.");}
         foreach(var rec in r.Recommendations)lines.Add($"{rec.Name}: {rec.Reason}");return string.Join("\n",lines);
     }
     private void SaveCandidate()
