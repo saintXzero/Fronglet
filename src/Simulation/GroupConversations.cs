@@ -39,6 +39,8 @@ public sealed class ConversationState(Guid id,Guid first,Guid second,double star
     public string TurnStage=>Phase=="approach"?"approaching":PresentationId.HasValue?"speaking":SilentBarrierRemaining>0||ComprehensionRemaining>0?"comprehending":RequestStage;
     public Guid? ActiveSpeakerId=>PresentationId.HasValue?LastSpeakerId:null;
     public List<ConversationLine> Lines {get;}=[];
+    internal int FatigueLineCount=-1;
+    internal bool CachedFatigue;
     public List<Guid> Participants {get;}=[first,second];
     public List<Guid> Listeners {get;}=[];
     public HashSet<Guid> Joining {get;}=[];
@@ -81,6 +83,7 @@ public sealed partial class SimulationWorld
         "paused after running out of new things to say"=>"repetition",
         "could not find a comfortable meeting place" or "could not find room to stand apart" or "moved beyond the conversation"=>"distance",
         "finished and parted ways"=>"natural_conclusion",
+        "topic fatigue"=>"topic_fatigue",
         "conversation inactivity"=>"inactivity",
         "conversation watchdog"=>"watchdog",
         "inference timeout"=>"inference_timeout",
@@ -143,7 +146,7 @@ public sealed partial class SimulationWorld
                 NoticeSocialSignals(speaker,session,line);
                 if(index==0&&line.RecipientId is {} recipient&&audience.Contains(recipient)&&Creatures.Find(f=>f.Id==recipient) is {} other)
                 {Remember(speaker,other,"I greeted "+other.Name+": "+line.Text);Remember(other,speaker,"I heard "+speaker.Name+" greet me: "+line.Text);}
-                if(IsNoteworthyClaim(line.Text))foreach(var listener in audience.Where(a=>a!=speaker.Id))LearnReport(listener,speaker.Id,line.Text,id);
+                if(NoteworthyClaim(line.Text) is {} claim)foreach(var listener in audience.Where(a=>a!=speaker.Id))LearnReport(listener,speaker.Id,claim,id);
                 if(index==0&&session.Participants.Count-session.Joining.Count>=3)
                     foreach(var observer in Creatures.Where(f=>audience.Contains(f.Id)&&CanSee(f,session.Center)))Notice(observer,"gathering:"+session.Id,session.Id,"group_organized",session.FirstId,session.Center,.2f,"I heard "+speaker.Name+" open a conversation and saw others join.",true,session.FirstId);
             }
@@ -348,8 +351,11 @@ public sealed partial class SimulationWorld
             if(session.Lines.Count>=40){EndConversation(session,"accepted output ceiling");continue;}
             if(session.IdleAge>=20){EndConversation(session,"conversation inactivity");continue;}
             // No extra inference call: close after sustained topic fatigue, not a participant-count cap.
-            if(session.Lines.Count>=10&&session.Lines.TakeLast(5).All(l=>l.Delivery is "legacy" or "delivered")&&session.Lines.TakeLast(5).Select(l=>TopicFor(l.Text)).Distinct().Count()==1&&!session.Lines.Last().Text.Contains('?'))
-                EndConversation(session,"finished and parted ways");
+            if(session.Lines.Count>=10)
+            {
+                if(session.FatigueLineCount!=session.Lines.Count){session.CachedFatigue=TopicFatigued(session.Lines);session.FatigueLineCount=session.Lines.Count;}
+                if(session.CachedFatigue)EndConversation(session,"topic fatigue");
+            }
         }
     }
     private bool MoveToConversationSeat(Frong f,Vector2 seat,float dt)
@@ -415,8 +421,22 @@ public sealed partial class SimulationWorld
         session.NextSpeakerId=SelectConversationSpeaker(session,recipientId);
         SaveRevision++;
     }
-    private static bool IsNoteworthyClaim(string text)=>new[]{"dead","died","hurt","danger","fire","found","food","fish","berries","help","need","avoid","killed","attack"}.Any(word=>text.Contains(word,StringComparison.OrdinalIgnoreCase));
-    private static string TopicFor(string text)=>new[]{"enjoy","prefer","favorite","like doing"}.Any(w=>text.Contains(w,StringComparison.OrdinalIgnoreCase))?"preferences":new[]{"plan","want to","learn","make a","build"}.Any(w=>text.Contains(w,StringComparison.OrdinalIgnoreCase))?"plans":text.Contains("fishing",StringComparison.OrdinalIgnoreCase)?"fishing":text.Contains("fire",StringComparison.OrdinalIgnoreCase)||text.Contains("danger",StringComparison.OrdinalIgnoreCase)?"safety":text.Contains("dead",StringComparison.OrdinalIgnoreCase)||text.Contains("died",StringComparison.OrdinalIgnoreCase)?"a lost companion":new[]{"food","fish","berries","eat"}.Any(word=>text.Contains(word,StringComparison.OrdinalIgnoreCase))?"food":"the clearing";
+    private static string? NoteworthyClaim(string text)
+    {
+        // Questions and personal preferences are not world-event reports. If a
+        // statement precedes a follow-up question, only the statement is testimony.
+        if(IsQuestion(text))
+        {
+            int boundary=text.IndexOfAny(['.','!',';']);int question=text.IndexOf('?');
+            if(boundary<0||question>=0&&boundary>question)return null;
+            text=text[..(boundary+1)];if(IsQuestion(text))return null;
+        }
+        var words=MemoryTerms(text);
+        if(new[]{"dead","died","danger","fire","killed","attack"}.Any(words.Contains))return text;
+        if(PersonalNoteKind(text) is "introduction" or "feelings" or "preferences" or "plans")return null;
+        return new[]{"hurt","found","food","fish","berries","help","need","avoid"}.Any(words.Contains)?text:null;
+    }
+    private static string TopicFor(string text)=>SocialTopic(text);
     private void WriteConversationSummary(ConversationState session,Frong self,string reason)
     {
         if(!session.Summarized.Add(self.Id))return;

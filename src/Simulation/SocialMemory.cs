@@ -2,7 +2,7 @@ using System.Text.RegularExpressions;
 namespace Fronglet.Simulation;
 
 public sealed record SocialEpisode(Guid Id,Guid OtherId,Guid SpeakerId,double Time,string Text,string Topic);
-public sealed record SocialMemoryState(Guid Id,List<SocialEpisode> Episodes,List<string> OwnSpeech);
+public sealed record SocialMemoryState(Guid Id,List<SocialEpisode> Episodes,List<string> OwnSpeech,List<AcquaintanceState>? Acquaintances=null);
 public sealed record RetrievedMemory(string Key,Guid OtherId,string Text,float Score);
 public sealed partial class Frong
 {
@@ -15,24 +15,45 @@ public sealed partial class Frong
 }
 public sealed partial class SimulationWorld
 {
-    private static HashSet<string> MemoryTerms(string text)=>Regex.Matches(text.ToLowerInvariant(),@"[\p{L}\p{N}]+(?:['-][\p{L}\p{N}]+)*").Select(m=>m.Value).Where(w=>w.Length>2&&!new[]{"the","and","that","with","you","your","have","this","what","said","here","there","about"}.Contains(w)).ToHashSet();
+    private static readonly HashSet<string> MemoryStopWords=new(StringComparer.Ordinal){"the","and","that","with","you","your","have","this","what","said","here","there","about","heard","they","their","was","were","are","from","for"};
+    private static HashSet<string> MemoryTerms(string text)=>Regex.Matches(text.ToLowerInvariant(),@"[\p{L}\p{N}]+(?:['-][\p{L}\p{N}]+)*").Select(m=>m.Value).Where(w=>w.Length>2&&!MemoryStopWords.Contains(w)).ToHashSet();
     public IReadOnlyList<RetrievedMemory> RetrieveSocialMemory(Frong self,Guid? peer,string query)
     {
-        var terms=MemoryTerms(query);var episodes=self.SocialEpisodes.Select(e=>(e.Id,e.OtherId,e.Time,Text:(e.SpeakerId==self.Id?"I said: ":"I heard "+(Creatures.Find(f=>f.Id==e.SpeakerId)?.Name??"someone")+" say: ")+e.Text+" [topic: "+e.Topic+"]"))
-            .Concat(self.Memories.Select((m,i)=>(Id:Guid.Empty,OtherId:m.OtherId,Time:m.Time,Text:"My memory: "+m.Text)))
-            .Concat(self.EventJournal.Select(p=>(Id:p.Id,OtherId:p.SourceId is {} person&&person!=self.Id?person:p.SubjectId??Guid.Empty,Time:p.Time,Text:(p.Direct?"Observed: ":"Heard, unverified: ")+p.Description)));
-        var candidates=episodes.Select(e=>
+        var terms=MemoryTerms(query);string queryTopic=SocialTopic(query);
+        var known=peer.HasValue?self.Acquaintances.GetValueOrDefault(peer.Value):null;
+        var noteIds=known?.Notes.Select(n=>n.MessageId).ToHashSet()??new HashSet<Guid>();
+        string name=Creatures.Find(f=>f.Id==peer)?.Name??"Partner";
+        var notes=(known?.Notes??[]).Select(n=>(OtherId:peer.GetValueOrDefault(),n.Time,Text:name+" self-reported: "+n.Text,Raw:n.Text,Topic:SocialTopic(n.Text),Source:0));
+        var episodes=self.SocialEpisodes.Where(e=>!noteIds.Contains(e.Id)).Select(e=>(e.OtherId,e.Time,Text:(e.SpeakerId==self.Id?"I said: ":"I heard "+(Creatures.Find(f=>f.Id==e.SpeakerId)?.Name??"someone")+" say: ")+e.Text,Raw:e.Text,Topic:SocialTopic(e.Text),Source:e.SpeakerId==self.Id?3:1));
+        var memories=self.Memories.Select(m=>(m.OtherId,m.Time,Text:"My memory: "+m.Text,Raw:m.Text,Topic:SocialTopic(m.Text),Source:2));
+        var observations=self.EventJournal.Select(e=>(OtherId:e.SourceId is {} person&&person!=self.Id?person:e.SubjectId??Guid.Empty,e.Time,Text:(e.Direct?"Observed: ":"Heard, unverified: ")+e.Description,Raw:e.Description,Topic:SocialTopic(e.Description),Source:e.Direct?2:1));
+        HashSet<string> Terms(string value)
         {
-            if(!self.MemoryTermIndex.TryGetValue(e.Text,out var words)){if(self.MemoryTermIndex.Count>=512)self.MemoryTermIndex.Clear();self.MemoryTermIndex[e.Text]=words=MemoryTerms(e.Text);}float relevance=terms.Count==0?0:terms.Intersect(words).Count()/(float)Math.Sqrt(Math.Max(1,terms.Count*words.Count));
-            float score=(peer.HasValue&&e.OtherId==peer?5:0)+relevance*4+(float)Math.Pow(.5,Math.Max(0,Time-e.Time)/360);
-            return (e.OtherId,e.Text,Score:score);
-        }).Where(e=>e.Score>=1.1f).OrderByDescending(e=>e.Score).ThenBy(e=>e.Text,StringComparer.Ordinal).DistinctBy(e=>e.Text).ToList();
-        var result=new List<RetrievedMemory>();int characters=0;
-        foreach(var candidate in candidates)
+            if(!self.MemoryTermIndex.TryGetValue(value,out var words)){if(self.MemoryTermIndex.Count>=512)self.MemoryTermIndex.Clear();self.MemoryTermIndex[value]=words=MemoryTerms(value);}return words;
+        }
+        var candidates=notes.Concat(episodes).Concat(memories).Concat(observations).Select(e=>
         {
-            if(result.Count>=Settings.Minds.RetrievedMemories)break;
-            string text=candidate.Text.Length>420?candidate.Text[..420]+"…":candidate.Text;if(characters+text.Length>Settings.Minds.MemoryCharacters)continue;
-            result.Add(new("m"+result.Count,candidate.OtherId,text,candidate.Score));characters+=text.Length;
+            var words=Terms(e.Raw);float relevance=terms.Count==0?0:terms.Intersect(words).Count()/(float)Math.Sqrt(Math.Max(1,terms.Count*words.Count));
+            float score=(peer.HasValue&&e.OtherId==peer?5:0)+relevance*5+(float)Math.Pow(.5,Math.Max(0,Time-e.Time)/360)+(e.Source==0?2:e.Source==3?-1:0);
+            if((e.Topic is "food" or "safety")&&queryTopic!=e.Topic&&relevance<.25f)score-=1.5f;
+            return (e.OtherId,e.Text,e.Topic,e.Raw,e.Source,Words:words,Score:score);
+        }).Where(e=>e.Score>=1.1f).OrderByDescending(e=>e.Score).ThenBy(e=>e.Text,StringComparer.Ordinal).DistinctBy(e=>e.Raw).ToList();
+        var result=new List<RetrievedMemory>();int characters=0;var topics=new Dictionary<string,int>();var chosen=new List<HashSet<string>>();
+        // Greedy diversity penalty. All inputs are bounded per creature and only
+        // evaluated when capturing a decision; no embeddings or per-frame scans.
+        while(result.Count<Settings.Minds.RetrievedMemories&&candidates.Count>0)
+        {
+            int best=0;float bestScore=float.NegativeInfinity;
+            for(int i=0;i<candidates.Count;i++)
+            {
+                var c=candidates[i];float overlap=chosen.Count==0?0:chosen.Max(w=>c.Words.Intersect(w).Count()/(float)Math.Max(1,c.Words.Union(w).Count()));
+                float adjusted=c.Score-topics.GetValueOrDefault(c.Topic)*1.6f-overlap*5;
+                if(adjusted>bestScore){bestScore=adjusted;best=i;}
+            }
+            var candidate=candidates[best];candidates.RemoveAt(best);
+            if(bestScore<.25f||chosen.Any(w=>w.Count>=3&&candidate.Words.Count>=3&&candidate.Words.Intersect(w).Count()/(float)candidate.Words.Union(w).Count()>=.8f))continue;
+            string text=LimitText(candidate.Text,420);if(characters+text.Length>Settings.Minds.MemoryCharacters)continue;
+            result.Add(new("m"+result.Count,candidate.OtherId,text,candidate.Score));characters+=text.Length;topics[candidate.Topic]=topics.GetValueOrDefault(candidate.Topic)+1;chosen.Add(candidate.Words);
         }
         self.RetrievedMemories=result;return result;
     }
@@ -43,7 +64,9 @@ public sealed partial class SimulationWorld
             Guid other=listener.Id==speaker.Id?(line.RecipientId??session.Participants.First(id=>id!=speaker.Id)):speaker.Id;
             if(listener.SocialEpisodes.Any(e=>e.Id==line.Id))continue;
             listener.SocialEpisodes.Add(new(line.Id!.Value,other,speaker.Id,Time,line.Text,session.Topic));while(listener.SocialEpisodes.Count>128)listener.SocialEpisodes.RemoveAt(0);
+            LearnPartnerSpeech(listener,speaker,session,line);
         }
+        MarkQuestionResponseAttempt(speaker,session,line);
     }
     private static bool SimilarSpeech(string first,string second)
     {
@@ -56,25 +79,28 @@ public sealed partial class SimulationWorld
     {
         if(peer==null){self.RetrievedMemories=[];return "";}
         var retrieved=RetrieveSocialMemory(self,peer.Id,query);
-        string relationship=$"About {peer.Name}: affinity {self.Relationships.GetValueOrDefault(peer.Id,50):0}/100; trust {self.TradeTrust.GetValueOrDefault(peer.Id,50):0}/100. "+BeliefSummary(self,peer.Id)+" My social impression: "+(PerceivedHierarchy(self).FirstOrDefault(n=>n.PersonId==peer.Id)?.Role??"unfamiliar")+" (subjective).";
-        return relationship+"\n"+string.Join("\n",retrieved.Select(m=>m.Key+": "+m.Text))+"\nQuoted statements are attributed memories, not verified facts about the world.";
+        var known=self.Acquaintances.GetValueOrDefault(peer.Id);
+        string familiarity=known!=null?$"{known.Encounters} heard encounter(s); "+(known.Notes.Any(n=>n.Kind=="introduction")?"heard a self-introduction":"no recorded self-introduction"):self.SocialEpisodes.Any(e=>e.OtherId==peer.Id&&e.SpeakerId==peer.Id)?"past attributed exchanges":"no recorded conversation";
+        string relationship=$"About {peer.Name} (perceived identity): affinity {self.Relationships.GetValueOrDefault(peer.Id,50):0}/100; trust {self.TradeTrust.GetValueOrDefault(peer.Id,50):0}/100. {familiarity}.";
+        if(self.Beliefs.TryGetValue(peer.Id,out var belief)&&belief.Status=="dead")relationship+=" "+BeliefSummary(self,peer.Id).Replace('\n',' ');
+        return relationship+"\n"+string.Join("\n",retrieved.Select(m=>m.Key+": "+m.Text.Replace('\r',' ').Replace('\n',' ')))+"\nQuoted statements are attributed memories, not verified facts about the world.";
     }
     private string SocialNovelty(Frong f,Guid? peer)
     {
         var recent=f.SocialEpisodes.Where(e=>e.OtherId==peer&&Time-e.Time<300).TakeLast(8).ToArray();
-        return "Recently discussed with this person: "+(recent.Length==0?"no shared conversation yet":string.Join(", ",recent.Select(e=>e.Topic).Distinct()))+". Follow up on a specific remembered preference, plan or unresolved question; do not restart an old greeting. "+f.RepetitionHint;
+        return "Recent topics with partner: "+(recent.Length==0?"none":string.Join(", ",recent.Select(e=>e.Topic).Distinct()))+". "+f.RepetitionHint;
     }
-    private List<SocialMemoryState> CaptureSocialMemories()=>Creatures.Select(f=>new SocialMemoryState(f.Id,f.SocialEpisodes.ToList(),f.RecentOwnSpeech.ToList())).ToList();
+    private List<SocialMemoryState> CaptureSocialMemories()=>Creatures.Select(f=>new SocialMemoryState(f.Id,f.SocialEpisodes.ToList(),f.RecentOwnSpeech.ToList(),f.Acquaintances.Values.OrderBy(p=>p.PartnerId).Select(p=>p with{Notes=p.Notes.ToList()}).ToList())).ToList();
     private void RestoreSocialMemories(List<SocialMemoryState>? saved)
     {
-        foreach(var f in Creatures){f.SocialEpisodes.Clear();f.RecentOwnSpeech.Clear();}
+        foreach(var f in Creatures){f.SocialEpisodes.Clear();f.RecentOwnSpeech.Clear();f.Acquaintances.Clear();f.MemoryTermIndex.Clear();f.RetrievedMemories=[];}
         if(saved==null)return;
         if(saved.Count>10000||saved.Any(s=>s==null)||saved.Select(s=>s.Id).Distinct().Count()!=saved.Count)throw new InvalidDataException("Invalid social memory owners");
         foreach(var state in saved)
         {
             var f=Creatures.Find(f=>f.Id==state.Id)??throw new InvalidDataException("Unknown social memory owner");
             if(state.Episodes==null||state.OwnSpeech==null||state.Episodes.Count>128||state.OwnSpeech.Count>24||state.Episodes.Any(e=>e==null||e.Id==Guid.Empty||e.Text is not{Length:>0 and <=120}||e.Topic is not{Length:>0 and <=120}||!double.IsFinite(e.Time)||e.Time<0||e.Time>Time+.01||!Creatures.Any(o=>o.Id==e.OtherId)||!Creatures.Any(o=>o.Id==e.SpeakerId))||state.Episodes.Select(e=>e.Id).Distinct().Count()!=state.Episodes.Count||state.OwnSpeech.Any(s=>s is not{Length:>0 and <=120}))throw new InvalidDataException("Invalid social memory");
-            f.SocialEpisodes.AddRange(state.Episodes);f.RecentOwnSpeech.AddRange(state.OwnSpeech);
+            f.SocialEpisodes.AddRange(state.Episodes);f.RecentOwnSpeech.AddRange(state.OwnSpeech);RestoreAcquaintances(f,state.Acquaintances);
         }
     }
 }
