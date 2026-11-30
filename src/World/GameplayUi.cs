@@ -177,7 +177,7 @@ public partial class FrongletApp
         _diagnostics.Text=$"FPS {Engine.GetFramesPerSecond()} · Day {_world.DayNumber} · {_world.ClockMinutes/60:00}:{_world.ClockMinutes%60:00}\n{_settings.Mode} · requests {_cognition?.Active??0} · queued {_cognition?.Pending??0}\n{_world.Chunks.Count} chunks · {_world.Terrain.Plots.Count} plots\nVoices {_voices.ActiveVoices}"+(_provider is LocalInferenceProvider live?$"\nLLM {live.Completed} completed · {live.Failed} failed · last decision {live.LastLatencyMs:0} ms · HTTP {(live.LastHttpLatencyMs?.ToString("0")??"unknown")} ms":"");
     }
     private string _bondSignature="";
-    private void ShowModels(){var window=new ModelSettingsWindow();AddChild(window);window.Initialize(_profiles,ApplyProfilesAsync,_lifetime.Token);GameUi.Popup(window,new(900,690));}
+    private void ShowModels(){var window=new ModelSettingsWindow();AddChild(window);window.Initialize(_profiles,ApplyProfilesAsync,_lifetime.Token,validateOnSave:false,openSetups:ShowWorldSetups);GameUi.Popup(window,new(900,690));}
     private BenchmarkWindow? _benchmarkWindow;
     private bool _benchmarkOpen;
     private async void ShowBenchmark()

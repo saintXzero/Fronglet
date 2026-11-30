@@ -54,6 +54,7 @@ public partial class FrongletApp
     }
     private async Task DrainBackendToolsAsync()
     {
+        if(IsInstanceValid(_labWindow))await _labWindow!.CloseAndDrainAsync();
         if(_applyingCalibration)throw new InvalidOperationException("A preset is being applied; retry exit after its startup completes.");
         if(IsInstanceValid(_benchmarkWindow))_benchmarkWindow!.Close();
         if(IsInstanceValid(_calibrationWindow))_calibrationWindow!.Close();

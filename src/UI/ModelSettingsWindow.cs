@@ -14,7 +14,7 @@ public partial class ModelSettingsWindow : Window
     private Label _status = null!;
     private Button _save = null!, _close = null!;
     private CancellationTokenSource _closed = null!;
-    private bool _initialized, _busy;private TabContainer _tabs=null!;
+    private bool _initialized, _busy,_validateOnSave;private TabContainer _tabs=null!;
 
     private sealed class ProfileEditor(ModelProfile original)
     {
@@ -33,28 +33,29 @@ public partial class ModelSettingsWindow : Window
         public SpinBox Timeout { get; set; } = null!;
         public SpinBox MaxFrongs { get; set; } = null!;
         public CheckBox Thinking { get; set; } = null!;
+        public double InitialTemperature,InitialTopP,InitialContext,InitialReasoning;
         public ModelProfile Value() => Original with
         {
             Endpoint = Endpoint.Text.Trim().TrimEnd('/'),
             ApiModelId = Model.Text.Trim(),
             DisplayName=Model.Text.Trim()==Original.ApiModelId?Original.DisplayName:Model.Text.Trim(),
-            Temperature = (float)Temperature.Value,
-            TopP = (float)TopP.Value,
+            Temperature = Temperature.Value==InitialTemperature?Original.Temperature:(float)Temperature.Value,
+            TopP = TopP.Value==InitialTopP?Original.TopP:(float)TopP.Value,
             MaxOutputTokens = (int)Tokens.Value,
-            ContextLength = (int)Context.Value,
+            ContextLength = Context.Value==InitialContext?Original.ContextLength:(int)Context.Value,
             ConcurrencyLimit = (int)Concurrent.Value,
             BackendParallelPredictions = (int)BackendParallel.Value,
             RequestTimeoutSeconds = (int)Timeout.Value,
             MaxFrongs = (int)MaxFrongs.Value,
-            EnableThinking = Thinking.ButtonPressed,ResponseMode=new[]{"auto","schema","prompt_json","qwen_direct"}[ResponseMode.Selected],ReasoningTokenBudget=(int)Reasoning.Value,SystemPrompt=SystemPrompt.Text.Trim(),SocialPrompt=SocialPrompt.Text.Trim()
+            EnableThinking = Thinking.ButtonPressed,ResponseMode=new[]{"auto","schema","prompt_json","qwen_direct"}[ResponseMode.Selected],ReasoningTokenBudget=Reasoning.Value==InitialReasoning?Original.ReasoningTokenBudget:(int)Reasoning.Value,SystemPrompt=SystemPrompt.Text,SocialPrompt=SocialPrompt.Text
         };
     }
 
-    public void Initialize(ModelProfile[] profiles, Func<ModelProfile[], Task> apply, CancellationToken token = default)
+    public void Initialize(ModelProfile[] profiles, Func<ModelProfile[], Task> apply, CancellationToken token = default,bool validateOnSave=true,Action? openSetups=null)
     {
         if (_initialized) throw new InvalidOperationException("Model settings window is already initialized.");
         _initialized = true;
-        _apply = apply;
+        _apply = apply;_validateOnSave=validateOnSave;
         _closed = CancellationTokenSource.CreateLinkedTokenSource(token);
         Title = "Fronglet · Models and API settings";
         Size = new(900, 690);
@@ -76,7 +77,7 @@ public partial class ModelSettingsWindow : Window
         foreach (string edge in new[] { "left", "right", "top", "bottom" }) margin.AddThemeConstantOverride("margin_" + edge, 22);
         var layout = new VBoxContainer(); layout.AddThemeConstantOverride("separation", 12); margin.AddChild(layout);
         layout.AddChild(Text("Minds of the clearing", 28));
-        layout.AddChild(Text("One shared loaded model per type. Every Frong keeps its own context and memories.", 14, "#b8c7ae"));layout.AddChild(GameUi.Button("Edit creature guidance",ShowPrompts));
+        layout.AddChild(Text("One shared loaded model per type. Every Frong keeps its own context and memories.", 14, "#b8c7ae"));layout.AddChild(GameUi.Button("Edit creature guidance",ShowPrompts));if(openSetups!=null)layout.AddChild(GameUi.Button("Named model setups",()=>{Hide();CloseWindow();openSetups();}));
 
         var tabs = new TabContainer { SizeFlagsVertical = Control.SizeFlags.ExpandFill };_tabs=tabs;
         layout.AddChild(tabs);
@@ -115,6 +116,7 @@ public partial class ModelSettingsWindow : Window
             editor.Reasoning=Number(rows,"Thinking allowance (tokens)",0,8192,128,profile.ReasoningTokenBudget);editor.Reasoning.Editable=profile.EnableThinking;editor.Thinking.Toggled+=enabled=>editor.Reasoning.Editable=enabled;
             rows.AddChild(GameUi.Eyebrow("Individual decision guidance"));editor.SystemPrompt=new TextEdit{Text=profile.SystemPrompt,CustomMinimumSize=new(0,110),WrapMode=TextEdit.LineWrappingMode.Boundary,SizeFlagsHorizontal=Control.SizeFlags.ExpandFill};rows.AddChild(editor.SystemPrompt);
             rows.AddChild(GameUi.Eyebrow("Conversation guidance"));editor.SocialPrompt=new TextEdit{Text=profile.SocialPrompt,CustomMinimumSize=new(0,100),WrapMode=TextEdit.LineWrappingMode.Boundary,SizeFlagsHorizontal=Control.SizeFlags.ExpandFill};rows.AddChild(editor.SocialPrompt);
+            editor.InitialTemperature=editor.Temperature.Value;editor.InitialTopP=editor.TopP.Value;editor.InitialContext=editor.Context.Value;editor.InitialReasoning=editor.Reasoning.Value;
             var budgetNote=GameUi.Label("",13,GameUi.Muted);budgetNote.AutowrapMode=TextServer.AutowrapMode.WordSmart;rows.AddChild(budgetNote);
             void UpdateBudgetNote()
             {
@@ -126,13 +128,13 @@ public partial class ModelSettingsWindow : Window
             var note = Text("Request limits, sampling and population caps apply when saved. Context length is a model-load setting: reload the model in Bionic to change it. Bionic's loaded parallel-prediction limit may be lower than this client's request limit.", 13, "#c3caa8");
             note.AutowrapMode = TextServer.AutowrapMode.WordSmart; note.CustomMinimumSize = new(640, 0); rows.AddChild(note);
         }
-        _status = Text("Save checks both exact model IDs against their API addresses before applying.", 13, "#c6d7bb");
+        _status = Text(_validateOnSave?"Save checks both exact model IDs against their API addresses before applying.":"Local draft validation only. Explicit preflight checks the actual backend before play.", 13, "#c6d7bb");
         _status.AutowrapMode = TextServer.AutowrapMode.WordSmart;
         _status.CustomMinimumSize = new(0, 44); layout.AddChild(_status);
         var buttons = new HBoxContainer(); buttons.AddThemeConstantOverride("separation", 10); layout.AddChild(buttons);
         buttons.AddChild(new Control { SizeFlagsHorizontal = Control.SizeFlags.ExpandFill });
         _close = new Button { Text = "Cancel", CustomMinimumSize = new(120, 40) }; _close.Pressed += CloseWindow;
-        _save = new Button { Text = "Validate and save", CustomMinimumSize = new(200, 40) }; _save.Pressed += Save;
+        _save = new Button { Text = _validateOnSave?"Validate and save":"Copy settings", CustomMinimumSize = new(200, 40) }; _save.Pressed += Save;
         buttons.AddChild(_close); buttons.AddChild(_save);
     }
 
@@ -192,19 +194,18 @@ public partial class ModelSettingsWindow : Window
     {
         if (_busy) return; _busy = true; _save.Disabled = _close.Disabled = true;
         foreach (var editor in _editors) editor.Discover.Disabled = true;
-        SetStatus("Validating API addresses and exact assigned models…");
+        SetStatus(_validateOnSave?"Validating API addresses and exact assigned models…":"Validating local settings…");
         try
         {
             var profiles = ModelConfigurationStore.NormalizeAndValidate(_editors.Select(editor => editor.Value()));
-            var provider = new LocalInferenceProvider(profiles);
-            await provider.ValidateAsync(_closed.Token);
+            if(_validateOnSave){var provider = new LocalInferenceProvider(profiles);await provider.ValidateAsync(_closed.Token);}
             _closed.Token.ThrowIfCancellationRequested();
-            await _apply(profiles);
+            Hide();await _apply(profiles);
             if (!_closed.IsCancellationRequested) CloseWindow();
         }
         catch (Exception error)
         {
-            if (!_closed.IsCancellationRequested) SetStatus("Settings were not applied: " + error.Message, true);
+            if (!_closed.IsCancellationRequested){Show();SetStatus("Settings were not applied: " + error.Message, true);}
         }
         finally
         {

@@ -5,6 +5,8 @@ using Fronglet.Simulation;
 using Fronglet.Persistence;
 using Fronglet.Audio;
 
+if(args.Length>0&&args[0]=="--capacity-lab"){await CapacityLabRun.RunAsync(args);return;}
+if(args.Length==1&&args[0]=="--p4-review"){int count=0;await P4Checks.RunAsync((ok,label)=>{if(!ok)throw new Exception("FAIL "+label);count++;Console.WriteLine("PASS "+label);});Console.WriteLine("P4 CHECKS PASSED "+count);return;}
 if(args.Length==1&&args[0]=="--coda-review"){await CodaReviewChecks.RunAsync();return;}
 if(args.Length==1&&args[0]=="--p2-review"){await P2ReviewChecks.RunAsync();return;}
 if(args.Length==4&&args[0] is "--p2-eval" or "--p2-eval-isolated"){await P2ConversationRun.RunAsync(args[1],args[2],args[3],args[0]=="--p2-eval-isolated");return;}
@@ -23,6 +25,7 @@ if(args.Any(a=>a.StartsWith("--soak"))){await EcosystemRun.RunAsync(args.Contain
 int checks = 0;
 void Check(bool condition, string label) { if (!condition) throw new Exception("FAIL " + label); checks++; Console.WriteLine("PASS " + label); }
 VocalLanguageChecks.Run(Check);
+await P4Checks.RunAsync(Check);
 var settings = new WorldSettings();
 var world = new SimulationWorld(settings);
 Check(world.Creatures.Count == 2 && world.Creatures.Select(c => c.Species).Distinct().Count() == 2, "Genesis contains both species");

@@ -13,6 +13,9 @@ public partial class SaveHub : Control
     private bool _busy;private CancellationToken _stop;private MenuBackdrop? _backdrop;
     public Action? OpenSettings {get;set;}
     public Action? OpenModels {get;set;}
+    public Action? OpenCapacityLab {get;set;}
+    public Action? ExitRequested {get;set;}
+    public NamedSetupStore? SetupStore {get;set;}
     public void UpdateDefaults(WorldSettings settings,ModelProfile[]? profiles=null){_defaults=settings;if(profiles!=null)_profiles=ModelConfigurationStore.NormalizeAndValidate(profiles);if(_backdrop!=null)_backdrop.ReducedMotion=settings.ReducedMotion;}
     public void Initialize(WorldLibrary library,WorldSettings defaults,ModelProfile[] profiles,Func<NewWorldDraft,Task> create,Func<string,Task> load,Action<string> backups,Action importLegacy,CancellationToken stop)
     {
@@ -21,11 +24,11 @@ public partial class SaveHub : Control
         _backdrop=new MenuBackdrop{Size=new(1440,900),MouseFilter=MouseFilterEnum.Ignore,ReducedMotion=defaults.ReducedMotion};AddChild(_backdrop);
         AddChild(new MenuIsland{Position=new(405,0),Size=new(985,620),MouseFilter=MouseFilterEnum.Ignore});
         AddChild(new MenuWordmark{Position=new(42,22),Size=new(336,150),MouseFilter=MouseFilterEnum.Ignore});
-        var navPanel=GameUi.Panel(new(42,189),new(336,648),"#14382eea");AddChild(navPanel);var nav=new VBoxContainer();nav.AddThemeConstantOverride("separation",13);navPanel.AddChild(nav);
+        var navPanel=GameUi.Panel(new(42,189),new(336,648),"#14382eea");AddChild(navPanel);var nav=new VBoxContainer();nav.AddThemeConstantOverride("separation",9);navPanel.AddChild(nav);
         Button Nav(string caption,string icon,Action action,bool light=false){var button=new MenuNavButton{Text=caption,IconKind=icon,Light=light};button.Pressed+=action;nav.AddChild(button);return button;}
         Nav("New World","new",()=>OpenNew(),true);_continue=Nav("Continue","continue",()=>{if(_latest!=null)Run(()=>_load(_latest));});_continue.Disabled=true;
-        Nav("Load Save","load",OpenLibrary);var models=Nav("Model Setup","models",()=>OpenModels?.Invoke());models.TooltipText="Choose defaults for new worlds. Saved worlds keep their own model assignments.";
-        var settings=Nav("Settings","settings",()=>OpenSettings?.Invoke());settings.TooltipText="Gameplay, graphics, audio, models and accessibility defaults.";Nav("Exit","exit",()=>GetTree().Quit());
+        Nav("Load Save","load",OpenLibrary);var models=Nav("Model Setups","models",()=>OpenModels?.Invoke());models.TooltipText="Reusable named model setups; saved worlds keep their own assignments.";Nav("Capacity lab","models",()=>OpenCapacityLab?.Invoke());
+        var settings=Nav("Settings","settings",()=>OpenSettings?.Invoke());settings.TooltipText="Gameplay, graphics, audio, models and accessibility defaults.";Nav("Exit","exit",()=>ExitRequested?.Invoke());
         _message=GameUi.Label("",12,GameUi.Muted);_message.AutowrapMode=TextServer.AutowrapMode.WordSmart;_message.CustomMinimumSize=new(300,63);nav.AddChild(_message);
         var presets=GameUi.Panel(new(410,633),new(462,204),"#173d31f5");AddChild(presets);var presetBox=new VBoxContainer();presetBox.AddThemeConstantOverride("separation",10);presets.AddChild(presetBox);
         presetBox.AddChild(GameUi.Label("World Presets",20,GameUi.Gold));var choices=new HBoxContainer();choices.AddThemeConstantOverride("separation",9);presetBox.AddChild(choices);
@@ -59,7 +62,7 @@ public partial class SaveHub : Control
     }
     private void OpenNew(WorldSettings? preset=null)
     {
-        if(_busy)return;var window=new CreateWorldWindow();AddChild(window);window.Initialize(preset??(_defaults with{Seed=Random.Shared.Next(1,int.MaxValue)}),_profiles,async draft=>{await _create(draft);await RefreshAsync();},_stop);GameUi.Popup(window,new(760,780));
+        if(_busy)return;var window=new CreateWorldWindow();AddChild(window);window.Initialize(preset??(_defaults with{Seed=Random.Shared.Next(1,int.MaxValue)}),_profiles,async draft=>{await _create(draft);await RefreshAsync();},_stop,SetupStore);GameUi.Popup(window,new(760,780));
     }
     private void OpenLibrary()
     {
@@ -95,9 +98,9 @@ public partial class SaveBrowserWindow : Window
 public partial class CreateWorldWindow : Window
 {
     private ModelProfile[] _profiles=[];
-    public void Initialize(WorldSettings defaults,ModelProfile[] profiles,Func<NewWorldDraft,Task> create,CancellationToken stop)
+    public void Initialize(WorldSettings defaults,ModelProfile[] profiles,Func<NewWorldDraft,Task> create,CancellationToken stop,NamedSetupStore? setups=null)
     {
-        var minds=defaults.Minds;var creatureDefaults=new CreatureDefaultsDraft(defaults.PersonalityDefaults,defaults.StartingHunger,defaults.StartingEnergy,defaults.StartingHealth);_profiles=profiles.Select(p=>p with{}).ToArray();Title="A new beginning";Size=new(740,730);Theme=GameUi.CreateTheme();Transient=true;Exclusive=true;CloseRequested+=QueueFree;
+        var minds=defaults.Minds;float decisionInterval=defaults.DecisionIntervalSeconds;int maxGroup=defaults.MaxConversationParticipants;var creatureDefaults=new CreatureDefaultsDraft(defaults.PersonalityDefaults,defaults.StartingHunger,defaults.StartingEnergy,defaults.StartingHealth);_profiles=profiles.Select(p=>p with{}).ToArray();Title="A new beginning";Size=new(740,730);Theme=GameUi.CreateTheme();Transient=true;Exclusive=true;CloseRequested+=QueueFree;
         var background=new ColorRect{Color=new("#1d3932"),MouseFilter=Control.MouseFilterEnum.Ignore};AddChild(background);background.SetAnchorsAndOffsetsPreset(Control.LayoutPreset.FullRect);
         var margin=new MarginContainer();AddChild(margin);margin.SetAnchorsAndOffsetsPreset(Control.LayoutPreset.FullRect);foreach(var edge in new[]{"left","right","top","bottom"})margin.AddThemeConstantOverride("margin_"+edge,24);
         var shell=new VBoxContainer();shell.AddThemeConstantOverride("separation",12);margin.AddChild(shell);var scroll=new ScrollContainer{HorizontalScrollMode=ScrollContainer.ScrollMode.Disabled,SizeFlagsVertical=Control.SizeFlags.ExpandFill};shell.AddChild(scroll);var layout=new VBoxContainer{SizeFlagsHorizontal=Control.SizeFlags.ExpandFill};layout.AddThemeConstantOverride("separation",11);scroll.AddChild(layout);
@@ -112,12 +115,12 @@ public partial class CreateWorldWindow : Window
         var mode=new OptionButton();mode.AddItem("Local minds · Bionic");mode.AddItem("Mock development");mode.Select(defaults.Mode=="mock"?1:0);Row("Creature minds",mode);
         var summary=GameUi.Label("",12,GameUi.Muted);summary.AutowrapMode=TextServer.AutowrapMode.WordSmart;summary.CustomMinimumSize=new(0,55);layout.AddChild(summary);
         void UpdateSummary()=>summary.Text="These minds belong to this world.\nGround  "+_profiles[0].ApiModelId+"\nSun     "+_profiles[1].ApiModelId;
-        UpdateSummary();layout.AddChild(GameUi.Button("Choose models and API settings",()=>{var editor=new ModelSettingsWindow();AddChild(editor);editor.Initialize(_profiles,p=>{_profiles=p;UpdateSummary();return Task.CompletedTask;},stop);GameUi.Popup(editor,new(900,690));}));
-        layout.AddChild(GameUi.Button("Calibrate play presets",()=>{string original=PlayCalibration.Fingerprint(_profiles);var calibration=new PlayCalibrationWindow();AddChild(calibration);calibration.Initialize(_profiles,(int)Math.Min(200,cap.Value),ProjectSettings.GlobalizePath("user://benchmarks"),preset=>{if(PlayCalibration.Fingerprint(_profiles)!=original)throw new InvalidOperationException("Models changed; calibrate again.");_profiles=preset.Profiles;minds=preset.Minds;UpdateSummary();return Task.CompletedTask;},stop);GameUi.Popup(calibration,new(960,750));}));
+        UpdateSummary();layout.AddChild(GameUi.Button("Choose models and API settings",()=>{var editor=new ModelSettingsWindow();AddChild(editor);editor.Initialize(_profiles,p=>{_profiles=p;UpdateSummary();return Task.CompletedTask;},stop,validateOnSave:false);GameUi.Popup(editor,new(900,690));}));
+        if(setups!=null)layout.AddChild(GameUi.Button("Choose named model setup",()=>{var window=new NamedSetupWindow();AddChild(window);window.Initialize(setups,NamedModelSetup.From("Draft settings",_profiles,defaults with{Minds=minds,DecisionIntervalSeconds=decisionInterval,MaxConversationParticipants=maxGroup}),s=>{_profiles=s.Profiles;minds=s.Minds;decisionInterval=s.DecisionIntervalSeconds;maxGroup=s.MaxConversationParticipants;UpdateSummary();return Task.CompletedTask;},"Copy into draft",null,stop);GameUi.Popup(window,new(850,760));}));
         var note=GameUi.Label("Grow the island later with World tools. Your offerings and building supplies are unlimited.",13,GameUi.Muted);note.AutowrapMode=TextServer.AutowrapMode.WordSmart;layout.AddChild(note);
         var error=GameUi.Label("",14,new Color("#edb09c"));error.AutowrapMode=TextServer.AutowrapMode.WordSmart;error.CustomMinimumSize=new(0,35);layout.AddChild(error);
         var actions=new HBoxContainer();actions.AddThemeConstantOverride("separation",8);actions.AddChild(new Control{SizeFlagsHorizontal=Control.SizeFlags.ExpandFill});shell.AddChild(actions);var cancel=GameUi.Button("Cancel",QueueFree);actions.AddChild(cancel);Button start=null!;
-        start=GameUi.Button("Begin this world",async()=>{start.Disabled=cancel.Disabled=true;try{var settings=defaults with{Minds=minds,Seed=(int)seed.Value,InitialPopulation=firstEgg.ButtonPressed?1:(int)population.Value,StartWithEgg=firstEgg.ButtonPressed,PersonalityDefaults=creatureDefaults.Personality,StartingHunger=creatureDefaults.Hunger,StartingEnergy=creatureDefaults.Energy,StartingHealth=creatureDefaults.Health,PopulationCap=(int)cap.Value,InitialChunkColumns=(int)columns.Value,InitialChunkRows=(int)rows.Value,Mode=mode.Selected==0?"real":"mock",GroundPopulationCap=_profiles[0].MaxFrongs,SunPopulationCap=_profiles[1].MaxFrongs};settings.Validate();var draft=new NewWorldDraft(name.Text.Trim(),settings,_profiles);Hide();await create(draft);QueueFree();}catch(Exception exception){error.Text=exception.Message;start.Disabled=cancel.Disabled=false;Show();}},true);actions.AddChild(start);
+        start=GameUi.Button("Begin this world",async()=>{start.Disabled=cancel.Disabled=true;try{var settings=defaults with{Minds=minds,DecisionIntervalSeconds=decisionInterval,MaxConversationParticipants=maxGroup,Seed=(int)seed.Value,InitialPopulation=firstEgg.ButtonPressed?1:(int)population.Value,StartWithEgg=firstEgg.ButtonPressed,PersonalityDefaults=creatureDefaults.Personality,StartingHunger=creatureDefaults.Hunger,StartingEnergy=creatureDefaults.Energy,StartingHealth=creatureDefaults.Health,PopulationCap=(int)cap.Value,InitialChunkColumns=(int)columns.Value,InitialChunkRows=(int)rows.Value,Mode=mode.Selected==0?"real":"mock",GroundPopulationCap=_profiles[0].MaxFrongs,SunPopulationCap=_profiles[1].MaxFrongs};settings.Validate();var draft=new NewWorldDraft(name.Text.Trim(),settings,_profiles);Hide();await create(draft);QueueFree();}catch(Exception exception){error.Text=exception.Message;start.Disabled=cancel.Disabled=false;Show();}},true);actions.AddChild(start);
     }
 }
 
