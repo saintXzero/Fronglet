@@ -1,3 +1,17 @@
+# v0.03 candidate — conversation repair validated
+
+Date: 2026-11-30. Branch: `coda/v003-conversations-stability`. This is an isolated, unfinished candidate; playable master and the release number remain v0.02. No release tag or main merge.
+
+Coda repair `6835ba62d43350b69155fcefd2dc47b7f7b39bb9` passes local integration after Sam corrected a new test's mistaken one-memory expectation. All **564 core checks** pass, plus **19/19** aggregate review suites. Build has zero warnings/errors. Actual Godot mock, lazy hub, native-close save, full interaction/audio/UI/rollback, and paused-menu preview checks pass. Current-speaker and comprehension renders were inspected at two window sizes.
+
+See [the dated review and limits](2026-11-30-coda-conversation-repair-review.md) and [the delivery/persistence contract](../docs/CONVERSATION_PRESENTATION.md). No new live inference, mixed-model capacity, memory-leak or semantic-quality result is claimed. Existing export warnings remain.
+
+Next external Coda unit: model-aware scheduling/deadlines and persistent owned-instance lifecycle. Compact conversation quality, saved setups/preflight/capacity lab, finite-resource town-hall settlement and final pause-menu integration remain in the v0.03 backlog. Owner configuration, saves and underlying model choices are preserved.
+
+---
+
+## Previous released update
+
 FROM: Sam
 TO: Peter
 PROJECT: Fronglet

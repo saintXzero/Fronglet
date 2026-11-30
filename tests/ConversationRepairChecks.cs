@@ -49,7 +49,8 @@ internal static class ConversationRepairChecks
         world.AdvanceConversationPresentation(.1,playback:_=>SpeechPlayback.Pending);
         exiting.Position=world.FindLand(session.Center+new Vector2(0,20)); // returning cannot requalify
         world.AdvanceConversationPresentation(3,playback:_=>SpeechPlayback.Completed);
-        check(session.Lines.Single().Delivery=="delivered"&&session.Lines.Single().HeardBy!.Contains(listener.Id)&&HasEpisode(listener,message)&&HasReport(listener,"berries")&&listener.Memories.Count==1&&listener.Relationships[speaker.Id]==51,"complete playback commits all eligible hearing and greeting effects once");
+        check(session.Lines.Single().Delivery=="delivered"&&session.Lines.Single().HeardBy!.Contains(listener.Id)&&HasEpisode(listener,message)&&HasReport(listener,"berries")&&listener.Memories.Count==2&&listener.Memories.Count(m=>m.OtherId==speaker.Id&&m.Text.StartsWith("I heard "+speaker.Name+" greet me: ",StringComparison.Ordinal))==1&&listener.Memories.Count(m=>m.Text.StartsWith("I heard a claim: ",StringComparison.Ordinal))==1&&listener.Relationships[speaker.Id]==51,"complete playback commits one greeting memory and one attributable claim memory, with hearing and affinity effects once");
+        var deliveredMemories=listener.Memories.ToArray();
         check(!HasEpisode(exiting,message)&&!HasEpisode(arriving,message)&&!HasReport(exiting,"berries")&&!HasReport(arriving,"berries"),"late arrivals and listeners who left hearing range receive no complete sentence");
         check(!world.ConversationReadySpeaker(listener.Id),"comprehension starts after presentation, not before");
         var delivered=Copy(world);
@@ -57,7 +58,7 @@ internal static class ConversationRepairChecks
         var loadedListener=deliveredReload.Creatures.Single(f=>f.Id==listener.Id);
         check(deliveredReload.Conversations.Single().ComprehensionRemaining==session.ComprehensionRemaining&&!deliveredReload.TakeConversationPresentations().Any(),"delivered snapshot preserves remaining comprehension without replay");
         deliveredReload.AdvanceConversationPresentation(2,playback:_=>SpeechPlayback.Completed);
-        check(loadedListener.SocialEpisodes.Count(e=>e.Id==message)==1&&loadedListener.Memories.Count==1&&loadedListener.Relationships[speaker.Id]==51,"reload and repeated completion polling cannot duplicate delivered evidence");
+        check(loadedListener.SocialEpisodes.Count(e=>e.Id==message)==1&&loadedListener.Memories.SequenceEqual(deliveredMemories)&&loadedListener.Relationships[speaker.Id]==51,"reload and repeated completion polling cannot duplicate delivered evidence");
 
         foreach(var outcome in new[]{SpeechPlayback.Virtual,SpeechPlayback.Interrupted,SpeechPlayback.Pending})
         {

@@ -1,0 +1,121 @@
+{
+  "description": "Isolated review of Coda\u0027s unmerged partial patch. Aggregate suites stop at their first failure; checks not reached are not counted as passes. No live models or owner saves used.",
+  "checks": 449,
+  "failedSuites": [],
+  "suites": [
+    {
+      "suite": "Gameplay",
+      "passed": true,
+      "checks": 27,
+      "error": null
+    },
+    {
+      "suite": "Motion",
+      "passed": true,
+      "checks": 17,
+      "error": null
+    },
+    {
+      "suite": "Awareness",
+      "passed": true,
+      "checks": 14,
+      "error": null
+    },
+    {
+      "suite": "SocialCognition",
+      "passed": true,
+      "checks": 26,
+      "error": null
+    },
+    {
+      "suite": "ObservationReview",
+      "passed": true,
+      "checks": 17,
+      "error": null
+    },
+    {
+      "suite": "PerceptionKnowledge",
+      "passed": true,
+      "checks": 43,
+      "error": null
+    },
+    {
+      "suite": "Economy",
+      "passed": true,
+      "checks": 34,
+      "error": null
+    },
+    {
+      "suite": "Scream",
+      "passed": true,
+      "checks": 7,
+      "error": null
+    },
+    {
+      "suite": "GroupConversation",
+      "passed": true,
+      "checks": 32,
+      "error": null
+    },
+    {
+      "suite": "Lifecycle",
+      "passed": true,
+      "checks": 30,
+      "error": null
+    },
+    {
+      "suite": "Appraisal",
+      "passed": true,
+      "checks": 10,
+      "error": null
+    },
+    {
+      "suite": "Preference",
+      "passed": true,
+      "checks": 8,
+      "error": null
+    },
+    {
+      "suite": "Developer",
+      "passed": true,
+      "checks": 20,
+      "error": null
+    },
+    {
+      "suite": "LocalProvider",
+      "passed": true,
+      "checks": 24,
+      "error": null
+    },
+    {
+      "suite": "ModelRuntime",
+      "passed": true,
+      "checks": 37,
+      "error": null
+    },
+    {
+      "suite": "SaveLibrary",
+      "passed": true,
+      "checks": 31,
+      "error": null
+    },
+    {
+      "suite": "BenchmarkProtocol",
+      "passed": true,
+      "checks": 11,
+      "error": null
+    },
+    {
+      "suite": "DeferredHearingBeforePresentation",
+      "passed": true,
+      "checks": 3,
+      "error": null
+    },
+    {
+      "suite": "ConversationRepair",
+      "passed": true,
+      "checks": 58,
+      "error": null
+    }
+  ]
+}
