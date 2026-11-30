@@ -38,7 +38,7 @@ public static class ModelPreflight
             {
                 var actual=observed.Single(x=>x.RegistryId==p.RegistryId);
                 Report("Observed configuration",p.ApiModelId,$"{actual.Ownership}; context {actual.ContextLength?.ToString()??"unknown"}/{p.ContextLength} requested; backend slots {actual.BackendSlots?.ToString()??"unknown"}/{p.RequestedBackendParallel} requested; client {p.ConcurrencyLimit}; transport {actual.Transport}");
-                if(actual.ContextLength is {} context&&context<p.ContextLength)throw new ModelResponseException("ContextMismatch","preflight",$"{p.RegistryId}: requested {p.ContextLength}, observed {context}. Select the actual context or explicitly prepare a compatible instance; borrowed settings are unchanged.");
+                if(actual.ContextLength is {} observedContext&&observedContext<p.ContextLength)throw new ModelResponseException("ContextMismatch","preflight",$"{p.RegistryId}: requested {p.ContextLength}, observed {observedContext}. Select the actual context or explicitly prepare a compatible instance; borrowed settings are unchanged.");
                 foreach(string scenario in new[]{"survival","first meeting","independent reply"})
                 {
                     token.ThrowIfCancellationRequested();Report("Preflight · "+scenario,p.ApiModelId,"Checking visible response and engine acceptance; no personal state used.");

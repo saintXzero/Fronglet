@@ -53,7 +53,8 @@ public partial class FrongletApp : Node2D
                 if(config!=null)_profiles=ModelConfigurationStore.Read(config);
                 _settings=_settings with{Mode=config==null?"mock":"real",StartWithEgg=false,InitialPopulation=2,PopulationCap=2};
             }
-            _library=new(ProjectSettings.GlobalizePath(fixture?"res://work/engine-worlds-"+Guid.NewGuid().ToString("N"):"user://worlds"));
+            if(args.Contains("--p4-hub-smoke"))_setupStore=new(ProjectSettings.GlobalizePath("res://work/p4-hub-"+Guid.NewGuid().ToString("N")));
+            _library=new(ProjectSettings.GlobalizePath((fixture||args.Contains("--p4-hub-smoke"))?"res://work/engine-worlds-"+Guid.NewGuid().ToString("N"):"user://worlds"));
             _voices=new();AddChild(_voices);if(fixture)_voices.Volume=0;
             _camera=new Camera2D{Zoom=Vector2.One*_targetZoom,PositionSmoothingEnabled=true,PositionSmoothingSpeed=8};AddChild(_camera);
             var listener=new AudioListener2D();_camera.AddChild(listener);listener.MakeCurrent();
