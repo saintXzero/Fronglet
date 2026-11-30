@@ -9,7 +9,7 @@ public partial class FrongletApp
     private int _p4ReviewFailures;
     private static T[] P4Controls<T>(Node root) where T:Node=>root.FindChildren("*",typeof(T).Name,true,false).OfType<T>().ToArray();
     private static void P4Click(Node root,string text)=>P4Controls<Button>(root).Single(b=>b.Text==text).EmitSignal(BaseButton.SignalName.Pressed);
-    private void CheckP4NativeDefaults(Window window)
+    private async Task CheckP4NativeDefaultsAsync(Window window)
     {
         var speed=P4Controls<SpinBox>(window).Single(s=>s.MinValue==.25&&s.MaxValue==4);
         bool ok=Math.Abs(speed.Value-1)<.00001;if(!ok)_p4ReviewFailures++;
@@ -17,7 +17,11 @@ public partial class FrongletApp
         var lab=(CapacityLabWindow)window;var original=lab.SelectedSetup;var initial=lab.ReadRequest();
         foreach(double value in new[]{.25,.5,.75,1,1.25,4})
         {
-            speed.Value=value;bool exact=Math.Abs(speed.Value-value)<.00001&&Math.Abs(lab.ReadRequest().Acceleration-value)<.00001&&double.TryParse(speed.GetLineEdit().Text,System.Globalization.NumberStyles.Float,System.Globalization.CultureInfo.InvariantCulture,out double displayed)&&Math.Abs(displayed-value)<.00001;
+            speed.Value=value;
+            // SpinBox refreshes its LineEdit during the next frame. Check the
+            // displayed value after that refresh, alongside the emitted request.
+            await ToSignal(GetTree(),SceneTree.SignalName.ProcessFrame);
+            bool exact=Math.Abs(speed.Value-value)<.00001&&Math.Abs(lab.ReadRequest().Acceleration-value)<.00001&&double.TryParse(speed.GetLineEdit().Text,System.Globalization.NumberStyles.Float,System.Globalization.CultureInfo.InvariantCulture,out double displayed)&&Math.Abs(displayed-value)<.00001;
             if(!exact)_p4ReviewFailures++;GD.Print($"FRONGLET_P4_ACCELERATION_ROUNDTRIP {(exact?"PASS":"FAIL")} requested={value} actual={speed.Value} text={speed.GetLineEdit().Text}");
         }
         speed.Value=initial.Acceleration;bool preserved=lab.ReadRequest()==initial&&lab.SelectedSetup.Profiles.SequenceEqual(original.Profiles)&&lab.SelectedSetup.Minds==original.Minds;

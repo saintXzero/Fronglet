@@ -1,10 +1,11 @@
 # P4 — model setups, preflight and capacity laboratory
 
-Candidate implementation; acceptance repair authored, runtime validation pending. On the prior tree Sam verified compilation,
-685 core checks, existing native regressions, a small real Quick run and active
-hub-exit cleanup, but five recommendation probes and the native numeric default
-failed. See [P4 runtime review](../reports/2026-11-30-coda-p4-runtime-review.md).
-No release/version change or sustained-capacity claim.
+Candidate prototype functionality locally accepted after repair: 778 core checks,
+131 P4 checks, 25 aggregate suites, native numeric/setup/exit and small real Quick
+runs pass. Six previous defects verified fixed; the short 10+10 window has 130/139
+engine acceptance, below candidate eligibility. See [acceptance evidence and
+limits](../reports/2026-11-30-coda-p4-acceptance-runtime-review.md).
+No release/version change, sustained-capacity, Soak or Thinking-on claim.
 
 ## Setup and world lifecycle
 

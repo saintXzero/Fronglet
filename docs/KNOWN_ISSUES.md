@@ -1,5 +1,7 @@
 # Known issues and remaining work
 
+- P4's six reviewed defects are fixed and locally verified. See [P4 acceptance](../reports/2026-11-30-coda-p4-acceptance-runtime-review.md): 778 core checks and native/live small tests pass. A 30-second 10+10 window accepts 130/139 decisions, below preset eligibility. Extended/Soak/Thinking-on and longer native memory behavior remain unverified. P2 dialogue semantics, P5 settlement and P6 remain open.
+
 - P2's original contract failures are repaired; all ten acceptance probes and 647 core checks pass. [Live repair review](../reports/2026-11-30-coda-p2-repair-runtime-review.md) still finds instruction echoes, invented past details and variable protocol reliability. About 27% fewer reported input tokens in repaired fixed contexts and longer sampled exchanges do not establish meaningful dialogue. P4 proceeds independently with general P2 quality explicitly open.
 
 - The isolated v0.03 candidate includes locally validated conversation delivery and backend admission/lifecycle. See [the backend review](../reports/2026-11-30-coda-backend-stability-review.md). Ambiguous crash instances remain preserved for review. Larger mixed-model timeout/memory behavior, conversation quality, setup library/capacity lab, autonomous construction and final pause-menu integration remain open; this is not a released v0.03 update.
@@ -22,7 +24,7 @@
 - The six-Frong Thinking-on save reproduced three 4B timeouts and three 9B context-overflow responses. Thinking-off copies passed all six gameplay decisions (11 HTTP requests, 23.73 seconds). Startup now checks represented contexts before simulation and offers an explicit saved fast-mode retry. This is functional evidence, not a sustained population capacity result.
 - CRT percentages depend on what the Bionic CLI actually emits. Pre-existing instances and API-only startup may have no numeric load percentage; their stage and elapsed time remain visible. GPU placement is not inferred from the animation.
 - Qwen3.5-0.8B Artemis thinking also fails with larger context and a 4,096 combined generation ceiling; the upstream model card warns of reasoning loops. Increasing memory/context does not establish reliable thinking. Answer/reasoning allowances share one host generation ceiling. See docs/CONTEXT_AND_GPU_MEMORY.md; no forty-simultaneous-prediction capacity claim is made.
-# P4 review blockers — 2026-11-30
+# Historical P4 review blockers — repaired in the acceptance candidate
 
 - P4 is local candidate work, not accepted. Percentage-only recommendation gates
   can tolerate context overflow/budget failures or repeated KV exhaustion. Empty

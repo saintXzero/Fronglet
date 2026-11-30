@@ -45,7 +45,7 @@ public partial class FrongletApp
         string? export=OS.GetCmdlineUserArgs().FirstOrDefault(a=>a.StartsWith("--p4-active-exit="))?[17..];
         if(export==null)ShowCapacityLab();else OpenCapacityLab(NamedSetupStore.ReadExport(export));
         await ToSignal(GetTree(),SceneTree.SignalName.ProcessFrame);if(!IsInstanceValid(_labWindow))throw new InvalidOperationException("P4 capacity lab did not open.");
-        if(OS.GetCmdlineUserArgs().Contains("--capture-p4-review")){await InteractionWait(.2);await CaptureVisualAsync("capacity-lab");ReportP4ButtonBounds(_labWindow!);CheckP4NativeDefaults(_labWindow!);}
+        if(OS.GetCmdlineUserArgs().Contains("--capture-p4-review")){await InteractionWait(.2);await CaptureVisualAsync("capacity-lab");ReportP4ButtonBounds(_labWindow!);await CheckP4NativeDefaultsAsync(_labWindow!);}
         if(export!=null)await BeginP4ActiveExitReviewAsync();
         RequestExit();
     }

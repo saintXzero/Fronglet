@@ -1,3 +1,18 @@
+# P4 prototype unit — acceptance repair verified locally
+
+2026-11-30 — All six defects pass. Build: zero warnings/errors; **778 core checks**,
+**131 P4 checks**, **25 aggregate suites / 662 assertions** pass. Native speed,
+quarter values, setup CRUD and active exit pass. Small real Quick accepts 19/19;
+the 30-second 10+10 window accepts 130/139, below preset eligibility. Cleanup and
+exact borrowed inventory pass; 148 owner files hash-equal.
+
+See [runtime evidence and limits](2026-11-30-coda-p4-acceptance-runtime-review.md).
+P4 prototype functionality accepted; no sustained capacity/Soak/Thinking-on/semantic
+claim. Next external Coda unit: **P5 autonomous settlement**. P2 quality and P6
+remain open. Main stays v0.02; no merge, remote write, release bump or owner edits.
+
+---
+
 # P4 candidate -- acceptance repair implemented, runtime pending
 
 2026-11-30 -- Coda repair against Sam's `20d1b535fc61c5ed414d727dbabaf5f75edec55b` source tree. Capacity failures are hard vetoes; represented profiles require coherent actual binding evidence; numeric defaults and quarter-step display corrected in source. Added real-path synthetic lifecycle and native numeric fixtures to the regression entry points. See [repair status and validation](2026-11-30-coda-p4-acceptance-repair.md). No new C# compilation, native or backend tests executed here. P4 acceptance pending Sam's revalidation; P2 semantics open, P5/P6 deferred. No release or owner-state changes.
