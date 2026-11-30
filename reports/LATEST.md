@@ -1,4 +1,10 @@
-# v0.03 candidate -- P2 repair returned for review
+# v0.03 candidate — P2 repair contracts verified; dialogue quality open
+
+2026-11-30 — Branch `coda/v003-p2-repair`. Coda repair `c16539c61bb3ebee3e1d336bb0764a58e578510d` matches its expected tree. **647 core checks**, **10/10 repair probes**, **22/22 aggregate suites** and native regressions pass; builds have zero warnings/errors. Nine completed live evaluations preserve exact settings and borrowed inventory. Repaired six-case planning-off prompts use about **27% fewer reported input tokens** on repeated small-model cohorts.
+
+Longer exchanges occurred, but instruction echoes, invented details and protocol failures remain. These are verified contract fixes, not complete semantic acceptance. See [runtime results and limits](2026-11-30-coda-p2-repair-runtime-review.md). Next independent Coda unit: P4 setup/preflight/capacity lab, carrying P2 quality forward explicitly. P5/P6 and full release remain open; main stays v0.02 with no release bump, merge or owner configuration/save changes.
+
+## Previous delivery note
 
 2026-11-30. Coda repair against Sam review HEAD `f8ccd18deefaf3b2170d73340846de617e9a38ab`. Implements the three reported contract repairs, compact grounded speech and nonredundant evidence, and a salient-event matched evaluator. Original probes are retained and added to standard and aggregate suites. No new C# compilation, native or live results in Coda's environment; semantic acceptance remains open. See [repair contracts](../docs/P2_CONVERSATION_QUALITY.md) and [implementation report](2026-11-30-coda-p2-repair.md). P4--P6 remain outstanding; main stays v0.02.
 

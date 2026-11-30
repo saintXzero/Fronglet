@@ -68,7 +68,7 @@ internal static class P2ConversationRun
                         while(!scheduler.TryTake(out result)){await Task.Delay(20,stop.Token);}
                         if(result==null)throw new InvalidOperationException("Missing evaluation decision.");
                         bool accepted=world.Apply(result);
-                        Row(new{kind="turn_result",scenario,mode,turn,context.RequestId,accepted,result.Decision.Action,result.Decision.Message,result.Error,result.Timing,wallMilliseconds=watch.Elapsed.TotalMilliseconds});
+                        Row(new{kind="turn_result",scenario,mode,turn,context.RequestId,accepted,result.Decision.Action,result.Decision.Message,result.Error,result.ErrorDetail,result.Timing,wallMilliseconds=watch.Elapsed.TotalMilliseconds});
                         for(int i=0;i<500&&world.Conversations.Contains(session)&&!world.ConversationReadySpeaker(session.NextSpeakerId);i++)world.Step(.05f);
                     }
                     Row(new{kind="session_result",scenario,mode,provider.Completed,provider.Failed,provider.HttpRequests,provider.InputTokens,provider.TotalOutputTokens,provider.ReasoningTokens,provider.VisibleOutputTokens,provider.SocialPlanRequests,diagnostics=world.ConversationDiagnostics,stillActive=world.Conversations.Count>0,transcript=originalSession.Lines});

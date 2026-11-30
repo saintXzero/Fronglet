@@ -1,6 +1,6 @@
 # Known issues and remaining work
 
-- P2 compact prompts compile and pass the existing regressions, but [the local P2 review](../reports/2026-11-30-coda-p2-review.md) finds copied metadata, invented details, early repetition, unanswered answer-plus-follow-up state and stale cached memory keys. Three new review probes failed in that review. The Coda repair candidate addresses these contracts and adds a salient-event evaluator, but its C# and live tests are not yet run. The historical 20.7% prompt-token reduction does not establish conversation improvement or measure the repair; P2 acceptance precedes P4.
+- P2's original contract failures are repaired; all ten acceptance probes and 647 core checks pass. [Live repair review](../reports/2026-11-30-coda-p2-repair-runtime-review.md) still finds instruction echoes, invented past details and variable protocol reliability. About 27% fewer reported input tokens in repaired fixed contexts and longer sampled exchanges do not establish meaningful dialogue. P4 proceeds independently with general P2 quality explicitly open.
 
 - The isolated v0.03 candidate includes locally validated conversation delivery and backend admission/lifecycle. See [the backend review](../reports/2026-11-30-coda-backend-stability-review.md). Ambiguous crash instances remain preserved for review. Larger mixed-model timeout/memory behavior, conversation quality, setup library/capacity lab, autonomous construction and final pause-menu integration remain open; this is not a released v0.03 update.
 

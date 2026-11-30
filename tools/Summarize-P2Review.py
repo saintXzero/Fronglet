@@ -8,7 +8,8 @@ parser.add_argument("input_directory", type=Path)
 parser.add_argument("output", type=Path)
 args = parser.parse_args()
 paths = sorted([*args.input_directory.glob("coda-p2-tiny-*.jsonl"),
-                *args.input_directory.glob("coda-p2-owner-*.jsonl")])
+                *args.input_directory.glob("coda-p2-owner-*.jsonl"),
+                *args.input_directory.glob("coda-p2-borrowed4b-*.jsonl")])
 if not paths:
     raise ValueError("No evaluation files found")
 

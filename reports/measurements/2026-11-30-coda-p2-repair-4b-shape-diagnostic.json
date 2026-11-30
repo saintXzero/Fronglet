@@ -1,0 +1,59 @@
+[
+  {
+    "trial": 1,
+    "model": "qwen3.5-4b",
+    "finishReason": "stop",
+    "visibleCharacters": 103,
+    "usage": {
+      "prompt_tokens": 529,
+      "completion_tokens": 35,
+      "total_tokens": 564
+    },
+    "promptSha256": "c5502ebe92bc5ee95f081e3348afa59f37224f311b34d5520ca7f2143539178a",
+    "jsonType": "dict",
+    "fields": {
+      "speech": "str",
+      "leave": "bool",
+      "to": "str"
+    },
+    "requiredFieldsAndTypesPresent": true
+  },
+  {
+    "trial": 2,
+    "model": "qwen3.5-4b",
+    "finishReason": "stop",
+    "visibleCharacters": 99,
+    "usage": {
+      "prompt_tokens": 529,
+      "completion_tokens": 32,
+      "total_tokens": 561
+    },
+    "promptSha256": "c5502ebe92bc5ee95f081e3348afa59f37224f311b34d5520ca7f2143539178a",
+    "jsonType": "dict",
+    "fields": {
+      "speech": "str",
+      "leave": "bool",
+      "to": "str"
+    },
+    "requiredFieldsAndTypesPresent": true
+  },
+  {
+    "trial": 3,
+    "model": "qwen3.5-4b",
+    "finishReason": "stop",
+    "visibleCharacters": 94,
+    "usage": {
+      "prompt_tokens": 529,
+      "completion_tokens": 31,
+      "total_tokens": 560
+    },
+    "promptSha256": "c5502ebe92bc5ee95f081e3348afa59f37224f311b34d5520ca7f2143539178a",
+    "jsonType": "dict",
+    "fields": {
+      "speech": "str",
+      "leave": "bool",
+      "to": "str"
+    },
+    "requiredFieldsAndTypesPresent": true
+  }
+]

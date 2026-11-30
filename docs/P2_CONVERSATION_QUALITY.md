@@ -1,5 +1,7 @@
 # P2 conversation quality — implementation candidate
 
+Latest Sam status: [the repair runtime review](../reports/2026-11-30-coda-p2-repair-runtime-review.md) verifies all ten contract probes and native regressions. General dialogue quality remains open after repeated live evaluation. P4 may proceed independently, preserving these limitations; no complete P2 semantic or v0.03 release acceptance is claimed. Earlier review/delivery notes below are historical.
+
 Sam's 2026-11-30 runtime review found that existing regressions pass and matched prompt token counts fall, but additional contracts and live conversation quality still require repair. See [the review](../reports/2026-11-30-coda-p2-review.md). The original Coda environment limitations below are historical delivery notes, not Sam's subsequent runtime results. This candidate is not accepted or released.
 
 ## Contracts
