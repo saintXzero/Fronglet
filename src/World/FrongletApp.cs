@@ -47,6 +47,7 @@ public partial class FrongletApp : Node2D
             bool backendReview=args.Contains("--backend-review-smoke");
             _smoke=args.Contains("--smoke-test")||args.Contains("--live-smoke");bool bootLive=args.Contains("--boot-live-check")||args.Contains("--boot-recovery-check");bool fixture=_smoke||interaction||capture||args.Contains("--exit-smoke")||bootLive||backendReview;
             if(args.Contains("--smoke-test")||interaction||capture||args.Contains("--exit-smoke"))_settings=_settings with{Mode="mock",StartWithEgg=false};
+            if(args.Contains("--capture-p5"))_settings=_settings with{Mode="mock",StartWithEgg=false,InitialPopulation=4,PopulationCap=4,GroundPopulationCap=4,SunPopulationCap=4,InitialChunkColumns=3,InitialChunkRows=3,Seed=4317,DayLengthSeconds=3600,AutosaveEnabled=false};
             if(backendReview)
             {
                 string? config=args.FirstOrDefault(a=>a.StartsWith("--backend-review-config=",StringComparison.Ordinal))?[24..];

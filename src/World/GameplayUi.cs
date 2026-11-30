@@ -79,7 +79,7 @@ public partial class FrongletApp
     private void PositionToolPalette()=>_toolPanel.Position=new(508,Math.Max(80,775-_toolPanel.Size.Y));
     private void RebuildInspector()
     {
-        Clear(_inspectorContents);_liveDetails=null;_needHealth=_needFood=_needEnergy=null;if(TryBuildEggInspector())return;var f=_world?.Creatures.Find(f=>f.Id==_selected);var b=_world?.Buildings.Find(b=>b.Id==_selectedBuilding);_inspector.Visible=f!=null||b!=null;if(!_inspector.Visible)return;if(b!=null){BuildBuildingInspector(b);return;}
+        Clear(_inspectorContents);_liveDetails=null;_settlementDetails=null;_needHealth=_needFood=_needEnergy=null;if(TryBuildEggInspector())return;var f=_world?.Creatures.Find(f=>f.Id==_selected);var b=_world?.Buildings.Find(b=>b.Id==_selectedBuilding);var site=_world?.ConstructionSites.FirstOrDefault(s=>s.Id==_selectedBuilding&&s.Status=="active");_inspector.Visible=f!=null||b!=null||site!=null;if(!_inspector.Visible)return;if(b!=null){BuildBuildingInspector(b);return;}if(site!=null){BuildSiteInspector(site);return;}
         var header=new HBoxContainer();header.AddThemeConstantOverride("separation",12);header.AddChild(new FrongPortrait{Species=f!.Species,Hurt=f.Bleeding>0||f.IsDead});var identity=new VBoxContainer{SizeFlagsHorizontal=Control.SizeFlags.ExpandFill};identity.AddChild(GameUi.Eyebrow(f.Species+" Frong"));identity.AddChild(GameUi.Label(f.Name,23));identity.AddChild(GameUi.Label(f.IsDead?"Remembered":f.Held?"In your hands":f.Action.Replace('_',' '),13,GameUi.Muted));header.AddChild(identity);_inspectorContents.AddChild(header);
         var tabs=new HBoxContainer();tabs.AddThemeConstantOverride("separation",4);_inspectorContents.AddChild(tabs);
         foreach(var tab in new[]{("overview","Life"),("relationships","Bonds"),("inventory","Items"),("mind","Mind"),("journal","Events"),("work","Work")}){string current=tab.Item1;var button=GameUi.Button(tab.Item2,()=>{_inspectorTab=current;RebuildInspector();},_inspectorTab==current);button.SizeFlagsHorizontal=Control.SizeFlags.ExpandFill;button.AddThemeFontSizeOverride("font_size",12);tabs.AddChild(button);}
@@ -137,9 +137,26 @@ public partial class FrongletApp
         _inspectorContents.AddChild(GameUi.Eyebrow("What they noticed"));foreach(var perception in f.Perceptions.TakeLast(3).Reverse())AddWrapped((perception.Direct?"Saw: ":"Heard: ")+perception.Description,12);
     }
     private void AddWrapped(string text,int size=15){var label=GameUi.Label(text,size);label.CustomMinimumSize=new(365,0);label.AutowrapMode=TextServer.AutowrapMode.WordSmart;_inspectorContents.AddChild(label);}
+    private Label? _settlementDetails;
+    private string SiteDetails(ConstructionSite site)=>$"Timber: {site.Delivered}/{site.Required}\nWork: {site.Work:0.0}/{site.RequiredWork:0}\nWorkers: "+string.Join(", ",_world.SettlementGoals.Where(g=>g.TargetId==site.Id).Select(g=>_world.Creatures.Find(f=>f.Id==g.ActorId)?.Name));
+    private string HallDetails(BuildingState hall)=>"Sleeping places: "+hall.SleepingSlots.Count(id=>id!=null)+"/3\n"+string.Join("\n",hall.SleepingSlots.Select((id,i)=>$"Bed {i+1}: "+(_world.Creatures.Find(f=>f.Id==id)?.Name??"Vacant")))+"\nFood: "+(hall.Stock.Any(kv=>kv.Value>0)?string.Join(", ",hall.Stock.Where(kv=>kv.Value>0).Select(kv=>kv.Value+" "+kv.Key.Replace('_',' '))):"Empty");
+    private void BuildSiteInspector(ConstructionSite site)
+    {
+        _inspectorContents.AddChild(GameUi.Eyebrow("Autonomous construction"));_inspectorContents.AddChild(GameUi.Label(site.Kind=="town_hall"?"Town hall site":"House site",25));
+        _settlementDetails=GameUi.Label(SiteDetails(site),15);_settlementDetails.AutowrapMode=TextServer.AutowrapMode.WordSmart;_inspectorContents.AddChild(_settlementDetails);
+        AddWrapped("Frongs gather and deliver their own finite timber. Canceling returns the delivered timber to the ground.",13);
+        _inspectorContents.AddChild(GameUi.Button("Cancel construction",()=>{if(!_world.CancelConstruction(site.Id))_status.Text="Cannot cancel: no room to refund materials.";RebuildInspector();}));
+    }
     private void BuildBuildingInspector(BuildingState b)
     {
         var heading=new HBoxContainer();heading.AddChild(new BuildingGlyph{Kind=b.Kind,CustomMinimumSize=new(62,56)});var title=new VBoxContainer();title.AddChild(GameUi.Eyebrow("A place in the clearing"));title.AddChild(GameUi.Label(char.ToUpper(b.Kind[0])+b.Kind[1..],25));heading.AddChild(title);_inspectorContents.AddChild(heading);
+        if(b.Kind=="town_hall")
+        {
+            _settlementDetails=GameUi.Label(HallDetails(b),15);_settlementDetails.AutowrapMode=TextServer.AutowrapMode.WordSmart;_inspectorContents.AddChild(_settlementDetails);
+            AddWrapped("A shared shelter with three separate beds. Food is finite and donated from personal inventories.",13);
+            var candidates=new OptionButton();var eligible=_world.Creatures.Where(f=>!f.IsDead).ToArray();foreach(var person in eligible)candidates.AddItem(person.Name);_inspectorContents.AddChild(candidates);
+            _inspectorContents.AddChild(GameUi.Button("Offer a free bed",()=>{if(candidates.Selected>=0&&!_world.AssignHouse(b.Id,eligible[candidates.Selected].Id))_status.Text="All three hall beds are occupied.";RebuildInspector();},true));return;
+        }
         AddWrapped(b.Kind=="house"?"Resident: "+(_world.Creatures.Find(f=>f.Id==b.ResidentId)?.Name??"a place waiting for someone"):"At work: "+(b.WorkerIds.Count==0?"no one yet":string.Join(", ",b.WorkerIds.Select(id=>_world.Creatures.Find(f=>f.Id==id)?.Name))),14);
         var choices=new OptionButton();var people=_world.Creatures.Where(f=>!f.IsDead).ToArray();foreach(var person in people)choices.AddItem(person.Name);_inspectorContents.AddChild(choices);
         if(b.Kind=="house")_inspectorContents.AddChild(GameUi.Button("Offer this home",()=>{if(choices.Selected>=0)_world.AssignHouse(b.Id,people[choices.Selected].Id);RebuildInspector();},true));
@@ -159,6 +176,11 @@ public partial class FrongletApp
         {
             string signature=f.Id.ToString()+f.EventJournal.Count+f.EventJournal.LastOrDefault()?.Id+string.Join("|",f.Relationships.Keys.Concat(f.Beliefs.Keys).Distinct().Order().Select(id=>id+_world.BeliefSummary(f,id)+f.Relationships.GetValueOrDefault(id,50)));
             if(_bondSignature!=signature){_bondSignature=signature;RebuildInspector();return;}
+        }
+        if(_settlementDetails!=null&&_selectedBuilding is {} settlementSelection)
+        {
+            var site=_world.ConstructionSites.FirstOrDefault(s=>s.Id==settlementSelection&&s.Status=="active");var hall=_world.Buildings.Find(b=>b.Id==settlementSelection&&b.Kind=="town_hall");
+            if(site!=null)_settlementDetails.Text=SiteDetails(site);else if(hall!=null&&_settlementDetails.Text.StartsWith("Sleeping places:"))_settlementDetails.Text=HallDetails(hall);else RebuildInspector();
         }
         foreach(var pair in _toolbar){pair.Value.Active=_openTools==pair.Key||(_openTools==""&&(pair.Key=="hand"&&_tool is "hand" or "knife"||pair.Key=="tools"&&_tool=="trees"||pair.Key=="inventory"&&(_food||_tool=="item")||pair.Key=="buildings"&&SimulationWorld.BuildingKinds.Contains(_tool)));pair.Value.QueueRedraw();}
         if(_status.Text!=_lastNotice){_lastNotice=_status.Text;_noticeAt=Time.GetTicksMsec();}_noticePanel.Visible=_tool!="hand"||Time.GetTicksMsec()-_noticeAt<6500;

@@ -6,13 +6,14 @@ public partial class FrongletApp
     private async Task CaptureVisualAsync(string name)
     {
         await ToSignal(GetTree(),SceneTree.SignalName.ProcessFrame);await ToSignal(RenderingServer.Singleton,RenderingServer.SignalName.FramePostDraw);
-        var stage=OS.GetCmdlineUserArgs().Contains("--p4-acceptance-repair-review")?"p4-acceptance-repair-2026-11-30":OS.GetCmdlineUserArgs().Contains("--capture-p4-review")?"p4-review-2026-11-30":OS.GetCmdlineUserArgs().Contains("--p2-repair-review")?"p2-repair-review-2026-11-30":OS.GetCmdlineUserArgs().Contains("--p2-review")?"p2-review-2026-11-30":OS.GetCmdlineUserArgs().Contains("--backend-review-smoke")?"backend-review-2026-11-30":OS.GetCmdlineUserArgs().Contains("--capture-conversation-repair")?"coda-repair-2026-11-30":OS.GetCmdlineUserArgs().Contains("--capture-cognition")?"cognition-v002":OS.GetCmdlineUserArgs().Contains("--capture-before")?"before":"after";
+        var stage=OS.GetCmdlineUserArgs().Contains("--capture-p5")?"p5-settlement-2026-11-30":OS.GetCmdlineUserArgs().Contains("--p4-acceptance-repair-review")?"p4-acceptance-repair-2026-11-30":OS.GetCmdlineUserArgs().Contains("--capture-p4-review")?"p4-review-2026-11-30":OS.GetCmdlineUserArgs().Contains("--p2-repair-review")?"p2-repair-review-2026-11-30":OS.GetCmdlineUserArgs().Contains("--p2-review")?"p2-review-2026-11-30":OS.GetCmdlineUserArgs().Contains("--backend-review-smoke")?"backend-review-2026-11-30":OS.GetCmdlineUserArgs().Contains("--capture-conversation-repair")?"coda-repair-2026-11-30":OS.GetCmdlineUserArgs().Contains("--capture-cognition")?"cognition-v002":OS.GetCmdlineUserArgs().Contains("--capture-before")?"before":"after";
         var size=DisplayServer.WindowGetSize();string folder=ProjectSettings.GlobalizePath($"res://reports/visuals/overhaul/{stage}-{size.X}x{size.Y}");Directory.CreateDirectory(folder);
         using var shot=GetViewport().GetTexture().GetImage();var error=shot.SavePng(Path.Combine(folder,name+".png"));if(error!=Error.Ok)throw new IOException(error.ToString());
         GD.Print("FRONGLET_CAPTURE "+Path.Combine(folder,name+".png"));
     }
     private async Task RunVisualCaptureAsync()
     {
+        if(OS.GetCmdlineUserArgs().Contains("--capture-p5")){await CaptureSettlementAsync();return;}
         if(OS.GetCmdlineUserArgs().Contains("--capture-conversation-repair")){await CaptureConversationRepairAsync();return;}
         _paused=true;_world.CancelCognition();_translation=true;_view.TranslationEnabled=true;
         foreach(string kind in SimulationWorld.BuildingKinds)

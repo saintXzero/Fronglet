@@ -160,6 +160,10 @@ public partial class PixelWorld : Node2D
         {
             if(new Rect2(new(b.Position.X-10,b.Position.Y-10),new(b.WidthPlots*20,b.HeightPlots*20)).HasPoint(point) && b.Position.X+b.Position.Y>depth){result=b.Id;depth=b.Position.X+b.Position.Y;}
         }
+        foreach(var site in World.ConstructionSites.Where(s=>s.Status=="active"))
+        {
+            if(new Rect2(new(site.Position.X-10,site.Position.Y-10),new(60,60)).HasPoint(point)&&site.Position.X+site.Position.Y>depth){result=site.Id;depth=site.Position.X+site.Position.Y;}
+        }
         return result;
     }
     private Vector2 BodyPoint(Guid id,NVector fallback)
@@ -210,6 +214,7 @@ public partial class PixelWorld : Node2D
             DrawTextureRect(_art.GetValueOrDefault(item.Kind,_art["timber"]),new(p-new Vector2(6,9),new(12,10)),false);
             if(item.Quantity>1)DrawRect(new(p+new Vector2(-4,-1),new(8,1)),new Color("#d7c698"));
         }
+        foreach(var site in World.ConstructionSites.Where(s=>s.Status=="active"))DrawConstructionSite(site);
         DrawConversationGround();
         _entities.Clear();
         foreach(var p in World.Props)if(_poses.TryGetValue(p.Id,out var pose))_entities.Add(new(pose.Lift?.Held==true?float.MaxValue:pose.Position.X+pose.Position.Y,p.Id,Prop:p));
@@ -341,6 +346,20 @@ public partial class PixelWorld : Node2D
             Furniture(origin+new Vector2(8,8),30,17,7,new Color("#8d704b"));DrawColoredPolygon(Footprint(origin+new Vector2(9,9),28,15),new Color("#77998a"));
             DrawColoredPolygon(Footprint(origin+new Vector2(10,10),7,13),new Color("#e8dcb4"));Furniture(origin+new Vector2(w-15,h-17),10,10,10,new Color("#a78050"));
         }
+        else if(building.Kind=="town_hall")
+        {
+            // Three separate visible sleeping pallets; food crates and communal table on the other side.
+            for(int bed=0;bed<3;bed++)
+            {
+                Vector2 at=origin+new Vector2(4,4+bed*18);Furniture(at,25,14,5,new Color("#9b7952"));
+                DrawColoredPolygon(Footprint(at+new Vector2(1,1),23,12),new Color(building.SleepingSlots[bed]!=null?"#80a99b":"#81917a"));
+                DrawColoredPolygon(Footprint(at+new Vector2(2,2),6,10),new Color("#e9dcb2"));
+            }
+            Furniture(origin+new Vector2(37,8),17,14,10,new Color("#987049"));
+            Furniture(origin+new Vector2(34,33),20,15,8,new Color("#bc9760"));
+            Vector2 plate=ToScreen(origin+new Vector2(44,40))-new Vector2(0,8);DrawRect(new(plate-new Vector2(3,2),new(6,4)),new Color("#e6d9ac"));
+            if(building.Stock.Any(kv=>ItemCatalog.IsFood(kv.Key)&&kv.Value>0))DrawCircle(plate,2,new Color("#b85c47"));
+        }
         else if(building.Kind=="workshop")
         {
             Furniture(origin+new Vector2(7,9),w-14,13,11,new Color("#8d6843"));Vector2 anvil=ToScreen(center+new Vector2(8,6));
@@ -358,6 +377,22 @@ public partial class PixelWorld : Node2D
         DrawLine(floor[1],floor[1].Lerp(floor[2],.7f),new Color("#9d825b"),3);DrawLine(floor[3],floor[3].Lerp(floor[2],.7f),new Color("#b49a6e"),3);
         if(SelectedBuilding==building.Id)DrawClosed(floor,new Color("#f3df95"),2);
         if(SelectedBuilding==building.Id){Vector2 sign=(floor[1]+floor[0])*.5f+new Vector2(0,-28);DrawString(ThemeDB.FallbackFont,sign-new Vector2(35,0),building.Kind,HorizontalAlignment.Center,70,10,new Color("#fff0bd"));}
+    }
+    private void DrawConstructionSite(ConstructionSite site)
+    {
+        Vector2 origin=new(site.Position.X-10,site.Position.Y-10);var floor=Footprint(origin,60,60);
+        DrawColoredPolygon(floor,new Color("#b4a47b88"));DrawClosed(floor,new Color("#c8af79"),2);
+        float delivered=site.Delivered/(float)site.Required,work=site.Work/site.RequiredWork;
+        for(int i=0;i<4;i++)
+        {
+            var post=floor[i];float height=5+work*17;DrawLine(post,post-new Vector2(0,height),new Color("#765b3b"),3);
+            if(work>0)DrawLine(post-new Vector2(0,height),floor[(i+1)%4]-new Vector2(0,height),new Color("#ac8c55"),2);
+        }
+        for(int i=0;i<Mathf.CeilToInt(delivered*5);i++)Furniture(origin+new Vector2(7,8+i*5),23,3,3,new Color("#ad8452"));
+        Vector2 mark=ToScreen(origin+new Vector2(30,30))-new Vector2(0,24);
+        DrawRect(new(mark-new Vector2(20,0),new(40,4)),new Color("#203b30"));DrawRect(new(mark-new Vector2(20,0),new(40*delivered,4)),new Color("#c3a36a"));
+        DrawRect(new(mark-new Vector2(20,-6),new(40,3)),new Color("#203b30"));DrawRect(new(mark-new Vector2(20,-6),new(40*work,3)),new Color("#83b5a0"));
+        if(SelectedBuilding==site.Id)DrawClosed(floor,new Color("#f3df95"),3);
     }
     private void Furniture(Vector2 origin,float width,float height,float rise,Color top)
     {
