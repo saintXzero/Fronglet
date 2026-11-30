@@ -44,8 +44,15 @@ public partial class FrongletApp : Node2D
             _profiles=ModelConfigurationStore.Read(ProjectSettings.GlobalizePath("res://config"));
             _defaults=_settings;_defaultProfiles=_profiles;string preferencesPath=ProjectSettings.GlobalizePath("user://new-world-preferences.json");if(File.Exists(preferencesPath)){try{_defaults=WorldSettings.Load(preferencesPath);}catch(Exception e){GD.PushWarning("New world preferences ignored: "+e.Message);}}
             var args=OS.GetCmdlineUserArgs();bool interaction=args.Contains("--interaction-smoke");bool capture=args.Any(a=>a.StartsWith("--capture-"));
-            _smoke=args.Contains("--smoke-test")||args.Contains("--live-smoke");bool bootLive=args.Contains("--boot-live-check")||args.Contains("--boot-recovery-check");bool fixture=_smoke||interaction||capture||args.Contains("--exit-smoke")||bootLive;
+            bool backendReview=args.Contains("--backend-review-smoke");
+            _smoke=args.Contains("--smoke-test")||args.Contains("--live-smoke");bool bootLive=args.Contains("--boot-live-check")||args.Contains("--boot-recovery-check");bool fixture=_smoke||interaction||capture||args.Contains("--exit-smoke")||bootLive||backendReview;
             if(args.Contains("--smoke-test")||interaction||capture||args.Contains("--exit-smoke"))_settings=_settings with{Mode="mock",StartWithEgg=false};
+            if(backendReview)
+            {
+                string? config=args.FirstOrDefault(a=>a.StartsWith("--backend-review-config=",StringComparison.Ordinal))?[24..];
+                if(config!=null)_profiles=ModelConfigurationStore.Read(config);
+                _settings=_settings with{Mode=config==null?"mock":"real",StartWithEgg=false,InitialPopulation=2,PopulationCap=2};
+            }
             _library=new(ProjectSettings.GlobalizePath(fixture?"res://work/engine-worlds-"+Guid.NewGuid().ToString("N"):"user://worlds"));
             _voices=new();AddChild(_voices);if(fixture)_voices.Volume=0;
             _camera=new Camera2D{Zoom=Vector2.One*_targetZoom,PositionSmoothingEnabled=true,PositionSmoothingSpeed=8};AddChild(_camera);
@@ -58,6 +65,7 @@ public partial class FrongletApp : Node2D
             if(args.Contains("--hub-smoke")){bool lazy=_world==null&&_entry==null&&!_modelReady&&_hub.Visible;GD.Print("FRONGLET_HUB_"+(lazy?"OK":"FAILED")+" world_loaded=False");GetTree().Quit(lazy?0:1);return;}
             if(bootLive){await RunBootLiveCheckAsync(args.First(a=>a.StartsWith("--source-world="))[15..],args.Contains("--boot-recovery-check"));return;}
             if(fixture){await CreateWorldAsync(new("Engine check",_settings,_profiles));if(interaction)StartInteractionChecks();}
+            if(backendReview){await RunBackendReviewAsync();return;}
             if(capture)await RunVisualCaptureAsync();
             if(args.Contains("--exit-smoke")){_paused=true;_world.Step(.5f);Notification((int)NotificationWMCloseRequest);}
             GD.Print("FRONGLET_HUB_READY world_loaded="+(_world!=null));
@@ -283,8 +291,8 @@ public partial class FrongletApp : Node2D
                 if(loaded.World.Time!=expected||!loaded.Profiles.SequenceEqual(_profiles))throw new IOException("Exit save did not retain current progress and profiles.");
                 GD.Print("FRONGLET_EXIT_SAVE_OK native_close=True simulation_time="+expected);
             }
-            if(_cognition!=null){await _cognition.DisposeAsync();_cognition=null!;}
             _modelReady=false;
+            if(_cognition!=null){await _cognition.DisposeAsync();_cognition=null!;}
             string? cleanup=await ReleaseWorldModelsAsync();
             if(cleanup!=null&&!_cleanupExitAcknowledged)
             {
@@ -292,7 +300,7 @@ public partial class FrongletApp : Node2D
             }
             _voices.StopAll();await ToSignal(GetTree().CreateTimer(.15),SceneTreeTimer.SignalName.Timeout);GetTree().Quit();
         }
-        catch(Exception error){_closing=false;_menuMode.Text="Exit save failed: "+error.Message;if(OS.GetCmdlineUserArgs().Contains("--exit-smoke"))GetTree().Quit(1);}
+        catch(Exception error){_closing=false;_menuMode.Text="Exit incomplete: "+error.Message;if(OS.GetCmdlineUserArgs().Contains("--exit-smoke"))GetTree().Quit(1);}
     }
     private async Task<string?> ReleaseWorldModelsAsync()
     {

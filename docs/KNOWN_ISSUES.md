@@ -1,6 +1,6 @@
 # Known issues and remaining work
 
-- The isolated v0.03 candidate includes locally validated scoped previews, deferred hearing, replay-safe delivery and fair responder presentation. It is not a released v0.03 update. See [the repair review](../reports/2026-11-30-coda-conversation-repair-review.md). Mixed-model scheduling/deadlines, persistent owned-instance cleanup, conversation quality, setup library/capacity lab, autonomous construction and final pause-menu integration remain open.
+- The isolated v0.03 candidate includes locally validated conversation delivery and backend admission/lifecycle. See [the backend review](../reports/2026-11-30-coda-backend-stability-review.md). Ambiguous crash instances remain preserved for review. Larger mixed-model timeout/memory behavior, conversation quality, setup library/capacity lab, autonomous construction and final pause-menu integration remain open; this is not a released v0.03 update.
 
 - v0.02 adds queued social admission, measured permit presets, personal retrieval, meditation and a subjective influence tree. The tree is a provisional observer impression; political authority and obedience are not implemented. Short local calibration passed all 40 replies per preset, but small-model semantics and repeated-topic behavior still need playtesting. The 0.8B native thinking probe still truncates; Slow explicitly uses short cached planning instead.
 

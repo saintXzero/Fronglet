@@ -1,6 +1,6 @@
 # Backend stability candidate (Coda, 2026-11-30)
 
-Status: implementation candidate, **PARTIAL / uncompiled**. Base Sam commit `0ea7a5b7c35b82c75aca2d502dabec25262cfd72`, exact source tree `9904718d4081c4e8f2d1efdf303d14db847f87ac`. No save schema or release change.
+Status: isolated prototype candidate, locally validated by Sam after a failed-drain readiness correction. See [actual results and remaining limits](../reports/2026-11-30-coda-backend-stability-review.md). Coda delivered this unit without runtime tooling; the original validation limitations below describe that delivery environment, not Sam's subsequent tests. Base Sam commit `0ea7a5b7c35b82c75aca2d502dabec25262cfd72`, exact source tree `9904718d4081c4e8f2d1efdf303d14db847f87ac`. No save schema or release change.
 
 ## Admission and deadlines
 

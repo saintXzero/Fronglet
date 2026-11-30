@@ -1,6 +1,8 @@
-# v0.03 candidate — backend stability implementation pending validation
+# v0.03 candidate — backend stability locally validated
 
-2026-11-30 — Coda backend candidate on Sam's validated conversation repair. See [backend contracts and limits](../docs/BACKEND_STABILITY.md). New code and regression scenarios are uncompiled here; no live capacity or native pass claimed. The previously validated conversation report below remains the last executed integration evidence.
+2026-11-30 — Branch `coda/v003-backend-stability`. Sam accepted this prototype unit after correcting failed-drain readiness. **592 core checks**, **20/20 aggregate suites**, zero-warning final build, actual Godot regressions, scoped preview and native failure/lifecycle tests pass. Live two-creature probes accepted 27 small-model and 14 borrowed-4B decisions with no received errors. Five real native world-return cycles and final close released owned aliases; exact borrowed inventory/configuration was preserved.
+
+See [Sam's validation and limits](2026-11-30-coda-backend-stability-review.md) and [backend contracts](../docs/BACKEND_STABILITY.md). Ambiguous crash orphans are preserved, and no large-population capacity, Thinking, token-saving or memory-leak claim is made. Next Coda unit: P2 conversation quality/token efficiency. P4 setup library/capacity lab, P5 settlement and P6 final UI/release remain open. Main remains v0.02; no release bump/tag/merge or owner save/config edits.
 
 ---
 
