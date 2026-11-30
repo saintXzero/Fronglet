@@ -12,27 +12,27 @@ public partial class FrongletApp
     private NamedSetupStore SetupStore=>_setupStore??=new(ProjectSettings.GlobalizePath("user://model-setups"));
     private async Task CheckHubBackendAsync()
     {
-        if(_closing||IsInstanceValid(_labWindow)||_benchmarkOpen||_calibrationOpen)throw new InvalidOperationException("Close and drain the backend tool first.");
+        if(_closing||_interfaceBusy||IsInstanceValid(_labWindow)||_benchmarkOpen||_calibrationOpen)throw new InvalidOperationException("Close and drain the backend tool first.");
         if(_entry==null&&_worldBackendLock!=null){string? cleanup=await ReleaseWorldModelsAsync();if(cleanup!=null)throw new InvalidOperationException(cleanup);}
     }
     private void ShowNamedSetups()
     {
-        if(_closing||_entry!=null||IsInstanceValid(_labWindow))return;
-        var window=new NamedSetupWindow();AddChild(window);window.Initialize(SetupStore,NamedModelSetup.From("Current defaults",_defaultProfiles,_defaults),null,"",OpenCapacityLab,_lifetime.Token);GameUi.Popup(window,new(850,760));
+        if(MenuOperationBusy||_entry!=null)return;
+        var window=new NamedSetupWindow();AttachSettingsChild(window);window.Initialize(SetupStore,NamedModelSetup.From("Current defaults",_defaultProfiles,_defaults),null,"",OpenCapacityLab,_lifetime.Token);GameUi.Popup(window,new(850,760));
     }
     private void ShowWorldSetups()
     {
-        if(_closing||_entry==null||_benchmarkOpen||_calibrationOpen)return;
-        var window=new NamedSetupWindow();AddChild(window);window.Initialize(SetupStore,NamedModelSetup.From("Current world",_profiles,_settings),s=>ApplyProfilesAsync(s.Profiles,s),"Copy into this world",null,_lifetime.Token);GameUi.Popup(window,new(850,760));
+        if(MenuOperationBusy||_entry==null)return;
+        var window=new NamedSetupWindow();AttachSettingsChild(window);window.Initialize(SetupStore,NamedModelSetup.From("Current world",_profiles,_settings),s=>ApplyProfilesFromMenuAsync(s.Profiles,s),"Copy into this world",null,_lifetime.Token);GameUi.Popup(window,new(850,760));
     }
     private void ShowCapacityLab()=>OpenCapacityLab(NamedModelSetup.From("Current defaults",_defaultProfiles,_defaults));
     private async void OpenCapacityLab(NamedModelSetup setup)
     {
         try
         {
-            if(_entry!=null)return;await CheckHubBackendAsync();if(_closing||_entry!=null||IsInstanceValid(_labWindow))return;
+            if(MenuOperationBusy||_entry!=null)return;await CheckHubBackendAsync();if(_closing||_entry!=null||IsInstanceValid(_labWindow))return;
             var window=new CapacityLabWindow();_labWindow=window;AddChild(window);window.Closed=()=>{if(ReferenceEquals(_labWindow,window))_labWindow=null;};
-            string directory=ProjectSettings.GlobalizePath(OS.GetCmdlineUserArgs().Contains("--p4-hub-smoke")?"res://work/p4-native-lab-"+Guid.NewGuid().ToString("N"):"user://benchmarks");
+            string directory=_p6FixtureRoot!=null?BenchmarkDirectory:ProjectSettings.GlobalizePath(OS.GetCmdlineUserArgs().Contains("--p4-hub-smoke")?"res://work/p4-native-lab-"+Guid.NewGuid().ToString("N"):"user://benchmarks");
             GD.Print("FRONGLET_P4_LAB_DIRECTORY "+directory);
             window.Initialize(SetupStore,setup,directory,_lifetime.Token);GameUi.Popup(window,new(950,780));
         }
@@ -58,8 +58,9 @@ public partial class FrongletApp
             string? cleanup=await ReleaseWorldModelsAsync();
             if(cleanup!=null&&!_cleanupExitAcknowledged){_cleanupExitAcknowledged=true;_hub.SetMessage(cleanup+". Exit again to retain the unresolved ledger.");_closing=false;return;}
             if(OS.GetCmdlineUserArgs().Contains("--p4-hub-smoke")){if(_entry!=null||_world!=null||IsInstanceValid(_labWindow)||_worldBackendLock!=null)throw new InvalidOperationException("P4 hub close did not drain its tool.");GD.Print("FRONGLET_P4_HUB_EXIT_OK lazy=True no_world_checkpoint=True");}
+            if(_p6FixtureRoot!=null){if(_entry!=null||_world!=null||IsInstanceValid(_labWindow)||_worldBackendLock!=null)throw new InvalidOperationException("P6 hub exit was not lazy/drained.");GD.Print("FRONGLET_P6_HUB_EXIT_OK no_world_checkpoint=True");}
             GetTree().Quit(_p4ReviewFailures==0?0:1);
         }
-        catch(Exception e){_cleanupExitAcknowledged=IsInstanceValid(_labWindow)&&_labWindow!.CanExitWithPreservedLedger;_hub.SetMessage("Exit incomplete: "+e.Message+(_cleanupExitAcknowledged?". Exit again to retain the unresolved ledger.":""));_closing=false;if(IsInstanceValid(_labWindow))_labWindow!.ShowExitBlock(e.Message,_cleanupExitAcknowledged);if(OS.GetCmdlineUserArgs().Contains("--p4-hub-smoke"))GetTree().Quit(1);}
+        catch(Exception e){_cleanupExitAcknowledged=IsInstanceValid(_labWindow)&&_labWindow!.CanExitWithPreservedLedger;_hub.SetMessage("Exit incomplete: "+e.Message+(_cleanupExitAcknowledged?". Exit again to retain the unresolved ledger.":""));_closing=false;if(IsInstanceValid(_labWindow))_labWindow!.ShowExitBlock(e.Message,_cleanupExitAcknowledged);if(OS.GetCmdlineUserArgs().Contains("--p4-hub-smoke")||_p6FixtureRoot!=null)GetTree().Quit(1);}
     }
 }

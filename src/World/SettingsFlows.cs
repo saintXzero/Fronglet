@@ -9,24 +9,46 @@ public partial class FrongletApp
     private WorldSettings _defaults=null!;
     private ModelProfile[] _defaultProfiles=[];
     private static SettingsDraft PreferencesFor(WorldSettings s)=>new(s.SimulationSpeed,s.DayLengthSeconds,s.PopulationCap,s.AutosaveEnabled,s.AutosaveIntervalSeconds,s.ZoomSensitivity,s.ObservationSensitivity,s.Translation,s.VoiceLimit,s.VoiceVolume,s.ReducedMotion,s.DevMode,s.PersonalityDefaults,s.StartingHunger,s.StartingEnergy,s.StartingHealth);
+    private SettingsWindow? _settingsWindow;
+    private bool HasPauseChild=>_entry!=null&&GetChildren().OfType<Window>().Any(w=>w.Visible&&!w.IsQueuedForDeletion());
+    private void AttachSettingsChild(Window window)
+    {
+        if(IsInstanceValid(_settingsWindow)&&!_settingsWindow!.IsQueuedForDeletion())_settingsWindow.AddChild(window);else AddChild(window);
+    }
     private void ShowSettings()
     {
-        var window=new SettingsWindow();AddChild(window);window.Initialize(PreferencesFor(_entry==null?_defaults:_settings),ApplyPreferencesAsync,_entry==null?ShowDefaultModels:ShowModels,_entry==null?_defaultProfiles:_profiles,_entry!=null,_lifetime.Token);GameUi.Popup(window,new(1100,750));
+        if(MenuOperationBusy||IsInstanceValid(_settingsWindow))return;
+        if(_entry!=null)PauseForInterface();
+        var window=new SettingsWindow();_settingsWindow=window;AddChild(window);
+        bool active=_entry!=null;
+        window.Initialize(PreferencesFor(active?_settings:_defaults),ApplyPreferencesAsync,active?ShowModels:ShowDefaultModels,active?_profiles:_defaultProfiles,active,_lifetime.Token,
+            active?ShowAudioSettings:null,active?ShowMindLimits:null,active?ShowWorldSetups:null,active?ShowBenchmark:null,active?ShowPlayCalibration:null);
+        GameUi.Popup(window,new(1100,750));
+    }
+    private Task ApplyProfilesFromMenuAsync(ModelProfile[] profiles)=>ApplyProfilesFromMenuAsync(profiles,null);
+    private async Task ApplyProfilesFromMenuAsync(ModelProfile[] profiles,NamedModelSetup? setup)
+    {
+        var parent=_settingsWindow;
+        if(IsInstanceValid(parent))parent!.Hide();
+        try{await ApplyProfilesAsync(profiles,setup);}
+        finally{if(IsInstanceValid(parent)){parent!.UpdateModelProfiles(_profiles);parent.Show();}}
     }
     private async Task ApplyPreferencesAsync(SettingsDraft draft)
     {
+        if(MenuOperationBusy)throw new InvalidOperationException("Finish the current operation first.");_interfaceBusy=true;try{
         draft.Validate();var previous=_entry==null?_defaults:_settings;
         var next=previous with{SimulationSpeed=draft.Speed,DayLengthSeconds=draft.DayLengthSeconds,PopulationCap=draft.PopulationCap,InitialPopulation=Math.Min(draft.PopulationCap,previous.InitialPopulation),AutosaveEnabled=draft.AutosaveEnabled,AutosaveIntervalSeconds=draft.AutosaveIntervalSeconds,ZoomSensitivity=draft.ZoomSensitivity,ObservationSensitivity=draft.ObservationSensitivity,Translation=draft.Translation,VoiceLimit=draft.VoiceLimit,VoiceVolume=draft.VoiceVolume,ReducedMotion=draft.ReducedMotion,DevMode=draft.DevMode,PersonalityDefaults=draft.PersonalityDefaults??previous.PersonalityDefaults,StartingHunger=draft.StartingHunger,StartingEnergy=draft.StartingEnergy,StartingHealth=draft.StartingHealth};next.Validate();
-        if(_entry!=null){_world.UpdatePreferences(next);_settings=next;ApplyPresentationPreferences();if(!await SaveCurrentAsync())throw new IOException("Could not save world preferences.");}
+        if(_entry!=null){_world.UpdatePreferences(next);_settings=next;ApplyPresentationPreferences();if(!await SaveCurrentAsync()){_world.UpdatePreferences(previous);_settings=previous;ApplyPresentationPreferences();throw new IOException("Could not save world preferences; previous values restored.");}}
         else
         {
-            string path=ProjectSettings.GlobalizePath("user://new-world-preferences.json");Directory.CreateDirectory(Path.GetDirectoryName(path)!);string temp=path+".tmp";await File.WriteAllTextAsync(temp,JsonSerializer.Serialize(next));File.Move(temp,path,true);_defaults=next;_hub.UpdateDefaults(next,_defaultProfiles);
+            string path=_p6FixtureRoot!=null?Path.Combine(_p6FixtureRoot,"new-world-preferences.json"):ProjectSettings.GlobalizePath("user://new-world-preferences.json");Directory.CreateDirectory(Path.GetDirectoryName(path)!);string temp=path+".tmp";await File.WriteAllTextAsync(temp,JsonSerializer.Serialize(next));File.Move(temp,path,true);_defaults=next;_hub.UpdateDefaults(next,_defaultProfiles);
         }
+        }finally{_interfaceBusy=false;}
     }
     private void ApplyPresentationPreferences()
     {_speed=_settings.SimulationSpeed;_translation=_settings.Translation;_voices.Volume=_smoke?0:_settings.VoiceVolume;_voices.MaxVoices=_settings.VoiceLimit;if(_view!=null){_view.TranslationEnabled=_translation;_view.ReducedMotion=_settings.ReducedMotion;}}
     private void ShowDefaultModels()
     {
-        var editor=new ModelSettingsWindow();AddChild(editor);editor.Initialize(_defaultProfiles,profiles=>{_defaultProfiles=ModelConfigurationStore.NormalizeAndValidate(profiles);ModelConfigurationStore.Save(ProjectSettings.GlobalizePath("res://config"),_defaultProfiles);_hub.UpdateDefaults(_defaults,_defaultProfiles);return Task.CompletedTask;},_lifetime.Token);GameUi.Popup(editor,new(900,690));
+        if(MenuOperationBusy)return;var editor=new ModelSettingsWindow();AttachSettingsChild(editor);editor.Initialize(_defaultProfiles,profiles=>{var validated=ModelConfigurationStore.NormalizeAndValidate(profiles);ModelConfigurationStore.Save(_p6FixtureRoot!=null?Path.Combine(_p6FixtureRoot,"config"):ProjectSettings.GlobalizePath("res://config"),validated);_defaultProfiles=validated;if(IsInstanceValid(_settingsWindow))_settingsWindow!.UpdateModelProfiles(validated);_hub.UpdateDefaults(_defaults,_defaultProfiles);return Task.CompletedTask;},_lifetime.Token,validateOnSave:false);GameUi.Popup(editor,new(900,690));
     }
 }

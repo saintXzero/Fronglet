@@ -212,6 +212,7 @@ Check(imported.Creatures[0].Id==social.Creatures[0].Id && imported.CanWalk(impor
 GameplayChecks.Run(Check);
 P5SettlementChecks.Run(Check);
 P5AcceptanceReview.Run(Check);
+P6NavigationChecks.Run(Check);
 MotionChecks.Run(Check);
 AwarenessChecks.Run(Check);
 await SocialCognitionChecks.RunAsync(Check);

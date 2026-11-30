@@ -14,13 +14,13 @@ public partial class FrongletApp
         _world.PlayerGiveItem(person.Id,"apple",1);_world.CareFrong(person.Id,"play");_inspectorTab="journal";RebuildInspector();
         InteractionAssert(_inspectorContents.FindChildren("*","Label",true,false).Cast<Label>().Any(l=>l.Text.StartsWith("REMEMBERED EVENTS")),"Events omitted the persistent observation journal");
         if(capture)await CaptureVisualAsync("cognition-events");
-        ShowMindLimits();await InteractionWait(.03);var limits=GetChildren().OfType<Window>().Single(w=>w.Title=="Minds at work");
+        ShowMindLimits();await InteractionWait(.03);var limits=GetChildren().OfType<Window>().Single(w=>w.Title=="Inference permits and reflection");
         var fields=limits.FindChildren("*","SpinBox",true,false).Cast<SpinBox>().ToArray();fields[0].Value=3;fields[1].Value=10;fields[2].Value=90;
         limits.FindChildren("*","Button",true,false).Cast<Button>().Single(b=>b.Text=="Apply & save").EmitSignal(Button.SignalName.Pressed);
         for(int i=0;i<150&&!limits.FindChildren("*","Label",true,false).Cast<Label>().Any(l=>l.Text=="Saved for this world.");i++)await InteractionWait(.02);
         var saved=_library.Load(_entry!.Id).World.Settings.Minds;
         InteractionAssert(saved.InferencePermits==3&&saved.ActiveTalkers==10&&saved.MeditationInterval==90,"mind limits failed to reach the saved world");
-        if(capture)await CaptureVisualAsync("cognition-permit-settings");limits.QueueFree();await InteractionWait(.03);
+        if(capture)await CaptureVisualAsync("cognition-permit-settings");limits.QueueFree();await InteractionWait(.03);_menu.Visible=false;
         var window=new PlayCalibrationWindow();AddChild(window);int applies=0;bool hidden=false;
         window.Initialize(_profiles,40,ProjectSettings.GlobalizePath("res://work/mock-calibration"),_=>{applies++;hidden=!window.Visible;return Task.CompletedTask;},_lifetime.Token);GameUi.Popup(window,new(960,750));
         var turns=Enumerable.Range(0,2).Select(i=>new CalibrationTurn(Guid.NewGuid(),Guid.NewGuid(),_profiles[0].RegistryId,i,true,0,10,"Mock reply",null)).ToArray();

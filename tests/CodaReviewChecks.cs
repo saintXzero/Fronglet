@@ -18,6 +18,7 @@ internal static class CodaReviewChecks
         await Run("Gameplay",()=>Sync(()=>GameplayChecks.Run(Check)));
         await Run("P5Settlement",()=>Sync(()=>P5SettlementChecks.Run(Check)));
         await Run("P5AcceptanceReview",()=>Sync(()=>P5AcceptanceReview.Run(Check)));
+        await Run("P6NavigationAndSaveScope",()=>Sync(()=>P6NavigationChecks.Run(Check)));
         await Run("Motion",()=>Sync(()=>MotionChecks.Run(Check)));
         await Run("Awareness",()=>Sync(()=>AwarenessChecks.Run(Check)));
         await Run("SocialCognition",()=>SocialCognitionChecks.RunAsync(Check));

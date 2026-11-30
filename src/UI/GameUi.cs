@@ -11,13 +11,14 @@ public static class GameUi
     public static StyleBoxFlat Surface(string color="#17382f",int margin=12,int radius=7,bool border=false)
         =>new(){BgColor=new(color),BorderColor=new("#506d55"),BorderWidthLeft=border?1:0,BorderWidthRight=border?1:0,BorderWidthTop=border?1:0,BorderWidthBottom=border?1:0,CornerRadiusTopLeft=radius,CornerRadiusTopRight=radius,CornerRadiusBottomLeft=radius,CornerRadiusBottomRight=radius,CornerDetail=5,AntiAliasing=true,ShadowColor=new(.02f,.06f,.05f,.32f),ShadowSize=3,ShadowOffset=new(0,2),ContentMarginLeft=margin,ContentMarginRight=margin,ContentMarginTop=margin,ContentMarginBottom=margin};
     public static StyleBoxFlat Box(string color="#17382f",int margin=12)=>Surface(color,margin,5,true);
+    public static StyleBoxFlat FocusRing()=>new(){DrawCenter=false,BorderColor=Gold,BorderWidthLeft=2,BorderWidthRight=2,BorderWidthTop=2,BorderWidthBottom=2};
     public static Theme CreateTheme()
     {
         var theme=new Theme{DefaultFont=Font,DefaultFontSize=15};
         foreach(string type in new[]{"Label","Button","LineEdit","TextEdit","OptionButton","CheckBox","RichTextLabel","TabContainer","PopupMenu","SpinBox"})
         {theme.SetColor("font_color",type,Cream);theme.SetColor("font_hover_color",type,new("#fff6dd"));theme.SetColor("font_focus_color",type,Cream);theme.SetColor("font_disabled_color",type,new("#71847a"));}
         foreach(string type in new[]{"Button","OptionButton"})
-        {theme.SetStylebox("normal",type,Box("#335247",9));theme.SetStylebox("hover",type,Box("#466a57",9));theme.SetStylebox("pressed",type,Box("#233d35",9));theme.SetStylebox("disabled",type,Box("#2b4138",9));theme.SetStylebox("focus",type,new StyleBoxEmpty());}
+        {theme.SetStylebox("normal",type,Box("#335247",9));theme.SetStylebox("hover",type,Box("#466a57",9));theme.SetStylebox("pressed",type,Box("#233d35",9));theme.SetStylebox("disabled",type,Box("#2b4138",9));theme.SetStylebox("focus",type,FocusRing());}
         theme.SetStylebox("normal","LineEdit",Box("#152e2b",8));theme.SetStylebox("focus","LineEdit",Box("#1f3e34",8));theme.SetColor("caret_color","LineEdit",Gold);theme.SetColor("selection_color","LineEdit",new("#597c60"));
         theme.SetStylebox("normal","TextEdit",Surface("#102c27",10,5,true));theme.SetStylebox("focus","TextEdit",Surface("#16392f",10,5,true));theme.SetColor("caret_color","TextEdit",Gold);theme.SetColor("selection_color","TextEdit",new("#48694d"));theme.SetColor("background_color","TextEdit",new("#102c27"));
         theme.SetStylebox("panel","TabContainer",Box("#213d34",12));theme.SetStylebox("tab_selected","TabContainer",Box("#4b6650",10));theme.SetStylebox("tab_unselected","TabContainer",Box("#2b443b",10));
@@ -57,6 +58,9 @@ public static class GameUi
     public static void Popup(Window window,Vector2I preferred)
     {
         window.Borderless=true;
+        // Every embedded dialog uses its existing close handler (including busy/drain guards).
+        window.WindowInput+=e=>{if(e is InputEventKey{Pressed:true,Echo:false} k&&(k.Keycode==Key.Escape||k.PhysicalKeycode==Key.Escape)){window.SetInputAsHandled();window.EmitSignal(Window.SignalName.CloseRequested);}};
+        foreach(var b in window.FindChildren("*","Button",true,false).OfType<Button>()){b.FocusMode=Control.FocusModeEnum.All;b.AddThemeStyleboxOverride("focus",FocusRing());}
         var size=window.GetParent().GetViewport().GetVisibleRect().Size;Vector2I available=new((int)size.X-32,(int)size.Y-48);
         window.MinSize=new(Math.Min(window.MinSize.X,Math.Max(500,available.X)),Math.Min(window.MinSize.Y,Math.Max(400,available.Y)));
         window.PopupCentered(new(Math.Max(500,Math.Min(preferred.X,available.X)),Math.Max(400,Math.Min(preferred.Y,available.Y))));

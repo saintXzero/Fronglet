@@ -49,7 +49,7 @@ public partial class MenuNavButton : RetroButton
     public string IconKind {get;set;}="new";public bool Light {get;set;}
     public override void _Ready()
     {
-        CustomMinimumSize=new(0,66);TextureFilter=TextureFilterEnum.Linear;FocusMode=FocusModeEnum.None;MouseDefaultCursorShape=CursorShape.PointingHand;Alignment=HorizontalAlignment.Left;
+        CustomMinimumSize=new(0,66);TextureFilter=TextureFilterEnum.Linear;FocusMode=FocusModeEnum.All;MouseDefaultCursorShape=CursorShape.PointingHand;Alignment=HorizontalAlignment.Left;
         foreach(var state in new[]{"normal","hover","pressed","disabled"}){var box=GameUi.Surface(state=="disabled"?"#24413620":Light?state=="hover"?"#f5dfaa":"#e8d09a":state=="hover"?"#355843":"#14382e00",10,8);box.ContentMarginLeft=71;AddThemeStyleboxOverride(state,box);}
         AddThemeColorOverride("font_color",Light?GameUi.Ink:GameUi.Cream);AddThemeColorOverride("font_hover_color",Light?GameUi.Ink:GameUi.Cream);AddThemeFontSizeOverride("font_size",22);AddThemeFontOverride("font",GameUi.Font);
     }
@@ -58,7 +58,7 @@ public partial class MenuNavButton : RetroButton
 public partial class WorldPresetButton : Button
 {
     public string Caption {get;set;}="Meadow";public string Kind {get;set;}="meadow";
-    public override void _Ready(){CustomMinimumSize=new(129,123);FocusMode=FocusModeEnum.None;MouseDefaultCursorShape=CursorShape.PointingHand;AddThemeStyleboxOverride("normal",GameUi.Box(Kind=="meadow"?"#dcc68f":"#244c36",8));AddThemeStyleboxOverride("hover",GameUi.Box("#54744c",8));}
+    public override void _Ready(){CustomMinimumSize=new(129,123);FocusMode=FocusModeEnum.All;MouseDefaultCursorShape=CursorShape.PointingHand;AddThemeStyleboxOverride("normal",GameUi.Box(Kind=="meadow"?"#dcc68f":"#244c36",8));AddThemeStyleboxOverride("hover",GameUi.Box("#54744c",8));}
     public override void _Draw()
     {
         base._Draw();Color ink=Kind=="meadow"?GameUi.Ink:GameUi.Cream;Vector2 mid=new(Size.X/2,39);

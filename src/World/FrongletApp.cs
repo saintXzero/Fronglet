@@ -4,6 +4,7 @@ using Fronglet.Simulation;
 using Fronglet.Persistence;
 using Fronglet.UI;
 using Fronglet.Audio;
+using Fronglet.Navigation;
 namespace Fronglet.World;
 
 public partial class FrongletApp : Node2D
@@ -32,6 +33,8 @@ public partial class FrongletApp : Node2D
     private string _tool="hand",_foodKind="apple";
     private long _savedRevision;
     private readonly CancellationTokenSource _lifetime=new();
+    private string? _p6FixtureRoot;
+    private string BenchmarkDirectory=>_p6FixtureRoot!=null?Path.Combine(_p6FixtureRoot,"reports"):ProjectSettings.GlobalizePath("user://benchmarks");
     private readonly Dictionary<Guid,double> _heard=[];
     private readonly Dictionary<Guid,int> _heardScreams=[];
     public override async void _Ready()
@@ -45,7 +48,8 @@ public partial class FrongletApp : Node2D
             _defaults=_settings;_defaultProfiles=_profiles;string preferencesPath=ProjectSettings.GlobalizePath("user://new-world-preferences.json");if(File.Exists(preferencesPath)){try{_defaults=WorldSettings.Load(preferencesPath);}catch(Exception e){GD.PushWarning("New world preferences ignored: "+e.Message);}}
             var args=OS.GetCmdlineUserArgs();bool interaction=args.Contains("--interaction-smoke");bool capture=args.Any(a=>a.StartsWith("--capture-"));
             bool backendReview=args.Contains("--backend-review-smoke");
-            _smoke=args.Contains("--smoke-test")||args.Contains("--live-smoke");bool bootLive=args.Contains("--boot-live-check")||args.Contains("--boot-recovery-check");bool fixture=_smoke||interaction||capture||args.Contains("--exit-smoke")||bootLive||backendReview;
+            bool p6World=args.Contains("--p6-menu-smoke")||args.Contains("--capture-p6"),p6Hub=args.Contains("--p6-hub-exit-smoke");
+            _smoke=args.Contains("--smoke-test")||args.Contains("--live-smoke");bool bootLive=args.Contains("--boot-live-check")||args.Contains("--boot-recovery-check");bool fixture=_smoke||interaction||capture||args.Contains("--exit-smoke")||bootLive||backendReview||p6World||p6Hub;
             if(args.Contains("--smoke-test")||interaction||capture||args.Contains("--exit-smoke"))_settings=_settings with{Mode="mock",StartWithEgg=false};
             if(args.Contains("--capture-p5"))_settings=_settings with{Mode="mock",StartWithEgg=false,InitialPopulation=4,PopulationCap=4,GroundPopulationCap=4,SunPopulationCap=4,InitialChunkColumns=3,InitialChunkRows=3,Seed=4317,DayLengthSeconds=3600,AutosaveEnabled=false};
             if(backendReview)
@@ -54,8 +58,15 @@ public partial class FrongletApp : Node2D
                 if(config!=null)_profiles=ModelConfigurationStore.Read(config);
                 _settings=_settings with{Mode=config==null?"mock":"real",StartWithEgg=false,InitialPopulation=2,PopulationCap=2};
             }
+            if(p6World||p6Hub)
+            {
+                _p6FixtureRoot=ProjectSettings.GlobalizePath("res://work/p6-interface-"+Guid.NewGuid().ToString("N"));Directory.CreateDirectory(_p6FixtureRoot);
+                _settings=new WorldSettings{Mode="mock",StartWithEgg=false,InitialPopulation=2,PopulationCap=40,AutosaveEnabled=false,StartingHunger=11.37f,StartingEnergy=91.23f,StartingHealth=99.13f,SimulationSpeed=1.37f,ZoomSensitivity=1.13f,ObservationSensitivity=.87f,VoiceVolume=.437f,PersonalityDefaults=PersonalityDefaults.Standard with{Curiosity=.823f},Minds=new(){MeditationInterval=151.37f}};
+                _profiles=ModelConfigurationStore.NormalizeAndValidate([new(){RegistryId="ground-default",ApiModelId="p6-mock-ground",DisplayName="P6 mock Ground",MaxFrongs=40},new(){RegistryId="sun-default",ApiModelId="p6-mock-sun",DisplayName="P6 mock Sun",MaxFrongs=40}]);
+                _defaults=_settings;_defaultProfiles=_profiles;_setupStore=new(Path.Combine(_p6FixtureRoot,"setups"));GD.Print("FRONGLET_P6_FIXTURE_ROOT "+_p6FixtureRoot);
+            }
             if(args.Contains("--p4-hub-smoke"))_setupStore=new(ProjectSettings.GlobalizePath("res://work/p4-hub-"+Guid.NewGuid().ToString("N")));
-            _library=new(ProjectSettings.GlobalizePath((fixture||args.Contains("--p4-hub-smoke"))?"res://work/engine-worlds-"+Guid.NewGuid().ToString("N"):"user://worlds"));
+            _library=new(_p6FixtureRoot!=null?Path.Combine(_p6FixtureRoot,"worlds"):ProjectSettings.GlobalizePath((fixture||args.Contains("--p4-hub-smoke"))?"res://work/engine-worlds-"+Guid.NewGuid().ToString("N"):"user://worlds"));
             _voices=new();AddChild(_voices);if(fixture)_voices.Volume=0;
             _camera=new Camera2D{Zoom=Vector2.One*_targetZoom,PositionSmoothingEnabled=true,PositionSmoothingSpeed=8};AddChild(_camera);
             var listener=new AudioListener2D();_camera.AddChild(listener);listener.MakeCurrent();
@@ -64,20 +75,28 @@ public partial class FrongletApp : Node2D
             _hub.UpdateDefaults(_defaults,_defaultProfiles);_hub.OpenSettings=ShowSettings;_hub.OpenModels=ShowNamedSetups;_hub.OpenCapacityLab=ShowCapacityLab;_hub.ExitRequested=RequestExit;_hub.SetupStore=SetupStore;
             await _hub.RefreshAsync();
             if(capture)await CaptureVisualAsync("hub");
+            if(p6Hub){await RunP6HubCheckAsync();return;}
             if(args.Contains("--p4-hub-smoke")){await RunP4HubSmokeAsync();return;}
             if(args.Contains("--hub-smoke")){bool lazy=_world==null&&_entry==null&&!_modelReady&&_hub.Visible;GD.Print("FRONGLET_HUB_"+(lazy?"OK":"FAILED")+" world_loaded=False");GetTree().Quit(lazy?0:1);return;}
             if(bootLive){await RunBootLiveCheckAsync(args.First(a=>a.StartsWith("--source-world="))[15..],args.Contains("--boot-recovery-check"));return;}
             if(fixture){await CreateWorldAsync(new("Engine check",_settings,_profiles));if(interaction)StartInteractionChecks();}
             if(backendReview){await RunBackendReviewAsync();return;}
+            if(p6World){await RunP6MenuCheckAsync(capture);return;}
             if(capture)await RunVisualCaptureAsync();
             if(args.Contains("--exit-smoke")){_paused=true;_world.Step(.5f);Notification((int)NotificationWMCloseRequest);}
             GD.Print("FRONGLET_HUB_READY world_loaded="+(_world!=null));
         }
         catch(Exception error){GD.PushError(error.ToString());GetTree().Quit(1);}
     }
-    private async Task CreateWorldAsync(NewWorldDraft draft){await CheckHubBackendAsync();await OpenSessionAsync(await Task.Run(()=>_library.Create(draft.Name,draft.Settings,draft.Profiles)));}
-    private async Task LoadWorldAsync(string id){await CheckHubBackendAsync();await OpenSessionAsync(await Task.Run(()=>_library.Load(id)));}
-    private async Task OpenSessionAsync(WorldSession session)
+    private bool _hubTransitionBusy;
+    private async Task FromHubAsync(Func<WorldSession> prepare)
+    {
+        if(_entry!=null||_hubTransitionBusy||_interfaceBusy)throw new InvalidOperationException("Finish the current world operation first.");
+        _hubTransitionBusy=true;try{await CheckHubBackendAsync();await OpenSessionAsync(await Task.Run(prepare));}finally{_hubTransitionBusy=false;}
+    }
+    private Task CreateWorldAsync(NewWorldDraft draft)=>FromHubAsync(()=>_library.Create(draft.Name,draft.Settings,draft.Profiles));
+    private Task LoadWorldAsync(string id)=>FromHubAsync(()=>_library.Load(id));
+    private async Task OpenSessionAsync(WorldSession session,bool resume=true)
     {
         if(_benchmarkOpen||_calibrationOpen||IsInstanceValid(_labWindow)||_closing)throw new InvalidOperationException("Close and drain the backend test before switching worlds.");
         _modelReady=false;_started=false;EndPickup();
@@ -88,8 +107,8 @@ public partial class FrongletApp : Node2D
         _selected=null;_selectedBuilding=null;_pressCandidate=null;_accumulator=0;_lastAutosave=_world.Time;_savedRevision=_world.SaveRevision;
         _view=new PixelWorld{World=_world,TranslationEnabled=_translation};AddChild(_view);
         _selectedEgg=null;ApplyPresentationPreferences();
-        _hub.Visible=false;_gameUi.Visible=true;_menu.Visible=true;SetTool("hand");FocusFrongs();RebuildInspector();
-        await InitializeInferenceAsync();if(_modelReady)StartWorld();
+        _hub.Visible=false;_gameUi.Visible=true;_menu.Visible=true;SetSavePage(false);SetTool("hand");FocusFrongs();RebuildInspector();
+        await InitializeInferenceAsync();if(_modelReady&&!_closing){_started=true;if(resume)ResumeWorld();else{PauseForInterface();SetSavePage(true);}}
     }
     private int DecisionQueueCapacity=>Math.Max(1,Math.Max(_settings.PopulationCap,_world.Creatures.Count(f=>!f.IsDead)));
     private async Task InitializeInferenceAsync()
@@ -106,7 +125,7 @@ public partial class FrongletApp : Node2D
                 if(_worldBackendLock!=null){string? cleanup=await ReleaseWorldModelsAsync();if(cleanup!=null)throw new InvalidOperationException(cleanup);}
                 _worldBackendLock=BackendWorkloadLock.Acquire();
                 var exact=NamedModelSetup.From("World preflight",_profiles,_settings);var report=await Task.Run(()=>ModelPreflight.RunAsync(exact,progress,bootStop.Token));
-                try{string path=Path.Combine(ProjectSettings.GlobalizePath("user://benchmarks"),"preflight-"+Guid.NewGuid().ToString("N")+".json");await Task.Run(()=>ModelPreflight.WriteReport(path,report));}catch(Exception e){GD.PushWarning("Preflight report could not be saved: "+e.Message);}
+                try{string path=Path.Combine(BenchmarkDirectory,"preflight-"+Guid.NewGuid().ToString("N")+".json");await Task.Run(()=>ModelPreflight.WriteReport(path,report));}catch(Exception e){GD.PushWarning("Preflight report could not be saved: "+e.Message);}
                 bootStop.Token.ThrowIfCancellationRequested();if(!report.Passed)throw new InvalidOperationException(report.Stage+" · "+report.Error+" · "+report.Detail);
                 var live=new LocalInferenceProvider(_profiles){RequireFullAllowance=true};await live.ValidateAsync(bootStop.Token);_provider=live;
             }
@@ -123,44 +142,48 @@ public partial class FrongletApp : Node2D
         {
             string message=error is OperationCanceledException?"Model startup cancelled.":"Bionic unavailable: "+error.Message;
             string? cleanup=await ReleaseWorldModelsAsync();if(cleanup!=null)message+=" | "+cleanup;
-            _menuMode.Text=message;if(IsInstanceValid(boot))boot.Failed(message);GD.PushWarning(message);_enterButton.Text="Retry connection";if(_smoke)GetTree().Quit(1);
+            _menuMode.Text=message;if(IsInstanceValid(boot))boot.Failed(message);GD.PushWarning(message);_enterButton.Text="Return to world";if(_smoke)GetTree().Quit(1);
         }
         finally{if(ReferenceEquals(_bootStop,bootStop))_bootStop=null;_enterButton.Disabled=false;}
     }
-    private async void StartWorld(){if(_benchmarkOpen||_calibrationOpen||_closing)return;if(!_modelReady){if(_cognition!=null){_menuMode.Text="Previous cognition has not drained. Return to worlds or exit to retry cleanup.";return;}await InitializeInferenceAsync();if(!_modelReady)return;}_started=true;_menu.Visible=false;_paused=false;}
+    private void ResumeWorld(){_started=true;SetSavePage(false);_menu.Visible=false;_paused=false;GetViewport().GuiGetFocusOwner()?.ReleaseFocus();}
+    private async void StartWorld(){if(MenuOperationBusy||HasPauseChild)return;if(!_modelReady){if(_cognition!=null){_menuMode.Text="Previous cognition has not drained. Return to worlds or exit to retry cleanup.";return;}await InitializeInferenceAsync();if(!_modelReady)return;}ResumeWorld();}
     private async Task<bool> SaveCurrentAsync()
     {
         while(_saveBusy&&!_exiting)await ToSignal(GetTree().CreateTimer(.03),SceneTreeTimer.SignalName.Timeout);
         if(_entry==null||_exiting)return false;
-        _saveBusy=true;var snapshot=WorldSnapshots.Capture(_world);var profiles=_profiles;var entry=_entry;long revision=_world.SaveRevision;
-        try{_entry=await Task.Run(()=>_library.Save(entry.Id,entry.Name,snapshot,profiles));_savedRevision=revision;_status.Text=_library.VocabularyExportWarning??"Saved "+_entry.Name+" · three previous saves retained";if(_menu.Visible)_menuMode.Text=_library.VocabularyExportWarning??"Saved "+_entry.SavedUtc.ToLocalTime().ToString("HH:mm:ss")+" · "+_entry.Name;return true;}
+        _saveBusy=true;
+        try{var snapshot=WorldSnapshots.Capture(_world);var profiles=_profiles;var entry=_entry;long revision=_world.SaveRevision;_entry=await Task.Run(()=>_library.Save(entry.Id,entry.Name,snapshot,profiles));_savedRevision=revision;_status.Text=_library.VocabularyExportWarning??"Saved "+_entry.Name+" · three previous saves retained";if(_menu.Visible)_menuMode.Text=_library.VocabularyExportWarning??"Saved "+_entry.SavedUtc.ToLocalTime().ToString("HH:mm:ss")+" · "+_entry.Name;return true;}
         catch(Exception error){_status.Text="Save failed: "+error.Message;if(_menu.Visible)_menuMode.Text=_status.Text;GD.PushWarning(_status.Text);return false;}
         finally{_saveBusy=false;}
     }
     private async void SaveWorld()=>await SaveCurrentAsync();
     private async void ReturnToHub()
     {
-        if(_benchmarkOpen||_calibrationOpen){_menuMode.Text="Close and drain the backend test before leaving.";return;}
-        _paused=true;_menu.Visible=true;EndPickup();
-        if(!await SaveCurrentAsync())return;
+        if(MenuOperationBusy||HasPauseChild){_menuMode.Text="Finish the current operation before leaving.";return;}
+        PauseForInterface();_interfaceBusy=true;
+        try{if(!await SaveCurrentAsync())return;
         _started=false;_modelReady=false;
         try{if(_cognition!=null){await _cognition.DisposeAsync();_cognition=null!;}}
         catch(Exception error){_menuMode.Text="Cannot leave: cognition has not drained. "+error.Message;return;}
         string? cleanup=await ReleaseWorldModelsAsync();
+        if(cleanup!=null){_menuMode.Text=cleanup+". Retry leaving or exit to review the retained ledger.";return;}
         if(IsInstanceValid(_boot))_boot!.QueueFree();_boot=null;
         _voices.StopAll();RemoveChild(_view);_view.QueueFree();_view=null!;_world=null!;_entry=null;
         _settings=_defaults;_profiles=_defaultProfiles;_hub.UpdateDefaults(_defaults,_defaultProfiles);
-        _gameUi.Visible=false;_hub.Visible=true;await _hub.RefreshAsync();if(cleanup!=null)_hub.SetMessage(cleanup);
+        _gameUi.Visible=false;_hub.Visible=true;await _hub.RefreshAsync();}
+        finally{_interfaceBusy=false;}
     }
     private async void ImportLegacy()
     {
-        try{await CheckHubBackendAsync();var session=await Task.Run(()=>_library.ImportLegacy(ProjectSettings.GlobalizePath("user://saves/world.sqlite"),"Imported clearing",_profiles));await OpenSessionAsync(session);}
+        try{await FromHubAsync(()=>_library.ImportLegacy(ProjectSettings.GlobalizePath("user://saves/world.sqlite"),"Imported clearing",_profiles));}
         catch(Exception error){_hub.SetMessage("Import failed: "+error.Message);}
     }
     private Task ApplyProfilesAsync(ModelProfile[] profiles)=>ApplyProfilesAsync(profiles,null);
     private async Task ApplyProfilesAsync(ModelProfile[] profiles,NamedModelSetup? named)
     {
-        if(_benchmarkOpen||(_calibrationOpen&&!_applyingCalibration))throw new InvalidOperationException("Close and drain the backend test before replacing profiles.");
+        if(_interfaceBusy||_closing||_bootStop!=null||_saveBusy||_benchmarkOpen||(_calibrationOpen&&!_applyingCalibration))throw new InvalidOperationException("Close and drain the backend test before replacing profiles.");
+        _interfaceBusy=true;try{
         var validated=ModelConfigurationStore.NormalizeAndValidate(profiles);
         var nextSettings=named?.CopyInto(_settings);
         if(_settings.Mode=="real"){var next=new LocalInferenceProvider(validated);await next.ValidateAsync(_lifetime.Token,beforeManagedLoad:true);}
@@ -168,8 +191,18 @@ public partial class FrongletApp : Node2D
         _paused=true;_modelReady=false;if(_cognition!=null){await _cognition.DisposeAsync();_cognition=null!;}_world.CancelCognition();string? cleanup=await ReleaseWorldModelsAsync();if(cleanup!=null)throw new InvalidOperationException(cleanup);_profiles=validated;if(nextSettings!=null)_world.UpdatePreferences(nextSettings);
         _world.UpdateSpeciesLimits(validated.Single(p=>p.RegistryId=="ground-default").MaxFrongs,validated.Single(p=>p.RegistryId=="sun-default").MaxFrongs);_settings=_world.Settings;
         await InitializeInferenceAsync();if(!await SaveCurrentAsync())throw new IOException("The model settings could not be saved with this world.");
+        }finally{_interfaceBusy=false;}
     }
-    private void ToggleMenu(){if(_world==null)return;EndPickup();_dragging=_groundDrag=false;_menu.Visible=!_menu.Visible;CloseTools();}
+    private void ToggleMenu()
+    {
+        if(_world==null)return;
+        switch(PauseMenuContract.Escape(_menu.Visible,_savePage,HasPauseChild,MenuOperationBusy,_closing))
+        {
+            case PauseEscape.Open: PauseForInterface();_dragging=_groundDrag=false;SetSavePage(false);break;
+            case PauseEscape.Back: SetSavePage(false);break;
+            case PauseEscape.Resume: StartWorld();break;
+        }
+    }
     private void TogglePause(){if(_started&&!_menu.Visible)_paused=!_paused;}
     private void SetFood(bool value)=>SetTool(value?"food":"hand");
     private void SetTool(string tool)
@@ -187,6 +220,7 @@ public partial class FrongletApp : Node2D
     public override void _Process(double delta)
     {
         if(_world==null)return;
+        if(!_settings.DevMode&&_showDiagnostics){_showDiagnostics=false;_diagnostics.Visible=false;}
         bool presentationRunning=_started&&!_menu.Visible&&!_paused&&_modelReady;
         _voices.SetPresentationPaused(!presentationRunning);
         if(presentationRunning)_world.AdvanceConversationPresentation(delta,playback:_voices.TrackedSpeechState);
@@ -236,12 +270,12 @@ public partial class FrongletApp : Node2D
     }
     public override void _UnhandledInput(InputEvent e)
     {
-        if(_world==null||_closing)return;
+        if(_world==null||_closing||HasPauseChild)return;
         if(e is InputEventKey{Pressed:true,Echo:false} key)
         {
             var code=key.PhysicalKeycode==Key.None?key.Keycode:key.PhysicalKeycode;
-            if(code==Key.Escape){if(_tool!="hand")SetTool("hand");else ToggleMenu();}
-            if(code==Key.F3){_showDiagnostics=!_showDiagnostics;_diagnostics.Visible=_showDiagnostics;}
+            if(code==Key.Escape){if(_menu.Visible)ToggleMenu();else if(_tool!="hand")SetTool("hand");else ToggleMenu();GetViewport().SetInputAsHandled();return;}
+            if(code==Key.F3&&_settings.DevMode){_showDiagnostics=!_showDiagnostics;_diagnostics.Visible=_showDiagnostics;}
             if(code==Key.Space)TogglePause();if(code==Key.F&&!_menu.Visible)SetFood(!_food);if(code==Key.Home)FocusFrongs();
         }
         if(!_started||_menu.Visible)return;
@@ -283,19 +317,19 @@ public partial class FrongletApp : Node2D
     private bool _cleanupExitAcknowledged;
     private async void RequestExit()
     {
-        if(_closing)return;_closing=true;_bootStop?.Cancel();
+        if(_closing)return;if(_interfaceBusy||(_hubTransitionBusy&&_bootStop==null)){if(_entry!=null)_menuMode.Text="Finish the current operation before exiting.";else _hub.SetMessage("Finish the current operation before exiting.");return;}_closing=true;_bootStop?.Cancel();
         if(_entry==null){await ExitHubAsync();return;}
-        _paused=true;_menu.Visible=true;EndPickup();
+        PauseForInterface();
         try
         {
             await DrainBackendToolsAsync();
             while(_bootStop!=null)await ToSignal(GetTree().CreateTimer(.03),SceneTreeTimer.SignalName.Timeout);
-            if(!await SaveCurrentAsync()){_menuMode.Text="Exit paused: saving failed. Your world is still open; retry Save game now.";_closing=false;return;}
-            if(OS.GetCmdlineUserArgs().Contains("--exit-smoke"))
+            if(!await SaveCurrentAsync()){_menuMode.Text="Exit paused: saving failed. Your world is still open; retry Save checkpoint.";_closing=false;return;}
+            if(OS.GetCmdlineUserArgs().Contains("--exit-smoke")||_p6FixtureRoot!=null)
             {
                 double expected=_world.Time;var loaded=await Task.Run(()=>_library.Load(_entry.Id));
                 if(loaded.World.Time!=expected||!loaded.Profiles.SequenceEqual(_profiles))throw new IOException("Exit save did not retain current progress and profiles.");
-                GD.Print("FRONGLET_EXIT_SAVE_OK native_close=True simulation_time="+expected);
+                GD.Print("FRONGLET_EXIT_SAVE_OK native_close=True simulation_time="+expected);if(_p6FixtureRoot!=null)GD.Print("FRONGLET_P6_SAVE_EXIT_OK");
             }
             _modelReady=false;
             if(_cognition!=null){await _cognition.DisposeAsync();_cognition=null!;}
@@ -306,7 +340,7 @@ public partial class FrongletApp : Node2D
             }
             _voices.StopAll();await ToSignal(GetTree().CreateTimer(.15),SceneTreeTimer.SignalName.Timeout);GetTree().Quit();
         }
-        catch(Exception error){_closing=false;_menuMode.Text="Exit incomplete: "+error.Message;if(OS.GetCmdlineUserArgs().Contains("--exit-smoke"))GetTree().Quit(1);}
+        catch(Exception error){_closing=false;_menuMode.Text="Exit incomplete: "+error.Message;if(OS.GetCmdlineUserArgs().Contains("--exit-smoke")||_p6FixtureRoot!=null)GetTree().Quit(1);}
     }
     private async Task<string?> ReleaseWorldModelsAsync()
     {

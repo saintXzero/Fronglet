@@ -23,7 +23,7 @@ public partial class FrongletApp
             if(OS.GetCmdlineUserArgs().Contains("--coda-preview-smoke"))
             {
                 _voices.StopAll();_voices.Volume=.5f;_menu.Visible=true;ShowAudioSettings();await InteractionWait(.05);
-                var dialog=GetChildren().OfType<AcceptDialog>().Single(w=>w.Title=="Voices of the clearing");
+                var dialog=GetChildren().OfType<AcceptDialog>().Single(w=>w.Title=="Voice preview");
                 dialog.FindChildren("*","Button",true,false).Cast<Button>().Single(b=>b.Text=="Listen to this world's words").EmitSignal(Button.SignalName.Pressed);
                 bool heard=false;for(int i=0;i<32;i++){await InteractionWait(.025);heard|=_voices.ActivePreviewVoices>0;}
                 InteractionAssert(heard&&_voices.ActiveWorldAudibleVoices==0,"Voice preview button produced no preview playback or allowed world audio while paused.");

@@ -5,7 +5,7 @@ public partial class FrongletApp
 {
     private async Task CheckGameUiAsync()
     {
-        StartWorld();_paused=true;SetTool("hand");CloseTools();
+        await CheckP6PauseRoutesAsync();_paused=true;SetTool("hand");CloseTools();
         var frong=_world.Creatures.First(f=>!f.IsDead);
         _camera.Position=PixelWorld.ToScreen(new(frong.Position.X,frong.Position.Y))+new Vector2(75,0);_camera.ResetSmoothing();await InteractionWait(.3);
         var target=GetViewport().GetCanvasTransform()*(PixelWorld.ToScreen(new(frong.Position.X,frong.Position.Y))-new Vector2(0,9));
@@ -65,7 +65,7 @@ public partial class FrongletApp
     {
         var pending=new TaskCompletionSource<bool>(TaskCreationOptions.RunContinuationsAsynchronously);bool hiddenAtCallback=false;
         var creation=new Fronglet.UI.CreateWorldWindow();AddChild(creation);creation.Initialize(_settings,_profiles,_=>{hiddenAtCallback=!creation.Visible;return pending.Task;},_lifetime.Token);Fronglet.UI.GameUi.Popup(creation,new(740,730));await InteractionWait(.03);
-        var begin=creation.FindChildren("*","Button",true,false).Cast<Button>().Single(b=>b.Text=="Begin this world");begin.EmitSignal(Button.SignalName.Pressed);
+        var begin=creation.FindChildren("*","Button",true,false).Cast<Button>().Single(b=>b.Text=="Create world");begin.EmitSignal(Button.SignalName.Pressed);
         InteractionAssert(hiddenAtCallback&&!creation.Visible,"new-world native window remained over model startup while its callback was pending");
         pending.SetException(new IOException("Creation failure fixture"));await InteractionWait(.06);
         InteractionAssert(creation.Visible&&!begin.Disabled&&creation.FindChildren("*","Label",true,false).Cast<Label>().Any(l=>l.Text=="Creation failure fixture"),"failed creation did not restore an editable new-world window");

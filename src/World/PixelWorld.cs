@@ -376,7 +376,7 @@ public partial class PixelWorld : Node2D
         InteriorDetail(building,origin,floor);
         DrawLine(floor[1],floor[1].Lerp(floor[2],.7f),new Color("#9d825b"),3);DrawLine(floor[3],floor[3].Lerp(floor[2],.7f),new Color("#b49a6e"),3);
         if(SelectedBuilding==building.Id)DrawClosed(floor,new Color("#f3df95"),2);
-        if(SelectedBuilding==building.Id){Vector2 sign=(floor[1]+floor[0])*.5f+new Vector2(0,-28);DrawString(ThemeDB.FallbackFont,sign-new Vector2(35,0),building.Kind,HorizontalAlignment.Center,70,10,new Color("#fff0bd"));}
+        if(SelectedBuilding==building.Id){Vector2 sign=(floor[1]+floor[0])*.5f+new Vector2(0,-28);DrawString(ThemeDB.FallbackFont,sign-new Vector2(35,0),FrongletApp.BuildingCaption(building.Kind),HorizontalAlignment.Center,70,10,new Color("#fff0bd"));}
     }
     private void DrawConstructionSite(ConstructionSite site)
     {

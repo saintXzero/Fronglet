@@ -2,6 +2,7 @@ using Godot;
 using Fronglet.UI;
 using Fronglet.Inference;
 using Fronglet.Simulation;
+using Fronglet.Navigation;
 namespace Fronglet.World;
 
 public partial class FrongletApp
@@ -31,20 +32,46 @@ public partial class FrongletApp
         var scroll=new ScrollContainer{CustomMinimumSize=new(390,420),HorizontalScrollMode=ScrollContainer.ScrollMode.Disabled};_inspector.AddChild(scroll);_inspectorContents=new VBoxContainer{SizeFlagsHorizontal=Control.SizeFlags.ExpandFill};_inspectorContents.AddThemeConstantOverride("separation",10);scroll.AddChild(_inspectorContents);
         _diagnostics=GameUi.Label("",13);_diagnostics.Position=new(20,80);_diagnostics.Visible=false;_gameUi.AddChild(_diagnostics);BuildPauseMenu();
     }
+    private VBoxContainer _pauseActions=null!,_saveActions=null!;
+    private bool _savePage;
     private void BuildPauseMenu()
     {
-        var shade=new ColorRect{Color=new(.02f,.06f,.05f,.82f)};shade.SetAnchorsAndOffsetsPreset(Control.LayoutPreset.FullRect);_gameUi.AddChild(shade);_menu=shade;
-        var panel=GameUi.Panel(new(448,70),new(544,760));shade.AddChild(panel);var scroll=new ScrollContainer{CustomMinimumSize=new(500,700),HorizontalScrollMode=ScrollContainer.ScrollMode.Disabled};panel.AddChild(scroll);var box=new VBoxContainer{SizeFlagsHorizontal=Control.SizeFlags.ExpandFill};box.AddThemeConstantOverride("separation",12);scroll.AddChild(box);
-        box.AddChild(GameUi.Eyebrow("The clearing is resting"));box.AddChild(GameUi.Label("A moment, kept.",33));_menuMode=GameUi.Label("",13,GameUi.Muted);_menuMode.AutowrapMode=TextServer.AutowrapMode.WordSmart;_menuMode.CustomMinimumSize=new(495,52);box.AddChild(_menuMode);
-        _enterButton=GameUi.Button("Return to the clearing",StartWorld,true);_enterButton.CustomMinimumSize=new(0,45);box.AddChild(_enterButton);
-        var saves=new HBoxContainer();saves.AddThemeConstantOverride("separation",10);box.AddChild(saves);var save=GameUi.Button("Save this moment",SaveWorld);save.SizeFlagsHorizontal=Control.SizeFlags.ExpandFill;saves.AddChild(save);var rollback=GameUi.Button("Previous saves",()=>{if(_entry!=null)ShowBackups(_entry.Id);});rollback.TooltipText="Restore any of the last three saves. Your current moment is kept as a backup.";rollback.SizeFlagsHorizontal=Control.SizeFlags.ExpandFill;saves.AddChild(rollback);
-        box.AddChild(GameUi.Eyebrow("World settings"));box.AddChild(GameUi.Button("Settings · gameplay, graphics and sound",ShowSettings));box.AddChild(GameUi.Button("Creature minds · models and API",ShowModels));box.AddChild(GameUi.Button("Voices and sound",ShowAudioSettings));
-        box.AddChild(GameUi.Button("Communication performance test",ShowBenchmark));box.AddChild(new Control{CustomMinimumSize=new(0,8)});
-        box.AddChild(GameUi.Button("Calibrate Slow / Normal / Fast",ShowPlayCalibration));
-        box.AddChild(GameUi.Button("Inference permits and reflection",ShowMindLimits));
-        box.AddChild(GameUi.Button("Save and return to your worlds",ReturnToHub));box.AddChild(GameUi.Button("Save and leave",RequestExit));
-        var foot=GameUi.Label("Fronglet v"+ProjectSettings.GetSetting("application/config/version","0.01").AsString()+"\nTime stands still while this menu is open.\nEach world remembers three previous saves.",13,GameUi.Muted);foot.AddThemeConstantOverride("line_spacing",5);box.AddChild(foot);
+        var shade=new ColorRect{Color=new(.02f,.06f,.05f,.82f)};_gameUi.AddChild(shade);shade.SetAnchorsAndOffsetsPreset(Control.LayoutPreset.FullRect);_menu=shade;
+        var center=new CenterContainer();shade.AddChild(center);center.SetAnchorsAndOffsetsPreset(Control.LayoutPreset.FullRect);
+        var panel=GameUi.Panel(Vector2.Zero,Vector2.Zero,"#17382f");center.AddChild(panel);
+        var box=new VBoxContainer{CustomMinimumSize=new(500,0)};box.AddThemeConstantOverride("separation",12);panel.AddChild(box);
+        box.AddChild(GameUi.Label(PauseMenuContract.Heading,32));_menuMode=GameUi.Label("",14,GameUi.Muted);_menuMode.AutowrapMode=TextServer.AutowrapMode.WordSmart;_menuMode.CustomMinimumSize=new(0,48);box.AddChild(_menuMode);
+        _pauseActions=new VBoxContainer();_pauseActions.AddThemeConstantOverride("separation",10);box.AddChild(_pauseActions);
+        foreach(var item in PauseMenuContract.Primary)
+        {
+            Action handler=item.Command switch
+            {
+                PauseCommand.Resume=>StartWorld,
+                PauseCommand.Saves=>()=>{if(!MenuOperationBusy&&!HasPauseChild)SetSavePage(true);},
+                PauseCommand.Settings=>()=>{if(!HasPauseChild)ShowSettings();},
+                PauseCommand.SaveAndReturn=>ReturnToHub,
+                PauseCommand.SaveAndExit=>()=>{if(!MenuOperationBusy&&!HasPauseChild)RequestExit();},
+                _=>throw new InvalidOperationException("Unknown pause action")
+            };
+            var button=GameUi.Button(item.Caption,handler,item.Command==PauseCommand.Resume);
+            _pauseActions.AddChild(button);if(item.Command==PauseCommand.Resume)_enterButton=button;
+        }
+        foreach(var button in _pauseActions.GetChildren().OfType<Button>()){button.CustomMinimumSize=new(0,48);button.FocusMode=Control.FocusModeEnum.All;}
+        _saveActions=new VBoxContainer();_saveActions.AddThemeConstantOverride("separation",10);box.AddChild(_saveActions);
+        _saveActions.AddChild(GameUi.Label("Save/load",24));
+        _saveActions.AddChild(GameUi.Button("Save checkpoint",()=>{if(!MenuOperationBusy)SaveWorld();},true));
+        _saveActions.AddChild(GameUi.Button("Previous saves",()=>{if(!MenuOperationBusy&&_entry!=null)ShowBackups(_entry.Id);}));
+        var libraryNote=GameUi.Label("To load a different world, save and return to the main menu first.",14,GameUi.Muted);libraryNote.AutowrapMode=TextServer.AutowrapMode.WordSmart;_saveActions.AddChild(libraryNote);
+        _saveActions.AddChild(GameUi.Button("Save and return to main menu",ReturnToHub));
+        _saveActions.AddChild(GameUi.Button("Back",()=>{if(!MenuOperationBusy)SetSavePage(false);}));
+        foreach(var button in _saveActions.GetChildren().OfType<Button>())button.FocusMode=Control.FocusModeEnum.All;
+        SetSavePage(false);
+        box.AddChild(GameUi.Label("Fronglet v"+ProjectSettings.GetSetting("application/config/version","0.01").AsString()+" · Three previous saves per world",13,GameUi.Muted));
     }
+    private void SetSavePage(bool open){_savePage=open;_pauseActions.Visible=!open;_saveActions.Visible=open;if(_menu.IsVisibleInTree()){if(open)_saveActions.GetChildren().OfType<Button>().First().GrabFocus();else _enterButton.GrabFocus();}}
+    private bool _interfaceBusy;
+    private bool MenuOperationBusy=>_hubTransitionBusy||_interfaceBusy||_saveBusy||_closing||_bootStop!=null||_benchmarkOpen||_calibrationOpen||IsInstanceValid(_labWindow);
+    private void PauseForInterface(){_paused=true;_menu.Visible=true;_voices.SetPresentationPaused(true);EndPickup();CloseTools();}
     private void CloseTools(){_toolPanel.Visible=false;_openTools="";}
     private void ShowTools(string name)
     {
@@ -149,7 +176,7 @@ public partial class FrongletApp
     }
     private void BuildBuildingInspector(BuildingState b)
     {
-        var heading=new HBoxContainer();heading.AddChild(new BuildingGlyph{Kind=b.Kind,CustomMinimumSize=new(62,56)});var title=new VBoxContainer();title.AddChild(GameUi.Eyebrow("A place in the clearing"));title.AddChild(GameUi.Label(char.ToUpper(b.Kind[0])+b.Kind[1..],25));heading.AddChild(title);_inspectorContents.AddChild(heading);
+        var heading=new HBoxContainer();heading.AddChild(new BuildingGlyph{Kind=b.Kind,CustomMinimumSize=new(62,56)});var title=new VBoxContainer();title.AddChild(GameUi.Eyebrow("A place in the clearing"));title.AddChild(GameUi.Label(BuildingCaption(b.Kind),25));heading.AddChild(title);_inspectorContents.AddChild(heading);
         if(b.Kind=="town_hall")
         {
             _settlementDetails=GameUi.Label(HallDetails(b),15);_settlementDetails.AutowrapMode=TextServer.AutowrapMode.WordSmart;_inspectorContents.AddChild(_settlementDetails);
@@ -198,25 +225,27 @@ public partial class FrongletApp
         if(f!=null){if(_needHealth!=null)_needHealth.Value=f.Health;if(_needFood!=null)_needFood.Value=100-f.Hunger;if(_needEnergy!=null)_needEnergy.Value=f.Energy;}
         _diagnostics.Text=$"FPS {Engine.GetFramesPerSecond()} · Day {_world.DayNumber} · {_world.ClockMinutes/60:00}:{_world.ClockMinutes%60:00}\n{_settings.Mode} · requests {_cognition?.Active??0} · queued {_cognition?.Pending??0}\n{_world.Chunks.Count} chunks · {_world.Terrain.Plots.Count} plots\nVoices {_voices.ActiveVoices}"+(_provider is LocalInferenceProvider live?$"\nLLM {live.Completed} completed · {live.Failed} failed · last decision {live.LastLatencyMs:0} ms · HTTP {(live.LastHttpLatencyMs?.ToString("0")??"unknown")} ms":"");
     }
+    internal static string BuildingCaption(string kind)=>kind=="town_hall"?"Town hall":char.ToUpperInvariant(kind[0])+kind[1..].Replace('_',' ');
     private string _bondSignature="";
-    private void ShowModels(){var window=new ModelSettingsWindow();AddChild(window);window.Initialize(_profiles,ApplyProfilesAsync,_lifetime.Token,validateOnSave:false,openSetups:ShowWorldSetups);GameUi.Popup(window,new(900,690));}
+    private void ShowModels(){if(MenuOperationBusy)return;var window=new ModelSettingsWindow();AttachSettingsChild(window);window.Initialize(_profiles,ApplyProfilesFromMenuAsync,_lifetime.Token,validateOnSave:false,openSetups:ShowWorldSetups);GameUi.Popup(window,new(900,690));}
     private BenchmarkWindow? _benchmarkWindow;
     private bool _benchmarkOpen;
     private async void ShowBenchmark()
     {
-        if(_benchmarkOpen||_calibrationOpen||_closing)return;_benchmarkOpen=true;_paused=true;
+        if(MenuOperationBusy||!_modelReady||_cognition==null)return;_benchmarkOpen=true;PauseForInterface();
         try{if(_cognition!=null){await _cognition.DisposeAsync();_cognition=null!;}_world.CancelCognition();}
         catch(Exception e){_benchmarkOpen=false;_modelReady=false;_menuMode.Text="Cannot start benchmark until cognition drains: "+e.Message;return;}
         if(_closing){_benchmarkOpen=false;return;}
-        var worldId=_entry!.Id;var window=new BenchmarkWindow();_benchmarkWindow=window;AddChild(window);
-        window.Initialize(_profiles,ProjectSettings.GlobalizePath("user://benchmarks"),_lifetime.Token,_world.Creatures.Where(f=>!f.IsDead).Select(f=>new BenchmarkParticipant(f.Id,f.Name,f.ModelProfile)).ToArray(),_settings.Minds.InferencePermits);
+        var worldId=_entry!.Id;var window=new BenchmarkWindow();_benchmarkWindow=window;AttachSettingsChild(window);
+        window.Initialize(_profiles,BenchmarkDirectory,_lifetime.Token,_world.Creatures.Where(f=>!f.IsDead).Select(f=>new BenchmarkParticipant(f.Id,f.Name,f.ModelProfile)).ToArray(),_settings.Minds.InferencePermits);
         window.ClosedAfterDrain=()=>{_benchmarkOpen=false;_benchmarkWindow=null;RestartCognitionAfterTool(worldId);};GameUi.Popup(window,new(940,720));
     }
+    private IReadOnlyList<VocalToken> PreviewWords(){var preview=new VocalLanguage(_settings.Seed);preview.Restore(_world.Language.Capture());return preview.Encode("Hello, friend! What have you found?");}
     private void ShowAudioSettings()
     {
-        var dialog=new AcceptDialog{Title="Voices of the clearing",Theme=GameUi.CreateTheme()};AddChild(dialog);var box=new VBoxContainer{Position=new(20,20),Size=new(500,220)};box.AddThemeConstantOverride("separation",14);dialog.AddChild(box);
-        box.AddChild(GameUi.Label("Every Frong has a voice of its own.",20));box.AddChild(GameUi.Label("Turn Translation on to read the words behind the meows.",12,GameUi.Muted));var volume=new HSlider{MinValue=0,MaxValue=1,Step=.05,Value=_voices.Volume,CustomMinimumSize=new(450,28),TooltipText="Creature voice volume"};volume.ValueChanged+=value=>_voices.Volume=(float)value;box.AddChild(volume);
-        box.AddChild(GameUi.Button("Listen to this world's words",()=>_voices.TestVoice(_camera.Position,_world.EncodeSpeech("Hello, friend! What have you found?"))));dialog.Confirmed+=dialog.QueueFree;dialog.CloseRequested+=dialog.QueueFree;GameUi.Popup(dialog,new(580,340));
+        if(MenuOperationBusy)return;PauseForInterface();var dialog=new AcceptDialog{Title="Voice preview",Theme=GameUi.CreateTheme()};AttachSettingsChild(dialog);var box=new VBoxContainer{Position=new(20,20),Size=new(500,220)};box.AddThemeConstantOverride("separation",14);dialog.AddChild(box);
+        box.AddChild(GameUi.Label("Every Frong has a voice of its own.",20));box.AddChild(GameUi.Label("Turn Translation on to read the words behind the meows.",12,GameUi.Muted));var originalVolume=_voices.Volume;var volume=new HSlider{MinValue=0,MaxValue=1,Step=0,Value=_voices.Volume,CustomMinimumSize=new(450,28),TooltipText="Creature voice volume"};volume.ValueChanged+=value=>_voices.Volume=(float)value;box.AddChild(volume);
+        box.AddChild(GameUi.Button("Listen to this world's words",()=>_voices.TestVoice(_camera.Position,PreviewWords())));dialog.TreeExiting+=()=>{if(IsInstanceValid(_voices))_voices.Volume=originalVolume;};dialog.Confirmed+=dialog.QueueFree;dialog.CloseRequested+=dialog.QueueFree;GameUi.Popup(dialog,new(580,340));
     }
 }
 

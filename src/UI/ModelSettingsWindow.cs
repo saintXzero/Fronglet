@@ -77,7 +77,7 @@ public partial class ModelSettingsWindow : Window
         foreach (string edge in new[] { "left", "right", "top", "bottom" }) margin.AddThemeConstantOverride("margin_" + edge, 22);
         var layout = new VBoxContainer(); layout.AddThemeConstantOverride("separation", 12); margin.AddChild(layout);
         layout.AddChild(Text("Minds of the clearing", 28));
-        layout.AddChild(Text("One shared loaded model per type. Every Frong keeps its own context and memories.", 14, "#b8c7ae"));layout.AddChild(GameUi.Button("Edit creature guidance",ShowPrompts));if(openSetups!=null)layout.AddChild(GameUi.Button("Named model setups",()=>{Hide();CloseWindow();openSetups();}));
+        var intro=Text("One shared loaded model per type. Every Frong keeps its own context and memories.", 14, "#b8c7ae");intro.AutowrapMode=TextServer.AutowrapMode.WordSmart;layout.AddChild(intro);layout.AddChild(GameUi.Button("Edit creature guidance",ShowPrompts));if(openSetups!=null)layout.AddChild(GameUi.Button("Named model setups",()=>{if(_busy)return;Hide();CloseWindow();openSetups();}));
 
         var tabs = new TabContainer { SizeFlagsVertical = Control.SizeFlags.ExpandFill };_tabs=tabs;
         layout.AddChild(tabs);
@@ -147,12 +147,12 @@ public partial class ModelSettingsWindow : Window
     private static void Row(VBoxContainer parent, string caption, Control field)
     {
         var row = new HBoxContainer(); row.AddThemeConstantOverride("separation", 12);
-        row.AddChild(new Label { Text = caption, CustomMinimumSize = new(245, 34), VerticalAlignment = VerticalAlignment.Center });
+        row.AddChild(new Label { Text = caption, AutowrapMode=TextServer.AutowrapMode.WordSmart, CustomMinimumSize = new(245, 34), VerticalAlignment = VerticalAlignment.Center });
         field.SizeFlagsHorizontal = Control.SizeFlags.ExpandFill; field.CustomMinimumSize = new(Math.Max(0, field.CustomMinimumSize.X), 34); row.AddChild(field); parent.AddChild(row);
     }
     private static SpinBox Number(VBoxContainer parent, string caption, double minimum, double maximum, double step, double value)
     {
-        var field = new SpinBox { MinValue = minimum, MaxValue = maximum, Step = step, Value = value, AllowGreater = false, AllowLesser = false };
+        var field = new SpinBox { MinValue = minimum, MaxValue = maximum, Step = step<1 ? .01 : 1, CustomArrowStep=step, Value = value, AllowGreater = false, AllowLesser = false };
         Row(parent, caption, field); return field;
     }
     private void SetStatus(string message, bool error = false)
@@ -201,7 +201,7 @@ public partial class ModelSettingsWindow : Window
             if(_validateOnSave){var provider = new LocalInferenceProvider(profiles);await provider.ValidateAsync(_closed.Token);}
             _closed.Token.ThrowIfCancellationRequested();
             Hide();await _apply(profiles);
-            if (!_closed.IsCancellationRequested) CloseWindow();
+            if (!_closed.IsCancellationRequested) { _closed.Cancel(); QueueFree(); }
         }
         catch (Exception error)
         {
@@ -217,6 +217,6 @@ public partial class ModelSettingsWindow : Window
             }
         }
     }
-    private void CloseWindow() { _closed.Cancel(); QueueFree(); }
+    private void CloseWindow() { if(_busy)return; _closed.Cancel(); QueueFree(); }
     public override void _ExitTree() { if (_initialized) _closed.Cancel(); }
 }
