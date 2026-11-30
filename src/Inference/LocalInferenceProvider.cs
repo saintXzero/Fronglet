@@ -81,16 +81,18 @@ public sealed partial class LocalInferenceProvider : IInferenceProvider,IInferen
     public double LastLatencyMs=>Volatile.Read(ref _lastLatency);
     public double? LastHttpLatencyMs=>Interlocked.Read(ref _httpResponsesRead)==0?null:Volatile.Read(ref _lastHttpLatency);
     public LocalInferenceProvider(IEnumerable<ModelProfile> profiles,HttpClient? httpClient=null):this(profiles,httpClient,LocalModelSetup.BindingFor){}
-    internal LocalInferenceProvider(IEnumerable<ModelProfile> profiles,HttpClient? httpClient,Func<ModelProfile,RuntimeModelBinding> bind)
+    internal LocalInferenceProvider(IEnumerable<ModelProfile> profiles,HttpClient? httpClient,Func<ModelProfile,RuntimeModelBinding> bind,Dictionary<string,ModelAdmissionCooldown>? cooldowns=null,Func<string,bool>? owns=null)
     {
-        _http=httpClient??SharedHttp;_profiles=profiles.ToDictionary(p=>p.RegistryId);
+        _owns=owns??(id=>LocalModelSetup.OwnedModelIds.Contains(id));_http=httpClient??SharedHttp;_profiles=profiles.ToDictionary(p=>p.RegistryId);
         if(_profiles.Count!=2)throw new InvalidDataException("Two valid local model profiles are required.");
         foreach(var profile in _profiles.Values)profile.Validate();
         _bindings=_profiles.ToDictionary(p=>p.Key,p=>bind(p.Value));
         _limits=new();
         foreach(var group in _profiles.Values.GroupBy(p=>_bindings[p.RegistryId].ResourceKey))
         {
-            var gate=new ModelAdmissionGate(group.Min(p=>p.ConcurrencyLimit));
+            ModelAdmissionCooldown? shared=null;
+            if(cooldowns!=null&&!cooldowns.TryGetValue(group.Key,out shared))cooldowns[group.Key]=shared=new();
+            var gate=new ModelAdmissionGate(group.Min(p=>p.ConcurrencyLimit),shared);
             foreach(var p in group)_limits[p.RegistryId]=gate;
         }
     }

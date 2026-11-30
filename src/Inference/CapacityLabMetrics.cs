@@ -39,6 +39,8 @@ internal sealed class LabMetrics(bool privateExamples)
         public readonly List<LabAttemptExample> AttemptExamples=[];
         public LabModelMetrics Snapshot(string profile)=>new(profile,Http,Retry,ValidHttp,PreDispatch,Received,Valid,Accepted,NonWait,Stale,Cancelled,Drained,Input.Snapshot(Http),Cached.Snapshot(Http),Output.Snapshot(Http),Reasoning.Snapshot(Http),Visible.Snapshot(Http),HttpMs.Snapshot(),Queue.Snapshot(),ModelWait.Snapshot(),PermitWait.Snapshot(),Logical.Snapshot(),Reaction.Snapshot(),new Dictionary<string,long>(Attempts),new Dictionary<string,long>(Decisions),new Dictionary<string,long>(Workload),new Dictionary<string,long>(Finish),Budgets.OrderBy(b=>b.Stage).ThenBy(b=>b.CombinedLimit).ToArray(),Examples.ToArray(),AttemptExamples.ToArray());
     }
+    private string? _hardCapacityFailure;
+    internal string? HardCapacityFailure {get{lock(_gate)return _hardCapacityFailure;}}
     private readonly object _gate=new();private readonly Dictionary<string,Counter> _rows=new(){{"overall",new()},{"ground-default",new()},{"sun-default",new()}};
     private IEnumerable<Counter> Both(string profile){yield return _rows["overall"];yield return _rows[profile];}
     private static void Count(Dictionary<string,long> counts,string key)=>counts[key]=counts.GetValueOrDefault(key)+1;
@@ -63,6 +65,7 @@ internal sealed class LabMetrics(bool privateExamples)
         lock(_gate)foreach(var row in Both(c.ModelProfile))
         {
             if(afterWindow){row.Drained++;Count(row.Decisions,"after-window:"+(result.Error??"completed"));continue;}
+            if(CapacityLabPolicy.IsHard(result.Error))_hardCapacityFailure??=result.Error;
             row.Received++;if(result.Error==null)row.Valid++;if(accepted){row.Accepted++;if(result.Decision.Action!="wait")row.NonWait++;}if(outcome.StartsWith("stale",StringComparison.Ordinal))row.Stale++;if(result.Error=="Cancelled")row.Cancelled++;
             Count(row.Decisions,result.Error??(accepted?"accepted":outcome.StartsWith("stale",StringComparison.Ordinal)?outcome:"engine-rejected"));Count(row.Workload,scenario);if(c.Evidence is {Count:>0})Count(row.Workload,"retrieved evidence");if(c.PlanSocialTurn)Count(row.Workload,"planning requested");if(c.ConversationMode&&c.SocialIntent is {Emotion.Length:>0})Count(row.Workload,"emotional context");
             if(result.Timing is {} timing){row.Queue.Add(timing.QueueMilliseconds);row.ModelWait.Add(timing.ModelWaitMilliseconds);row.PermitWait.Add(timing.PermitWaitMilliseconds);row.Logical.Add(timing.ProviderMilliseconds);}row.Reaction.Add(reactionMs);

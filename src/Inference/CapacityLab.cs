@@ -18,7 +18,7 @@ public sealed record CapacityLabRequest(string Mode,int Ground,int Sun,float Acc
 }
 public sealed record LabProgress(string Stage,double WallSeconds,double SimSeconds,int Received,int Accepted,int Pending,int Permits,string Detail);
 public sealed record LabStageReport(string Name,string Preset,int PlannedGround,int PlannedSun,int InitialGround,int InitialSun,int FinalLiving,double PlannedSeconds,double WallSeconds,double SimulationSeconds,float Acceleration,int PermitLimit,int PeakPermits,int PeakPending,int PeakTalkers,double? SampledPermitUtilization,int PeakHttp,IReadOnlyDictionary<string,int> PeakHttpByProfile,
-    RequestedModelSettings[] Requested,CognitionTuning Minds,float DecisionIntervalSeconds,int MaxConversationParticipants,RuntimeBindingObservation[] Observed,string Fingerprint,LabModelMetrics[] Metrics,LabMemorySample[] Memory,GpuSample[] Gpu,string[] GpuStatus,long? PostWarmupPrivateDelta,int Checkpoints,string? Error,bool Completed);
+    RequestedModelSettings[] Requested,CognitionTuning Minds,float DecisionIntervalSeconds,int MaxConversationParticipants,RuntimeBindingObservation[] Observed,string Fingerprint,LabModelMetrics[] Metrics,LabMemorySample[] Memory,GpuSample[] Gpu,string[] GpuStatus,long? PostWarmupPrivateDelta,int Checkpoints,string? Error,bool Completed,double AdmissionCooldownSeconds=0);
 public sealed record LabRecommendation(string Name,bool Eligible,string Reason,string? TestedFingerprint,CognitionTuning? Minds);
 public sealed record CapacityLabReport(DateTimeOffset StartedUtc,CapacityLabRequest Workload,string SetupName,string SetupFingerprint,PreflightReport? Preflight,double ColdAndReadinessSeconds,LabStageReport[] Stages,LabModelMetrics[] Overall,LabRecommendation[] Recommendations,string? Error,string Cleanup,bool Canceled,PcObservation Pc,string Interpretation);
 internal sealed record LabStage(string Name,NamedModelSetup Setup,int Ground,int Sun,double Seconds,string? SkipReason=null);
@@ -30,6 +30,10 @@ public sealed class CapacityLabSession
     private FileStream? _workload;
     private CognitionScheduler? _scheduler;
     private int _busy;
+    private readonly CapacityLabRuntime _runtime;
+    private readonly Dictionary<string,ModelAdmissionCooldown> _cooldowns=new(StringComparer.Ordinal);
+    public CapacityLabSession():this(CapacityLabRuntime.Production()){}
+    internal CapacityLabSession(CapacityLabRuntime runtime)=>_runtime=runtime;
     public bool CleanupPending=>_workload!=null;
     public bool Undrained=>_scheduler!=null;
     public static void WriteReport(string path,CapacityLabReport report)=>NamedSetupStore.WriteAtomic(Path.GetFullPath(path),report,false);
@@ -83,17 +87,19 @@ public sealed class CapacityLabSession
         if(_workload!=null){Volatile.Write(ref _busy,0);throw new InvalidOperationException("Resolve earlier laboratory cleanup before starting another run.");}
         try
         {
-            var setup=input.Validated();request.Validate(setup);var plan=Plan(setup,request);var pc=PlayCalibration.ObservePc();var started=DateTimeOffset.UtcNow;var timer=Stopwatch.StartNew();var stages=new List<LabStageReport>();var all=new LabMetrics(request.PrivateExamples);PreflightReport? preflight=null;string? error=null;string cleanup="not acquired";double ready=0;
+            var setup=input.Validated();request.Validate(setup);var plan=Plan(setup,request);if(_runtime.FixtureStageSeconds is {} fixtureSeconds)plan=plan.Select(s=>s with{Seconds=fixtureSeconds}).ToArray();var pc=_runtime.Synthetic?new PcObservation("fixture",1,null,null,"synthetic — not hardware evidence"):PlayCalibration.ObservePc();var started=DateTimeOffset.UtcNow;var timer=Stopwatch.StartNew();var stages=new List<LabStageReport>();var all=new LabMetrics(request.PrivateExamples);PreflightReport? preflight=null;string? error=null;string cleanup="not acquired";double ready=0;
             try
             {
-                token.ThrowIfCancellationRequested();_workload=BackendWorkloadLock.Acquire();
-                preflight=await ModelPreflight.RunAsync(setup,new InlineProgress<ModelLoadProgress>(p=>progress?.Report(new(p.Stage,timer.Elapsed.TotalSeconds,0,0,0,0,0,p.Message))),token).ConfigureAwait(false);ready=timer.Elapsed.TotalSeconds;
+                token.ThrowIfCancellationRequested();_workload=_runtime.Acquire();_cooldowns.Clear();
+                preflight=await _runtime.Preflight(setup,new InlineProgress<ModelLoadProgress>(p=>progress?.Report(new(p.Stage,timer.Elapsed.TotalSeconds,0,0,0,0,0,p.Message))),token).ConfigureAwait(false);ready=timer.Elapsed.TotalSeconds;
                 if(!preflight.Passed)throw new ModelResponseException(preflight.Error??"PreflightFailed",preflight.Stage,preflight.Detail??"Readiness failed.");
+                if(CapacityLabPolicy.PreflightCapacityFailure(preflight) is {} preflightCapacity)throw new ModelResponseException(preflightCapacity,"preflight","Capacity failure observed during readiness; escalation refused.");
                 foreach(var stage in plan)
                 {
                     token.ThrowIfCancellationRequested();var row=await RunStageAsync(stage,request,privateScratchDirectory,pc,all,progress,token).ConfigureAwait(false);stages.Add(row);
                     if(Undrained)throw new InvalidOperationException("Scheduler drain unresolved; no model release attempted.");
                     if(token.IsCancellationRequested)break;
+                    if(CapacityLabPolicy.CapacityFailure(row.Metrics) is {} capacity){error="Stopped escalation: "+capacity;break;}
                     // Stage failures are retained; after a failed low-load stage do
                     // not escalate automatically into heavier tests.
                     if(!row.Completed&&stage.SkipReason==null){error=row.Error??"Stage incomplete";break;}
@@ -103,10 +109,10 @@ public sealed class CapacityLabSession
             catch(Exception ex){error=ModelPreflight.Category(ex,token)+": "+ModelPreflight.Bounded(ex.Message);if(ready==0)ready=timer.Elapsed.TotalSeconds;}
             finally
             {
-                if(_workload!=null){try{await CleanupCoreAsync().ConfigureAwait(false);cleanup="Verified current-session owned release; borrowed instances were not targeted.";}catch(Exception ex){cleanup="UNRESOLVED: "+ModelPreflight.Bounded(ex.Message);}}
+                if(_workload!=null){try{if(Undrained)throw new IOException("Scheduler drain unresolved; retry explicitly before model release.");await CleanupCoreAsync().ConfigureAwait(false);cleanup="Verified current-session owned release; borrowed instances were not targeted.";}catch(Exception ex){cleanup="UNRESOLVED: "+ModelPreflight.Bounded(ex.Message);}}
             }
-            var recommendations=Recommendations(stages,request,token.IsCancellationRequested||error!=null||CleanupPending);
-            return new(started,request,setup.Name,SetupFingerprint.Compute(setup.Profiles,setup.Minds,new{setup.DecisionIntervalSeconds,setup.MaxConversationParticipants,request}),preflight,ready,stages.ToArray(),all.Snapshot(),recommendations,error,cleanup,token.IsCancellationRequested,pc,"Preflight and stage clocks are separate. Population counts independent simulated actors; weighted permits, client HTTP and native backend slots are distinct. Headless virtual presentation, no rendered FPS. GPU telemetry device-wide only; candidate runtime process names do not establish attribution, WDDM per-process/shared GPU and runtime build/first-token/native reasoning enforcement unknown. External non-Fronglet workloads may be present. No semantic acceptance; inspect opt-in examples privately. Mixed-stage overall totals are not a homogeneous throughput estimate.");
+            var recommendations=Recommendations(stages,request,token.IsCancellationRequested||error!=null||CleanupPending||_runtime.Synthetic);
+            return new(started,request,setup.Name,SetupFingerprint.Compute(setup.Profiles,setup.Minds,new{setup.DecisionIntervalSeconds,setup.MaxConversationParticipants,request}),preflight,ready,stages.ToArray(),all.Snapshot(),recommendations,error,cleanup,token.IsCancellationRequested,pc,(_runtime.Synthetic?"SYNTHETIC LIFECYCLE FIXTURE — no hardware evidence. ":"")+"Preflight, stage sampling and inter-stage admission cooldown clocks are separate. An unresolved drain report is a partial snapshot; late attempts after return are not included. Population counts independent simulated actors; weighted permits, client HTTP and native backend slots are distinct. Headless virtual presentation, no rendered FPS. GPU telemetry device-wide only; candidate runtime process names do not establish attribution, WDDM per-process/shared GPU and runtime build/first-token/native reasoning enforcement unknown. External non-Fronglet workloads may be present. No semantic acceptance; inspect opt-in examples privately. Mixed-stage overall totals are not a homogeneous throughput estimate.");
         }
         finally{Volatile.Write(ref _busy,0);}
     }
@@ -114,7 +120,7 @@ public sealed class CapacityLabSession
     {
         var setup=stage.Setup;var minds=setup.Minds;var timer=new Stopwatch();var metrics=new LabMetrics(request.PrivateExamples);var memory=new List<LabMemorySample>();var gpu=new ConcurrentBag<GpuSample>();var gpuErrors=new ConcurrentBag<string>();
         using var sampleStop=new CancellationTokenSource();Task? sampleTask=null;SimulationWorld? world=null;LocalInferenceProvider? provider=null;RuntimeBindingObservation[] observed=[];BackendModelObservation[] backend=[];
-        int initialGround=0,initialSun=0,peakPermits=0,peakPending=0,peakTalkers=0,checkpoints=0,received=0,accepted=0;double nextSample=0,nextCheckpoint=300,lastTick=0,accumulator=0,permitWork=0,sampledSeconds=0;bool complete=false;string? error=stage.SkipReason;
+        int initialGround=0,initialSun=0,peakPermits=0,peakPending=0,peakTalkers=0,checkpoints=0,received=0,accepted=0;double nextSample=0,nextCheckpoint=300,lastTick=0,accumulator=0,permitWork=0,sampledSeconds=0,cooldownSeconds=0;bool complete=false;string? error=stage.SkipReason;
         var queued=new Dictionary<Guid,long>();string? temp=null;
         void CapturePeaks(){if(_scheduler!=null){peakPermits=Math.Max(peakPermits,_scheduler.PeakPermits);peakPending=Math.Max(peakPending,_scheduler.PeakPending);}}
         void Consume(bool afterWindow=false)
@@ -130,19 +136,35 @@ public sealed class CapacityLabSession
         CognitionScheduler NewScheduler()=>new(provider!,minds.InferencePermits,Math.Max(1,stage.Ground+stage.Sun),setup.Profiles.Max(p=>p.RequestTimeoutSeconds)*(minds.Planning=="off"?4:6)+15);
         async Task Drain()
         {
-            if(_scheduler==null)return;CapturePeaks();world!.CancelCognition();await _scheduler.DisposeAsync().ConfigureAwait(false);Consume(true);_scheduler=null;queued.Clear();
+            if(_scheduler==null)return;CapturePeaks();world!.CancelCognition();await _scheduler.DrainAsync(_runtime.DrainTimeout).ConfigureAwait(false);Consume(true);_scheduler=null;queued.Clear();
         }
         try
         {
             if(error==null)
             {
-                provider=new LocalInferenceProvider(setup.Profiles){RequireFullAllowance=true,EvaluationTrace=a=>{metrics.Attempt(a);all.Attempt(a);}};await provider.ValidateAsync(token).ConfigureAwait(false);observed=provider.ObserveBindings();backend=provider.EffectiveBackend.ToArray();
+                provider=_runtime.Provider(setup.Profiles,a=>{metrics.Attempt(a);all.Attempt(a);},_cooldowns);await provider.ValidateAsync(token).ConfigureAwait(false);observed=provider.ObserveBindings();backend=provider.EffectiveBackend.ToArray();
+                // A new stage changes the client limit, not the backend instance.
+                // Preserve P3 failure/cancellation cooldown before sampling a new window.
+                var cooldownWatch=Stopwatch.StartNew();
+                try
+                {
+                    double remaining;
+                    while((remaining=_cooldowns.Values.Select(c=>c.Remaining).DefaultIfEmpty().Max())>0)
+                    {
+                        progress?.Report(new("Admission cooldown",0,0,0,0,0,0,$"Waiting {remaining:F1}s before next sample; server cancellation is unverified."));
+                        await Task.Delay(TimeSpan.FromSeconds(Math.Min(remaining,.25)),token).ConfigureAwait(false);
+                    }
+                }
+                finally{cooldownSeconds=cooldownWatch.Elapsed.TotalSeconds;}
+                foreach(var actual in observed.Where(o=>(o.RegistryId=="ground-default"?stage.Ground:stage.Sun)>0))
+                    if(actual.ContextLength is int context&&context<setup.Profiles.Single(p=>p.RegistryId==actual.RegistryId).ContextLength)throw new ModelResponseException("ContextMismatch","stage","Observed context below exact requested setup; no stage inference dispatched.");
                 world=CreateWorld(stage,request.Seed);initialGround=world.Creatures.Count(f=>f.Species=="ground");initialSun=world.Creatures.Count(f=>f.Species=="sun");_scheduler=NewScheduler();
-                timer.Start();sampleTask=CommunicationBenchmark.SampleGpuAsync(timer,gpu,gpuErrors,sampleStop.Token,1000);
+                timer.Start();if(!_runtime.Synthetic)sampleTask=CommunicationBenchmark.SampleGpuAsync(timer,gpu,gpuErrors,sampleStop.Token,1000);else gpuErrors.Add("Synthetic fixture; no GPU measurement.");
                 while(timer.Elapsed.TotalSeconds<stage.Seconds)
                 {
                     token.ThrowIfCancellationRequested();double now=timer.Elapsed.TotalSeconds,delta=Math.Max(0,now-lastTick);lastTick=now;permitWork+=_scheduler.ActivePermits*delta;sampledSeconds+=delta;
                     Consume();
+                    if(metrics.HardCapacityFailure is {} capacity){error="Capacity failure: "+capacity;break;}
                     // Keep physical simulation running while inference is in flight.
                     // Presentation advances in real time, independent of acceleration.
                     accumulator+=Math.Min(delta,.25)*request.Acceleration;world.AdvanceConversationPresentation(Math.Min(delta,.25));
@@ -153,7 +175,7 @@ public sealed class CapacityLabSession
                     world.QueueDecisions(_scheduler);foreach(var f in world.Creatures)if(f.PendingRequest is {} id)queued.TryAdd(id,Stopwatch.GetTimestamp());CapturePeaks();peakTalkers=Math.Max(peakTalkers,world.ActiveTalkers);
                     if(now>=nextSample)
                     {
-                        if(memory.Count<8000)memory.Add(LabMemory.Capture(now));nextSample=now+1;progress?.Report(new(stage.Name,now,world.Time,received,accepted,_scheduler.Pending,_scheduler.ActivePermits,$"{initialGround} Ground / {initialSun} Sun · {world.Creatures.Count(f=>!f.IsDead)} living"));
+                        if(!_runtime.Synthetic&&memory.Count<8000)memory.Add(LabMemory.Capture(now));nextSample=now+1;progress?.Report(new(stage.Name,now,world.Time,received,accepted,_scheduler.Pending,_scheduler.ActivePermits,$"{initialGround} Ground / {initialSun} Sun · {world.Creatures.Count(f=>!f.IsDead)} living"));
                     }
                     if(request.Mode=="soak"&&now>=nextCheckpoint)
                     {
@@ -176,25 +198,27 @@ public sealed class CapacityLabSession
         var gpuRows=gpu.OrderBy(g=>g.ElapsedSeconds).ToArray();var warm=memory.Where(m=>m.WallSeconds>=30&&m.Game.PrivateBytes.HasValue).ToArray();long? growth=warm.Length>=2?warm[^1].Game.PrivateBytes!.Value-warm[0].Game.PrivateBytes!.Value:null;
         if(provider!=null){observed=provider.ObserveBindings();backend=provider.EffectiveBackend.ToArray();}
         string fingerprint=SetupFingerprint.Compute(setup.Profiles,minds,new{setup.DecisionIntervalSeconds,setup.MaxConversationParticipants,stage.Ground,stage.Sun,stage.Seconds,request.Acceleration,request.Seed,Kind="lab-v1",ResourceKeys=observed.Select(o=>o.ResourceKey).ToArray(),Gpu=gpuRows.Select(g=>new{g.Index,g.Name,g.TotalMemoryMiB}).Distinct().OrderBy(g=>g.Index).ToArray()},backend,pc);
-        return new(stage.Name,minds.Preset,stage.Ground,stage.Sun,initialGround,initialSun,world?.Creatures.Count(f=>!f.IsDead)??0,stage.Seconds,timer.Elapsed.TotalSeconds,world?.Time??0,request.Acceleration,minds.InferencePermits,peakPermits,peakPending,peakTalkers,sampledSeconds>0?permitWork/(sampledSeconds*minds.InferencePermits):null,provider?.PeakClientHttp??0,setup.Profiles.ToDictionary(p=>p.RegistryId,p=>provider?.PeakClientHttpFor(p.RegistryId)??0),setup.Profiles.Select(RequestedModelSettings.From).ToArray(),minds,setup.DecisionIntervalSeconds,setup.MaxConversationParticipants,observed,fingerprint,metrics.Snapshot(),memory.ToArray(),gpuRows,gpuErrors.Distinct().ToArray(),growth,checkpoints,error,complete);
+        return new(stage.Name,minds.Preset,stage.Ground,stage.Sun,initialGround,initialSun,world?.Creatures.Count(f=>!f.IsDead)??0,stage.Seconds,timer.Elapsed.TotalSeconds,world?.Time??0,request.Acceleration,minds.InferencePermits,peakPermits,peakPending,peakTalkers,sampledSeconds>0?permitWork/(sampledSeconds*minds.InferencePermits):null,provider?.PeakClientHttp??0,setup.Profiles.ToDictionary(p=>p.RegistryId,p=>provider?.PeakClientHttpFor(p.RegistryId)??0),setup.Profiles.Select(RequestedModelSettings.From).ToArray(),minds,setup.DecisionIntervalSeconds,setup.MaxConversationParticipants,observed,fingerprint,metrics.Snapshot(),memory.ToArray(),gpuRows,gpuErrors.Distinct().ToArray(),growth,checkpoints,error,complete,cooldownSeconds);
     }
-    private static LabRecommendation[] Recommendations(List<LabStageReport> stages,CapacityLabRequest request,bool incomplete)
+    internal static LabRecommendation[] Recommendations(List<LabStageReport> stages,CapacityLabRequest request,bool incomplete)
     {
         return new[]{"fast","normal","slow"}.Select(name=>
         {
             var s=stages.LastOrDefault(x=>x.Name=="sustained candidate "+name);var m=s?.Metrics.FirstOrDefault(x=>x.Profile=="overall");
             if(incomplete||s==null||m==null||!s.Completed||s.WallSeconds<120||m.DecisionsReceived<100)return new LabRecommendation(name,false,"No complete sustained sample with at least 100 received decisions.",s?.Fingerprint,null);
+            if(CapacityLabPolicy.CapacityFailure(s.Metrics) is {} capacity)return new LabRecommendation(name,false,"Confirmed capacity failure: "+capacity,s.Fingerprint,null);
+            if(!CapacityLabPolicy.HasCompleteBindings(s))return new LabRecommendation(name,false,"Missing, incompatible or ambiguous backend evidence for represented profiles.",s.Fingerprint,null);
             bool cpuMemory=s.Memory.Any()&&s.Memory.All(x=>x.AvailablePhysicalMiB is >1024)&&s.PostWarmupPrivateDelta is {} growth&&growth<100*1024*1024;
             bool gpu=s.Gpu.Length>0&&s.Gpu.All(x=>x.UsedMemoryMiB is {} used&&x.TotalMemoryMiB is {} total&&total>0&&used/total<=.85);
-            bool eligible=m.LogicalValid>=m.DecisionsReceived*.99&&m.Accepted>=m.DecisionsReceived*.95&&m.ValidHttp>=m.HttpAttempts*.99&&m.HttpAttempts>0&&m.Reaction.P95 is <=5000&&m.Logical.P95 is <=3000&&s.SampledPermitUtilization is <=.75&&s.PeakPending<request.Population&&s.FinalLiving==request.Population&&cpuMemory&&gpu&&s.Observed.All(x=>x.ContextLength.HasValue&&x.BackendSlots.HasValue)&&s.Error==null;
+            bool eligible=m.LogicalValid>=m.DecisionsReceived*.99&&m.Accepted>=m.DecisionsReceived*.95&&m.ValidHttp>=m.HttpAttempts*.99&&m.HttpAttempts>0&&m.Reaction.P95 is <=5000&&m.Logical.P95 is <=3000&&s.SampledPermitUtilization is <=.75&&s.PeakPending<request.Population&&s.FinalLiving==request.Population&&s.InitialGround==request.Ground&&s.InitialSun==request.Sun&&cpuMemory&&gpu&&s.Error==null;
             return new LabRecommendation(name,eligible,eligible?"Conditional tested candidate: observed client headroom and local memory thresholds met; semantic quality, runtime build, GPU placement and external load remain unverified. Rerun preflight on apply.":"Insufficient validity, latency, client headroom, survival or observed memory/backend evidence; inspect the retained sample. No safe preset claimed.",s.Fingerprint,eligible?s.Minds:null);
         }).ToArray();
     }
     private async Task CleanupCoreAsync()
     {
-        if(_scheduler!=null){await _scheduler.DisposeAsync().ConfigureAwait(false);_scheduler=null;}
+        if(_scheduler!=null){await _scheduler.DrainAsync(_runtime.DrainTimeout).ConfigureAwait(false);_scheduler=null;}
         if(_workload==null)return;
-        using var cleanup=new CancellationTokenSource(TimeSpan.FromSeconds(45));await LocalModelSetup.ReleaseOwnedAsync(cleanup.Token).ConfigureAwait(false);if(LocalModelSetup.HasPendingCleanup)throw new IOException("Unresolved model lease ledger; retry cleanup or review preserved intent.");
+        using var cleanup=new CancellationTokenSource(TimeSpan.FromSeconds(45));await _runtime.Release(cleanup.Token).ConfigureAwait(false);if(_runtime.PendingCleanup())throw new IOException("Unresolved model lease ledger; retry cleanup or review preserved intent.");
         _workload.Dispose();_workload=null;
     }
     public async Task RetryCleanupAsync()

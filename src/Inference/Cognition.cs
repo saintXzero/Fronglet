@@ -188,12 +188,13 @@ public sealed class CognitionScheduler : IAsyncDisposable
     {
         lock(_gate){if(!_results.TryDequeue(out result))return false;_actors.Remove(result.Context.CreatureId);_requests.Remove(result.Context.RequestId);return true;}
     }
-    public async ValueTask DisposeAsync()
+    public ValueTask DisposeAsync()=>DrainAsync(TimeSpan.FromSeconds(10));
+    internal async ValueTask DrainAsync(TimeSpan timeout)
     {
         Task cancel;
         lock(_gate){_closing=true;cancel=_shutdownCancellation??=_stop.CancelAsync();}
         // If a non-cooperative provider fails to drain, the caller must keep this scheduler and must not unload its models.
-        await Task.WhenAll(_dispatcher,cancel).WaitAsync(TimeSpan.FromSeconds(10)).ConfigureAwait(false);
+        await Task.WhenAll(_dispatcher,cancel).WaitAsync(timeout).ConfigureAwait(false);
         if(Interlocked.Exchange(ref _disposed,1)==0)_stop.Dispose();
     }
 }

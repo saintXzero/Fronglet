@@ -18,20 +18,24 @@ public sealed record PreflightReport(DateTimeOffset StartedUtc,bool Passed,bool 
 public static class ModelPreflight
 {
     public static void WriteReport(string path,PreflightReport report)=>NamedSetupStore.WriteAtomic(path,report,false);
-    public static async Task<PreflightReport> RunAsync(NamedModelSetup source,IProgress<ModelLoadProgress>? progress,CancellationToken token)
+    public static Task<PreflightReport> RunAsync(NamedModelSetup source,IProgress<ModelLoadProgress>? progress,CancellationToken token)=>RunCoreAsync(source,progress,token,
+        (profiles,trace)=>new(profiles){RequireFullAllowance=true,EvaluationTrace=trace},
+        async (profiles,t,p)=>{await LocalModelSetup.EnsureLoadedAsync(profiles,t,p).ConfigureAwait(false);});
+    internal static async Task<PreflightReport> RunCoreAsync(NamedModelSetup source,IProgress<ModelLoadProgress>? progress,CancellationToken token,
+        Func<ModelProfile[],Action<PromptAttempt>?,LocalInferenceProvider> createProvider,Func<ModelProfile[],CancellationToken,IProgress<ModelLoadProgress>?,Task> prepare,bool synthetic=false)
     {
-        var setup=source.Validated();var profiles=setup.Profiles;var started=DateTimeOffset.UtcNow;var timer=Stopwatch.StartNew();var pc=PlayCalibration.ObservePc();
+        var setup=source.Validated();var profiles=setup.Profiles;var started=DateTimeOffset.UtcNow;var timer=Stopwatch.StartNew();var pc=synthetic?new PcObservation("fixture",1,null,null,"synthetic — not hardware evidence"):PlayCalibration.ObservePc();
         var probes=new List<PreflightProbe>();var attempts=new List<PreflightAttempt>();var observed=Array.Empty<RuntimeBindingObservation>();var backend=Array.Empty<BackendModelObservation>();
         string stage="Endpoint discovery";string? error=null,detail=null;bool canceled=false;
         void Report(string s,string model,string message){stage=s;progress?.Report(new(s,model,message));}
-        var provider=new LocalInferenceProvider(profiles){RequireFullAllowance=true};
+        var provider=createProvider(profiles,null);
         try
         {
             Report(stage,"","Checking exact API model choices; managed models use native inventory.");
             await provider.ValidateAsync(token,beforeManagedLoad:true).ConfigureAwait(false);
             Report("Model preparation","","Preparing missing authorized local instances; existing instances are borrowed.");
-            await LocalModelSetup.EnsureLoadedAsync(profiles,token,progress).ConfigureAwait(false);
-            provider=new LocalInferenceProvider(profiles){RequireFullAllowance=true,EvaluationTrace=a=>attempts.Add(new(a.Stage,a.WasDispatched,a.Outcome,a.FinishReason,a.Budget,a.InputTokens,a.CachedInputTokens,a.OutputTokens,a.ReasoningTokens,a.HttpMilliseconds))};
+            await prepare(profiles,token,progress).ConfigureAwait(false);
+            provider=createProvider(profiles,a=>attempts.Add(new(a.Stage,a.WasDispatched,a.Outcome,a.FinishReason,a.Budget,a.InputTokens,a.CachedInputTokens,a.OutputTokens,a.ReasoningTokens,a.HttpMilliseconds)));
             Report("Identity / configuration","","Verifying bound instances and observed context/backend slots.");
             await provider.ValidateAsync(token).ConfigureAwait(false);observed=provider.ObserveBindings();backend=provider.EffectiveBackend.ToArray();
             foreach(var p in profiles)
@@ -60,7 +64,7 @@ public static class ModelPreflight
         }
         catch(Exception ex){error=Category(ex,token);detail=Bounded(ex.Message);canceled=token.IsCancellationRequested;observed=provider.ObserveBindings();backend=provider.EffectiveBackend.ToArray();}
         var fingerprint=SetupFingerprint.Compute(profiles,setup.Minds,new{setup.DecisionIntervalSeconds,setup.MaxConversationParticipants,Kind="preflight-v1",ResourceKeys=observed.Select(o=>o.ResourceKey).ToArray()},backend,pc);
-        return new(started,error==null,canceled,stage,error,detail,timer.Elapsed.TotalSeconds,fingerprint,profiles.Select(RequestedModelSettings.From).ToArray(),observed,pc,null,probes.ToArray(),"Readiness only. Runtime build/incarnation, native reasoning enforcement and first-token timing are unknown; requested Thinking is preserved. Scripted peer utterances are fixtures, not measured model outputs. No semantic or sustained-capacity claim.");
+        return new(started,error==null,canceled,stage,error,detail,timer.Elapsed.TotalSeconds,fingerprint,profiles.Select(RequestedModelSettings.From).ToArray(),observed,pc,null,probes.ToArray(),(synthetic?"SYNTHETIC READINESS FIXTURE — no hardware evidence. ":"")+"Readiness only. Runtime build/incarnation, native reasoning enforcement and first-token timing are unknown; requested Thinking is preserved. Scripted peer utterances are fixtures, not measured model outputs. No semantic or sustained-capacity claim.");
     }
     internal static string Category(Exception ex,CancellationToken token)=>token.IsCancellationRequested?"Cancelled":ex is ModelResponseException model?model.Category:ex is HttpRequestException?"ConnectionFailed":ex is OperationCanceledException?"Timeout":ex.GetType().Name;
     internal static string Bounded(string value)=>value.Length>500?value[..500]:value;
