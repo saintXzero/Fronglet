@@ -12,7 +12,7 @@ try {
     if($LASTEXITCODE -ne 0){throw 'Native close failed to preserve current world progress.'}
     & $frongletEngine --headless --path $frongletRoot --log-file (Join-Path $frongletRoot 'work\interaction-check.log') -- --interaction-smoke
     if($LASTEXITCODE -ne 0){throw 'Godot interaction, direction or audio checks failed.'}
-    & $frongletEngine --headless --path $frongletRoot -- --p6-menu-smoke
+    & $frongletEngine --headless --path $frongletRoot -- --p6-menu-smoke --p6-keyboard-review
     if($LASTEXITCODE -ne 0){throw 'P6 pause, save, settings or world exit checks failed.'}
     & $frongletEngine --headless --path $frongletRoot -- --p6-hub-exit-smoke
     if($LASTEXITCODE -ne 0){throw 'P6 lazy hub and coordinated exit checks failed.'}

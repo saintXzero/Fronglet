@@ -1,3 +1,20 @@
+# P6 interface locally verified — broader quality/capacity remain open
+
+2026-11-30 — P6's two Coda commits replay to the exact expected tree. Builds have
+zero warnings/errors; **832 core checks**, **28 aggregate suites / 716 assertions**,
+native menus/captures, engine keyboard routing, failed saves, failed drain recovery,
+five mock enter/leave cycles and real active-lab exit pass. Sam fixed focused-button
+contrast and updated the old cycle fixture to wait for full hub-transition completion.
+All 148 owner files and exact borrowed inventory remain unchanged.
+
+See [P6 runtime review](2026-11-30-coda-p6-runtime-review.md). P1–P6 functional
+deliveries are present; P2 semantics, sustained capacity/memory and longer live P5
+progression stay open. Main remains v0.02; no merge, tag, bump or remote write.
+The owner's direct llama.cpp idea is recorded as [a proposal](../docs/LLAMA_CPP_BACKEND_PROPOSAL.md),
+with no migration or measured stability claim.
+
+---
+
 # P6 interface candidate — runtime acceptance pending
 
 2026-11-30 — Exact P5 baseline verified. P6 adds the five-action pause screen, child navigation, safe paused rollback, settings scope, preview isolation and native regression/capture fixtures. See [P6 implementation and limits](2026-11-30-coda-p6-interface.md). No C# build, native render, runtime or backend checks executed by Coda. Prior P5 evidence is unchanged; P2 semantics, Extended/Soak/Thinking, longer memory and live settlement progression remain open. No release bump or acceptance.

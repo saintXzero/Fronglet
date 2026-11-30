@@ -1,6 +1,6 @@
 # Known issues and remaining work
 
-- P6 interface source candidate is delivered but not yet accepted. See [P6 contracts](P6_INTERFACE.md). Native input/layout, numeric round-trip, paused rollback and world/hub exits still need actual Windows/Godot testing.
+- P6 interface is locally verified: 832 core checks, 28 aggregate suites, two native viewport sizes, parsed keyboard input and save/rollback/exit/drain paths pass. See [P6 review](../reports/2026-11-30-coda-p6-runtime-review.md). Wider manual DPI/input QA, P2 semantic quality, longer P5 live completion, sustained capacity and memory behavior remain open. Direct llama.cpp is a proposal, not a migrated or benchmarked backend. No v0.03 release yet.
 
 
 - P5 construction mechanics pass local review after fixing exhausted-source house proposals and legitimate four-meal-visitor saves. **822 core checks** and **27 aggregate suites** pass. Real tiny models selected seven settlement goals and harvested 36 timber with zero unexplained delta, but neither hall completed in the 111-second sample. Longer autonomous completion, project recovery, wider stress and P2 dialogue quality remain open. See [P5 review](../reports/2026-11-30-coda-p5-runtime-review.md). P6 pause/settings navigation is next; no v0.03 release yet.

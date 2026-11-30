@@ -39,7 +39,7 @@ public static class GameUi
     {
         var button=new RetroButton{Text=text,CustomMinimumSize=new(0,38),MouseDefaultCursorShape=Control.CursorShape.PointingHand,FocusMode=Control.FocusModeEnum.None};
         button.AddThemeStyleboxOverride("normal",Box(light?"#dfc58f":"#335247",9));button.AddThemeStyleboxOverride("hover",Box(light?"#f3dfae":"#466a57",9));button.AddThemeStyleboxOverride("pressed",Box(light?"#c3a773":"#233d35",9));
-        button.AddThemeColorOverride("font_color",light?Ink:Cream);button.AddThemeColorOverride("font_hover_color",light?Ink:Cream);button.AddThemeColorOverride("font_pressed_color",light?Ink:Cream);button.AddThemeFontOverride("font",Font);button.AddThemeFontSizeOverride("font_size",15);button.Pressed+=action;return button;
+        button.AddThemeColorOverride("font_color",light?Ink:Cream);button.AddThemeColorOverride("font_hover_color",light?Ink:Cream);button.AddThemeColorOverride("font_pressed_color",light?Ink:Cream);button.AddThemeColorOverride("font_focus_color",light?Ink:Cream);button.AddThemeFontOverride("font",Font);button.AddThemeFontSizeOverride("font_size",15);button.Pressed+=action;return button;
     }
     public static PanelContainer Panel(Vector2 position,Vector2 size,string color="#233e36")
     {var panel=new PanelContainer{Position=position,Size=size,Theme=CreateTheme()};panel.AddThemeStyleboxOverride("panel",Box(color));return panel;}

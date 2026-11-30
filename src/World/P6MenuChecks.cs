@@ -39,6 +39,7 @@ public partial class FrongletApp
         ToggleMenu();InteractionAssert(_paused&&_menu.Visible,"P6 parent escape while modal open resumed the world");
         P6Escape(settings);await P6Until(()=>!IsInstanceValid(settings),"P6 settings escape did not return");
         InteractionAssert(_paused&&_world.Time==time,"P6 child navigation advanced world time");
+        if(OS.GetCmdlineUserArgs().Contains("--p6-keyboard-review"))await CheckP6KeyboardAsync();
         _interfaceBusy=true;
         try{StartWorld();ToggleMenu();ReturnToHub();RequestExit();InteractionAssert(_paused&&_menu.Visible&&_entry!=null&&!_closing,"P6 busy command bypassed guard");}
         finally{_interfaceBusy=false;}

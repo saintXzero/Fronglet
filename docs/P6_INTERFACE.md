@@ -1,6 +1,9 @@
 # P6 navigation and interface candidate
 
-2026-11-30 · Coda implementation; native and backend acceptance pending.
+2026-11-30 · Locally verified by Sam: 832 core checks, 28 aggregate suites, actual
+native captures, engine keyboard events and save/exit/drain integration pass.
+See [runtime evidence and limits](../reports/2026-11-30-coda-p6-runtime-review.md).
+No release or broader semantic/capacity acceptance. Coda's original contracts follow.
 
 ## Routes and state
 

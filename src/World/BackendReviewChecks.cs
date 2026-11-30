@@ -80,7 +80,7 @@ public partial class FrongletApp
         for(int cycle=1;cycle<=5;cycle++)
         {
             _menu.Visible=false;_paused=false;await InteractionWait(.8);_paused=true;_menu.Visible=true;
-            ReturnToHub();await Until(()=>_world==null&&_hub.Visible,"world return did not finish",50);
+            ReturnToHub();await Until(()=>_world==null&&_hub.Visible&&!_interfaceBusy&&!_hubTransitionBusy,"world return did not finish",50);
             InteractionAssert(_cognition==null&&!_modelReady&&!LocalModelSetup.HasPendingCleanup&&LocalModelSetup.OwnedModelIds.Count==0,"world return left cognition or owned models behind");
             GD.Print($"FRONGLET_BACKEND_RETURN_OK cycle={cycle} mode={fixtureMode} owned=0");
             await LoadWorldAsync(id);InteractionAssert(_modelReady,"re-entry did not verify models");_paused=true;_menu.Visible=true;
