@@ -25,36 +25,103 @@ public sealed partial class LocalInferenceProvider
         }
         text.Append("Allowed actions: ").Append(string.Join(", ",actions)).Append(". Choose one.");return text.ToString();
     }
-    private static string[] EvidenceLines(DecisionContext c)=>c.SocialMemory.Split('\n',StringSplitOptions.RemoveEmptyEntries).Where(l=>l.StartsWith('m')&&l.Contains(": ")).Take(3).ToArray();
-    private static string FirstLine(string value)=>value.Split('\n',2)[0];
-    private static string CompactSpeechPrompt(DecisionContext c,ModelProfile profile,PerceivedFrong[] people,string plan,int evidenceCount,bool includeExtras)
+    private static string FirstLine(string value)=>value.Split('\n',2)[0].TrimEnd('\r');
+    private static string FlattenEvidence(string value)=>value.Replace('\r',' ').Replace('\n',' ');
+    private static (string Speaker,string Speech) LatestSpeech(DecisionContext c)
     {
-        var intent=c.SocialIntent;
-        var text=new StringBuilder($"You are {c.Name}, a {c.Species} Frong, speaking to {c.Nearby!.Name}.\n");
-        if(includeExtras&&intent is {Traits.Length:>0})text.AppendLine("Traits: "+intent.Traits);
-        string heard=intent==null?c.ConversationMessage??"":intent.LatestOtherSpeech;
-        if(heard.Length>0)text.AppendLine("Latest heard speech: "+heard);
-        text.AppendLine("Focus: "+(intent?.Goal??(heard.Length>0?"Answer their latest question or respond to their statement before asking a new question.":"Introduce yourself or discover a specific interest.")));
-        if(c.SocialMemory.Length>0)text.AppendLine(FirstLine(c.SocialMemory));
-        foreach(string evidence in EvidenceLines(c).Take(evidenceCount))text.AppendLine(evidence);
-        if(evidenceCount>0)text.AppendLine("Evidence is personal or attributed, not proof of shared facts.");
-        if(intent is {Emotion.Length:>0})text.AppendLine(intent.Emotion);
+        // The structured intent already selects a delivered, addressed utterance.
+        // Never fall back to unaddressed history when it explicitly has no utterance.
+        string heard=c.SocialIntent?.LatestOtherSpeech??(c.ConversationMessage??"").Split(" | ",StringSplitOptions.RemoveEmptyEntries).LastOrDefault(s=>!s.StartsWith(c.Name+": ",StringComparison.Ordinal))??"";
+        int colon=heard.IndexOf(": ",StringComparison.Ordinal);
+        if(colon>0)
+        {
+            string name=heard[..colon];
+            if(name==c.Nearby?.Name||c.GroupMembers?.Any(p=>p.Id!=c.CreatureId&&p.Name==name)==true)return(name,heard[(colon+2)..]);
+        }
+        return(c.Nearby?.Name??"Other creature",heard);
+    }
+    private static string RelationshipContext(DecisionContext c)
+    {
+        string text=c.SocialIntent?.Relationship??"";
+        // Older/test contexts can supply a plain evidence-based relationship line.
+        // The production dossier contains numeric appraisal metadata; omit it.
+        string first=FirstLine(c.SocialMemory);
+        int colon=first.IndexOf(": ",StringComparison.Ordinal);
+        if(first.StartsWith("About ",StringComparison.Ordinal)&&colon>=0&&!first.Contains("perceived identity",StringComparison.OrdinalIgnoreCase)&&!DossierSpeech.IsMatch(first))
+            text+=(text.Length>0?" ":"")+first[(colon+2)..];
+        return text;
+    }
+    private static string[] EvidenceLines(DecisionContext c)
+    {
+        var (_,heard)=LatestSpeech(c);
+        var own=c.RecentOwnSpeech.Split(" | ",StringSplitOptions.RemoveEmptyEntries);
+        var result=new List<string>();
+        foreach(string raw in c.SocialMemory.Split('\n',StringSplitOptions.RemoveEmptyEntries))
+        {
+            string line=raw.TrimEnd('\r');int colon=line.IndexOf(": ",StringComparison.Ordinal);
+            if(colon<2||line[0]!='m'||!line[1..colon].All(char.IsDigit))continue;
+            string value=line[(colon+2)..];
+            if(SimulationWorld.ContainsSpeechCopy(value,heard)||own.Any(s=>SimulationWorld.ContainsSpeechCopy(value,s))||c.Concern!=null&&SimulationWorld.ContainsSpeechCopy(value,c.Concern.Description))continue;
+            if(c.Nearby!=null&&value.TrimEnd('.').Equals("Observed: "+c.Nearby.Name+" is nearby",StringComparison.OrdinalIgnoreCase))continue;
+            if(result.Any(old=>old[(old.IndexOf(": ",StringComparison.Ordinal)+2)..]==value))continue;
+            result.Add(line);if(result.Count==3)break;
+        }
+        return result.ToArray();
+    }
+    private static string EvidenceKey(string line)=>line[..line.IndexOf(':')];
+    private static string EvidenceText(string line)=>line[(line.IndexOf(": ",StringComparison.Ordinal)+2)..];
+    private static RetrievedMemory[] OfferedEvidence(DecisionContext c,string[] lines)=>
+        (c.Evidence??Array.Empty<RetrievedMemory>()).Where(e=>lines.Any(l=>EvidenceKey(l)==e.Key&&EvidenceText(l)==FlattenEvidence(e.Text))).ToArray();
+    private static string QuoteSpeech(string value)=>"\""+FlattenEvidence(value).Replace("\"","'")+"\"";
+    private static string CompactSpeechPrompt(DecisionContext c,ModelProfile profile,PerceivedFrong[] people,SocialPlan? plan,int evidenceCount,bool includeExtras)
+    {
+        var intent=c.SocialIntent;var (speaker,heard)=LatestSpeech(c);
+        var text=new StringBuilder($"You are {c.Name}, a {c.Species} Frong: a small furry biped with paws and ears, no wings or shell. Talk to {c.Nearby!.Name}.\n");
+        if(includeExtras&&intent is {Traits.Length:>0})text.AppendLine("Your traits: "+intent.Traits+".");
+        string relationship=RelationshipContext(c);if(relationship.Length>0&&includeExtras)text.AppendLine(relationship);
+        if(heard.Length>0)text.AppendLine(speaker+" just said "+QuoteSpeech(heard));
+        string goal=intent?.Goal??(heard.Length>0?"Answer their question or react to what they said.":"Introduce yourself or learn one thing about them.");
+        text.AppendLine(goal);
+        if(intent is {Emotion.Length:>0})
+        {
+            string emotion=intent.Emotion;
+            if(c.Concern!=null&&SimulationWorld.ContainsSpeechCopy(emotion,c.Concern.Description))
+                emotion=emotion.Split(" Your appraisal: ",2,StringSplitOptions.None)[0];
+            text.AppendLine(emotion);
+        }
         if(intent is {Needs.Length:>0})text.AppendLine(intent.Needs);
-        if(includeExtras&&intent is {RelevantObservation.Length:>0}&&(heard.Length==0||!SimulationWorld.IsQuestion(heard[(heard.IndexOf(':')+1)..])))text.AppendLine(intent.RelevantObservation);
-        if(includeExtras)text.AppendLine("My recent sentences (do not repeat): "+(c.RecentOwnSpeech.Length>0?c.RecentOwnSpeech:"none"));
+        if(c.Concern is {} concern)text.AppendLine((concern.Direct?"You observed: ":"Someone reported, unverified: ")+FlattenEvidence(concern.Description));
+        var lines=EvidenceLines(c).OrderByDescending(l=>plan?.Memory==EvidenceKey(l)).Take(evidenceCount).ToArray();
+        if(lines.Length>0)
+        {
+            text.AppendLine("Earlier evidence (not new speech):");
+            foreach(string evidence in lines)text.AppendLine(EvidenceText(evidence));
+        }
+        if(includeExtras&&lines.Length==0&&intent is {RelevantObservation.Length:>0}&&(heard.Length==0||!SimulationWorld.IsQuestion(heard))&&(c.Concern==null||!SimulationWorld.ContainsSpeechCopy(intent.RelevantObservation,c.Concern.Description)))text.AppendLine(intent.RelevantObservation);
+        bool repetition=c.SocialNovelty.Contains("repeat",StringComparison.OrdinalIgnoreCase);
+        if(includeExtras)
+        {
+            var prior=c.RecentOwnSpeech.Split(" | ",StringSplitOptions.RemoveEmptyEntries).TakeLast(repetition?2:1);
+            string previous=string.Join(" | ",prior);
+            text.AppendLine("My recent sentences to avoid: "+(previous.Length>0?QuoteSpeech(previous):"none"));
+        }
         else if(c.RecentOwnSpeech.Length>0)text.AppendLine("Do not repeat your last sentence.");
-        if(c.SocialNovelty.Length>0&&includeExtras)text.AppendLine(c.SocialNovelty);
-        if(plan.Length>0)text.AppendLine(plan);
+        // Planning may prioritize one retained record. No positional memory keys
+        // or contradictory cached intention are shown to the speaking model.
+        if(plan!=null&&(plan.Memory=="none"||lines.Any(l=>EvidenceKey(l)==plan.Memory))&&!SimulationWorld.IsQuestion(heard))
+            text.AppendLine("Optional approach: "+(plan.Goal switch{"answer"=>"answer them directly", "ask"=>"ask one related question", "share"=>"share your own view", "clarify"=>"clarify what they meant", _=>"offer appropriate help"})+".");
+        if(includeExtras&&repetition)text.AppendLine("Try a genuinely different reply or subject.");
         text.AppendLine("Recipients: all = group; "+string.Join(", ",people.Select((p,i)=>"p"+i+" = "+p.Name))+".");
         text.AppendLine(c.ConversationMode&&c.CanLeaveConversation?"Leave true only for a natural ending or your own needs; otherwise leave false.":"Continue this exchange; leave false.");
-        // Never erase or truncate editable guidance to obtain a smaller prompt.
+        // Editable guidance is never erased to fit context.
         text.AppendLine(profile.SocialPrompt);
-        text.Append("Speak as a small creature, not an assistant. No external tools. One natural sentence, at most 12 words and 100 characters; do not invent facts.");
+        text.Append("Speak only your own words, not names as labels, quotes or notes. Past events, possessions and shared experiences need evidence. New feelings, preferences and wishes are fine. Answer first; optionally ask a related question. One or two brief sentences, about 12 words, at most 100 characters.");
         return text.ToString();
     }
     private DecisionContext CompactPlanningContext(DecisionContext c)
     {
-        var lines=EvidenceLines(c);var keys=lines.Select(l=>l[..l.IndexOf(':')]).ToHashSet(StringComparer.Ordinal);
-        return c with{SocialMemory=FirstLine(c.SocialMemory)+(lines.Length==0?"":"\n"+string.Join("\n",lines)),Evidence=c.Evidence?.Where(e=>keys.Contains(e.Key)).ToArray(),ConversationMessage=c.SocialIntent?.LatestOtherSpeech??c.ConversationMessage};
+        var lines=EvidenceLines(c);var evidence=OfferedEvidence(c,lines);var valid=lines.Where(l=>evidence.Any(e=>e.Key==EvidenceKey(l))).ToArray();
+        var (speaker,heard)=LatestSpeech(c);
+        return c with{SocialMemory=RelationshipContext(c)+(valid.Length==0?"":"\n"+string.Join("\n",valid)),Evidence=evidence,ConversationMessage=heard.Length==0?null:speaker+" said "+QuoteSpeech(heard)};
     }
 }

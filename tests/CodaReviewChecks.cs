@@ -20,6 +20,7 @@ internal static class CodaReviewChecks
         await Run("Awareness",()=>Sync(()=>AwarenessChecks.Run(Check)));
         await Run("SocialCognition",()=>SocialCognitionChecks.RunAsync(Check));
         await Run("P2Conversation",()=>P2ConversationChecks.RunAsync(Check));
+        await Run("P2ReviewRepair",()=>P2ReviewChecks.RunAsync(Check));
         await Run("ObservationReview",()=>ObservationReviewChecks.RunAsync(Check));
         await Run("PerceptionKnowledge",()=>Sync(()=>PerceptionKnowledgeChecks.Run(Check)));
         await Run("Economy",()=>Sync(()=>EconomyChecks.Run(Check)));

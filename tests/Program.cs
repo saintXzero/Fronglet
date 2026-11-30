@@ -204,6 +204,7 @@ MotionChecks.Run(Check);
 AwarenessChecks.Run(Check);
 await SocialCognitionChecks.RunAsync(Check);
 await P2ConversationChecks.RunAsync(Check);
+await P2ReviewChecks.RunAsync(Check);
 await ObservationReviewChecks.RunAsync(Check);
 PerceptionKnowledgeChecks.Run(Check);
 EconomyChecks.Run(Check);

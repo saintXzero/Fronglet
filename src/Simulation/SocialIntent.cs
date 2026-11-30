@@ -6,7 +6,7 @@ namespace Fronglet.Simulation;
 // write to their emotional state. The original delivered message ID is its source.
 public sealed record PartnerNote(Guid MessageId,double Time,string Kind,string Text);
 public sealed record AcquaintanceState(Guid PartnerId,int Encounters,Guid LastSessionId,double LastEncounter,List<PartnerNote> Notes,PartnerNote? OpenQuestion=null);
-public sealed record SocialTurnIntent(string Goal,string LatestOtherSpeech,string Traits,string Emotion,string RelevantObservation,string Needs);
+public sealed record SocialTurnIntent(string Goal,string LatestOtherSpeech,string Traits,string Emotion,string RelevantObservation,string Needs,string Relationship="");
 
 public sealed partial class Frong
 {
@@ -83,11 +83,21 @@ public sealed partial class SimulationWorld
         if(IsQuestion(line.Text)&&(line.RecipientId==null||line.RecipientId==listener.Id))question=new(id,Time,"question",line.Text);
         listener.Acquaintances[speaker.Id]=prior with{Encounters=prior.LastSessionId==session.Id?prior.Encounters:Math.Min(1_000_000,prior.Encounters+1),LastSessionId=session.Id,LastEncounter=Time,Notes=notes,OpenQuestion=question};
     }
+    internal static bool HasResponseAttempt(string text)
+    {
+        if(!IsQuestion(text))return !string.IsNullOrWhiteSpace(text);
+        // Conservative clause boundary: a statement before the first question,
+        // not a question with a later answer or a comma-separated guess.
+        int boundary=text.IndexOfAny(['.','!',';']);int question=text.IndexOf('?');
+        if(boundary<=0||question>=0&&boundary>question)return false;
+        string prefix=text[..boundary].Trim();
+        return prefix.Any(char.IsLetterOrDigit)&&!IsQuestion(prefix);
+    }
     private void MarkQuestionResponseAttempt(Frong speaker,ConversationState session,ConversationLine line)
     {
-        // A non-question reply to the latest relevant question is an attempted response,
-        // not proof of semantic correctness. Do not clear other group members' questions.
-        if(IsQuestion(line.Text))return;
+        // An answer clause followed by a question is still a response attempt.
+        // Do not infer correctness or clear questions addressed to other listeners.
+        if(!HasResponseAttempt(line.Text))return;
         var last=session.Lines.TakeWhile(l=>l.Id!=line.Id).LastOrDefault(l=>l.SpeakerId!=speaker.Id&&l.WasHeardBy(speaker.Id)&&(l.RecipientId==null||l.RecipientId==speaker.Id));
         if(last?.Id is not {} questionId||!IsQuestion(last.Text)||!line.WasHeardBy(last.SpeakerId)||line.RecipientId is {} target&&target!=last.SpeakerId)return;
         if(speaker.Acquaintances.TryGetValue(last.SpeakerId,out var known)&&known.OpenQuestion?.MessageId==questionId)
@@ -147,20 +157,28 @@ public sealed partial class SimulationWorld
         var known=peer==null?null:self.Acquaintances.GetValueOrDefault(peer.Id);
         string goal;
         bool fatigued=session!=null&&TopicFatigued(session.Lines.Where(l=>l.WasHeardBy(self.Id)));
-        if(latest!=null&&IsQuestion(latest.Text))goal="Answer the latest question first, using only what you know. "+(fatigued?"Then change the repeated subject or close naturally.":"If useful, add one specific follow-up; do not ask the same question again.");
-        else if(latest!=null&&PersonalNoteKind(latest.Text)=="feelings")goal="Respond to the expressed feeling; ask about its reason or desired help, whichever is still unknown.";
-        else if(latest!=null&&PersonalNoteKind(latest.Text) is "preferences" or "plans")goal="Respond to that specific preference or plan. Ask why, how, or offer a related activity.";
+        if(latest!=null&&IsQuestion(latest.Text))goal="Answer the latest question first. "+(fatigued?"Then change the repeated subject or close naturally.":"If useful, ask a different, related question.");
+        else if(latest!=null&&PersonalNoteKind(latest.Text)=="feelings")goal="Respond to the expressed feeling. Ask what would help or about a reason they have not already given.";
+        else if(latest!=null&&PersonalNoteKind(latest.Text) is "preferences" or "plans")goal="Respond to their preference or plan with your own view or a specific related question.";
         else if(fatigued)goal="The subject is tired. Choose a different personal interest, experience or plan, or close naturally.";
-        else if(known==null&&!self.SocialEpisodes.Any(e=>peer!=null&&e.OtherId==peer.Id&&e.SpeakerId==peer.Id))goal="First known exchange: introduce yourself or ask about the other creature, without inventing shared history.";
+        else if(known==null&&!self.SocialEpisodes.Any(e=>peer!=null&&e.OtherId==peer.Id&&e.SpeakerId==peer.Id))goal="Introduce yourself or learn one thing about this creature.";
         else if(known?.OpenQuestion is {} question)goal="A previous heard question may still need a response: "+question.Text;
-        else goal="Build on the latest exchange or a specific remembered preference, experience or plan. Disagree or admit uncertainty when appropriate.";
+        else goal="React to what they just said, or ask a new question about it.";
         var traits=new[]{(self.Personality.Curiosity,"curious","reserved"),(self.Personality.Sociability,"sociable","solitary"),(self.Personality.Empathy,"empathetic","detached"),(self.Personality.Trust,"trusting","cautious"),(self.Personality.Ambition,"ambitious","content"),(self.Personality.Greed,"possessive","generous")};
         string descriptive=string.Join(", ",traits.OrderByDescending(t=>Math.Abs(t.Item1-.5f)).Take(2).Select(t=>t.Item1>=.5f?t.Item2:t.Item3));
-        string emotion="";if(self.Emotions.Dominant is "fear" or "sadness" or "anger" or "joy"||latest!=null&&SocialTopic(latest.Text)=="feelings")emotion="Own feeling: "+self.Emotions.Dominant+". Personal appraisal: "+LimitText(self.Emotions.Cause,180);
+        string emotion="";
+        if(self.Emotions.Dominant is "fear" or "sadness" or "anger" or "joy"||latest!=null&&IsQuestion(latest.Text)&&SocialTopic(latest.Text)=="feelings")
+            emotion="You feel "+self.Emotions.Dominant+". Your appraisal: "+LimitText(self.Emotions.Cause,160);
         var queryTerms=MemoryTerms(latest?.Text??"");
         var observation=self.EventJournal.Where(p=>p.Direct&&p.SubjectId!=peer?.Id&&p.Type is not("living" or "conversation")&&Time-p.Time<180&&(latest==null||queryTerms.Overlaps(MemoryTerms(p.Description)))).OrderByDescending(p=>p.Time).FirstOrDefault();
         string needs=UrgentSocialNeed(self)?"I may need "+(self.Hunger>75?"food":self.Energy<25?"rest":self.Fear>75?"safety":"help with injury")+" soon.":"";
-        return new(goal,latest==null?"":(Creatures.Find(f=>f.Id==latest.SpeakerId)?.Name??"Someone")+": "+latest.Text,descriptive,emotion,observation==null?"":"I observed: "+LimitText(observation.Description,160),needs);
+        string relationship=peer==null?"":known==null&&!self.SocialEpisodes.Any(e=>e.OtherId==peer.Id&&e.SpeakerId==peer.Id)?"No earlier conversation heard.":known is {Encounters:>1}?"You have heard them before.":"You have heard them speak.";
+        if(peer!=null&&self.Relationships.TryGetValue(peer.Id,out var affinity))
+        {
+            if(affinity>=70)relationship+=" You like their company.";
+            else if(affinity<=30)relationship+=" You feel uneasy around them.";
+        }
+        return new(goal,latest==null?"":(Creatures.Find(f=>f.Id==latest.SpeakerId)?.Name??"Someone")+": "+latest.Text,descriptive,emotion,observation==null?"":"I observed: "+LimitText(observation.Description,160),needs,relationship);
     }
     private static string LimitText(string text,int limit)=>text.Length<=limit?text:text[..limit]+"…";
 }

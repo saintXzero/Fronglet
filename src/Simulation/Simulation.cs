@@ -233,7 +233,7 @@ public sealed partial class SimulationWorld
         var sinceOwn=heardLines.Skip(Array.FindLastIndex(heardLines,l=>l.SpeakerId==creature.Id)+1);
         var latestOther=sinceOwn.LastOrDefault(l=>ActivePeer(l)&&IsQuestion(l.Text))??heardLines.LastOrDefault(ActivePeer);
         if(session!=null&&latestOther!=null&&session.Participants.Contains(latestOther.SpeakerId)&&!session.Joining.Contains(latestOther.SpeakerId))nearby=Creatures.Find(f=>f.Id==latestOther.SpeakerId&&!f.IsDead)??nearby;
-        string dossier=SocialDossier(creature,nearby,latestOther?.Text??nearby?.Name??"");
+        string dossier=SocialDossier(creature,nearby,session!=null?latestOther?.Text??"":nearby?.Name??"",session!=null);
         var socialIntent=BuildSocialIntent(creature,nearby,session,latestOther);
         var concern=creature.Perceptions.LastOrDefault(p=>p.Direct&&p.Severity>=.5f&&Time-p.Time<90);
         return new(creature.Id, Guid.NewGuid(), creature.Revision, creature.Hunger, creature.Energy, creature.Position, food?.Position, target,

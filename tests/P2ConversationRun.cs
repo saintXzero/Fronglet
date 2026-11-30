@@ -23,14 +23,14 @@ internal static class P2ConversationRun
         using var inventoryHttp=new HttpClient();
         async Task<ModelInstanceEvidence[]> Inventory()=>profiles.Any(p=>LocalModelSetup.UsesManagedEndpoint(p.Endpoint))?(await LocalModelSetup.ReadInventoryAsync("http://127.0.0.1:1244/v1",inventoryHttp,default)).ToArray():[];
         var before=await Inventory();bool safeToRelease=true;
-        Row(new{kind="configuration",planning,isolated,profiles=profiles.Select(p=>new{p.RegistryId,p.ApiModelId,p.ContextLength,p.RequestedBackendParallel,p.ConcurrencyLimit,p.EnableThinking,p.ReasoningTokenBudget,p.MaxOutputTokens,p.Temperature,p.TopP,p.ResponseMode,p.RequestTimeoutSeconds}),before});
+        Row(new{kind="configuration",evaluationRevision="p2-repair-1",planning,isolated,profiles=profiles.Select(p=>new{p.RegistryId,p.ApiModelId,p.ContextLength,p.RequestedBackendParallel,p.ConcurrencyLimit,p.EnableThinking,p.ReasoningTokenBudget,p.MaxOutputTokens,p.Temperature,p.TopP,p.ResponseMode,p.RequestTimeoutSeconds}),before});
         try
         {
             if(isolated)await LocalModelSetup.EnsureIsolatedLoadedAsync(profiles,stop.Token);else await LocalModelSetup.EnsureLoadedAsync(profiles,stop.Token);
-            foreach(var scenario in new[]{"introduction","preference","feeling","followup","repeated-topic"})
+            foreach(var scenario in new[]{"introduction","preference","feeling","followup","repeated-topic","salient-event"})
             {
                 var fixture=MakeWorld(planning,scenario);var snapshot=WorldSnapshots.Capture(fixture);
-                foreach(bool legacy in (scenario is "preference" or "followup")?new[]{true,false}:new[]{false,true})
+                foreach(bool legacy in (scenario is "preference" or "followup" or "salient-event")?new[]{true,false}:new[]{false,true})
                 {
                     var copy=WorldSnapshots.Restore(snapshot);var session=copy.Conversations.Single();ConversationFixture.UntilReady(copy,session);
                     await Run(copy,scenario,legacy,1);
@@ -59,7 +59,9 @@ internal static class P2ConversationRun
                         if(!world.ConversationReadySpeaker(session.NextSpeakerId)){for(int i=0;i<500&&world.Conversations.Contains(session)&&!world.ConversationReadySpeaker(session.NextSpeakerId);i++)world.Step(.05f);}
                         if(!world.Conversations.Contains(session)||!world.ConversationReadySpeaker(session.NextSpeakerId))break;
                         var actor=world.Creatures.Single(f=>f.Id==session.NextSpeakerId);var context=world.Capture(actor);
-                        Row(new{kind="turn_context",scenario,mode,turn,context.RequestId,context.Name,context.ModelProfile,context.ConversationMessage,context.SocialIntent,context.CanLeaveConversation,context.SocialMemory,context.PlanSocialTurn,context.PlanningKey});
+                        if(scenario=="salient-event"&&(context.Concern is not{Direct:true,Severity:>=.5f}||context.PlanSocialTurn!=(planning!="off")))
+                            throw new InvalidOperationException("Salient-event planning trigger was lost during snapshot restore.");
+                        Row(new{kind="turn_context",scenario,mode,turn,context.RequestId,context.Name,context.ModelProfile,context.ConversationMessage,context.SocialIntent,context.CanLeaveConversation,context.SocialMemory,context.PlanSocialTurn,context.PlanningKey,context.Concern});
                         if(!scheduler.TryEnqueue(context))throw new InvalidOperationException("Evaluation admission failed.");
                         actor.PendingRequest=context.RequestId;session.ReservedRequestId=context.RequestId;session.RequestStage="queued";
                         var watch=Stopwatch.StartNew();DecisionResult? result=null;
@@ -86,7 +88,7 @@ internal static class P2ConversationRun
         }
         Console.WriteLine("P2 evaluation saved privately to "+path);
     }
-    private static SimulationWorld MakeWorld(string planning,string scenario)
+    internal static SimulationWorld MakeWorld(string planning,string scenario)
     {
         var world=new SimulationWorld(new(){InitialPopulation=2,PopulationCap=2,Mode="real",Minds=new(){Planning=planning,InferencePermits=2},StartingHunger=0,StartingEnergy=90});world.Props.Clear();world.Foods.Clear();
         int first=scenario is "preference" or "followup"?1:0;var a=world.Creatures[first];var b=world.Creatures[1-first];
@@ -101,6 +103,14 @@ internal static class P2ConversationRun
             var actor=world.Creatures.Single(f=>f.Id==session.NextSpeakerId);var c=world.Capture(actor);actor.PendingRequest=c.RequestId;
             if(!world.Apply(new(c,new("speak",actor.Position,"Evaluation fixture",Message:line))))throw new InvalidOperationException("Scripted setup speech rejected.");
             ConversationFixture.UntilReady(world,session);
+        }
+        if(scenario=="salient-event")
+        {
+            var responder=world.Creatures.Single(f=>f.Id==session.NextSpeakerId);
+            Guid eventId=world.PublishEvent("fire",responder.Position,null,.55f,"I noticed smoke near the clearing.");
+            var context=world.Capture(responder);
+            if(context.Concern is not{Direct:true} concern||concern.Id!=eventId||context.PlanSocialTurn!=(planning!="off"))
+                throw new InvalidOperationException("Salient-event fixture failed to exercise the selected production planning policy.");
         }
         return world;
     }

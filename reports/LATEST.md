@@ -1,3 +1,9 @@
+# v0.03 candidate -- P2 repair returned for review
+
+2026-11-30. Coda repair against Sam review HEAD `f8ccd18deefaf3b2170d73340846de617e9a38ab`. Implements the three reported contract repairs, compact grounded speech and nonredundant evidence, and a salient-event matched evaluator. Original probes are retained and added to standard and aggregate suites. No new C# compilation, native or live results in Coda's environment; semantic acceptance remains open. See [repair contracts](../docs/P2_CONVERSATION_QUALITY.md) and [implementation report](2026-11-30-coda-p2-repair.md). P4--P6 remain outstanding; main stays v0.02.
+
+---
+
 # v0.03 candidate — P2 reviewed; changes required
 
 2026-11-30 — Branch `coda/v003-p2-conversation`. Build is clean; 637 standard core checks and 21/21 existing aggregate suites pass, along with native audio/UI/save/backend regressions. Three new isolated P2 review probes fail: spoken metadata, answer-plus-follow-up tracking and cached references to absent evidence. Live matched prompts use 20.7% fewer reported input tokens in fixed planning-off contexts, but compact replies still copy scaffolding, invent facts and end early on repetition. Eight evaluations cover the tiny pair and copied current 0.5B/2B profiles; borrowed inventory/configuration was preserved.

@@ -227,13 +227,13 @@ public sealed partial class LocalInferenceProvider : IInferenceProvider,IInferen
     private async Task<(string Speech,bool Leave,Guid? Recipient)> RequestSpeechAsync(DecisionContext c,ModelProfile profile,CancellationToken token)
     {
         if(LegacyPromptsForEvaluation)c=CompactSocialContext(c,profile);
-        string plan=await SocialPlanAsync(LegacyPromptsForEvaluation?c:CompactPlanningContext(c),profile,token);
+        var plan=await SocialPlanAsync(LegacyPromptsForEvaluation?c:CompactPlanningContext(c),profile,token);
         _requestStages[c.RequestId]="generating";
         var people=(c.GroupMembers??new[]{c.Nearby!}).Where(p=>p!=null&&p.Id!=c.CreatureId).ToArray();string[] recipients=new[]{"all"}.Concat(people.Select((p,i)=>"p"+i)).ToArray();
         string prompt=LegacyPromptsForEvaluation?"You are "+c.Name+", a "+c.Species+" Frong, speaking to "+c.Nearby!.Name+".\n"+(c.ConversationMessage is {} heard?"Recent audible turns (speaker names label each turn): "+heard+"\nReply to the most recent other speaker. Answer their question before asking one of your own. Do not repeat the greeting or your earlier sentence.\n":"Start a friendly conversation.\n")+
             (c.RecentMemory is {} memory?"Your memory: "+memory+"\n":"")+(c.Awareness.Length==0?"":"What you know: "+c.Awareness+"\n")+c.Personality+"\n"+
             "Recipients: all = whole group; "+string.Join(", ",people.Select((p,i)=>"p"+i+" = "+p.Name))+".\n"+(c.ConversationMode&&c.CanLeaveConversation?"You may leave if uninterested, hungry, tired or afraid: leave true with empty speech. Otherwise leave false.\n":"This exchange is beginning. Give one brief response and set leave false.\n")+
-            "Personal relationship and retrieved evidence:\n"+c.SocialMemory+"\nMy recent sentences (do not repeat): "+c.RecentOwnSpeech+"\n"+c.SocialNovelty+"\n"+plan+"\n"+profile.SocialPrompt+"\nBody: small furry biped with paws and ears. Base factual claims on supplied evidence; do not invent physical abilities.\n"+$"Hunger {(int)c.Hunger}, energy {(int)c.Energy}. One short natural sentence, no more than 12 words and 100 characters.":CompactSpeechPrompt(c,profile,people,plan,3,true);
+            "Personal relationship and retrieved evidence:\n"+c.SocialMemory+"\nMy recent sentences (do not repeat): "+c.RecentOwnSpeech+"\n"+c.SocialNovelty+"\n"+RenderLegacyPlan(plan,c)+"\n"+profile.SocialPrompt+"\nBody: small furry biped with paws and ears. Base factual claims on supplied evidence; do not invent physical abilities.\n"+$"Hunger {(int)c.Hunger}, energy {(int)c.Energy}. One short natural sentence, no more than 12 words and 100 characters.":CompactSpeechPrompt(c,profile,people,plan,3,true);
         int initial=profile.EnableThinking?profile.MaxOutputTokens:Math.Min(96,profile.MaxOutputTokens);
         object Body(int budget,bool retry)=>new
         {
@@ -256,8 +256,8 @@ public sealed partial class LocalInferenceProvider : IInferenceProvider,IInferen
         {
             if(content.ValueKind!=JsonValueKind.Object||content.EnumerateObject().Count()!=3||!content.TryGetProperty("speech",out var speechValue)||speechValue.ValueKind!=JsonValueKind.String||!content.TryGetProperty("leave",out var leaveValue)||leaveValue.ValueKind is not(JsonValueKind.True or JsonValueKind.False)||!content.TryGetProperty("to",out var toValue)||toValue.ValueKind!=JsonValueKind.String)throw new ModelResponseException("InvalidResponse","speech","Expected string speech, boolean leave and string to fields.");
             string speech=speechValue.GetString()?.Trim()??"",to=toValue.GetString()??"";bool leave=leaveValue.GetBoolean();
-            if(speech.Contains("<think>",StringComparison.OrdinalIgnoreCase)||speech.Contains("</think>",StringComparison.OrdinalIgnoreCase)||speech.Contains("<|im_",StringComparison.OrdinalIgnoreCase))throw new ModelResponseException("InvalidSpeech","speech","Speech contains reasoning or template delimiters.");
             if(speech.Length>100)throw new ModelResponseException("InvalidSpeech","speech","Visible speech exceeds the 100 character limit.");
+            ValidateSpeechQuality(speech,c,people);
             if(!leave&&speech.Length<1)throw new ModelResponseException("InvalidSpeech","speech","A speaking response contains no visible speech.");
             if(leave&&(!c.ConversationMode||!c.CanLeaveConversation))throw new ModelResponseException("InvalidSpeech","speech","Leaving was not offered during the opening of this conversation.");
             if(!recipients.Contains(to))throw new ModelResponseException("UnavailableAction","speech","The model selected an unavailable speech recipient.");
