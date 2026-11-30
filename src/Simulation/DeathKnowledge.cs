@@ -60,7 +60,7 @@ public sealed partial class SimulationWorld
         if(away.LengthSquared()<1)away=Vector2.UnitX;
         var target=FindLand(f.Position+Vector2.Normalize(away)*(20+f.Personality.Fearfulness*25));
         f.DeathResponse=new(belief.SubjectId,witnessed?"panic":"seek",Time+(witnessed?1.2+f.Personality.Fearfulness*1.8:0),Time+24,target.X,target.Y);
-        f.Action=witnessed?"panic":"investigate";f.LastIntent=witnessed?"Startled by a death. Getting away, then warning anyone within hearing.":"Checking an unconfirmed report. I need to see evidence myself.";
+        ReleaseSettlementGoal(f,false);f.ActiveTreeId=null;f.WorkProgress=0;f.Action=witnessed?"panic":"investigate";f.LastIntent=witnessed?"Startled by a death. Getting away, then warning anyone within hearing.":"Checking an unconfirmed report. I need to see evidence myself.";
     }
     private void WarnOfDeath(Frong speaker,PersonBelief belief)
     {

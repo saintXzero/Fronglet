@@ -10,6 +10,9 @@ public sealed class BuildingState(Guid id,string kind,Vector2 position)
     public int WidthPlots { get; } = 3;
     public int HeightPlots { get; } = 3;
     public Guid? ResidentId { get; internal set; }
+    public Guid?[] SleepingSlots { get; } = kind=="town_hall"?new Guid?[3]:[];
+    public Guid? SettlementId { get; internal set; }
+    public int ConsumedTimber { get; internal set; }
     public List<Guid> WorkerIds { get; } = [];
     public Dictionary<string,int> Stock { get; } = [];
     public string Recipe { get; internal set; } = "axe";
@@ -19,14 +22,14 @@ public sealed class BuildingState(Guid id,string kind,Vector2 position)
 
 public sealed record BloodMark(Vector2 Position,string Cause,double Time);
 public sealed record FrongGameplaySave(Guid Id,bool IsDead,string DeathCause,float Bleeding,Guid? ConversationPartnerId,float? FaceX,float? FaceY,Guid? HomeId,Guid? WorkplaceId,string WorkRole,string Tool,float WorkProgress,Guid? ActiveTreeId);
-public sealed record BuildingGameplaySave(Guid Id,string Kind,float X,float Y,Guid? ResidentId,List<Guid> WorkerIds,Dictionary<string,int> Stock,string Recipe,float Progress);
+public sealed record BuildingGameplaySave(Guid Id,string Kind,float X,float Y,Guid? ResidentId,List<Guid> WorkerIds,Dictionary<string,int> Stock,string Recipe,float Progress,Guid? SettlementId=null,int ConsumedTimber=0,Guid?[]? SleepingSlots=null);
 public sealed record BloodGameplaySave(float X,float Y,string Cause,double Time);
 public sealed record GameplaySnapshot(int Version,List<FrongGameplaySave> Frongs,List<BuildingGameplaySave> Buildings,Dictionary<string,int> Inventory,List<Guid> DesignatedTrees,List<BloodGameplaySave> BloodMarks,List<ConversationGameplaySave> Conversations,long SaveRevision,List<SocialMemoryState>? SocialMemories=null,List<ConversationInvitation>? WaitingConversations=null,List<SelfReviewState>? SelfReviews=null);
 
 public sealed partial class SimulationWorld
 {
     public static readonly string[] FoodTypes=["apple","berries","mushroom","bread","raw_fish","cooked_fish","stew"];
-    public static readonly string[] BuildingKinds=["house","workshop","restaurant"];
+    public static readonly string[] BuildingKinds=["house","workshop","restaurant"]; // observer palette remains separate
     public static readonly string[] WorkshopRecipes=["axe","weapon","fishing_rod"];
     public List<BuildingState> Buildings { get; }=[];
     public Dictionary<string,int> Inventory { get; }=new() { ["timber"]=60,["stone"]=30,["axe"]=1,["fishing_rod"]=1,["weapon"]=0,["apple"]=12,["berries"]=12,["mushroom"]=6,["bread"]=6,["raw_fish"]=0,["cooked_fish"]=0 };
@@ -48,7 +51,7 @@ public sealed partial class SimulationWorld
         if(!FoodTypes.Contains(kind) || !PlaceFood(position,kind))return false;
         Foods[^1].Portions=1;PublishEvent("offering",position,null,.15f,"The observer offered food nearby.",Guid.Empty);SaveRevision++;return true;
     }
-    public static int BuildingTimberCost(string kind)=>kind switch {"house"=>8,"workshop"=>12,"restaurant"=>10,_=>int.MaxValue};
+    public static int BuildingTimberCost(string kind)=>kind switch {"town_hall"=>20,"house"=>8,"workshop"=>12,"restaurant"=>10,_=>int.MaxValue};
     public static IReadOnlyDictionary<string,int> RecipeCost(string recipe)=>recipe switch
     {
         "axe"=>new Dictionary<string,int>{{"timber",4},{"stone",1}},
@@ -61,7 +64,7 @@ public sealed partial class SimulationWorld
     {
         var victim=Creatures.Find(f=>f.Id==creatureId && !f.IsDead && !f.Held);
         if(victim==null)return false;
-        EndConversationFor(victim.Id,"ended when I was hurt");
+        EndConversationFor(victim.Id,"ended when I was hurt");ReleaseSettlementGoal(victim,false);victim.ActiveTreeId=null;victim.WorkProgress=0;
         victim.Health=Math.Max(0,victim.Health-28);victim.Bleeding=Math.Min(12,victim.Bleeding+3.5f);
         victim.PendingRequest=null;victim.Revision++;victim.Route.Clear();victim.Action="wait";victim.Velocity=Vector2.Zero;
         victim.LastIntent="I was stabbed. I am bleeding and afraid.";
@@ -92,7 +95,7 @@ public sealed partial class SimulationWorld
         victim.IsDead=true;victim.Health=0;victim.DeathCause=cause;victim.Bleeding=0;victim.Action="dead";victim.SpeechUntil=Time;
         victim.Held=false;victim.Velocity=Vector2.Zero;victim.Route.Clear();victim.PendingRequest=null;victim.Revision++;
         victim.ConversationPartnerId=null;victim.FaceTarget=null;victim.DeathResponse=null;victim.LastIntent=cause=="crushed"?"Crushed beneath a falling stone.":"Died from stab wounds and bleeding.";
-        victim.WorkProgress=0;victim.ActiveTreeId=null;
+        victim.WorkProgress=0;victim.ActiveTreeId=null;ReleaseSettlementGoal(victim,false);ReleaseHome(victim);
         foreach(var building in Buildings){building.WorkerIds.Remove(victim.Id);if(building.ResidentId==victim.Id)building.ResidentId=null;}
         BloodMarks.Add(new(victim.Position,cause,Time));if(BloodMarks.Count>256)BloodMarks.RemoveAt(0);
         string description=victim.Name+(cause=="crushed"?" was crushed by a falling stone.":" died with stab wounds and bleeding.");
@@ -113,14 +116,14 @@ public sealed partial class SimulationWorld
         if(!BuildingKinds.Contains(kind) || !float.IsFinite(requested.X) || !float.IsFinite(requested.Y))return false;
         Plot anchor=PlotTerrain.At(requested);int cost=BuildingTimberCost(kind);
         var plots=Enumerable.Range(0,3).SelectMany(x=>Enumerable.Range(0,3).Select(y=>new Plot(anchor.X+x,anchor.Y+y))).ToHashSet();
-        return !plots.Any(p=>!CanWalk(p.Center)) && !Buildings.Any(b=>BuildingPlots(b).Overlaps(plots)) && !Props.Any(p=>p.Kind=="rock" && plots.Contains(PlotTerrain.At(p.Position)));
+        return !plots.Any(p=>!CanWalk(p.Center)) && !Buildings.Any(b=>BuildingPlots(b).Overlaps(plots)) && !SiteOverlaps(plots) && !Props.Any(p=>p.Kind=="rock" && plots.Contains(PlotTerrain.At(p.Position)));
     }
     public BuildingState? PlaceBuilding(string kind,Vector2 requested)
     {
         if(!CanPlaceBuilding(kind,requested))return null;
         Plot anchor=PlotTerrain.At(requested);int cost=BuildingTimberCost(kind);
         var plots=Enumerable.Range(0,3).SelectMany(x=>Enumerable.Range(0,3).Select(y=>new Plot(anchor.X+x,anchor.Y+y))).ToHashSet();
-        foreach(var removed in Props.Where(p=>plots.Contains(PlotTerrain.At(p.Position))).ToArray()){Props.Remove(removed);DesignatedTrees.Remove(removed.Id);}
+        foreach(var removed in Props.Where(p=>plots.Contains(PlotTerrain.At(p.Position))).ToArray()){ReleaseHarvestClaims(removed.Id);Props.Remove(removed);DesignatedTrees.Remove(removed.Id);}
         var building=new BuildingState(Guid.NewGuid(),kind,anchor.Center);Buildings.Add(building);PublishEvent("construction",building.Position,building.Id,.25f,"The observer placed a "+kind+".",Guid.Empty);SaveRevision++;return building;
     }
 
@@ -132,9 +135,15 @@ public sealed partial class SimulationWorld
 
     public bool AssignHouse(Guid buildingId,Guid creatureId)
     {
-        var home=Buildings.Find(b=>b.Id==buildingId && b.Kind=="house");var f=Creatures.Find(c=>c.Id==creatureId && !c.IsDead);
+        var home=Buildings.Find(b=>b.Id==buildingId && b.Kind is "house" or "town_hall");var f=Creatures.Find(c=>c.Id==creatureId && !c.IsDead);
         if(home==null || f==null)return false;
-        foreach(var old in Buildings.Where(b=>b.ResidentId==f.Id))old.ResidentId=null;
+        if(home.Kind=="town_hall")
+        {
+            if(home.SleepingSlots.Contains(f.Id))return true;
+            int slot=Array.IndexOf(home.SleepingSlots,null);if(slot<0)return false;
+            ReleaseHome(f);home.SleepingSlots[slot]=f.Id;f.HomeId=home.Id;TraceSettlement("bed_assigned",f.Id,home.Id,"bed",1);SaveRevision++;return true;
+        }
+        ReleaseHome(f);
         if(home.ResidentId is {} previous && Creatures.Find(c=>c.Id==previous) is {} oldResident)oldResident.HomeId=null;
         home.ResidentId=f.Id;f.HomeId=home.Id;SaveRevision++;return true;
     }
@@ -146,7 +155,7 @@ public sealed partial class SimulationWorld
         role=role.ToLowerInvariant();
         if(building.Kind=="workshop") {if(role is not ("craft" or "crafter" or "worker"))return false;role="craft";}
         else {if(role=="fisher_cook" || role=="worker")role="both";if(role is not ("fisher" or "cook" or "both"))return false;}
-        EndConversationFor(f.Id,"ended because I started work");
+        EndConversationFor(f.Id,"ended because I started work");ReleaseSettlementGoal(f,false);
         foreach(var old in Buildings)old.WorkerIds.Remove(f.Id);
         building.WorkerIds.Add(f.Id);f.WorkplaceId=building.Id;f.WorkRole=role;f.WorkProgress=0;f.PendingRequest=null;f.Revision++;f.Route.Clear();
         TryStartWork(f);SaveRevision++;return true;
@@ -161,11 +170,11 @@ public sealed partial class SimulationWorld
         SaveRevision++;return true;
     }
 
-    private bool WorkAvailable(Frong f)=>!f.IsDead && (f.WorkplaceId!=null || DesignatedTrees.Any(id=>Props.Any(p=>p.Id==id)&&!Creatures.Any(c=>c.Id!=f.Id&&!c.IsDead&&c.ActiveTreeId==id)) || Buildings.Any(b=>b.Kind!="house" && b.WorkerIds.Count<(b.Kind=="workshop"?2:3)));
-    private static bool IsWorkingAction(string action)=>action is "cut_tree" or "craft" or "work" or "fish" or "cook" or "go_home";
+    private bool WorkAvailable(Frong f)=>!f.IsDead && (f.WorkplaceId!=null || DesignatedTrees.Any(id=>Props.Any(p=>p.Id==id)&&!TreeClaimed(id,f.Id)) || Buildings.Any(b=>(b.Kind is "workshop" or "restaurant") && b.WorkerIds.Count<(b.Kind=="workshop"?2:3)));
+    private static bool IsWorkingAction(string action)=>action is "cut_tree" or "craft" or "work" or "fish" or "cook" or "go_home" or "settle";
     private bool TryStartHarvest(Frong f)
     {
-        var claimed=Creatures.Where(c=>c.Id!=f.Id && !c.IsDead).Select(c=>c.ActiveTreeId).ToHashSet();
+        var claimed=Creatures.Where(c=>c.Id!=f.Id && !c.IsDead).Select(c=>c.ActiveTreeId).Concat(_settlementGoals.Values.Where(g=>g.ActorId!=f.Id).Select(g=>g.TreeId)).ToHashSet();
         var tree=Props.Where(p=>p.Kind=="tree" && DesignatedTrees.Contains(p.Id) && !claimed.Contains(p.Id)).OrderBy(p=>Vector2.DistanceSquared(p.Position,f.Position)).FirstOrDefault();
         if(tree==null)return false;
         f.ActiveTreeId=tree.Id;f.Action="cut_tree";f.Target=tree.Position;f.Route.Clear();f.WorkProgress=0;
@@ -179,7 +188,7 @@ public sealed partial class SimulationWorld
         if(assigned==null)
         {
             if(TryStartHarvest(f))return true;
-            var vacancy=Buildings.Where(b=>b.Kind!="house" && b.WorkerIds.Count<(b.Kind=="workshop"?2:3)).OrderBy(b=>Vector2.DistanceSquared(b.Position,f.Position)).FirstOrDefault();
+            var vacancy=Buildings.Where(b=>(b.Kind is "workshop" or "restaurant") && b.WorkerIds.Count<(b.Kind=="workshop"?2:3)).OrderBy(b=>Vector2.DistanceSquared(b.Position,f.Position)).FirstOrDefault();
             if(vacancy==null)return false;
             vacancy.WorkerIds.Add(f.Id);f.WorkplaceId=vacancy.Id;f.WorkRole=vacancy.Kind=="workshop"?"craft":"both";assigned=vacancy;SaveRevision++;
         }
@@ -196,7 +205,7 @@ public sealed partial class SimulationWorld
         {
             var home=Buildings.Find(b=>b.Id==f.HomeId);
             if(home==null){Finish(f);return true;}
-            if(MoveTo(f,home.Center,dt)){f.Action="sleep";f.Velocity=Vector2.Zero;f.Route.Clear();f.LastIntent="Sleeping in my own home.";}
+            if(MoveTo(f,HomeBed(f,home),dt)){f.Action="sleep";f.Velocity=Vector2.Zero;f.Route.Clear();f.LastIntent="Sleeping in my own home.";}
             return true;
         }
         if(!IsWorkingAction(f.Action))
@@ -213,13 +222,13 @@ public sealed partial class SimulationWorld
         }
         if(f.Action=="cut_tree")
         {
-            var tree=Props.Find(p=>p.Id==f.ActiveTreeId && DesignatedTrees.Contains(p.Id));
+            var tree=Props.Find(p=>p.Id==f.ActiveTreeId && DesignatedTrees.Contains(p.Id)&&!TreeClaimed(p.Id,f.Id));
             if(tree==null){f.ActiveTreeId=null;Finish(f);return true;}
             if(!MoveTo(f,tree.Position,dt))return true;
             f.FaceTarget=tree.Position;f.WorkProgress+=dt;f.Energy=Math.Max(0,f.Energy-dt*.35f);
             if(f.WorkProgress>=(f.Tool=="axe"?7:14))
             {
-                Props.Remove(tree);DesignatedTrees.Remove(tree.Id);int produced=f.Tool=="axe"?10:6;int carried=f.PersonalInventory.TryAdd("timber",2)?2:0;Inventory["timber"]=Inventory.GetValueOrDefault("timber")+produced-carried;
+                Props.Remove(tree);DesignatedTrees.Remove(tree.Id);foreach(var memory in _knownTimber.Values)memory.RemoveAll(t=>t.TreeId==tree.Id);int produced=f.Tool=="axe"?10:6;_harvestedTimber+=produced;int carried=f.PersonalInventory.TryAdd("timber",2)?2:0;Inventory["timber"]=Inventory.GetValueOrDefault("timber")+produced-carried;
                 f.LastIntent="Gathered timber from the tree.";f.ActiveTreeId=null;f.WorkProgress=0;SaveRevision++;Finish(f);
                 PublishEvent("work_completed",f.Position,f.Id,.2f,f.Name+" gathered timber from a tree.",f.Id);
             }
@@ -278,7 +287,7 @@ public sealed partial class SimulationWorld
             f.WorkProgress+=dt;workplace.Progress=f.WorkProgress/8;
             if(f.WorkProgress>=8)
             {
-                foreach(var item in cost)Inventory[item.Key]-=item.Value;
+                foreach(var item in cost)Inventory[item.Key]-=item.Value;_workshopTimber+=cost.GetValueOrDefault("timber");
                 Inventory[workplace.Recipe]=Inventory.GetValueOrDefault(workplace.Recipe)+1;workplace.Stock[workplace.Recipe]=workplace.Stock.GetValueOrDefault(workplace.Recipe)+1;
                 PublishEvent("work_completed",f.Position,f.Id,.2f,f.Name+" made a "+workplace.Recipe+" at the workshop.",f.Id);
                 f.WorkProgress=0;workplace.Progress=0;SaveRevision++;
@@ -316,7 +325,7 @@ public sealed partial class SimulationWorld
 
     public GameplaySnapshot CaptureGameplay()=>new(1,
         Creatures.Select(f=>new FrongGameplaySave(f.Id,f.IsDead,f.DeathCause,f.Bleeding,f.ConversationPartnerId,f.FaceTarget?.X,f.FaceTarget?.Y,f.HomeId,f.WorkplaceId,f.WorkRole,f.Tool,f.WorkProgress,f.ActiveTreeId)).ToList(),
-        Buildings.Select(b=>new BuildingGameplaySave(b.Id,b.Kind,b.Position.X,b.Position.Y,b.ResidentId,b.WorkerIds.ToList(),new(b.Stock),b.Recipe,b.Progress)).ToList(),new(Inventory),DesignatedTrees.ToList(),
+        Buildings.Select(b=>new BuildingGameplaySave(b.Id,b.Kind,b.Position.X,b.Position.Y,b.ResidentId,b.WorkerIds.ToList(),new(b.Stock),b.Recipe,b.Progress,b.SettlementId,b.ConsumedTimber,b.SleepingSlots.ToArray())).ToList(),new(Inventory),DesignatedTrees.ToList(),
         BloodMarks.Select(b=>new BloodGameplaySave(b.Position.X,b.Position.Y,b.Cause,b.Time)).ToList(),
         Conversations.Select(CaptureConversation).ToList(),SaveRevision,CaptureSocialMemories(),WaitingConversations.ToList(),CaptureSelfReviews());
 
@@ -327,8 +336,10 @@ public sealed partial class SimulationWorld
         Buildings.Clear();
         foreach(var b in snapshot.Buildings)
         {
-            if(b==null || b.WorkerIds==null || b.Stock==null || !BuildingKinds.Contains(b.Kind) || !CanWalk(new(b.X,b.Y)) || !float.IsFinite(b.Progress))throw new InvalidDataException("Invalid building snapshot.");
-            var building=new BuildingState(b.Id,b.Kind,new(b.X,b.Y)){ResidentId=b.ResidentId,Recipe=WorkshopRecipes.Contains(b.Recipe)?b.Recipe:"axe",Progress=b.Progress};
+            if(b==null || b.WorkerIds==null || b.Stock==null || (!BuildingKinds.Contains(b.Kind)&&b.Kind!="town_hall") || !CanWalk(new(b.X,b.Y)) || !float.IsFinite(b.Progress))throw new InvalidDataException("Invalid building snapshot.");
+            var building=new BuildingState(b.Id,b.Kind,new(b.X,b.Y)){ResidentId=b.ResidentId,Recipe=WorkshopRecipes.Contains(b.Recipe)?b.Recipe:"axe",Progress=b.Progress,SettlementId=b.SettlementId,ConsumedTimber=b.ConsumedTimber};
+            if(b.ConsumedTimber<0||b.SettlementId==null&&b.ConsumedTimber!=0||b.Kind=="town_hall"&&(b.SettlementId!=b.Id||b.ResidentId!=null||b.WorkerIds.Count!=0||b.SleepingSlots?.Length!=3||b.Stock.Any(kv=>!ItemCatalog.IsFood(kv.Key)||kv.Value>1000))||b.Kind!="town_hall"&&b.SleepingSlots is {Length:>0})throw new InvalidDataException("Invalid building settlement fields.");
+            if(b.SleepingSlots!=null)b.SleepingSlots.CopyTo(building.SleepingSlots,0);
             building.WorkerIds.AddRange(b.WorkerIds.Where(id=>Creatures.Any(f=>f.Id==id)));foreach(var stock in b.Stock){if(stock.Value<0)throw new InvalidDataException("Invalid stock.");building.Stock[stock.Key]=stock.Value;}Buildings.Add(building);
         }
         DesignatedTrees.Clear();foreach(var id in snapshot.DesignatedTrees)if(Props.Any(p=>p.Id==id && p.Kind=="tree"))DesignatedTrees.Add(id);
@@ -339,10 +350,14 @@ public sealed partial class SimulationWorld
             if(!float.IsFinite(extra.Bleeding) || extra.Bleeding is <0 or >12 || !float.IsFinite(extra.WorkProgress) || extra.WorkProgress<0 || (extra.IsDead && extra.DeathCause is not ("crushed" or "stabbed")))throw new InvalidDataException("Invalid creature gameplay state.");
             f.IsDead=extra.IsDead;f.DeathCause=extra.DeathCause;f.Bleeding=extra.Bleeding;f.ConversationPartnerId=extra.ConversationPartnerId;
             f.FaceTarget=extra.FaceX.HasValue && extra.FaceY.HasValue && float.IsFinite(extra.FaceX.Value) && float.IsFinite(extra.FaceY.Value)?new(extra.FaceX.Value,extra.FaceY.Value):null;
-            f.HomeId=Buildings.Any(b=>b.Id==extra.HomeId && b.Kind=="house")?extra.HomeId:null;f.WorkplaceId=Buildings.Any(b=>b.Id==extra.WorkplaceId)?extra.WorkplaceId:null;
+            f.HomeId=Buildings.Any(b=>b.Id==extra.HomeId && (b.Kind is "house" or "town_hall"))?extra.HomeId:null;f.WorkplaceId=Buildings.Any(b=>b.Id==extra.WorkplaceId)?extra.WorkplaceId:null;
             f.WorkRole=extra.WorkRole;f.Tool=extra.Tool;f.WorkProgress=extra.WorkProgress;f.ActiveTreeId=Props.Any(p=>p.Id==extra.ActiveTreeId)?extra.ActiveTreeId:null;
             if(f.IsDead){f.Health=0;f.Action="dead";f.Velocity=Vector2.Zero;f.Held=false;f.Route.Clear();f.PendingRequest=null;}
         }
+        var hallOccupants=new HashSet<Guid>();
+        foreach(var b in Buildings.Where(b=>b.Kind=="town_hall"))foreach(var id in b.SleepingSlots.OfType<Guid>())
+            if(!hallOccupants.Add(id)||!Creatures.Any(f=>f.Id==id&&!f.IsDead&&f.HomeId==b.Id)||Buildings.Any(other=>other.ResidentId==id))throw new InvalidDataException("Invalid hall sleeping assignment.");
+        if(Creatures.Any(f=>Buildings.Any(b=>b.Kind=="town_hall"&&b.Id==f.HomeId&&!b.SleepingSlots.Contains(f.Id))))throw new InvalidDataException("Unassigned hall resident.");
         BloodMarks.Clear();foreach(var b in snapshot.BloodMarks)if(b!=null && float.IsFinite(b.X) && float.IsFinite(b.Y) && double.IsFinite(b.Time))BloodMarks.Add(new(new(b.X,b.Y),b.Cause,b.Time));
         RestoreConversations(snapshot.Conversations);
         RestoreSocialMemories(snapshot.SocialMemories);RestoreConversationAdmission(snapshot.WaitingConversations);

@@ -225,7 +225,7 @@ public sealed partial class SimulationWorld
     }
     private void EngageConversation(Frong f)
     {
-        f.Action="converse";f.WorkProgress=0;f.ActiveTreeId=null;f.Route.Clear();f.PendingRequest=null;f.Velocity=Vector2.Zero;
+        ReleaseSettlementGoal(f,false);f.Action="converse";f.WorkProgress=0;f.ActiveTreeId=null;f.Route.Clear();f.PendingRequest=null;f.Velocity=Vector2.Zero;
         f.Revision++;f.NextSocialTime=Time+35;f.LastIntent="Taking part in a conversation.";
     }
     public bool JoinConversation(Guid creatureId,Guid sessionId,bool listenOnly=false)
@@ -239,7 +239,7 @@ public sealed partial class SimulationWorld
         {
             if(session.Listeners.Count>=32)return false;
             session.EligibleAudience.Remove(f.Id);session.Listeners.Add(f.Id);session.HeardFrom[f.Id]=session.Lines.Count;session.Seats[f.Id]=ChooseConversationSeat(session,f,true);
-            f.Action="wait";f.Route.Clear();f.PendingRequest=null;f.Velocity=Vector2.Zero;f.FaceTarget=ConversationFace(session,f);f.Revision++;f.LastIntent="Listening to a nearby conversation.";
+            ReleaseSettlementGoal(f,false);f.ActiveTreeId=null;f.WorkProgress=0;f.Action="wait";f.Route.Clear();f.PendingRequest=null;f.Velocity=Vector2.Zero;f.FaceTarget=ConversationFace(session,f);f.Revision++;f.LastIntent="Listening to a nearby conversation.";
         }
         else
         {

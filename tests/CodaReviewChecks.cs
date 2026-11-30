@@ -16,6 +16,7 @@ internal static class CodaReviewChecks
         }
         Task Sync(Action action){action();return Task.CompletedTask;}
         await Run("Gameplay",()=>Sync(()=>GameplayChecks.Run(Check)));
+        await Run("P5Settlement",()=>Sync(()=>P5SettlementChecks.Run(Check)));
         await Run("Motion",()=>Sync(()=>MotionChecks.Run(Check)));
         await Run("Awareness",()=>Sync(()=>AwarenessChecks.Run(Check)));
         await Run("SocialCognition",()=>SocialCognitionChecks.RunAsync(Check));

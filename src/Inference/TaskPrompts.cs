@@ -16,6 +16,7 @@ public sealed partial class LocalInferenceProvider
         if(c.Concern!=null)text.AppendLine((c.Concern.Direct?"Observed: ":"Reported: ")+c.Concern.Description);
         if(c.NearbyConversationId!=null)text.AppendLine("Nearby group: join or listen.");
         if(c.WorkOpportunity)text.AppendLine("Work is available.");
+        if(c.SettlementOffers!=null)foreach(var (offer,index) in c.SettlementOffers.Select((o,i)=>(o,i)))text.AppendLine("settle"+index+": "+offer.Label);
         if(c.Economy!=null)foreach(var (option,index) in c.Economy.Select((o,i)=>(o,i)))text.AppendLine("item"+index+": "+option.Label);
         if(c.SocialIntent is {} intent&&c.Hunger<65&&c.Energy>35&&c.Concern==null)
         {

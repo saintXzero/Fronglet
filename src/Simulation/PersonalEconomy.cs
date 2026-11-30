@@ -127,23 +127,23 @@ public sealed partial class SimulationWorld
     public bool TakeStoredItem(Guid creatureId,Guid buildingId,string kind,int quantity=1)
     {
         InitializeEconomy();var f=AvailableOwner(creatureId);var building=Buildings.Find(b=>b.Id==buildingId);
-        if(f==null||building==null||quantity<=0||building.Stock.GetValueOrDefault(kind)<quantity||Inventory.GetValueOrDefault(kind)<quantity||Vector2.DistanceSquared(f.Position,building.Center)>50*50||!f.PersonalInventory.TryAdd(kind,quantity))return false;
-        building.Stock[kind]-=quantity;Inventory[kind]-=quantity;OwnershipChanged(f);return true;
+        if(f==null||building==null||quantity<=0||building.Stock.GetValueOrDefault(kind)<quantity||building.Kind!="town_hall"&&Inventory.GetValueOrDefault(kind)<quantity||Vector2.DistanceSquared(f.Position,building.Center)>50*50||!f.PersonalInventory.TryAdd(kind,quantity))return false;
+        building.Stock[kind]-=quantity;if(building.Kind!="town_hall")Inventory[kind]-=quantity;OwnershipChanged(f);return true;
     }
     public bool TakeSharedItem(Guid creatureId,string kind,int quantity=1)
     {
         InitializeEconomy();var f=AvailableOwner(creatureId);
         if(f==null||quantity<=0||Inventory.GetValueOrDefault(kind)<quantity||!f.PersonalInventory.TryAdd(kind,quantity))return false;
         Inventory[kind]-=quantity;int remaining=quantity;
-        foreach(var building in Buildings.Where(b=>b.Stock.GetValueOrDefault(kind)>0))
+        foreach(var building in Buildings.Where(b=>b.Kind!="town_hall"&&b.Stock.GetValueOrDefault(kind)>0))
         {int moved=Math.Min(remaining,building.Stock[kind]);building.Stock[kind]-=moved;remaining-=moved;if(remaining==0)break;}
         OwnershipChanged(f);return true;
     }
     public bool DepositItem(Guid creatureId,Guid buildingId,string kind,int quantity=1)
     {
         var f=AvailableOwner(creatureId);var building=Buildings.Find(b=>b.Id==buildingId);
-        if(f==null||building==null||quantity<=0||Vector2.DistanceSquared(f.Position,building.Center)>50*50||!f.PersonalInventory.TryRemove(kind,quantity))return false;
-        building.Stock[kind]=building.Stock.GetValueOrDefault(kind)+quantity;Inventory[kind]=Inventory.GetValueOrDefault(kind)+quantity;OwnershipChanged(f);return true;
+        if(f==null||building==null||quantity<=0||Vector2.DistanceSquared(f.Position,building.Center)>50*50||building.Kind=="town_hall"&&(!ItemCatalog.IsFood(kind)||quantity>1000-building.Stock.GetValueOrDefault(kind))||!f.PersonalInventory.TryRemove(kind,quantity))return false;
+        building.Stock[kind]=building.Stock.GetValueOrDefault(kind)+quantity;if(building.Kind!="town_hall")Inventory[kind]=Inventory.GetValueOrDefault(kind)+quantity;else TraceSettlement("hall_food_deposited",f.Id,building.Id,kind,quantity);OwnershipChanged(f);return true;
     }
     public bool DropItem(Guid creatureId,string kind,int quantity=1)
     {
@@ -259,7 +259,7 @@ public sealed partial class SimulationWorld
         {
             var stocked=storage.Stock.FirstOrDefault(p=>p.Value>0&&Inventory.GetValueOrDefault(p.Key)>0&&(ItemCatalog.IsTool(p.Key)||p.Key is "timber" or "stone")&&f.PersonalInventory.CanAdd(p.Key,1));
             if(stocked.Key!=null)options.Add(new("store:"+storage.Id+":"+stocked.Key,"Take stored "+stocked.Key,"stored",storage.Id,Kind:stocked.Key));
-            if(f.PersonalInventory.Items.FirstOrDefault(i=>i.Kind is "timber" or "stone") is {} material)
+            if(f.PersonalInventory.Items.FirstOrDefault(i=>storage.Kind=="town_hall"?ItemCatalog.IsFood(i.Kind):i.Kind is "timber" or "stone") is {} material)
                 options.Add(new("deposit:"+storage.Id,"Deposit "+material.Quantity+" "+material.Kind+" in "+storage.Kind,"deposit",storage.Id,Kind:material.Kind,Quantity:material.Quantity));
         }
         var corpse=Creatures.FirstOrDefault(c=>c.IsDead&&Vector2.DistanceSquared(c.Position,f.Position)<=24*24&&c.PersonalInventory.Items.Any(i=>f.PersonalInventory.CanAdd(i.Kind,1)));

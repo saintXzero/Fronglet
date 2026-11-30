@@ -20,6 +20,8 @@ public sealed record WorldSettings
     public int GroundPopulationCap { get; init; } = 40;
     public int SunPopulationCap { get; init; } = 40;
     public int InventorySlots { get; init; } = 6;
+    public float SettlementSpacing {get;init;}=180;
+    public float SettlementRadius {get;init;}=160;
     public int MaxConversationParticipants { get; init; } = 5;
     public bool StartWithEgg {get;init;}
     public float DayLengthSeconds {get;init;}=360;
@@ -48,6 +50,7 @@ public sealed record WorldSettings
         var settings = this;
         PersonalityDefaults.Validate();
         Minds.Validate();
+        if(!float.IsFinite(SettlementSpacing)||SettlementSpacing is <100 or >500||!float.IsFinite(SettlementRadius)||SettlementRadius is <80 or >320)throw new InvalidDataException("Invalid settlement spacing/radius.");
         if(!float.IsFinite(StartingHunger)||StartingHunger is <0 or >100||!float.IsFinite(StartingEnergy)||StartingEnergy is <0 or >100||!float.IsFinite(StartingHealth)||StartingHealth is <1 or >100)throw new InvalidDataException("Invalid starting creature values.");
         if(!float.IsFinite(DayLengthSeconds)||DayLengthSeconds is <60 or >3600||!float.IsFinite(SimulationSpeed)||SimulationSpeed is <.25f or >4||!float.IsFinite(AutosaveIntervalSeconds)||AutosaveIntervalSeconds is <15 or >1800||!float.IsFinite(ZoomSensitivity)||ZoomSensitivity is <.25f or >3||!float.IsFinite(ObservationSensitivity)||ObservationSensitivity is <0 or >3||VoiceLimit is <1 or >8||!float.IsFinite(VoiceVolume)||VoiceVolume is <0 or >1)throw new InvalidDataException("Invalid world preferences.");
         if(InventorySlots is <1 or >24 || MaxConversationParticipants is <2 or >16)throw new InvalidDataException("Invalid inventory or conversation limits.");
@@ -184,7 +187,7 @@ public sealed partial class SimulationWorld
     public bool BeginPickup(Guid id)
     {
         var f=Creatures.Find(c=>c.Id==id);
-        if(f!=null) { if(f.IsDead)return false; if(f.ConversationPartnerId!=null) EndConversationFor(f.Id,"interrupted when I was picked up"); f.ObserverDiscomfort=Math.Min(100,f.ObserverDiscomfort+2);PublishEvent("pickup",f.Position,f.Id,.2f,"The observer lifted a Frong.",Guid.Empty);f.Held=true;f.PendingRequest=null;f.Revision++;f.Route.Clear();f.Velocity=Vector2.Zero;f.Action="wait";return true; }
+        if(f!=null) { if(f.IsDead)return false; if(f.ConversationPartnerId!=null) EndConversationFor(f.Id,"interrupted when I was picked up"); f.ObserverDiscomfort=Math.Min(100,f.ObserverDiscomfort+2);PublishEvent("pickup",f.Position,f.Id,.2f,"The observer lifted a Frong.",Guid.Empty);ReleaseSettlementGoal(f,false);f.ActiveTreeId=null;f.WorkProgress=0;f.Held=true;f.PendingRequest=null;f.Revision++;f.Route.Clear();f.Velocity=Vector2.Zero;f.Action="wait";return true; }
         var prop=Props.Find(p=>p.Id==id && p.Kind=="rock"); if(prop==null)return false;_resolvedStoneDrops.Remove(id);prop.Held=true;return true;
     }
     public Vector2 ReleasePickup(Guid id,Vector2 desired)
@@ -193,7 +196,7 @@ public sealed partial class SimulationWorld
         if(f!=null) { f.Held=false;var target=CanWalk(desired)?desired:f.Position;f.Position=f.PreviousPosition=f.Target=target;f.Revision++;f.NextDecision=Time+.7;return target; }
         var prop=Props.Find(p=>p.Id==id);
         if(prop==null) return desired;
-        var location=PlotTerrain.At(desired).Center;if(CanWalk(location))prop.Position=location;prop.Held=false;PublishEvent("dropped_item",prop.Position,prop.Id,.2f,"The observer dropped a stone.",Guid.Empty);return prop.Position;
+        var location=PlotTerrain.At(desired).Center;if(CanWalk(location)&&!SiteOverlaps(new HashSet<Plot>{PlotTerrain.At(location)}))prop.Position=location;prop.Held=false;PublishEvent("dropped_item",prop.Position,prop.Id,.2f,"The observer dropped a stone.",Guid.Empty);return prop.Position;
     }
     public ChunkCoordinate? Expand(bool east)
     {
@@ -238,7 +241,7 @@ public sealed partial class SimulationWorld
         var concern=creature.Perceptions.LastOrDefault(p=>p.Direct&&p.Severity>=.5f&&Time-p.Time<90);
         return new(creature.Id, Guid.NewGuid(), creature.Revision, creature.Hunger, creature.Energy, creature.Position, food?.Position, target,
             nearby == null ? null : new PerceivedFrong(nearby.Id, nearby.Name, nearby.Species), Time >= creature.NextSocialTime, nearby==null?creature.Memories.LastOrDefault()?.Text:creature.Memories.LastOrDefault(m=>m.OtherId==nearby.Id)?.Text, creature.ModelProfile, creature.Name, creature.Species,
-            session?.Phase=="talk", session==null?null:string.Join(" | ",heardLines.TakeLast(3).Select(l=>(Creatures.Find(f=>f.Id==l.SpeakerId)?.Name??"Someone")+": "+l.Text)), WorkAvailable(creature), IsNight,AwarenessSummary(creature,session?.Phase=="talk"),$"Greed {creature.Personality.Greed:0.0}; sociability {creature.Personality.Sociability:0.0}; curiosity {creature.Personality.Curiosity:0.0}; empathy {creature.Personality.Empathy:0.0}; trust {creature.Personality.Trust:0.0}; mood {creature.Mood:0}; fear {creature.Fear:0}; sadness {creature.Sadness:0}",GetEconomyOptions(creature).Take(6).ToArray(),EconomySummary(creature),nearbyGroup?.Id,ConversationFor(creature.Id)?.Id,session?.Participants.Where(id=>!session.Joining.Contains(id)).Select(id=>Creatures.First(f=>f.Id==id)).Select(f=>new PerceivedFrong(f.Id,f.Name,f.Species)).ToArray(),listening,concern,dossier,string.Join(" | ",creature.RecentOwnSpeech.TakeLast(3)),SocialNovelty(creature,nearby?.Id),creature.RetrievedMemories.ToArray(),nearby!=null&&(Settings.Minds.Planning=="important"&&concern!=null||Settings.Minds.Planning=="social"&&(concern!=null||latestOther!=null&&PersonalNoteKind(latestOther.Text)=="feelings"&&heardLines.Count(l=>PersonalNoteKind(l.Text)=="feelings")<=1||session!=null&&session.Lines.Count<=1)), $"{creature.Id}:{session?.Id}:{nearby?.Id}:{concern?.Id}:{(latestOther!=null&&PersonalNoteKind(latestOther.Text)=="feelings"?"feeling":"exchange")}",CanLeaveConversation:MayLeaveConversation(creature,nearby,session,latestOther),ConversationRevision:session?.TurnRevision??0,SocialIntent:socialIntent);
+            session?.Phase=="talk", session==null?null:string.Join(" | ",heardLines.TakeLast(3).Select(l=>(Creatures.Find(f=>f.Id==l.SpeakerId)?.Name??"Someone")+": "+l.Text)), WorkAvailable(creature), IsNight,AwarenessSummary(creature,session?.Phase=="talk"),$"Greed {creature.Personality.Greed:0.0}; sociability {creature.Personality.Sociability:0.0}; curiosity {creature.Personality.Curiosity:0.0}; empathy {creature.Personality.Empathy:0.0}; trust {creature.Personality.Trust:0.0}; mood {creature.Mood:0}; fear {creature.Fear:0}; sadness {creature.Sadness:0}",GetEconomyOptions(creature).Take(6).ToArray(),EconomySummary(creature),nearbyGroup?.Id,ConversationFor(creature.Id)?.Id,session?.Participants.Where(id=>!session.Joining.Contains(id)).Select(id=>Creatures.First(f=>f.Id==id)).Select(f=>new PerceivedFrong(f.Id,f.Name,f.Species)).ToArray(),listening,concern,dossier,string.Join(" | ",creature.RecentOwnSpeech.TakeLast(3)),SocialNovelty(creature,nearby?.Id),creature.RetrievedMemories.ToArray(),nearby!=null&&(Settings.Minds.Planning=="important"&&concern!=null||Settings.Minds.Planning=="social"&&(concern!=null||latestOther!=null&&PersonalNoteKind(latestOther.Text)=="feelings"&&heardLines.Count(l=>PersonalNoteKind(l.Text)=="feelings")<=1||session!=null&&session.Lines.Count<=1)), $"{creature.Id}:{session?.Id}:{nearby?.Id}:{concern?.Id}:{(latestOther!=null&&PersonalNoteKind(latestOther.Text)=="feelings"?"feeling":"exchange")}",CanLeaveConversation:MayLeaveConversation(creature,nearby,session,latestOther),ConversationRevision:session?.TurnRevision??0,SocialIntent:socialIntent,SettlementOffers:session==null?GetSettlementOffers(creature):null);
     }
     public sealed record CognitionDiagnostic(Guid ActorId,Guid RequestId,string Profile,string Outcome,DecisionTiming? Timing);
     private readonly Queue<CognitionDiagnostic> _cognitionDiagnostics=new();
@@ -284,6 +287,10 @@ public sealed partial class SimulationWorld
             var at=new Vector2(concern.X,concern.Y);var away=f.Position-at;if(away.LengthSquared()<1)away=Vector2.UnitX;
             var target=d.Action=="avoid"?FindLand(f.Position+Vector2.Normalize(away)*90):FindLand(at);
             f.Target=target;f.Route.Clear();f.Route.AddRange(Navigation.Route(this,f.Position,target));f.Action="explore";f.LastIntent=d.Action=="inspect"?"Going to examine what I noticed.":"Moving away from a worrying place.";f.Revision++;f.NextDecision=Time+5;return true;
+        }
+        if(d.Action.StartsWith("settle",StringComparison.Ordinal)&&int.TryParse(d.Action[6..],out int settlementChoice)&&response.Context.SettlementOffers is {} offers&&settlementChoice>=0&&settlementChoice<offers.Count)
+        {
+            bool applied=AcceptSettlementOffer(f,offers[settlementChoice]);if(!applied){RejectedActions++;f.NextDecision=Time+1;}return applied;
         }
         if(d.Action.StartsWith("item")&&int.TryParse(d.Action[4..],out int choice)&&response.Context.Economy is {} options&&choice>=0&&choice<options.Count)
         {
@@ -376,6 +383,7 @@ public sealed partial class SimulationWorld
         StepAwareness(dt);
         foreach(var f in Creatures)f.PreviousPosition=f.Position;
         StepConversations(dt);
+        foreach(var f in Creatures.Where(f=>_settlementGoals.ContainsKey(f.Id)&&(f.IsDead||f.Held||f.Action!="settle"||f.DeathResponse!=null||f.ConversationPartnerId!=null)).ToArray())ReleaseSettlementGoal(f,false);
         foreach (var f in Creatures)
         {
             if(f.IsDead)continue;
@@ -393,6 +401,7 @@ public sealed partial class SimulationWorld
             if (f.Action == "speak" && Time >= f.ActionUntil) Finish(f);
             if(f.ConversationPartnerId!=null)continue;
             if(StepDeathResponse(f,dt))continue;
+            if(StepSettlement(f,dt))continue;
             if(StepWork(f,dt))continue;
             if(f.Action=="wait" && f.PendingRequest==null && IsNight && f.HomeId!=null && f.Energy<85){StartHomeRest(f);continue;}
             if (f.Action is not ("explore" or "eat")) continue;

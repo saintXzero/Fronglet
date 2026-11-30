@@ -216,6 +216,7 @@ public sealed partial class LocalInferenceProvider : IInferenceProvider,IInferen
         if(context.Nearby!=null&&context.SocialOpportunity)actions.Insert(context.Hunger<=45?0:1,"speak");
         if(context.Energy<25){actions.Remove("sleep");actions.Insert(0,"sleep");}
         if(context.WorkOpportunity&&context.Energy>=25)actions.Insert(context.Hunger>60?1:0,"work");
+        if(context.SettlementOffers!=null)for(int i=0;i<context.SettlementOffers.Count;i++)actions.Add("settle"+i);
         if(context.Economy!=null)for(int i=0;i<context.Economy.Count;i++)actions.Add("item"+i);
         if(context.NearbyConversationId!=null){actions.Add("join");if(!context.Listening)actions.Add("listen");}
         if(context.Listening)actions.Add("leave");if(context.Concern!=null){actions.Add("inspect");actions.Add("avoid");}return actions;
@@ -223,6 +224,7 @@ public sealed partial class LocalInferenceProvider : IInferenceProvider,IInferen
     private static string ActionPrompt(DecisionContext c,List<string> actions)=>$"You are {c.Name}, a {c.Species} Frong.\nHunger {(int)c.Hunger}/100 (100=starving). Energy {(int)c.Energy}/100 (0=exhausted).\n"+
         (c.NearestFood!=null?"Food is available: eat relieves hunger.\n":"No food seen.\n")+(c.Nearby!=null?"Nearby: "+c.Nearby.Name+". Speak lets you talk to them.\n":"Nobody nearby.\n")+
         (c.RecentMemory==null?"":"Recent memory: "+c.RecentMemory+"\n")+(c.Awareness.Length==0?"":"Noticed locally: "+c.Awareness+"\n")+(c.SocialMemory.Length==0?"":"About the nearby person: "+c.SocialMemory[..Math.Min(600,c.SocialMemory.Length)]+"\n")+c.Personality+"\n"+c.Possessions+"\n"+
+        (c.SettlementOffers==null?"":string.Join("\n",c.SettlementOffers.Select((o,i)=>"settle"+i+": "+o.Label)))+"\n"+
         (c.Economy==null?"":string.Join("\n",c.Economy.Select((o,i)=>"item"+i+": "+o.Label)))+"\n"+(c.NearbyConversationId!=null?"A nearby group is talking: join them or listen quietly.\n":"")+
         (c.Concern!=null?"You may inspect the worrying event, avoid its location, tell someone, or continue your day.\n":"")+(c.WorkOpportunity?"Work is available: gather marked timber or help at a building.\n":"")+
         "Explore discovers your surroundings; sleep restores energy; wait stays still.\nAvailable actions: "+string.Join(", ",actions)+".\nChoose your next action.";
