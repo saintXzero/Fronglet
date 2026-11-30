@@ -1,89 +1,96 @@
-# Fronglet v0.03
+<div align="center">
 
-Updates advance as v0.01, v0.02 and onward, with matching annotated Git tags. The version appears in the menu and window title. Public collaboration: https://github.com/saintXzero/Fronglet — see CONTRIBUTING.md for author labels and rollback.
+# Fronglet
 
-This prototype update adds clearer queued conversations, bounded memory retrieval, coordinated model scheduling/cleanup, reusable model setups, exact-profile preflight, a standalone capacity laboratory, finite autonomous construction and the five-action pause menu. Existing worlds retain their own profiles and additive v3 saves. See [release notes](reports/2026-11-30-v003-release.md) for validation and limits.
+**A small beginning. An unwritten story.**
 
-**v0.03 still uses Bionic. The direct llama.cpp switch is planned for v0.04.** Dialogue quality, sustained capacity and longer autonomous town progression remain ongoing work; this is a source release, not a standalone installer.
+A local artificial-life sandbox about small creatures, shared memories, and the beginnings of a settlement.
 
-Godot 4.7.2 .NET / C# artificial-life prototype for Windows x64.
+[Get started](#get-started) · [Explore](#a-world-with-a-memory) · [Player guide](docs/PLAY_GUIDE.md) · [Contribute](CONTRIBUTING.md)
 
-## Run
+**v0.03 prototype** &nbsp; / &nbsp; Windows &nbsp; / &nbsp; Godot .NET &nbsp; / &nbsp; Local models
 
-Keep Bionic's local API running, then double-click **Launch Fronglet.cmd**. The launcher builds and opens the savegame menu before constructing any simulation or contacting models. Create a world or choose Continue. Each world keeps its own seed, population, map size, cognition mode and model profiles. New worlds offer a cared egg opening by default; adult preview is an explicit development option.
+</div>
 
-Default API: http://127.0.0.1:1244/v1. Ground uses installed Qwen2.5-0.5B Q8_0; Sun uses Qwen3.5-0.8B Artemis Q5_K_M. On world entry, exact IDs are validated. The existing local CLI loads missing exact models for that default endpoint, preserving already loaded and unrelated models. Other endpoints use their server's loading behavior. There is no silent model or mock substitution. Mock development is an explicit new-world choice.
+![Fronglet v0.03 menu: a woodland island beside the world and model controls](reports/visuals/overhaul/v003-release-2026-11-30-1440x900/hub.png)
 
-Requirements: Windows x64, Godot 4.7.2 .NET, .NET 11 SDK/runtime, Bionic and the selected local models. Restore uses Godot's bundled packages. Engine, model weights, caches and personal settings/saves are not included in this repository or release.
+<p align="center"><sub>Actual v0.03 menu. Its island illustration is decorative artwork; see the live world below.</sub></p>
 
-Place the extracted Godot .NET folder inside this project for the launcher to discover it, or run `tools/Run-Fronglet.ps1 -GodotPath C:\Tools\Godot\Godot_console.exe` with your actual executable path. Use the main menu's Model Setups and Capacity lab before starting a large real-model world. Mock cognition is available as an explicit new-world choice.
+## A world with a memory
 
-## Saves and rollback
+Begin with one egg. Care for it, watch it hatch, and explore a world where each Frong has its own experiences. Conversations, local perception, relationships, and possessions give their choices a history.
 
-Use **Menu > Save/load > Save checkpoint** for a checkpoint. **Previous saves** lists up to three prior saves for this world, newest first. Restore preserves the exact current, potentially unsaved state and its profiles as the newest backup before replacing the world, and remains paused. This allows returning to the preserved current point from the same menu. Manual saves and autosaves share the three-backup rotation.
+| Small lives | Shared places | Local minds |
+| :--- | :--- | :--- |
+| Care, hatching, and juvenile growth. Emotions derived from experiences and needs. | Expand a seeded island. Gather timber and construct finite town halls and homes. | Independent memories on shared model weights. Queued conversations and weighted inference permits. |
 
-Worlds live under `%APPDATA%\Godot\app_userdata\Fronglet\worlds\<world-id>\world.sqlite`. Each has a separate backups folder. Writes are transactional. A corrupt selected backup is validated before touching the current database. The main menu's **Import previous single save** imports the old `saves\world.sqlite` without deleting or modifying it; repeated import finds the existing imported world.
+**Listen to their language.** Spoken words reuse saved sound seeds, giving the procedural meows a persistent vocabulary. Toggle translation to read the words behind the sounds.
 
-Autosave occurs after 60 simulated seconds, or after important gameplay changes with an eight-second coalescing interval. Menus/pause stop simulated time. Save and return / Save and exit explicitly persist current progress. Closing the native window now waits for a checkpoint, and leaves the world open if saving fails.
+**See what they believe.** A Frong can hear a report, see a body, or witness a death. Personal memories distinguish those sources; knowing something happened is different from knowing why.
 
-## Controls
+**Keep a moment.** Each world has its own model settings, checkpoints, and three prior save backups. Restoring a checkpoint preserves the current point so you can return to it.
 
-Only Menu remains at the top. Five bottom icons open:
+## Inside the prototype
 
-- Hourglass: pause and 1x / 2x / 4x speed; a day lasts six simulated minutes.
-- Tools: mark/unmark trees for timber, expand east/south, plots, translation and recenter.
-- Finger: hand pickup/drop or knife. Hold or drag a Frong/stone to lift; release falls with gravity. A stone crushes a Frong on actual landing. Knife wounds cause bleeding and distinct stabbed corpses.
-- Inventory: resource counts and stocked food offerings: apple, berries, mushroom, bread, raw fish, cooked fish and stew. Initial stock and obtainable meals vary; fishers/cooks supply fish meals.
-- Buildings: house, workshop and restaurant. Click a placed building with the hand to assign residents/jobs. Observer placement is unlimited; workshop recipes still consume finite creature/shared resources.
+![Actual live Fronglet world with small creatures, trees, water and open-roof buildings](reports/visuals/overhaul/after-1440x900/world-normal.png)
 
-Left-drag empty ground or middle-drag to pan; WASD also pans. Wheel zooms; Home recenters; Space pauses; F toggles food; Escape exits a tool or navigates menus; F3 shows diagnostics only with Developer mode enabled. Clicking outside a Frong deselects it. Select a relationship in Bonds to read personal memories and beliefs; enable Translation to reveal semantic text.
+<p align="center"><sub>Live world rendering in a controlled mock-cognition fixture, separate from the illustrated menu.</sub></p>
 
-The pause screen has exactly five actions: Return to world, Save/load, Settings, Save and return to main menu, Save and exit game. Settings groups gameplay, interface, audio and models/performance; Developer diagnostics appear only when enabled. Child menus and voice preview keep world speech and simulation paused.
+| Settings | Finite construction |
+| :---: | :---: |
+| ![Current categorized settings](reports/visuals/overhaul/v003-release-2026-11-30-1440x900/settings-3.png) | ![Controlled town hall completion](reports/visuals/overhaul/p5-settlement-2026-11-30-1440x900/04-completed-hall-inspector.png) |
+| Per-world profiles, editable prompts, and reusable model setups. | Timber delivery and timed construction; controlled completion fixture. |
 
-Designated trees can be harvested for timber. Axes improve cutting; workshops craft axes, weapons and fishing rods from actual inventory. Restaurant roles are fisher, cook or both; a combined employee alternates tasks. Assigned residents go home to sleep at night. Jobs and resource actions currently use simple engine rules with model work affordances, not a full emergent city economy. Autonomous angry combat remains planned.
+## Get started
 
-Frongs can also choose locally perceived unmarked trees and settlement goals. Autonomous town halls require 20 actual timber, timed construction, finite food donations and exactly three sleeping places; nearby houses require eight timber. Observer placement remains unlimited and separate. Construction progress, reservations and materials survive saves/rollback. Controlled hall/house completion is verified; longer spontaneous town progression remains unproven. See [settlements](docs/SETTLEMENTS.md).
+This is a **source prototype**, with the engine and model weights installed separately.
 
-## World and communication
+1. Install **Godot 4.7.2 .NET**, the **.NET 11 SDK/runtime**, **Bionic**, and your chosen local models on Windows x64.
+2. Download the [v0.03 source](https://github.com/saintXzero/Fronglet/archive/refs/tags/v0.03.zip), or clone this repository and check out `v0.03`.
+3. Extract the Godot .NET folder inside the project, keep Bionic's local API running, and open **Launch Fronglet.cmd**.
+4. Choose **Model Setups** and **Capacity lab** to check your exact configuration. Then create a world.
 
-Original rounded pixel trees, small eight-direction actors and open-roof rooms sit on a square plot island in a corner view. New worlds use varied clipped polygon lakes with matching collision; older saves retain legacy water geography. Terrain caches each chunk independently, rebuilding only changed chunks during expansion. The finite preview supports 64 loaded chunks.
+The default endpoint is `http://127.0.0.1:1244/v1`. Models, prompts, Thinking preferences, and limits are configurable. Mock cognition is also an explicit new-world option.
 
-Conversations include approaching, facing, queued alternating turns, audible presentation and comprehension intervals before departing. Each participant saves a subjective summary and relationship changes. Active sessions survive save/load. Original procedural meows use persistent per-world word seeds and individual voice traits; Translation reveals actual text. **Menu > Settings > Audio** controls volume and scoped preview.
+<details>
+<summary><strong>Engine installed elsewhere?</strong></summary>
 
-**Settings > Models & performance** exposes profiles/prompts, inference permits and named setup copies. Profiles retain endpoint, exact model IDs, sampling, output/reasoning allowances, client limits, timeout, context, Thinking and per-type caps inside each world and rollback snapshot. Named setups are independent reusable copies. Fresh preflight checks exact models before real play. Client settings do not silently reconfigure borrowed server instances or change Thinking preferences.
+Run the launcher with your actual Godot console executable:
 
-The main menu's **Capacity lab** tests a selected exact setup with disposable actors using Quick, Extended or 30–120-minute Soak workloads. Reports distinguish population, client HTTP, weighted inference permits and actual backend slots, preserve partial/unknown usage, and withhold recommendations when evidence is insufficient. Quick is a short sample, not sustained capacity. Thinking settings stay unchanged. Older paired/current-population probes remain under Developer diagnostics; the old 50-context API is explicit tooling only. See [laboratory contracts](docs/P4_MODEL_SETUPS_AND_LAB.md).
+```powershell
+./tools/Run-Fronglet.ps1 -GodotPath 'C:\Tools\Godot\Godot_console.exe'
+```
 
-Matching ground markers identify conversation groups; three dots mark a pending reply. Selected Frongs reveal their four-tile-wide hearing circle and eight-tile, 90-degree forward vision cone. **Bonds** shows each Frong's own alive/dead beliefs, reports, body sightings and witnessed proof. Death can provoke panic, a timid vibrato scream, local warnings and close body examination. Cause conclusions update causal emotions; a corpse alone cannot identify an attacker. These beliefs and investigations save and roll back with the world. See [perception and evidence rules](docs/PERCEPTION_AND_DEATH.md).
+The save menu opens before a world or model context is initialized. Existing worlds retain their own profiles. See the [player guide](docs/PLAY_GUIDE.md) for controls, care, model configuration, saves, and rollback.
 
-## Verification
+</details>
 
-Run `tools/Test-Fronglet.ps1` for core, mock runtime, hub, input/render/audio, save/rollback and keyboard/menu integration. Supply `-GodotPath` when the engine is outside the checkout. The aggregate runner is `dotnet run --project tests/Fronglet.Tests.csproj -- --coda-review`. Native captures and real backend tests are separate and use disposable worlds. Reproduction, advanced hierarchy, gates and speaking platforms remain future milestones. See [known issues](docs/KNOWN_ISSUES.md) and [latest results](reports/LATEST.md).
+## Where development stands
 
-## Extended autonomous update — 2026-11-28
+| Available in v0.03 | Still being developed |
+| :--- | :--- |
+| Egg care, exploration, queued conversations, local memories, and procedural voices. | More reliable small-model dialogue and less repetition. |
+| Personal possessions, work roles, finite harvesting, town halls, and houses. | Longer autonomous settlement progression and recovery. |
+| Saved model setups, preflight checks, capacity laboratory, and owned-model cleanup. | Sustained capacity, Thinking support, and long-run memory validation. |
+| Expandable worlds, checkpoints, and per-world settings. | Reproduction, advanced hierarchy, gates, speaking platforms, and autonomous combat. |
 
-The main menu now follows the owner's illustrated floating-island reference, with original menu art, functional save/continue controls, presets and a tabbed Settings window. Gameplay, camera, observation sensitivity, translation, voice limits/volume and decorative reduced motion apply to the actual world and save with it. Preferences edited before loading become new-world defaults under user data. The default day remains six minutes. Native window close now waits for a checkpoint; a save error leaves the world open and reports the failure.
+**Next: v0.04 — direct llama.cpp integration.** v0.03 continues to use Bionic. The migration is planned; no new stability or performance result is claimed.
 
-New worlds offer **one egg** by default. Click the egg to feed, clean, play and warm it. Seventy-five well-cared simulated seconds hatch one Ground juvenile; 180 adequately cared juvenile seconds grow it into an adult. Neglect stalls progress and can lose the egg. Adult preview remains available. Reproduction and introducing Sun descendants through the lifecycle are not implemented.
+<details>
+<summary><strong>Validation and practical limits</strong></summary>
 
-Names are small and appear within 100 screen pixels of the cursor; selected names may remain visible. Selected creatures have a silhouette outline. Eggs, juveniles, injuries, emotions and current speakers have distinct presentation. Representative actual renders are under reports/visuals/overhaul/.
+The v0.03 release checks passed **832 core checks**, **28 aggregate suites / 716 assertions**, native Godot integration, and compatibility checks on **84 copied world/backup databases**. Five real-model enter/leave cycles checked owned-instance cleanup.
 
-Emotions now come from persistent **causal appraisal episodes**: threat, loss, injustice, reward, novelty and certainty. Relationship, personality and current vulnerability affect appraisal; different components decay at different rates. Joy, fear, sadness, anger, curiosity and calm are derived views. Remembered risk, local food and visitation history score exploration proposals. Affinity, familiarity, curiosity, fear and travel effort rank social candidates. The LLM still chooses among validated affordances. Mind inspection explains causes and motivations. This is a bounded simulation model, not a claim of consciousness or general intelligence.
+These checks do not certify dialogue quality, a safe population on every PC, simultaneous GPU predictions, or long-term autonomous town completion. Use the capacity laboratory with your selected models; a Quick sample is not sustained-load evidence.
 
-Local perception recognizes significant nearby events, deaths, injuries, food, resources, items, conversations and observer interactions. Direct observation stays separate from attributed, uncertain reports. Important event deduplication survives saves. Easily frightened Frongs can scream once on a death discovery/witnessing: an original high-pitched vibrato cry using the existing voice limits and volume.
+Read the [release report](reports/2026-11-30-v003-release.md), [known issues](docs/KNOWN_ISSUES.md), and [latest development evidence](reports/LATEST.md).
 
-Each Frong owns a persistent, bounded inventory (six adult slots by default). Tools must be owned before equipping; stacks have category limits. Possessions remain on lootable corpses. Gifts, requests and direct barter validate quantities, range and capacity atomically; offers expire/cancel when participants become unavailable. The observer retains unlimited offerings and placement supplies. Shared stock is separate from personal possessions. Unassigned Frongs choose work through cognition rather than automatically being assigned every marked tree.
+</details>
 
-Conversations support joining, listening, leaving, approaching a free seat and addressing an individual or the group. Default active group cap is five; one speaker responds per turn, with priority for direct address and bounded selection. New arrivals do not receive pre-arrival dialogue. Sessions, listeners, topics, turns, causal memories and possessions persist through saves and rollback.
+## Build it with us
 
-Verification includes core, injected-transport and TCP-loopback protocol checks, real HTTP/model runs, native-close persistence, actual Godot input/audio/selection/egg-care/settings/developer integration, and rendered checks at three window sizes. See reports/LATEST.md for measured results and limits. The isolated ecosystem tests are invoked with tests/Fronglet.Tests.csproj -- --soak, --soak-final or --soak-policy; they measure physical simulation and real cognition without rendering/FPS.
+Fronglet is developed in small, reviewable changes. Original artwork and procedural audio give it its own identity; gameplay remains an evolving prototype.
 
-The updated interface uses an original generated item/icon atlas, native action glyphs, clear body typography, compact graphical palettes and soft drifting clouds behind the illustrated menu. Reduced motion freezes decorative menu/world movement. Settings > New creatures edits personality means, individual variation and starting hunger, energy and health; these defaults affect future individuals. Enable Developer mode to reveal a small DEV button beside the selected living Frong. It opens explicit trait/need edits and saves them; emotions remain derived from experience.
+[Contribution guide](CONTRIBUTING.md) · [Architecture](docs/ARCHITECTURE.md) · [Backend plan](docs/LLAMA_CPP_BACKEND_PROPOSAL.md) · [Report an issue](https://github.com/saintXzero/Fronglet/issues)
 
-Model setup exposes editable individual/conversation guidance and a thinking allowance in addition to the visible reply allowance. These are combined into the host's generation limit and constrained by observed context, rather than guaranteed separate hard limits. The fixed response contract and engine validation remain mandatory. The initial calm explanation no longer repeatedly primes safety talk. Leaving a world, changing profiles or exiting stops cognition and releases exact model instances loaded by this game process. Pre-existing Bionic models remain under the owner's control; game-created models also have a ten-minute idle fallback TTL.
-
-Each save now has a persistent word vocabulary: new words get consecutive IDs and unique sound seeds; repeated words reuse the same mew motif across sentences. Speakers keep their own timbre. The dictionary saves inside SQLite and exports to `frong-language.json` beside that world's database, including rollback/roll-forward. All words are voiced, replacing the old seven-syllable cap. Dialogue shows the last three outputs with speaker names, smoothly pushing earlier lines upward; its font scales with the Frongs and camera. See docs/VOCAL_LANGUAGE.md for the format and verified limits.
-
-The local 4B/9B setup passed a two-wave communication check with **Thinking off / Automatic**, using the official closed-thinking Qwen template through raw completions: four successful requests in 7.63 seconds. Thinking-on runs remain limited by the host's reasoning/time budget; old saved settings are not silently changed. See docs/MODEL_COMPATIBILITY.md for the evidence and per-profile setting.
-
-Opening a world now displays a curved green CRT terminal with scanlines, phosphor glow, grain and subtle flicker. It reports real API checks, existing/missing model instances, streamed loader output and gameplay-context readiness. Percentages are shown only when the loader reports them; other operations use a waiting indicator. Reduced motion disables the flicker. Failed startup offers cancellation/retry, model setup, returning to your worlds and an explicit **Use Thinking off and retry** action that saves this world's selected profiles. Restart a running game to load this update.
+Code rollback uses version tags and ordinary revert commits. In-game save rollback is separate. Contributor authorship is preserved in Git history.

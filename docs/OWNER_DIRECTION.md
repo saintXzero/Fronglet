@@ -46,3 +46,12 @@ The owner resumed after a usage reset and supplied two visual reference images: 
 ## Continued refinement — 2026-11-29
 
 The owner requested a persistent, learnable sound code: each normalized word receives a sequential ID and seed in its saved world's dictionary, then reuses a unique procedural motif across sentences and speakers. Export the mapping per save while retaining authoritative rollback snapshots. They also requested improved dialogue typography proportional to Frong size, three recent outputs and smooth upward reflow when another speaker replies. These additions preserve the ongoing GUI, personality and local-model work.
+## Vivi visual workflow — 2026-11-30
+
+The owner designated Vivi as the external visual agent. Sam prepares bounded briefs;
+the owner supplies screenshots and relays Vivi's generated assets and visual/coding
+recommendations. Sam implements and validates them. For the GitHub identity, pause
+after requesting the logo/banner until the owner returns the images. The README
+presentation is staged locally pending this handoff; do not claim it is published.
+See [Vivi's brief](VIVI_VISUAL_BRIEF.md). Documentation/branding does not bump the
+game version. v0.04 remains the direct llama.cpp migration.
