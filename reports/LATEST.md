@@ -1,3 +1,9 @@
+# P6 interface candidate — runtime acceptance pending
+
+2026-11-30 — Exact P5 baseline verified. P6 adds the five-action pause screen, child navigation, safe paused rollback, settings scope, preview isolation and native regression/capture fixtures. See [P6 implementation and limits](2026-11-30-coda-p6-interface.md). No C# build, native render, runtime or backend checks executed by Coda. Prior P5 evidence is unchanged; P2 semantics, Extended/Soak/Thinking, longer memory and live settlement progression remain open. No release bump or acceptance.
+
+---
+
 # P5 mechanics locally verified — longer live progression open
 
 2026-11-30 — Coda's three commits replay to the exact expected tree. Sam fixed two

@@ -4,6 +4,10 @@
 
 The model-aware dispatcher reserves a ready actual instance before charging weighted inference permits, skips saturated instances, bounds outstanding actor/request identities and separates queue age from admitted deadlines. A noncooperative task retains its reservation until it returns; failed shutdown drain prevents model release and world resume. Runtime bindings separate saved resource choices from unique owned aliases. Atomic per-session lease intent/receipts verify current-session cleanup and preserve borrowed or ambiguous prior-session instances. See [backend contracts](BACKEND_STABILITY.md), [presentation contracts](CONVERSATION_PRESENTATION.md) and [local validation](../reports/2026-11-30-coda-backend-stability-review.md). Older sections below describe the released foundation; the candidate is not a complete v0.03 release.
 
+## P6 interface candidate
+
+The shared five-action pause contract, scoped settings, save/restore transitions and native fixture routes are described in [P6 interface contracts](P6_INTERFACE.md). No migration or backend policy change. Runtime acceptance pending.
+
 ## Queued cognition in v0.02
 
 WorldSettings.Minds stores per-world CognitionTuning. A saved conversation-admission queue separates population from engaged speakers. CognitionScheduler uses a weighted InferencePermits gate: ordinary requests cost one; self review costs two. Queue ordering favors survival, ready responders and older routine eligibility. Existing per-profile HTTP admission remains independent of the global budget.

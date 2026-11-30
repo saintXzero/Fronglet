@@ -1,5 +1,8 @@
 # Known issues and remaining work
 
+- P6 interface source candidate is delivered but not yet accepted. See [P6 contracts](P6_INTERFACE.md). Native input/layout, numeric round-trip, paused rollback and world/hub exits still need actual Windows/Godot testing.
+
+
 - P5 construction mechanics pass local review after fixing exhausted-source house proposals and legitimate four-meal-visitor saves. **822 core checks** and **27 aggregate suites** pass. Real tiny models selected seven settlement goals and harvested 36 timber with zero unexplained delta, but neither hall completed in the 111-second sample. Longer autonomous completion, project recovery, wider stress and P2 dialogue quality remain open. See [P5 review](../reports/2026-11-30-coda-p5-runtime-review.md). P6 pause/settings navigation is next; no v0.03 release yet.
 
 - P4's six reviewed defects are fixed and locally verified. See [P4 acceptance](../reports/2026-11-30-coda-p4-acceptance-runtime-review.md): 778 core checks and native/live small tests pass. A 30-second 10+10 window accepts 130/139 decisions, below preset eligibility. Extended/Soak/Thinking-on and longer native memory behavior remain unverified. P2 dialogue semantics, P5 settlement and P6 remain open.
