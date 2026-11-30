@@ -5,6 +5,7 @@ using Fronglet.Simulation;
 using Fronglet.Persistence;
 using Fronglet.Audio;
 
+if(args.Length==1&&args[0]=="--p4-acceptance-review"){P4AcceptanceReview.Run();return;}
 if(args.Length>0&&args[0]=="--capacity-lab"){await CapacityLabRun.RunAsync(args);return;}
 if(args.Length==1&&args[0]=="--p4-review"){int count=0;await P4Checks.RunAsync((ok,label)=>{if(!ok)throw new Exception("FAIL "+label);count++;Console.WriteLine("PASS "+label);});Console.WriteLine("P4 CHECKS PASSED "+count);return;}
 if(args.Length==1&&args[0]=="--coda-review"){await CodaReviewChecks.RunAsync();return;}

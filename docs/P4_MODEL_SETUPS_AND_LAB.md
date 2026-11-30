@@ -1,6 +1,10 @@
 # P4 — model setups, preflight and capacity laboratory
 
-Candidate implementation; runtime acceptance pending. See Sam's P2 review for historical verified results, not current P4 evidence. No release/version change.
+Candidate implementation; acceptance repairs required. Sam verified compilation,
+685 core checks, existing native regressions, a small real Quick run and active
+hub-exit cleanup, but five recommendation probes and the native numeric default
+fail. See [P4 runtime review](../reports/2026-11-30-coda-p4-runtime-review.md).
+No release/version change or sustained-capacity claim.
 
 ## Setup and world lifecycle
 

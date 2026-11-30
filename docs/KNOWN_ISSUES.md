@@ -22,3 +22,14 @@
 - The six-Frong Thinking-on save reproduced three 4B timeouts and three 9B context-overflow responses. Thinking-off copies passed all six gameplay decisions (11 HTTP requests, 23.73 seconds). Startup now checks represented contexts before simulation and offers an explicit saved fast-mode retry. This is functional evidence, not a sustained population capacity result.
 - CRT percentages depend on what the Bionic CLI actually emits. Pre-existing instances and API-only startup may have no numeric load percentage; their stage and elapsed time remain visible. GPU placement is not inferred from the animation.
 - Qwen3.5-0.8B Artemis thinking also fails with larger context and a 4,096 combined generation ceiling; the upstream model card warns of reasoning loops. Increasing memory/context does not establish reliable thinking. Answer/reasoning allowances share one host generation ceiling. See docs/CONTEXT_AND_GPU_MEMORY.md; no forty-simultaneous-prediction capacity claim is made.
+# P4 review blockers — 2026-11-30
+
+- P4 is local candidate work, not accepted. Percentage-only recommendation gates
+  can tolerate context overflow/budget failures or repeated KV exhaustion. Empty
+  or incomplete backend observations can also qualify. Five new policy probes
+  fail; see reports/2026-11-30-coda-p4-runtime-review.md.
+- Capacity lab's native acceleration initializes at 1.25 instead of 1.0 because
+  Step changes after Value. The UI displays 1.3 and native reports record 1.25.
+- Existing 685 core checks and a small two-actor Quick run pass. Extended, 10+10,
+  Thinking-on and 30-minute Soak capacity remain unverified; P2 semantic quality,
+  P5 and P6 remain open. No new sustained or memory-leak conclusion.

@@ -1,3 +1,20 @@
+# P4 candidate — runtime baseline verified; repairs required
+
+2026-11-30 — Five Coda commits replay with exact expected tree. Build has zero
+warnings/errors; **685 core checks**, **38 P4 checks**, and the existing **22-suite /
+531-check aggregate** pass. Real one-Ground/one-Sun Quick completes all three stages
+with 20/20 accepted decisions; native active exit drains and preserves the borrowed
+4B instance/config. Setup CRUD and actual captures were checked.
+
+**P4 is not accepted:** five deterministic recommendation probes fail (capacity
+errors and missing profile observations), and native acceleration defaults to 1.25
+instead of 1.0. See [review, reproduction and limits](2026-11-30-coda-p4-runtime-review.md).
+Next: external Coda repair and runtime acceptance. No sustained capacity/Soak/
+Thinking/semantic claim. Main stays v0.02; no merge, remote write, release bump or
+owner configuration/save edits.
+
+---
+
 # P4 candidate implementation (Coda)
 
 2026-11-30. Added named setup store, disposable exact-profile preflight, shared capacity laboratory and coordinated hub cleanup. Candidate only: patch replay verified separately; compilation, native and real-model acceptance remain pending. See [P4 contracts and validation](../docs/P4_MODEL_SETUPS_AND_LAB.md). P2 semantic quality, P5 and P6 remain open. No version bump or owner save/config changes.
