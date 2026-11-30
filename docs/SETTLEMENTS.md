@@ -1,6 +1,15 @@
 # P5 settlement candidate — implementation contracts
 
-Status: authored, not compiled or executed by Coda. Native and live evidence must be collected by Sam before acceptance. No version bump.
+Status: mechanics locally verified by Sam after two acceptance repairs. 822 core
+checks, 27 aggregate suites, controlled hall/house completion, native captures and
+existing engine regressions pass. Real models choose goals and deliver timber;
+longer live completion remains open. See [Sam's runtime review](../reports/2026-11-30-coda-p5-runtime-review.md).
+No release/version bump. Coda's original authored contracts follow.
+
+Sam's repairs require an actual carried/local harvest source for both hall and
+house proposals, rechecked on apply. Snapshot construction-worker caps apply to
+construction goals; ordinary meal visitors are not workers. Four accepted meal
+goals can save/reload while an actual fourth builder remains invalid.
 
 ## Decisions and resources
 

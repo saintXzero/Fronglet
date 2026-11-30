@@ -1,3 +1,22 @@
+# P5 mechanics locally verified — longer live progression open
+
+2026-11-30 — Coda's three commits replay to the exact expected tree. Sam fixed two
+acceptance defects: exhausted-source house proposals and saves with four legitimate
+hall meal visitors. Builds clean; **822 core checks**, **27 suites / 706 assertions**,
+native P5 captures and existing engine integration pass. Funded hall/house completion,
+competing workers, bed/food limits and rollback verified in controlled tests.
+
+Real two-Ground/two-Sun review: seven settlement goals, 36 harvested timber, zero
+unexplained material delta, 95/96 accepted decisions. Neither hall completed in the
+111-second sample, so longer autonomous completion remains open. Cleanup and exact
+borrowed inventory preserved; 148 owner files hash-equal. See [runtime results and
+limits](2026-11-30-coda-p5-runtime-review.md).
+
+Next external Coda unit: **P6 interface/navigation**. P2 semantics and sustained
+capacity remain open. No release bump/tag, merge, remote write or owner changes.
+
+---
+
 # P5 candidate — settlement implementation, runtime pending
 
 2026-11-30 — Coda implementation against Sam's `073355b728e44d54a5d04a89478903592ce2bc97` baseline. Finite model-selected harvesting/construction, three-bed halls, additive persistence, native mock capture and optional real-model settlement workload authored. See [settlement contracts and acceptance limits](../docs/SETTLEMENTS.md). No C# compilation, native captures or backend evaluation executed by Coda. Prior P4 runtime evidence is unchanged. P2 semantics and P6 remain open. No release bump.

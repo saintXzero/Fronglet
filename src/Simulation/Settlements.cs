@@ -139,7 +139,7 @@ public sealed partial class SimulationWorld
         var tree=HasTimberRoom(f)?SelectHarvest(f):null;
         if(tree!=null)offers.Add(new("gather_tree",tree.Id,0,0,"Gather timber from a known nearby tree"));
         bool materialSource=f.PersonalInventory.Count("timber")>0||tree!=null;
-        if(f.HomeId==null&&halls.FirstOrDefault(CanBuildHouse) is {} anchor&&FindSite(f,anchor) is {} housing)
+        if(materialSource&&f.HomeId==null&&halls.FirstOrDefault(CanBuildHouse) is {} anchor&&FindSite(f,anchor) is {} housing)
             offers.Add(new("found_house",anchor.Id,housing.Anchor.X,housing.Anchor.Y,"Build a house near the occupied town hall (8 timber)"));
         if(materialSource&&f.HomeId==null&&CanFound(f.Position)&&FindSite(f,null) is {} founding)
             offers.Add(new("found_hall",Guid.Empty,founding.Anchor.X,founding.Anchor.Y,"Found a communal town hall (20 timber, three beds)"));
@@ -155,7 +155,7 @@ public sealed partial class SimulationWorld
         {
             case "found_hall":case "found_house":
                 bool house=offer.Action=="found_house";
-                if(f.HomeId!=null||!house&&f.PersonalInventory.Count("timber")==0&&SelectHarvest(f)==null||house&&(hall==null||!CanSee(f,hall.Center)||!CanBuildHouse(hall))||!house&&!CanFound(new Plot(offer.PlotX,offer.PlotY).Center))return false;
+                if(f.HomeId!=null||f.PersonalInventory.Count("timber")==0&&SelectHarvest(f)==null||house&&(hall==null||!CanSee(f,hall.Center)||!CanBuildHouse(hall))||!house&&!CanFound(new Plot(offer.PlotX,offer.PlotY).Center))return false;
                 var center=new Plot(offer.PlotX+1,offer.PlotY+1).Center;var access=new Plot(offer.PlotX+1,offer.PlotY+2);
                 if(!CanSee(f,center)||!LegalSite(offer.PlotX,offer.PlotY)||!Reachable(f.Position,access.Center)||house&&Vector2.DistanceSquared(center,hall!.Center)>HouseRadius*HouseRadius)return false;
                 target=Guid.NewGuid();_constructionSites.Add(new(target,house?hall!.Id:target,f.Id,house?"house":"town_hall",offer.PlotX,offer.PlotY,access.X,access.Y,0,0,"active",Time));TraceSettlement("site_reserved",f.Id,target,"timber",house?8:20);break;
@@ -300,7 +300,7 @@ public sealed partial class SimulationWorld
             bool valid=g.Action switch{"gather_tree"=>g.TreeId==g.TargetId,"found_hall" or "found_house" or "help_site"=>snapshot.Sites.Any(s=>s.Id==g.TargetId&&Active(s)),"eat_hall" or "join_hall"=>g.TreeId==null&&Buildings.Any(b=>b.Id==g.TargetId&&b.Kind=="town_hall"),"join_house"=>g.TreeId==null&&Buildings.Any(b=>b.Id==g.TargetId&&b.Kind=="house"&&b.SettlementId!=null),_=>false};
             if(!valid)throw new InvalidDataException("Unknown settlement target.");
         }
-        if(snapshot.Goals.GroupBy(g=>g.TargetId).Any(g=>snapshot.Sites.Any(s=>s.Id==g.Key)&&g.Count()>3)||Creatures.Any(f=>f.Action=="settle"&&!snapshot.Goals.Any(g=>g.ActorId==f.Id)))throw new InvalidDataException("Invalid settlement reservations.");
+        if(snapshot.Goals.Where(g=>g.Action is "found_hall" or "found_house" or "help_site").GroupBy(g=>g.TargetId).Any(g=>g.Count()>3)||Creatures.Any(f=>f.Action=="settle"&&!snapshot.Goals.Any(g=>g.ActorId==f.Id)))throw new InvalidDataException("Invalid settlement reservations.");
         var knowledge=snapshot.Knowledge??[];
         if(knowledge.Count>Creatures.Count||knowledge.Any(k=>k==null||k.Trees==null||k.Trees.Count>16||!Creatures.Any(f=>f.Id==k.ActorId)||k.Trees.Any(t=>t==null||t.TreeId==Guid.Empty||!float.IsFinite(t.X)||!float.IsFinite(t.Y)||!CanWalk(new(t.X,t.Y)))||k.Trees.Select(t=>t.TreeId).Distinct().Count()!=k.Trees.Count)||knowledge.Select(k=>k.ActorId).Distinct().Count()!=knowledge.Count)throw new InvalidDataException("Invalid remembered tree locations.");
         _constructionSites.Clear();_constructionSites.AddRange(snapshot.Sites);_settlementGoals.Clear();foreach(var g in snapshot.Goals)_settlementGoals.Add(g.ActorId,g);

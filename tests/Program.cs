@@ -5,6 +5,9 @@ using Fronglet.Simulation;
 using Fronglet.Persistence;
 using Fronglet.Audio;
 
+if(args.Length==1&&args[0]=="--p5-acceptance-review"){P5AcceptanceReview.Run();return;}
+if(args.Length==4&&args[0]=="--p5-live-review"){await P5LiveReview.RunAsync(args[1],args[2],int.Parse(args[3]));return;}
+
 if(args.Length==1&&args[0]=="--p5-review"){int count=0;P5SettlementChecks.Run((ok,label)=>{if(!ok)throw new Exception("FAIL "+label);count++;Console.WriteLine("PASS "+label);});Console.WriteLine("P5 CHECKS PASSED "+count);return;}
 if(args.Length==1&&args[0]=="--p4-acceptance-review"){P4AcceptanceReview.Run();return;}
 if(args.Length>0&&args[0]=="--capacity-lab"){await CapacityLabRun.RunAsync(args);return;}
@@ -208,6 +211,7 @@ var imported=WorldSnapshots.Restore(legacy);
 Check(imported.Creatures[0].Id==social.Creatures[0].Id && imported.CanWalk(imported.Creatures[0].Position) && imported.Creatures[0].Memories.SequenceEqual(social.Creatures[0].Memories),"legacy saves retain identity and memory while relocating invalid old positions");
 GameplayChecks.Run(Check);
 P5SettlementChecks.Run(Check);
+P5AcceptanceReview.Run(Check);
 MotionChecks.Run(Check);
 AwarenessChecks.Run(Check);
 await SocialCognitionChecks.RunAsync(Check);
