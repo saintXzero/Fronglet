@@ -37,6 +37,7 @@ public partial class PixelWorld : Node2D
     private Guid? _held;
     private double _ambienceTime;
     private readonly List<Vector2> _waterGlints=[];
+    private readonly Vector2[] _shadowPoints=new Vector2[12];
     private readonly record struct RenderItem(float Depth,Guid Id,Frong? Creature=null,WorldProp? Prop=null,BuildingState? Building=null,EggState? Egg=null,int BuildingPart=-1);
     private sealed class Pose(NVector position)
     {
@@ -265,11 +266,11 @@ public partial class PixelWorld : Node2D
     {
         uint hash=PlotTerrain.Hash(World.Settings.Seed,PlotTerrain.At(prop.Position).X,PlotTerrain.At(prop.Position).Y);int variant=(int)(hash%4);
         Shadow(anchor+new Vector2(5,1),prop.Kind=="tree"?new(22,8):new(9,3),height>0?.1f:.15f);
-        if(prop.Kind=="tree")
+        if(prop.Kind=="tree"&&World.DesignatedTrees.Contains(prop.Id))
         {
             var tile=PlotTerrain.At(prop.Position);Vector2 top=new(tile.X*20,tile.Y*20);
             var basePlot=Footprint(top,20,20);
-            if(World.DesignatedTrees.Contains(prop.Id))DrawClosed(basePlot,new Color("#f7c276"),2);
+            DrawClosed(basePlot,new Color("#f7c276"),2);
         }
         Vector2 size=prop.Kind=="tree"?new(46+(variant==1?3:0),62-(variant==2?4:0)):prop.Kind=="rock"?new(19,14):new(20,14);
         float sway=prop.Kind=="tree"?MathF.Sin((float)_ambienceTime*.8f+hash%91)*.6f:MathF.Sin((float)_ambienceTime+hash%43)*.25f;
@@ -383,7 +384,7 @@ public partial class PixelWorld : Node2D
     }
     private void Shadow(Vector2 p,Vector2 radius,float opacity)
     {
-        var points=new Vector2[12];for(int i=0;i<points.Length;i++)points[i]=p+new Vector2(MathF.Cos(i*Mathf.Tau/points.Length)*radius.X,MathF.Sin(i*Mathf.Tau/points.Length)*radius.Y);
-        DrawColoredPolygon(points,new Color(.04f,.12f,.08f,opacity));
+        for(int i=0;i<_shadowPoints.Length;i++)_shadowPoints[i]=p+new Vector2(MathF.Cos(i*Mathf.Tau/_shadowPoints.Length)*radius.X,MathF.Sin(i*Mathf.Tau/_shadowPoints.Length)*radius.Y);
+        DrawColoredPolygon(_shadowPoints,new Color(.04f,.12f,.08f,opacity));
     }
 }

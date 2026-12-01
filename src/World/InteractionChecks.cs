@@ -135,12 +135,18 @@ public partial class FrongletApp
             }
             finally {trackedMixer.StopAll();trackedMixer.QueueFree();}
             GD.Print("FRONGLET_TRACKED_AUDIO_SCOPE_OK");
-            _paused=false;await InteractionWait(.05);
-            _voices.StopAll();var screamId=Guid.NewGuid();_voices.Scream(screamId,_camera.Position);_voices.Scream(screamId,_camera.Position);
-            InteractionAssert(_voices.PendingVoices==1,"same frightened scream was queued twice");
-            for(int i=0;i<5;i++)_voices.Scream(Guid.NewGuid(),_camera.Position);
-            bool screamHeard=false;for(int i=0;i<12;i++){await InteractionWait(.025);screamHeard|=_voices.ActiveVoices>0;InteractionAssert(_voices.ActiveVoices<=3,"scream exceeded voice channel cap");}
-            _voices.StopAll();await InteractionWait(.2);InteractionAssert(screamHeard&&_voices.ActiveVoices==0&&_voices.PendingVoices==0,"scream playback or cancellation failed");
+            // Isolate the nonverbal mixer: live mock conversations can enqueue speech
+            // between StopAll and an assertion while the world is running.
+            _paused=true;var screamMixer=new Fronglet.Audio.FrongVoicePlayer{Volume=.5f,MaxVoices=3};AddChild(screamMixer);
+            try
+            {
+            screamMixer.StopAll();var screamId=Guid.NewGuid();screamMixer.Scream(screamId,_camera.Position);screamMixer.Scream(screamId,_camera.Position);
+            InteractionAssert(screamMixer.PendingVoices==1,"same frightened scream was queued twice");
+            for(int i=0;i<5;i++)screamMixer.Scream(Guid.NewGuid(),_camera.Position);
+            bool screamHeard=false;for(int i=0;i<40;i++){await InteractionWait(.025);screamHeard|=screamMixer.ActiveVoices>0;InteractionAssert(screamMixer.ActiveVoices<=3,"scream exceeded voice channel cap");}
+            screamMixer.StopAll();for(int i=0;i<40&&screamMixer.PendingVoices>0;i++)await InteractionWait(.025);InteractionAssert(screamHeard&&screamMixer.ActiveVoices==0&&screamMixer.PendingVoices==0,"scream playback or cancellation failed");
+            }
+            finally{screamMixer.StopAll();screamMixer.QueueFree();}
             GD.Print("FRONGLET_INTERACTION_SCREAM_OK vibrato=True deduplicated=True bounded=True cancellation=True");
             _paused=true;
             await CheckGameUiAsync();

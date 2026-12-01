@@ -21,6 +21,7 @@ public partial class FrongletApp
         _view.MeasureDrawing=false;draws.Sort();bytes.Sort();
         string prefix=OS.GetCmdlineUserArgs().Contains("--vivi-before")?"before":"after";
         string report=ProjectSettings.GlobalizePath("res://work/vivi-2026-12-01/render-"+prefix+"-"+DisplayServer.WindowGetSize().X+".json");
+        Directory.CreateDirectory(Path.GetDirectoryName(report)!);
         File.WriteAllText(report,JsonSerializer.Serialize(new{Seed=4317,Viewport=DisplayServer.WindowGetSize().ToString(),Camera=center.ToString(),Zoom=1.45,Frames=draws.Count,MedianCpuCanvasMs=draws[draws.Count/2],P95CpuCanvasMs=draws[(int)(draws.Count*.95)],MedianManagedBytes=bytes[bytes.Count/2],TerrainRebuiltChunks=_view.LastRebuiltChunks,TerrainCpuCanvasMs=_view.LastTerrainDrawMilliseconds,TerrainRefreshMs=_view.LastTerrainRefreshMilliseconds,Interpretation="Local native renderer CPU command recording and managed allocation sample; not GPU time or whole-frame FPS. Disposable matching seed/camera/world."},new JsonSerializerOptions{WriteIndented=true}));
         _world.Props.RemoveAll(p=>NVector.DistanceSquared(p.Position,center)<190*190);
         SettlementFixture.ArrangeFacingReview(_world,center);

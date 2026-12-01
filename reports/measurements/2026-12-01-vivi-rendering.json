@@ -1,0 +1,65 @@
+{
+  "scope": "Native Godot CPU canvas-command and managed-allocation samples, not FPS or GPU time. One 120-frame sample per variant and viewport. Seed 4317, same camera, zoom, sixteen mock actors.",
+  "samples": [
+    {
+      "before": {
+        "Seed": 4317,
+        "Viewport": "(1024, 768)",
+        "Camera": "<790, 490>",
+        "Zoom": 1.45,
+        "Frames": 120,
+        "MedianCpuCanvasMs": 1.2601,
+        "P95CpuCanvasMs": 1.4372,
+        "MedianManagedBytes": 50904,
+        "TerrainRebuiltChunks": 9,
+        "TerrainCpuCanvasMs": 26.8433,
+        "TerrainRefreshMs": 1.0988,
+        "Interpretation": "Local native renderer CPU command recording and managed allocation sample; not GPU time or whole-frame FPS. Disposable matching seed/camera/world."
+      },
+      "after": {
+        "Seed": 4317,
+        "Viewport": "(1024, 768)",
+        "Camera": "<790, 490>",
+        "Zoom": 1.45,
+        "Frames": 120,
+        "MedianCpuCanvasMs": 1.2361,
+        "P95CpuCanvasMs": 1.4491,
+        "MedianManagedBytes": 13768,
+        "TerrainRebuiltChunks": 9,
+        "TerrainCpuCanvasMs": 28.6612,
+        "TerrainRefreshMs": 1.1059,
+        "Interpretation": "Local native renderer CPU command recording and managed allocation sample; not GPU time or whole-frame FPS. Disposable matching seed/camera/world."
+      }
+    },
+    {
+      "before": {
+        "Seed": 4317,
+        "Viewport": "(1440, 900)",
+        "Camera": "<790, 490>",
+        "Zoom": 1.45,
+        "Frames": 120,
+        "MedianCpuCanvasMs": 1.2958,
+        "P95CpuCanvasMs": 1.4648,
+        "MedianManagedBytes": 50904,
+        "TerrainRebuiltChunks": 9,
+        "TerrainCpuCanvasMs": 27.080099999999998,
+        "TerrainRefreshMs": 1.1007,
+        "Interpretation": "Local native renderer CPU command recording and managed allocation sample; not GPU time or whole-frame FPS. Disposable matching seed/camera/world."
+      },
+      "after": {
+        "Seed": 4317,
+        "Viewport": "(1440, 900)",
+        "Camera": "<790, 490>",
+        "Zoom": 1.45,
+        "Frames": 120,
+        "MedianCpuCanvasMs": 1.2463,
+        "P95CpuCanvasMs": 1.5319,
+        "MedianManagedBytes": 13768,
+        "TerrainRebuiltChunks": 9,
+        "TerrainCpuCanvasMs": 29.3701,
+        "TerrainRefreshMs": 1.1453,
+        "Interpretation": "Local native renderer CPU command recording and managed allocation sample; not GPU time or whole-frame FPS. Disposable matching seed/camera/world."
+      }
+    }
+  ]
+}
