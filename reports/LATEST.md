@@ -16,8 +16,9 @@ sorting and compact settings are implemented in separate commits. Matched CPU
 render samples reduce managed drawing allocations; no FPS gain is claimed.
 See [evidence, measurements and limits](2026-12-01-vivi-visual-maintenance.md).
 The v0.03 tag remains unchanged; v0.03.1 identifies this maintenance build.
-**v0.04 remains reserved for direct llama.cpp.** GitHub's social-preview setting
-and release-page publication require separate authenticated-browser verification.
+**v0.04 remains reserved for direct llama.cpp.** The [public pre-release](https://github.com/saintXzero/Fronglet/releases/tag/v0.03.1)
+and repository social preview are now verified live; see the
+[publication receipt](2026-12-01-publication-receipt.md).
 
 ---
 
