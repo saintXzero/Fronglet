@@ -46,7 +46,7 @@ public partial class SettingsWindow : Window
         var close=GameUi.Button("×",Close);close.TooltipText="Close without applying changes";close.CustomMinimumSize=new(40,38);heading.AddChild(close);
         _pages=new TabContainer{SizeFlagsVertical=Control.SizeFlags.ExpandFill};_pages.AddThemeFontSizeOverride("font_size",16);layout.AddChild(_pages);
         var gameplay=Page("Gameplay");var graphics=Page("Graphics & interface");var audio=Page("Audio");var models=Page("Models & performance");var accessibility=graphics;var developer=Page("Developer");
-        foreach(var pair in new[]{(0,"world"),(1,"graphics"),(2,"audio"),(3,"cube"),(4,"accessibility")}){_pages.SetTabIcon(pair.Item1,GameIcons.Get(pair.Item2));_pages.SetTabIconMaxWidth(pair.Item1,20);}
+        foreach(var pair in new[]{(0,"world"),(1,"graphics"),(2,"audio"),(3,"cube"),(4,"accessibility")}){_pages.SetTabIcon(pair.Item1,GameIcons.Ui(pair.Item2));_pages.SetTabIconMaxWidth(pair.Item1,20);}
         var overview=new GridContainer{Columns=1,SizeFlagsHorizontal=Control.SizeFlags.ExpandFill};overview.AddThemeConstantOverride("h_separation",15);gameplay.AddChild(overview);
         var left=new VBoxContainer{SizeFlagsHorizontal=Control.SizeFlags.ExpandFill,CustomMinimumSize=new(360,0)};left.AddThemeConstantOverride("separation",15);var right=new VBoxContainer{SizeFlagsHorizontal=Control.SizeFlags.ExpandFill,CustomMinimumSize=new(360,0)};right.AddThemeConstantOverride("separation",15);overview.AddChild(left);overview.AddChild(right);frame.Resized+=()=>overview.Columns=frame.Size.X<1000?1:2;
         var simulation=Section(left,"Simulation");_speed=Slider(simulation,"Simulation speed",.25,4,.25,initial.Speed,v=>$"{v:0.00}×");
@@ -61,10 +61,21 @@ public partial class SettingsWindow : Window
         var language=Section(accessibility,"Language & conversation");_translation=new CheckBox{Text="Show semantic translations",ButtonPressed=initial.Translation};language.AddChild(_translation);Note(language,"Read the sentences behind the meows in conversation bubbles and memories.");
         var attention=Section(accessibility,"Player observation");_observation=Slider(attention,"Observation sensitivity",0,3,.05,initial.ObservationSensitivity,v=>$"{v:0.00}×");Note(attention,"Controls how strongly sustained player observation affects a Frong's discomfort. Zero disables this modifier.");
 
-        var minds=Section(models,"Independent minds · shared models");foreach(var profile in profiles){var label=GameUi.Label((profile.RegistryId=="ground-default"?"Ground Frongs":"Sun Frongs")+"\n"+profile.ApiModelId+"\n"+profile.Endpoint,14);label.AutowrapMode=TextServer.AutowrapMode.WordSmart;label.CustomMinimumSize=new(0,0);minds.AddChild(label);_profileLabels.Add(label);}
-        var actions=new VBoxContainer();actions.AddThemeConstantOverride("separation",8);minds.AddChild(actions);actions.AddChild(GameUi.Button("Edit models and prompts",openModels));_test=GameUi.Button("Test API connection",TestConnection);actions.AddChild(_test);_connection=GameUi.Label("Not tested in this settings session.",13,GameUi.Muted);_connection.AutowrapMode=TextServer.AutowrapMode.WordSmart;minds.AddChild(_connection);Note(minds,"A successful listing verifies these exact model identifiers are advertised. It does not measure loaded prediction capacity.");
-        if(namedSetups!=null)minds.AddChild(GameUi.Button("Named model setups",namedSetups));
-        if(mindLimits!=null)minds.AddChild(GameUi.Button("Inference permits and reflection",mindLimits));
+        var minds=Section(models,"Model assignments");
+        var cards=new GridContainer{Columns=2,SizeFlagsHorizontal=Control.SizeFlags.ExpandFill};cards.AddThemeConstantOverride("h_separation",12);cards.AddThemeConstantOverride("v_separation",12);minds.AddChild(cards);
+        foreach(var profile in profiles)
+        {
+            var card=GameUi.Panel(Vector2.Zero,Vector2.Zero,"#203c34");card.SizeFlagsHorizontal=Control.SizeFlags.ExpandFill;cards.AddChild(card);
+            var label=GameUi.Label((profile.RegistryId=="ground-default"?"Ground Frongs":"Sun Frongs")+"\n"+profile.ApiModelId+"\n"+profile.Endpoint,14);label.AutowrapMode=TextServer.AutowrapMode.WordSmart;label.CustomMinimumSize=new(0,0);card.AddChild(label);_profileLabels.Add(label);
+        }
+        var actions=new GridContainer{Columns=2,SizeFlagsHorizontal=Control.SizeFlags.ExpandFill};actions.AddThemeConstantOverride("h_separation",10);actions.AddThemeConstantOverride("v_separation",10);minds.AddChild(actions);
+        Button ModelAction(string text,string icon,Action action){var button=GameUi.Button(text,action);button.Icon=GameIcons.Ui(icon);button.IconAlignment=HorizontalAlignment.Left;button.ExpandIcon=true;button.AddThemeConstantOverride("icon_max_width",19);button.SizeFlagsHorizontal=Control.SizeFlags.ExpandFill;actions.AddChild(button);return button;}
+        ModelAction("Edit models and prompts","models",openModels);
+        if(namedSetups!=null)ModelAction("Named model setups","load",namedSetups);
+        if(mindLimits!=null)ModelAction("Inference permits and reflection","mind",mindLimits);
+        frame.Resized+=()=>{cards.Columns=frame.Size.X<860?1:2;actions.Columns=frame.Size.X<700?1:2;};
+        var connection=Section(models,"Connection check");_test=GameUi.Button("Test API connection",TestConnection);_test.Icon=GameIcons.Ui("focus");_test.ExpandIcon=true;_test.AddThemeConstantOverride("icon_max_width",18);_test.SizeFlagsHorizontal=Control.SizeFlags.ShrinkBegin;connection.AddChild(_test);
+        _connection=GameUi.Label("Not tested in this settings session.",13,GameUi.Muted);_connection.AutowrapMode=TextServer.AutowrapMode.WordSmart;connection.AddChild(_connection);Note(connection,"Checks that the exact models are advertised. This does not measure loaded prediction capacity.");
         Note(minds,"Use Capacity lab from the main menu for current capacity recommendations. Historical probes are diagnostics, not sustained capacity evidence.");
         if(historicalBenchmark!=null||historicalCalibration!=null){var diagnostics=Section(developer,"Historical diagnostic probes");if(historicalBenchmark!=null)diagnostics.AddChild(GameUi.Button("Communication probe",historicalBenchmark));if(historicalCalibration!=null)diagnostics.AddChild(GameUi.Button("Legacy paired calibration",historicalCalibration));}
         _cameraSummary=Summary(right,"Camera & observation","",1,"Camera settings");_voiceSummary=Summary(right,"Audio","",2,"Voices and volume");_languageSummary=Summary(right,"Language & conversation","",1,"Language and attention");_modelSummary=Summary(right,"Models",string.Join("\n",profiles.Select(p=>(p.RegistryId=="ground-default"?"Ground · ":"Sun · ")+p.ApiModelId)),3,"Models and connection");
@@ -81,7 +92,7 @@ public partial class SettingsWindow : Window
         var box=new VBoxContainer();box.AddThemeConstantOverride("separation",12);page.AddChild(box);box.AddChild(GameUi.Eyebrow(heading));box.AddChild(new HSeparator());return box;
     }
     private Label Summary(VBoxContainer parent,string heading,string value,int page,string buttonText)
-    {var box=Section(parent,heading);var text=GameUi.Label(value,13,GameUi.Muted);text.AutowrapMode=TextServer.AutowrapMode.WordSmart;box.AddChild(text);box.AddChild(GameUi.Button(buttonText,()=>SelectCategory(page)));return text;}
+    {var box=Section(parent,heading);var text=GameUi.Label(value,13,GameUi.Muted);text.AutowrapMode=TextServer.AutowrapMode.WordSmart;box.AddChild(text);var button=GameUi.Button(buttonText,()=>SelectCategory(page));button.SizeFlagsHorizontal=Control.SizeFlags.ShrinkBegin;button.CustomMinimumSize=new(180,36);box.AddChild(button);return text;}
     private void RefreshSummary(){_cameraSummary.Text=$"Zoom {SliderValue(_zoom):0.00}× · Observation {SliderValue(_observation):0.00}×";_voiceSummary.Text=$"{_voiceLimit.Value:0} voices · volume {SliderValue(_volume)*100:0}%";_languageSummary.Text=_translation.ButtonPressed?"Semantic translations are enabled.":"Semantic translations are hidden.";}
     private void Note(VBoxContainer box,string text){var note=GameUi.Label(text,13,GameUi.Muted);note.AutowrapMode=TextServer.AutowrapMode.WordSmart;note.CustomMinimumSize=new(0,0);box.AddChild(note);}
     private HBoxContainer Row(VBoxContainer box,string text)

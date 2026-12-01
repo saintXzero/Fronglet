@@ -4,12 +4,12 @@ namespace Fronglet.UI;
 /// <summary>One palette and control language for the in-world HUD and every embedded window.</summary>
 public static class GameUi
 {
-    public static readonly Color Ink=new("#283b35"),Cream=new("#f6ebca"),Muted=new("#a8bfac"),Gold=new("#dcb979"),Teal=new("#81b5a2");
+    public static readonly Color Ink=new("#12372f"),Cream=new("#f2e6b9"),Muted=new("#a8bfac"),Gold=new("#d9bc77"),Teal=new("#81b5a2");
     private static Font? _font,_displayFont;
     public static Font Font=>_font??=new SystemFont{FontNames=["Segoe UI","Arial"],FontWeight=550};
     public static Font DisplayFont=>_displayFont??=new SystemFont{FontNames=["Consolas","Courier New"],FontWeight=700,Antialiasing=TextServer.FontAntialiasing.None};
     public static StyleBoxFlat Surface(string color="#17382f",int margin=12,int radius=7,bool border=false)
-        =>new(){BgColor=new(color),BorderColor=new("#506d55"),BorderWidthLeft=border?1:0,BorderWidthRight=border?1:0,BorderWidthTop=border?1:0,BorderWidthBottom=border?1:0,CornerRadiusTopLeft=radius,CornerRadiusTopRight=radius,CornerRadiusBottomLeft=radius,CornerRadiusBottomRight=radius,CornerDetail=5,AntiAliasing=true,ShadowColor=new(.02f,.06f,.05f,.32f),ShadowSize=3,ShadowOffset=new(0,2),ContentMarginLeft=margin,ContentMarginRight=margin,ContentMarginTop=margin,ContentMarginBottom=margin};
+        =>new(){BgColor=new(color),BorderColor=new("#4e6854"),BorderWidthLeft=border?1:0,BorderWidthRight=border?1:0,BorderWidthTop=border?1:0,BorderWidthBottom=border?1:0,CornerRadiusTopLeft=radius,CornerRadiusTopRight=radius,CornerRadiusBottomLeft=radius,CornerRadiusBottomRight=radius,CornerDetail=5,AntiAliasing=true,ShadowColor=new(.02f,.06f,.05f,.32f),ShadowSize=3,ShadowOffset=new(0,2),ContentMarginLeft=margin,ContentMarginRight=margin,ContentMarginTop=margin,ContentMarginBottom=margin};
     public static StyleBoxFlat Box(string color="#17382f",int margin=12)=>Surface(color,margin,5,true);
     public static StyleBoxFlat FocusRing()=>new(){DrawCenter=false,BorderColor=Gold,BorderWidthLeft=2,BorderWidthRight=2,BorderWidthTop=2,BorderWidthBottom=2};
     public static Theme CreateTheme()
@@ -18,7 +18,7 @@ public static class GameUi
         foreach(string type in new[]{"Label","Button","LineEdit","TextEdit","OptionButton","CheckBox","RichTextLabel","TabContainer","PopupMenu","SpinBox"})
         {theme.SetColor("font_color",type,Cream);theme.SetColor("font_hover_color",type,new("#fff6dd"));theme.SetColor("font_focus_color",type,Cream);theme.SetColor("font_disabled_color",type,new("#71847a"));}
         foreach(string type in new[]{"Button","OptionButton"})
-        {theme.SetStylebox("normal",type,Box("#335247",9));theme.SetStylebox("hover",type,Box("#466a57",9));theme.SetStylebox("pressed",type,Box("#233d35",9));theme.SetStylebox("disabled",type,Box("#2b4138",9));theme.SetStylebox("focus",type,FocusRing());}
+        {theme.SetStylebox("normal",type,Box("#304f43",9));theme.SetStylebox("hover",type,Box("#466a57",9));theme.SetStylebox("pressed",type,Box("#233d35",9));theme.SetStylebox("disabled",type,Box("#2b4138",9));theme.SetStylebox("focus",type,FocusRing());}
         theme.SetStylebox("normal","LineEdit",Box("#152e2b",8));theme.SetStylebox("focus","LineEdit",Box("#1f3e34",8));theme.SetColor("caret_color","LineEdit",Gold);theme.SetColor("selection_color","LineEdit",new("#597c60"));
         theme.SetStylebox("normal","TextEdit",Surface("#102c27",10,5,true));theme.SetStylebox("focus","TextEdit",Surface("#16392f",10,5,true));theme.SetColor("caret_color","TextEdit",Gold);theme.SetColor("selection_color","TextEdit",new("#48694d"));theme.SetColor("background_color","TextEdit",new("#102c27"));
         theme.SetStylebox("panel","TabContainer",Box("#213d34",12));theme.SetStylebox("tab_selected","TabContainer",Box("#4b6650",10));theme.SetStylebox("tab_unselected","TabContainer",Box("#2b443b",10));
@@ -38,10 +38,10 @@ public static class GameUi
     public static Button Button(string text,Action action,bool light=false)
     {
         var button=new RetroButton{Text=text,CustomMinimumSize=new(0,38),MouseDefaultCursorShape=Control.CursorShape.PointingHand,FocusMode=Control.FocusModeEnum.None};
-        button.AddThemeStyleboxOverride("normal",Box(light?"#dfc58f":"#335247",9));button.AddThemeStyleboxOverride("hover",Box(light?"#f3dfae":"#466a57",9));button.AddThemeStyleboxOverride("pressed",Box(light?"#c3a773":"#233d35",9));
+        button.AddThemeStyleboxOverride("normal",Box(light?"#dfc58f":"#304f43",9));button.AddThemeStyleboxOverride("hover",Box(light?"#f3dfae":"#466a57",9));button.AddThemeStyleboxOverride("pressed",Box(light?"#c3a773":"#233d35",9));
         button.AddThemeColorOverride("font_color",light?Ink:Cream);button.AddThemeColorOverride("font_hover_color",light?Ink:Cream);button.AddThemeColorOverride("font_pressed_color",light?Ink:Cream);button.AddThemeColorOverride("font_focus_color",light?Ink:Cream);button.AddThemeFontOverride("font",Font);button.AddThemeFontSizeOverride("font_size",15);button.Pressed+=action;return button;
     }
-    public static PanelContainer Panel(Vector2 position,Vector2 size,string color="#233e36")
+    public static PanelContainer Panel(Vector2 position,Vector2 size,string color="#203c34")
     {var panel=new PanelContainer{Position=position,Size=size,Theme=CreateTheme()};panel.AddThemeStyleboxOverride("panel",Box(color));return panel;}
     public static Label Eyebrow(string text)=>Label(text.ToUpperInvariant(),12,Gold);
     private static Texture2D? _knob,_checked,_unchecked;

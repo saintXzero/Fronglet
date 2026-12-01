@@ -7,6 +7,8 @@ public static class GameIcons
     private static Texture2D? _atlas;
     private static readonly Dictionary<string,Texture2D> Cache=[];
     private static readonly string[] AtlasOrder=["apple","berries","mushroom","bread","raw_fish","cooked_fish","stew","timber","stone","axe","knife","fishing_rod","house","workshop","restaurant","inventory","time","tools","eye","settings","save","load","conversation","world"];
+    // Interface actions use one line weight; inventory keeps the illustrated item atlas.
+    public static Texture2D Ui(string kind)=>Get(kind switch{"settings"=>"ui-settings","save"=>"ui-save","load"=>"ui-load","world"=>"ui-world","time"=>"ui-time","tools"=>"ui-tools","inventory"=>"ui-inventory","buildings" or "house"=>"ui-house","lab"=>"ui-lab",_=>kind});
     public static Texture2D Get(string kind)
     {
         kind=kind switch{"buildings"=>"house","food"=>"apple","resources"=>"timber","weapon"=>"knife","models"=>"cube","new"=>"play","continue"=>"enter",_=>kind};
@@ -19,6 +21,15 @@ public static class GameIcons
         }
         string paths=kind switch
         {
+            "ui-settings"=>"<path d='m10 2 4 0 1 4 3 2 4-1 2 4-3 3v3l-4 1-2 4h-4l-1-4-3-2-4 1-2-4 3-3V7l4-1Z'/><circle cx='12' cy='12' r='3'/>",
+            "ui-save"=>"<path d='M4 3h13l4 4v14H3V3Zm3 0v7h10V3M7 21v-7h10v7'/>",
+            "ui-load"=>"<path d='M2 7V4h7l3 3h10v13H2Zm0 4h20'/>",
+            "ui-world"=>"<path d='m2 5 7-3 6 3 7-3v17l-7 3-6-3-7 3Zm7-3v17m6-14v17'/>",
+            "ui-time"=>"<path d='M5 2h14M5 22h14M7 2v5l5 5-5 5v5M17 2v5l-5 5 5 5v5'/>",
+            "ui-tools"=>"<path d='m4 3 17 17-2 2L2 5Zm9 1 5-2 4 4-2 5-5 2-4-4Z'/>",
+            "ui-inventory"=>"<rect x='4' y='6' width='16' height='16' rx='4'/><path d='M9 6V3h6v3M5 13h14M8 16v3m8-3v3'/>",
+            "ui-house"=>"<path d='m2 11 10-9 10 9M5 9v13h14V9M9 22v-8h6v8'/>",
+            "ui-lab"=>"<path d='M8 2h8M10 2v7l-7 10a2 2 0 0 0 2 3h14a2 2 0 0 0 2-3L14 9V2M6 16h12'/><circle cx='11' cy='18' r='1'/>",
             "hand"=>"<path d='M8 12V5a1.5 1.5 0 0 1 3 0v6-7a1.5 1.5 0 0 1 3 0v7-5a1.5 1.5 0 0 1 3 0v6-3a1.5 1.5 0 0 1 3 0v6c0 4-2.5 7-6.5 7H12c-2 0-3-1-4-2.5l-4-5a1.5 1.5 0 0 1 2-2Z'/>",
             "play"=>"<path d='m8 4 13 8-13 8Z' fill='#e4cd98' stroke='none'/>",
             "pause"=>"<path d='M8 5v14M16 5v14' stroke-width='3.4'/>",
@@ -62,5 +73,5 @@ public partial class ActionTile : Button
     public string Detail {get;set;}="";
     public bool Selected {get;set;}
     public override void _Ready(){CustomMinimumSize=new(116,100);FocusMode=FocusModeEnum.None;MouseDefaultCursorShape=CursorShape.PointingHand;TextureFilter=TextureFilterEnum.Linear;foreach(string state in new[]{"normal","hover","pressed"})AddThemeStyleboxOverride(state,GameUi.Surface(state=="normal"?"#1a3730":state=="hover"?"#2d5142":"#355b48",8,6));MouseEntered+=QueueRedraw;MouseExited+=QueueRedraw;}
-    public override void _Draw(){base._Draw();float lift=IsHovered()?-2:0;DrawTextureRect(GameIcons.Get(Glyph),new(new Vector2(Size.X/2-23,9+lift),new(46,46)),false);DrawString(GameUi.Font,new(5,Size.Y-24),Caption,HorizontalAlignment.Center,Size.X-10,14,GameUi.Cream);if(Detail.Length>0)DrawString(GameUi.Font,new(5,Size.Y-8),Detail,HorizontalAlignment.Center,Size.X-10,11,GameUi.Muted);if(Selected)DrawLine(new(12,Size.Y-2),new(Size.X-12,Size.Y-2),GameUi.Gold,3);}
+    public override void _Draw(){base._Draw();float lift=IsHovered()?-2:0;DrawTextureRect(GameIcons.Ui(Glyph),new(new Vector2(Size.X/2-23,9+lift),new(46,46)),false);DrawString(GameUi.Font,new(5,Size.Y-24),Caption,HorizontalAlignment.Center,Size.X-10,14,GameUi.Cream);if(Detail.Length>0)DrawString(GameUi.Font,new(5,Size.Y-8),Detail,HorizontalAlignment.Center,Size.X-10,11,GameUi.Muted);if(Selected)DrawLine(new(12,Size.Y-2),new(Size.X-12,Size.Y-2),GameUi.Gold,3);}
 }

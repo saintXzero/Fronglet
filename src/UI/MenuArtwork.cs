@@ -53,7 +53,7 @@ public partial class MenuNavButton : RetroButton
         foreach(var state in new[]{"normal","hover","pressed","disabled"}){var box=GameUi.Surface(state=="disabled"?"#24413620":Light?state=="hover"?"#f5dfaa":"#e8d09a":state=="hover"?"#355843":"#14382e00",10,8);box.ContentMarginLeft=71;AddThemeStyleboxOverride(state,box);}
         AddThemeColorOverride("font_color",Light?GameUi.Ink:GameUi.Cream);AddThemeColorOverride("font_hover_color",Light?GameUi.Ink:GameUi.Cream);AddThemeFontSizeOverride("font_size",22);AddThemeFontOverride("font",GameUi.Font);
     }
-    public override void _Draw(){base._Draw();float size=IconKind is "settings" or "load"?38:27;DrawTextureRect(GameIcons.Get(IconKind),new(new Vector2(31-size/2,(Size.Y-size)/2),new(size,size)),false,Disabled?new Color(.6f,.7f,.6f,.55f):Light?new Color(.2f,.3f,.24f):Colors.White);if(IsHovered()&&!Light)DrawLine(new(1,16),new(1,Size.Y-16),GameUi.Gold,2);}
+    public override void _Draw(){base._Draw();float size=27;DrawTextureRect(GameIcons.Ui(IconKind),new(new Vector2(31-size/2,(Size.Y-size)/2),new(size,size)),false,Disabled?new Color(.6f,.7f,.6f,.55f):Light?new Color(.2f,.3f,.24f):Colors.White);if(IsHovered()&&!Light)DrawLine(new(1,16),new(1,Size.Y-16),GameUi.Gold,2);}
 }
 public partial class WorldPresetButton : Button
 {
