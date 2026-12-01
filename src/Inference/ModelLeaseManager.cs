@@ -126,8 +126,11 @@ internal sealed class ModelLeaseManager : IDisposable
             var evidence=inventory.SingleOrDefault(i=>i.InstanceId==alias);
             if(evidence==null||evidence.ModelKey!=profile.ApiModelId)throw new InvalidOperationException("Exact new instance/resource could not be verified; unresolved load preserved.");
             Replace(intent with{State="owned",Evidence=evidence});
-            if(evidence.ContextLength is {} actualContext&&actualContext!=profile.ContextLength||evidence.ParallelPredictions is {} actualParallel&&actualParallel!=profile.RequestedBackendParallel)
-                throw new InvalidOperationException("New owned instance reports different load settings; startup refused, verified receipt retained for cleanup.");
+            // The host rounds context allocations up (for example 16000 -> 16128).
+            // The observed capacity remains authoritative; never accept less than requested
+            // or silently change backend parallelism. Keep the saved requested profile intact.
+            if(evidence.ContextLength is {} actualContext&&actualContext<profile.ContextLength||evidence.ParallelPredictions is {} actualParallel&&actualParallel!=profile.RequestedBackendParallel)
+                throw new InvalidOperationException($"Model load configuration differs: context {evidence.ContextLength?.ToString()??"unknown"}/{profile.ContextLength} requested, prediction slots {evidence.ParallelPredictions?.ToString()??"unknown"}/{profile.RequestedBackendParallel} requested. A smaller context or different slot count requires review. Verified receipt retained for cleanup.");
             lock(_sync)_bindings[Key(profile)]=new(profile.Endpoint,profile.ApiModelId,alias,true);
             added.Add(alias);progress?.Report(new("Ready",profile.ApiModelId,$"Isolated instance verified · context {evidence.ContextLength?.ToString()??"unknown"}, backend slots {evidence.ParallelPredictions?.ToString()??"unknown"}"));
         }

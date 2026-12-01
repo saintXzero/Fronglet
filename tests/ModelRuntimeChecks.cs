@@ -129,6 +129,16 @@ public static class ModelRuntimeChecks
             string fresh=(await recovered.EnsureLoadedAsync([gameModel],default)).Single();await recovered.ReleaseOwnedAsync(default);
             check(fresh!=crashedAlias&&crashControl.Unloaded.SequenceEqual(new[]{fresh})&&crashControl.Instances.ContainsKey("user-preloaded-4b"),"absent stale receipt does not block a verified fresh load or authorize stale cleanup");
         }
+        foreach(var config in new[]{(Context:16128,Slots:4,Allowed:true),(Context:15872,Slots:4,Allowed:false),(Context:16128,Slots:2,Allowed:false)})
+        {
+            var roundingControl=new FakeControl(){ReportedContext=config.Context,ReportedParallel=config.Slots};
+            using var roundingLease=new ModelLeaseManager(roundingControl,Path.Combine(leaseRoot,Guid.NewGuid().ToString("N")));
+            var requested=profile with{ApiModelId="rounded-context",ContextLength=16000,BackendParallelPredictions=4};
+            bool prepared=true;try{await roundingLease.EnsureLoadedAsync([requested],default);}catch(InvalidOperationException){prepared=false;}
+            check(prepared==config.Allowed&&requested.ContextLength==16000&&roundingLease.OwnedModelIds.Count==1,$"context normalization accepts sufficient capacity only and preserves cleanup receipt: {config.Context}/{config.Slots}");
+            await roundingLease.ReleaseOwnedAsync(default);
+            check(roundingControl.Instances.Count==0&&roundingControl.Unloaded.Count==1,"rounded or refused owned load is released by its exact verified receipt");
+        }
         check(LocalModelSetup.ParseInventory("{\"models\":[{\"key\":\"resource\",\"loaded_instances\":[{\"id\":\"alias\",\"config\":{\"context_length\":4096}}]}]}").Single()==new ModelInstanceEvidence("alias","resource",4096,null),"native instance parsing preserves exact resource identity and unknown slots");
 
         await using(var server=new SetupServer())
@@ -166,9 +176,11 @@ public static class ModelRuntimeChecks
         public int LoadCalls {get;private set;}
         public bool FailUnload {get;set;}
         public bool CancelAfterLoad {get;set;}
+        public int? ReportedContext {get;set;}
+        public int? ReportedParallel {get;set;}
         public FakeControl(params string[] preloaded){foreach(string id in preloaded)Instances[id]=new(id,id,2048,4);}
         public Task<IReadOnlyList<ModelInstanceEvidence>> InventoryAsync(CancellationToken token){token.ThrowIfCancellationRequested();return Task.FromResult<IReadOnlyList<ModelInstanceEvidence>>(Instances.Values.ToArray());}
-        public Task LoadAsync(ModelProfile profile,string identifier,CancellationToken token,IProgress<string>? output=null){token.ThrowIfCancellationRequested();LoadCalls++;Instances.Add(identifier,new(identifier,profile.ApiModelId,profile.ContextLength,profile.RequestedBackendParallel));output?.Report("Loading 50%");if(CancelAfterLoad)throw new OperationCanceledException("Fixture cancellation after the instance became visible.");return Task.CompletedTask;}
+        public Task LoadAsync(ModelProfile profile,string identifier,CancellationToken token,IProgress<string>? output=null){token.ThrowIfCancellationRequested();LoadCalls++;Instances.Add(identifier,new(identifier,profile.ApiModelId,ReportedContext??profile.ContextLength,ReportedParallel??profile.RequestedBackendParallel));output?.Report("Loading 50%");if(CancelAfterLoad)throw new OperationCanceledException("Fixture cancellation after the instance became visible.");return Task.CompletedTask;}
         public Task UnloadAsync(string identifier,CancellationToken token){token.ThrowIfCancellationRequested();if(FailUnload)throw new IOException("Test cleanup failure");Unloaded.Add(identifier);Instances.Remove(identifier);return Task.CompletedTask;}
     }
     private sealed class PromptTransport(string model,Func<int,string> visible) : HttpMessageHandler
