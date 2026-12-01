@@ -56,7 +56,7 @@ public partial class PixelWorld
         {
             if(!IsNameVisible(actor.Id,cursor)||!_poses.TryGetValue(actor.Id,out var pose))return;
             float height=pose.Lift?.Height??0;float head=actor.IsDead?(actor.DeathCause=="crushed"?7:12):actor.Action=="sleep"?17:26;
-            Vector2 anchor=ToScreen(new(pose.Position.X,pose.Position.Y))-new Vector2(0,head*LifeScale(actor)+height+5*inverseZoom);
+            Vector2 anchor=ToScreen(new(pose.Position.X,pose.Position.Y))+pose.RoomOffset-new Vector2(0,head*LifeScale(actor)+height+5*inverseZoom);
             if(!_nameText.TryGetValue(actor.Id,out var label)){string text=actor.Name.Length<=26?actor.Name:actor.Name[..24]+"..";label=(text,_smallNameFont.GetStringSize(text,fontSize:10).X);_nameText[actor.Id]=label;}
             float width=label.Width;var wanted=new Rect2(anchor-new Vector2(width/2+2,10)*inverseZoom,new Vector2(width+4,13)*inverseZoom);
             if(!PlaceOverhead(wanted,out var placed))return;
@@ -70,6 +70,7 @@ public partial class PixelWorld
     private void PrepareOverheadLayout()
     {
         _overheadOccupied.Clear();
+        foreach(var building in World.Buildings)if(building.Id==SelectedBuilding){var (_,sign,width)=RoomCaptionLayout(building);_overheadOccupied.Add(new Rect2(sign-new Vector2(width/2+4,11),new(width+8,15)).Grow(2));break;}
         foreach(var stack in _dialogue.Values)
         {
             var (anchor,fit)=SafeDialogueLayout(stack);

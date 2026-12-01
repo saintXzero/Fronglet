@@ -21,9 +21,15 @@ public static class SettlementFixture
     {
         if(world.Settings.Mode!="mock"||world.Creatures.Count<5)throw new ArgumentException("Crowded review requires an explicit mock fixture.");
         var members=world.Creatures.Take(5).ToArray();var session=new ConversationState(Guid.Parse("9826b4d2-972c-4c8c-82bc-ad2b2502acf7"),members[0].Id,members[1].Id,world.Time,center){Phase="talk",LastSpeakerId=members[1].Id,NextSpeakerId=members[2].Id};
+        foreach(var f in world.Creatures.Skip(5))f.Position=f.PreviousPosition=f.Target=center+new Vector2(500,500);
         for(int i=0;i<5;i++){var f=members[i];float angle=i*MathF.Tau/5;f.Position=f.PreviousPosition=f.Target=center+new Vector2(MathF.Cos(angle)*25,MathF.Sin(angle)*25);f.FacingDirection=Vector2.Normalize(center-f.Position);f.FaceTarget=center;if(i>=2)session.Participants.Add(f.Id);}
         foreach(var line in new[]{(members[0],"How are you feeling today?"),(members[1],"A little tired. Will you sit with me?"),(members[0],"Of course. What would help you rest?")})session.Lines.Add(new(line.Item1.Id,line.Item2,world.Time,Id:Guid.NewGuid()));
         session.PresentationId=session.Lines[1].Id;world.Conversations.Add(session);
+    }
+    public static void SleepHallReview(SimulationWorld world,BuildingState hall)
+    {
+        if(world.Settings.Mode!="mock"||hall.Kind!="town_hall"||hall.SleepingSlots.Any(id=>id==null))throw new ArgumentException("Sleep review requires a full disposable hall.");
+        for(int i=0;i<3;i++){var f=world.Creatures.Single(f=>f.Id==hall.SleepingSlots[i]);f.Position=f.PreviousPosition=f.Target=hall.Position+new Vector2(0,i*18);f.Action="sleep";f.FaceTarget=null;}
     }
     public static SimulationWorld Create(WorldSettings settings)
     {

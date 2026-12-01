@@ -37,6 +37,7 @@ public partial class FrongletApp
         InteractionAssert(await SaveCurrentAsync(),"Vivi fixture checkpoint");var identity=_world.Creatures.Select(f=>f.Id).ToArray();await OpenSessionAsync(_library.Load(_entry!.Id));_paused=true;_menu.Visible=false;Camera(hall.Center,3.2f);
         InteractionAssert(_world.Creatures.Select(f=>f.Id).SequenceEqual(identity)&&_world.Buildings.Single(b=>b.Id==hall.Id).SleepingSlots.Count(id=>id!=null)==3,"Vivi saved occupancy and identity");
         await CaptureVisualAsync("hall-after-reload");
+        SettlementFixture.SleepHallReview(_world,_world.Buildings.Single(b=>b.Id==hall.Id));_view.SelectedBuilding=hall.Id;await InteractionWait(.2);await CaptureVisualAsync("sleeping-town-hall");
         GD.Print("FRONGLET_VIVI_REVIEW_OK directions=8 full_hall=3 saved=True seed=4317 CPU_report="+report);GetTree().Quit();
     }
 }

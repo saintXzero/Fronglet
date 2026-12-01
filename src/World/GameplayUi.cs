@@ -182,7 +182,7 @@ public partial class FrongletApp
             _settlementDetails=GameUi.Label(HallDetails(b),15);_settlementDetails.AutowrapMode=TextServer.AutowrapMode.WordSmart;_inspectorContents.AddChild(_settlementDetails);
             AddWrapped("A shared shelter with three separate beds. Food is finite and donated from personal inventories.",13);
             var candidates=new OptionButton();var eligible=_world.Creatures.Where(f=>!f.IsDead).ToArray();foreach(var person in eligible)candidates.AddItem(person.Name);_inspectorContents.AddChild(candidates);
-            _inspectorContents.AddChild(GameUi.Button("Offer a free bed",()=>{if(candidates.Selected>=0&&!_world.AssignHouse(b.Id,eligible[candidates.Selected].Id))_status.Text="All three hall beds are occupied.";RebuildInspector();},true));return;
+            bool full=b.SleepingSlots.All(id=>id!=null);var offer=GameUi.Button(full?"All beds occupied":"Offer a free bed",()=>{if(candidates.Selected>=0&&!_world.AssignHouse(b.Id,eligible[candidates.Selected].Id))_status.Text="All three hall beds are occupied.";RebuildInspector();},true);offer.Disabled=full;_inspectorContents.AddChild(offer);return;
         }
         AddWrapped(b.Kind=="house"?"Resident: "+(_world.Creatures.Find(f=>f.Id==b.ResidentId)?.Name??"a place waiting for someone"):"At work: "+(b.WorkerIds.Count==0?"no one yet":string.Join(", ",b.WorkerIds.Select(id=>_world.Creatures.Find(f=>f.Id==id)?.Name))),14);
         var choices=new OptionButton();var people=_world.Creatures.Where(f=>!f.IsDead).ToArray();foreach(var person in people)choices.AddItem(person.Name);_inspectorContents.AddChild(choices);
@@ -225,7 +225,7 @@ public partial class FrongletApp
         if(f!=null){if(_needHealth!=null)_needHealth.Value=f.Health;if(_needFood!=null)_needFood.Value=100-f.Hunger;if(_needEnergy!=null)_needEnergy.Value=f.Energy;}
         _diagnostics.Text=$"FPS {Engine.GetFramesPerSecond()} · Day {_world.DayNumber} · {_world.ClockMinutes/60:00}:{_world.ClockMinutes%60:00}\n{_settings.Mode} · requests {_cognition?.Active??0} · queued {_cognition?.Pending??0}\n{_world.Chunks.Count} chunks · {_world.Terrain.Plots.Count} plots\nVoices {_voices.ActiveVoices}"+(_provider is LocalInferenceProvider live?$"\nLLM {live.Completed} completed · {live.Failed} failed · last decision {live.LastLatencyMs:0} ms · HTTP {(live.LastHttpLatencyMs?.ToString("0")??"unknown")} ms":"");
     }
-    internal static string BuildingCaption(string kind)=>kind=="town_hall"?"Town hall":char.ToUpperInvariant(kind[0])+kind[1..].Replace('_',' ');
+    internal static string BuildingCaption(string kind)=>kind switch{"town_hall"=>"Town hall","house"=>"House","workshop"=>"Workshop","restaurant"=>"Restaurant",_=>char.ToUpperInvariant(kind[0])+kind[1..].Replace('_',' ')};
     private string _bondSignature="";
     private void ShowModels(){if(MenuOperationBusy)return;var window=new ModelSettingsWindow();AttachSettingsChild(window);window.Initialize(_profiles,ApplyProfilesFromMenuAsync,_lifetime.Token,validateOnSave:false,openSetups:ShowWorldSetups);GameUi.Popup(window,new(900,690));}
     private BenchmarkWindow? _benchmarkWindow;

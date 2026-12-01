@@ -37,10 +37,11 @@ public partial class PixelWorld : Node2D
     private Guid? _held;
     private double _ambienceTime;
     private readonly List<Vector2> _waterGlints=[];
-    private readonly record struct RenderItem(float Depth,Guid Id,Frong? Creature=null,WorldProp? Prop=null,BuildingState? Building=null,EggState? Egg=null);
+    private readonly record struct RenderItem(float Depth,Guid Id,Frong? Creature=null,WorldProp? Prop=null,BuildingState? Building=null,EggState? Egg=null,int BuildingPart=-1);
     private sealed class Pose(NVector position)
     {
         public NVector Position=position;
+        public Vector2 RoomOffset;
         public float Walk,PeakHeight;
         public bool Moving,PendingStoneImpact;
         public int Direction=2;
@@ -172,7 +173,7 @@ public partial class PixelWorld : Node2D
     private Vector2 BodyPoint(Guid id,NVector fallback)
     {
         if(!_poses.TryGetValue(id,out var pose))return ToScreen(new(fallback.X,fallback.Y))-new Vector2(0,9);
-        return ToScreen(new(pose.Position.X,pose.Position.Y))-new Vector2(0,9+(pose.Lift?.Height??0));
+        return ToScreen(new(pose.Position.X,pose.Position.Y))+pose.RoomOffset-new Vector2(0,9+(pose.Lift?.Height??0));
     }
     public bool StartPickup(Guid id)
     {
@@ -223,16 +224,23 @@ public partial class PixelWorld : Node2D
         DrawConversationGround();
         _entities.Clear();
         foreach(var p in World.Props)if(_poses.TryGetValue(p.Id,out var pose))_entities.Add(new(pose.Lift?.Held==true?float.MaxValue:pose.Position.X+pose.Position.Y,p.Id,Prop:p));
-        foreach(var f in World.Creatures)if(_poses.TryGetValue(f.Id,out var pose))_entities.Add(new(pose.Lift?.Held==true?float.MaxValue:pose.Position.X+pose.Position.Y-(f.IsDead?.1f:0),f.Id,Creature:f));
-        foreach(var b in World.Buildings)_entities.Add(new(b.Position.X+b.Position.Y,b.Id,Building:b));
+        foreach(var f in World.Creatures)if(_poses.TryGetValue(f.Id,out var pose))
+        {var (depth,offset)=CreatureRoomPresentation(f,pose.Position.X+pose.Position.Y-(f.IsDead?.1f:0));pose.RoomOffset=pose.Lift==null?offset:Vector2.Zero;_entities.Add(new(pose.Lift?.Held==true?float.MaxValue:depth,f.Id,Creature:f));}
+        foreach(var b in World.Buildings)
+        {
+            float originDepth=b.Position.X+b.Position.Y-20;
+            _entities.Add(new(originDepth-1,b.Id,Building:b));
+            var pieces=RoomPieces(b.Kind);for(int i=0;i<pieces.Length;i++)_entities.Add(new(RoomPieceDepth(b,pieces[i]),b.Id,Building:b,BuildingPart:i));
+            _entities.Add(new(originDepth+b.WidthPlots*20+b.HeightPlots*20+.1f,b.Id,Building:b,BuildingPart:99));
+        }
         foreach(var egg in World.Eggs)_entities.Add(new(egg.Position.X+egg.Position.Y,egg.Id,Egg:egg));
         _entities.Sort((a,b)=>a.Depth.CompareTo(b.Depth));
         foreach(var entity in _entities)
         {
-            if(entity.Building is {} building){DrawBuilding(building);continue;}
+            if(entity.Building is {} building){DrawBuilding(building,entity.BuildingPart);continue;}
             if(entity.Egg is {} egg){DrawEgg(egg);continue;}
             var pose=_poses[entity.Id];Vector2 anchor=ToScreen(new(pose.Position.X,pose.Position.Y));float height=pose.Lift?.Height??0;
-            if(entity.Creature is {} f)DrawFrong(f,pose,anchor,height);else DrawProp(entity.Prop!,anchor,height);
+            if(entity.Creature is {} f)DrawFrong(f,pose,anchor+pose.RoomOffset,height);else DrawProp(entity.Prop!,anchor,height);
         }
         DrawAtmosphere();
         PrepareOverheadLayout();
@@ -332,8 +340,10 @@ public partial class PixelWorld : Node2D
     private static Vector2[] Footprint(Vector2 origin,float width,float height)=>[ToScreen(origin),ToScreen(origin+new Vector2(width,0)),ToScreen(origin+new Vector2(width,height)),ToScreen(origin+new Vector2(0,height))];
     private void DrawClosed(Vector2[] points,Color color,float width=1)
     {for(int i=0;i<points.Length;i++)DrawLine(points[i],points[(i+1)%points.Length],color,width);}
-    private void DrawBuilding(BuildingState building)
+    private void DrawBuilding(BuildingState building,int part)
     {
+        if(part>=0&&part<99){DrawRoomPiece(building,RoomPieces(building.Kind)[part]);return;}
+        if(part==99){DrawRoomFront(building);return;}
         Vector2 origin=new(building.Position.X-10,building.Position.Y-10);float w=building.WidthPlots*20,h=building.HeightPlots*20;
         Vector2[] floor=Footprint(origin,w,h);Vector2 up=new(0,-22);
         DrawColoredPolygon(floor.Select(p=>p+new Vector2(7,5)).ToArray(),new Color(.12f,.19f,.12f,.22f));
@@ -347,43 +357,7 @@ public partial class PixelWorld : Node2D
             float offset=i*h/(building.HeightPlots*3);DrawLine(ToScreen(origin+new Vector2(0,offset)),ToScreen(origin+new Vector2(w,offset)),new Color("#a8976b"));
         }
         DrawLine(floor[1]+up,floor[0]+up,new Color("#89724d"),3);DrawLine(floor[0]+up,floor[3]+up,new Color("#ab9164"),3);
-        Vector2 center=origin+new Vector2(w*.5f,h*.5f);
-        if(building.Kind=="house")
-        {
-            Furniture(origin+new Vector2(8,8),30,17,7,new Color("#8d704b"));DrawColoredPolygon(Footprint(origin+new Vector2(9,9),28,15),new Color("#77998a"));
-            DrawColoredPolygon(Footprint(origin+new Vector2(10,10),7,13),new Color("#e8dcb4"));Furniture(origin+new Vector2(w-15,h-17),10,10,10,new Color("#a78050"));
-        }
-        else if(building.Kind=="town_hall")
-        {
-            // Three separate visible sleeping pallets; food crates and communal table on the other side.
-            for(int bed=0;bed<3;bed++)
-            {
-                Vector2 at=origin+new Vector2(4,4+bed*18);Furniture(at,25,14,5,new Color("#9b7952"));
-                DrawColoredPolygon(Footprint(at+new Vector2(1,1),23,12),new Color(building.SleepingSlots[bed]!=null?"#80a99b":"#81917a"));
-                DrawColoredPolygon(Footprint(at+new Vector2(2,2),6,10),new Color("#e9dcb2"));
-            }
-            Furniture(origin+new Vector2(37,8),17,14,10,new Color("#987049"));
-            Furniture(origin+new Vector2(34,33),20,15,8,new Color("#bc9760"));
-            Vector2 plate=ToScreen(origin+new Vector2(44,40))-new Vector2(0,8);DrawRect(new(plate-new Vector2(3,2),new(6,4)),new Color("#e6d9ac"));
-            if(building.Stock.Any(kv=>ItemCatalog.IsFood(kv.Key)&&kv.Value>0))DrawCircle(plate,2,new Color("#b85c47"));
-        }
-        else if(building.Kind=="workshop")
-        {
-            Furniture(origin+new Vector2(7,9),w-14,13,11,new Color("#8d6843"));Vector2 anvil=ToScreen(center+new Vector2(8,6));
-            DrawRect(new(anvil-new Vector2(6,9),new(12,5)),new Color("#626b60"));DrawRect(new(anvil-new Vector2(3,5),new(6,5)),new Color("#4c594e"));
-            Vector2 tools=ToScreen(origin+new Vector2(24,14))-new Vector2(0,13);DrawLine(tools,tools+new Vector2(9,2),new Color("#ddc598"),2);DrawRect(new(tools-new Vector2(1,3),new(4,5)),new Color("#c2c8b2"));
-            Furniture(origin+new Vector2(8,h-18),12,11,7,new Color("#9b794c"));
-        }
-        else
-        {
-            Furniture(origin+new Vector2(7,8),24,13,13,new Color("#7e8370"));Vector2 stove=ToScreen(origin+new Vector2(19,14))-new Vector2(0,14);DrawCircle(stove,3,new Color("#424d43"));
-            Furniture(center+new Vector2(1,5),20,17,8,new Color("#ae8655"));Vector2 plate=ToScreen(center+new Vector2(10,13))-new Vector2(0,9);
-            DrawRect(new(plate-new Vector2(3,1),new(6,2)),new Color("#ecdfb4"));Furniture(origin+new Vector2(w-14,9),8,9,7,new Color("#947146"));
-        }
         InteriorDetail(building,origin,floor);
-        DrawLine(floor[1],floor[1].Lerp(floor[2],.7f),new Color("#9d825b"),3);DrawLine(floor[3],floor[3].Lerp(floor[2],.7f),new Color("#b49a6e"),3);
-        if(SelectedBuilding==building.Id)DrawClosed(floor,new Color("#f3df95"),2);
-        if(SelectedBuilding==building.Id){Vector2 sign=(floor[1]+floor[0])*.5f+new Vector2(0,-28);DrawString(ThemeDB.FallbackFont,sign-new Vector2(35,0),FrongletApp.BuildingCaption(building.Kind),HorizontalAlignment.Center,70,10,new Color("#fff0bd"));}
     }
     private void DrawConstructionSite(ConstructionSite site)
     {
