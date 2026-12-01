@@ -51,7 +51,7 @@ public partial class PlotChunkGround : Node2D
     private List<Plot> _tiles=[];
     private bool _grid;
     private Action<double>? _recordDraw;
-    private static readonly Color GrassDark=new("#60864d"),GrassLight=new("#86a75f");
+    private static readonly Color GrassDark=new("#577b47"),GrassLight=new("#91ac61");
     private static float Patch(int seed,float x,float y,int scale)
     {
         int xx=(int)MathF.Floor(x/scale),yy=(int)MathF.Floor(y/scale);float fx=x/scale-xx,fy=y/scale-yy;
@@ -68,29 +68,32 @@ public partial class PlotChunkGround : Node2D
         {
             Vector2 a=new(tile.X*20,tile.Y*20);Vector2[] ground=[a,a+new Vector2(20,0),a+new Vector2(20,20),a+new Vector2(0,20)];
             var corners=ground.Select(PixelWorld.ToScreen).ToArray();
-            if(!_world.Terrain.Plots.Contains(new(tile.X+1,tile.Y)))
-            {DrawColoredPolygon([corners[1],corners[2],corners[2]+new Vector2(0,11),corners[1]+new Vector2(0,11)],new Color("#4c5940"));DrawLine(corners[1]+new Vector2(0,4),corners[2]+new Vector2(0,4),new Color("#6d7150"),2);}
-            if(!_world.Terrain.Plots.Contains(new(tile.X,tile.Y+1)))
-            {DrawColoredPolygon([corners[2],corners[3],corners[3]+new Vector2(0,11),corners[2]+new Vector2(0,11)],new Color("#85784e"));DrawLine(corners[2]+new Vector2(0,5),corners[3]+new Vector2(0,5),new Color("#a08b59"));}
+            uint edgeHash=PlotTerrain.Hash(_world.Settings.Seed+821,tile.X,tile.Y);
+            if(!_world.Terrain.Plots.Contains(new(tile.X+1,tile.Y)))DrawIslandEdge(corners[1],corners[2],false,edgeHash);
+            if(!_world.Terrain.Plots.Contains(new(tile.X,tile.Y+1)))DrawIslandEdge(corners[2],corners[3],true,edgeHash);
             uint hash=PlotTerrain.Hash(_world.Settings.Seed,tile.X,tile.Y);
             float patch=Patch(_world.Settings.Seed,tile.X,tile.Y,7)*.65f+Patch(_world.Settings.Seed+19,tile.X,tile.Y,3)*.35f;
-            Color GroundColor(int x,int y)=>GrassDark.Lerp(GrassLight,Patch(_world.Settings.Seed,x,y,7)*.65f+Patch(_world.Settings.Seed+19,x,y,3)*.35f);
+            Color GroundColor(int x,int y)=>GrassDark.Lerp(GrassLight,Patch(_world.Settings.Seed,x,y,11)*.5f+Patch(_world.Settings.Seed+19,x,y,4)*.3f+Patch(_world.Settings.Seed+613,x,y,25)*.2f);
             Color grass=GroundColor(tile.X,tile.Y);
             DrawPolygon(corners,[grass,GroundColor(tile.X+1,tile.Y),GroundColor(tile.X+1,tile.Y+1),GroundColor(tile.X,tile.Y+1)]);
             var polygons=_world.Terrain.WaterPolygons(tile);
             foreach(var polygon in polygons)
             {
                 Vector2[] water=polygon.Select(p=>PixelWorld.ToScreen(new(p.X,p.Y))).ToArray();if(water.Length<3)continue;
-                DrawColoredPolygon(water,new Color("#397e8a").Lerp(new Color("#58999e"),Patch(91,tile.X,tile.Y,8)));
+                // Evaluate colors at shared world vertices, never per-tile constants.
+                // Neighboring clipped polygons therefore agree at every water seam.
+                var waterColors=new Color[polygon.Length];for(int i=0;i<polygon.Length;i++)waterColors[i]=new Color("#346b79").Lerp(new("#639fa0"),Patch(91,polygon[i].X/20,polygon[i].Y/20,8));
+                DrawPolygon(water,waterColors);
                 for(int i=0;i<polygon.Length;i++)
                 {
                     var p=polygon[i];var q=polygon[(i+1)%polygon.Length];
                     bool tileEdge=(p.X==q.X && (p.X==a.X || p.X==a.X+20)) || (p.Y==q.Y && (p.Y==a.Y || p.Y==a.Y+20));
                     if(!tileEdge)
                     {
-                        DrawLine(water[i]+new Vector2(0,1),water[(i+1)%water.Length]+new Vector2(0,1),new Color("#315f59"),2);
-                        DrawLine(water[i],water[(i+1)%water.Length],new Color("#bab986"),2);
-                        DrawLine(water[i]-new Vector2(0,1),water[(i+1)%water.Length]-new Vector2(0,1),new Color("#8eab70"));
+                        DrawLine(water[i]+new Vector2(0,2),water[(i+1)%water.Length]+new Vector2(0,2),new Color("#315c58"),3);
+                        DrawLine(water[i]+new Vector2(0,1),water[(i+1)%water.Length]+new Vector2(0,1),new Color("#8bb8ae"));
+                        DrawLine(water[i],water[(i+1)%water.Length],new Color("#c3ba8e"),2);
+                        DrawLine(water[i]-new Vector2(0,1),water[(i+1)%water.Length]-new Vector2(0,1),new Color("#95ad67"));
                     }
                 }
             }
@@ -99,7 +102,7 @@ public partial class PlotChunkGround : Node2D
                 Vector2 tuft=PixelWorld.ToScreen(a+new Vector2(4+hash%11,5+(hash/7)%9));
                 Color blade=grass.Lightened(.09f);DrawLine(tuft,tuft+new Vector2(0,-2),blade);DrawLine(tuft+new Vector2(2,0),tuft+new Vector2(3,-2),blade);
                 DrawRect(new(tuft+new Vector2(-4,2),new(3,1)),grass.Darkened(.04f));
-                if(patch>.55f&&hash%11==0)
+                if(patch>.48f&&hash%11==0)
                 {Color flower=hash%3==0?new("#cfab8c"):new("#e8d59a");DrawRect(new(tuft+new Vector2(0,-3),new(2,2)),flower);DrawRect(new(tuft+new Vector2(5,0),new(1,1)),flower);}
             }
             if(polygons.Length>0&&polygons.Length<3&&_world.Terrain.CanWalk(tile.Center)&&hash%5==0)
@@ -110,5 +113,16 @@ public partial class PlotChunkGround : Node2D
             if(_grid){Color edge=new(1,1,.8f,.2f);DrawLine(corners[0],corners[1],edge);DrawLine(corners[0],corners[3],edge);}
         }
         _recordDraw?.Invoke(Stopwatch.GetElapsedTime(start).TotalMilliseconds);
+    }
+    private void DrawIslandEdge(Vector2 a,Vector2 b,bool lit,uint hash)
+    {
+        // Cached decorative strata; the logical coastline and all collision stay unchanged.
+        Color soil=lit?new("#8c704d"):new("#5b6146"),deep=lit?new("#655640"):new("#3d4c3b");
+        Vector2 bottom=new(0,22);DrawPolygon([a,b,b+bottom,a+bottom],[soil,soil,deep,deep]);
+        DrawLine(a+new Vector2(0,3),b+new Vector2(0,3),lit?new("#a58a58"):new("#737b50"),3);
+        DrawLine(a,b,new Color("#8da45e"),2);
+        Vector2 seam=a.Lerp(b,.25f+(hash%5)*.1f);DrawLine(seam+new Vector2(0,7),seam+new Vector2(0,20),new Color(deep,.6f));
+        if(hash%3==0){Vector2 root=a.Lerp(b,.55f);DrawLine(root+new Vector2(0,2),root+new Vector2(2,13),new Color("#574b35"));DrawLine(root+new Vector2(2,9),root+new Vector2(5,12),new Color("#574b35"));}
+        if(hash%4==0)DrawLine(a.Lerp(b,.18f)+new Vector2(0,1),a.Lerp(b,.35f)+new Vector2(0,5),new Color("#66854b"),2);
     }
 }

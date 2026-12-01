@@ -7,6 +7,16 @@ namespace Fronglet.Simulation;
 /// Never invoked by normal world creation or the live evaluator.</summary>
 public static class SettlementFixture
 {
+    public static void ArrangeFacingReview(SimulationWorld world,Vector2 center)
+    {
+        if(world.Settings.Mode!="mock"||world.Creatures.Count!=16)throw new ArgumentException("Facing review requires an explicit sixteen-actor mock fixture.");
+        for(int i=0;i<16;i++)
+        {
+            var f=world.Creatures[i];int row=f.Species=="sun"?1:0,index=world.Creatures.Take(i).Count(x=>x.Species==f.Species);
+            var point=center+new Vector2((index-3.5f)*28,(row-.5f)*65);f.Position=f.PreviousPosition=f.Target=point;f.FaceTarget=null;
+            float angle=index*MathF.Tau/8;f.FacingDirection=new(MathF.Cos(angle),MathF.Sin(angle));
+        }
+    }
     public static SimulationWorld Create(WorldSettings settings)
     {
         if(settings.Mode!="mock"||settings.StartWithEgg||settings.InitialPopulation<2)throw new ArgumentException("Settlement fixture requires a disposable mock adult world.");

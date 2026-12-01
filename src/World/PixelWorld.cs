@@ -17,6 +17,9 @@ public partial class PixelWorld : Node2D
     public float InterpolationAlpha {get;set;}=1;
     public bool Animate {get;set;}=true;
     public bool ReducedMotion {get;set;}
+    public bool MeasureDrawing {get;set;}
+    public double LastEntityDrawMilliseconds {get;private set;}
+    public long LastEntityDrawAllocatedBytes {get;private set;}
     public double LastTerrainRefreshMilliseconds=>_floor?.LastRefreshMilliseconds??0;
     public double LastTerrainDrawMilliseconds=>_floor?.LastDrawMilliseconds??0;
     public int LastRebuiltChunks=>_floor?.LastRebuiltChunks??0;
@@ -195,6 +198,8 @@ public partial class PixelWorld : Node2D
     public override void _Draw()
     {
         if(_art.Count==0)return;
+        long reviewStart=MeasureDrawing?System.Diagnostics.Stopwatch.GetTimestamp():0;
+        long reviewBytes=MeasureDrawing?GC.GetAllocatedBytesForCurrentThread():0;
         DrawWaterAndSettlement();
         foreach(var mark in World.BloodMarks)
         {
@@ -245,6 +250,7 @@ public partial class PixelWorld : Node2D
             var p=GetGlobalMousePosition();var ground=ToGround(p);
             DrawArc(p,8,0,Mathf.Tau,24,World.CanWalk(new(ground.X,ground.Y))?new Color("#fff0ae"):new Color("#e78a6c"),1);
         }
+        if(MeasureDrawing){LastEntityDrawMilliseconds=System.Diagnostics.Stopwatch.GetElapsedTime(reviewStart).TotalMilliseconds;LastEntityDrawAllocatedBytes=GC.GetAllocatedBytesForCurrentThread()-reviewBytes;}
     }
     private void DrawProp(WorldProp prop,Vector2 anchor,float height)
     {
