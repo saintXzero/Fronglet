@@ -25,23 +25,37 @@ public partial class MenuBackdrop : Control
 }
 public partial class MenuIsland : Control
 {
-    private Texture2D? _hero;
-    public override void _Ready(){if(Godot.FileAccess.FileExists("res://assets/menu-island.png")){using var picture=Image.LoadFromFile("res://assets/menu-island.png");_hero=ImageTexture.CreateFromImage(picture);}TextureFilter=TextureFilterEnum.Nearest;QueueRedraw();}
-    public override void _ExitTree(){_hero?.Dispose();}
+    private Texture2D? _hero;private bool _branded;private ShaderMaterial? _edgeMaterial;
+    public override void _Ready(){string path=Godot.FileAccess.FileExists("res://assets/branding/fronglet-banner.png")?"res://assets/branding/fronglet-banner.png":"res://assets/menu-island.png";_branded=path.Contains("branding");if(Godot.FileAccess.FileExists(path)){using var picture=Image.LoadFromFile(path);_hero=ImageTexture.CreateFromImage(picture);}TextureFilter=TextureFilterEnum.Nearest;
+        if(_branded)
+        {
+            var shader=new Shader{Code="shader_type canvas_item; void fragment(){ vec4 c=texture(TEXTURE,UV); vec2 p=vec2((UV.x-0.425)/0.575,UV.y); float edge=smoothstep(0.0,0.035,p.x)*smoothstep(0.0,0.035,1.0-p.x)*smoothstep(0.0,0.035,p.y)*smoothstep(0.0,0.035,1.0-p.y); COLOR=c*vec4(1.0,1.0,1.0,edge); }"};
+            _edgeMaterial=new ShaderMaterial{Shader=shader};Material=_edgeMaterial;
+        }
+        var caption=GameUi.Label("Promotional illustration",10,GameUi.Muted);caption.Position=new(Size.X-165,Size.Y-14);caption.Size=new(155,14);caption.HorizontalAlignment=HorizontalAlignment.Right;AddChild(caption);QueueRedraw();}
+    public override void _ExitTree(){_hero?.Dispose();_edgeMaterial?.Shader.Dispose();_edgeMaterial?.Dispose();}
     public override void _Draw()
     {
         if(_hero==null){DrawColoredPolygon([new Vector2(70,280),new(480,85),new(900,280),new(480,500)],new Color("#60854c"));return;}
-        Vector2 imageSize=_hero.GetSize();float fit=Math.Min(Size.X/imageSize.X,Size.Y/imageSize.Y);Vector2 drawing=imageSize*fit;DrawTextureRect(_hero,new((Size-drawing)/2,drawing),false);
+        var region=_branded?new Rect2(1020,0,1380,800):new Rect2(Vector2.Zero,_hero.GetSize());
+        float fit=Math.Min(Size.X/region.Size.X,Size.Y/region.Size.Y);Vector2 drawing=region.Size*fit;DrawTextureRectRegion(_hero,new((Size-drawing)/2,drawing),region);
+
     }
 }
 public partial class MenuWordmark : Control
 {
+    private Texture2D? _logo;private Rect2 _region;
+    public override void _Ready()
+    {
+        TextureFilter=TextureFilterEnum.Nearest;using var image=Image.LoadFromFile("res://assets/branding/fronglet-logo.png");
+        _region=image.GetUsedRect();_logo=ImageTexture.CreateFromImage(image);QueueRedraw();
+    }
+    public override void _ExitTree(){_logo?.Dispose();}
     public override void _Draw()
     {
-        Color pine=new("#234b32"),edge=new("#95ac68"),leaf=new("#729a4c");var shape=new[]{new Vector2(12,54),new(135,54),new(145,41),new(187,41),new(200,54),new(323,54),new(332,65),new(332,127),new(320,139),new(14,139),new(3,127),new(3,66)};DrawColoredPolygon(shape,pine);DrawPolyline(shape.Concat(new[]{shape[0]}).ToArray(),edge,2);
-        foreach(var point in new[]{new Vector2(10,89),new(30,125),new(308,88),new(287,128)})DrawColoredPolygon([point,point+new Vector2(10,-16),point+new Vector2(25,-18),point+new Vector2(21,-2),point+new Vector2(8,5)],leaf);
-        Color fur=new("#f4d477"),shade=new("#b9934e");DrawRect(new(145,11,43,35),shade);DrawRect(new(140,16,53,27),fur);DrawRect(new(134,22,8,17),fur);DrawRect(new(192,22,8,17),fur);DrawRect(new(149,22,7,10),new Color("#fff4d1"));DrawRect(new(178,22,7,10),new Color("#fff4d1"));DrawRect(new(152,25,4,6),pine);DrawRect(new(178,25,4,6),pine);DrawRect(new(163,36,10,3),pine);DrawLine(new(122,12),new(115,5),edge,3);DrawLine(new(211,12),new(219,4),edge,3);
-        DrawString(GameUi.DisplayFont,new(22,114),"Fronglet",HorizontalAlignment.Center,290,49,GameUi.Cream);
+        if(_logo==null)return;
+        float fit=Math.Min((Size.X-16)/_region.Size.X,(Size.Y-24)/_region.Size.Y);var drawing=_region.Size*fit;
+        DrawTextureRectRegion(_logo,new((Size-drawing)/2,drawing),_region);
     }
 }
 public partial class MenuNavButton : RetroButton

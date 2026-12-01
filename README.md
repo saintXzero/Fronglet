@@ -1,6 +1,10 @@
 <div align="center">
 
-# Fronglet
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="assets/branding/fronglet-logo.png">
+  <source media="(prefers-color-scheme: light)" srcset="assets/branding/fronglet-logo-dark.png">
+  <img src="assets/branding/fronglet-logo-dark.png" alt="Fronglet" width="440">
+</picture>
 
 **A small beginning. An unwritten story.**
 
@@ -8,13 +12,13 @@ A local artificial-life sandbox about small creatures, shared memories, and the 
 
 [Get started](#get-started) · [Explore](#a-world-with-a-memory) · [Player guide](docs/PLAY_GUIDE.md) · [Contribute](CONTRIBUTING.md)
 
-**v0.03 prototype** &nbsp; / &nbsp; Windows &nbsp; / &nbsp; Godot .NET &nbsp; / &nbsp; Local models
+**v0.03.1 maintenance prototype** &nbsp; / &nbsp; Windows &nbsp; / &nbsp; Godot .NET &nbsp; / &nbsp; Local models
 
 </div>
 
-![Fronglet v0.03 menu: a woodland island beside the world and model controls](reports/visuals/overhaul/v003-release-2026-11-30-1440x900/hub.png)
+![Fronglet promotional illustration: a woodland island, an egg, and Ground and Sun companions](assets/branding/fronglet-banner.png)
 
-<p align="center"><sub>Actual v0.03 menu. Its island illustration is decorative artwork; see the live world below.</sub></p>
+<p align="center"><sub>Promotional illustration by Vivi. Actual live-world screenshots appear below.</sub></p>
 
 ## A world with a memory
 
@@ -32,13 +36,17 @@ Begin with one egg. Care for it, watch it hatch, and explore a world where each 
 
 ## Inside the prototype
 
-![Actual live Fronglet world with small creatures, trees, water and open-roof buildings](reports/visuals/overhaul/after-1440x900/world-normal.png)
+![Current Fronglet main menu with Vivi branding](reports/visuals/overhaul/vivi-after-2026-12-01-1440x900/hub.png)
+
+<p align="center"><sub>Actual menu capture; the island artwork inside it is promotional illustration.</sub></p>
+
+![Actual live Fronglet world with small creatures, trees, water and open-roof buildings](reports/visuals/overhaul/vivi-after-2026-12-01-1440x900/terrain-and-island.png)
 
 <p align="center"><sub>Live world rendering in a controlled mock-cognition fixture, separate from the illustrated menu.</sub></p>
 
 | Settings | Finite construction |
 | :---: | :---: |
-| ![Current categorized settings](reports/visuals/overhaul/v003-release-2026-11-30-1440x900/settings-3.png) | ![Controlled town hall completion](reports/visuals/overhaul/p5-settlement-2026-11-30-1440x900/04-completed-hall-inspector.png) |
+| ![Current categorized settings](reports/visuals/overhaul/vivi-after-2026-12-01-1440x900/settings-3.png) | ![Controlled town hall completion](reports/visuals/overhaul/vivi-after-2026-12-01-1440x900/full-town-hall.png) |
 | Per-world profiles, editable prompts, and reusable model setups. | Timber delivery and timed construction; controlled completion fixture. |
 
 ## Get started
@@ -46,7 +54,7 @@ Begin with one egg. Care for it, watch it hatch, and explore a world where each 
 This is a **source prototype**, with the engine and model weights installed separately.
 
 1. Install **Godot 4.7.2 .NET**, the **.NET 11 SDK/runtime**, **Bionic**, and your chosen local models on Windows x64.
-2. Download the [v0.03 source](https://github.com/saintXzero/Fronglet/archive/refs/tags/v0.03.zip), or clone this repository and check out `v0.03`.
+2. Download the [v0.03.1 source](https://github.com/saintXzero/Fronglet/archive/refs/tags/v0.03.1.zip), or clone this repository and check out `v0.03.1`.
 3. Extract the Godot .NET folder inside the project, keep Bionic's local API running, and open **Launch Fronglet.cmd**.
 4. Choose **Model Setups** and **Capacity lab** to check your exact configuration. Then create a world.
 
@@ -79,11 +87,11 @@ The save menu opens before a world or model context is initialized. Existing wor
 <details>
 <summary><strong>Validation and practical limits</strong></summary>
 
-The v0.03 release checks passed **832 core checks**, **28 aggregate suites / 716 assertions**, native Godot integration, and compatibility checks on **84 copied world/backup databases**. Five real-model enter/leave cycles checked owned-instance cleanup.
+The current maintenance checks passed **838 core checks**, **28 aggregate suites / 722 assertions**, native Godot integration, and compatibility checks on **86 copied world/backup databases**. Five real-model enter/leave cycles checked owned-instance cleanup.
 
 These checks do not certify dialogue quality, a safe population on every PC, simultaneous GPU predictions, or long-term autonomous town completion. Use the capacity laboratory with your selected models; a Quick sample is not sustained-load evidence.
 
-Read the [release report](reports/2026-11-30-v003-release.md), [known issues](docs/KNOWN_ISSUES.md), and [latest development evidence](reports/LATEST.md).
+Read the [release report](reports/2026-12-01-vivi-visual-maintenance.md), [known issues](docs/KNOWN_ISSUES.md), and [latest development evidence](reports/LATEST.md).
 
 </details>
 
