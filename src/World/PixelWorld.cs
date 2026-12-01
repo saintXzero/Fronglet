@@ -235,8 +235,9 @@ public partial class PixelWorld : Node2D
             if(entity.Creature is {} f)DrawFrong(f,pose,anchor,height);else DrawProp(entity.Prop!,anchor,height);
         }
         DrawAtmosphere();
-        DrawNearbyNames();
+        PrepareOverheadLayout();
         DrawConversationActivity();
+        DrawNearbyNames();
         DrawDialogue();
         if(BuildingPreviewKind!=null)
         {

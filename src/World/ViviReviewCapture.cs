@@ -25,6 +25,7 @@ public partial class FrongletApp
         _world.Props.RemoveAll(p=>NVector.DistanceSquared(p.Position,center)<190*190);
         SettlementFixture.ArrangeFacingReview(_world,center);
         _view.VerifyVisualOverhaul();_view.Selected=_world.Creatures[0].Id;Camera(center,2.4f);await InteractionWait(.2);await CaptureVisualAsync("eight-facing-directions");
+        SettlementFixture.ArrangeCrowdedReview(_world,center);_view.ReviewCursorProjected=PixelWorld.ToScreen(new(center.X,center.Y));_view.TranslationEnabled=true;Camera(center,2.4f);await InteractionWait(.3);await CaptureVisualAsync("crowded-conversation");
         // A real funded, completed hall with its three valid residents, saved and reloaded.
         var hallWorld=SettlementFixture.CreateWithHallGoal(settings with{InitialPopulation=4});
         for(int i=0;i<7200&&!hallWorld.Buildings.Any(b=>b.Kind=="town_hall");i++)hallWorld.Step(.05f);

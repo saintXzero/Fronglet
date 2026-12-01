@@ -3,7 +3,10 @@ using Fronglet.Simulation;
 namespace Fronglet.World;
 public partial class PixelWorld
 {
-    private static Color ConversationColor(Guid id)=>new Color(new[]{"#e4cc84","#8bcbb6","#dca591","#aebfe1"}[id.ToByteArray()[0]%4]);
+    private static readonly Color[] ConversationPalette=[new("#e4cc84"),new("#8bcbb6"),new("#dca591"),new("#aebfe1")];
+    private static Color ConversationColor(Guid id){Span<byte> key=stackalloc byte[16];id.TryWriteBytes(key);return ConversationPalette[key[0]%4];}
+    private readonly Vector2[] _conversationRing=new Vector2[25];
+    private readonly Vector2[] _visionShape=new Vector2[27];
     private Vector2 GroundPoint(Frong f)=>ToScreen(_poses.TryGetValue(f.Id,out var pose)?new(pose.Position.X,pose.Position.Y):new(f.Position.X,f.Position.Y));
     private void DrawConversationGround()
     {
@@ -12,9 +15,8 @@ public partial class PixelWorld
             var facing=World.PerceptionFacing(observer);
             float angle=Mathf.Atan2(facing.Y,facing.X);
             Vector2 Project(float direction,float radius)=>ToScreen(new(observer.Position.X+Mathf.Cos(direction)*radius,observer.Position.Y+Mathf.Sin(direction)*radius));
-            var arc=Enumerable.Range(0,25).Select(i=>Project(angle-Mathf.Pi/4+i*Mathf.Pi/48,SimulationWorld.VisionRadius)).ToArray();
-            var center=GroundPoint(observer);DrawColoredPolygon(new[]{center}.Concat(arc).ToArray(),new Color(.75f,.88f,.65f,.035f));
-            DrawPolyline(new[]{center}.Concat(arc).Append(center).ToArray(),new Color(.76f,.87f,.65f,.20f),.8f,true);
+            var center=GroundPoint(observer);_visionShape[0]=center;for(int i=0;i<25;i++)_visionShape[i+1]=Project(angle-Mathf.Pi/4+i*Mathf.Pi/48,SimulationWorld.VisionRadius);_visionShape[26]=center;
+            DrawColoredPolygon(_visionShape,new Color(.75f,.88f,.65f,.035f));DrawPolyline(_visionShape,new Color(.76f,.87f,.65f,.20f),.8f,true);
             for(int i=0;i<32;i+=2)DrawLine(Project(i*Mathf.Tau/32,SimulationWorld.HearingRadius),Project((i+1)*Mathf.Tau/32,SimulationWorld.HearingRadius),new Color(.65f,.85f,.9f,.45f),1,true);
         }
         foreach(var session in World.Conversations)
@@ -24,15 +26,18 @@ public partial class PixelWorld
             {
                 var f=World.Creatures.Find(f=>f.Id==id&&!f.IsDead&&!f.Held);if(f==null)continue;
                 var point=GroundPoint(f);DrawLine(center,point,new Color(color,.35f),1,true);
-                DrawPolyline(Enumerable.Range(0,25).Select(i=>point+new Vector2(Mathf.Cos(i*Mathf.Tau/24)*14,Mathf.Sin(i*Mathf.Tau/24)*6)).ToArray(),new Color(color,session.Joining.Contains(id)||session.Phase=="approach"?.4f:.85f),session.ActiveSpeakerId==id?2.8f:1.2f,true);
+                bool speaking=session.ActiveSpeakerId==id;for(int i=0;i<25;i++)_conversationRing[i]=point+new Vector2(Mathf.Cos(i*Mathf.Tau/24)*14,Mathf.Sin(i*Mathf.Tau/24)*6);
+                DrawPolyline(_conversationRing,new Color(color,session.Joining.Contains(id)||session.Phase=="approach"?.4f:.85f),speaking?2.8f:1.2f,true);
+                if(speaking){DrawColoredPolygon([point+new Vector2(-3,6),point+new Vector2(3,6),point+new Vector2(0,9)],color);}
             }
             DrawCircle(center,2,new Color(color,.8f));
         }
     }
     private void DrawConversationActivity()
     {
-        foreach(var actor in World.Creatures.Where(f=>!f.IsDead&&!f.Held))
+        foreach(var actor in World.Creatures)
         {
+            if(actor.IsDead||actor.Held)continue;
             var session=World.ConversationFor(actor.Id,false);
             bool speaking=session?.ActiveSpeakerId==actor.Id;
             bool waiting=session is {} group&&group.NextSpeakerId==actor.Id&&group.Phase=="talk"&&!group.Joining.Contains(actor.Id);
@@ -40,7 +45,10 @@ public partial class PixelWorld
             // Primary cognitive marker wins, but emotions remain independently inspectable.
             if(state is "idle" or "calm")continue;
             var p=GroundPoint(actor)-new Vector2(0,36*LifeScale(actor));
+            var wanted=new Rect2(p-new Vector2(8,6),new Vector2(16,12));if(!PlaceOverhead(wanted,out var placed))continue;
+            if(placed.Position!=wanted.Position)DrawLine(p+new Vector2(0,5),placed.GetCenter()+new Vector2(0,6),new Color("#d9bc7780"));p=placed.GetCenter();
             Color ink=new("#476047"),paper=new("#fff2ce"),gold=new("#c89b48");
+            if(speaking)DrawRect(new Rect2(p-new Vector2(8,6),new Vector2(16,12)),ConversationColor(session!.Id));
             DrawRect(new Rect2(p-new Vector2(7,5),new Vector2(14,10)),paper);
             void Pixel(float x,float y,float w=1,float h=1)=>DrawRect(new Rect2(p+new Vector2(x,y),new Vector2(w,h)),ink);
             switch(state)

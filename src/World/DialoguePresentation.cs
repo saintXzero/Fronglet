@@ -7,7 +7,7 @@ public partial class PixelWorld
 {
     public const int DialogueFontWorldSize=10;
     private sealed class DialogueEntry(ConversationLine line){public ConversationLine Line=line;public float Offset,Target,Height,Scale=1,Alpha;public bool? Translated;public string[] TextLines=[];}
-    private sealed class DialogueStack{public List<DialogueEntry> Entries=[];public Vector2 Anchor;public double LastSeen;}
+    private sealed class DialogueStack{public List<DialogueEntry> Entries=[];public Vector2 Anchor,FrameAnchor;public float FrameFit=1;public double LastSeen;}
     private readonly Dictionary<Guid,DialogueStack> _dialogue=[];
     public int VisibleDialogueBubbles=>_dialogue.Values.Sum(s=>s.Entries.Count);
     private void UpdateDialogue(double delta)
@@ -61,7 +61,7 @@ public partial class PixelWorld
     {
         foreach(var stack in _dialogue.Values)
         {
-        var (anchor,fit)=SafeDialogueLayout(stack);
+        var (anchor,fit)=(stack.FrameAnchor,stack.FrameFit);
         foreach(var entry in stack.Entries)
         {
             var speaker=World.Creatures.Find(f=>f.Id==entry.Line.SpeakerId);if(speaker==null)continue;

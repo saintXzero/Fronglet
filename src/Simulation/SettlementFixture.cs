@@ -17,6 +17,14 @@ public static class SettlementFixture
             float angle=index*MathF.Tau/8;f.FacingDirection=new(MathF.Cos(angle),MathF.Sin(angle));
         }
     }
+    public static void ArrangeCrowdedReview(SimulationWorld world,Vector2 center)
+    {
+        if(world.Settings.Mode!="mock"||world.Creatures.Count<5)throw new ArgumentException("Crowded review requires an explicit mock fixture.");
+        var members=world.Creatures.Take(5).ToArray();var session=new ConversationState(Guid.Parse("9826b4d2-972c-4c8c-82bc-ad2b2502acf7"),members[0].Id,members[1].Id,world.Time,center){Phase="talk",LastSpeakerId=members[1].Id,NextSpeakerId=members[2].Id};
+        for(int i=0;i<5;i++){var f=members[i];float angle=i*MathF.Tau/5;f.Position=f.PreviousPosition=f.Target=center+new Vector2(MathF.Cos(angle)*25,MathF.Sin(angle)*25);f.FacingDirection=Vector2.Normalize(center-f.Position);f.FaceTarget=center;if(i>=2)session.Participants.Add(f.Id);}
+        foreach(var line in new[]{(members[0],"How are you feeling today?"),(members[1],"A little tired. Will you sit with me?"),(members[0],"Of course. What would help you rest?")})session.Lines.Add(new(line.Item1.Id,line.Item2,world.Time,Id:Guid.NewGuid()));
+        session.PresentationId=session.Lines[1].Id;world.Conversations.Add(session);
+    }
     public static SimulationWorld Create(WorldSettings settings)
     {
         if(settings.Mode!="mock"||settings.StartWithEgg||settings.InitialPopulation<2)throw new ArgumentException("Settlement fixture requires a disposable mock adult world.");

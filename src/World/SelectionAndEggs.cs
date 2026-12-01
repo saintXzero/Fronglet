@@ -8,6 +8,9 @@ public partial class PixelWorld
     private const int OutlinePadding=2;
     private readonly Dictionary<Texture2D,Texture2D> _selectionOutlines=[];
     private readonly Dictionary<string,Texture2D> _eggArt=[];
+    private readonly List<Rect2> _overheadOccupied=[];
+    private readonly Dictionary<Guid,(string Text,float Width)> _nameText=[];
+    internal Vector2? ReviewCursorProjected {get;set;}
     private readonly SystemFont _smallNameFont=new(){FontNames=["Consolas","Courier New"],FontWeight=600,Antialiasing=TextServer.FontAntialiasing.None};
     private static float LifeScale(Frong f)=>f.LifeStage=="juvenile"?.78f:1;
 
@@ -40,19 +43,53 @@ public partial class PixelWorld
     }
     private void DrawNearbyNames()
     {
-        Vector2 cursor=GetGlobalMousePosition();float inverseZoom=1/Math.Max(.1f,GetGlobalTransformWithCanvas().Scale.X);
+        Vector2 cursor=ReviewCursorProjected??GetGlobalMousePosition();float inverseZoom=1/Math.Max(.1f,GetGlobalTransformWithCanvas().Scale.X);
+        // Selection wins a position before nearby labels; use persistent world order thereafter.
+        foreach(var actor in World.Creatures)if(actor.Id==Selected){DrawNearbyName(actor,cursor,inverseZoom);break;}
         foreach(var actor in World.Creatures)
         {
-            if(!IsNameVisible(actor.Id,cursor))continue;
-            if(!_poses.TryGetValue(actor.Id,out var pose))continue;
+            if(actor.Id==Selected)continue;
+            DrawNearbyName(actor,cursor,inverseZoom);
+        }
+    }
+    private void DrawNearbyName(Frong actor,Vector2 cursor,float inverseZoom)
+        {
+            if(!IsNameVisible(actor.Id,cursor)||!_poses.TryGetValue(actor.Id,out var pose))return;
             float height=pose.Lift?.Height??0;float head=actor.IsDead?(actor.DeathCause=="crushed"?7:12):actor.Action=="sleep"?17:26;
             Vector2 anchor=ToScreen(new(pose.Position.X,pose.Position.Y))-new Vector2(0,head*LifeScale(actor)+height+5*inverseZoom);
-            string text=actor.Name.Length<=26?actor.Name:actor.Name[..24]+"..";float width=_smallNameFont.GetStringSize(text,fontSize:10).X;
+            if(!_nameText.TryGetValue(actor.Id,out var label)){string text=actor.Name.Length<=26?actor.Name:actor.Name[..24]+"..";label=(text,_smallNameFont.GetStringSize(text,fontSize:10).X);_nameText[actor.Id]=label;}
+            float width=label.Width;var wanted=new Rect2(anchor-new Vector2(width/2+2,10)*inverseZoom,new Vector2(width+4,13)*inverseZoom);
+            if(!PlaceOverhead(wanted,out var placed))return;
+            Vector2 original=anchor;anchor=placed.Position+new Vector2(width/2+2,10)*inverseZoom;
+            if(original.DistanceSquaredTo(anchor)>36*inverseZoom*inverseZoom)DrawLine(original,anchor+new Vector2(0,3*inverseZoom),new Color("#d9bc7780"),inverseZoom);
             DrawSetTransform(anchor,0,Vector2.One*inverseZoom);
-            DrawString(_smallNameFont,new(-width/2+1,1),text,HorizontalAlignment.Left,-1,10,new Color("#263e33"));
-            DrawString(_smallNameFont,new(-width/2,0),text,HorizontalAlignment.Left,-1,10,new Color("#fff1c4"));
+            DrawString(_smallNameFont,new(-width/2+1,1),label.Text,HorizontalAlignment.Left,-1,10,new Color("#263e33"));
+            DrawString(_smallNameFont,new(-width/2,0),label.Text,HorizontalAlignment.Left,-1,10,new Color("#fff1c4"));
             DrawSetTransform(Vector2.Zero);
+    }
+    private void PrepareOverheadLayout()
+    {
+        _overheadOccupied.Clear();
+        foreach(var stack in _dialogue.Values)
+        {
+            var (anchor,fit)=SafeDialogueLayout(stack);
+            stack.FrameAnchor=anchor;stack.FrameFit=fit;
+            foreach(var entry in stack.Entries)_overheadOccupied.Add(new Rect2(anchor+new Vector2(-88*entry.Scale,entry.Offset-entry.Height*entry.Scale)*fit,new Vector2(176,entry.Height+6)*entry.Scale*fit).Grow(2));
         }
+    }
+    private bool PlaceOverhead(Rect2 wanted,out Rect2 placed)
+    {
+        float inverseZoom=1/Math.Max(.1f,GetGlobalTransformWithCanvas().Scale.X);
+        var inverse=GetViewport().GetCanvasTransform().AffineInverse();var viewport=GetViewportRect();var low=inverse*viewport.Position;var high=inverse*viewport.End;
+        for(int attempt=0;attempt<15;attempt++)
+        {
+            int column=attempt<5?0:attempt<10?-1:1,row=attempt%5;
+            var candidate=new Rect2(wanted.Position+new Vector2(column*(wanted.Size.X/inverseZoom+5),-row*15)*inverseZoom,wanted.Size);
+            if(candidate.Position.X<low.X+3||candidate.End.X>high.X-3||candidate.Position.Y<low.Y+3||candidate.End.Y>high.Y-3)continue;
+            bool overlaps=false;foreach(var occupied in _overheadOccupied)if(occupied.Intersects(candidate)){overlaps=true;break;}
+            if(overlaps)continue;placed=candidate;_overheadOccupied.Add(candidate.Grow(inverseZoom));return true;
+        }
+        placed=default;return false;
     }
     private string TranslatedSpeech(Frong speaker)
     {
@@ -99,7 +136,7 @@ public partial class PixelWorld
         if(stage>.75f&&egg.Health>0)DrawRect(new(anchor+new Vector2(12,-2),new(2,1)),new Color("#e6d5a6"));
     }
     private void DisposeSelectionArt()
-    {foreach(var texture in _selectionOutlines.Values)texture.Dispose();foreach(var texture in _eggArt.Values)texture.Dispose();_selectionOutlines.Clear();_eggArt.Clear();_smallNameFont.Dispose();}
+    {foreach(var texture in _selectionOutlines.Values)texture.Dispose();foreach(var texture in _eggArt.Values)texture.Dispose();_selectionOutlines.Clear();_eggArt.Clear();_nameText.Clear();_smallNameFont.Dispose();}
 
     /// <summary>Opt-in actual engine checks; normal play does not invoke this.</summary>
     public void VerifySelectionAndEggRendering()
@@ -118,6 +155,9 @@ public partial class PixelWorld
         Vector2 anchor=GlobalTransform*BodyPoint(actor.Id,actor.Position);var canvas=GetCanvasTransform();var inverse=canvas.AffineInverse();
         Require(IsNameVisible(actor.Id,inverse*(canvas*anchor+new Vector2(99,0)))&&!IsNameVisible(actor.Id,inverse*(canvas*anchor+new Vector2(101,0))),"name radius does not stay at 100 screen pixels");
         Selected=actor.Id;Require(IsNameVisible(actor.Id,inverse*(canvas*anchor+new Vector2(1000,0))),"selected name disappeared away from the cursor");Selected=selected;
+        _overheadOccupied.Clear();var center=inverse*(GetViewportRect().Size/2);var wanted=new Rect2(center,new Vector2(34,12));
+        for(int i=0;i<8;i++){Require(PlaceOverhead(wanted,out var placed),"crowded overhead label had no bounded placement");for(int j=0;j<_overheadOccupied.Count-1;j++)Require(!_overheadOccupied[j].Intersects(placed),"overhead labels overlap");}
+        _overheadOccupied.Clear();
         var original=World;
         try
         {
