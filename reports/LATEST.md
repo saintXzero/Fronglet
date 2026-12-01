@@ -1,3 +1,26 @@
+# v0.03.1 — startup repair and Vivi visual integration
+
+2026-12-01 — Fixed Bionic context normalization rejecting 16000 → 16128.
+Real 16000-context Thinking-off play accepted 23/23 decisions; five native
+enter/return cycles left zero owned models. Borrowed 4B configuration retained.
+838 core checks, 28 aggregate suites / 722 assertions, native interaction and
+both requested viewport/keyboard checks pass; 86 copied databases roundtrip.
+Two later visible exact-profile repetitions hit InvalidSpeech (one after a successful
+entry/return), so tiny-model readiness remains inconsistent. The CRT now retains
+the actual readiness failure category. See the report for both passes and failures.
+All 151 preserved owner files remain unchanged. No model prompt, scheduler,
+physics, navigation or save-schema change for decoration.
+
+Vivi branding, terrain/water/trees, bounded overhead label placement, room depth
+sorting and compact settings are implemented in separate commits. Matched CPU
+render samples reduce managed drawing allocations; no FPS gain is claimed.
+See [evidence, measurements and limits](2026-12-01-vivi-visual-maintenance.md).
+The v0.03 tag remains unchanged; v0.03.1 identifies this maintenance build.
+**v0.04 remains reserved for direct llama.cpp.** GitHub's social-preview setting
+and release-page publication require separate authenticated-browser verification.
+
+---
+
 # Fronglet v0.03 — release validation
 
 2026-11-30 — Owner authorized release after final testing. **832 core checks**,

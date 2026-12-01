@@ -48,10 +48,16 @@ The owner resumed after a usage reset and supplied two visual reference images: 
 The owner requested a persistent, learnable sound code: each normalized word receives a sequential ID and seed in its saved world's dictionary, then reuses a unique procedural motif across sentences and speakers. Export the mapping per save while retaining authoritative rollback snapshots. They also requested improved dialogue typography proportional to Frong size, three recent outputs and smooth upward reflow when another speaker replies. These additions preserve the ongoing GUI, personality and local-model work.
 ## Vivi visual workflow — 2026-11-30
 
-The owner designated Vivi as the external visual agent. Sam prepares bounded briefs;
-the owner supplies screenshots and relays Vivi's generated assets and visual/coding
-recommendations. Sam implements and validates them. For the GitHub identity, pause
-after requesting the logo/banner until the owner returns the images. The README
-presentation is staged locally pending this handoff; do not claim it is published.
-See [Vivi's brief](VIVI_VISUAL_BRIEF.md). Documentation/branding does not bump the
-game version. v0.04 remains the direct llama.cpp migration.
+The owner designated Vivi as the external visual agent. The owner supplies
+screenshots and relays Vivi's generated assets and visual/coding recommendations;
+Sam implements and validates them. The five branding images and P1–P5 handoff
+arrived on 2026-12-01, lifting the requested image wait. The owner asked Sam to
+work solo, repair new-game startup and verify real Bionic/LMS operation, then
+implement visual priorities incrementally without decorative simulation changes.
+The branding emblem does not create a new species. Source Frongs remain 23×26,
+trees 48×64, and logical plots 20×20. See [Vivi's brief](VIVI_VISUAL_BRIEF.md).
+
+Maintenance version v0.03.1 distinguishes this repair/presentation update without
+moving the v0.03 tag. **v0.04 remains the direct llama.cpp migration.** Existing
+owner configuration, model setups, saves, and borrowed loaded models must remain
+intact. Subsequent visual reviews continue through owner-supplied screenshots.

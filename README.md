@@ -89,7 +89,7 @@ The save menu opens before a world or model context is initialized. Existing wor
 
 The current maintenance checks passed **838 core checks**, **28 aggregate suites / 722 assertions**, native Godot integration, and compatibility checks on **86 copied world/backup databases**. Five real-model enter/leave cycles checked owned-instance cleanup.
 
-These checks do not certify dialogue quality, a safe population on every PC, simultaneous GPU predictions, or long-term autonomous town completion. Use the capacity laboratory with your selected models; a Quick sample is not sustained-load evidence.
+Tiny models can still fail readiness when they echo prompt scaffolding; invalid speech is rejected. These checks do not certify dialogue quality, a safe population on every PC, simultaneous GPU predictions, or long-term autonomous town completion. Use the capacity laboratory with your selected models; a Quick sample is not sustained-load evidence.
 
 Read the [release report](reports/2026-12-01-vivi-visual-maintenance.md), [known issues](docs/KNOWN_ISSUES.md), and [latest development evidence](reports/LATEST.md).
 

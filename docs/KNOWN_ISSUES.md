@@ -1,6 +1,15 @@
 # Known issues and remaining work
 
-## Current v0.03 release limits
+## Current v0.03.1 maintenance
+
+The new-game context-normalization failure is repaired and verified with real
+Bionic/LMS loads. Vivi's visual changes and save/UI regressions are verified;
+see [maintenance evidence](../reports/2026-12-01-vivi-visual-maintenance.md).
+Thinking-on loops and long-run capacity/quality remain separate open issues.
+The prepared social-preview image is not evidence that GitHub's repository
+social-preview setting has been applied. No standalone export is claimed.
+
+## v0.03 foundation limits
 
 - This is a Windows source/prototype release requiring Godot .NET, .NET 11, Bionic and local models. The direct llama.cpp switch is planned for v0.04.
 - General small-model dialogue quality, long-run memory and sustained/Thinking capacity remain unverified. Short samples are not safe population guarantees; invalid/stale decisions are rejected.

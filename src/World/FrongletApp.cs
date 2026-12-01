@@ -126,7 +126,7 @@ public partial class FrongletApp : Node2D
                 _worldBackendLock=BackendWorkloadLock.Acquire();
                 var exact=NamedModelSetup.From("World preflight",_profiles,_settings);var report=await Task.Run(()=>ModelPreflight.RunAsync(exact,progress,bootStop.Token));
                 try{string path=Path.Combine(BenchmarkDirectory,"preflight-"+Guid.NewGuid().ToString("N")+".json");await Task.Run(()=>ModelPreflight.WriteReport(path,report));}catch(Exception e){GD.PushWarning("Preflight report could not be saved: "+e.Message);}
-                bootStop.Token.ThrowIfCancellationRequested();if(!report.Passed)throw new InvalidOperationException(report.Stage+" · "+report.Error+" · "+report.Detail);
+                bootStop.Token.ThrowIfCancellationRequested();if(!report.Passed)throw new ModelResponseException(report.Error??"PreflightFailed",report.Stage,report.Detail??"Model readiness was not verified. Retry or review this world's model settings.");
                 var live=new LocalInferenceProvider(_profiles){RequireFullAllowance=true};await live.ValidateAsync(bootStop.Token);_provider=live;
             }
             else{_provider=new MockInferenceProvider();progress.Report(new("Mock","","Development cognition · no model or API loading"));}
@@ -140,7 +140,7 @@ public partial class FrongletApp : Node2D
         }
         catch(Exception error)
         {
-            string message=error is OperationCanceledException?"Model startup cancelled.":"Bionic unavailable: "+error.Message;
+            string message=error is OperationCanceledException?"Model startup cancelled.":error is ModelResponseException response?"Model readiness failed ("+response.Category+"): "+response.Message:"Model startup failed: "+error.Message;
             string? cleanup=await ReleaseWorldModelsAsync();if(cleanup!=null)message+=" | "+cleanup;
             _menuMode.Text=message;if(IsInstanceValid(boot))boot.Failed(message);GD.PushWarning(message);_enterButton.Text="Return to world";if(_smoke)GetTree().Quit(1);
         }

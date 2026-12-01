@@ -76,11 +76,13 @@ public partial class RetroButton : Button
 
 public partial class ToolbarIcon : Button
 {
+    private StyleBoxFlat? _activeSurface;
     public new string Icon {get;set;}="hand";public string Badge {get;set;}="";public bool Active {get;set;}
-    public override void _Ready(){CustomMinimumSize=new(70,64);FocusMode=FocusModeEnum.None;MouseDefaultCursorShape=CursorShape.PointingHand;TextureFilter=TextureFilterEnum.Linear;foreach(var state in new[]{"normal","hover","pressed"})AddThemeStyleboxOverride(state,GameUi.Surface(state=="normal"?"#112f2900":state=="hover"?"#365543":"#49634a",4,8));MouseEntered+=QueueRedraw;MouseExited+=QueueRedraw;}
+    public override void _Ready(){_activeSurface=GameUi.Surface("#355645",0,8);CustomMinimumSize=new(70,64);FocusMode=FocusModeEnum.None;MouseDefaultCursorShape=CursorShape.PointingHand;TextureFilter=TextureFilterEnum.Linear;foreach(var state in new[]{"normal","hover","pressed"})AddThemeStyleboxOverride(state,GameUi.Surface(state=="normal"?"#112f2900":state=="hover"?"#365543":"#49634a",4,8));MouseEntered+=QueueRedraw;MouseExited+=QueueRedraw;}
+    public override void _ExitTree(){_activeSurface?.Dispose();}
     public override void _Draw()
     {
-        base._Draw();if(Active)DrawStyleBox(GameUi.Surface("#355645",0,8),new(Vector2.Zero,Size));float iconSize=Icon=="hand"?34:43;Vector2 at=new((Size.X-iconSize)/2,Icon=="hand"?8:3);if(IsHovered())at.Y-=2;DrawTextureRect(GameIcons.Get(Icon),new(at,new(iconSize,iconSize)),false);
+        base._Draw();if(Active&&_activeSurface!=null)DrawStyleBox(_activeSurface,new(Vector2.Zero,Size));float iconSize=32;Vector2 at=new((Size.X-iconSize)/2,8);if(IsHovered())at.Y-=2;DrawTextureRect(GameIcons.Ui(Icon),new(at,new(iconSize,iconSize)),false);
         DrawString(GameUi.Font,new(0,Size.Y-7),Icon switch{"time"=>"Time","tools"=>"World","hand"=>"Hand","inventory"=>"Items",_=>"Build"},HorizontalAlignment.Center,Size.X,12,Active?GameUi.Cream:GameUi.Muted);
         if(Badge.Length>0)DrawString(GameUi.Font,new(Size.X-25,15),Badge,HorizontalAlignment.Center,23,11,GameUi.Gold);if(Active)DrawLine(new(Size.X/2-8,Size.Y-1),new(Size.X/2+8,Size.Y-1),GameUi.Gold,2);
     }
