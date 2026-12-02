@@ -34,6 +34,7 @@ if(args.Any(a=>a.StartsWith("--soak"))){await EcosystemRun.RunAsync(args.Contain
 
 int checks = 0;
 void Check(bool condition, string label) { if (!condition) throw new Exception("FAIL " + label); checks++; Console.WriteLine("PASS " + label); }
+await CreationPreviewChecks.RunAsync(Check);
 VocalLanguageChecks.Run(Check);
 FriendVisitChecks.Run(Check);
 await P4Checks.RunAsync(Check);

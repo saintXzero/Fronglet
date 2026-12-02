@@ -48,7 +48,7 @@ public partial class FrongletApp : Node2D
             _defaults=_settings;_defaultProfiles=_profiles;string preferencesPath=ProjectSettings.GlobalizePath("user://new-world-preferences.json");if(File.Exists(preferencesPath)){try{_defaults=WorldSettings.Load(preferencesPath);}catch(Exception e){GD.PushWarning("New world preferences ignored: "+e.Message);}}
             var args=OS.GetCmdlineUserArgs();bool interaction=args.Contains("--interaction-smoke");bool capture=args.Any(a=>a.StartsWith("--capture-"));
             bool backendReview=args.Contains("--backend-review-smoke");
-            bool p6World=args.Contains("--p6-menu-smoke")||args.Contains("--capture-p6"),p6Hub=args.Contains("--p6-hub-exit-smoke");
+            bool p6World=args.Contains("--p6-menu-smoke")||args.Contains("--capture-p6"),p6Hub=args.Contains("--p6-hub-exit-smoke")||args.Contains("--creation-hub-preview-check")||args.Contains("--creation-live-preview-check")||args.Contains("--creation-close-preview-check");
             _smoke=args.Contains("--smoke-test")||args.Contains("--live-smoke");bool bootLive=args.Contains("--boot-live-check")||args.Contains("--boot-recovery-check");bool fixture=_smoke||interaction||capture||args.Contains("--exit-smoke")||bootLive||backendReview||p6World||p6Hub;
             if(args.Contains("--smoke-test")||interaction||capture||args.Contains("--exit-smoke"))_settings=_settings with{Mode="mock",StartWithEgg=false};
             if(args.Contains("--capture-p5"))_settings=_settings with{Mode="mock",StartWithEgg=false,InitialPopulation=4,PopulationCap=4,GroundPopulationCap=4,SunPopulationCap=4,InitialChunkColumns=3,InitialChunkRows=3,Seed=4317,DayLengthSeconds=3600,AutosaveEnabled=false};
@@ -63,6 +63,7 @@ public partial class FrongletApp : Node2D
                 _p6FixtureRoot=ProjectSettings.GlobalizePath("res://work/p6-interface-"+Guid.NewGuid().ToString("N"));Directory.CreateDirectory(_p6FixtureRoot);
                 _settings=new WorldSettings{Mode="mock",StartWithEgg=false,InitialPopulation=2,PopulationCap=40,AutosaveEnabled=false,StartingHunger=11.37f,StartingEnergy=91.23f,StartingHealth=99.13f,SimulationSpeed=1.37f,ZoomSensitivity=1.13f,ObservationSensitivity=.87f,VoiceVolume=.437f,PersonalityDefaults=PersonalityDefaults.Standard with{Curiosity=.823f},Minds=new(){MeditationInterval=151.37f}};
                 _profiles=ModelConfigurationStore.NormalizeAndValidate([new(){RegistryId="ground-default",ApiModelId="p6-mock-ground",DisplayName="P6 mock Ground",MaxFrongs=40},new(){RegistryId="sun-default",ApiModelId="p6-mock-sun",DisplayName="P6 mock Sun",MaxFrongs=40}]);
+                if(args.Contains("--creation-live-preview-check")){_profiles=ModelConfigurationStore.Read(ProjectSettings.GlobalizePath("res://config"));_settings=_settings with{Mode="real"};}
                 _defaults=_settings;_defaultProfiles=_profiles;_setupStore=new(Path.Combine(_p6FixtureRoot,"setups"));GD.Print("FRONGLET_P6_FIXTURE_ROOT "+_p6FixtureRoot);
             }
             if(args.Contains("--p4-hub-smoke"))_setupStore=new(ProjectSettings.GlobalizePath("res://work/p4-hub-"+Guid.NewGuid().ToString("N")));
@@ -75,6 +76,7 @@ public partial class FrongletApp : Node2D
             _hub.UpdateDefaults(_defaults,_defaultProfiles);_hub.OpenSettings=ShowSettings;_hub.OpenModels=ShowNamedSetups;_hub.OpenCapacityLab=ShowCapacityLab;_hub.ExitRequested=RequestExit;_hub.SetupStore=SetupStore;
             await _hub.RefreshAsync();
             if(capture)await CaptureVisualAsync("hub");
+            if(args.Contains("--creation-hub-preview-check")||args.Contains("--creation-live-preview-check")||args.Contains("--creation-close-preview-check")){await CheckMainMenuChatPreviewAsync(args.Contains("--creation-live-preview-check"));return;}
             if(p6Hub){await RunP6HubCheckAsync();return;}
             if(args.Contains("--p4-hub-smoke")){await RunP4HubSmokeAsync();return;}
             if(args.Contains("--hub-smoke")){bool lazy=_world==null&&_entry==null&&!_modelReady&&_hub.Visible;GD.Print("FRONGLET_HUB_"+(lazy?"OK":"FAILED")+" world_loaded=False");GetTree().Quit(lazy?0:1);return;}

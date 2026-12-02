@@ -76,7 +76,9 @@ public partial class FrongletApp
     private async Task CheckNewWorldTransitionAsync()
     {
         var pending=new TaskCompletionSource<bool>(TaskCreationOptions.RunContinuationsAsynchronously);bool hiddenAtCallback=false;
-        var creation=new Fronglet.UI.CreateWorldWindow();AddChild(creation);creation.Initialize(_settings,_profiles,_=>{hiddenAtCallback=!creation.Visible;return pending.Task;},_lifetime.Token);Fronglet.UI.GameUi.Popup(creation,new(740,730));await InteractionWait(.03);
+        var creation=new Fronglet.UI.CreateWorldWindow();AddChild(creation);creation.Initialize(_settings,_profiles,_=>{hiddenAtCallback=!creation.Visible;return pending.Task;},_lifetime.Token,worldSetups:new Fronglet.Persistence.WorldCreationSetupStore(Path.Combine(_library.RootDirectory,".creation-ui-setups")));Fronglet.UI.GameUi.Popup(creation,new(1000,780));await InteractionWait(.03);
+        await CheckCreationTabsAsync(creation);
+        if(OS.GetCmdlineUserArgs().Contains("--creation-ui-capture"))await CaptureVisualAsync("new-world");
         var begin=creation.FindChildren("*","Button",true,false).Cast<Button>().Single(b=>b.Text=="Create world");begin.EmitSignal(Button.SignalName.Pressed);
         InteractionAssert(hiddenAtCallback&&!creation.Visible,"new-world native window remained over model startup while its callback was pending");
         pending.SetException(new IOException("Creation failure fixture"));await InteractionWait(.06);

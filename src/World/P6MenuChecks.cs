@@ -68,9 +68,9 @@ public partial class FrongletApp
         InteractionAssert(heard&&_voices.ActiveWorldAudibleVoices==0&&_world.Time==time&&speech.PresentationId==playback&&speech.PresentationElapsed==elapsed&&_world.Language.Count==words,"P6 preview leaked into paused world or vocabulary");
         P6Escape(preview);await P6Until(()=>!IsInstanceValid(preview),"P6 preview escape failed");
         for(int tab=0;tab<4;tab++){settings.SelectCategory(tab);if(capture)await CaptureVisualAsync("settings-"+tab);}
-        settings.SelectCategory(0);P6Click(settings,"Personality and starting needs");await InteractionWait(.05);
+        settings.SelectCategory(0);P6Click(settings,"Personality");await InteractionWait(.05);
         var population=settings.GetChildren().OfType<PopulationDefaultsWindow>().Single();var fields=population.FindChildren("*","SpinBox",true,false).OfType<SpinBox>().ToArray();
-        InteractionAssert(fields.Length==12&&Math.Abs(fields[9].Value-11.37)<.001&&double.TryParse(fields[9].GetLineEdit().Text,System.Globalization.NumberStyles.Float,System.Globalization.CultureInfo.InvariantCulture,out double displayed)&&Math.Abs(displayed-11.37)<.001,"P6 numeric initialization after native frame");
+        InteractionAssert(fields.Length==3&&population.FindChildren("*","HSlider",true,false).OfType<HSlider>().Count()==9&&Math.Abs(fields[0].Value-11.37)<.001&&double.TryParse(fields[0].GetLineEdit().Text,System.Globalization.NumberStyles.Float,System.Globalization.CultureInfo.InvariantCulture,out double displayed)&&Math.Abs(displayed-11.37)<.001,"P6 numeric initialization after native frame");
         if(capture)await CaptureVisualAsync("starting-needs");P6Click(population,"Use these defaults");await P6Until(()=>!IsInstanceValid(population),"P6 population child remained open");
         P6Click(settings,"Apply & save world");await P6Until(()=>!IsInstanceValid(settings)&&!_interfaceBusy,"P6 settings save failed");
         InteractionAssert(_settings.SimulationSpeed==1.37f&&_settings.VoiceVolume==.437f&&_settings.StartingHunger==11.37f&&_settings.PersonalityDefaults.Curiosity==.823f&&_paused,"P6 unedited numeric settings rounded or resumed world");

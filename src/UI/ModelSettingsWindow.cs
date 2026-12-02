@@ -14,11 +14,11 @@ public partial class ModelSettingsWindow : Window
     private Label _status = null!;
     private Button _save = null!, _close = null!;
     private CancellationTokenSource _closed = null!;
-    private bool _initialized, _busy,_validateOnSave;private TabContainer _tabs=null!;
+    private bool _initialized, _busy,_validateOnSave;private Control? _mounted;private TabContainer _tabs=null!;
 
     private sealed class ProfileEditor(ModelProfile original)
     {
-        public ModelProfile Original { get; } = original;
+        public ModelProfile Original { get; set; } = original;
         public LineEdit Endpoint { get; set; } = null!;
         public LineEdit Model { get; set; } = null!;
         public OptionButton Discovered { get; set; } = null!;
@@ -51,7 +51,7 @@ public partial class ModelSettingsWindow : Window
         };
     }
 
-    public void Initialize(ModelProfile[] profiles, Func<ModelProfile[], Task> apply, CancellationToken token = default,bool validateOnSave=true,Action? openSetups=null)
+    public void Initialize(ModelProfile[] profiles, Func<ModelProfile[], Task> apply, CancellationToken token = default,bool validateOnSave=true,Action? openSetups=null,Control? host=null)
     {
         if (_initialized) throw new InvalidOperationException("Model settings window is already initialized.");
         _initialized = true;
@@ -70,14 +70,16 @@ public partial class ModelSettingsWindow : Window
         theme.SetColor("font_color", "CheckBox", new Color("#eee6cf"));
         Theme = theme;
 
+        Node mount=this;
+        if(host!=null){_mounted=new Control();host.AddChild(_mounted);_mounted.SetAnchorsAndOffsetsPreset(Control.LayoutPreset.FullRect);host.Theme=theme;mount=_mounted;}
         var background = new ColorRect { Color = new("#1d3932"), MouseFilter = Control.MouseFilterEnum.Ignore };
-        AddChild(background); background.SetAnchorsAndOffsetsPreset(Control.LayoutPreset.FullRect);
+        mount.AddChild(background); background.SetAnchorsAndOffsetsPreset(Control.LayoutPreset.FullRect);
         var margin = new MarginContainer();
-        AddChild(margin); margin.SetAnchorsAndOffsetsPreset(Control.LayoutPreset.FullRect);
-        foreach (string edge in new[] { "left", "right", "top", "bottom" }) margin.AddThemeConstantOverride("margin_" + edge, 22);
+        mount.AddChild(margin); margin.SetAnchorsAndOffsetsPreset(Control.LayoutPreset.FullRect);
+        foreach (string edge in new[] { "left", "right", "top", "bottom" }) margin.AddThemeConstantOverride("margin_" + edge, host==null?22:8);
         var layout = new VBoxContainer(); layout.AddThemeConstantOverride("separation", 12); margin.AddChild(layout);
-        layout.AddChild(Text("Minds of the clearing", 28));
-        var intro=Text("One shared loaded model per type. Every Frong keeps its own context and memories.", 14, "#b8c7ae");intro.AutowrapMode=TextServer.AutowrapMode.WordSmart;layout.AddChild(intro);layout.AddChild(GameUi.Button("Edit creature guidance",ShowPrompts));if(openSetups!=null)layout.AddChild(GameUi.Button("Named model setups",()=>{if(_busy)return;Hide();CloseWindow();openSetups();}));
+        if(host==null)layout.AddChild(Text("Models", 28));
+        var intro=Text("One shared loaded model per type. Every Frong keeps its own context and memories.", 14, "#b8c7ae");intro.AutowrapMode=TextServer.AutowrapMode.WordSmart;layout.AddChild(intro);if(openSetups!=null)layout.AddChild(GameUi.Button("Named model setups",()=>{if(_busy)return;Hide();CloseWindow();openSetups();}));
 
         var tabs = new TabContainer { SizeFlagsVertical = Control.SizeFlags.ExpandFill };_tabs=tabs;
         layout.AddChild(tabs);
@@ -126,7 +128,7 @@ public partial class ModelSettingsWindow : Window
             editor.Tokens.ValueChanged+=_=>UpdateBudgetNote();editor.Reasoning.ValueChanged+=_=>UpdateBudgetNote();editor.Context.ValueChanged+=_=>UpdateBudgetNote();editor.Thinking.Toggled+=_=>UpdateBudgetNote();UpdateBudgetNote();
 
             var note = Text("Request limits, sampling and population caps apply when saved. Context length is a model-load setting: reload the model in Bionic to change it. Bionic's loaded parallel-prediction limit may be lower than this client's request limit.", 13, "#c3caa8");
-            note.AutowrapMode = TextServer.AutowrapMode.WordSmart; note.CustomMinimumSize = new(640, 0); rows.AddChild(note);
+            note.AutowrapMode = TextServer.AutowrapMode.WordSmart; note.CustomMinimumSize = new(0, 0); rows.AddChild(note);
         }
         _status = Text(_validateOnSave?"Save checks both exact model IDs against their API addresses before applying.":"Local draft validation only. Explicit preflight checks the actual backend before play.", 13, "#c6d7bb");
         _status.AutowrapMode = TextServer.AutowrapMode.WordSmart;
@@ -136,8 +138,22 @@ public partial class ModelSettingsWindow : Window
         _close = new Button { Text = "Cancel", CustomMinimumSize = new(120, 40) }; _close.Pressed += CloseWindow;
         _save = new Button { Text = _validateOnSave?"Validate and save":"Copy settings", CustomMinimumSize = new(200, 40) }; _save.Pressed += Save;
         buttons.AddChild(_close); buttons.AddChild(_save);
+        if(host!=null){buttons.Visible=false;_status.Text="";_status.CustomMinimumSize=Vector2.Zero;}
     }
 
+    public ModelProfile[] ReadDraftProfiles()=>ModelConfigurationStore.NormalizeAndValidate(_editors.Select(e=>e.Value()));
+    public void SetDraftProfiles(ModelProfile[] profiles)
+    {
+        foreach(var profile in ModelConfigurationStore.NormalizeAndValidate(profiles))
+        {
+            var e=_editors.Single(e=>e.Original.RegistryId==profile.RegistryId);e.Original=profile;
+            e.Endpoint.Text=profile.Endpoint;e.Model.Text=profile.ApiModelId;e.Temperature.Value=profile.Temperature;e.TopP.Value=profile.TopP;e.Tokens.Value=profile.MaxOutputTokens;
+            e.Context.Value=profile.ContextLength;e.Concurrent.Value=profile.ConcurrencyLimit;e.BackendParallel.Value=profile.RequestedBackendParallel;e.Timeout.Value=profile.RequestTimeoutSeconds;e.MaxFrongs.Value=profile.MaxFrongs;
+            e.ResponseMode.Select(Array.IndexOf(new[]{"auto","schema","prompt_json","qwen_direct"},profile.ResponseMode));e.Thinking.Disabled=profile.ResponseMode=="qwen_direct";e.Thinking.ButtonPressed=profile.EnableThinking;
+            e.Reasoning.Value=profile.ReasoningTokenBudget;e.Reasoning.Editable=profile.EnableThinking;e.SystemPrompt.Text=profile.SystemPrompt;e.SocialPrompt.Text=profile.SocialPrompt;
+            e.InitialTemperature=e.Temperature.Value;e.InitialTopP=e.TopP.Value;e.InitialContext=e.Context.Value;e.InitialReasoning=e.Reasoning.Value;
+        }
+    }
     public void ShowPrompts(){if(_editors.Count==0)return;var editor=_editors[Math.Clamp(_tabs.CurrentTab,0,_editors.Count-1)];editor.Scroll.ScrollVertical=(int)Math.Max(0,editor.SystemPrompt.Position.Y-24);}
     private static Label Text(string text, int size, string color = "#eee6cf")
     {

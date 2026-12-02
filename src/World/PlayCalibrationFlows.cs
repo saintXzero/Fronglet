@@ -55,6 +55,8 @@ public partial class FrongletApp
     }
     private async Task DrainBackendToolsAsync()
     {
+        if(IsInstanceValid(_hub))await _hub.DrainCreationPreviewsAsync();
+        if(OS.GetCmdlineUserArgs().Contains("--creation-close-preview-check")){if(_world!=null||LocalModelSetup.OwnedModelIds.Count!=0||LocalModelSetup.HasPendingCleanup)throw new IOException("Preview close failed to drain cleanly.");GD.Print("FRONGLET_MAIN_MENU_CHAT_CLOSE_OK native_close=True no_world=True drained=True");}
         if(IsInstanceValid(_labWindow))await _labWindow!.CloseAndDrainAsync();
         if(_applyingCalibration)throw new InvalidOperationException("A preset is being applied; retry exit after its startup completes.");
         if(IsInstanceValid(_benchmarkWindow))_benchmarkWindow!.Close();

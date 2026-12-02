@@ -15,6 +15,7 @@ internal static class CodaReviewChecks
             catch(Exception e){failures.Add(name);results.Add(new{suite=name,passed=false,checks=checks-before,error=e.Message});Console.WriteLine("REVIEW_FAIL "+name+": "+e.Message);}
         }
         Task Sync(Action action){action();return Task.CompletedTask;}
+        await Run("CreationPreview",()=>CreationPreviewChecks.RunAsync(Check));
         await Run("Gameplay",()=>Sync(()=>GameplayChecks.Run(Check)));
         await Run("P5Settlement",()=>Sync(()=>P5SettlementChecks.Run(Check)));
         await Run("P5AcceptanceReview",()=>Sync(()=>P5AcceptanceReview.Run(Check)));
