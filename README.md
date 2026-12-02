@@ -55,7 +55,7 @@ This is a **source prototype**, with the engine and model weights installed sepa
 
 1. Install **Godot 4.7.2 .NET**, the **.NET 11 SDK/runtime**, **Bionic**, and your chosen local models on Windows x64.
 2. Download the [v0.03.1 source](https://github.com/saintXzero/Fronglet/archive/refs/tags/v0.03.1.zip), or clone this repository and check out `v0.03.1`.
-3. Extract the Godot .NET folder inside the project, keep Bionic's local API running, and open **Launch Fronglet.cmd**.
+3. Extract Godot .NET once in a shared tools folder and register it with `tools/Setup-Godot.ps1 -GodotPath <console-exe>`. Keep Bionic's local API running and open **Launch Fronglet.cmd**. See [folders and runtime](docs/FOLDERS_AND_RUNTIME.md).
 4. Choose **Model Setups** and **Capacity lab** to check your exact configuration. Then create a world.
 
 The default endpoint is `http://127.0.0.1:1244/v1`. Models, prompts, Thinking preferences, and limits are configurable. Mock cognition is also an explicit new-world option.

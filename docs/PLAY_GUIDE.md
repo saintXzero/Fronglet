@@ -16,7 +16,7 @@ Default API: http://127.0.0.1:1244/v1. Ground uses installed Qwen2.5-0.5B Q8_0; 
 
 Requirements: Windows x64, Godot 4.7.2 .NET, .NET 11 SDK/runtime, Bionic and the selected local models. Restore uses Godot's bundled packages. Engine, model weights, caches and personal settings/saves are not included in this repository or release.
 
-Place the extracted Godot .NET folder inside this project for the launcher to discover it, or run `tools/Run-Fronglet.ps1 -GodotPath C:\Tools\Godot\Godot_console.exe` with your actual executable path. Use the main menu's Model Setups and Capacity lab before starting a large real-model world. Mock cognition is available as an explicit new-world choice.
+Keep the complete Godot .NET installation in a shared tools folder and register its console executable once with `tools/Setup-Godot.ps1 -GodotPath <console-exe>`. Launchers share that registration across versions; an adjacent installation and explicit `-GodotPath` also work. See [folder locations](FOLDERS_AND_RUNTIME.md). Use Model Setups and Capacity lab before starting a large real-model world. Mock cognition is an explicit new-world choice.
 
 ## Saves and rollback
 

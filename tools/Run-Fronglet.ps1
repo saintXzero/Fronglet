@@ -1,11 +1,8 @@
 param([string]$GodotPath, [switch]$HeadlessSmoke, [switch]$BuildOnly)
 $ErrorActionPreference = 'Stop'
 $frongletRoot = Split-Path -Parent $PSScriptRoot
-if (-not $GodotPath) {
-    $frongletEngines = @(Get-ChildItem -LiteralPath $frongletRoot -Recurse -Filter 'Godot*_mono_win64_console.exe' | Where-Object FullName -NotMatch '\\(bin|obj|\.godot)\\')
-    if ($frongletEngines.Count -ne 1) { throw 'Pass -GodotPath with the path to a Godot 4.7.2 .NET console executable.' }
-    $GodotPath = $frongletEngines[0].FullName
-}
+. "$PSScriptRoot\Resolve-Godot.ps1"
+$GodotPath = Resolve-FrongletGodot -GodotPath $GodotPath -ProjectRoot $frongletRoot
 $frongletPackages = Join-Path (Split-Path -Parent $GodotPath) 'GodotSharp\Tools\nupkgs'
 Push-Location -LiteralPath $frongletRoot
 try {
