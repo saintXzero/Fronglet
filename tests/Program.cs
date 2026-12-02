@@ -5,6 +5,9 @@ using Fronglet.Simulation;
 using Fronglet.Persistence;
 using Fronglet.Audio;
 
+if(args.Length==3&&args[0]=="--conversation-lab-export"){ConversationLabReport.ExportProfiles(args[1],args[2]);return;}
+if(args.Length is 5 or 6&&args[0]=="--conversation-lab"){await P2ConversationRun.RunAsync(args[1],args[2],args[3],true,true,Math.Clamp(int.Parse(args[4]),2,40),args.Length==6?args[5]:"all");return;}
+
 if(args.Length==3&&args[0]=="--release-save-review"){ReleaseSaveReview.Run(args[1],args[2]);return;}
 
 if(args.Length==1&&args[0]=="--p5-acceptance-review"){P5AcceptanceReview.Run();return;}
@@ -32,6 +35,7 @@ if(args.Any(a=>a.StartsWith("--soak"))){await EcosystemRun.RunAsync(args.Contain
 int checks = 0;
 void Check(bool condition, string label) { if (!condition) throw new Exception("FAIL " + label); checks++; Console.WriteLine("PASS " + label); }
 VocalLanguageChecks.Run(Check);
+FriendVisitChecks.Run(Check);
 await P4Checks.RunAsync(Check);
 P4AcceptanceReview.Run(Check);
 await P4LifecycleChecks.RunAsync(Check);

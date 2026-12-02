@@ -10,7 +10,7 @@ public partial class DeveloperWindow : Window
     private Button _applyButton=null!;
     private Func<CreatureEdit,Task> _apply=null!;
     private bool _busy;
-    public void Initialize(Frong creature,Func<CreatureEdit,Task> apply)
+    public void Initialize(Frong creature,Func<CreatureEdit,Task> apply,IReadOnlyList<Frong>? peers=null,Func<Guid,Task>? visit=null)
     {
         _apply=apply;Theme=GameUi.CreateTheme();Title="Development · "+creature.Name;Size=new(720,650);MinSize=new(580,500);Transient=true;Exclusive=true;CloseRequested+=Close;
         var panel=GameUi.Panel(Vector2.Zero,Vector2.Zero);AddChild(panel);panel.SetAnchorsAndOffsetsPreset(Control.LayoutPreset.FullRect);
@@ -22,6 +22,20 @@ public partial class DeveloperWindow : Window
         Add(grid,"Health",creature.Health,1,100);Add(grid,"Hunger",creature.Hunger,0,100);Add(grid,"Energy",creature.Energy,0,100);
         Add(grid,"Observer affinity",creature.ObserverAffinity,0,100);Add(grid,"Observer trust",creature.ObserverTrust,0,100);
         foreach(var trait in new[]{("Greed",creature.Personality.Greed),("Generosity",creature.Personality.Generosity),("Empathy",creature.Personality.Empathy),("Trust",creature.Personality.Trust),("Ambition",creature.Personality.Ambition),("Curiosity",creature.Personality.Curiosity),("Sociability",creature.Personality.Sociability),("Fearfulness",creature.Personality.Fearfulness)})Add(grid,trait.Item1,trait.Item2,0,1,.01);
+        if(peers is {Count:>0}&&visit!=null)
+        {
+            var meeting=new HBoxContainer();meeting.AddThemeConstantOverride("separation",10);layout.AddChild(meeting);
+            var target=new OptionButton{SizeFlagsHorizontal=Control.SizeFlags.ExpandFill};foreach(var peer in peers)target.AddItem(peer.Name+" · "+peer.Species);meeting.AddChild(target);
+            Button? walk=null;
+            walk=GameUi.Button("Walk over & talk",async()=>
+            {
+                if(_busy)return;_busy=true;_applyButton.Disabled=true;walk!.Disabled=true;
+                try{await visit(peers[target.Selected].Id);QueueFree();}
+                catch(Exception error){_message.Text=error.Message;}
+                finally{_busy=false;if(IsInstanceValid(_applyButton))_applyButton.Disabled=false;if(IsInstanceValid(walk))walk!.Disabled=false;}
+            });
+            walk.TooltipText="Resume to walk to this Frong and start a model-driven conversation. No teleportation.";meeting.AddChild(walk);
+        }
         _message=GameUi.Label("",13,GameUi.Gold);_message.AutowrapMode=TextServer.AutowrapMode.WordSmart;layout.AddChild(_message);
         var actions=new HBoxContainer();actions.AddThemeConstantOverride("separation",10);layout.AddChild(actions);actions.AddChild(new Control{SizeFlagsHorizontal=Control.SizeFlags.ExpandFill});actions.AddChild(GameUi.Button("Cancel",Close));_applyButton=GameUi.Button("Apply & save",Apply,true);actions.AddChild(_applyButton);
     }

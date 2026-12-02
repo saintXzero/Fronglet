@@ -6,7 +6,7 @@ function Resolve-FrongletGodot {
     $candidate = $GodotPath
     if (-not $candidate) { $candidate = $env:FRONGLET_GODOT_PATH }
     if (-not $candidate -and (Test-Path -LiteralPath $RuntimeFile)) {
-        $candidate = (Get-Content -LiteralPath $RuntimeFile -Raw | ConvertFrom-Json).godotPath
+        $candidate = (Get-Content -LiteralPath $RuntimeFile -Raw -Encoding UTF8 | ConvertFrom-Json).godotPath
         if (-not $candidate) { throw ('Missing godotPath in ' + $RuntimeFile) }
     }
     if (-not $candidate) {

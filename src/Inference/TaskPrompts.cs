@@ -1,4 +1,5 @@
 using System.Text;
+using System.Text.RegularExpressions;
 using Fronglet.Simulation;
 
 namespace Fronglet.Inference;
@@ -12,6 +13,7 @@ public sealed partial class LocalInferenceProvider
     {
         var text=new StringBuilder($"{c.Name}, {c.Species} Frong. Hunger {(int)c.Hunger}/100 (high=hungry); energy {(int)c.Energy}/100 (low=tired).\n");
         if(c.NearestFood!=null)text.AppendLine("Food seen: eat.");
+        if(c.FriendToVisit is {} friend)text.AppendLine("Remembered friend: "+friend.Name+". seek_friend walks to their last known location to talk.");
         if(c.Nearby!=null&&c.SocialOpportunity)text.AppendLine("Nearby: "+c.Nearby.Name+"; speak starts a conversation.");
         if(c.Concern!=null)text.AppendLine((c.Concern.Direct?"Observed: ":"Reported: ")+c.Concern.Description);
         if(c.NearbyConversationId!=null)text.AppendLine("Nearby group: join or listen.");
@@ -77,10 +79,10 @@ public sealed partial class LocalInferenceProvider
     private static string CompactSpeechPrompt(DecisionContext c,ModelProfile profile,PerceivedFrong[] people,SocialPlan? plan,int evidenceCount,bool includeExtras)
     {
         var intent=c.SocialIntent;var (speaker,heard)=LatestSpeech(c);
-        var text=new StringBuilder($"You are {c.Name}, a {c.Species} Frong: a small furry biped with paws and ears, no wings or shell. Talk to {c.Nearby!.Name}.\n");
+        var text=new StringBuilder($"You are {c.Name}. You are talking with {c.Nearby!.Name}, a different individual.\n");
+        text.AppendLine("Private character notes, not dialogue:");
         if(includeExtras&&intent is {Traits.Length:>0})text.AppendLine("Your traits: "+intent.Traits+".");
-        string relationship=RelationshipContext(c);if(relationship.Length>0&&includeExtras)text.AppendLine(relationship);
-        if(heard.Length>0)text.AppendLine(speaker+" just said "+QuoteSpeech(heard));
+        string relationship=RelationshipContext(c);if(relationship.Length>0&&relationship is not("You have heard them speak." or "You have heard them before." or "No earlier conversation heard."))text.AppendLine(relationship);
         string goal=intent?.Goal??(heard.Length>0?"Answer their question or react to what they said.":"Introduce yourself or learn one thing about them.");
         text.AppendLine(goal);
         if(intent is {Emotion.Length:>0})
@@ -116,7 +118,9 @@ public sealed partial class LocalInferenceProvider
         text.AppendLine(c.ConversationMode&&c.CanLeaveConversation?"Leave true only for a natural ending or your own needs; otherwise leave false.":"Continue this exchange; leave false.");
         // Editable guidance is never erased to fit context.
         text.AppendLine(profile.SocialPrompt);
-        text.Append("Speak only your own words, not names as labels, quotes or notes. Past events, possessions and shared experiences need evidence. New feelings, preferences and wishes are fine. Answer first; optionally ask a related question. One or two brief sentences, about 12 words, at most 100 characters.");
+        if(Regex.IsMatch(heard,@"\b(body|paws?|legs?|fly|flying|wings?|shell|fur|furry|ears?)\b",RegexOptions.IgnoreCase|RegexOptions.CultureInvariant))
+            text.AppendLine("Body constraints (never recite): furry; two legs; paws; ears. Cannot fly. No shell.");
+        text.Append("Past events, possessions and shared experiences need evidence. New feelings, preferences and wishes are fine. Write your own complete reply, under 100 characters (roughly 12 words). Answer their actual question, then optionally ask a different follow-up. Their statements describe them; do not adopt or echo their words. Never narrate who said what. If you have no past experience, say so or express a wish instead of inventing one.");
         return text.ToString();
     }
     private DecisionContext CompactPlanningContext(DecisionContext c)

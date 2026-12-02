@@ -73,7 +73,7 @@ internal static class SocialCognitionChecks
         {
             var body=await request.Content!.ReadAsStringAsync(token);using var data=JsonDocument.Parse(body);string model=data.RootElement.GetProperty("model").GetString()!;string stage=data.RootElement.GetProperty("response_format").GetProperty("json_schema").GetProperty("name").GetString()!;
             lock(Bodies)Bodies.Add(body);await Task.Delay(3,token);bool focus=stage=="social_focus";if(focus)Interlocked.Increment(ref FocusCalls);
-            string content=focus?"{\"goal\":\"ask\",\"memory\":\"m0\"}":stage=="self_review"?"{\"goal\":\"explore\",\"summary\":\"I will learn more about my companions.\"}":stage=="frong_action"?"{\"action\":\"wait\"}":"{\"speech\":\"Would you like to make a fishing rod?\",\"leave\":false,\"to\":\"all\"}";
+            string content=stage=="frong_speech"&&body.Contains("Would you like to make a fishing rod?",StringComparison.Ordinal)?"{\"speech\":\"I would rather make an axe.\",\"leave\":false,\"to\":\"all\"}":focus?"{\"goal\":\"ask\",\"memory\":\"m0\"}":stage=="self_review"?"{\"goal\":\"explore\",\"summary\":\"I will learn more about my companions.\"}":stage=="frong_action"?"{\"action\":\"wait\"}":"{\"speech\":\"Would you like to make a fishing rod?\",\"leave\":false,\"to\":\"all\"}";
             return new(HttpStatusCode.OK){Content=new StringContent(JsonSerializer.Serialize(new{model,choices=new[]{new{finish_reason="stop",message=new{content}}},usage=new{prompt_tokens=20,completion_tokens=10,completion_tokens_details=new{reasoning_tokens=0}}}),Encoding.UTF8,"application/json")};
         }
     }

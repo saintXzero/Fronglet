@@ -84,6 +84,15 @@ public sealed partial class SimulationWorld
         return Normalize(first)==Normalize(second)||(a.Count>=4&&b.Count>=4&&a.Intersect(b).Count()/(float)a.Union(b).Count()>=.82f);
     }
     private bool RepeatedSpeech(Frong self,string text)=>self.RecentOwnSpeech.TakeLast(10).Any(old=>SimilarSpeech(old,text));
+    internal static bool IsSpeechEcho(string proposed,string heard)
+    {
+        static string Normalize(string value)=>Regex.Replace(value.ToLowerInvariant().Replace("’","'").Replace("i'm","i am").Replace("i've","i have"),@"[^\p{L}\p{N}\s]","");
+        string a=Regex.Replace(Normalize(proposed),@"\s+"," ").Trim();
+        string b=Regex.Replace(Normalize(heard),@"\s+"," ").Trim();
+        // Short agreements and independently shared preferences are legitimate.
+        // This is a conservative echo guard, not a semantic similarity detector.
+        return a.Length>=20&&a.Split(' ').Length>=4&&a==b;
+    }
     private string SocialDossier(Frong self,Frong? peer,string query,bool conversation=false)
     {
         if(peer==null){self.RetrievedMemories=[];return "";}

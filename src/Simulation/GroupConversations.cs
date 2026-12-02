@@ -314,7 +314,8 @@ public sealed partial class SimulationWorld
                 }
                 session.Phase="talk";session.EndAt=Time+20;session.NextSpeakerId=second.Id;session.NextTurnAt=Time;
                 first.Route.Clear();second.Route.Clear();first.Velocity=second.Velocity=Vector2.Zero;session.Seats[first.Id]=first.Position;session.Seats[second.Id]=second.Position;
-                SayInSession(first,session,session.Opening,second.Id);
+                if(session.Opening.Length>0)SayInSession(first,session,session.Opening,second.Id);
+                else {session.NextSpeakerId=first.Id;session.LastSpeakerId=second.Id;}
             }
             foreach(var id in session.Joining.ToArray())
             {
@@ -382,7 +383,8 @@ public sealed partial class SimulationWorld
         if(session==null||!ConversationReadySpeaker(speaker.Id)){RejectedActions++;return false;}
         if(decision.Action!="speak"||(decision.RecipientId is {} target&&(target==speaker.Id||!session.Contains(target)||session.Joining.Contains(target)))||decision.Message is not{Length:>0 and <=120})
         {RejectedActions++;ConversationFailure(session,"InvalidResponse");return false;}
-        if(RepeatedSpeech(speaker,decision.Message))
+        bool copiedPeer=session.Lines.TakeLast(6).Any(l=>l.SpeakerId!=speaker.Id&&l.WasHeardBy(speaker.Id)&&IsSpeechEcho(decision.Message,l.Text));
+        if(RepeatedSpeech(speaker,decision.Message)||copiedPeer)
         {
             session.RepetitionFailures++;speaker.RepeatedReplies=session.RepetitionFailures;speaker.RepetitionHint="Your last proposed reply repeated an earlier sentence. Refer to a specific memory or ask a new follow-up.";speaker.LastIntent="Looking for something new to say.";speaker.Revision++;session.NextTurnAt=Time;session.ComprehensionRemaining=.5;
             if(speaker.RepeatedReplies>=2)LeaveConversation(speaker.Id,"paused after running out of new things to say");return false;
@@ -482,7 +484,7 @@ public sealed partial class SimulationWorld
             if(c==null||c.Lines==null||c.Id==Guid.Empty||!ids.Add(c.Id))throw new InvalidDataException("Invalid conversation identity.");
             var participants=c.Participants??[c.FirstId,c.SecondId];var listeners=c.Listeners??[];var history=c.HistoryParticipants??participants;
             bool known(Guid id)=>Creatures.Any(f=>f.Id==id);
-            if(participants.Count<2||participants.Count>16||participants.Distinct().Count()!=participants.Count||listeners.Count>32||listeners.Distinct().Count()!=listeners.Count||participants.Intersect(listeners).Any()||participants.Concat(listeners).Any(id=>!known(id)||assigned.Contains(id)||Creatures.First(f=>f.Id==id).IsDead)||history.Count>1000||history.Distinct().Count()!=history.Count||history.Any(id=>!known(id))||participants.Any(id=>!history.Contains(id))||c.Phase is not("approach" or "talk")||!double.IsFinite(c.Started)||!double.IsFinite(c.NextTurnAt)||!double.IsFinite(c.EndAt)||c.Started<0||c.Started>Time+.01||c.NextTurnAt<0||c.EndAt<c.Started||!participants.Contains(c.NextSpeakerId)||c.Opening is not{Length:>0 and <=120}||c.Lines.Count>64||c.Lines.Any(l=>l==null||!double.IsFinite(l.Time)||l.Time<0||l.Time>Time+.01||l.Text is not{Length:>0 and <=120}||!history.Contains(l.SpeakerId)||(l.RecipientId is {} recipient&&!history.Contains(recipient))))throw new InvalidDataException("Invalid group conversation state.");
+            if(participants.Count<2||participants.Count>16||participants.Distinct().Count()!=participants.Count||listeners.Count>32||listeners.Distinct().Count()!=listeners.Count||participants.Intersect(listeners).Any()||participants.Concat(listeners).Any(id=>!known(id)||assigned.Contains(id)||Creatures.First(f=>f.Id==id).IsDead)||history.Count>1000||history.Distinct().Count()!=history.Count||history.Any(id=>!known(id))||participants.Any(id=>!history.Contains(id))||c.Phase is not("approach" or "talk")||!double.IsFinite(c.Started)||!double.IsFinite(c.NextTurnAt)||!double.IsFinite(c.EndAt)||c.Started<0||c.Started>Time+.01||c.NextTurnAt<0||c.EndAt<c.Started||!participants.Contains(c.NextSpeakerId)||c.Opening is not{Length:<=120}||c.Lines.Count>64||c.Lines.Any(l=>l==null||!double.IsFinite(l.Time)||l.Time<0||l.Time>Time+.01||l.Text is not{Length:>0 and <=120}||!history.Contains(l.SpeakerId)||(l.RecipientId is {} recipient&&!history.Contains(recipient))))throw new InvalidDataException("Invalid group conversation state.");
             if(c.Lines.Any(l=>l.Delivery is not("legacy" or "delivered" or "pending" or "interrupted")||(l.Delivery is "pending" or "interrupted")&&l.HeardBy is not {Count:0}||l.Delivery=="delivered"&&(l.HeardBy==null||!l.HeardBy.Contains(l.SpeakerId))||l.Delivery!="legacy"&&!l.Id.HasValue)||c.Progress==null&&c.Lines.Any(l=>l.Delivery=="pending")||c.Lines.Count(l=>l.Delivery=="pending")>1||c.Lines.Take(Math.Max(0,c.Lines.Count-1)).Any(l=>l.Delivery=="pending"))throw new InvalidDataException("Invalid speech delivery state.");
             if(c.Progress is {} progress&&(!double.IsFinite(progress.Age)||progress.Age is <0 or >300||!double.IsFinite(progress.Idle)||progress.Idle is <0 or >300||!double.IsFinite(progress.Comprehension)||progress.Comprehension is <0 or >15||!double.IsFinite(progress.SilentBarrier)||progress.SilentBarrier is <0 or >15||progress.Failures is <0 or >2||progress.Repetitions is <0 or >2||progress.Revision<0||progress.Revision==int.MaxValue))throw new InvalidDataException("Invalid conversation progress.");
             if(c.Lines.Any(l=>l.Id==Guid.Empty)||c.Lines.Any(l=>l.Id is {} messageId&&!messageIds.Add(messageId)))throw new InvalidDataException("Duplicate public message identity.");

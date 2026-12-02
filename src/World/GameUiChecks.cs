@@ -41,6 +41,18 @@ public partial class FrongletApp
         for(int i=0;i<100&&IsInstanceValid(_developerWindow);i++)await InteractionWait(.03);
         var edited=_world.Creatures.Single(f=>f.Id==_selected);var editSaved=_library.Load(_entry!.Id).World.Creatures.Single(f=>f.Id==_selected);
         InteractionAssert(edited.Health==61&&Math.Abs(edited.Personality.Curiosity-.93)<.001&&editSaved.Health==61,"developer editor failed to apply and persist its explicit edit");
+        foreach(var member in _world.Creatures.ToArray())_world.LeaveConversation(member.Id);
+        var peer=_world.Creatures.FirstOrDefault(f=>f.Id!=edited.Id&&!f.IsDead&&!f.Held);
+        InteractionAssert(peer!=null,"developer walking fixture needs a living peer");
+        _world.ApplyDeveloperEdit(edited.Id,new(){Health=edited.Health,Hunger=0,Energy=90,ObserverAffinity=edited.ObserverAffinity,ObserverTrust=edited.ObserverTrust,Personality=edited.Personality});var beforeVisit=_world.CaptureGameplay();
+        ShowDeveloper(edited);await InteractionWait(.03);
+        var targets=_developerWindow!.FindChildren("*","OptionButton",true,false).Cast<OptionButton>().Single();
+        int targetIndex=Enumerable.Range(0,targets.ItemCount).First(i=>targets.GetItemText(i).StartsWith(peer!.Name+" ·",StringComparison.Ordinal));targets.Select(targetIndex);
+        var walk=_developerWindow.FindChildren("*","Button",true,false).Cast<Button>().Single(b=>b.Text=="Walk over & talk");walk.EmitSignal(Button.SignalName.Pressed);
+        for(int i=0;i<100&&IsInstanceValid(_developerWindow);i++)await InteractionWait(.03);
+        InteractionAssert(_world.CaptureGameplay().FriendVisits?.Any(v=>v.ActorId==edited.Id&&v.FriendId==peer!.Id&&v.Developer)==true&&_library.Load(_entry!.Id).World.CaptureGameplay().FriendVisits?.Any(v=>v.ActorId==edited.Id)==true,"developer walking control failed to schedule and checkpoint its target");
+        _world.RestoreGameplay(beforeVisit);await SaveCurrentAsync();
+        GD.Print("FRONGLET_DEV_FRIEND_VISIT_UI_OK target=True callback=True saved=True");
         _settings=_world.Settings with{DevMode=false};_world.UpdatePreferences(_settings);UpdateDeveloperControl();InteractionAssert(!_developerButton.Visible,"developer control remained visible after disabling mode");
         GD.Print("FRONGLET_DEVELOPER_UI_OK gated=True selected_button=True editor=True persisted=True");
         var bootCheck=new Fronglet.UI.ModelBootScreen();_hud.AddChild(bootCheck);bootCheck.Initialize("Engine startup check",_profiles.Select(p=>p with{EnableThinking=true}).ToArray(),true);bootCheck.Report(new("Loading",_profiles[0].ApiModelId,"Waiting for loader"));

@@ -28,6 +28,7 @@ internal static class CodaReviewChecks
         await Run("PerceptionKnowledge",()=>Sync(()=>PerceptionKnowledgeChecks.Run(Check)));
         await Run("Economy",()=>Sync(()=>EconomyChecks.Run(Check)));
         await Run("Scream",()=>Sync(()=>ScreamChecks.Run(Check)));
+        await Run("FriendVisits",()=>Sync(()=>FriendVisitChecks.Run(Check)));
         await Run("GroupConversation",()=>Sync(()=>GroupConversationChecks.Run(Check)));
         await Run("Lifecycle",()=>Sync(()=>LifecycleChecks.Run(Check)));
         await Run("Appraisal",()=>Sync(()=>AppraisalChecks.Run(Check)));

@@ -31,6 +31,10 @@ public partial class FrongletApp
         {
             if(!_world.ApplyDeveloperEdit(creature.Id,edit))throw new InvalidOperationException("This Frong could not be edited. Enable developer mode and select a living Frong.");
             RebuildInspector();if(!await SaveCurrentAsync())throw new IOException("Values changed, but saving failed. Keep this world open and retry saving.");
+        },_world.Creatures.Where(f=>f.Id!=creature.Id&&!f.IsDead&&!f.Held).OrderBy(f=>f.Name).ToArray(),async friendId=>
+        {
+            if(!_world.RequestFriendVisit(creature.Id,friendId,developer:true))throw new InvalidOperationException("Cannot start this visit. Check developer mode, needs and an available route.");
+            RebuildInspector();if(!await SaveCurrentAsync())throw new IOException("Visit scheduled, but saving failed. Retry saving before exiting.");
         });
         GameUi.Popup(editor,new(720,650));
     }

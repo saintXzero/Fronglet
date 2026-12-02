@@ -15,9 +15,19 @@ public static class ModelRequestPolicy
         string mode=ResponseModeFor(profile);
         if(mode is "prompt_json" or "qwen_direct"&&request["response_format"] is JsonObject format)
         {
-            string contract=format["json_schema"]?["schema"]?.ToJsonString()??throw new InvalidDataException("Visible JSON contract is missing.");request.Remove("response_format");
+            var schema=format["json_schema"]?["schema"]??throw new InvalidDataException("Visible JSON contract is missing.");
+            string contract=schema.ToJsonString();
+            bool speech=format["json_schema"]?["name"]?.GetValue<string>()=="frong_speech";
+            if(speech)
+            {
+                // Some direct Qwen responses reproduce a supplied schema instead
+                // of instantiating it. State the same speech contract as typed
+                // fields; parsing still enforces the complete schema in C#.
+                contract="Exactly three fields: speech = a string containing your spoken reply ("+schema["properties"]?["speech"]?["minLength"]+" to 100 characters); leave = a boolean, allowed "+schema["properties"]?["leave"]?["enum"]?.ToJsonString()+"; to = a string, allowed "+schema["properties"]?["to"]?["enum"]?.ToJsonString()+". No additional fields.";
+            }
+            request.Remove("response_format");
             if(request["messages"] is not JsonArray messages||messages.FirstOrDefault() is not JsonObject system)throw new InvalidDataException("Visible JSON prompt has no system instruction.");
-            system["content"]=(system["content"]?.GetValue<string>()??"")+"\nReturn one visible final JSON object conforming exactly to this schema: "+contract+"\nNo markdown, commentary, extra fields or unoffered values. Reasoning is never the final answer.";
+            system["content"]=(system["content"]?.GetValue<string>()??"")+"\nReturn one visible final JSON object. "+(speech?"Write actual field values, never a schema. ":"Conform exactly to this schema: ")+contract+"\nNo markdown, commentary, extra fields or unoffered values. Reasoning is never the final answer.";
         }
         if(mode=="qwen_direct")
         {
@@ -25,7 +35,7 @@ public static class ModelRequestPolicy
             var prompt=new StringBuilder();
             foreach(var item in request["messages"]!.AsArray().OfType<JsonObject>())
             {
-                string role=item["role"]!.GetValue<string>();if(role is not("system" or "user"))throw new InvalidDataException("Direct Qwen requests accept system/user context only.");
+                string role=item["role"]!.GetValue<string>();if(role is not("system" or "user" or "assistant"))throw new InvalidDataException("Direct Qwen requests accept system/user/assistant context only.");
                 string content=(item["content"]?.GetValue<string>()??"").Replace("<|","< |",StringComparison.Ordinal).Replace("</think>","< /think>",StringComparison.Ordinal).Replace("<think>","< think>",StringComparison.Ordinal);
                 prompt.Append("<|im_start|>").Append(role).Append('\n').Append(content).Append("<|im_end|>\n");
             }

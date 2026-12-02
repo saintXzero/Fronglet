@@ -87,3 +87,9 @@ Each save now has a persistent word vocabulary: new words get consecutive IDs an
 The local 4B/9B setup passed a two-wave communication check with **Thinking off / Automatic**, using the official closed-thinking Qwen template through raw completions: four successful requests in 7.63 seconds. Thinking-on runs remain limited by the host's reasoning/time budget; old saved settings are not silently changed. See docs/MODEL_COMPATIBILITY.md for the evidence and per-profile setting.
 
 Opening a world now displays a curved green CRT terminal with scanlines, phosphor glow, grain and subtle flicker. It reports real API checks, existing/missing model instances, streamed loader output and gameplay-context readiness. Percentages are shown only when the loader reports them; other operations use a waiting indicator. Reduced motion disables the flicker. Failed startup offers cancellation/retry, model setup, returning to your worlds and an explicit **Use Thinking off and retry** action that saves this world's selected profiles. Restart a running game to load this update.
+
+## Conversation testing and friend visits
+
+Open **Conversation Lab.cmd** for real-model pair and group trials with readable transcripts, rejected replies, token usage and cleanup evidence. To use a save's own settings, pass its database to `tools/Test-Conversations.ps1 -World <world.sqlite>`. See [conversation lab](CONVERSATION_LAB.md).
+
+A Frong can choose to seek a remembered friend. In developer mode, select **DEV**, choose another Frong and press **Walk over & talk** to schedule that visit explicitly. The visit walks along a valid route; it does not teleport or generate a scripted greeting.

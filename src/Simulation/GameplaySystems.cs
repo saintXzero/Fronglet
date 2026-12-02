@@ -24,7 +24,7 @@ public sealed record BloodMark(Vector2 Position,string Cause,double Time);
 public sealed record FrongGameplaySave(Guid Id,bool IsDead,string DeathCause,float Bleeding,Guid? ConversationPartnerId,float? FaceX,float? FaceY,Guid? HomeId,Guid? WorkplaceId,string WorkRole,string Tool,float WorkProgress,Guid? ActiveTreeId);
 public sealed record BuildingGameplaySave(Guid Id,string Kind,float X,float Y,Guid? ResidentId,List<Guid> WorkerIds,Dictionary<string,int> Stock,string Recipe,float Progress,Guid? SettlementId=null,int ConsumedTimber=0,Guid?[]? SleepingSlots=null);
 public sealed record BloodGameplaySave(float X,float Y,string Cause,double Time);
-public sealed record GameplaySnapshot(int Version,List<FrongGameplaySave> Frongs,List<BuildingGameplaySave> Buildings,Dictionary<string,int> Inventory,List<Guid> DesignatedTrees,List<BloodGameplaySave> BloodMarks,List<ConversationGameplaySave> Conversations,long SaveRevision,List<SocialMemoryState>? SocialMemories=null,List<ConversationInvitation>? WaitingConversations=null,List<SelfReviewState>? SelfReviews=null);
+public sealed record GameplaySnapshot(int Version,List<FrongGameplaySave> Frongs,List<BuildingGameplaySave> Buildings,Dictionary<string,int> Inventory,List<Guid> DesignatedTrees,List<BloodGameplaySave> BloodMarks,List<ConversationGameplaySave> Conversations,long SaveRevision,List<SocialMemoryState>? SocialMemories=null,List<ConversationInvitation>? WaitingConversations=null,List<SelfReviewState>? SelfReviews=null,List<FriendVisit>? FriendVisits=null);
 
 public sealed partial class SimulationWorld
 {
@@ -92,6 +92,7 @@ public sealed partial class SimulationWorld
         if(victim.IsDead)return;
         var witnesses=Creatures.Where(f=>f.Id!=victim.Id&&CanSee(f,victim.Position)).ToArray();
         EndConversationFor(victim.Id,"ended when my companion was lost");
+        _friendVisits.Remove(victim.Id);
         victim.IsDead=true;victim.Health=0;victim.DeathCause=cause;victim.Bleeding=0;victim.Action="dead";victim.SpeechUntil=Time;
         victim.Held=false;victim.Velocity=Vector2.Zero;victim.Route.Clear();victim.PendingRequest=null;victim.Revision++;
         victim.ConversationPartnerId=null;victim.FaceTarget=null;victim.DeathResponse=null;victim.LastIntent=cause=="crushed"?"Crushed beneath a falling stone.":"Died from stab wounds and bleeding.";
@@ -327,7 +328,7 @@ public sealed partial class SimulationWorld
         Creatures.Select(f=>new FrongGameplaySave(f.Id,f.IsDead,f.DeathCause,f.Bleeding,f.ConversationPartnerId,f.FaceTarget?.X,f.FaceTarget?.Y,f.HomeId,f.WorkplaceId,f.WorkRole,f.Tool,f.WorkProgress,f.ActiveTreeId)).ToList(),
         Buildings.Select(b=>new BuildingGameplaySave(b.Id,b.Kind,b.Position.X,b.Position.Y,b.ResidentId,b.WorkerIds.ToList(),new(b.Stock),b.Recipe,b.Progress,b.SettlementId,b.ConsumedTimber,b.SleepingSlots.ToArray())).ToList(),new(Inventory),DesignatedTrees.ToList(),
         BloodMarks.Select(b=>new BloodGameplaySave(b.Position.X,b.Position.Y,b.Cause,b.Time)).ToList(),
-        Conversations.Select(CaptureConversation).ToList(),SaveRevision,CaptureSocialMemories(),WaitingConversations.ToList(),CaptureSelfReviews());
+        Conversations.Select(CaptureConversation).ToList(),SaveRevision,CaptureSocialMemories(),WaitingConversations.ToList(),CaptureSelfReviews(),_friendVisits.Values.Where(v=>Creatures.Any(f=>f.Id==v.ActorId&&!f.IsDead)).ToList());
 
     public void RestoreGameplay(GameplaySnapshot snapshot)
     {
@@ -361,7 +362,7 @@ public sealed partial class SimulationWorld
         BloodMarks.Clear();foreach(var b in snapshot.BloodMarks)if(b!=null && float.IsFinite(b.X) && float.IsFinite(b.Y) && double.IsFinite(b.Time))BloodMarks.Add(new(new(b.X,b.Y),b.Cause,b.Time));
         RestoreConversations(snapshot.Conversations);
         RestoreSocialMemories(snapshot.SocialMemories);RestoreConversationAdmission(snapshot.WaitingConversations);
-        RestoreSelfReviews(snapshot.SelfReviews);
+        RestoreSelfReviews(snapshot.SelfReviews);RestoreFriendVisits(snapshot.FriendVisits);
         SaveRevision=snapshot.SaveRevision;
     }
 }
