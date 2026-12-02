@@ -12,7 +12,7 @@ A local artificial-life sandbox about small creatures, shared memories, and the 
 
 [Get started](#get-started) · [Explore](#a-world-with-a-memory) · [Player guide](docs/PLAY_GUIDE.md) · [Contribute](CONTRIBUTING.md)
 
-**v0.03.1 maintenance prototype** &nbsp; / &nbsp; Windows &nbsp; / &nbsp; Godot .NET &nbsp; / &nbsp; Local models
+**v0.03.2 maintenance prototype** &nbsp; / &nbsp; Windows &nbsp; / &nbsp; Godot .NET &nbsp; / &nbsp; Local models
 
 </div>
 
@@ -54,9 +54,11 @@ Begin with one egg. Care for it, watch it hatch, and explore a world where each 
 This is a **source prototype**, with the engine and model weights installed separately.
 
 1. Install **Godot 4.7.2 .NET**, the **.NET 11 SDK/runtime**, **Bionic**, and your chosen local models on Windows x64.
-2. Download the [v0.03.1 source](https://github.com/saintXzero/Fronglet/archive/refs/tags/v0.03.1.zip), or clone this repository and check out `v0.03.1`.
+2. Download the [current source](https://github.com/saintXzero/Fronglet/archive/refs/heads/master.zip), or clone this repository. Prior releases remain available for rollback.
 3. Extract Godot .NET once in a shared tools folder and register it with `tools/Setup-Godot.ps1 -GodotPath <console-exe>`. Keep Bionic's local API running and open **Launch Fronglet.cmd**. See [folders and runtime](docs/FOLDERS_AND_RUNTIME.md).
 4. Choose **Model Setups** and **Capacity lab** to check your exact configuration. Then create a world.
+
+Open **Conversation Lab.cmd** for real-model pair and group trials, or read the [conversation lab guide](docs/CONVERSATION_LAB.md). Friend visits and developer **Walk over & talk** are included. Tiny-model dialogue quality remains experimental.
 
 The default endpoint is `http://127.0.0.1:1244/v1`. Models, prompts, Thinking preferences, and limits are configurable. Mock cognition is also an explicit new-world option.
 
@@ -87,11 +89,11 @@ The save menu opens before a world or model context is initialized. Existing wor
 <details>
 <summary><strong>Validation and practical limits</strong></summary>
 
-The current maintenance checks passed **838 core checks**, **28 aggregate suites / 722 assertions**, native Godot integration, and compatibility checks on **86 copied world/backup databases**. Five real-model enter/leave cycles checked owned-instance cleanup.
+The current maintenance checks passed **858 core checks**, **29 aggregate suites / 742 assertions**, native Godot integration, and compatibility checks on **90 copied world/backup databases**. Exact-profile pair/group runs checked delivery and owned-instance cleanup.
 
 Tiny models can still fail readiness when they echo prompt scaffolding; invalid speech is rejected. These checks do not certify dialogue quality, a safe population on every PC, simultaneous GPU predictions, or long-term autonomous town completion. Use the capacity laboratory with your selected models; a Quick sample is not sustained-load evidence.
 
-Read the [release report](reports/2026-12-01-vivi-visual-maintenance.md), [known issues](docs/KNOWN_ISSUES.md), and [latest development evidence](reports/LATEST.md).
+Read the [release report](reports/2026-12-02-v0032-conversation-lab.md), [known issues](docs/KNOWN_ISSUES.md), and [latest development evidence](reports/LATEST.md).
 
 </details>
 

@@ -62,3 +62,7 @@ See [v0.03 release evidence](../reports/2026-11-30-v003-release.md). The dated i
 - Existing 685 core checks and a small two-actor Quick run pass. Extended, 10+10,
   Thinking-on and 30-minute Soak capacity remain unverified; P2 semantic quality,
   P5 and P6 remain open. No new sustained or memory-leak conclusion.
+
+## v0.03.2 conversation follow-up
+
+Tiny-model semantic acceptance remains open. Role history and echo guards do not eliminate paraphrased repetition, vague answers or invented details. The lab records rejected outputs and usage separately from accepted replies. The final 4B group sample delivered 12 model replies, but awkward body-topic drift remains. No Thinking-on capacity or latency gain has been measured. Reasoning limits are per request, not per conversation; backend KV-cache ownership remains with Bionic. New awaiting-model conversation saves may require v0.03.2 when reopening them. See reports/2026-12-02-v0032-conversation-lab.md.

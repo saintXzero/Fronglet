@@ -1,3 +1,13 @@
+# v0.03.2 — conversation lab, friend visits and shared Godot
+
+2026-12-02. Standalone exact-profile conversation trials, attributed delivered turn history, newest group replies, bounded echo/body repair and typed plain speech contracts. Saved friend visits and developer Walk over & talk are implemented. Shared Godot and canonical/version/archive folders are documented.
+
+858 core checks; 29 aggregate suites / 742 assertions; current Godot build and input/UI/navigation checks; 90 copied database round-trips passed. All 198 non-log owner files stayed unchanged. Final model inventory retained only the original 4B instance.
+
+The final 4B sample delivered 12/12 replies to all three participants, but language remains uneven. Tiny-model quality is still partial. The six matched tiny-model probes used about 12% more input tokens; no Thinking, throughput or capacity improvement is claimed. See [full evidence and limits](2026-12-02-v0032-conversation-lab.md), [lab instructions](../docs/CONVERSATION_LAB.md) and [folder map](../docs/FOLDERS_AND_RUNTIME.md).
+
+---
+
 # v0.03.1 — startup repair and Vivi visual integration
 
 2026-12-01 — Fixed Bionic context normalization rejecting 16000 → 16128.

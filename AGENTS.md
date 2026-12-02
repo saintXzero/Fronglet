@@ -2,7 +2,7 @@
 
 Sam is the implementation engineer; Peter is the external architect. The owner relays reports; do not assume direct access to Peter.
 
-- Work in this repository. Preserve the adjacent Godot installation; never commit it.
+- Work in this repository. Godot is registered once in a shared tools folder; preserve that installation and never commit it. See docs/FOLDERS_AND_RUNTIME.md.
 - Read README.md, docs/ARCHITECTURE.md, docs/DECISIONS.md, docs/KNOWN_ISSUES.md and reports/LATEST.md before significant changes.
 - Build a runnable core before advanced expansion. Initial species: Ground and Sun; configurable default cap 40. Do not implement the Spirit, evolution, training or political systems yet.
 - Godot 4 .NET / C#; keep engine-independent simulation separate from rendering and asynchronous inference. Fixed physical timestep; no synchronous inference on the render thread.
