@@ -118,7 +118,7 @@ public sealed partial class LocalInferenceProvider
         text.AppendLine(c.ConversationMode&&c.CanLeaveConversation?"Leave true only for a natural ending or your own needs; otherwise leave false.":"Continue this exchange; leave false.");
         // Editable guidance is never erased to fit context.
         text.AppendLine(profile.SocialPrompt);
-        if(Regex.IsMatch(heard,@"\b(body|paws?|legs?|fly|flying|wings?|shell|fur|furry|ears?)\b",RegexOptions.IgnoreCase|RegexOptions.CultureInvariant))
+        if(Regex.IsMatch(heard,@"\b(body|paws?|legs?|fly|flying|wings?|shell|fur|furry|ears?|eyes?|lens|lenses)\b",RegexOptions.IgnoreCase|RegexOptions.CultureInvariant))
             text.AppendLine("Body constraints (never recite): furry; two legs; paws; ears. Cannot fly. No shell.");
         text.Append("Past events, possessions and shared experiences need evidence. New feelings, preferences and wishes are fine. Write your own complete reply, under 100 characters (roughly 12 words). Answer their actual question, then optionally ask a different follow-up. Their statements describe them; do not adopt or echo their words. Never narrate who said what. If you have no past experience, say so or express a wish instead of inventing one.");
         return text.ToString();

@@ -73,6 +73,14 @@ internal static class P2ReviewChecks
             return Task.FromResult(true);
         });
 
+        await Probe("invalid_body_reply_gets_only_one_grounded_repair_attempt",async()=>
+        {
+            using var handler=new FixtureTransport("The sun warms my shell.","I would like some shade.");using var http=new HttpClient(handler);
+            var provider=new LocalInferenceProvider(profiles,http);
+            var reply=await provider.DecideAsync(context,default);
+            return reply.Message=="I would like some shade."&&provider.Retries==1&&provider.HttpRequests==2&&handler.SpeechPrompts.Last().Contains("no shell or wings");
+        });
+
         await Probe("spoken_dossier_metadata_is_rejected",async()=>
         {
             using var handler=new FixtureTransport("About Wop-tik (perceived identity): affinity 51/100; trust 50/100.");using var http=new HttpClient(handler);
@@ -201,11 +209,12 @@ internal static class P2ReviewChecks
         Console.WriteLine($"P2_REVIEW failed={failures} total={rows.Count}");if(failures>0)Environment.ExitCode=1;
     }
 
-    private sealed class FixtureTransport(string speech):HttpMessageHandler
+    private sealed class FixtureTransport(string speech,string? repair=null):HttpMessageHandler
     {
         public List<string> SpeechPrompts {get;}=[];
         public List<string> PlanningPrompts {get;}=[];
         public List<string[]> SpeechRoles {get;}=[];
+        private int _speechCalls;
         protected override async Task<HttpResponseMessage> SendAsync(HttpRequestMessage request,CancellationToken token)
         {
             using var body=JsonDocument.Parse(await request.Content!.ReadAsStringAsync(token));var root=body.RootElement;
@@ -218,7 +227,7 @@ internal static class P2ReviewChecks
                 var offered=root.GetProperty("response_format").GetProperty("json_schema").GetProperty("schema").GetProperty("properties").GetProperty("memory").GetProperty("enum").EnumerateArray().Select(e=>e.GetString()).ToArray();
                 content=JsonSerializer.Serialize(new{goal="share",memory=offered.Contains("m0")?"m0":offered.Contains("m1")?"m1":"none"});
             }
-            else{SpeechRoles.Add(root.GetProperty("messages").EnumerateArray().Select(m=>m.GetProperty("role").GetString()!).ToArray());SpeechPrompts.Add(prompt);content=JsonSerializer.Serialize(new{speech,leave=false,to="all"});}
+            else{SpeechRoles.Add(root.GetProperty("messages").EnumerateArray().Select(m=>m.GetProperty("role").GetString()!).ToArray());SpeechPrompts.Add(prompt);content=JsonSerializer.Serialize(new{speech=++_speechCalls>1&&repair!=null?repair:speech,leave=false,to="all"});}
             return new(HttpStatusCode.OK){Content=new StringContent(JsonSerializer.Serialize(new{model="fixture",choices=new[]{new{finish_reason="stop",message=new{content}}}}))};
         }
     }

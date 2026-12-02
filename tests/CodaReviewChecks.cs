@@ -51,7 +51,7 @@ internal static class CodaReviewChecks
         await Run("P4StorageAndProtocol",()=>P4Checks.RunAsync(Check));
         await Run("P4AcceptancePolicy",()=>Sync(()=>P4AcceptanceReview.Run(Check)));
         await Run("P4Lifecycle",()=>P4LifecycleChecks.RunAsync(Check));
-        Directory.CreateDirectory("work");File.WriteAllText("work/coda-review-results.json",JsonSerializer.Serialize(new{description="Isolated review of Coda's unmerged partial patch. Aggregate suites stop at their first failure; checks not reached are not counted as passes. No live models or owner saves used.",checks,failedSuites=failures.ToArray(),suites=results},new JsonSerializerOptions{WriteIndented=true}));
+        Directory.CreateDirectory("work");File.WriteAllText("work/coda-review-results.json",JsonSerializer.Serialize(new{description="Aggregate regression review, including the original Coda suites and integrated changes. Suites stop at their first failure; unreached checks are not passes. No live models or owner save writes.",checks,failedSuites=failures.ToArray(),suites=results},new JsonSerializerOptions{WriteIndented=true}));
         Console.WriteLine($"CODA_REVIEW checks_passed={checks} suites_failed={failures.Count}");if(failures.Count>0)Environment.ExitCode=1;
     }
 }

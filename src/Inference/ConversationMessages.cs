@@ -6,7 +6,7 @@ public sealed partial class LocalInferenceProvider
     private static object[] SpeechMessages(DecisionContext c,ModelProfile profile,string prompt,bool retry,bool baseline)
     {
         string instruction=ModelRequestPolicy.SystemInstruction(profile,"Reply complete JSON with speech, leave and to fields.");
-        string repair=retry?"\nPrevious output was incomplete or malformed. Reply with the three JSON fields and a very short sentence.":"";
+        string repair=retry?"\nThe previous reply was invalid. Give a fresh, complete JSON reply in your own words. Frongs have fur, paws and ears, no shell or wings. Do not recite this note or copy another speaker.":"";
         if(baseline)return [new{role="system",content=instruction},new{role="user",content=prompt+repair}];
         var messages=new List<object>{new{role="system",content=instruction+"\n"+prompt}};
         var (speaker,heard)=LatestSpeech(c);

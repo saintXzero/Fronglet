@@ -10,11 +10,11 @@ public sealed partial class LocalInferenceProvider
     {
         var (_,heard)=LatestSpeech(context);
         if(Regex.IsMatch(speech,@"\b(?:I can fly|I flew|my wings|my shell)\b",RegexOptions.IgnoreCase|RegexOptions.CultureInvariant))
-            throw new ModelResponseException("InvalidSpeech","speech","The response claims a physical ability this creature does not have.");
+            throw new ModelResponseException("InvalidSpeech","speech","The response claims a physical ability this creature does not have.",repairable:true);
         var otherNames=people.Where(p=>p.Id!=context.CreatureId).Select(p=>p.Name).ToArray();
         bool copiedRecent=(context.ConversationMessage??"").Split(" | ",StringSplitOptions.RemoveEmptyEntries).Any(line=>otherNames.Any(name=>line.StartsWith(name+": ",StringComparison.Ordinal)&&SimulationWorld.IsSpeechEcho(speech,line[(name.Length+2)..])));
         if(SimulationWorld.IsSpeechEcho(speech,heard)||copiedRecent)
-            throw new ModelResponseException("InvalidSpeech","speech","The response copies the other speaker's sentence.");
+            throw new ModelResponseException("InvalidSpeech","speech","The response copies the other speaker's sentence.",repairable:true);
         // Concrete prompt/template artefacts only. Ordinary words such as trust,
         // names and memory remain valid. No claim of semantic hallucination detection.
         if(DossierSpeech.IsMatch(speech)||speech.Contains("\"}",StringComparison.Ordinal)||speech.Contains("<think>",StringComparison.OrdinalIgnoreCase)||speech.Contains("</think>",StringComparison.OrdinalIgnoreCase)||speech.Contains("<|",StringComparison.Ordinal)||speech.Contains("|>",StringComparison.Ordinal)||speech.StartsWith("{",StringComparison.Ordinal)||speech.StartsWith("```",StringComparison.Ordinal)||speech.Contains('\n')||speech.Contains('\r'))

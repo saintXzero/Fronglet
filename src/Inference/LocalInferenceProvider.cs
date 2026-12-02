@@ -35,10 +35,11 @@ public sealed record ModelProfile
         if(ResponseMode=="qwen_direct"&&(EnableThinking||!ApiModelId.Contains("qwen3.5",StringComparison.OrdinalIgnoreCase)))throw new InvalidDataException("Direct Qwen template requires a Qwen3.5 model and Thinking off.");
     }
 }
-public sealed class ModelResponseException(string category,string stage,string message) : Exception(category+" ["+stage+"]: "+message)
+public sealed class ModelResponseException(string category,string stage,string message,bool repairable=false) : Exception(category+" ["+stage+"]: "+message)
 {
     public string Category {get;}=category;
     public string Stage {get;}=stage;
+    internal bool Repairable {get;}=repairable;
 }
 public sealed record ModelFailure(string Category,string Stage,string Message);
 
@@ -333,7 +334,7 @@ public sealed partial class LocalInferenceProvider : IInferenceProvider,IInferen
             catch(ModelResponseException error)
             {
                 if(httpActive){EndLabHttp(profile.RegistryId);httpActive=false;}tracedOutcome=error.Category;_responseFailures.AddOrUpdate(error.Category,1,(_,count)=>count+1);
-                bool retryable=error.Category=="InvalidJson"||(error.Category=="TruncatedModelResponse"&&budget<profile.MaxOutputTokens);
+                bool retryable=error.Category=="InvalidJson"||(error.Category=="TruncatedModelResponse"&&budget<profile.MaxOutputTokens)||(stage=="speech"&&error.Repairable);
                 if(attempt>0||!retryable)throw;
                 Interlocked.Increment(ref _retries);budget=profile.MaxOutputTokens;await Task.Delay(100,token);
             }
