@@ -1,0 +1,101 @@
+{
+  "GameVersion": "0.03.5",
+  "Seed": 4317,
+  "Viewport": "(960, 640)",
+  "Mode": "mock",
+  "Source": "actual native Godot renders; unchanged production art; staged building/occupant fixtures, no real-model or owner-save use",
+  "LogicalPlotSize": 20,
+  "FrongSourcePixels": "23x26",
+  "TreeSourcePixels": "48x64",
+  "BuildingArt": "Canvas polygons and room pieces, not an existing sprite atlas",
+  "Frames": [
+    {
+      "File": "01-terrain-normal.png",
+      "World": "\u003C790, 490\u003E",
+      "ProjectedCamera": "(905, 527.6)",
+      "Zoom": 1.45,
+      "SimulationTime": 0,
+      "Purpose": "Natural generated terrain at gameplay zoom, before test buildings."
+    },
+    {
+      "File": "02-ground-close.png",
+      "World": "\u003C790, 490\u003E",
+      "ProjectedCamera": "(905, 527.6)",
+      "Zoom": 3.8,
+      "SimulationTime": 0,
+      "Purpose": "Unmodified grass texture, trees and small props at close zoom."
+    },
+    {
+      "File": "03-shoreline-close.png",
+      "World": "\u003C1070, 510\u003E",
+      "ProjectedCamera": "(1126, 653.6)",
+      "Zoom": 3.3,
+      "SimulationTime": 0,
+      "Purpose": "Shared land/water edge and underlying square plots."
+    },
+    {
+      "File": "04-buildings-in-world.png",
+      "World": "\u003C790, 490\u003E",
+      "ProjectedCamera": "(905, 527.6)",
+      "Zoom": 1.7,
+      "SimulationTime": 0,
+      "Purpose": "Observer-placed house, workshop and restaurant in generated terrain."
+    },
+    {
+      "File": "house-normal.png",
+      "World": "\u003C710, 510\u003E",
+      "ProjectedCamera": "(820, 502.39996)",
+      "Zoom": 1.45,
+      "SimulationTime": 0,
+      "Purpose": "Actual house at gameplay zoom; no selected-building overlay."
+    },
+    {
+      "File": "house-close.png",
+      "World": "\u003C710, 510\u003E",
+      "ProjectedCamera": "(820, 502.39996)",
+      "Zoom": 4,
+      "SimulationTime": 0,
+      "Purpose": "Actual house geometry, walls, floor and furniture, no added post-processing."
+    },
+    {
+      "File": "workshop-normal.png",
+      "World": "\u003C810, 610\u003E",
+      "ProjectedCamera": "(820, 586.39996)",
+      "Zoom": 1.45,
+      "SimulationTime": 0,
+      "Purpose": "Actual workshop at gameplay zoom; no selected-building overlay."
+    },
+    {
+      "File": "workshop-close.png",
+      "World": "\u003C810, 610\u003E",
+      "ProjectedCamera": "(820, 586.39996)",
+      "Zoom": 4,
+      "SimulationTime": 0,
+      "Purpose": "Actual workshop geometry, walls, floor and furniture, no added post-processing."
+    },
+    {
+      "File": "restaurant-normal.png",
+      "World": "\u003C910, 510\u003E",
+      "ProjectedCamera": "(990, 586.39996)",
+      "Zoom": 1.45,
+      "SimulationTime": 0,
+      "Purpose": "Actual restaurant at gameplay zoom; no selected-building overlay."
+    },
+    {
+      "File": "restaurant-close.png",
+      "World": "\u003C910, 510\u003E",
+      "ProjectedCamera": "(990, 586.39996)",
+      "Zoom": 4,
+      "SimulationTime": 0,
+      "Purpose": "Actual restaurant geometry, walls, floor and furniture, no added post-processing."
+    },
+    {
+      "File": "town-hall-occupied.png",
+      "World": "\u003C810, 510\u003E",
+      "ProjectedCamera": "(905, 544.39996)",
+      "Zoom": 3.8,
+      "SimulationTime": 88.25000131502748,
+      "Purpose": "Funded test-fixture town hall with all three sleepers. Most props cleared by the construction fixture."
+    }
+  ]
+}

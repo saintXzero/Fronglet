@@ -13,6 +13,7 @@ public partial class FrongletApp
         if(OS.GetCmdlineUserArgs().Contains("--vivi-p1"))stage="vivi-p1-2026-12-01";
         if(OS.GetCmdlineUserArgs().Contains("--creation-ui-capture"))stage=OS.GetCmdlineUserArgs().Contains("--creation-before")?"creation-before-2026-12-02":"creation-after-2026-12-03";
         if(OS.GetCmdlineUserArgs().Contains("--dialogue-efficiency-capture"))stage="dialogue-efficiency-2026-12-03";
+        if(OS.GetCmdlineUserArgs().Contains("--capture-vivi-hd2d"))stage="hd2d-review-2026-12-03";
         var size=DisplayServer.WindowGetSize();string folder=ProjectSettings.GlobalizePath($"res://reports/visuals/overhaul/{stage}-{size.X}x{size.Y}");Directory.CreateDirectory(folder);
         using var shot=GetViewport().GetTexture().GetImage();var error=shot.SavePng(Path.Combine(folder,name+".png"));if(error!=Error.Ok)throw new IOException(error.ToString());
         GD.Print("FRONGLET_CAPTURE "+Path.Combine(folder,name+".png"));
@@ -27,6 +28,7 @@ public partial class FrongletApp
             _camera.Position=PixelWorld.ToScreen(new(a.Position.X,a.Position.Y))-new Vector2(0,55);_camera.ResetSmoothing();_targetZoom=1.45f;_camera.Zoom=Vector2.One*_targetZoom;
             await InteractionWait(.6);await CaptureVisualAsync("complete-dialogue");GD.Print("FRONGLET_DIALOGUE_CAPTURE_OK scripted=True");GetTree().Quit();return;
         }
+        if(OS.GetCmdlineUserArgs().Contains("--capture-vivi-hd2d")){await CaptureHd2dReviewAsync();return;}
         if(OS.GetCmdlineUserArgs().Contains("--capture-vivi")){await CaptureViviReviewAsync();return;}
         if(OS.GetCmdlineUserArgs().Contains("--capture-p5")){await CaptureSettlementAsync();return;}
         if(OS.GetCmdlineUserArgs().Contains("--capture-conversation-repair")){await CaptureConversationRepairAsync();return;}
