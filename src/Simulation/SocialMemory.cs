@@ -25,9 +25,11 @@ public sealed partial class SimulationWorld
         int label=record.LastIndexOf(": ",StringComparison.Ordinal);
         return quote.Length>0&&(source==quote||label>=0&&SpeechWords(record[(label+2)..])==quote||quote.Count(c=>c==' ')>=2&&(" "+source+" ").Contains(" "+quote+" ",StringComparison.Ordinal));
     }
-    public IReadOnlyList<RetrievedMemory> RetrieveSocialMemory(Frong self,Guid? peer,string query,bool conversation=false)
+    public IReadOnlyList<RetrievedMemory> RetrieveSocialMemory(Frong self,Guid? peer,string query,bool conversation=false,ConversationTurnState? turnState=null)
     {
         var terms=MemoryTerms(query);string queryTopic=SocialTopic(query);
+        string? requested=RequestedNoteKind(turnState is{QuestionId:not null,ResponseAttempted:false}?turnState.QuestionText:query);
+        bool answerSelf=turnState?.RetrievalNeed==ConversationRetrievalNeed.AnswerSelf;
         var known=peer.HasValue?self.Acquaintances.GetValueOrDefault(peer.Value):null;
         var noteIds=known?.Notes.Select(n=>n.MessageId).ToHashSet()??new HashSet<Guid>();
         string name=Creatures.Find(f=>f.Id==peer)?.Name??"Partner";
@@ -40,12 +42,23 @@ public sealed partial class SimulationWorld
             if(!self.MemoryTermIndex.TryGetValue(value,out var words)){if(self.MemoryTermIndex.Count>=512)self.MemoryTermIndex.Clear();self.MemoryTermIndex[value]=words=MemoryTerms(value);}return words;
         }
         var candidates=notes.Concat(episodes).Concat(memories).Concat(observations)
-            .Where(e=>!conversation||!ContainsSpeechCopy(e.Raw,query)&&!self.RecentOwnSpeech.TakeLast(3).Any(s=>ContainsSpeechCopy(e.Raw,s)))
+            .Where(e=>!conversation||!ContainsSpeechCopy(e.Raw,query)&&(!self.RecentOwnSpeech.TakeLast(3).Any(s=>ContainsSpeechCopy(e.Raw,s))||answerSelf&&e.Source==3&&requested!=null&&PersonalNoteKind(e.Raw)==requested))
             .Select(e=>
         {
             var words=Terms(e.Raw);float relevance=terms.Count==0?0:terms.Intersect(words).Count()/(float)Math.Sqrt(Math.Max(1,terms.Count*words.Count));
             float score=(peer.HasValue&&e.OtherId==peer?5:0)+relevance*5+(float)Math.Pow(.5,Math.Max(0,Time-e.Time)/360)+(e.Source==0?2:e.Source==3?-1:0);
             if((e.Topic is "food" or "safety")&&queryTopic!=e.Topic&&relevance<.25f)score-=1.5f;
+            if(turnState!=null)
+            {
+                string? kind=PersonalNoteKind(e.Raw);
+                // A question about YOU must not turn a partner's preference into
+                // the actor's identity. Earlier own quotations stay attributed.
+                if(answerSelf&&requested!=null&&kind==requested)score+=e.Source==3?12:-14;
+                else if(turnState.RetrievalNeed==ConversationRetrievalNeed.AnswerPartner&&requested!=null&&kind==requested&&e.Source==0)score+=5;
+                else if(turnState.RetrievalNeed==ConversationRetrievalNeed.ContinueTopic&&kind!=null&&kind==requested)score+=3;
+                if(turnState.RetrievalNeed==ConversationRetrievalNeed.None&&relevance<.35f)score=-1;
+                if(answerSelf&&requested!=null&&kind!=requested&&relevance<.35f)score=-1;
+            }
             return (e.OtherId,e.Text,e.Topic,e.Raw,e.Source,Words:words,Score:score);
         }).Where(e=>e.Score>=1.1f).OrderByDescending(e=>e.Score).ThenBy(e=>e.Text,StringComparer.Ordinal).DistinctBy(e=>e.Raw).ToList();
         var result=new List<RetrievedMemory>();int characters=0;var topics=new Dictionary<string,int>();var chosen=new List<HashSet<string>>();
@@ -94,10 +107,10 @@ public sealed partial class SimulationWorld
         // This is a conservative echo guard, not a semantic similarity detector.
         return a.Length>=20&&a.Split(' ').Length>=4&&a==b;
     }
-    private string SocialDossier(Frong self,Frong? peer,string query,bool conversation=false)
+    private string SocialDossier(Frong self,Frong? peer,string query,bool conversation=false,ConversationTurnState? turnState=null)
     {
         if(peer==null){self.RetrievedMemories=[];return "";}
-        var retrieved=RetrieveSocialMemory(self,peer.Id,query,conversation);
+        var retrieved=RetrieveSocialMemory(self,peer.Id,query,conversation,turnState);
         var known=self.Acquaintances.GetValueOrDefault(peer.Id);
         string familiarity=known!=null?$"{known.Encounters} heard encounter(s); "+(known.Notes.Any(n=>n.Kind=="introduction")?"heard a self-introduction":"no recorded self-introduction"):self.SocialEpisodes.Any(e=>e.OtherId==peer.Id&&e.SpeakerId==peer.Id)?"past attributed exchanges":"no recorded conversation";
         string relationship=$"About {peer.Name} (perceived identity): affinity {self.Relationships.GetValueOrDefault(peer.Id,50):0}/100; trust {self.TradeTrust.GetValueOrDefault(peer.Id,50):0}/100. {familiarity}.";

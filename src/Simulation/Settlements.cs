@@ -3,7 +3,7 @@ using System.Numerics;
 namespace Fronglet.Simulation;
 
 // Model-visible offers carry engine-selected identities, never coordinates supplied by a model.
-public sealed record SettlementOffer(string Action,Guid TargetId,int PlotX,int PlotY,string Label);
+public sealed record SettlementOffer(string Action,Guid TargetId,int PlotX,int PlotY,string Label,int FoodId=-1,string FoodKind="",float FoodX=0,float FoodY=0,int Quantity=0);
 public sealed record ConstructionSite(Guid Id,Guid SettlementId,Guid FounderId,string Kind,int PlotX,int PlotY,int AccessX,int AccessY,
     int Delivered,float Work,string Status,double ChangedAt)
 {
@@ -129,6 +129,8 @@ public sealed partial class SimulationWorld
         var halls=Buildings.Where(b=>b.Kind=="town_hall"&&CanSee(f,b.Center)&&Reachable(f.Position,b.Center)).OrderByDescending(b=>SettlementUtility(f,b)).Take(3).ToArray();
         if(f.Hunger>35&&halls.FirstOrDefault(b=>b.Stock.Any(kv=>ItemCatalog.IsFood(kv.Key)&&kv.Value>0)) is {} meal)
             offers.Add(new("eat_hall",meal.Id,0,0,"Eat from the nearby hall's finite food store"));
+        if(HasActivePlan(f.Id)||HasActiveHallProvision(f.Id))return f.Hunger>=85?offers:[];
+        if(HallProvisionOffer(f,halls) is {} provisioning)offers.Add(provisioning);
         if(!HealthyForConstruction(f))return offers;
         if(f.HomeId==null&&halls.FirstOrDefault(b=>b.SleepingSlots.Any(id=>id==null)) is {} home)
             offers.Add(new("join_hall",home.Id,0,0,"Seek a free bed in the nearby town hall"));
@@ -148,6 +150,9 @@ public sealed partial class SimulationWorld
     internal bool AcceptSettlementOffer(Frong f,SettlementOffer offer)
     {
         if(f.IsDead||f.Held||f.ConversationPartnerId!=null||f.DeathResponse!=null||f.LifeStage!="adult"||_settlementGoals.ContainsKey(f.Id))return false;
+        bool urgentMeal=offer.Action=="eat_hall"&&f.Hunger>=85;
+        if((HasActivePlan(f.Id)||HasActiveHallProvision(f.Id))&&!urgentMeal)return false;
+        if(offer.Action=="provision_hall")return StartHallProvision(f,offer);
         if(offer.Action!="eat_hall"&&!HealthyForConstruction(f))return false;
         var hall=Buildings.Find(b=>b.Id==offer.TargetId&&b.Kind=="town_hall");
         Guid target=offer.TargetId;Guid? treeId=null;
@@ -170,6 +175,11 @@ public sealed partial class SimulationWorld
             case "join_house":
                 if(f.HomeId!=null||!Buildings.Any(b=>b.Id==target&&b.Kind=="house"&&b.SettlementId!=null&&b.ResidentId==null&&CanSee(f,b.Center)&&Reachable(f.Position,b.Center)))return false;break;
             default:return false;
+        }
+        if(urgentMeal)
+        {
+            CancelHallProvision(f.Id,"I stopped the delivery to eat from the hall for my own urgent hunger. My carried food stays mine.");
+            if(_plans.TryGetValue(f.Id,out var promise)&&promise.Status is "active" or "paused")StopPlan(f,promise,"I needed the hall's food for my own urgent hunger.");
         }
         _settlementGoals.Add(f.Id,new(f.Id,offer.Action,target,treeId,0,Time+180));f.Action="settle";f.ActiveTreeId=null;f.WorkProgress=0;f.Route.Clear();f.LastIntent=offer.Label;f.Revision++;SaveRevision++;return true;
     }

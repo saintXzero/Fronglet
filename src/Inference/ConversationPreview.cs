@@ -81,7 +81,7 @@ public sealed class ConversationPreviewSession
             IInferenceProvider provider=mock?new MockInferenceProvider():_runtime.Provider(profiles);local=provider as LocalInferenceProvider;
             if(local!=null)await local.ValidateAsync(token).ConfigureAwait(false);
             _scheduler=new(provider,settings.Minds.InferencePermits,2,profiles.Max(p=>p.RequestTimeoutSeconds)*4+10);
-            var history=new List<(ChatPreviewParticipant Who,string Text)>();var lastTurn=speakers.ToDictionary(p=>p.Id,_=>-1);Guid session=Guid.NewGuid();int current=0,failures=0;
+            var acceptedChat=new List<ConversationLine>();var history=new List<(ChatPreviewParticipant Who,string Text)>();var lastTurn=speakers.ToDictionary(p=>p.Id,_=>-1);Guid session=Guid.NewGuid();int current=0,failures=0;
             for(int turn=0;turn<messages;turn++)
             {
                 token.ThrowIfCancellationRequested();var actor=speakers[current];var latest=history.LastOrDefault(l=>l.Who.Id!=actor.Id);
@@ -97,7 +97,7 @@ public sealed class ConversationPreviewSession
                     RecentOwnSpeech:string.Join(" | ",history.Where(l=>l.Who.Id==actor.Id).TakeLast(3).Select(l=>l.Text)),
                     PlanSocialTurn:settings.Minds.Planning=="social"&&lastTurn[actor.Id]<0,PlanningKey:session+":"+actor.Id,
                     CanLeaveConversation:turn>=speakers.Length||needs.Hunger>80||needs.Energy<20,
-                    SocialIntent:new(latest.Who==null?"Ask about one of their interests, feelings or plans.":"Answer or react to the latest message before asking a related follow-up.",latest.Who==null?"":latest.Who.Name+": "+latest.Text,Traits(actor.Personality),"","",needs.Hunger>70?"You are hungry.":needs.Energy<25?"You are tired.":""),PreviewMode:true,SpeechCharacterLimit:Math.Clamp(Math.Min(profile.MaxOutputTokens,SpeechLimits.OutputTokens)*8,100,SpeechLimits.OutputTokens*8));
+                    SocialIntent:new(latest.Who==null?"Ask about one of their interests, feelings or plans.":"Answer or react to the latest message before asking a related follow-up.",latest.Who==null?"":latest.Who.Name+": "+latest.Text,Traits(actor.Personality),"","",needs.Hunger>70?"You are hungry.":needs.Energy<25?"You are tired.":""),PreviewMode:true,TurnState:SimulationWorld.BuildPreviewTurnState(session,actor.Id,other.Id,acceptedChat),SpeechCharacterLimit:Math.Clamp(Math.Min(profile.MaxOutputTokens,SpeechLimits.OutputTokens)*8,100,SpeechLimits.OutputTokens*8));
                 progress?.Report(new("Conversation",profiles.First(p=>p.RegistryId==actor.Profile).ApiModelId,actor.Name+" is preparing a reply…"));
                 if(!_scheduler.TryEnqueue(context))throw new InvalidOperationException("Preview admission is unavailable.");
                 DecisionResult? result;while(!_scheduler.TryTake(out result))await Task.Delay(20,token).ConfigureAwait(false);
@@ -108,7 +108,7 @@ public sealed class ConversationPreviewSession
                 if(!ok){if(++failures>=2)break;continue;}
                 failures=0;accepted++;lastTurn[actor.Id]=turn;
                 if(result.Decision.Action=="leave")break;
-                history.Add((actor,text));
+                history.Add((actor,text));acceptedChat.Add(new(actor.Id,text,turn,result.Decision.RecipientId,Guid.NewGuid(),speakers.Select(p=>p.Id).ToList(),"delivered"));
                 var waiting=speakers.Where(p=>p.Id!=actor.Id).OrderBy(p=>lastTurn[p.Id]).ToArray();
                 var next=turn-lastTurn[waiting[0].Id]>=speakers.Length*2?waiting[0]:speakers.FirstOrDefault(p=>p.Id==result.Decision.RecipientId&&p.Id!=actor.Id)??waiting[0];
                 current=Array.IndexOf(speakers,next);

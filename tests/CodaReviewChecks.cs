@@ -16,8 +16,12 @@ internal static class CodaReviewChecks
         }
         Task Sync(Action action){action();return Task.CompletedTask;}
         await Run("DialogueEfficiency",()=>DialogueEfficiencyChecks.RunAsync(Check));
+        await Run("ConversationTurnState",()=>ConversationStateChecks.RunAsync(Check));
         await Run("CreationPreview",()=>CreationPreviewChecks.RunAsync(Check));
         await Run("PersonalPlans",()=>PersonalPlanChecks.RunAsync(Check));
+        await Run("PromiseOutcomes",()=>Sync(()=>PromiseOutcomeChecks.Run(Check)));
+        await Run("EconomyRepairs",()=>Sync(()=>EconomyRepairChecks.Run(Check)));
+        await Run("HallProvisioning",()=>HallProvisioningChecks.RunAsync(Check));
         await Run("Gameplay",()=>Sync(()=>GameplayChecks.Run(Check)));
         await Run("P5Settlement",()=>Sync(()=>P5SettlementChecks.Run(Check)));
         await Run("P5AcceptanceReview",()=>Sync(()=>P5AcceptanceReview.Run(Check)));

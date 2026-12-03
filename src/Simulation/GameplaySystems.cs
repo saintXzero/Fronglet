@@ -26,6 +26,8 @@ public sealed record BuildingGameplaySave(Guid Id,string Kind,float X,float Y,Gu
 public sealed record BloodGameplaySave(float X,float Y,string Cause,double Time);
 public sealed record GameplaySnapshot(int Version,List<FrongGameplaySave> Frongs,List<BuildingGameplaySave> Buildings,Dictionary<string,int> Inventory,List<Guid> DesignatedTrees,List<BloodGameplaySave> BloodMarks,List<ConversationGameplaySave> Conversations,long SaveRevision,List<SocialMemoryState>? SocialMemories=null,List<ConversationInvitation>? WaitingConversations=null,List<SelfReviewState>? SelfReviews=null,List<FriendVisit>? FriendVisits=null,List<PersonalPlan>? PersonalPlans=null,List<ConversationReflection>? ConversationReflections=null);
 
+internal enum WorkMoveResult { Moving, Arrived, Blocked }
+
 public sealed partial class SimulationWorld
 {
     public static readonly string[] FoodTypes=["apple","berries","mushroom","bread","raw_fish","cooked_fish","stew"];
@@ -43,6 +45,10 @@ public sealed partial class SimulationWorld
     public int ClockMinutes=>(int)(DayPhase*1440);
     private Vector2[] _shore=[];
     private int _shorePlotCount;
+    private readonly Dictionary<Guid,(Vector2 Start,Vector2 Target,long Terrain,double RetryAt,int Attempts)> _failedWorkRoutes=[];
+    private readonly Dictionary<Guid,(string Reason,double Until)> _blockedWork=[];
+    internal long WorkRouteSearches {get;private set;}
+
     private readonly HashSet<Guid> _resolvedStoneDrops=[];
 
     public static float FoodNutrition(string kind)=>kind switch {"berries"=>18,"mushroom"=>26,"bread"=>30,"raw_fish"=>16,"cooked_fish"=>36,"stew"=>42,_=>24};
@@ -93,6 +99,8 @@ public sealed partial class SimulationWorld
         var witnesses=Creatures.Where(f=>f.Id!=victim.Id&&CanSee(f,victim.Position)).ToArray();
         EndConversationFor(victim.Id,"ended when my companion was lost");
         _friendVisits.Remove(victim.Id);_reflections.Remove(victim.Id);if(_plans.TryGetValue(victim.Id,out var plan)&&HasActivePlan(victim.Id))StopPlan(victim,plan,"Died before completing this promise.");
+        _failedWorkRoutes.Remove(victim.Id);_blockedWork.Remove(victim.Id);
+        CancelHallProvision(victim.Id,"I died before finishing the food delivery.");
         victim.IsDead=true;victim.Health=0;victim.DeathCause=cause;victim.Bleeding=0;victim.Action="dead";victim.SpeechUntil=Time;
         victim.Held=false;victim.Velocity=Vector2.Zero;victim.Route.Clear();victim.PendingRequest=null;victim.Revision++;
         victim.ConversationPartnerId=null;victim.FaceTarget=null;victim.DeathResponse=null;victim.LastIntent=cause=="crushed"?"Crushed beneath a falling stone.":"Died from stab wounds and bleeding.";
@@ -152,10 +160,12 @@ public sealed partial class SimulationWorld
     public bool AssignWorker(Guid buildingId,Guid creatureId,string role)
     {
         var building=Buildings.Find(b=>b.Id==buildingId && b.Kind is "workshop" or "restaurant");var f=Creatures.Find(c=>c.Id==creatureId && !c.IsDead && !c.Held);
-        if(building==null || f==null)return false;
+        if(building==null || f==null || !building.WorkerIds.Contains(f.Id)&&building.WorkerIds.Count>=(building.Kind=="workshop"?2:3))return false;
         role=role.ToLowerInvariant();
         if(building.Kind=="workshop") {if(role is not ("craft" or "crafter" or "worker"))return false;role="craft";}
         else {if(role=="fisher_cook" || role=="worker")role="both";if(role is not ("fisher" or "cook" or "both"))return false;}
+        _failedWorkRoutes.Remove(f.Id);_blockedWork.Remove(f.Id);
+        CancelHallProvision(f.Id,"I started another job.");
         EndConversationFor(f.Id,"ended because I started work");ReleaseSettlementGoal(f,false);
         foreach(var old in Buildings)old.WorkerIds.Remove(f.Id);
         building.WorkerIds.Add(f.Id);f.WorkplaceId=building.Id;f.WorkRole=role;f.WorkProgress=0;f.PendingRequest=null;f.Revision++;f.Route.Clear();
@@ -171,8 +181,8 @@ public sealed partial class SimulationWorld
         SaveRevision++;return true;
     }
 
-    private bool WorkAvailable(Frong f)=>!f.IsDead && (f.WorkplaceId!=null || DesignatedTrees.Any(id=>Props.Any(p=>p.Id==id)&&!TreeClaimed(id,f.Id)) || Buildings.Any(b=>(b.Kind is "workshop" or "restaurant") && b.WorkerIds.Count<(b.Kind=="workshop"?2:3)));
-    private static bool IsWorkingAction(string action)=>action is "cut_tree" or "craft" or "work" or "fish" or "cook" or "go_home" or "settle";
+    private bool WorkAvailable(Frong f)=>!f.IsDead && (f.WorkplaceId!=null || DesignatedTrees.Any(id=>Props.Any(p=>p.Id==id)&&!TreeClaimed(id,f.Id)) || Buildings.Any(b=>(b.Kind is "workshop" or "restaurant") && b.WorkerIds.Count<(b.Kind=="workshop"?2:3)&&CanSee(f,b.Center)));
+    private static bool IsWorkingAction(string action)=>action is "cut_tree" or "craft" or "work" or "fish" or "cook" or "go_home" or "settle" or "provision";
     private bool TryStartHarvest(Frong f)
     {
         var claimed=Creatures.Where(c=>c.Id!=f.Id && !c.IsDead).Select(c=>c.ActiveTreeId).Concat(_settlementGoals.Values.Where(g=>g.ActorId!=f.Id).Select(g=>g.TreeId)).ToHashSet();
@@ -180,7 +190,9 @@ public sealed partial class SimulationWorld
         if(tree==null)return false;
         f.ActiveTreeId=tree.Id;f.Action="cut_tree";f.Target=tree.Position;f.Route.Clear();f.WorkProgress=0;
         if(f.Tool!="axe" && (f.PersonalInventory.Count("axe")>0||TakeSharedItem(f.Id,"axe")))EquipTool(f.Id,"axe");
-        f.LastIntent="Cutting a designated tree for timber.";return true;
+        string hint="The observer designated a tree for timber at plot "+PlotTerrain.At(tree.Position).X+","+PlotTerrain.At(tree.Position).Y+".";
+        if(!f.Memories.Any(m=>m.OtherId==Guid.Empty&&m.Text==hint)){f.Memories.Add(new(Time,Guid.Empty,hint));TrimMemories(f);}
+        f.LastIntent="Following the observer's tree designation for timber.";return true;
     }
     private bool TryStartWork(Frong f)
     {
@@ -189,7 +201,7 @@ public sealed partial class SimulationWorld
         if(assigned==null)
         {
             if(TryStartHarvest(f))return true;
-            var vacancy=Buildings.Where(b=>(b.Kind is "workshop" or "restaurant") && b.WorkerIds.Count<(b.Kind=="workshop"?2:3)).OrderBy(b=>Vector2.DistanceSquared(b.Position,f.Position)).FirstOrDefault();
+            var vacancy=Buildings.Where(b=>(b.Kind is "workshop" or "restaurant") && b.WorkerIds.Count<(b.Kind=="workshop"?2:3)&&CanSee(f,b.Center)).OrderBy(b=>Vector2.DistanceSquared(b.Position,f.Position)).FirstOrDefault();
             if(vacancy==null)return false;
             vacancy.WorkerIds.Add(f.Id);f.WorkplaceId=vacancy.Id;f.WorkRole=vacancy.Kind=="workshop"?"craft":"both";assigned=vacancy;SaveRevision++;
         }
@@ -206,7 +218,7 @@ public sealed partial class SimulationWorld
         {
             var home=Buildings.Find(b=>b.Id==f.HomeId);
             if(home==null){Finish(f);return true;}
-            if(MoveTo(f,HomeBed(f,home),dt)){f.Action="sleep";f.Velocity=Vector2.Zero;f.Route.Clear();f.LastIntent="Sleeping in my own home.";}
+            if(MoveWork(f,HomeBed(f,home),dt)){f.Action="sleep";f.Velocity=Vector2.Zero;f.Route.Clear();f.LastIntent="Sleeping in my own home.";}
             return true;
         }
         if(!IsWorkingAction(f.Action))
@@ -225,7 +237,7 @@ public sealed partial class SimulationWorld
         {
             var tree=Props.Find(p=>p.Id==f.ActiveTreeId && DesignatedTrees.Contains(p.Id)&&!TreeClaimed(p.Id,f.Id));
             if(tree==null){f.ActiveTreeId=null;Finish(f);return true;}
-            if(!MoveTo(f,tree.Position,dt))return true;
+            if(!MoveWork(f,tree.Position,dt))return true;
             f.FaceTarget=tree.Position;f.WorkProgress+=dt;f.Energy=Math.Max(0,f.Energy-dt*.35f);
             if(f.WorkProgress>=(f.Tool=="axe"?7:14))
             {
@@ -241,23 +253,23 @@ public sealed partial class SimulationWorld
         {
             if(f.Tool!="fishing_rod")
             {
-                if(f.PersonalInventory.Count("fishing_rod")==0&&!TakeSharedItem(f.Id,"fishing_rod")){f.LastIntent="I need an available fishing rod and a free inventory slot.";return true;}
+                if(f.PersonalInventory.Count("fishing_rod")==0&&!TakeSharedItem(f.Id,"fishing_rod")){return BlockWork(f,"I need an available fishing rod and a free inventory slot.");}
                 EquipTool(f.Id,"fishing_rod");
             }
-            var shore=NearestShore(f.Position);
-            if(shore==null){f.LastIntent="I cannot find a reachable fishing shore.";return true;}
-            if(!MoveTo(f,shore.Value,dt))return true;
+            var shore=NearestShore(f);
+            if(shore==null)return BlockWork(f,"I cannot find a reachable fishing shore.");
+            if(!MoveWork(f,shore.Value,dt))return true;
             f.FaceTarget=WaterDirection(shore.Value);f.WorkProgress+=dt;
             if(f.WorkProgress>=6)
             {
-                Inventory["raw_fish"]=Inventory.GetValueOrDefault("raw_fish")+1;workplace.Stock["raw_fish"]=workplace.Stock.GetValueOrDefault("raw_fish")+1;
+                CreditBuildingStock(workplace,"raw_fish",1);
                 f.WorkProgress=0;SaveRevision++;
                 PublishEvent("work_completed",f.Position,f.Id,.2f,f.Name+" caught a fish.",f.Id);
                 if(f.WorkRole=="both"){f.Action="cook";f.Route.Clear();}
             }
             return true;
         }
-        if(!MoveTo(f,workplace.Center,dt))return true;
+        if(!MoveWork(f,workplace.Center,dt))return true;
         f.FaceTarget=workplace.Position;
         if(f.Action=="cook")
         {
@@ -271,7 +283,7 @@ public sealed partial class SimulationWorld
             f.WorkProgress+=dt;workplace.Progress=f.WorkProgress/5;
             if(f.WorkProgress>=5)
             {
-                workplace.Stock["raw_fish"]--;Inventory["raw_fish"]=Math.Max(0,Inventory.GetValueOrDefault("raw_fish")-1);
+                if(!DebitBuildingStock(workplace,"raw_fish",1)){f.WorkProgress=0;return true;}
                 var meal=new Food(Foods.Count,FindLand(workplace.Center+new Vector2(0,30)),"cooked_fish"){Portions=1};Foods.Add(meal);
                 PublishEvent("work_completed",f.Position,f.Id,.2f,f.Name+" cooked a fish meal at the restaurant.",f.Id);
                 workplace.Stock["meals_served"]=workplace.Stock.GetValueOrDefault("meals_served")+1;
@@ -283,13 +295,13 @@ public sealed partial class SimulationWorld
         if(f.Action is "craft" or "work")
         {
             var cost=RecipeCost(workplace.Recipe);
-            if(cost.Any(kv=>Inventory.GetValueOrDefault(kv.Key)<kv.Value))
-            {f.LastIntent="The workshop needs more materials.";f.WorkProgress=0;TryStartHarvest(f);return true;}
-            f.WorkProgress+=dt;workplace.Progress=f.WorkProgress/8;
+            if(cost.Any(kv=>SharedAvailableAt(f.Position,kv.Key)<kv.Value))
+            {f.WorkProgress=0;if(TryStartHarvest(f)){_blockedWork.Remove(f.Id);return true;}return BlockWork(f,"The workshop needs more materials.");}
+            _blockedWork.Remove(f.Id);f.WorkProgress+=dt;workplace.Progress=f.WorkProgress/8;
             if(f.WorkProgress>=8)
             {
-                foreach(var item in cost)Inventory[item.Key]-=item.Value;_workshopTimber+=cost.GetValueOrDefault("timber");
-                Inventory[workplace.Recipe]=Inventory.GetValueOrDefault(workplace.Recipe)+1;workplace.Stock[workplace.Recipe]=workplace.Stock.GetValueOrDefault(workplace.Recipe)+1;
+                foreach(var item in cost)DebitSharedAt(f.Position,item.Key,item.Value);_workshopTimber+=cost.GetValueOrDefault("timber");
+                CreditBuildingStock(workplace,workplace.Recipe,1);
                 PublishEvent("work_completed",f.Position,f.Id,.2f,f.Name+" made a "+workplace.Recipe+" at the workshop.",f.Id);
                 f.WorkProgress=0;workplace.Progress=0;SaveRevision++;
             }
@@ -301,24 +313,64 @@ public sealed partial class SimulationWorld
     private void StartHomeRest(Frong f)
     {f.Action="go_home";f.WorkProgress=0;f.ActiveTreeId=null;f.Route.Clear();f.LastIntent="Going home for the night.";}
 
-    private bool MoveTo(Frong f,Vector2 target,float dt)
+    private bool BlockWork(Frong f,string reason)
     {
-        if(Vector2.DistanceSquared(f.Position,target)<6*6){f.Velocity=Vector2.Zero;f.Route.Clear();return true;}
-        if(Vector2.DistanceSquared(f.Target,target)>1 || f.Route.Count==0){f.Target=target;f.Route.Clear();f.Route.AddRange(Navigation.Route(this,f.Position,target));}
-        while(f.Route.Count>0 && Vector2.DistanceSquared(f.Position,f.Route[0])<2*2)f.Route.RemoveAt(0);
-        if(f.Route.Count==0)return false;
-        var waypoint=f.Route[0];float distance=Vector2.Distance(f.Position,waypoint);
-        AdvanceMotion(f,waypoint,dt);
-        return false;
+        f.LastIntent=reason;
+        if(!_blockedWork.TryGetValue(f.Id,out var waiting)||waiting.Reason!=reason)_blockedWork[f.Id]=(reason,Time+3);
+        else if(Time>=waiting.Until)ReleaseBlockedWork(f,reason);
+        return true;
     }
-    private Vector2? NearestShore(Vector2 from)
+    private void ReleaseBlockedWork(Frong f,string reason)
+    {
+        _blockedWork.Remove(f.Id);f.WorkProgress=0;f.ActiveTreeId=null;Finish(f);f.NextDecision=Time+5;f.LastIntent=reason+" I will reconsider what to do.";
+    }
+    private bool MoveWork(Frong f,Vector2 target,float dt)
+    {
+        var result=MoveForTask(f,target,dt);
+        if(result==WorkMoveResult.Blocked&&_failedWorkRoutes.TryGetValue(f.Id,out var failed)&&failed.Attempts>=3)ReleaseBlockedWork(f,"I could not find a route for this work.");
+        return result==WorkMoveResult.Arrived;
+    }
+    private bool MoveTo(Frong f,Vector2 target,float dt)=>MoveForTask(f,target,dt)==WorkMoveResult.Arrived;
+    internal WorkMoveResult MoveForTask(Frong f,Vector2 target,float dt)
+    {
+        if(Vector2.DistanceSquared(f.Position,target)<6*6){f.Velocity=Vector2.Zero;f.Route.Clear();_failedWorkRoutes.Remove(f.Id);return WorkMoveResult.Arrived;}
+        bool sameFailure=_failedWorkRoutes.TryGetValue(f.Id,out var failed)&&failed.Terrain==Terrain.Revision&&Vector2.DistanceSquared(failed.Start,f.Position)<=1&&Vector2.DistanceSquared(failed.Target,target)<=1;
+        if(sameFailure&&Time<failed.RetryAt)return WorkMoveResult.Blocked;
+        if(Vector2.DistanceSquared(f.Target,target)>1||f.Route.Count==0)
+        {
+            f.Target=target;f.Route.Clear();WorkRouteSearches++;f.Route.AddRange(Navigation.Route(this,f.Position,target));
+            if(f.Route.Count==0){_failedWorkRoutes[f.Id]=(f.Position,target,Terrain.Revision,Time+2,sameFailure?failed.Attempts+1:1);f.Velocity=Vector2.Zero;return WorkMoveResult.Blocked;}
+            _failedWorkRoutes.Remove(f.Id);
+        }
+        while(f.Route.Count>0&&Vector2.DistanceSquared(f.Position,f.Route[0])<2*2)f.Route.RemoveAt(0);
+        if(f.Route.Count==0)return WorkMoveResult.Moving;
+        AdvanceMotion(f,f.Route[0],dt);return WorkMoveResult.Moving;
+    }
+    private Vector2? NearestShore(Frong observer)
     {
         if(_shorePlotCount!=Terrain.Plots.Count)
         {
             _shorePlotCount=Terrain.Plots.Count;
             _shore=Terrain.Plots.Select(p=>p.Center).Where(p=>CanWalk(p) && new[]{new Vector2(20,0),new(0,20),new(-20,0),new(0,-20)}.Any(d=>Terrain.IsWater(p+d))).ToArray();
         }
-        return _shore.Length==0?null:_shore.MinBy(p=>Vector2.DistanceSquared(p,from));
+        Vector2? best=null;float bestDistance=float.PositiveInfinity;
+        foreach(var memory in observer.EventJournal)
+            if(memory.Direct&&memory.Type=="shore")
+            {
+                var point=new Vector2(memory.X,memory.Y);float distance=Vector2.DistanceSquared(point,observer.Position);
+                if(distance<bestDistance&&CanWalk(point)){best=point;bestDistance=distance;}
+            }
+        foreach(var point in _shore)
+        {
+            float distance=Vector2.DistanceSquared(point,observer.Position);
+            if(distance>=bestDistance||distance>VisionRadius*VisionRadius||!CanSee(observer,point))continue;
+            best=point;bestDistance=distance;
+        }
+        if(best is {} visible&&CanSee(observer,visible))
+        {
+            var plot=PlotTerrain.At(visible);Notice(observer,"shore:"+plot.X+","+plot.Y,Guid.Empty,"shore",null,visible,.05f,"I saw a fishing shore nearby.");
+        }
+        return best;
     }
     private Vector2 WaterDirection(Vector2 shore)=>new[]{new Vector2(20,0),new(0,20),new(-20,0),new(0,-20)}.Where(d=>Terrain.IsWater(shore+d)).Select(d=>shore+d).FirstOrDefault(shore);
 
@@ -344,6 +396,7 @@ public sealed partial class SimulationWorld
             building.WorkerIds.AddRange(b.WorkerIds.Where(id=>Creatures.Any(f=>f.Id==id)));foreach(var stock in b.Stock){if(stock.Value<0)throw new InvalidDataException("Invalid stock.");building.Stock[stock.Key]=stock.Value;}Buildings.Add(building);
         }
         DesignatedTrees.Clear();foreach(var id in snapshot.DesignatedTrees)if(Props.Any(p=>p.Id==id && p.Kind=="tree"))DesignatedTrees.Add(id);
+        ReconcileSharedAllocations();
         foreach(var extra in snapshot.Frongs)
         {
             if(extra==null)throw new InvalidDataException("Invalid creature gameplay state.");

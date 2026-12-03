@@ -127,23 +127,20 @@ public sealed partial class SimulationWorld
     public bool TakeStoredItem(Guid creatureId,Guid buildingId,string kind,int quantity=1)
     {
         InitializeEconomy();var f=AvailableOwner(creatureId);var building=Buildings.Find(b=>b.Id==buildingId);
-        if(f==null||building==null||quantity<=0||building.Stock.GetValueOrDefault(kind)<quantity||building.Kind!="town_hall"&&Inventory.GetValueOrDefault(kind)<quantity||Vector2.DistanceSquared(f.Position,building.Center)>50*50||!f.PersonalInventory.TryAdd(kind,quantity))return false;
-        building.Stock[kind]-=quantity;if(building.Kind!="town_hall")Inventory[kind]-=quantity;OwnershipChanged(f);return true;
+        if(f==null||building==null||quantity<=0||building.Stock.GetValueOrDefault(kind)<quantity||building.Kind!="town_hall"&&Inventory.GetValueOrDefault(kind)<quantity||Vector2.DistanceSquared(f.Position,building.Center)>50*50||!f.PersonalInventory.CanAdd(kind,quantity))return false;
+        if(!DebitBuildingStock(building,kind,quantity))return false;f.PersonalInventory.TryAdd(kind,quantity);OwnershipChanged(f);return true;
     }
     public bool TakeSharedItem(Guid creatureId,string kind,int quantity=1)
     {
         InitializeEconomy();var f=AvailableOwner(creatureId);
-        if(f==null||quantity<=0||Inventory.GetValueOrDefault(kind)<quantity||!f.PersonalInventory.TryAdd(kind,quantity))return false;
-        Inventory[kind]-=quantity;int remaining=quantity;
-        foreach(var building in Buildings.Where(b=>b.Kind!="town_hall"&&b.Stock.GetValueOrDefault(kind)>0))
-        {int moved=Math.Min(remaining,building.Stock[kind]);building.Stock[kind]-=moved;remaining-=moved;if(remaining==0)break;}
-        OwnershipChanged(f);return true;
+        if(f==null||quantity<=0||!f.PersonalInventory.CanAdd(kind,quantity)||!DebitSharedAt(f.Position,kind,quantity))return false;
+        f.PersonalInventory.TryAdd(kind,quantity);OwnershipChanged(f);return true;
     }
     public bool DepositItem(Guid creatureId,Guid buildingId,string kind,int quantity=1)
     {
         var f=AvailableOwner(creatureId);var building=Buildings.Find(b=>b.Id==buildingId);
         if(f==null||building==null||quantity<=0||Vector2.DistanceSquared(f.Position,building.Center)>50*50||building.Kind=="town_hall"&&(!ItemCatalog.IsFood(kind)||quantity>1000-building.Stock.GetValueOrDefault(kind))||!f.PersonalInventory.TryRemove(kind,quantity))return false;
-        building.Stock[kind]=building.Stock.GetValueOrDefault(kind)+quantity;if(building.Kind!="town_hall")Inventory[kind]=Inventory.GetValueOrDefault(kind)+quantity;else TraceSettlement("hall_food_deposited",f.Id,building.Id,kind,quantity);OwnershipChanged(f);return true;
+        CreditBuildingStock(building,kind,quantity);if(building.Kind=="town_hall")TraceSettlement("hall_food_deposited",f.Id,building.Id,kind,quantity);OwnershipChanged(f);return true;
     }
     public bool DropItem(Guid creatureId,string kind,int quantity=1)
     {
@@ -283,7 +280,16 @@ public sealed partial class SimulationWorld
     }
     public bool ApplyEconomyOption(Guid creatureId,string key)
     {
-        var f=AvailableOwner(creatureId);if(f==null)return false;var option=GetEconomyOptions(f).FirstOrDefault(o=>o.Key==key);if(option==null)return false;
+        var f=AvailableOwner(creatureId);if(f==null)return false;var option=GetEconomyOptions(f).FirstOrDefault(o=>o.Key==key);
+        return option!=null&&ApplyEconomyOption(creatureId,option);
+    }
+    public bool ApplyEconomyOption(Guid creatureId,EconomyOption captured)
+    {
+        var f=AvailableOwner(creatureId);if(f==null||captured==null)return false;
+        // Labels are presentation; the offered transaction's complete meaning must
+        // still exist. A stable key alone can silently select a different item/qty.
+        var option=GetEconomyOptions(f).FirstOrDefault(o=>o.Key==captured.Key&&o.Action==captured.Action&&o.TargetId==captured.TargetId&&o.FoodId==captured.FoodId&&o.Kind==captured.Kind&&o.Quantity==captured.Quantity&&o.WantKind==captured.WantKind&&o.WantQuantity==captured.WantQuantity);
+        if(option==null)return false;
         return option.Action switch
         {"consume"=>ConsumeCarriedFood(f.Id,option.Kind),"pickup"=>PickupItem(f.Id,option.TargetId!.Value),"take_food"=>TakeFood(f.Id,option.FoodId),"equip"=>EquipTool(f.Id,option.Kind),"drop"=>DropItem(f.Id,option.Kind,option.Quantity),"stored"=>TakeStoredItem(f.Id,option.TargetId!.Value,option.Kind),"deposit"=>DepositItem(f.Id,option.TargetId!.Value,option.Kind,option.Quantity),"loot"=>LootCorpse(f.Id,option.TargetId!.Value,option.Kind),"gift"=>GiveItem(f.Id,option.TargetId!.Value,option.Kind),"request"=>RequestItem(f.Id,option.TargetId!.Value,option.WantKind,option.WantQuantity)!=null,"trade"=>ProposeTrade(f.Id,option.TargetId!.Value,option.Kind,option.Quantity,option.WantKind,option.WantQuantity)!=null,"accept"=>AcceptTrade(f.Id,option.TargetId!.Value),"reject"=>RejectTrade(f.Id,option.TargetId!.Value),_=>false};
     }

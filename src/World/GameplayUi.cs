@@ -13,7 +13,7 @@ public partial class FrongletApp
     private string _inspectorTab="overview",_openTools="",_lastNotice="";
     private string _basketCategory="food";
     private ulong _noticeAt;
-    private Label? _liveDetails;private PersonalPlan? _shownPlan;
+    private Label? _liveDetails;private PersonalPlan? _shownPlan;private HallProvisionPlan? _shownHallProvision;
     private ProgressBar? _needHealth,_needFood,_needEnergy;
     private ToolbarIcon _timeIcon=null!;
     private readonly Dictionary<string,ToolbarIcon> _toolbar=[];
@@ -132,8 +132,16 @@ public partial class FrongletApp
             case "inventory":BuildPersonalInventory(f);break;
             case "mind":BuildMindInspector(f);break;
             case "planning":
-                var plan=_world!.PlanFor(f.Id);_shownPlan=plan;if(plan==null){AddWrapped("No personal plan yet. A promise to gather and share food can become a plan after a conversation.",13);break;}
+                var hallPlan=_world!.HallProvisionFor(f.Id);_shownHallProvision=hallPlan;
+                if(hallPlan!=null)
+                {
+                    AddWrapped("Hall food delivery: "+hallPlan.Status,14);AddWrapped(hallPlan.Note,13);
+                    foreach(var step in new[]{("gather","Gather actual food"),("return","Return to the hall"),("deposit","Deposit owned portions")})AddWrapped((hallPlan.Phase==step.Item1?"-> ":"- ")+step.Item2,13);
+                    AddWrapped($"Gathered {hallPlan.Gathered} / retained for meals {hallPlan.Eaten} / deposited {hallPlan.Deposited}",12);
+                }
+                var plan=_world.PlanFor(f.Id);_shownPlan=plan;if(plan==null){if(hallPlan==null)AddWrapped("No personal plan yet. Food promises and a nearby hall's food shortage can offer a goal.",13);break;}
                 AddWrapped(plan.Status+" · "+plan.Note,14);
+                if(plan.Given==1)AddWrapped("Promise fulfilled",13);if(plan.FollowupState!="none")AddWrapped("Follow-up: "+plan.FollowupState,12);
                 foreach(var step in new[]{("gather","Gather two portions"),("eat","Eat if hungry"),("return","Return and share one"),("talk","Meet again and discuss")})AddWrapped((plan.Phase==step.Item1||plan.Phase=="search"&&step.Item1=="return"?"→ ":"• ")+step.Item2,13);
                 AddWrapped($"Gathered {plan.Gathered} · eaten {plan.Eaten} · shared {plan.Given}",12);break;
             case "journal":BuildObservationJournal(f);break;
@@ -204,7 +212,7 @@ public partial class FrongletApp
     private void UpdateInfo()
     {
         if(_world==null)return;var f=_world.Creatures.Find(f=>f.Id==_selected);_timeIcon.Badge=_paused?"II":_speed+"x";
-        if(f!=null&&_inspectorTab=="planning"){var currentPlan=_world.PlanFor(f.Id);if(!ReferenceEquals(_shownPlan,currentPlan)){_shownPlan=currentPlan;RebuildInspector();return;}}
+        if(f!=null&&_inspectorTab=="planning"){var currentPlan=_world.PlanFor(f.Id);var currentHall=_world.HallProvisionFor(f.Id);if(!ReferenceEquals(_shownPlan,currentPlan)||!ReferenceEquals(_shownHallProvision,currentHall)){_shownPlan=currentPlan;_shownHallProvision=currentHall;RebuildInspector();return;}}
         if(f!=null&&(_inspectorTab=="relationships"||_inspectorTab=="journal"))
         {
             string signature=f.Id.ToString()+f.EventJournal.Count+f.EventJournal.LastOrDefault()?.Id+string.Join("|",f.Relationships.Keys.Concat(f.Beliefs.Keys).Distinct().Order().Select(id=>id+_world.BeliefSummary(f,id)+f.Relationships.GetValueOrDefault(id,50)));

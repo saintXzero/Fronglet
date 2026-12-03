@@ -26,6 +26,7 @@ internal static class CreationPreviewChecks
         var actualProfiles=received??throw new Exception("Preparation received no profiles.");
         check(actualProfiles.SequenceEqual(ModelConfigurationStore.NormalizeAndValidate(profiles))&&actualProfiles[0].EnableThinking&&actualProfiles[0].ReasoningTokenBudget==4096,"preview preserves exact models, editable guidance, Thinking and token settings");
         check(provider.Contexts.All(c=>c.ConversationMode&&c.Hunger==17.37f&&c.Energy==81.23f)&&provider.Contexts[3].ConversationMessage!.Contains(delivered[2].Text)&&provider.Contexts[3].RecentOwnSpeech.Contains(delivered[0].Text),"each named speaker sees the shared chat and its own attributed previous replies");
+        check(provider.Contexts.Where(c=>c.ConversationMode).All(c=>c.TurnState!=null),"text-only preview derives attributed turn state from accepted chat without a simulation world");
         check(settings.StartWithEgg&&settings.StartingHunger==17.37f&&profiles[0].ApiModelId=="chosen-ground","preview leaves the source creation draft unchanged");
         using(var free=BackendWorkloadLock.AcquireAt(Path.Combine(root,"lock")))check(true,"preview lock is available after successful cleanup");
         using(var stop=new CancellationTokenSource())

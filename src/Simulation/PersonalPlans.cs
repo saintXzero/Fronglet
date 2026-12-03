@@ -4,7 +4,7 @@ using Fronglet.Inference;
 namespace Fronglet.Simulation;
 
 public sealed record ConversationReflection(Guid ActorId,Guid SessionId,Guid? PeerId,string Transcript,string Promise,float PeerX,float PeerY,double Created,int Attempts=0);
-public sealed record PersonalPlan(Guid Id,Guid ActorId,Guid RecipientId,string Goal,string Phase,string Status,string FoodKind,int FoodId,float FoodX,float FoodY,float PeerX,float PeerY,int Gathered,int Eaten,int Given,double Created,double Deadline,string Note,double SearchUntil=0);
+public sealed record PersonalPlan(Guid Id,Guid ActorId,Guid RecipientId,string Goal,string Phase,string Status,string FoodKind,int FoodId,float FoodX,float FoodY,float PeerX,float PeerY,int Gathered,int Eaten,int Given,double Created,double Deadline,string Note,double SearchUntil=0,string FollowupState="none",Guid? FollowupConversationId=null);
 public sealed partial class SimulationWorld
 {
     private readonly Dictionary<Guid,ConversationReflection> _reflections=[];
@@ -29,12 +29,14 @@ public sealed partial class SimulationWorld
         // A group-wide promise has no invented single recipient. An addressed
         // promise can target that peer only if they actually heard this turn.
         if(peer!=null&&(peer.IsDead||promise?.WasHeardBy(peer.Id)!=true))peer=null;
-        _reflections[self.Id]=new(self.Id,session.Id,peer?.Id,transcript,promise?.Text??"",peer?.Position.X??self.Position.X,peer?.Position.Y??self.Position.Y,Time);
+        var lastKnown=peer!=null&&CanSee(self,peer.Position)?peer.Position:peer!=null&&self.Beliefs.TryGetValue(peer.Id,out var belief)?new Vector2(belief.X,belief.Y):session.Center;
+        if(!CanWalk(lastKnown))lastKnown=self.Position;
+        _reflections[self.Id]=new(self.Id,session.Id,peer?.Id,transcript,promise?.Text??"",lastKnown.X,lastKnown.Y,Time);
     }
     private DecisionContext CaptureConversationReflection(Frong self,ConversationReflection job)
     {
         var goals=new List<string>{"remember"};
-        if(job.PeerId!=null&&IsFoodPromise(job.Promise,job.Transcript)&&!HasActivePlan(self.Id)&&KnownFoodForPlan(self)!=null)goals.Add("gather_food_for_peer");
+        if(job.PeerId!=null&&IsFoodPromise(job.Promise,job.Transcript)&&!HasActivePlan(self.Id)&&!HasActiveHallProvision(self.Id)&&KnownFoodForPlan(self)!=null)goals.Add("gather_food_for_peer");
         return new(self.Id,Guid.NewGuid(),self.Revision,self.Hunger,self.Energy,self.Position,null,self.Position,ModelProfile:self.ModelProfile,Name:self.Name,ReviewContext:"Delivered transcript:\n"+job.Transcript+"\nOwn possible commitment: "+job.Promise+"\nFood plan: gather two portions, eat one if needed, bring one to "+(Creatures.Find(f=>f.Id==job.PeerId)?.Name??"nobody")+". Choose this only to fulfill your own explicit commitment. Otherwise remember.",ReviewGoals:goals,PlanningKey:job.SessionId.ToString(),SummaryMode:true);
     }
     private Food? KnownFoodForPlan(Frong self)=>Foods.Where(f=>f.Portions>=2&&CanSee(self,f.Position)&&CanWalk(f.Position)&&self.PersonalInventory.CanAdd(f.Kind,2)).OrderBy(f=>Vector2.DistanceSquared(f.Position,self.Position)).FirstOrDefault();
@@ -53,7 +55,7 @@ public sealed partial class SimulationWorld
     internal bool StartFoodPlan(Guid actorId,Guid recipientId,float peerX,float peerY)
     {
         var self=Creatures.Find(f=>f.Id==actorId);var peer=Creatures.Find(f=>f.Id==recipientId);
-        if(self==null||peer==null||self==peer||self.IsDead||peer.IsDead||self.Held||self.Bleeding>0||HasActivePlan(actorId)||!CanWalk(new(peerX,peerY)))return false;
+        if(self==null||peer==null||self==peer||self.IsDead||peer.IsDead||self.Held||self.Bleeding>0||HasActivePlan(actorId)||HasActiveHallProvision(actorId)||!CanWalk(new(peerX,peerY)))return false;
         var food=KnownFoodForPlan(self);if(food==null||Navigation.Route(this,self.Position,food.Position).Count==0)return false;
         LeaveConversation(self.Id,"left to gather promised food");ReleaseSettlementGoal(self,false);_friendVisits.Remove(self.Id);self.ActiveTreeId=null;self.WorkProgress=0;
         _plans[self.Id]=new(Guid.NewGuid(),self.Id,recipientId,"gather_food_for_peer","gather","active",food.Kind,food.Id,food.Position.X,food.Position.Y,peerX,peerY,0,0,0,Time,Time+180,"Gather two portions, then return and share one.");
@@ -61,7 +63,16 @@ public sealed partial class SimulationWorld
     }
     private void UpdatePlan(Frong self,PersonalPlan plan){_plans[self.Id]=plan;self.LastIntent=plan.Note;SaveRevision++;}
     private void StopPlan(Frong self,PersonalPlan plan,string note)
-    {UpdatePlan(self,plan with{Status="failed",Note=note});if(self.Action=="plan")Finish(self);}
+    {
+        // Giving is an irreversible successful transfer. A later social failure
+        // changes only the follow-up outcome, never the fulfilled promise.
+        UpdatePlan(self,plan.Given==1?plan with{Status="completed",Phase="done",FollowupState="unavailable",Note=plan.Note+" Follow-up unavailable: "+note}:plan with{Status="failed",Note=note});if(self.Action=="plan")Finish(self);
+    }
+    private void RecordPromiseFollowup(ConversationState session,ConversationLine line)
+    {
+        if(!_plans.TryGetValue(line.SpeakerId,out var plan)||plan.Given!=1||plan.FollowupConversationId!=session.Id||plan.FollowupState!="admitted"||!line.WasHeardBy(plan.RecipientId))return;
+        var self=Creatures.Find(f=>f.Id==line.SpeakerId);if(self!=null)UpdatePlan(self,plan with{FollowupState="spoken",Note=plan.Note+" My companion heard my follow-up."});
+    }
     private bool StepPersonalPlan(Frong self,float dt)
     {
         if(!_plans.TryGetValue(self.Id,out var plan)||plan.Status is not("active" or "paused"))return false;
@@ -102,13 +113,16 @@ public sealed partial class SimulationWorld
             if(!GiveItem(self.Id,peer.Id,plan.FoodKind,1)){StopPlan(self,plan,"I could not transfer the promised portion. I kept my remaining food.");return true;}
             string outcome="I gave "+peer.Name+" one "+plan.FoodKind+" after gathering two"+(plan.Eaten==1?" and eating one":"")+".";
             self.Memories.Add(new(Time,peer.Id,outcome));peer.Memories.Add(new(Time,self.Id,self.Name+" brought me one "+plan.FoodKind+" as promised."));TrimMemories(self);TrimMemories(peer);
-            UpdatePlan(self,plan with{Given=1,Phase="talk",Note=outcome});return true;
+            UpdatePlan(self,plan with{Given=1,Phase="talk",FollowupState="waiting",Note=outcome});return true;
         }
         if(plan.Phase=="talk")
         {
             if(seen&&peer!=null&&!peer.Held&&!peer.IsDead&&ConversationFor(peer.Id)==null&&!IsWorkingAction(peer.Action)&&peer.DeathResponse==null&&peer.Hunger<85&&peer.Energy>15&&ActiveTalkers+2<=Settings.Minds.ActiveTalkers)
             {
-                UpdatePlan(self,plan with{Phase="done",Status="completed",Note=plan.Note+" We met again to talk."});self.Action="wait";self.NextSocialTime=Time;BeginConversation(self,peer,"");return true;
+                UpdatePlan(self,plan=plan with{FollowupState="requested"});self.Action="wait";self.NextSocialTime=Time;BeginConversation(self,peer,"");
+                var meeting=ConversationFor(self.Id);
+                if(meeting!=null&&meeting.Contains(peer.Id))UpdatePlan(self,plan with{Phase="done",Status="completed",FollowupState="admitted",FollowupConversationId=meeting.Id,Note=plan.Note+" A follow-up conversation was admitted; no speech has been delivered yet."});
+                else StopPlan(self,plan,"There was no reachable place to begin the follow-up conversation.");return true;
             }
             // Wait nearby without interrupting somebody else's turn or task.
             if(Vector2.DistanceSquared(self.Position,destination)>60*60)MovePlan(self,destination,dt,plan);return true;
@@ -126,7 +140,7 @@ public sealed partial class SimulationWorld
         if(plans?.Count>Creatures.Count||jobs?.Count>Creatures.Count)throw new InvalidDataException("Too many personal plans or summaries.");
         foreach(var p in plans??[])
         {
-            if(p==null||p.Id==Guid.Empty||p.ActorId==p.RecipientId||!Creatures.Any(f=>f.Id==p.ActorId)||!Creatures.Any(f=>f.Id==p.RecipientId)||p.Goal!="gather_food_for_peer"||p.Status=="completed"&&p.Phase!="done"||p.Phase=="done"&&p.Status!="completed"||p.Status is "active" or "paused"&&!Creatures.Any(f=>f.Id==p.ActorId&&!f.IsDead)||p.Status is not("active" or "paused" or "completed" or "failed")||p.Phase is not("gather" or "eat" or "return" or "search" or "talk" or "done")||!ItemCatalog.IsFood(p.FoodKind)||p.FoodId<0||!CanWalk(new(p.FoodX,p.FoodY))||!CanWalk(new(p.PeerX,p.PeerY))||p.Gathered is not(0 or 2)||p.Eaten is <0 or >1||p.Given is <0 or >1||p.Eaten+p.Given>p.Gathered||p.Phase=="gather"&&p.Gathered!=0||p.Phase!="gather"&&p.Gathered!=2||p.Phase is "talk" or "done"&&p.Given!=1||!double.IsFinite(p.Created)||!double.IsFinite(p.Deadline)||p.Created<0||p.Created>Time+.01||p.Deadline!=p.Created+180||!double.IsFinite(p.SearchUntil)||p.SearchUntil<0||p.SearchUntil>p.Deadline||p.Phase=="search"&&p.SearchUntil==0||p.Note is not{Length:<=600}||!_plans.TryAdd(p.ActorId,p))throw new InvalidDataException("Invalid personal plan.");
+            if(p==null||p.Id==Guid.Empty||p.ActorId==p.RecipientId||!Creatures.Any(f=>f.Id==p.ActorId)||!Creatures.Any(f=>f.Id==p.RecipientId)||p.Goal!="gather_food_for_peer"||p.Status=="completed"&&p.Phase!="done"||p.Phase=="done"&&p.Status!="completed"||p.Status is "active" or "paused"&&!Creatures.Any(f=>f.Id==p.ActorId&&!f.IsDead)||p.Status is not("active" or "paused" or "completed" or "failed")||p.Phase is not("gather" or "eat" or "return" or "search" or "talk" or "done")||!ItemCatalog.IsFood(p.FoodKind)||p.FoodId<0||!CanWalk(new(p.FoodX,p.FoodY))||!CanWalk(new(p.PeerX,p.PeerY))||p.Gathered is not(0 or 2)||p.Eaten is <0 or >1||p.Given is <0 or >1||p.Eaten+p.Given>p.Gathered||p.Phase=="gather"&&p.Gathered!=0||p.Phase!="gather"&&p.Gathered!=2||p.Phase is "talk" or "done"&&p.Given!=1||!double.IsFinite(p.Created)||!double.IsFinite(p.Deadline)||p.Created<0||p.Created>Time+.01||p.Deadline!=p.Created+180||!double.IsFinite(p.SearchUntil)||p.SearchUntil<0||p.SearchUntil>p.Deadline||p.Phase=="search"&&p.SearchUntil==0||p.FollowupState is not("none" or "waiting" or "requested" or "admitted" or "spoken" or "unavailable")||p.FollowupState!="none"&&p.Given!=1||p.FollowupState is "admitted" or "spoken"&&p.FollowupConversationId==null||p.FollowupConversationId==Guid.Empty||p.Note is not{Length:<=600}||!_plans.TryAdd(p.ActorId,p))throw new InvalidDataException("Invalid personal plan.");
         }
         foreach(var j in jobs??[])
         {

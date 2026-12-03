@@ -143,6 +143,7 @@ public sealed partial class SimulationWorld
             {
                 session.Topic=TopicFor(line.Text);
                 RememberAudibleSpeech(speaker,session,line);
+                RecordPromiseFollowup(session,line);
                 NoticeSocialSignals(speaker,session,line);
                 if(index==0&&line.RecipientId is {} recipient&&audience.Contains(recipient)&&Creatures.Find(f=>f.Id==recipient) is {} other)
                 {Remember(speaker,other,"I greeted "+other.Name+": "+line.Text);Remember(other,speaker,"I heard "+speaker.Name+" greet me: "+line.Text);}

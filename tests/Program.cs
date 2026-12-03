@@ -34,11 +34,17 @@ if(args.Length==1&&args[0]=="--soak-context-probe"){await CalibratedSoakRun.Prob
 if(args.Length==2&&args[0] is "--current-setup" or "--current-setup-fast"){await CurrentSetupRun.RunAsync(args[1],args[0]=="--current-setup-fast");return;}
 if(args.Any(a=>a.StartsWith("--soak"))){await EcosystemRun.RunAsync(args.Contains("--soak-final"),args.Contains("--soak-policy"));return;}
 
+if(args.Length==1&&args[0]=="--promise-outcome-checks"){PromiseOutcomeChecks.Run((ok,label)=>{if(!ok)throw new Exception("FAIL "+label);Console.WriteLine("PASS "+label);});return;}
+
 int checks = 0;
 void Check(bool condition, string label) { if (!condition) throw new Exception("FAIL " + label); checks++; Console.WriteLine("PASS " + label); }
 await DialogueEfficiencyChecks.RunAsync(Check);
+await ConversationStateChecks.RunAsync(Check);
 await CreationPreviewChecks.RunAsync(Check);
 await PersonalPlanChecks.RunAsync(Check);
+PromiseOutcomeChecks.Run(Check);
+EconomyRepairChecks.Run(Check);
+await HallProvisioningChecks.RunAsync(Check);
 VocalLanguageChecks.Run(Check);
 FriendVisitChecks.Run(Check);
 await P4Checks.RunAsync(Check);

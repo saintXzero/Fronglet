@@ -16,13 +16,13 @@ public sealed record WorldSave(int Version, WorldSettings Settings, double Time,
     List<Plot>? Plots = null, List<PropSave>? Props = null, GameplaySnapshot? Gameplay = null,
     ModelProfile[]? ModelProfiles = null, string? SaveId = null, string? SaveName = null,
     DateTimeOffset? CreatedUtc = null, DateTimeOffset? SavedUtc = null, int TerrainVersion = 1,
-    string? LegacyImportKey = null, AwarenessSnapshot? Awareness = null,EconomySnapshot? Economy=null,LifecycleSnapshot? Lifecycle=null,VocalLanguageSnapshot? VocalLanguage=null,SettlementSnapshot? Settlements=null);
+    string? LegacyImportKey = null, AwarenessSnapshot? Awareness = null,EconomySnapshot? Economy=null,LifecycleSnapshot? Lifecycle=null,VocalLanguageSnapshot? VocalLanguage=null,SettlementSnapshot? Settlements=null,List<HallProvisionPlan>? HallProvisions=null);
 
 public static class WorldSnapshots
 {
     private static readonly HashSet<string> Actions = [
         "wait", "explore", "eat", "sleep", "speak", "move", "converse", "cut_tree", "work",
-        "fish", "cook", "dead", "go_home", "craft", "panic", "investigate", "meditate", "settle", "plan"
+        "fish", "cook", "dead", "go_home", "craft", "panic", "investigate", "meditate", "settle", "plan", "provision"
     ];
 
     /// <summary>Call on the simulation thread; the resulting snapshot contains no live collections.</summary>
@@ -37,7 +37,7 @@ public static class WorldSnapshots
         world.Foods.Select(f => new FoodSave(f.Id, f.Position.X, f.Position.Y, f.Portions, f.Kind)).ToList(),
         world.Terrain.Plots.OrderBy(p => p.X).ThenBy(p => p.Y).ToList(),
         world.Props.Select(p => new PropSave(p.Id, p.Kind, p.Position.X, p.Position.Y)).ToList(),
-        world.CaptureGameplay(), TerrainVersion: world.Terrain.AlgorithmVersion, Awareness:world.CaptureAwareness(),Economy:world.CaptureEconomy(),Lifecycle:world.CaptureLifecycle(),VocalLanguage:world.Language.Capture(),Settlements:world.CaptureSettlements());
+        world.CaptureGameplay(), TerrainVersion: world.Terrain.AlgorithmVersion, Awareness:world.CaptureAwareness(),Economy:world.CaptureEconomy(),Lifecycle:world.CaptureLifecycle(),VocalLanguage:world.Language.Capture(),Settlements:world.CaptureSettlements(),HallProvisions:world.CaptureHallProvisions());
 
     public static SimulationWorld Restore(WorldSave save)
     {
@@ -97,6 +97,7 @@ public static class WorldSnapshots
         world.RestoreLifecycle(save.Version>=3?save.Lifecycle:null);
         world.Language.Restore(save.Version>=3?save.VocalLanguage:null);
         world.RestoreSettlements(save.Version>=3?save.Settlements:null);
+        world.RestoreHallProvisions(save.Version>=3?save.HallProvisions:null);
         return world;
     }
 

@@ -23,10 +23,10 @@ public sealed partial class LocalInferenceProvider
         {
             int colon=line.IndexOf(": ",StringComparison.Ordinal);if(colon<1)continue;
             string name=line[..colon],text=line[(colon+2)..];
-            if(name==speaker&&text==heard)continue;
+            if(name==speaker&&text==heard||PromptTurnFacts(c).Any(f=>f.Text==text))continue;
             if((name==c.Name||known.Contains(name))&&!history.Contains((name,text)))history.Add((name,text));
         }
-        if(!history.Any(l=>l.Name==c.Name)&&c.RecentOwnSpeech.Split(" | ",StringSplitOptions.RemoveEmptyEntries).LastOrDefault() is{} own)history.Insert(0,(c.Name,own));
+        if(!history.Any(l=>l.Name==c.Name)&&c.RecentOwnSpeech.Split(" | ",StringSplitOptions.RemoveEmptyEntries).LastOrDefault() is{} own&&!PromptTurnFacts(c).Any(f=>f.Text==own))history.Insert(0,(c.Name,own));
         int available=profile.ContextLength-Math.Min(profile.MaxOutputTokens,SpeechLimits.OutputTokens)-(profile.EnableThinking?profile.ReasoningTokenBudget:0)-ModelRequestPolicy.EstimatePromptTokens(instruction+prompt+heard)-64;
         int characters=Math.Clamp(available*2,0,512),used=0;var retained=new List<(string Name,string Text)>();
         foreach(var line in history.AsEnumerable().Reverse())
@@ -34,7 +34,9 @@ public sealed partial class LocalInferenceProvider
         foreach(var line in retained)
             if(line.Name==c.Name)messages.Add(new{role="assistant",content=JsonSerializer.Serialize(new{speech=line.Text,leave=false,to="all"})});
             else messages.Add(new{role="user",content=line.Name+" said "+QuoteSpeech(line.Text)});
-        messages.Add(new{role="user",content=(heard.Length>0?speaker+" just said "+QuoteSpeech(heard):"Begin the conversation.")+"\nReply as "+c.Name+" now."+(SimulationWorld.IsQuestion(heard)?" First answer their question about yourself. Do not return their question. Prefer a specific answer or honest uncertainty; you do not need to ask back.":" Move this exchange forward with one concrete preference, immediate intention, or relevant question.")+repair});
+        var state=c.TurnState;
+        string earlier=state is{QuestionId:not null,ResponseAttempted:false}&&state.QuestionText!=heard?"\nEarlier question: "+QuoteSpeech(state.QuestionText):"";
+        messages.Add(new{role="user",content=(heard.Length>0?speaker+" just said "+QuoteSpeech(heard):"Begin the conversation.")+earlier+"\nReply as "+c.Name+" now."+NextTurnTask(c,heard)+repair});
         return messages.ToArray();
     }
 }

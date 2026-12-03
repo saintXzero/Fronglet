@@ -34,6 +34,9 @@ public sealed partial class LocalInferenceProvider
     private async Task<SocialPlan?> SocialPlanAsync(DecisionContext c,ModelProfile profile,CancellationToken token)
     {
         if(!c.PlanSocialTurn||c.Nearby==null)return null;
+        // Ordinary question/response state already selects an intention cheaply.
+        // Legacy/evaluation contexts without state retain their prior contract.
+        if(!V035SpeechForEvaluation&&!V034SpeechForEvaluation&&!PreviousSpeechForEvaluation&&!LegacyPromptsForEvaluation&&c.TurnState is{PlanningReason:""})return null;
         token.ThrowIfCancellationRequested();
         string key=$"{profile.RegistryId}:{c.CreatureId}:{c.ConversationSessionId}:{c.Nearby.Id}:{c.PlanningKey}";
         var offered=OfferedEvidence(c,c.SocialMemory.Split('\n').Where(l=>l.StartsWith('m')&&l.Contains(": ")).Select(l=>l.TrimEnd('\r')).ToArray());

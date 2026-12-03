@@ -64,7 +64,7 @@ public sealed partial class LocalInferenceProvider
             string line=raw.TrimEnd('\r');int colon=line.IndexOf(": ",StringComparison.Ordinal);
             if(colon<2||line[0]!='m'||!line[1..colon].All(char.IsDigit))continue;
             string value=line[(colon+2)..];
-            if(SimulationWorld.ContainsSpeechCopy(value,heard)||own.Any(s=>SimulationWorld.ContainsSpeechCopy(value,s))||c.Concern!=null&&SimulationWorld.ContainsSpeechCopy(value,c.Concern.Description))continue;
+            if(SimulationWorld.ContainsSpeechCopy(value,heard)||own.Any(s=>SimulationWorld.ContainsSpeechCopy(value,s))||PromptTurnFacts(c).Any(f=>SimulationWorld.ContainsSpeechCopy(value,f.Text))||c.Concern!=null&&SimulationWorld.ContainsSpeechCopy(value,c.Concern.Description))continue;
             if(c.Nearby!=null&&value.TrimEnd('.').Equals("Observed: "+c.Nearby.Name+" is nearby",StringComparison.OrdinalIgnoreCase))continue;
             if(result.Any(old=>old[(old.IndexOf(": ",StringComparison.Ordinal)+2)..]==value))continue;
             result.Add(line);if(result.Count==3)break;
@@ -86,7 +86,7 @@ public sealed partial class LocalInferenceProvider
         if(c.PreviewMode)text.AppendLine("First meeting; no earlier shared history or world observations.");
         bool alreadySpoke=(c.ConversationMessage??"").Split(" | ",StringSplitOptions.RemoveEmptyEntries).Any(l=>l.StartsWith(c.Name+": ",StringComparison.Ordinal));
         string style=includeExtras&&!alreadySpoke&&!SimulationWorld.IsQuestion(heard)?BehavioralStyle(intent?.Traits??""):"";if(style.Length>0)text.AppendLine("Act naturally: "+style+". These are instructions, not your reply.");
-        if(intent is{Goal.Length:>0}&&!SimulationWorld.IsQuestion(heard))text.AppendLine(intent.Goal.Split(". ",2,StringSplitOptions.None)[0].TrimEnd('.')+".");
+        if(c.TurnState==null&&intent is{Goal.Length:>0}&&!SimulationWorld.IsQuestion(heard))text.AppendLine(intent.Goal.Split(". ",2,StringSplitOptions.None)[0].TrimEnd('.')+".");
         string relationship=RelationshipContext(c);if(relationship.Length>0&&relationship is not("You have heard them speak." or "You have heard them before." or "No earlier conversation heard."))text.AppendLine(relationship);
         if(intent is{Emotion.Length:>0})
         {
@@ -96,16 +96,30 @@ public sealed partial class LocalInferenceProvider
         if(c.ActionOutcome.Length>0)text.AppendLine("Actually done: "+c.ActionOutcome);
         if(c.CanGatherFood&&Regex.IsMatch(heard,@"\b(food|hungry|eat|berries)\b",RegexOptions.IgnoreCase|RegexOptions.CultureInvariant))text.AppendLine("You could gather and share food. A promise is not a completed action.");
         if(c.Concern is{} concern)text.AppendLine((concern.Direct?"Observed: ":"Unverified report: ")+FlattenEvidence(concern.Description));
+        foreach(var fact in PromptTurnFacts(c))text.AppendLine((fact.SpeakerId==c.CreatureId?"Earlier you said: ":"They earlier said: ")+QuoteSpeech(fact.Text));
         var lines=EvidenceLines(c).OrderByDescending(l=>plan?.Memory==EvidenceKey(l)).Take(evidenceCount).ToArray();
         foreach(string evidence in lines)text.AppendLine(EvidenceText(evidence));
         if(includeExtras&&lines.Length==0&&intent is{RelevantObservation.Length:>0}&&(heard.Length==0||!SimulationWorld.IsQuestion(heard))&&(c.Concern==null||!SimulationWorld.ContainsSpeechCopy(intent.RelevantObservation,c.Concern.Description)))text.AppendLine(intent.RelevantObservation);
         if(plan!=null&&(plan.Memory=="none"||lines.Any(l=>EvidenceKey(l)==plan.Memory))&&!SimulationWorld.IsQuestion(heard))text.AppendLine("Optional approach: "+(plan.Goal switch{"answer"=>"answer them directly","ask"=>"ask one related question","share"=>"share your own view","clarify"=>"clarify what they meant",_=>"offer appropriate help"})+".");
-        if(c.SocialNovelty.Contains("repeat",StringComparison.OrdinalIgnoreCase))text.AppendLine("This topic has repeated. Move to a new detail or close naturally.");
+        if(c.TurnState?.TopicStatus=="fatigued"||c.TurnState==null&&c.SocialNovelty.Contains("repeat",StringComparison.OrdinalIgnoreCase))text.AppendLine("This topic has repeated. Move to a new detail or close naturally.");
         if(Regex.IsMatch(heard,@"\b(body|paws?|legs?|fly|flying|wings?|shell|fur|furry|ears?|eyes?|lens|lenses)\b",RegexOptions.IgnoreCase|RegexOptions.CultureInvariant))text.AppendLine("Body constraints: two legs; paws; ears. Cannot fly. No shell.");
         text.AppendLine("Past events, possessions and shared experiences need evidence. New feelings, preferences and wishes are fine.");
         text.Append(c.ConversationMode&&c.CanLeaveConversation?"May leave naturally or for needs. ":"leave=false. ");
         text.Append(c.SpeechCharacterLimit<=100?"Reply under 100 characters. ":"Aim for 1–3 short sentences, at most 180 answer tokens. ");
         return text.ToString();
+    }
+    private static AttributedTurnFact[] PromptTurnFacts(DecisionContext c)=>
+        (c.TurnState?.Facts??[]).Where(f=>f.MessageId!=Guid.Empty&&f.Text.Length<=180&&f.Kind!="feelings"&&!SimulationWorld.ContainsSpeechCopy(c.ConversationMessage??"",f.Text)&&!SimulationWorld.ContainsSpeechCopy(LatestSpeech(c).Speech,f.Text)).Take(1).ToArray();
+    private static string NextTurnTask(DecisionContext c,string heard)
+    {
+        if(c.TurnState is{} state)
+        {
+            if(state.QuestionId!=null&&!state.ResponseAttempted)
+                return state.RetrievalNeed==ConversationRetrievalNeed.AnswerSelf?" Answer about yourself; their preferences are not yours. Do not ask their question back.":" Answer their question using attributed facts or honest uncertainty.";
+            if(state.TopicStatus=="fatigued")return " Add a new detail, or close naturally if allowed.";
+            return " Respond directly; add something rather than restating their words.";
+        }
+        return SimulationWorld.IsQuestion(heard)?" First answer their question about yourself. Do not return their question. Prefer a specific answer or honest uncertainty; you do not need to ask back.":" Move this exchange forward with one concrete preference, immediate intention, or relevant question.";
     }
     private DecisionContext CompactPlanningContext(DecisionContext c)
     {
