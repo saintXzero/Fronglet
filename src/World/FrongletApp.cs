@@ -51,6 +51,13 @@ public partial class FrongletApp : Node2D
             bool p6World=args.Contains("--p6-menu-smoke")||args.Contains("--capture-p6"),p6Hub=args.Contains("--p6-hub-exit-smoke")||args.Contains("--creation-hub-preview-check")||args.Contains("--creation-live-preview-check")||args.Contains("--creation-close-preview-check");
             _smoke=args.Contains("--smoke-test")||args.Contains("--live-smoke");bool bootLive=args.Contains("--boot-live-check")||args.Contains("--boot-recovery-check");bool fixture=_smoke||interaction||capture||args.Contains("--exit-smoke")||bootLive||backendReview||p6World||p6Hub;
             if(args.Contains("--smoke-test")||interaction||capture||args.Contains("--exit-smoke"))_settings=_settings with{Mode="mock",StartWithEgg=false};
+            if(args.Contains("--capture-hall-planning"))
+            {
+                _settings=new WorldSettings{Mode="mock",InitialPopulation=3,PopulationCap=40,Seed=4317,DayLengthSeconds=3600,AutosaveEnabled=false};
+                _profiles=ModelConfigurationStore.NormalizeAndValidate([new(){RegistryId="ground-default",ApiModelId="hall-mock-ground",DisplayName="Hall mock Ground"},new(){RegistryId="sun-default",ApiModelId="hall-mock-sun",DisplayName="Hall mock Sun"}]);
+                _defaults=_settings;_defaultProfiles=_profiles;
+                _p6FixtureRoot=ProjectSettings.GlobalizePath("res://work/hall-planning-"+Guid.NewGuid().ToString("N"));Directory.CreateDirectory(_p6FixtureRoot);_setupStore=new(Path.Combine(_p6FixtureRoot,"setups"));
+            }
             if(args.Contains("--capture-p5"))_settings=_settings with{Mode="mock",StartWithEgg=false,InitialPopulation=4,PopulationCap=4,GroundPopulationCap=4,SunPopulationCap=4,InitialChunkColumns=3,InitialChunkRows=3,Seed=4317,DayLengthSeconds=3600,AutosaveEnabled=false};
             if(backendReview)
             {

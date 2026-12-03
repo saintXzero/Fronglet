@@ -14,12 +14,13 @@ public partial class FrongletApp
         if(OS.GetCmdlineUserArgs().Contains("--creation-ui-capture"))stage=OS.GetCmdlineUserArgs().Contains("--creation-before")?"creation-before-2026-12-02":"creation-after-2026-12-03";
         if(OS.GetCmdlineUserArgs().Contains("--dialogue-efficiency-capture"))stage="dialogue-efficiency-2026-12-03";
         if(OS.GetCmdlineUserArgs().Contains("--capture-vivi-hd2d"))stage="hd2d-review-2026-12-03";
-        var size=DisplayServer.WindowGetSize();string folder=ProjectSettings.GlobalizePath($"res://reports/visuals/overhaul/{stage}-{size.X}x{size.Y}");Directory.CreateDirectory(folder);
+        var size=DisplayServer.WindowGetSize();string folder=OS.GetCmdlineUserArgs().Contains("--capture-hall-planning")?Path.Combine(_p6FixtureRoot!, $"captures-{size.X}x{size.Y}"):ProjectSettings.GlobalizePath($"res://reports/visuals/overhaul/{stage}-{size.X}x{size.Y}");Directory.CreateDirectory(folder);
         using var shot=GetViewport().GetTexture().GetImage();var error=shot.SavePng(Path.Combine(folder,name+".png"));if(error!=Error.Ok)throw new IOException(error.ToString());
         GD.Print("FRONGLET_CAPTURE "+Path.Combine(folder,name+".png"));
     }
     private async Task RunVisualCaptureAsync()
     {
+        if(OS.GetCmdlineUserArgs().Contains("--capture-hall-planning")){await CaptureHallPlanningAsync();return;}
         if(OS.GetCmdlineUserArgs().Contains("--capture-dialogue-efficiency"))
         {
             _paused=true;_world.CancelCognition();_view.TranslationEnabled=true;_menu.Visible=false;
