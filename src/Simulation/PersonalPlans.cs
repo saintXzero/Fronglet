@@ -4,7 +4,7 @@ using Fronglet.Inference;
 namespace Fronglet.Simulation;
 
 public sealed record ConversationReflection(Guid ActorId,Guid SessionId,Guid? PeerId,string Transcript,string Promise,float PeerX,float PeerY,double Created,int Attempts=0);
-public sealed record PersonalPlan(Guid Id,Guid ActorId,Guid RecipientId,string Goal,string Phase,string Status,string FoodKind,int FoodId,float FoodX,float FoodY,float PeerX,float PeerY,int Gathered,int Eaten,int Given,double Created,double Deadline,string Note);
+public sealed record PersonalPlan(Guid Id,Guid ActorId,Guid RecipientId,string Goal,string Phase,string Status,string FoodKind,int FoodId,float FoodX,float FoodY,float PeerX,float PeerY,int Gathered,int Eaten,int Given,double Created,double Deadline,string Note,double SearchUntil=0);
 public sealed partial class SimulationWorld
 {
     private readonly Dictionary<Guid,ConversationReflection> _reflections=[];
@@ -83,12 +83,22 @@ public sealed partial class SimulationWorld
             bool eaten=self.Hunger>15&&ConsumeCarriedFood(self.Id,plan.FoodKind);
             UpdatePlan(self,plan with{Eaten=eaten?1:0,Phase="return",Note=eaten?"I ate one portion; one remains for my companion.":"I kept both portions and will bring one to my companion."});return true;
         }
+        if(plan.Phase=="search")
+        {
+            if(seen){UpdatePlan(self,plan with{Phase="return",PeerX=peer!.Position.X,PeerY=peer.Position.Y,Note="I found my companion after looking around."});return true;}
+            if(Time>=plan.SearchUntil){StopPlan(self,plan,"I looked around their last known location but could not find my companion.");return true;}
+            // Look around locally instead of tracking a hidden creature through
+            // world truth. The same saved deadline resumes the scan on reload.
+            self.FaceTarget=null;double angle=(1-(plan.SearchUntil-Time)/6)*Math.PI*2;
+            self.FacingDirection=new((float)Math.Cos(angle),(float)Math.Sin(angle));self.Velocity=Vector2.Zero;self.Route.Clear();return true;
+        }
         var destination=new Vector2(plan.PeerX,plan.PeerY);
         if(seen){destination=peer!.Position;if(Vector2.DistanceSquared(destination,new(plan.PeerX,plan.PeerY))>16)UpdatePlan(self,plan=plan with{PeerX=destination.X,PeerY=destination.Y});}
         if(plan.Phase=="return")
         {
             if(!MovePlan(self,destination,dt,plan))return true;
-            if(!seen||peer!.IsDead||peer.Held){StopPlan(self,plan,"I reached their last known location but could not find my companion.");return true;}
+            if(!seen){UpdatePlan(self,plan with{Phase="search",SearchUntil=Math.Min(Time+6,plan.Deadline),Note="Looking around my companion's last known location."});return true;}
+            if(peer!.IsDead||peer.Held){StopPlan(self,plan,"My companion could not receive the food.");return true;}
             if(!GiveItem(self.Id,peer.Id,plan.FoodKind,1)){StopPlan(self,plan,"I could not transfer the promised portion. I kept my remaining food.");return true;}
             string outcome="I gave "+peer.Name+" one "+plan.FoodKind+" after gathering two"+(plan.Eaten==1?" and eating one":"")+".";
             self.Memories.Add(new(Time,peer.Id,outcome));peer.Memories.Add(new(Time,self.Id,self.Name+" brought me one "+plan.FoodKind+" as promised."));TrimMemories(self);TrimMemories(peer);
@@ -116,7 +126,7 @@ public sealed partial class SimulationWorld
         if(plans?.Count>Creatures.Count||jobs?.Count>Creatures.Count)throw new InvalidDataException("Too many personal plans or summaries.");
         foreach(var p in plans??[])
         {
-            if(p==null||p.Id==Guid.Empty||p.ActorId==p.RecipientId||!Creatures.Any(f=>f.Id==p.ActorId)||!Creatures.Any(f=>f.Id==p.RecipientId)||p.Goal!="gather_food_for_peer"||p.Status=="completed"&&p.Phase!="done"||p.Phase=="done"&&p.Status!="completed"||p.Status is "active" or "paused"&&!Creatures.Any(f=>f.Id==p.ActorId&&!f.IsDead)||p.Status is not("active" or "paused" or "completed" or "failed")||p.Phase is not("gather" or "eat" or "return" or "talk" or "done")||!ItemCatalog.IsFood(p.FoodKind)||p.FoodId<0||!CanWalk(new(p.FoodX,p.FoodY))||!CanWalk(new(p.PeerX,p.PeerY))||p.Gathered is not(0 or 2)||p.Eaten is <0 or >1||p.Given is <0 or >1||p.Eaten+p.Given>p.Gathered||p.Phase=="gather"&&p.Gathered!=0||p.Phase!="gather"&&p.Gathered!=2||p.Phase is "talk" or "done"&&p.Given!=1||!double.IsFinite(p.Created)||!double.IsFinite(p.Deadline)||p.Created<0||p.Created>Time+.01||p.Deadline!=p.Created+180||p.Note is not{Length:<=600}||!_plans.TryAdd(p.ActorId,p))throw new InvalidDataException("Invalid personal plan.");
+            if(p==null||p.Id==Guid.Empty||p.ActorId==p.RecipientId||!Creatures.Any(f=>f.Id==p.ActorId)||!Creatures.Any(f=>f.Id==p.RecipientId)||p.Goal!="gather_food_for_peer"||p.Status=="completed"&&p.Phase!="done"||p.Phase=="done"&&p.Status!="completed"||p.Status is "active" or "paused"&&!Creatures.Any(f=>f.Id==p.ActorId&&!f.IsDead)||p.Status is not("active" or "paused" or "completed" or "failed")||p.Phase is not("gather" or "eat" or "return" or "search" or "talk" or "done")||!ItemCatalog.IsFood(p.FoodKind)||p.FoodId<0||!CanWalk(new(p.FoodX,p.FoodY))||!CanWalk(new(p.PeerX,p.PeerY))||p.Gathered is not(0 or 2)||p.Eaten is <0 or >1||p.Given is <0 or >1||p.Eaten+p.Given>p.Gathered||p.Phase=="gather"&&p.Gathered!=0||p.Phase!="gather"&&p.Gathered!=2||p.Phase is "talk" or "done"&&p.Given!=1||!double.IsFinite(p.Created)||!double.IsFinite(p.Deadline)||p.Created<0||p.Created>Time+.01||p.Deadline!=p.Created+180||!double.IsFinite(p.SearchUntil)||p.SearchUntil<0||p.SearchUntil>p.Deadline||p.Phase=="search"&&p.SearchUntil==0||p.Note is not{Length:<=600}||!_plans.TryAdd(p.ActorId,p))throw new InvalidDataException("Invalid personal plan.");
         }
         foreach(var j in jobs??[])
         {

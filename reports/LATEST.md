@@ -1,3 +1,11 @@
+# v0.03.4 — look around for a promised companion
+
+2026-12-03. Food plans now scan locally before giving up at an empty remembered location. Saved scan progress preserves exactly-once delivery; unseen distant companions are not tracked. One real Qwen3.5 2B controlled promise completed gathering, eating, finding the moved companion, sharing and starting a fresh conversation. Ground remains unchanged; Sun defaults to Qwen3.5 2B.
+
+909 core checks and Godot integration passed. See [evidence and limitations](2026-12-03-v0034-plan-lookaround.md). The creation, sound and preview update below remains included. **v0.04 remains reserved for direct llama.cpp.**
+
+---
+
 # v0.03.3 — creation, previews, plans and sound
 
 2026-12-03. Four creation tabs; separate type defaults; text-only audible previews with summaries and retained model loading; finite saved food promises and a Planning inspector; selectable Sound 1.0 / 2.0 with exclamation emphasis and question pitch. Replies request up to 180 answer tokens and aim for three short sentences; extra sentences are accepted.

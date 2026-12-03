@@ -134,7 +134,7 @@ public partial class FrongletApp
             case "planning":
                 var plan=_world!.PlanFor(f.Id);_shownPlan=plan;if(plan==null){AddWrapped("No personal plan yet. A promise to gather and share food can become a plan after a conversation.",13);break;}
                 AddWrapped(plan.Status+" · "+plan.Note,14);
-                foreach(var step in new[]{("gather","Gather two portions"),("eat","Eat if hungry"),("return","Return and share one"),("talk","Meet again and discuss")})AddWrapped((plan.Phase==step.Item1?"→ ":"• ")+step.Item2,13);
+                foreach(var step in new[]{("gather","Gather two portions"),("eat","Eat if hungry"),("return","Return and share one"),("talk","Meet again and discuss")})AddWrapped((plan.Phase==step.Item1||plan.Phase=="search"&&step.Item1=="return"?"→ ":"• ")+step.Item2,13);
                 AddWrapped($"Gathered {plan.Gathered} · eaten {plan.Eaten} · shared {plan.Given}",12);break;
             case "journal":BuildObservationJournal(f);break;
             default:

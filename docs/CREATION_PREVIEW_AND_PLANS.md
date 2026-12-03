@@ -27,6 +27,8 @@ The first supported goal is a promise to gather and share food. After an actuall
 
 The Frong walks to the source, takes two portions, eats one if hungry, returns to the companion's last known location, transfers one portion and attempts a fresh conversation. The new response receives the actual outcome as evidence. Group-wide promises do not invent a single recipient; an addressed promise can target the person who heard it.
 
+On reaching the last known location, the Frong can spend up to six seconds looking around. This uses its real vision cone; it does not track hidden companions. The scan deadline is saved and resumes after reload.
+
 Urgent needs, injury and ongoing conversation pause the promise. Missing food, an unreachable route, a missing companion or a deadline produce an honest failure with remaining belongings retained. Delivery uses the existing finite inventory transfers. Plans and pending summaries persist through saves and rollback, including exactly which transfers have already occurred.
 
 This is a bounded first planning goal, not a general-purpose planner for arbitrary tasks. The model's adoption of a goal and its conversational naturalness remain model-dependent. Successful JSON and physical regression checks do not prove semantic quality or sustained population capacity.

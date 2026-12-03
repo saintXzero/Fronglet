@@ -28,6 +28,17 @@ internal static class PersonalPlanChecks
         var restored=WorldSnapshots.Restore(atDelivery??throw new Exception("No delivery checkpoint"));
         for(int i=0;i<3000&&restored.PlanFor(self.Id)?.Status is "active" or "paused";i++)restored.Step(.05f);
         check(restored.PlanFor(self.Id)?.Given==1&&restored.Creatures[1].PersonalInventory.Count("berries")==1,"rollback restores remaining plan steps without giving twice");
+        var searching=WorldSnapshots.Restore(atDelivery!);var searchingActor=searching.Creatures[0];var movedPeer=searching.Creatures[1];
+        movedPeer.Position=movedPeer.PreviousPosition=movedPeer.Target=searching.FindLand(new(movedPeer.Position.X,movedPeer.Position.Y+70));
+        for(int i=0;i<500&&searching.PlanFor(self.Id)?.Phase!="search";i++)searching.Step(.05f);
+        check(searching.PlanFor(self.Id)?.Phase=="search","returning to an empty remembered location starts a local look-around instead of immediate failure");
+        var resumedSearch=WorldSnapshots.Restore(WorldSnapshots.Capture(searching));
+        for(int i=0;i<1500&&resumedSearch.PlanFor(self.Id)?.Status is "active" or "paused";i++)resumedSearch.Step(.05f);
+        check(resumedSearch.PlanFor(self.Id)?.Given==1&&resumedSearch.PlanFor(self.Id)?.Status=="completed","saved look-around finds a nearby off-cone companion and delivers exactly once");
+        var missing=WorldSnapshots.Restore(atDelivery!);var missingPeer=missing.Creatures[1];
+        missingPeer.Position=missingPeer.PreviousPosition=missingPeer.Target=missing.FindLand(missingPeer.Position+new Vector2(400,300));
+        for(int i=0;i<1500&&missing.PlanFor(self.Id)?.Status is "active" or "paused";i++)missing.Step(.05f);
+        check(missing.PlanFor(self.Id)?.Status=="failed"&&missing.PlanFor(self.Id)?.Given==0&&missing.Creatures[0].PersonalInventory.Count("berries")==1,"bounded local search cannot track an unseen distant companion and preserves undelivered food");
         var corrupt=atDelivery! with{Gameplay=atDelivery!.Gameplay! with{PersonalPlans=[atDelivery.Gameplay!.PersonalPlans!.Single() with{Given=2}]}};
         bool invalid=false;try{WorldSnapshots.Restore(corrupt);}catch(InvalidDataException){invalid=true;}check(invalid,"corrupt plan quantities are rejected during save validation");
         var empty=Fixture();empty.Foods.Clear();check(!empty.StartFoodPlan(empty.Creatures[0].Id,empty.Creatures[1].Id,empty.Creatures[1].Position.X,empty.Creatures[1].Position.Y),"unseen or invented food cannot start a plan");
