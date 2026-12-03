@@ -25,6 +25,7 @@ public partial class ModelSettingsWindow : Window
         public Button Discover { get; set; } = null!;public ScrollContainer Scroll {get;set;}=null!;public OptionButton ResponseMode {get;set;}=null!;
         public SpinBox Temperature { get; set; } = null!;
         public SpinBox TopP { get; set; } = null!;
+        public SpinBox Presence {get;set;}=null!;
         public SpinBox Tokens { get; set; } = null!;
         public SpinBox Context { get; set; } = null!;
         public SpinBox Reasoning { get; set; } = null!;public TextEdit SystemPrompt { get; set; } = null!;public TextEdit SocialPrompt { get; set; } = null!;
@@ -33,7 +34,7 @@ public partial class ModelSettingsWindow : Window
         public SpinBox Timeout { get; set; } = null!;
         public SpinBox MaxFrongs { get; set; } = null!;
         public CheckBox Thinking { get; set; } = null!;
-        public double InitialTemperature,InitialTopP,InitialContext,InitialReasoning;
+        public double InitialTemperature,InitialTopP,InitialPresence,InitialContext,InitialReasoning;
         public ModelProfile Value() => Original with
         {
             Endpoint = Endpoint.Text.Trim().TrimEnd('/'),
@@ -41,6 +42,7 @@ public partial class ModelSettingsWindow : Window
             DisplayName=Model.Text.Trim()==Original.ApiModelId?Original.DisplayName:Model.Text.Trim(),
             Temperature = Temperature.Value==InitialTemperature?Original.Temperature:(float)Temperature.Value,
             TopP = TopP.Value==InitialTopP?Original.TopP:(float)TopP.Value,
+            PresencePenalty=Presence.Value==InitialPresence?Original.PresencePenalty:(float)Presence.Value,
             MaxOutputTokens = (int)Tokens.Value,
             ContextLength = Context.Value==InitialContext?Original.ContextLength:(int)Context.Value,
             ConcurrencyLimit = (int)Concurrent.Value,
@@ -106,6 +108,7 @@ public partial class ModelSettingsWindow : Window
 
             editor.Temperature = Number(rows, "Temperature", 0, 2, .05, profile.Temperature);
             editor.TopP = Number(rows, "Top P", .01, 1, .01, profile.TopP);
+            editor.Presence=Number(rows,"Speech variety (presence penalty)",0,2,.1,profile.PresencePenalty);editor.Presence.TooltipText="Zero keeps ordinary sampling. Higher values discourage reusing tokens, but can change wording or reduce accuracy. Applies only to speech.";
             editor.Tokens = Number(rows, "Answer allowance (tokens)", 16, 2048, 1, profile.MaxOutputTokens);
             editor.Concurrent = Number(rows, "Client concurrent requests / instance", 1, 50, 1, profile.ConcurrencyLimit);
             editor.BackendParallel = Number(rows, "Backend prediction slots (new owned load only)", 1, 50, 1, profile.RequestedBackendParallel);
@@ -118,7 +121,7 @@ public partial class ModelSettingsWindow : Window
             editor.Reasoning=Number(rows,"Thinking allowance (tokens)",0,8192,128,profile.ReasoningTokenBudget);editor.Reasoning.Editable=profile.EnableThinking;editor.Thinking.Toggled+=enabled=>editor.Reasoning.Editable=enabled;
             rows.AddChild(GameUi.Eyebrow("Individual decision guidance"));editor.SystemPrompt=new TextEdit{Text=profile.SystemPrompt,CustomMinimumSize=new(0,110),WrapMode=TextEdit.LineWrappingMode.Boundary,SizeFlagsHorizontal=Control.SizeFlags.ExpandFill};rows.AddChild(editor.SystemPrompt);
             rows.AddChild(GameUi.Eyebrow("Conversation guidance"));editor.SocialPrompt=new TextEdit{Text=profile.SocialPrompt,CustomMinimumSize=new(0,100),WrapMode=TextEdit.LineWrappingMode.Boundary,SizeFlagsHorizontal=Control.SizeFlags.ExpandFill};rows.AddChild(editor.SocialPrompt);
-            editor.InitialTemperature=editor.Temperature.Value;editor.InitialTopP=editor.TopP.Value;editor.InitialContext=editor.Context.Value;editor.InitialReasoning=editor.Reasoning.Value;
+            editor.InitialTemperature=editor.Temperature.Value;editor.InitialTopP=editor.TopP.Value;editor.InitialPresence=editor.Presence.Value;editor.InitialContext=editor.Context.Value;editor.InitialReasoning=editor.Reasoning.Value;
             var budgetNote=GameUi.Label("",13,GameUi.Muted);budgetNote.AutowrapMode=TextServer.AutowrapMode.WordSmart;rows.AddChild(budgetNote);
             void UpdateBudgetNote()
             {
@@ -147,11 +150,11 @@ public partial class ModelSettingsWindow : Window
         foreach(var profile in ModelConfigurationStore.NormalizeAndValidate(profiles))
         {
             var e=_editors.Single(e=>e.Original.RegistryId==profile.RegistryId);e.Original=profile;
-            e.Endpoint.Text=profile.Endpoint;e.Model.Text=profile.ApiModelId;e.Temperature.Value=profile.Temperature;e.TopP.Value=profile.TopP;e.Tokens.Value=profile.MaxOutputTokens;
+            e.Endpoint.Text=profile.Endpoint;e.Model.Text=profile.ApiModelId;e.Temperature.Value=profile.Temperature;e.TopP.Value=profile.TopP;e.Presence.Value=profile.PresencePenalty;e.Tokens.Value=profile.MaxOutputTokens;
             e.Context.Value=profile.ContextLength;e.Concurrent.Value=profile.ConcurrencyLimit;e.BackendParallel.Value=profile.RequestedBackendParallel;e.Timeout.Value=profile.RequestTimeoutSeconds;e.MaxFrongs.Value=profile.MaxFrongs;
             e.ResponseMode.Select(Array.IndexOf(new[]{"auto","schema","prompt_json","qwen_direct"},profile.ResponseMode));e.Thinking.Disabled=profile.ResponseMode=="qwen_direct";e.Thinking.ButtonPressed=profile.EnableThinking;
             e.Reasoning.Value=profile.ReasoningTokenBudget;e.Reasoning.Editable=profile.EnableThinking;e.SystemPrompt.Text=profile.SystemPrompt;e.SocialPrompt.Text=profile.SocialPrompt;
-            e.InitialTemperature=e.Temperature.Value;e.InitialTopP=e.TopP.Value;e.InitialContext=e.Context.Value;e.InitialReasoning=e.Reasoning.Value;
+            e.InitialTemperature=e.Temperature.Value;e.InitialTopP=e.TopP.Value;e.InitialPresence=e.Presence.Value;e.InitialContext=e.Context.Value;e.InitialReasoning=e.Reasoning.Value;
         }
     }
     public void ShowPrompts(){if(_editors.Count==0)return;var editor=_editors[Math.Clamp(_tabs.CurrentTab,0,_editors.Count-1)];editor.Scroll.ScrollVertical=(int)Math.Max(0,editor.SystemPrompt.Position.Y-24);}

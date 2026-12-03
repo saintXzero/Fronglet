@@ -47,7 +47,7 @@ public partial class FrongletApp
         InteractionAssert(Enumerable.Range(0,window.Tabs.GetTabCount()).Select(window.Tabs.GetTabTitle).SequenceEqual(new[]{"World","Models","Personality","Conversation"}),"creation tabs differ from the requested four sections");
         var original=window.ReadDraft();var world=_world;double time=_world.Time;int vocabulary=_world.Language.Count,saves=_library.List().Count;
         InteractionAssert(!window.FindChildren("*","Button",true,false).OfType<Button>().Any(b=>b.Text is "Edit models" or "Edit creature guidance" or "Personality and starting needs"),"creation retained redundant navigation buttons");
-        var p=original.Profiles.Select(p=>p with{ContextLength=8192,EnableThinking=true,ReasoningTokenBudget=4096,Temperature=.713f}).ToArray();
+        var p=original.Profiles.Select(p=>p with{ContextLength=8192,EnableThinking=true,ReasoningTokenBudget=4096,Temperature=.713f,PresencePenalty=.625f}).ToArray();
         window.ModelEditor.SetDraftProfiles(p);window.Tabs.CurrentTab=2;await InteractionWait(.03);
         var sliders=window.FindChildren("*","HSlider",true,false).OfType<HSlider>().Where(s=>s.Name!="Participants"&&s.Name!="Messages").ToArray();
         InteractionAssert(sliders.Length==18&&sliders.All(s=>s.MinValue==0&&s.MaxValue==1),"personality is not separate normalized type sliders");

@@ -20,7 +20,8 @@ internal static class ConversationLabReport
         static string S(JsonElement row,string key)=>row.TryGetProperty(key,out var value)?value.ToString():"";
         static string Normalize(string value)=>string.Join(" ",value.ToLowerInvariant().Split((char[]?)null,StringSplitOptions.RemoveEmptyEntries)).Trim('.',',','!','?');
         var names=new Dictionary<string,string>();
-        var text=new StringBuilder("# Conversation laboratory\n\nReal requests through production inference, admission, validation and playback. Fixture openers are scripted; all numbered responses below are model outputs. Baseline is the v0.03.1 speech builder; candidate is current code. Free runs diverge after their first reply and are behavioral samples, not paired token benchmarks.\n\n");
+        string baseline=rows.Any(r=>S(r,"mode")=="v0.03.4-baseline")?"v0.03.4":"v0.03.1";
+        var text=new StringBuilder("# Conversation laboratory\n\nReal requests through production inference, admission, validation and playback. Fixture openers are scripted; all numbered responses below are model outputs. Baseline is the "+baseline+" speech builder; candidate is current code. Free runs diverge after their first reply and are behavioral samples, not paired token benchmarks.\n\n");
         var counts=new Dictionary<string,(int Accepted,int Failed,int Echo,int Repeated)>();
         var lastOther=new Dictionary<string,string>();var seen=new Dictionary<string,HashSet<string>>();
         foreach(var row in rows)

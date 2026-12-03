@@ -17,7 +17,7 @@ public static class LocalProviderChecks
         using(var transport=new Stub((request,number,token)=>Task.FromResult(Envelope(JsonSerializer.Serialize(new{speech=longReply,leave=false,to="all"})))))
         using(var http=new HttpClient(transport))
         {
-            var provider=new LocalInferenceProvider(Profiles(512),http);var reply=await provider.DecideAsync(Context(true) with{SpeechCharacterLimit=4096},default);
+            var provider=new LocalInferenceProvider(Profiles(512),http);var reply=await provider.DecideAsync(Context(true) with{SpeechCharacterLimit=4096,PreviewMode=true},default);
             using var body=JsonDocument.Parse(transport.Bodies.Single());
             check(reply.Message==longReply&&body.RootElement.GetProperty("max_tokens").GetInt32()==180&&body.RootElement.GetProperty("response_format").GetProperty("json_schema").GetProperty("schema").GetProperty("properties").GetProperty("speech").GetProperty("maxLength").GetInt32()==1440,"preview preserves complete replies within the 180-token speech ceiling even when 512 is selected");
         }
@@ -90,7 +90,7 @@ public static class LocalProviderChecks
         using(var transport=new Stub((request,number,token)=>Task.FromResult(Envelope(number==1?"{\"speech\":":"{\"speech\":\"Hello\",\"leave\":false,\"to\":\"all\"}",number==1?"length":"stop"))))
         using(var http=new HttpClient(transport))
         {
-            var provider=new LocalInferenceProvider(Profiles(),http);var result=await provider.DecideAsync(Context(true),default);
+            var provider=new LocalInferenceProvider(Profiles(),http);var result=await provider.DecideAsync(Context(true) with{SpeechCharacterLimit=100},default);
             using var first=JsonDocument.Parse(transport.Bodies[0]);using var retry=JsonDocument.Parse(transport.Bodies[1]);
             check(result.Action=="speak"&&provider.Retries==1&&provider.ResponseFailures.GetValueOrDefault("TruncatedModelResponse")==1&&first.RootElement.GetProperty("max_tokens").GetInt32()<retry.RootElement.GetProperty("max_tokens").GetInt32()&&retry.RootElement.GetProperty("max_tokens").GetInt32()==120,"truncated speech can use remaining configured budget once without raising the user limit");
         }

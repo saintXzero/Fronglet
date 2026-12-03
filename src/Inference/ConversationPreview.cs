@@ -97,7 +97,7 @@ public sealed class ConversationPreviewSession
                     RecentOwnSpeech:string.Join(" | ",history.Where(l=>l.Who.Id==actor.Id).TakeLast(3).Select(l=>l.Text)),
                     PlanSocialTurn:settings.Minds.Planning=="social"&&lastTurn[actor.Id]<0,PlanningKey:session+":"+actor.Id,
                     CanLeaveConversation:turn>=speakers.Length||needs.Hunger>80||needs.Energy<20,
-                    SocialIntent:new(latest.Who==null?"Ask about one of their interests, feelings or plans.":"Answer or react to the latest message before asking a related follow-up.",latest.Who==null?"":latest.Who.Name+": "+latest.Text,Traits(actor.Personality),"","",needs.Hunger>70?"You are hungry.":needs.Energy<25?"You are tired.":""),SpeechCharacterLimit:Math.Clamp(Math.Min(profile.MaxOutputTokens,SpeechLimits.OutputTokens)*8,100,SpeechLimits.OutputTokens*8));
+                    SocialIntent:new(latest.Who==null?"Ask about one of their interests, feelings or plans.":"Answer or react to the latest message before asking a related follow-up.",latest.Who==null?"":latest.Who.Name+": "+latest.Text,Traits(actor.Personality),"","",needs.Hunger>70?"You are hungry.":needs.Energy<25?"You are tired.":""),PreviewMode:true,SpeechCharacterLimit:Math.Clamp(Math.Min(profile.MaxOutputTokens,SpeechLimits.OutputTokens)*8,100,SpeechLimits.OutputTokens*8));
                 progress?.Report(new("Conversation",profiles.First(p=>p.RegistryId==actor.Profile).ApiModelId,actor.Name+" is preparing a reply…"));
                 if(!_scheduler.TryEnqueue(context))throw new InvalidOperationException("Preview admission is unavailable.");
                 DecisionResult? result;while(!_scheduler.TryTake(out result))await Task.Delay(20,token).ConfigureAwait(false);

@@ -52,7 +52,7 @@ internal static class SocialCognitionChecks
         var prepared=context with{CreatureId=Guid.NewGuid(),ConversationMode=true,ConversationSessionId=Guid.NewGuid(),PlanSocialTurn=true,PlanningKey="one-exchange",ConversationMessage="Friend: What do you remember about my plans?"};
         await provider.DecideAsync(prepared,default);await provider.DecideAsync(prepared with{RequestId=Guid.NewGuid(),ConversationMessage="Friend: Shall we go fishing?"},default);
         check(provider.SocialPlanRequests==1&&provider.HttpRequests==3&&transport.FocusCalls==1,"short planning is cached per exchange rather than adding a model call to every reply");
-        check(transport.Bodies.Last().Contains("fishing")&&transport.Bodies.Last().Contains("My recent sentences"),"production speech requests carry retrieved evidence and explicit repetition context");
+        check(transport.Bodies.Last().Contains("fishing")&&!transport.Bodies.Last().Contains("My recent sentences")&&transport.Bodies.Last().Contains("never copy their words"),"production speech requests retain evidence while avoiding verbatim negative repetition lists");
         await provider.DecideAsync(prepared with{PlanningKey="new-evidence"},default);check(provider.SocialPlanRequests==2,"a changed salient-evidence planning key refreshes the cached social intention");
         var oversized=prepared with{PlanSocialTurn=false,SocialMemory="About Friend: last seen alive; proof is personal.\n"+string.Join("\n",Enumerable.Range(0,30).Select(i=>$"m{i}: record-{i} "+new string('x',200)))};
         await provider.DecideAsync(oversized,default);

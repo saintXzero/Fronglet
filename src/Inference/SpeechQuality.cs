@@ -12,12 +12,15 @@ public sealed partial class LocalInferenceProvider
         if(Regex.IsMatch(speech,@"\b(?:I can fly|I flew|my wings|my shell)\b",RegexOptions.IgnoreCase|RegexOptions.CultureInvariant))
             throw new ModelResponseException("InvalidSpeech","speech","The response claims a physical ability this creature does not have.",repairable:true);
         var otherNames=people.Where(p=>p.Id!=context.CreatureId).Select(p=>p.Name).ToArray();
-        bool copiedRecent=(context.ConversationMessage??"").Split(" | ",StringSplitOptions.RemoveEmptyEntries).Any(line=>otherNames.Any(name=>line.StartsWith(name+": ",StringComparison.Ordinal)&&SimulationWorld.IsSpeechEcho(speech,line[(name.Length+2)..])));
-        if(SimulationWorld.IsSpeechEcho(speech,heard)||copiedRecent)
+        foreach(string name in otherNames)
+            if(Regex.IsMatch(speech,@"\b(?:my name is|I am|I'm|I’m)\s+"+Regex.Escape(name)+@"(?=$|[\s.,!?])",RegexOptions.IgnoreCase|RegexOptions.CultureInvariant))
+                throw new ModelResponseException("InvalidSpeech","speech","The reply adopts another participant's name. Answer as "+context.Name+".",repairable:true);
+        bool copiedRecent=(context.ConversationMessage??"").Split(" | ",StringSplitOptions.RemoveEmptyEntries).Any(line=>otherNames.Any(name=>line.StartsWith(name+": ",StringComparison.Ordinal)&&(SimulationWorld.IsSpeechEcho(speech,line[(name.Length+2)..])||CopiesLongPassage(speech,line[(name.Length+2)..]))));
+        if(SimulationWorld.IsSpeechEcho(speech,heard)||copiedRecent||CopiesLongPassage(speech,heard))
             throw new ModelResponseException("InvalidSpeech","speech","The response copies the other speaker's sentence.",repairable:true);
         // Concrete prompt/template artefacts only. Ordinary words such as trust,
         // names and memory remain valid. No claim of semantic hallucination detection.
-        if(DossierSpeech.IsMatch(speech)||speech.Contains("\"}",StringComparison.Ordinal)||speech.Contains("<think>",StringComparison.OrdinalIgnoreCase)||speech.Contains("</think>",StringComparison.OrdinalIgnoreCase)||speech.Contains("<|",StringComparison.Ordinal)||speech.Contains("|>",StringComparison.Ordinal)||speech.StartsWith("{",StringComparison.Ordinal)||speech.StartsWith("```",StringComparison.Ordinal)||(context.SpeechCharacterLimit<=100&&(speech.Contains('\n')||speech.Contains('\r'))))
+        if(DossierSpeech.IsMatch(speech)||speech.Contains("\"}",StringComparison.Ordinal)||speech.Contains("<think>",StringComparison.OrdinalIgnoreCase)||speech.Contains("</think>",StringComparison.OrdinalIgnoreCase)||speech.Contains("<|",StringComparison.Ordinal)||speech.Contains("|>",StringComparison.Ordinal)||speech.StartsWith("{",StringComparison.Ordinal)||speech.StartsWith("```",StringComparison.Ordinal)||(!context.PreviewMode&&(speech.Contains('\n')||speech.Contains('\r'))))
             throw new ModelResponseException("InvalidSpeech","speech","Visible speech contains prompt scaffolding or template delimiters.");
         foreach(string name in people.Select(p=>p.Name).Append(context.Name).Where(n=>!string.IsNullOrWhiteSpace(n)).Distinct(StringComparer.OrdinalIgnoreCase))
         {
@@ -25,5 +28,14 @@ public sealed partial class LocalInferenceProvider
             if(Regex.IsMatch(speech,@"(?:^|[.!?;]\s*)\s*"+Regex.Escape(name)+@"\s*:",RegexOptions.IgnoreCase|RegexOptions.CultureInvariant))
                 throw new ModelResponseException("InvalidSpeech","speech","Visible speech contains a transcript speaker label.");
         }
+    }
+    internal static bool CopiesLongPassage(string reply,string prior)
+    {
+        string[] Words(string value)=>Regex.Matches(value.ToLowerInvariant(),@"[\p{L}\p{N}]+(?:['’-][\p{L}\p{N}]+)*").Select(m=>m.Value).ToArray();
+        var a=Words(reply);var b=Words(prior);if(a.Length<8||b.Length<8)return false;
+        var lengths=new int[b.Length+1];int longest=0,end=0;
+        for(int i=0;i<a.Length;i++)for(int j=b.Length-1;j>=0;j--)
+        {lengths[j+1]=a[i]==b[j]?lengths[j]+1:0;if(lengths[j+1]>longest){longest=lengths[j+1];end=i+1;}}
+        return longest>=8&&longest>=a.Length*.6&&string.Join(" ",a.Skip(end-longest).Take(longest)).Length>=48;
     }
 }

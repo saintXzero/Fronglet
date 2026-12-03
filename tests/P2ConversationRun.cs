@@ -8,7 +8,7 @@ using Fronglet.Simulation;
 // free runs are separate behavioral samples, not matched prompt measurements.
 internal static class P2ConversationRun
 {
-    public static async Task RunAsync(string config,string output,string planning,bool isolated,bool conversationLab=false,int freeTurns=16,string cases="all")
+    public static async Task RunAsync(string config,string output,string planning,bool isolated,bool conversationLab=false,int freeTurns=16,string cases="all",bool efficiency=false)
     {
         if(cases is not("all" or "pair" or "group" or "probes" or "introduction" or "preference" or "feeling" or "followup" or "repeated-topic" or "salient-event"))throw new ArgumentException("Unknown conversation lab case.");
         if(planning is not("off" or "important" or "social"))throw new ArgumentException("Planning must be off, important or social.");
@@ -48,8 +48,8 @@ internal static class P2ConversationRun
             }
             async Task Run(SimulationWorld world,string scenario,bool legacy,int turns)
             {
-                string mode=legacy?(conversationLab?"v0.03.1-baseline":"legacy-builder"):"candidate";
-                var provider=new LocalInferenceProvider(profiles){LegacyPromptsForEvaluation=legacy&&!conversationLab,PreviousSpeechForEvaluation=legacy&&conversationLab,CaptureRejectedSpeechForEvaluation=conversationLab,EvaluationTrace=attempt=>Row(new{kind="http_attempt",scenario,mode,attempt})};
+                string mode=legacy?(efficiency?"v0.03.4-baseline":conversationLab?"v0.03.1-baseline":"legacy-builder"):"candidate";
+                var provider=new LocalInferenceProvider(profiles){LegacyPromptsForEvaluation=legacy&&!conversationLab,PreviousSpeechForEvaluation=legacy&&conversationLab&&!efficiency,V034SpeechForEvaluation=legacy&&efficiency,CaptureRejectedSpeechForEvaluation=conversationLab,EvaluationTrace=attempt=>Row(new{kind="http_attempt",scenario,mode,attempt})};
                 await provider.ValidateAsync(stop.Token);Row(new{kind="effective_backend",scenario,mode,models=provider.EffectiveBackend.Select(m=>new{m.RegistryId,m.ApiModelId,m.ParallelPredictions,m.ContextLength})});
                 var scheduler=new CognitionScheduler(provider,2,2,profiles.Max(p=>p.RequestTimeoutSeconds)*3+5);
                 var originalSession=world.Conversations.Single();
@@ -63,7 +63,7 @@ internal static class P2ConversationRun
                         // monotonic time and the production scheduler/admission path.
                         if(!world.ConversationReadySpeaker(session.NextSpeakerId)){for(int i=0;i<500&&world.Conversations.Contains(session)&&!world.ConversationReadySpeaker(session.NextSpeakerId);i++)world.Step(.05f);}
                         if(!world.Conversations.Contains(session)||!world.ConversationReadySpeaker(session.NextSpeakerId))break;
-                        var actor=world.Creatures.Single(f=>f.Id==session.NextSpeakerId);var context=world.Capture(actor);
+                        var actor=world.Creatures.Single(f=>f.Id==session.NextSpeakerId);var context=world.Capture(actor);if(efficiency&&legacy)context=context with{SpeechCharacterLimit=100};
                         if(scenario=="salient-event"&&(context.Concern is not{Direct:true,Severity:>=.5f}||context.PlanSocialTurn!=(planning!="off")))
                             throw new InvalidOperationException("Salient-event planning trigger was lost during snapshot restore.");
                         Row(new{kind="turn_context",scenario,mode,turn,context.RequestId,context.Name,context.CreatureId,context.ModelProfile,context.ConversationMessage,context.SocialIntent,context.CanLeaveConversation,context.SocialMemory,context.PlanSocialTurn,context.PlanningKey,context.Concern,listeners=session.Participants.Where(id=>id!=actor.Id).Select(id=>world.Creatures.First(f=>f.Id==id).Name)});

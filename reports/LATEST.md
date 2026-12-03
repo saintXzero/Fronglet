@@ -1,3 +1,11 @@
+# v0.03.5 — shorter dialogue context and bounded repetition checks
+
+2026-12-03. Shorter attributed prompts, answer-first turns, optional speech variety, bounded long-copy/identity repair and complete gameplay replies. Final fixed-input measurements: **21.7% fewer input tokens / 20.4% fewer total tokens** across 24 probes per builder on Ground 0.5B and Sun 2B, Thinking off. Generic agreement, invented details and semantic repetition still occur; natural conversation remains partial.
+
+922 core checks, 32 aggregate suites / 800 assertions, full Godot integration and native layouts at both resolutions passed. All 166 recorded owner files are unchanged; borrowed 4B retained. [Research, evidence and limitations](2026-12-03-v0035-dialogue-efficiency.md). **v0.04 remains the direct llama.cpp update.**
+
+---
+
 # v0.03.4 — look around for a promised companion
 
 2026-12-03. Food plans now scan locally before giving up at an empty remembered location. Saved scan progress preserves exactly-once delivery; unseen distant companions are not tracked. One real Qwen3.5 2B controlled promise completed gathering, eating, finding the moved companion, sharing and starting a fresh conversation. Ground remains unchanged; Sun defaults to Qwen3.5 2B.

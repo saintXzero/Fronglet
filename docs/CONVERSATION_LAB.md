@@ -38,3 +38,12 @@ The reasoning allowance currently applies per request, not as one pool shared ac
 Concrete partner echoes and impossible body claims get at most one grounded repair request. Scaffolding and unrelated validation failures keep their existing rejection policy. A second invalid repair is rejected, not spoken. This adds a request only when repair is needed; it is not a measured latency improvement.
 
 The new reader accepts prior v3 saves. Pending friend visits are additive, and a conversation may now be saved before its model-generated opening. Older builds may reject that new awaiting-opening state; retain an older checkpoint when downgrading the application.
+
+
+## v0.03.5 efficiency comparison
+
+`./tools/Test-DialogueEfficiency.ps1 -Cases matched` runs four fixed cases × three seeds × every selected model, comparing exact v0.03.4 speech builders against current code and speech-only presence penalties 0, 0.6, 1.2 and 2. Context, Thinking and output allowances come from the selected profile. Explicit seeds/sampling variants are lab-only; saved settings stay unchanged. Fixed tasks use the same 100-character limit on both paths. All attempts, including repairs, contribute to provider token totals. Output must be a new private JSONL file; it can contain your editable guidance.
+
+`-Cases group -Turns 16` or `-Cases pair` runs diverging production conversations, including complete candidate replies up to 512 characters. Those runs create HTML/Markdown transcripts. Compare naturalness by reading the actual turns; do not compare aggregate token totals between different conversation paths. The original conversation launcher remains available for the older v0.03.1 comparison.
+
+Stable owner guidance comes first; recent delivered history appears once, with a bounded subset and latest question last. Optional evidence/history trimming removes whole records. Speech variety is configurable under model settings and defaults to 0. Strong penalties can make names, language or facts less reliable. Exact identity adoption and long context-copying get at most one repair; paraphrased repetition and indirect name confusion remain possible. No sentence-count rejection is used. Thinking allowances and permit scheduling are unchanged. See the [research and final measurements](../reports/2026-12-03-v0035-dialogue-efficiency.md).

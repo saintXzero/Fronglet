@@ -318,7 +318,7 @@ public sealed partial class SimulationWorld
         if (d.Action == "speak")
         {
             recipient = Creatures.Find(c => c.Id == d.RecipientId && c.Id != f.Id);
-            valid = recipient != null && !recipient.IsDead && !recipient.Held && recipient.DeathResponse==null && recipient.ConversationPartnerId==null && CanSee(f,recipient.Position) && Time >= f.NextSocialTime && d.Message is { Length: > 0 and <= 120 };
+            valid = recipient != null && !recipient.IsDead && !recipient.Held && recipient.DeathResponse==null && recipient.ConversationPartnerId==null && CanSee(f,recipient.Position) && Time >= f.NextSocialTime && d.Message is { Length: > 0 and <= SpeechLimits.GameplayCharacters };
         }
         if (!valid) { RejectedActions++; f.NextDecision = Time + 1; return false; }
         f.Route.Clear();

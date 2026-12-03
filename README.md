@@ -12,7 +12,7 @@ A local artificial-life sandbox about small creatures, shared memories, and the 
 
 [Get started](#get-started) · [Explore](#a-world-with-a-memory) · [Player guide](docs/PLAY_GUIDE.md) · [Contribute](CONTRIBUTING.md)
 
-**v0.03.4 maintenance prototype** &nbsp; / &nbsp; Windows &nbsp; / &nbsp; Godot .NET &nbsp; / &nbsp; Local models
+**v0.03.5 maintenance prototype** &nbsp; / &nbsp; Windows &nbsp; / &nbsp; Godot .NET &nbsp; / &nbsp; Local models
 
 </div>
 
@@ -33,6 +33,8 @@ Begin with one egg. Care for it, watch it hatch, and explore a world where each 
 **See what they believe.** A Frong can hear a report, see a body, or witness a death. Personal memories distinguish those sources; knowing something happened is different from knowing why.
 
 **Keep a moment.** Each world has its own model settings, checkpoints, and three prior save backups. Restoring a checkpoint preserves the current point so you can return to it.
+
+Dialogue context now uses fewer tokens in matched local tests, with bounded copying checks and optional speech variety. Small-model conversations still need work; see the [measured results and limits](reports/2026-12-03-v0035-dialogue-efficiency.md).
 
 ## Inside the prototype
 

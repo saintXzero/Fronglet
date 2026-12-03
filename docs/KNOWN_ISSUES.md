@@ -70,3 +70,7 @@ See [v0.03 release evidence](../reports/2026-11-30-v003-release.md). The dated i
 ## v0.03.2 conversation follow-up
 
 Tiny-model semantic acceptance remains open. Role history and echo guards do not eliminate paraphrased repetition, vague answers or invented details. The lab records rejected outputs and usage separately from accepted replies. The final 4B group sample delivered 12 model replies, but awkward body-topic drift remains. No Thinking-on capacity or latency gain has been measured. Reasoning limits are per request, not per conversation; backend KV-cache ownership remains with Bionic. New awaiting-model conversation saves may require v0.03.2 when reopening them. See reports/2026-12-02-v0032-conversation-lab.md.
+
+
+- v0.03.5 reduces measured fixed-task input tokens but does not solve semantic repetition. Small models still produce generic agreement, narration, false details or indirect identity confusion; narrow copy checks are not a semantic judge. Presence penalty stays off by default after mixed trials. Thinking efficiency and sustained capacity were not measured in this update.
+- New complete gameplay utterances may exceed the old 120-character saved-speech validator. Current code reads older saves; use an older checkpoint when downgrading an executable. Three sentences is guidance, while the 180-answer-token ceiling and 512-character gameplay bound remain explicit.

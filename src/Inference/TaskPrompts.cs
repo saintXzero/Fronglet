@@ -76,54 +76,35 @@ public sealed partial class LocalInferenceProvider
     private static RetrievedMemory[] OfferedEvidence(DecisionContext c,string[] lines)=>
         (c.Evidence??Array.Empty<RetrievedMemory>()).Where(e=>lines.Any(l=>EvidenceKey(l)==e.Key&&EvidenceText(l)==FlattenEvidence(e.Text))).ToArray();
     private static string QuoteSpeech(string value)=>"\""+FlattenEvidence(value).Replace("\"","'")+"\"";
+    private static readonly Dictionary<string,string> StyleActions=new(StringComparer.OrdinalIgnoreCase){["curious"]="explore new ideas",["reserved"]="keep to familiar interests",["sociable"]="enjoy company",["solitary"]="prefer quiet",["empathetic"]="notice their feelings",["detached"]="be matter-of-fact",["trusting"]="give them the benefit of doubt",["cautious"]="take time to trust",["ambitious"]="look for a next step",["content"]="enjoy simple things",["possessive"]="value your belongings",["generous"]="be willing to share",["easily frightened"]="be wary of danger"};
+    private static string BehavioralStyle(string traits)=>string.Join("; ",traits.Split(',',StringSplitOptions.TrimEntries|StringSplitOptions.RemoveEmptyEntries).Where(StyleActions.ContainsKey).Take(2).Select(t=>StyleActions[t]));
     private static string CompactSpeechPrompt(DecisionContext c,ModelProfile profile,PerceivedFrong[] people,SocialPlan? plan,int evidenceCount,bool includeExtras)
     {
-        var intent=c.SocialIntent;var (speaker,heard)=LatestSpeech(c);
-        var text=new StringBuilder($"You are {c.Name}. You are talking with {c.Nearby!.Name}, a different individual.\n");
-        text.AppendLine("Private character notes, not dialogue:");
-        if(c.SpeechCharacterLimit>100)text.AppendLine("This is a first-meeting chat with no world observations or earlier shared history. Ground and Sun are both small walking creatures with paws, legs and ears; the type names do not mean rooted or floating. Ask about interests, feelings or plans. Do not invent scenery, possessions or an earlier exchange.");
-        if(includeExtras&&intent is {Traits.Length:>0})text.AppendLine("Your traits: "+intent.Traits+".");
+        var intent=c.SocialIntent;var (_,heard)=LatestSpeech(c);
+        var text=new StringBuilder($"Your name is {c.Name}. You are a {c.Species} Frong, talking with "+string.Join(", ",people.Select(p=>p.Name))+".\n");
+        if(people.Length>1)text.AppendLine("Recipient codes: "+string.Join(", ",people.Select((p,i)=>"p"+i+"="+p.Name))+"; all=everyone.");
+        if(c.PreviewMode)text.AppendLine("First meeting; no earlier shared history or world observations.");
+        bool alreadySpoke=(c.ConversationMessage??"").Split(" | ",StringSplitOptions.RemoveEmptyEntries).Any(l=>l.StartsWith(c.Name+": ",StringComparison.Ordinal));
+        string style=includeExtras&&!alreadySpoke&&!SimulationWorld.IsQuestion(heard)?BehavioralStyle(intent?.Traits??""):"";if(style.Length>0)text.AppendLine("Act naturally: "+style+". These are instructions, not your reply.");
+        if(intent is{Goal.Length:>0}&&!SimulationWorld.IsQuestion(heard))text.AppendLine(intent.Goal.Split(". ",2,StringSplitOptions.None)[0].TrimEnd('.')+".");
         string relationship=RelationshipContext(c);if(relationship.Length>0&&relationship is not("You have heard them speak." or "You have heard them before." or "No earlier conversation heard."))text.AppendLine(relationship);
-        string goal=intent?.Goal??(heard.Length>0?"Answer their question or react to what they said.":"Introduce yourself or learn one thing about them.");
-        text.AppendLine(goal);
-        if(intent is {Emotion.Length:>0})
+        if(intent is{Emotion.Length:>0})
         {
-            string emotion=intent.Emotion;
-            if(c.Concern!=null&&SimulationWorld.ContainsSpeechCopy(emotion,c.Concern.Description))
-                emotion=emotion.Split(" Your appraisal: ",2,StringSplitOptions.None)[0];
-            text.AppendLine(emotion);
+            string emotion=intent.Emotion;if(c.Concern!=null&&SimulationWorld.ContainsSpeechCopy(emotion,c.Concern.Description))emotion=emotion.Split(" Your appraisal: ",2,StringSplitOptions.None)[0];text.AppendLine(emotion);
         }
-        if(intent is {Needs.Length:>0})text.AppendLine(intent.Needs);
-        if(c.ActionOutcome.Length>0)text.AppendLine("Your actual recent action: "+c.ActionOutcome);
-        if(c.CanGatherFood&&Regex.IsMatch(heard,@"\b(food|hungry|eat|berries)\b",RegexOptions.IgnoreCase|RegexOptions.CultureInvariant))text.AppendLine("You can gather food and bring a portion back. Offer only if you want to; an explicit commitment can become a personal plan. Do not claim you have done it yet.");
-        if(c.Concern is {} concern)text.AppendLine((concern.Direct?"You observed: ":"Someone reported, unverified: ")+FlattenEvidence(concern.Description));
+        if(intent is{Needs.Length:>0})text.AppendLine(intent.Needs);
+        if(c.ActionOutcome.Length>0)text.AppendLine("Actually done: "+c.ActionOutcome);
+        if(c.CanGatherFood&&Regex.IsMatch(heard,@"\b(food|hungry|eat|berries)\b",RegexOptions.IgnoreCase|RegexOptions.CultureInvariant))text.AppendLine("You could gather and share food. A promise is not a completed action.");
+        if(c.Concern is{} concern)text.AppendLine((concern.Direct?"Observed: ":"Unverified report: ")+FlattenEvidence(concern.Description));
         var lines=EvidenceLines(c).OrderByDescending(l=>plan?.Memory==EvidenceKey(l)).Take(evidenceCount).ToArray();
-        if(lines.Length>0)
-        {
-            text.AppendLine("Earlier evidence (not new speech):");
-            foreach(string evidence in lines)text.AppendLine(EvidenceText(evidence));
-        }
-        if(includeExtras&&lines.Length==0&&intent is {RelevantObservation.Length:>0}&&(heard.Length==0||!SimulationWorld.IsQuestion(heard))&&(c.Concern==null||!SimulationWorld.ContainsSpeechCopy(intent.RelevantObservation,c.Concern.Description)))text.AppendLine(intent.RelevantObservation);
-        bool repetition=c.SocialNovelty.Contains("repeat",StringComparison.OrdinalIgnoreCase);
-        if(includeExtras&&c.SpeechCharacterLimit<=100)
-        {
-            var prior=c.RecentOwnSpeech.Split(" | ",StringSplitOptions.RemoveEmptyEntries).TakeLast(repetition?2:1);
-            string previous=string.Join(" | ",prior);
-            text.AppendLine("My recent sentences to avoid: "+(previous.Length>0?QuoteSpeech(previous):"none"));
-        }
-        else if(c.RecentOwnSpeech.Length>0)text.AppendLine("Do not repeat your last sentence.");
-        // Planning may prioritize one retained record. No positional memory keys
-        // or contradictory cached intention are shown to the speaking model.
-        if(plan!=null&&(plan.Memory=="none"||lines.Any(l=>EvidenceKey(l)==plan.Memory))&&!SimulationWorld.IsQuestion(heard))
-            text.AppendLine("Optional approach: "+(plan.Goal switch{"answer"=>"answer them directly", "ask"=>"ask one related question", "share"=>"share your own view", "clarify"=>"clarify what they meant", _=>"offer appropriate help"})+".");
-        if(includeExtras&&repetition)text.AppendLine("Try a genuinely different reply or subject.");
-        text.AppendLine("Recipients: all = group; "+string.Join(", ",people.Select((p,i)=>"p"+i+" = "+p.Name))+".");
-        text.AppendLine(c.ConversationMode&&c.CanLeaveConversation?"Leave true only for a natural ending or your own needs; otherwise leave false.":"Continue this exchange; leave false.");
-        // Editable guidance is never erased to fit context.
-        text.AppendLine(profile.SocialPrompt);
-        if(Regex.IsMatch(heard,@"\b(body|paws?|legs?|fly|flying|wings?|shell|fur|furry|ears?|eyes?|lens|lenses)\b",RegexOptions.IgnoreCase|RegexOptions.CultureInvariant))
-            text.AppendLine("Body constraints (never recite): furry; two legs; paws; ears. Cannot fly. No shell.");
-        text.Append("Past events, possessions and shared experiences need evidence. New feelings, preferences and wishes are fine. "+(c.SpeechCharacterLimit<=100?"Write your own complete reply, under 100 characters (roughly 12 words). ":"Aim for one to three short sentences, about 30–50 words. The reply has a 180-token budget including JSON. Finish your sentences. ")+"Answer their actual question, then optionally ask a different follow-up. Their statements describe them; do not adopt or echo their words. Never narrate who said what. If you have no past experience, say so or express a wish instead of inventing one.");
+        foreach(string evidence in lines)text.AppendLine(EvidenceText(evidence));
+        if(includeExtras&&lines.Length==0&&intent is{RelevantObservation.Length:>0}&&(heard.Length==0||!SimulationWorld.IsQuestion(heard))&&(c.Concern==null||!SimulationWorld.ContainsSpeechCopy(intent.RelevantObservation,c.Concern.Description)))text.AppendLine(intent.RelevantObservation);
+        if(plan!=null&&(plan.Memory=="none"||lines.Any(l=>EvidenceKey(l)==plan.Memory))&&!SimulationWorld.IsQuestion(heard))text.AppendLine("Optional approach: "+(plan.Goal switch{"answer"=>"answer them directly","ask"=>"ask one related question","share"=>"share your own view","clarify"=>"clarify what they meant",_=>"offer appropriate help"})+".");
+        if(c.SocialNovelty.Contains("repeat",StringComparison.OrdinalIgnoreCase))text.AppendLine("This topic has repeated. Move to a new detail or close naturally.");
+        if(Regex.IsMatch(heard,@"\b(body|paws?|legs?|fly|flying|wings?|shell|fur|furry|ears?|eyes?|lens|lenses)\b",RegexOptions.IgnoreCase|RegexOptions.CultureInvariant))text.AppendLine("Body constraints: two legs; paws; ears. Cannot fly. No shell.");
+        text.AppendLine("Past events, possessions and shared experiences need evidence. New feelings, preferences and wishes are fine.");
+        text.Append(c.ConversationMode&&c.CanLeaveConversation?"May leave naturally or for needs. ":"leave=false. ");
+        text.Append(c.SpeechCharacterLimit<=100?"Reply under 100 characters. ":"Aim for 1–3 short sentences, at most 180 answer tokens. ");
         return text.ToString();
     }
     private DecisionContext CompactPlanningContext(DecisionContext c)

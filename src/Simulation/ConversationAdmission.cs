@@ -1,3 +1,4 @@
+using Fronglet.Inference;
 namespace Fronglet.Simulation;
 
 public sealed record ConversationInvitation(Guid Id,Guid FirstId,Guid SecondId,string Opening,double Created,double Expires);
@@ -31,7 +32,7 @@ public sealed partial class SimulationWorld
         if(saved.Count>500)throw new InvalidDataException("Too many waiting conversations");
         foreach(var item in saved)
         {
-            if(item==null||item.Id==Guid.Empty||item.FirstId==item.SecondId||!owners.Add(item.FirstId)||!owners.Add(item.SecondId)||!Creatures.Any(f=>f.Id==item.FirstId)||!Creatures.Any(f=>f.Id==item.SecondId)||item.Opening is not{Length:>0 and <=120}||!double.IsFinite(item.Created)||!double.IsFinite(item.Expires)||item.Created<0||item.Created>Time+.01||item.Expires<item.Created||item.Expires-item.Created>45.01)throw new InvalidDataException("Invalid waiting conversation");
+            if(item==null||item.Id==Guid.Empty||item.FirstId==item.SecondId||!owners.Add(item.FirstId)||!owners.Add(item.SecondId)||!Creatures.Any(f=>f.Id==item.FirstId)||!Creatures.Any(f=>f.Id==item.SecondId)||item.Opening is not{Length:>0 and <=SpeechLimits.GameplayCharacters}||!double.IsFinite(item.Created)||!double.IsFinite(item.Expires)||item.Created<0||item.Created>Time+.01||item.Expires<item.Created||item.Expires-item.Created>45.01)throw new InvalidDataException("Invalid waiting conversation");
             WaitingConversations.Add(item);
         }
     }

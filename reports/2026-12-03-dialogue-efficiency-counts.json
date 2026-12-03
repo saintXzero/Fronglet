@@ -1,0 +1,138 @@
+{
+  "context": 2048,
+  "configuredOutput": 120,
+  "thinking": false,
+  "seeds": [
+    41,
+    73,
+    109
+  ],
+  "scenarios": [
+    "name",
+    "preference",
+    "feeling",
+    "followup"
+  ],
+  "measurements": [
+    {
+      "model": "qwen2.5-0.5b-instruct",
+      "variant": "baseline",
+      "probes": 12,
+      "valid": 12,
+      "promptTokens": 4908,
+      "outputTokens": 255,
+      "httpAttempts": 13,
+      "repairs": 1,
+      "narrowExpectedMarker": 6,
+      "questionOnly": 0
+    },
+    {
+      "model": "qwen2.5-0.5b-instruct",
+      "variant": "compact",
+      "probes": 12,
+      "valid": 12,
+      "promptTokens": 3867,
+      "outputTokens": 270,
+      "httpAttempts": 13,
+      "repairs": 1,
+      "narrowExpectedMarker": 7,
+      "questionOnly": 0
+    },
+    {
+      "model": "qwen2.5-0.5b-instruct",
+      "variant": "presence-0.6",
+      "probes": 12,
+      "valid": 12,
+      "promptTokens": 3867,
+      "outputTokens": 253,
+      "httpAttempts": 13,
+      "repairs": 1,
+      "narrowExpectedMarker": 5,
+      "questionOnly": 0
+    },
+    {
+      "model": "qwen2.5-0.5b-instruct",
+      "variant": "presence-1.2",
+      "probes": 12,
+      "valid": 12,
+      "promptTokens": 3537,
+      "outputTokens": 250,
+      "httpAttempts": 12,
+      "repairs": 0,
+      "narrowExpectedMarker": 4,
+      "questionOnly": 0
+    },
+    {
+      "model": "qwen2.5-0.5b-instruct",
+      "variant": "presence-2.0",
+      "probes": 12,
+      "valid": 12,
+      "promptTokens": 3537,
+      "outputTokens": 248,
+      "httpAttempts": 12,
+      "repairs": 0,
+      "narrowExpectedMarker": 4,
+      "questionOnly": 0
+    },
+    {
+      "model": "qwen3.5-2b",
+      "variant": "baseline",
+      "probes": 12,
+      "valid": 12,
+      "promptTokens": 4698,
+      "outputTokens": 263,
+      "httpAttempts": 12,
+      "repairs": 0,
+      "narrowExpectedMarker": 5,
+      "questionOnly": 0
+    },
+    {
+      "model": "qwen3.5-2b",
+      "variant": "compact",
+      "probes": 12,
+      "valid": 12,
+      "promptTokens": 3657,
+      "outputTokens": 262,
+      "httpAttempts": 12,
+      "repairs": 0,
+      "narrowExpectedMarker": 5,
+      "questionOnly": 0
+    },
+    {
+      "model": "qwen3.5-2b",
+      "variant": "presence-0.6",
+      "probes": 12,
+      "valid": 12,
+      "promptTokens": 3657,
+      "outputTokens": 271,
+      "httpAttempts": 12,
+      "repairs": 0,
+      "narrowExpectedMarker": 5,
+      "questionOnly": 0
+    },
+    {
+      "model": "qwen3.5-2b",
+      "variant": "presence-1.2",
+      "probes": 12,
+      "valid": 12,
+      "promptTokens": 3657,
+      "outputTokens": 265,
+      "httpAttempts": 12,
+      "repairs": 0,
+      "narrowExpectedMarker": 6,
+      "questionOnly": 0
+    },
+    {
+      "model": "qwen3.5-2b",
+      "variant": "presence-2.0",
+      "probes": 12,
+      "valid": 12,
+      "promptTokens": 3657,
+      "outputTokens": 268,
+      "httpAttempts": 12,
+      "repairs": 0,
+      "narrowExpectedMarker": 6,
+      "questionOnly": 0
+    }
+  ]
+}

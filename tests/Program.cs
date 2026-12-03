@@ -5,6 +5,8 @@ using Fronglet.Simulation;
 using Fronglet.Persistence;
 using Fronglet.Audio;
 
+if(args.Length==5&&args[0]=="--dialogue-efficiency-free"){await P2ConversationRun.RunAsync(args[1],args[2],"off",true,true,int.Parse(args[3]),args[4],true);return;}
+if(args.Length==3&&args[0]=="--dialogue-efficiency"){await DialogueEfficiencyRun.RunAsync(args[1],args[2]);return;}
 if(args.Length==3&&args[0]=="--conversation-lab-export"){ConversationLabReport.ExportProfiles(args[1],args[2]);return;}
 if(args.Length is 5 or 6&&args[0]=="--conversation-lab"){await P2ConversationRun.RunAsync(args[1],args[2],args[3],true,true,Math.Clamp(int.Parse(args[4]),2,40),args.Length==6?args[5]:"all");return;}
 
@@ -34,6 +36,7 @@ if(args.Any(a=>a.StartsWith("--soak"))){await EcosystemRun.RunAsync(args.Contain
 
 int checks = 0;
 void Check(bool condition, string label) { if (!condition) throw new Exception("FAIL " + label); checks++; Console.WriteLine("PASS " + label); }
+await DialogueEfficiencyChecks.RunAsync(Check);
 await CreationPreviewChecks.RunAsync(Check);
 await PersonalPlanChecks.RunAsync(Check);
 VocalLanguageChecks.Run(Check);

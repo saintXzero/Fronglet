@@ -42,7 +42,7 @@ public static class ModelRequestPolicy
             // Matches the official Qwen3.5 enable_thinking=false generation prefix.
             prompt.Append("<|im_start|>assistant\n<think>\n\n</think>\n\n");
             var direct=new JsonObject{["prompt"]=prompt.ToString(),["stop"]=new JsonArray("<|im_end|>","<|im_start|>","<|endoftext|>")};
-            foreach(string field in new[]{"model","temperature","top_p","max_tokens","stream"})direct[field]=request[field]?.DeepClone();
+            foreach(string field in new[]{"model","temperature","top_p","max_tokens","stream","presence_penalty","seed"})direct[field]=request[field]?.DeepClone();
             return direct;
         }
         return request;

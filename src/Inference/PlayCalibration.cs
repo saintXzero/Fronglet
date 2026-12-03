@@ -103,7 +103,7 @@ public static class PlayCalibration
                     {
                         int count=Interlocked.Increment(ref active);Max(ref peak,count);
                         using var deadline=CancellationTokenSource.CreateLinkedTokenSource(token);deadline.CancelAfter(TimeSpan.FromSeconds(p.RequestTimeoutSeconds*6+15));
-                        var decision=await provider.DecideReservedAsync(context,deadline.Token);speech=decision.Message;success=decision.Action=="speak"&&speech is{Length:>0 and <=100};if(!success)error="Probe did not produce a conversational reply.";
+                        var decision=await provider.DecideReservedAsync(context,deadline.Token);speech=decision.Message;success=decision.Action=="speak"&&speech is{Length:>0 and <=SpeechLimits.GameplayCharacters};if(!success)error="Probe did not produce a conversational reply.";
                     }
                     catch(Exception e)when(e is ModelResponseException or OperationCanceledException or HttpRequestException){token.ThrowIfCancellationRequested();error=e.Message;}
                     finally{Interlocked.Decrement(ref active);requests.Release();}

@@ -1,3 +1,4 @@
+using Fronglet.Inference;
 using System.Text.RegularExpressions;
 namespace Fronglet.Simulation;
 
@@ -117,7 +118,7 @@ public sealed partial class SimulationWorld
         foreach(var state in saved)
         {
             var f=Creatures.Find(f=>f.Id==state.Id)??throw new InvalidDataException("Unknown social memory owner");
-            if(state.Episodes==null||state.OwnSpeech==null||state.Episodes.Count>128||state.OwnSpeech.Count>24||state.Episodes.Any(e=>e==null||e.Id==Guid.Empty||e.Text is not{Length:>0 and <=120}||e.Topic is not{Length:>0 and <=120}||!double.IsFinite(e.Time)||e.Time<0||e.Time>Time+.01||!Creatures.Any(o=>o.Id==e.OtherId)||!Creatures.Any(o=>o.Id==e.SpeakerId))||state.Episodes.Select(e=>e.Id).Distinct().Count()!=state.Episodes.Count||state.OwnSpeech.Any(s=>s is not{Length:>0 and <=120}))throw new InvalidDataException("Invalid social memory");
+            if(state.Episodes==null||state.OwnSpeech==null||state.Episodes.Count>128||state.OwnSpeech.Count>24||state.Episodes.Any(e=>e==null||e.Id==Guid.Empty||e.Text is not{Length:>0 and <=SpeechLimits.GameplayCharacters}||e.Topic is not{Length:>0 and <=SpeechLimits.GameplayCharacters}||!double.IsFinite(e.Time)||e.Time<0||e.Time>Time+.01||!Creatures.Any(o=>o.Id==e.OtherId)||!Creatures.Any(o=>o.Id==e.SpeakerId))||state.Episodes.Select(e=>e.Id).Distinct().Count()!=state.Episodes.Count||state.OwnSpeech.Any(s=>s is not{Length:>0 and <=SpeechLimits.GameplayCharacters}))throw new InvalidDataException("Invalid social memory");
             f.SocialEpisodes.AddRange(state.Episodes);f.RecentOwnSpeech.AddRange(state.OwnSpeech);RestoreAcquaintances(f,state.Acquaintances);
         }
     }

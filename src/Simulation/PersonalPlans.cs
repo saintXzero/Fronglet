@@ -22,7 +22,7 @@ public sealed partial class SimulationWorld
     private void QueueConversationReflection(ConversationState session,Frong self,ConversationLine[] relevant)
     {
         if(self.IsDead||relevant.Length==0)return;
-        var lines=relevant.TakeLast(12).ToArray();
+        var selected=new List<ConversationLine>();int size=0;foreach(var line in relevant.Reverse().Take(12)){int cost=line.Text.Length+(Creatures.Find(f=>f.Id==line.SpeakerId)?.Name.Length??7)+6;if(size+cost>3800)break;selected.Insert(0,line);size+=cost;}var lines=selected.ToArray();
         string transcript=string.Join("\n",lines.Select(l=>(l.SpeakerId==self.Id?"Me":Creatures.Find(f=>f.Id==l.SpeakerId)?.Name??"Someone")+": "+l.Text));
         var promise=lines.LastOrDefault(l=>l.SpeakerId==self.Id&&IsFoodPromise(l.Text,transcript));
         var peer=promise?.RecipientId is {} recipient?Creatures.Find(f=>f.Id==recipient):session.HistoryParticipants.Count==2?Creatures.Find(f=>f.Id==session.HistoryParticipants.First(id=>id!=self.Id)):null;
@@ -130,7 +130,7 @@ public sealed partial class SimulationWorld
         }
         foreach(var j in jobs??[])
         {
-            if(j==null||!Creatures.Any(f=>f.Id==j.ActorId)||j.SessionId==Guid.Empty||j.PeerId==j.ActorId||j.PeerId!=null&&!Creatures.Any(f=>f.Id==j.PeerId)||j.Transcript is not{Length:>0 and <=4000}||j.Promise is not{Length:<=120}||!CanWalk(new(j.PeerX,j.PeerY))||!double.IsFinite(j.Created)||j.Created<0||j.Created>Time+.01||j.Attempts is <0 or >1||!_reflections.TryAdd(j.ActorId,j))throw new InvalidDataException("Invalid pending conversation summary.");
+            if(j==null||!Creatures.Any(f=>f.Id==j.ActorId)||j.SessionId==Guid.Empty||j.PeerId==j.ActorId||j.PeerId!=null&&!Creatures.Any(f=>f.Id==j.PeerId)||j.Transcript is not{Length:>0 and <=4000}||j.Promise is not{Length:<=SpeechLimits.GameplayCharacters}||!CanWalk(new(j.PeerX,j.PeerY))||!double.IsFinite(j.Created)||j.Created<0||j.Created>Time+.01||j.Attempts is <0 or >1||!_reflections.TryAdd(j.ActorId,j))throw new InvalidDataException("Invalid pending conversation summary.");
         }
     }
 }

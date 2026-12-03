@@ -1,3 +1,4 @@
+using Fronglet.Inference;
 using System.Text.RegularExpressions;
 
 namespace Fronglet.Simulation;
@@ -106,7 +107,7 @@ public sealed partial class SimulationWorld
     private void RestoreAcquaintances(Frong self,List<AcquaintanceState>? saved)
     {
         self.Acquaintances.Clear();if(saved==null)return; // old v3 saves invent no new facts
-        bool ValidNote(PartnerNote n)=>n!=null&&n.MessageId!=Guid.Empty&&double.IsFinite(n.Time)&&n.Time>=0&&n.Time<=Time+.01&&n.Text is {Length:>0 and <=120};
+        bool ValidNote(PartnerNote n)=>n!=null&&n.MessageId!=Guid.Empty&&double.IsFinite(n.Time)&&n.Time>=0&&n.Time<=Time+.01&&n.Text is {Length:>0 and <=SpeechLimits.GameplayCharacters};
         if(saved.Count>AcquaintanceLimit||saved.Any(p=>p==null||p.PartnerId==self.Id||!Creatures.Any(f=>f.Id==p.PartnerId)||p.Encounters is <1 or >1_000_000||p.LastSessionId==Guid.Empty||!double.IsFinite(p.LastEncounter)||p.LastEncounter<0||p.LastEncounter>Time+.01||p.Notes==null||p.Notes.Count>PartnerNoteLimit||p.Notes.Any(n=>!ValidNote(n)||n.Time>p.LastEncounter+.01||PersonalNoteKind(n.Text)!=n.Kind)||p.Notes.Select(n=>n.MessageId).Distinct().Count()!=p.Notes.Count||p.OpenQuestion is {} q&&(!ValidNote(q)||q.Kind!="question"||!IsQuestion(q.Text)||q.Time>p.LastEncounter+.01))||saved.Select(p=>p.PartnerId).Distinct().Count()!=saved.Count)throw new InvalidDataException("Invalid personal acquaintance evidence.");
         // A source still present in the archive must agree with the note. Older
         // quotations may outlive that bounded archive; they remain attributed.

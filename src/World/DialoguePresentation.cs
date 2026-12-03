@@ -92,7 +92,7 @@ public partial class PixelWorld
     }
     internal void VerifyDialoguePresentation()
     {
-        var original=World;var fixture=new SimulationWorld(new(){Mode="mock",StartWithEgg=false,InitialPopulation=2});World=fixture;_dialogue.Clear();
+        var original=World;bool translated=TranslationEnabled;TranslationEnabled=true;var fixture=new SimulationWorld(new(){Mode="mock",StartWithEgg=false,InitialPopulation=2});World=fixture;_dialogue.Clear();
         try
         {
             var a=fixture.Creatures[0];var b=fixture.Creatures[1];var conversation=new ConversationState(Guid.NewGuid(),a.Id,b.Id,0);fixture.Conversations.Add(conversation);
@@ -101,7 +101,9 @@ public partial class PixelWorld
             conversation.Lines.Add(new(a.Id,"I enjoy fishing.",0,Id:Guid.NewGuid()));conversation.Lines.Add(new(b.Id,"Can I join you?",0,Id:Guid.NewGuid()));UpdateDialogue(.016);
             if(VisibleDialogueBubbles!=3||_dialogue[conversation.Id].Entries[0].Line.SpeakerId!=b.Id)throw new InvalidOperationException("Dialogue history must retain exactly its last three outputs.");
             ReducedMotion=true;UpdateDialogue(.016);if(_dialogue.Values.SelectMany(s=>s.Entries).Any(e=>e.Offset!=e.Target))throw new InvalidOperationException("Reduced-motion dialogue did not settle immediately.");
-            conversation.Lines.Clear();foreach(var speaker in new[]{a,b,a})conversation.Lines.Add(new(speaker.Id,"I remember you helped carry food. Would you like to go fishing together after we have rested?",0,Id:Guid.NewGuid()));UpdateDialogue(.016);
+            const string complete="I remember you helped carry food. Would you like to go fishing together after we have rested? I would like to learn how to make a fishing rod first, so that we can each catch something for dinner.";
+            conversation.Lines.Clear();foreach(var speaker in new[]{a,b,a})conversation.Lines.Add(new(speaker.Id,complete,0,Id:Guid.NewGuid()));UpdateDialogue(.016);
+            if(_dialogue[conversation.Id].Entries.Any(e=>string.Concat(e.TextLines).Replace(" ","")!=complete.Replace(" ","")))throw new InvalidOperationException("Dialogue wrapping lost part of a complete reply.");
             var stack=_dialogue[conversation.Id];var inverse=GetViewport().GetCanvasTransform().AffineInverse();var viewport=GetViewportRect();var low=inverse*viewport.Position;var high=inverse*viewport.End;
             foreach(var edge in new[]{low-new Vector2(500,500),high+new Vector2(500,500)})
             {
@@ -116,6 +118,6 @@ public partial class PixelWorld
             fixture.Conversations.Clear();for(int i=0;i<4;i++)fixture.Stab(a.Id);UpdateDialogue(.016);if(VisibleDialogueBubbles!=0)throw new InvalidOperationException("Interrupted conversation remained visible above a dead speaker.");
             GD.Print("FRONGLET_DIALOGUE_HISTORY_OK last_three=True smooth_push=True world_font=10 proportional_scale=True reduced_motion=True viewport_clamp=True");
         }
-        finally{World=original;_dialogue.Clear();ReducedMotion=original.Settings.ReducedMotion;}
+        finally{World=original;TranslationEnabled=translated;_dialogue.Clear();ReducedMotion=original.Settings.ReducedMotion;}
     }
 }

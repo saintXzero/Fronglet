@@ -12,12 +12,21 @@ public partial class FrongletApp
         if(OS.GetCmdlineUserArgs().Contains("--vivi-after"))stage="vivi-after-2026-12-01";
         if(OS.GetCmdlineUserArgs().Contains("--vivi-p1"))stage="vivi-p1-2026-12-01";
         if(OS.GetCmdlineUserArgs().Contains("--creation-ui-capture"))stage=OS.GetCmdlineUserArgs().Contains("--creation-before")?"creation-before-2026-12-02":"creation-after-2026-12-03";
+        if(OS.GetCmdlineUserArgs().Contains("--dialogue-efficiency-capture"))stage="dialogue-efficiency-2026-12-03";
         var size=DisplayServer.WindowGetSize();string folder=ProjectSettings.GlobalizePath($"res://reports/visuals/overhaul/{stage}-{size.X}x{size.Y}");Directory.CreateDirectory(folder);
         using var shot=GetViewport().GetTexture().GetImage();var error=shot.SavePng(Path.Combine(folder,name+".png"));if(error!=Error.Ok)throw new IOException(error.ToString());
         GD.Print("FRONGLET_CAPTURE "+Path.Combine(folder,name+".png"));
     }
     private async Task RunVisualCaptureAsync()
     {
+        if(OS.GetCmdlineUserArgs().Contains("--capture-dialogue-efficiency"))
+        {
+            _paused=true;_world.CancelCognition();_view.TranslationEnabled=true;_menu.Visible=false;
+            var a=_world.Creatures[0];var b=_world.Creatures[1];var session=new ConversationState(Guid.NewGuid(),a.Id,b.Id,_world.Time,a.Position);_world.Conversations.Add(session);
+            foreach(var pair in new[]{(a,"I would like to make a fishing rod so we can gather food together. I have not made one before, so I would need to learn how first."),(b,"I can come with you after I have eaten. Would you rather look for berries now, or ask someone how to make a rod?"),(a,"Let us find berries first. I will gather enough for both of us and come back here, then we can decide what to do next.")})session.Lines.Add(new(pair.Item1.Id,pair.Item2,_world.Time,Id:Guid.NewGuid()));
+            _camera.Position=PixelWorld.ToScreen(new(a.Position.X,a.Position.Y))-new Vector2(0,55);_camera.ResetSmoothing();_targetZoom=1.45f;_camera.Zoom=Vector2.One*_targetZoom;
+            await InteractionWait(.6);await CaptureVisualAsync("complete-dialogue");GD.Print("FRONGLET_DIALOGUE_CAPTURE_OK scripted=True");GetTree().Quit();return;
+        }
         if(OS.GetCmdlineUserArgs().Contains("--capture-vivi")){await CaptureViviReviewAsync();return;}
         if(OS.GetCmdlineUserArgs().Contains("--capture-p5")){await CaptureSettlementAsync();return;}
         if(OS.GetCmdlineUserArgs().Contains("--capture-conversation-repair")){await CaptureConversationRepairAsync();return;}
