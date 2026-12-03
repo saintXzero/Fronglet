@@ -151,7 +151,7 @@ public sealed partial class SimulationWorld
     public bool ConsumeCarriedFood(Guid creatureId,string kind)
     {
         var f=AvailableOwner(creatureId);if(f==null||!ItemCatalog.IsFood(kind)||f.Hunger<=0||!f.PersonalInventory.TryRemove(kind,1))return false;
-        f.Hunger=Math.Max(0,f.Hunger-FoodNutrition(kind));f.LastIntent="Eating the "+kind.Replace('_',' ')+" I carried.";OwnershipChanged(f);return true;
+        FoodConsumedForDiagnostics++;f.Hunger=Math.Max(0,f.Hunger-FoodNutrition(kind));f.LastIntent="Eating the "+kind.Replace('_',' ')+" I carried.";OwnershipChanged(f);return true;
     }
     public bool EquipTool(Guid creatureId,string kind)
     {var f=AvailableOwner(creatureId);if(f==null||!ItemCatalog.IsTool(kind)||f.PersonalInventory.Count(kind)<1)return false;f.Tool=kind;OwnershipChanged(f);return true;}

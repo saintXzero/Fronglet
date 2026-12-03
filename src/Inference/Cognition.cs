@@ -177,13 +177,15 @@ public sealed class CognitionScheduler : IAsyncDisposable
             foreach(var e in _running.Values.Where(e=>!currentRequests.Contains(e.Context.RequestId)))e.Cancellation??=e.ActiveStop!.CancelAsync();
         }
     }
+    internal Action<DecisionContext>? DecisionQueued {get;init;}
     public bool TryEnqueue(DecisionContext context)
     {
         lock(_gate)
         {
             if(_closing||_queue.Count>=_capacity||_actors.Count>=_capacity+PermitLimit||context.MeditationMode&&PermitLimit<2||_actors.Contains(context.CreatureId)||_requests.Contains(context.RequestId))return false;
-            _actors.Add(context.CreatureId);_requests.Add(context.RequestId);_queue.Add(new(context));_peakPending=Math.Max(_peakPending,_queue.Count);return true;
+            _actors.Add(context.CreatureId);_requests.Add(context.RequestId);_queue.Add(new(context));_peakPending=Math.Max(_peakPending,_queue.Count);
         }
+        DecisionQueued?.Invoke(context);return true;
     }
     public bool TryTake(out DecisionResult? result)
     {

@@ -203,7 +203,7 @@ public partial class FrongletApp
         else
         {
             string[] roles=b.Kind=="restaurant"?["fisher","cook","both"]:["crafter"];var role=new OptionButton();foreach(string r in roles)role.AddItem(r=="both"?"Fisher and cook":char.ToUpper(r[0])+r[1..]);_inspectorContents.AddChild(role);
-            _inspectorContents.AddChild(GameUi.Button("Assign this work",()=>{if(choices.Selected>=0)_world.AssignWorker(b.Id,people[choices.Selected].Id,roles[role.Selected]);RebuildInspector();},true));
+            _inspectorContents.AddChild(GameUi.Button("Assign this work",()=>{if(choices.Selected>=0&&!_world.AssignWorker(b.Id,people[choices.Selected].Id,roles[role.Selected]))_status.Text="Work assignment unavailable: actor has a committed task, or workplace is full.";RebuildInspector();},true));
             if(b.Kind=="workshop"){var recipe=new OptionButton();foreach(string r in SimulationWorld.WorkshopRecipes)recipe.AddItem(r.Replace('_',' '));recipe.Select(Array.IndexOf(SimulationWorld.WorkshopRecipes,b.Recipe));_inspectorContents.AddChild(recipe);_inspectorContents.AddChild(GameUi.Button("Choose what to make",()=>{_world.SetWorkshopRecipe(b.Id,SimulationWorld.WorkshopRecipes[recipe.Selected]);RebuildInspector();}));}
             else AddWrapped("A fisher needs a rod. A combined worker fishes, returns and cooks, one task at a time.",13);
             if(b.Stock.Any(i=>i.Value>0&&ItemCatalog.Kinds.Contains(i.Key))){_inspectorContents.AddChild(GameUi.Eyebrow("Shared workplace storage"));var grid=new GridContainer{Columns=4};_inspectorContents.AddChild(grid);foreach(var item in b.Stock.Where(i=>i.Value>0&&ItemCatalog.Kinds.Contains(i.Key)))grid.AddChild(new ItemTile{Kind=item.Key,Quantity=item.Value.ToString(),Compact=true,ReadOnly=true});}

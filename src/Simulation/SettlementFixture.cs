@@ -4,7 +4,7 @@ using Fronglet.Inference;
 namespace Fronglet.Simulation;
 
 /// <summary>Isolated development fixture shared by core and opt-in native capture.
-/// Never invoked by normal world creation or the live evaluator.</summary>
+/// Never invoked by normal world creation. Live evaluation uses only the staged initial state.</summary>
 public static class SettlementFixture
 {
     public static void ArrangeFacingReview(SimulationWorld world,Vector2 center)
@@ -46,5 +46,30 @@ public static class SettlementFixture
         if(choice<0)throw new InvalidOperationException("Fixture must expose a legal hall goal.");founder.PendingRequest=c.RequestId;
         if(!w.Apply(new(c,new("settle"+choice,founder.Position,"Fixture chooses hall"))))throw new InvalidOperationException("Fixture hall goal rejected.");
         return w;
+    }
+    public static SimulationWorld CreateLivingHall()
+    {
+        var w=SettlementFixture.CreateWithHallGoal(new(){Mode="mock",Seed=4317,InitialPopulation=3,StartingHunger=0,StartingEnergy=100,DayLengthSeconds=3600,AutosaveEnabled=false});
+        for(int i=0;i<7200&&!w.Buildings.Any(b=>b.Kind=="town_hall");i++)w.Step(.05f);
+        var hall=w.Buildings.Single(b=>b.Kind=="town_hall");w.Props.Clear();w.Foods.Clear();
+        foreach(string food in SimulationWorld.FoodTypes)w.Inventory[food]=0;
+        var start=w.FindLand(hall.Center-new Vector2(90,0));
+        for(int i=0;i<3;i++){var f=w.Creatures[i];f.Position=f.PreviousPosition=f.Target=i==0?start:hall.Center;f.FacingDirection=Vector2.UnitX;f.FaceTarget=null;f.Hunger=20;f.Energy=100;f.Action="wait";f.NextSocialTime=w.Time+1000;f.NextDecision=w.Time;f.Personality=f.Personality with{Generosity=1,Greed=0};w.AssignHouse(hall.Id,f.Id);}
+        w.Creatures[1].Hunger=50;w.PlaceFood(w.FindLand(start+new Vector2(100,0)),"mushroom");w.Foods[0].Portions=2;return w;
+    }
+    // Explicit mock-only driver for native capture. Production live trials never call these.
+    public static bool ChooseLivingHallFixtureAction(SimulationWorld w,Guid actorId,string action)
+    {
+        if(w.Settings.Mode!="mock")throw new ArgumentException("Mock fixture required.");
+        var f=w.Creatures.Single(c=>c.Id==actorId);var c=w.Capture(f);string choice=action;
+        if(action=="provision_hall")
+        {int index=c.SettlementOffers?.ToList().FindIndex(o=>o.Action==action)??-1;if(index<0)return false;choice="settle"+index;}
+        else if(action!="sleep")throw new ArgumentException("Unsupported fixture action.");
+        f.PendingRequest=c.RequestId;return w.Apply(new(c,new(choice,f.Position,"Mock capture fixture")));
+    }
+    public static void ExhaustLivingHallContributor(SimulationWorld w,Guid actorId)
+    {
+        if(w.Settings.Mode!="mock"||w.HallProvisionFor(actorId)?.Status!="active")throw new ArgumentException("Active mock delivery required.");
+        w.Creatures.Single(f=>f.Id==actorId).Energy=10;
     }
 }

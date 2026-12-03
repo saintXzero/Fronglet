@@ -356,6 +356,12 @@ public sealed partial class SimulationWorld
                 var review=CaptureConversationReflection(f,reflection);if(scheduler.TryEnqueue(review)){f.PendingRequest=review.RequestId;f.CognitionStage="queued";count++;}continue;
             }
             if((HasActivePlan(f.Id)||HasActiveHallProvision(f.Id))&&f.Hunger<85&&f.Energy>20&&f.Bleeding<=0)continue;
+            // Pause before capturing a survival decision, not on the following tick:
+            // Finish changes the actor revision and would otherwise stale that request.
+            if(f.PendingRequest==null&&HasActivePlan(f.Id)&&f.Action=="plan")
+            {
+                var promise=_plans[f.Id];UpdatePlan(f,promise with{Status="paused",Note=promise.Given==1?"I already delivered the promised portion. Follow-up paused for personal care.":"Promise paused for personal care."});Finish(f);f.NextDecision=Time;
+            }
             if(!HasCommittedPhysicalGoal(f.Id)&&!_friendVisits.ContainsKey(f.Id)&&f.PendingRequest==null&&ShouldMeditate(f))
             {
                 var review=CaptureMeditation(f);if(scheduler.TryEnqueue(review)){f.PendingRequest=review.RequestId;f.Action="meditate";f.NextMeditation=Time+Settings.Minds.MeditationInterval;f.Route.Clear();f.Velocity=Vector2.Zero;f.FaceTarget=null;f.LastIntent="Sitting down to review my needs, memories and relationships. This reserves two inference permits.";count++;}continue;
@@ -438,7 +444,7 @@ public sealed partial class SimulationWorld
                 if (food != null)
                 {
                     float consumed = Math.Min(food.Portions, dt * .4f);
-                    food.Portions -= consumed; f.Hunger = Math.Max(0, f.Hunger - consumed * FoodNutrition(food.Kind));
+                    food.Portions -= consumed; FoodConsumedForDiagnostics+=consumed; f.Hunger = Math.Max(0, f.Hunger - consumed * FoodNutrition(food.Kind));
                 }
                 if (food == null || food.Portions <= 0 || f.Hunger <= 5) Finish(f);
             }

@@ -276,7 +276,7 @@ public sealed partial class SimulationWorld
     {
         var food=hall.Stock.FirstOrDefault(kv=>ItemCatalog.IsFood(kv.Key)&&kv.Value>0);
         if(food.Key==null||f.Hunger<=0||!At(f.Position,hall.Center))return false;
-        hall.Stock[food.Key]--;TraceSettlement("hall_meal",f.Id,hall.Id,food.Key,1);f.Hunger=Math.Max(0,f.Hunger-FoodNutrition(food.Key));SaveRevision++;return true;
+        hall.Stock[food.Key]--;FoodConsumedForDiagnostics++;TraceSettlement("hall_meal",f.Id,hall.Id,food.Key,1);f.Hunger=Math.Max(0,f.Hunger-FoodNutrition(food.Key));SaveRevision++;return true;
     }
     public SettlementSnapshot CaptureSettlements()=>new(1,_constructionSites.ToList(),_settlementGoals.Values.OrderBy(g=>g.ActorId).ToList(),_knownTimber.OrderBy(kv=>kv.Key).Select(kv=>new SettlementKnowledge(kv.Key,kv.Value.ToList())).ToList(),_harvestedTimber,_workshopTimber);
     internal void RestoreSettlements(SettlementSnapshot? snapshot)

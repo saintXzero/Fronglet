@@ -5,16 +5,7 @@ using Fronglet.Simulation;
 
 internal static class HallProvisioningChecks
 {
-    internal static SimulationWorld Fixture()
-    {
-        var w=SettlementFixture.CreateWithHallGoal(new(){Mode="mock",Seed=4317,InitialPopulation=3,StartingHunger=0,StartingEnergy=100,DayLengthSeconds=3600,AutosaveEnabled=false});
-        for(int i=0;i<7200&&!w.Buildings.Any(b=>b.Kind=="town_hall");i++)w.Step(.05f);
-        var hall=w.Buildings.Single(b=>b.Kind=="town_hall");w.Props.Clear();w.Foods.Clear();
-        foreach(string food in SimulationWorld.FoodTypes)w.Inventory[food]=0;
-        var start=w.FindLand(hall.Center-new Vector2(90,0));
-        for(int i=0;i<3;i++){var f=w.Creatures[i];f.Position=f.PreviousPosition=f.Target=i==0?start:hall.Center;f.FacingDirection=Vector2.UnitX;f.FaceTarget=null;f.Hunger=20;f.Energy=100;f.Action="wait";f.NextSocialTime=w.Time+1000;f.NextDecision=w.Time;f.Personality=f.Personality with{Generosity=1,Greed=0};w.AssignHouse(hall.Id,f.Id);}
-        w.Creatures[1].Hunger=50;w.PlaceFood(w.FindLand(start+new Vector2(100,0)),"mushroom");w.Foods[0].Portions=2;return w;
-    }
+    internal static SimulationWorld Fixture()=>SettlementFixture.CreateLivingHall();
     private static bool Choose(SimulationWorld w,Frong f,string action,DecisionContext? captured=null)
     {
         var c=captured??w.Capture(f);int index=c.SettlementOffers?.ToList().FindIndex(o=>o.Action==action)??-1;if(index<0)return false;
@@ -45,6 +36,9 @@ internal static class HallProvisioningChecks
         check(Until(carrying,()=>carrying.HallProvisionFor(id)?.Status=="completed")&&carrying.Buildings.Single().Stock.GetValueOrDefault("mushroom")==2,"Living Hall reload after gathering deposits its owned portions once");
         var conflict=WorldSnapshots.Restore(carried);var donor=conflict.Creatures[0];var friend=conflict.Creatures[1];
         conflict.UpdatePreferences(conflict.Settings with{DevMode=true});
+        friend.Position=friend.PreviousPosition=friend.Target=conflict.FindLand(donor.Position+new Vector2(90,0));donor.NextSocialTime=conflict.Time;donor.Relationships[friend.Id]=80;donor.Beliefs[friend.Id]=new(friend.Id,"alive","seen_alive",null,conflict.Time,conflict.Time,friend.Position.X,friend.Position.Y,Guid.NewGuid());
+        var shopAt=conflict.Terrain.Plots.OrderBy(p=>Vector2.DistanceSquared(p.Center,donor.Position)).First(p=>conflict.CanPlaceBuilding("workshop",p.Center));var shop=conflict.PlaceBuilding("workshop",shopAt.Center)!;
+        check(!conflict.AssignWorker(shop.Id,donor.Id,"craft")&&donor.WorkplaceId==null&&!shop.WorkerIds.Contains(donor.Id),"manual work cannot silently replace a carried hall goal");
         check(!conflict.RequestFriendVisit(donor.Id,friend.Id,true)&&!conflict.RequestFriendVisit(donor.Id,friend.Id,false)&&WorldSnapshots.Restore(WorldSnapshots.Capture(conflict)).HallProvisionFor(donor.Id)?.Status=="active","ordinary and developer friend visits cannot replace a committed hall delivery or corrupt its save");
         check(conflict.Stab(donor.Id)&&conflict.HallProvisionFor(donor.Id)?.Status=="paused"&&WorldSnapshots.Restore(WorldSnapshots.Capture(conflict)).HallProvisionFor(donor.Id)?.Status=="paused"&&donor.PersonalInventory.Count("mushroom")==2,"injury pauses delivery before the next tick and preserves an immediately reloadable save");
         var done=WorldSnapshots.Capture(carrying);var again=WorldSnapshots.Restore(done);for(int i=0;i<50;i++)again.Step(.05f);

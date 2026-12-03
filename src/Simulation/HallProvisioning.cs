@@ -42,10 +42,18 @@ public sealed partial class SimulationWorld
         if(current==null||current!=offer||_settlementGoals.ContainsKey(f.Id))return false;
         var hall=halls.First(b=>b.Id==offer.TargetId);
         _hallProvisions[f.Id]=new(Guid.NewGuid(),f.Id,hall.Id,offer.FoodId,offer.FoodKind,offer.FoodX,offer.FoodY,hall.Center.X,hall.Center.Y,offer.Quantity,0,0,0,"gather","active",Time,Time+180,"Gathering actual food for the hall.");
+        TraceSettlement("hall_provision_started",f.Id,hall.Id,offer.FoodKind,offer.Quantity);
         f.PendingRequest=null;f.Revision++;f.Action="provision";f.ActiveTreeId=null;f.WorkProgress=0;f.Route.Clear();f.LastIntent=offer.Label;SaveRevision++;return true;
     }
     private void UpdateHallProvision(Frong f,HallProvisionPlan plan)
-    {_hallProvisions[f.Id]=plan;f.LastIntent=plan.Note;SaveRevision++;}
+    {
+        if(_hallProvisions.TryGetValue(f.Id,out var prior)&&prior.Status!=plan.Status)
+        {
+            string? kind=plan.Status switch{"paused"=>"hall_provision_paused","active"=>"hall_provision_resumed","failed"=>"hall_provision_failed",_=>null};
+            if(kind!=null)TraceSettlement(kind,f.Id,plan.HallId,plan.FoodKind,0);
+        }
+        _hallProvisions[f.Id]=plan;f.LastIntent=plan.Note;SaveRevision++;
+    }
     internal void CancelHallProvision(Guid actorId,string reason)
     {
         if(!_hallProvisions.TryGetValue(actorId,out var plan)||plan.Status is not("active" or "paused"))return;

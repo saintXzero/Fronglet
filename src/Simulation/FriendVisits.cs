@@ -22,7 +22,7 @@ public sealed partial class SimulationWorld
     public bool RequestFriendVisit(Guid actorId,Guid friendId,bool developer=false)
     {
         var actor=Creatures.Find(f=>f.Id==actorId);var friend=Creatures.Find(f=>f.Id==friendId);
-        if(actor==null||friend==null||actor==friend||actor.IsDead||actor.Held||actor.DeathResponse!=null||HasActivePlan(actorId)||HasActiveHallProvision(actorId)||actor.Hunger>=75||actor.Energy<=25||!developer&&ConversationFor(actorId)!=null||developer&&!Settings.DevMode)return false;
+        if(actor==null||friend==null||actor==friend||actor.IsDead||actor.Held||actor.DeathResponse!=null||HasCommittedPhysicalGoal(actorId)||actor.Hunger>=75||actor.Energy<=25||!developer&&ConversationFor(actorId)!=null||developer&&!Settings.DevMode)return false;
         Vector2 at;
         if(developer){if(friend.IsDead||friend.Held)return false;at=friend.Position;}
         else

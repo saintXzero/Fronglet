@@ -163,7 +163,7 @@ public sealed partial class SimulationWorld
     public bool AssignWorker(Guid buildingId,Guid creatureId,string role)
     {
         var building=Buildings.Find(b=>b.Id==buildingId && b.Kind is "workshop" or "restaurant");var f=Creatures.Find(c=>c.Id==creatureId && !c.IsDead && !c.Held);
-        if(building==null || f==null || HasActivePlan(f.Id)||HasActiveHallProvision(f.Id)||_friendVisits.ContainsKey(f.Id)||f.DeathResponse!=null|| !building.WorkerIds.Contains(f.Id)&&building.WorkerIds.Count>=(building.Kind=="workshop"?2:3))return false;
+        if(building==null || f==null || HasCommittedPhysicalGoal(f.Id)||_friendVisits.ContainsKey(f.Id)||f.DeathResponse!=null|| !building.WorkerIds.Contains(f.Id)&&building.WorkerIds.Count>=(building.Kind=="workshop"?2:3))return false;
         role=role.ToLowerInvariant();
         if(building.Kind=="workshop") {if(role is not ("craft" or "crafter" or "worker"))return false;role="craft";}
         else {if(role=="fisher_cook" || role=="worker")role="both";if(role is not ("fisher" or "cook" or "both"))return false;}
@@ -264,7 +264,7 @@ public sealed partial class SimulationWorld
             f.FaceTarget=WaterDirection(shore.Value);f.WorkProgress+=dt;
             if(f.WorkProgress>=6)
             {
-                CreditBuildingStock(workplace,"raw_fish",1);
+                CreditBuildingStock(workplace,"raw_fish",1);FoodProducedForDiagnostics++;
                 f.WorkProgress=0;SaveRevision++;
                 PublishEvent("work_completed",f.Position,f.Id,.2f,f.Name+" caught a fish.",f.Id);
                 if(f.WorkRole=="both"){f.Action="cook";f.Route.Clear();}
