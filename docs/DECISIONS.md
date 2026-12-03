@@ -56,3 +56,12 @@
 - The owner's word-language request supersedes sentence-dependent pitch hashing in production speech. Persist normalized words, sequential IDs and unique seeds per world; keep the motif independent of sentence context and retain speaker identity. Store vocabulary in rollback snapshots and export a readable per-world dictionary. Never omit later words to satisfy the old seven-syllable cap.
 - Dialogue now keeps three chronological outputs per conversation with smooth upward reflow. Font, wrapping geometry and life-stage scale are world-relative, so text follows the creatures under zoom. Cache layout and honor reduced motion.
 - Interpret the owner's four-square hearing diameter as radius two plots, and forward eight-square vision as a 90-degree cone. Record event witnesses at occurrence. Keep personal life beliefs, direct proof and uncertain testimony separate from world truth; only personally witnessed matching attacks may identify responsibility. Physical investigation and cause conclusions reappraise episodes rather than increment emotion meters. Conversation membership does not grant hearing outside range.
+
+
+## 2026-12-03 — creation, dialogue length, plans and sound versions
+
+- Creation is World / Models / Personality / Conversation. Personality subtabs represent type defaults, initially Ground and Sun, and remain extensible to configured types. Preview speakers sample those distributions; there is no disposable simulation world.
+- Spoken replies request at most 180 visible answer tokens, preserving lower profile allowances and Thinking settings. One to three short sentences is guidance, never a sentence-count rejection, automatic cut or reason for another inference call.
+- Preview model retention is explicit. Changing a model binding or leaving creation drains before releasing verified owned instances, while borrowed instances remain untouched. Sampling/prompt edits can reuse weights.
+- Personal food promises are the first concrete persistent plan: an actually delivered own commitment plus a model choice is validated against finite food, inventory, locality and routes. Persist each physical step and its transfers; summaries cannot invent completed actions or numerical state.
+- Sound 1.0 retains neutral word waveforms with sentence-level punctuation expression. Sound 2.0 offers richer deterministic contours and articulation. Both use the same persistent vocabulary IDs/seeds; the selected sound version belongs to the world and complete setup.

@@ -13,7 +13,7 @@ public partial class FrongletApp
     private string _inspectorTab="overview",_openTools="",_lastNotice="";
     private string _basketCategory="food";
     private ulong _noticeAt;
-    private Label? _liveDetails;
+    private Label? _liveDetails;private PersonalPlan? _shownPlan;
     private ProgressBar? _needHealth,_needFood,_needEnergy;
     private ToolbarIcon _timeIcon=null!;
     private readonly Dictionary<string,ToolbarIcon> _toolbar=[];
@@ -108,8 +108,8 @@ public partial class FrongletApp
     {
         Clear(_inspectorContents);_liveDetails=null;_settlementDetails=null;_needHealth=_needFood=_needEnergy=null;if(TryBuildEggInspector())return;var f=_world?.Creatures.Find(f=>f.Id==_selected);var b=_world?.Buildings.Find(b=>b.Id==_selectedBuilding);var site=_world?.ConstructionSites.FirstOrDefault(s=>s.Id==_selectedBuilding&&s.Status=="active");_inspector.Visible=f!=null||b!=null||site!=null;if(!_inspector.Visible)return;if(b!=null){BuildBuildingInspector(b);return;}if(site!=null){BuildSiteInspector(site);return;}
         var header=new HBoxContainer();header.AddThemeConstantOverride("separation",12);header.AddChild(new FrongPortrait{Species=f!.Species,Hurt=f.Bleeding>0||f.IsDead});var identity=new VBoxContainer{SizeFlagsHorizontal=Control.SizeFlags.ExpandFill};identity.AddChild(GameUi.Eyebrow(f.Species+" Frong"));identity.AddChild(GameUi.Label(f.Name,23));identity.AddChild(GameUi.Label(f.IsDead?"Remembered":f.Held?"In your hands":f.Action.Replace('_',' '),13,GameUi.Muted));header.AddChild(identity);_inspectorContents.AddChild(header);
-        var tabs=new HBoxContainer();tabs.AddThemeConstantOverride("separation",4);_inspectorContents.AddChild(tabs);
-        foreach(var tab in new[]{("overview","Life"),("relationships","Bonds"),("inventory","Items"),("mind","Mind"),("journal","Events"),("work","Work")}){string current=tab.Item1;var button=GameUi.Button(tab.Item2,()=>{_inspectorTab=current;RebuildInspector();},_inspectorTab==current);button.SizeFlagsHorizontal=Control.SizeFlags.ExpandFill;button.AddThemeFontSizeOverride("font_size",12);tabs.AddChild(button);}
+        var tabs=new GridContainer{Columns=4};tabs.AddThemeConstantOverride("h_separation",4);_inspectorContents.AddChild(tabs);
+        foreach(var tab in new[]{("overview","Life"),("relationships","Bonds"),("inventory","Items"),("mind","Mind"),("planning","Planning"),("journal","Events"),("work","Work")}){string current=tab.Item1;var button=GameUi.Button(tab.Item2,()=>{_inspectorTab=current;RebuildInspector();},_inspectorTab==current);button.SizeFlagsHorizontal=Control.SizeFlags.ExpandFill;button.AddThemeFontSizeOverride("font_size",12);tabs.AddChild(button);}
         switch(_inspectorTab)
         {
             case "overview":
@@ -131,6 +131,11 @@ public partial class FrongletApp
                 if(_relationship is {} partner){AddWrapped(_world!.BeliefSummary(f,partner),13);foreach(var memory in f.Memories.Where(m=>m.OtherId==partner).TakeLast(8).Reverse())AddWrapped(_translation?memory.Text:"A shared memory · turn Translation on to read it.",13);}break;
             case "inventory":BuildPersonalInventory(f);break;
             case "mind":BuildMindInspector(f);break;
+            case "planning":
+                var plan=_world!.PlanFor(f.Id);_shownPlan=plan;if(plan==null){AddWrapped("No personal plan yet. A promise to gather and share food can become a plan after a conversation.",13);break;}
+                AddWrapped(plan.Status+" · "+plan.Note,14);
+                foreach(var step in new[]{("gather","Gather two portions"),("eat","Eat if hungry"),("return","Return and share one"),("talk","Meet again and discuss")})AddWrapped((plan.Phase==step.Item1?"→ ":"• ")+step.Item2,13);
+                AddWrapped($"Gathered {plan.Gathered} · eaten {plan.Eaten} · shared {plan.Given}",12);break;
             case "journal":BuildObservationJournal(f);break;
             default:
                 AddWrapped("HOME  "+(_world!.Buildings.Find(b=>b.Id==f.HomeId)?.Kind??"not yet assigned")+"\nWORK  "+(string.IsNullOrEmpty(f.WorkRole)?"free to wander":f.WorkRole)+"\nTOOL  "+(string.IsNullOrEmpty(f.Tool)?"empty hands":f.Tool.Replace('_',' ')));
@@ -199,6 +204,7 @@ public partial class FrongletApp
     private void UpdateInfo()
     {
         if(_world==null)return;var f=_world.Creatures.Find(f=>f.Id==_selected);_timeIcon.Badge=_paused?"II":_speed+"x";
+        if(f!=null&&_inspectorTab=="planning"){var currentPlan=_world.PlanFor(f.Id);if(!ReferenceEquals(_shownPlan,currentPlan)){_shownPlan=currentPlan;RebuildInspector();return;}}
         if(f!=null&&(_inspectorTab=="relationships"||_inspectorTab=="journal"))
         {
             string signature=f.Id.ToString()+f.EventJournal.Count+f.EventJournal.LastOrDefault()?.Id+string.Join("|",f.Relationships.Keys.Concat(f.Beliefs.Keys).Distinct().Order().Select(id=>id+_world.BeliefSummary(f,id)+f.Relationships.GetValueOrDefault(id,50)));
@@ -241,11 +247,12 @@ public partial class FrongletApp
         window.ClosedAfterDrain=()=>{_benchmarkOpen=false;_benchmarkWindow=null;RestartCognitionAfterTool(worldId);};GameUi.Popup(window,new(940,720));
     }
     private IReadOnlyList<VocalToken> PreviewWords(){var preview=new VocalLanguage(_settings.Seed);preview.Restore(_world.Language.Capture());return preview.Encode("Hello, friend! What have you found?");}
-    private void ShowAudioSettings()
+    private void ShowAudioSettings()=>ShowAudioSettings(_settings.VoiceSoundVersion);
+    private void ShowAudioSettings(string soundVersion)
     {
         if(MenuOperationBusy)return;PauseForInterface();var dialog=new AcceptDialog{Title="Voice preview",Theme=GameUi.CreateTheme()};AttachSettingsChild(dialog);var box=new VBoxContainer{Position=new(20,20),Size=new(500,220)};box.AddThemeConstantOverride("separation",14);dialog.AddChild(box);
         box.AddChild(GameUi.Label("Every Frong has a voice of its own.",20));box.AddChild(GameUi.Label("Turn Translation on to read the words behind the meows.",12,GameUi.Muted));var originalVolume=_voices.Volume;var volume=new HSlider{MinValue=0,MaxValue=1,Step=0,Value=_voices.Volume,CustomMinimumSize=new(450,28),TooltipText="Creature voice volume"};volume.ValueChanged+=value=>_voices.Volume=(float)value;box.AddChild(volume);
-        box.AddChild(GameUi.Button("Listen to this world's words",()=>_voices.TestVoice(_camera.Position,PreviewWords())));dialog.TreeExiting+=()=>{if(IsInstanceValid(_voices))_voices.Volume=originalVolume;};dialog.Confirmed+=dialog.QueueFree;dialog.CloseRequested+=dialog.QueueFree;GameUi.Popup(dialog,new(580,340));
+        box.AddChild(GameUi.Button("Listen to this world's words",()=>_voices.TestVoice(_camera.Position,PreviewWords(),soundVersion)));dialog.TreeExiting+=()=>{if(IsInstanceValid(_voices))_voices.Volume=originalVolume;};dialog.Confirmed+=dialog.QueueFree;dialog.CloseRequested+=dialog.QueueFree;GameUi.Popup(dialog,new(580,340));
     }
 }
 

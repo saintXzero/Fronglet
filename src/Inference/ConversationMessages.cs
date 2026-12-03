@@ -1,4 +1,5 @@
 using System.Text.Json;
+using Fronglet.Simulation;
 namespace Fronglet.Inference;
 
 public sealed partial class LocalInferenceProvider
@@ -22,7 +23,7 @@ public sealed partial class LocalInferenceProvider
             if(name==c.Name)messages.Add(new{role="assistant",content=JsonSerializer.Serialize(new{speech=text,leave=false,to="all"})});
             else if(known.Contains(name))messages.Add(new{role="user",content=name+" said "+QuoteSpeech(text)});
         }
-        messages.Add(new{role="user",content=(heard.Length>0?speaker+" just said "+QuoteSpeech(heard):"Begin the conversation.")+"\nReply as "+c.Name+" now."+repair});
+        messages.Add(new{role="user",content=(heard.Length>0?speaker+" just said "+QuoteSpeech(heard):"Begin the conversation.")+"\nReply as "+c.Name+" now."+(SimulationWorld.IsQuestion(heard)?" First answer their question about yourself. Do not return their question or reword it as your answer. A follow-up is optional after answering.":" Add your own reaction or detail; do not restate their sentence.")+repair});
         return messages.ToArray();
     }
 }

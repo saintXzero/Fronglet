@@ -63,7 +63,7 @@ public partial class FrongletApp : Node2D
                 _p6FixtureRoot=ProjectSettings.GlobalizePath("res://work/p6-interface-"+Guid.NewGuid().ToString("N"));Directory.CreateDirectory(_p6FixtureRoot);
                 _settings=new WorldSettings{Mode="mock",StartWithEgg=false,InitialPopulation=2,PopulationCap=40,AutosaveEnabled=false,StartingHunger=11.37f,StartingEnergy=91.23f,StartingHealth=99.13f,SimulationSpeed=1.37f,ZoomSensitivity=1.13f,ObservationSensitivity=.87f,VoiceVolume=.437f,PersonalityDefaults=PersonalityDefaults.Standard with{Curiosity=.823f},Minds=new(){MeditationInterval=151.37f}};
                 _profiles=ModelConfigurationStore.NormalizeAndValidate([new(){RegistryId="ground-default",ApiModelId="p6-mock-ground",DisplayName="P6 mock Ground",MaxFrongs=40},new(){RegistryId="sun-default",ApiModelId="p6-mock-sun",DisplayName="P6 mock Sun",MaxFrongs=40}]);
-                if(args.Contains("--creation-live-preview-check")){_profiles=ModelConfigurationStore.Read(ProjectSettings.GlobalizePath("res://config"));_settings=_settings with{Mode="real"};}
+                if(args.Contains("--creation-live-preview-check")){string previewConfig=args.FirstOrDefault(a=>a.StartsWith("--creation-preview-config="))?[26..]??ProjectSettings.GlobalizePath("res://config");_profiles=ModelConfigurationStore.Read(previewConfig);_settings=_settings with{Mode="real"};}
                 _defaults=_settings;_defaultProfiles=_profiles;_setupStore=new(Path.Combine(_p6FixtureRoot,"setups"));GD.Print("FRONGLET_P6_FIXTURE_ROOT "+_p6FixtureRoot);
             }
             if(args.Contains("--p4-hub-smoke"))_setupStore=new(ProjectSettings.GlobalizePath("res://work/p4-hub-"+Guid.NewGuid().ToString("N")));

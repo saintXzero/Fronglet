@@ -13,6 +13,36 @@ public static class LocalProviderChecks
         HttpResponseMessage Envelope(string content,string finish="stop",string model="ground-model",bool usage=true)=>new(HttpStatusCode.OK){Content=new StringContent(JsonSerializer.Serialize(new{model,choices=new[]{new{finish_reason=finish,message=new{content}}},usage=usage?new{prompt_tokens=20,completion_tokens=7,completion_tokens_details=new{reasoning_tokens=0}}:null}),Encoding.UTF8,"application/json")};
         async Task<string?> Failure(Func<Task> operation){try{await operation();return null;}catch(ModelResponseException failure){return failure.Category;}catch(OperationCanceledException){return "Cancelled";}}
 
+        string longReply="I enjoy looking for berries near the trees.\nWould you like to come with me and tell me which food you prefer, so we can choose something together?";
+        using(var transport=new Stub((request,number,token)=>Task.FromResult(Envelope(JsonSerializer.Serialize(new{speech=longReply,leave=false,to="all"})))))
+        using(var http=new HttpClient(transport))
+        {
+            var provider=new LocalInferenceProvider(Profiles(512),http);var reply=await provider.DecideAsync(Context(true) with{SpeechCharacterLimit=4096},default);
+            using var body=JsonDocument.Parse(transport.Bodies.Single());
+            check(reply.Message==longReply&&body.RootElement.GetProperty("max_tokens").GetInt32()==180&&body.RootElement.GetProperty("response_format").GetProperty("json_schema").GetProperty("schema").GetProperty("properties").GetProperty("speech").GetProperty("maxLength").GetInt32()==1440,"preview preserves complete replies within the 180-token speech ceiling even when 512 is selected");
+        }
+        using(var transport=new Stub((request,number,token)=>Task.FromResult(Envelope(JsonSerializer.Serialize(new{speech=longReply,leave=false,to="all"})))))
+        using(var http=new HttpClient(transport))
+        {var provider=new LocalInferenceProvider(Profiles(512),http);check(await Failure(()=>provider.DecideAsync(Context(true),default))=="InvalidSpeech","gameplay speech retains its bounded short-message validation");}
+        using(var transport=new Stub((request,number,token)=>Task.FromResult(Envelope(JsonSerializer.Serialize(new{speech=number==1?"Hello. I am curious. What do you enjoy? Tell me more.":"I enjoy learning. What interests you?",leave=false,to="all"})))))
+        using(var http=new HttpClient(transport))
+        {
+            var provider=new LocalInferenceProvider(Profiles(512),http);var reply=await provider.DecideAsync(Context(true) with{SpeechCharacterLimit=1440},default);
+            check(provider.Retries==0&&reply.Message=="Hello. I am curious. What do you enjoy? Tell me more."&&transport.Bodies.All(b=>JsonDocument.Parse(b).RootElement.GetProperty("max_tokens").GetInt32()<=180),"the three-sentence goal never rejects or cuts a complete four-sentence reply within the token budget");
+        }
+        using(var transport=new Stub((request,number,token)=>Task.FromResult(Envelope(JsonSerializer.Serialize(new{speech="I enjoy learning. What interests you?",leave=false,to="all"})))))
+        using(var http=new HttpClient(transport))
+        {
+            var provider=new LocalInferenceProvider(Profiles(512).Select(p=>p with{ContextLength=8192,EnableThinking=true,ReasoningTokenBudget=4096}).ToArray(),http);await provider.DecideAsync(Context(true) with{SpeechCharacterLimit=1440},default);
+            var budget=provider.LastRequestBudget;check(budget?.VisibleTokenAllowance==180&&budget.ReasoningTokenAllowance==4096,"the speech cap preserves the separate selected 4096-token reasoning allowance");
+        }
+        using(var transport=new Stub((request,number,token)=>Task.FromResult(Envelope(JsonSerializer.Serialize(new{speech="I enjoy fishing. What do you enjoy?",leave=false,to="all"})))))
+        using(var http=new HttpClient(transport))
+        {
+            var provider=new LocalInferenceProvider(Profiles(),http);var c=Context(true) with{ConversationMessage="Neighbor: What do you enjoy?"};await provider.DecideAsync(c,default);
+            using var body=JsonDocument.Parse(transport.Bodies.Single());string task=body.RootElement.GetProperty("messages").EnumerateArray().Last().GetProperty("content").GetString()!;
+            check(task.Contains("First answer their question about yourself")&&task.Contains("Do not return their question"),"the latest question carries a direct answer-first instruction instead of encouraging a repeated question");
+        }
         using(var transport=new Stub((request,number,token)=>Task.FromResult(new HttpResponseMessage(HttpStatusCode.BadRequest){Content=new StringContent("{\"error\":{\"message\":\"Context size has been exceeded.\"}}",Encoding.UTF8,"application/json")})))
         using(var http=new HttpClient(transport))
         {

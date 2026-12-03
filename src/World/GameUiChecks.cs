@@ -3,6 +3,16 @@ using Fronglet.Simulation;
 namespace Fronglet.World;
 public partial class FrongletApp
 {
+    private async Task CheckPlanInspectorAsync()
+    {
+        var before=_world.CaptureGameplay();var actors=_world.Creatures.Where(f=>!f.IsDead).Take(2).ToArray();if(actors.Length<2)return;
+        var food=_world.Foods.First(f=>f.Portions>=2);var a=actors[0];var b=actors[1];
+        var plan=new PersonalPlan(Guid.NewGuid(),a.Id,b.Id,"gather_food_for_peer","gather","active",food.Kind,food.Id,food.Position.X,food.Position.Y,b.Position.X,b.Position.Y,0,0,0,_world.Time,_world.Time+180,"Gather two portions, then return and share one.");
+        _world.RestoreGameplay(before with{PersonalPlans=[plan]});_selected=a.Id;_inspectorTab="planning";RebuildInspector();await InteractionWait(.03);
+        InteractionAssert(_inspectorContents.FindChildren("*","Label",true,false).OfType<Label>().Any(l=>l.Text.Contains("Gather two portions")),"Planning inspector omitted its actual persisted plan");
+        if(OS.GetCmdlineUserArgs().Contains("--creation-ui-capture"))await CaptureVisualAsync("planning-inspector");
+        _world.RestoreGameplay(before);_inspectorTab="overview";RebuildInspector();GD.Print("FRONGLET_PLAN_INSPECTOR_OK persisted_steps=True");
+    }
     private async Task CheckGameUiAsync()
     {
         await CheckP6PauseRoutesAsync();_paused=true;SetTool("hand");CloseTools();
@@ -11,6 +21,7 @@ public partial class FrongletApp
         var target=GetViewport().GetCanvasTransform()*(PixelWorld.ToScreen(new(frong.Position.X,frong.Position.Y))-new Vector2(0,9));
         InteractionPointer(target,true);InteractionPointer(target,false);await InteractionWait(.04);
         InteractionAssert(_selected==frong.Id&&_inspector.Visible,"Frong inspector did not open");
+        await CheckPlanInspectorAsync();
         var empty=Enumerable.Range(0,20).Select(i=>new Vector2(800+i%5*55,240+i/5*45)).First(p=>_view.Hit(GetViewport().GetCanvasTransform().AffineInverse()*p)==null);
         InteractionPointer(empty,true);InteractionPointer(empty,false);await InteractionWait(.04);
         InteractionAssert(_selected==null&&!_inspector.Visible,"clicking outside a Frong did not deselect");
@@ -26,8 +37,8 @@ public partial class FrongletApp
         InteractionAssert(Math.Abs(rollForward.SimulationTime-liveTime)<.001,"app rollback failed to preserve unsaved current point");
         GD.Print("FRONGLET_GAME_UI_OK inspector=True deselect=True ground_pan=True save=True rollback=True rollforward=True");
         var existing=_world.Creatures.First(f=>!f.IsDead);float existingHunger=existing.Hunger;var existingPersonality=existing.Personality;
-        var preferences=PreferencesFor(_settings) with{Speed=2,DayLengthSeconds=720,VoiceLimit=3,VoiceVolume=.4f,Translation=true,ReducedMotion=true,AutosaveEnabled=false,PersonalityDefaults=_settings.PersonalityDefaults with{Curiosity=.82f,Variation=.2f},StartingHunger=47,StartingEnergy=73,StartingHealth=91};await ApplyPreferencesAsync(preferences);
-        InteractionAssert(_speed==2&&_world.Settings.DayLengthSeconds==720&&_voices.MaxVoices==3&&_view.ReducedMotion&&_translation,"settings controls did not reach actual world and presentation state");
+        var preferences=PreferencesFor(_settings) with{Speed=2,DayLengthSeconds=720,VoiceLimit=3,VoiceVolume=.4f,VoiceSoundVersion="2.0",Translation=true,ReducedMotion=true,AutosaveEnabled=false,PersonalityDefaults=_settings.PersonalityDefaults with{Curiosity=.82f,Variation=.2f},StartingHunger=47,StartingEnergy=73,StartingHealth=91};await ApplyPreferencesAsync(preferences);
+        InteractionAssert(_speed==2&&_world.Settings.DayLengthSeconds==720&&_voices.MaxVoices==3&&_voices.SoundVersion=="2.0"&&_view.ReducedMotion&&_translation,"settings controls did not reach actual world and presentation state");
         var preferencesSaved=_library.Load(_entry!.Id).World.Settings;var future=new SimulationWorld(preferencesSaved with{StartWithEgg=false});
         InteractionAssert(preferencesSaved.StartingHunger==47&&preferencesSaved.PersonalityDefaults.Curiosity==.82f&&future.Creatures.All(f=>f.Hunger==47&&f.Energy==73&&f.Health==91)&&existing.Hunger==existingHunger&&existing.Personality==existingPersonality,"new-creature settings failed to persist or rewrote existing individuals");
         _selected=_world.Creatures.First(f=>!f.IsDead).Id;_view.Selected=_selected;_menu.Visible=false;UpdateDeveloperControl();

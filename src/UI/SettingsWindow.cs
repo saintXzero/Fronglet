@@ -6,11 +6,12 @@ using Godot;
 using Fronglet.Simulation;
 namespace Fronglet.UI;
 
-public sealed record SettingsDraft(float Speed=1,float DayLengthSeconds=360,int PopulationCap=40,bool AutosaveEnabled=true,float AutosaveIntervalSeconds=60,float ZoomSensitivity=1,float ObservationSensitivity=1,bool Translation=false,int VoiceLimit=4,float VoiceVolume=.65f,bool ReducedMotion=false,bool DevMode=false,PersonalityDefaults? PersonalityDefaults=null,float StartingHunger=30,float StartingEnergy=80,float StartingHealth=100)
+public sealed record SettingsDraft(float Speed=1,float DayLengthSeconds=360,int PopulationCap=40,bool AutosaveEnabled=true,float AutosaveIntervalSeconds=60,float ZoomSensitivity=1,float ObservationSensitivity=1,bool Translation=false,int VoiceLimit=4,float VoiceVolume=.65f,bool ReducedMotion=false,bool DevMode=false,PersonalityDefaults? PersonalityDefaults=null,float StartingHunger=30,float StartingEnergy=80,float StartingHealth=100,IReadOnlyDictionary<string,CreatureTypeDefaults>? CreatureDefaultsByType=null,string VoiceSoundVersion="1.0")
 {
     public void Validate()
     {
-        PersonalityDefaults?.Validate();if(!float.IsFinite(StartingHunger)||StartingHunger is <0 or >100||!float.IsFinite(StartingEnergy)||StartingEnergy is <0 or >100||!float.IsFinite(StartingHealth)||StartingHealth is <1 or >100)throw new InvalidDataException("Invalid starting needs.");
+        if(VoiceSoundVersion is not("1.0" or "2.0"))throw new InvalidDataException("Invalid sound version.");
+        PersonalityDefaults?.Validate();CreatureTypeDefaults.ValidateAll(CreatureDefaultsByType);if(!float.IsFinite(StartingHunger)||StartingHunger is <0 or >100||!float.IsFinite(StartingEnergy)||StartingEnergy is <0 or >100||!float.IsFinite(StartingHealth)||StartingHealth is <1 or >100)throw new InvalidDataException("Invalid starting needs.");
         if(!float.IsFinite(Speed)||Speed is <.25f or >4||!float.IsFinite(DayLengthSeconds)||DayLengthSeconds is <60 or >3600||PopulationCap is <1 or >1000||!float.IsFinite(AutosaveIntervalSeconds)||AutosaveIntervalSeconds is <15 or >1800||!float.IsFinite(ZoomSensitivity)||ZoomSensitivity is <.25f or >3||!float.IsFinite(ObservationSensitivity)||ObservationSensitivity is <0 or >3||VoiceLimit is <1 or >8||!float.IsFinite(VoiceVolume)||VoiceVolume is <0 or >1)throw new InvalidDataException("Settings values are outside the supported limits.");
     }
 }
@@ -21,9 +22,9 @@ public partial class SettingsWindow : Window
     private static readonly HttpClient Http=new(){Timeout=Timeout.InfiniteTimeSpan};
     private HSlider _speed=null!,_zoom=null!,_observation=null!,_volume=null!;
     private SpinBox _population=null!,_voiceLimit=null!;
-    private OptionButton _day=null!,_autosaveInterval=null!;
+    private OptionButton _day=null!,_autosaveInterval=null!,_soundVersion=null!;
     private CheckBox _autosave=null!,_translation=null!,_reducedMotion=null!,_devMode=null!;
-    private CreatureDefaultsDraft _creatureDefaults=null!;
+    private CreatureDefaultsDraft _creatureDefaults=null!;private IReadOnlyDictionary<string,CreatureTypeDefaults>? _typeDefaults;
     private Button _applyButton=null!,_cancel=null!,_test=null!;
     private Label _message=null!,_connection=null!;
     private Label _cameraSummary=null!,_voiceSummary=null!,_languageSummary=null!,_modelSummary=null!;
@@ -35,9 +36,9 @@ public partial class SettingsWindow : Window
     private CancellationTokenSource _life=null!;
     private bool _busy,_testing,_initialized;
     private readonly List<float> _dayValues=[],_autosaveValues=[];
-    public void Initialize(SettingsDraft initial,Func<SettingsDraft,Task> apply,Action openModels,ModelProfile[] profiles,bool worldActive,CancellationToken token=default,Action? previewVoice=null,Action? mindLimits=null,Action? namedSetups=null,Action? historicalBenchmark=null,Action? historicalCalibration=null)
+    public void Initialize(SettingsDraft initial,Func<SettingsDraft,Task> apply,Action openModels,ModelProfile[] profiles,bool worldActive,CancellationToken token=default,Action<string>? previewVoice=null,Action? mindLimits=null,Action? namedSetups=null,Action? historicalBenchmark=null,Action? historicalCalibration=null)
     {
-        initial.Validate();_creatureDefaults=new(initial.PersonalityDefaults??Fronglet.Simulation.PersonalityDefaults.Standard,initial.StartingHunger,initial.StartingEnergy,initial.StartingHealth);_apply=apply;_profiles=profiles;_life=CancellationTokenSource.CreateLinkedTokenSource(token);_initialized=true;Title="Fronglet · Settings";Theme=GameUi.CreateTheme();Size=new(1080,760);MinSize=new(760,580);Transient=true;Exclusive=true;CloseRequested+=Close;
+        initial.Validate();_typeDefaults=initial.CreatureDefaultsByType;_creatureDefaults=new(initial.PersonalityDefaults??Fronglet.Simulation.PersonalityDefaults.Standard,initial.StartingHunger,initial.StartingEnergy,initial.StartingHealth);_apply=apply;_profiles=profiles;_life=CancellationTokenSource.CreateLinkedTokenSource(token);_initialized=true;Title="Fronglet · Settings";Theme=GameUi.CreateTheme();Size=new(1080,760);MinSize=new(760,580);Transient=true;Exclusive=true;CloseRequested+=Close;
         var backdrop=new ColorRect{Color=new("#14382e"),MouseFilter=Control.MouseFilterEnum.Ignore};AddChild(backdrop);backdrop.SetAnchorsAndOffsetsPreset(Control.LayoutPreset.FullRect);
         var frame=GameUi.Panel(Vector2.Zero,Vector2.Zero,"#14382e");AddChild(frame);frame.SetAnchorsAndOffsetsPreset(Control.LayoutPreset.FullRect);
         var layout=new VBoxContainer();layout.AddThemeConstantOverride("separation",12);frame.AddChild(layout);
@@ -54,10 +55,11 @@ public partial class SettingsWindow : Window
         _population=Number(simulation,"Population cap",1,1000,initial.PopulationCap);var save=Section(left,"Keeping your world");_autosave=new CheckBox{Text="Enable autosave",ButtonPressed=initial.AutosaveEnabled};save.AddChild(_autosave);
         _autosaveInterval=Choices(save,"Save interval",_autosaveValues,[15,30,60,180,300,600,1800],initial.AutosaveIntervalSeconds,seconds=>seconds<60?$"Every {seconds:0} seconds":$"Every {seconds/60:0.#} "+(seconds==60?"minute":"minutes"));_autosaveInterval.Disabled=!initial.AutosaveEnabled;_autosave.Toggled+=enabled=>_autosaveInterval.Disabled=!enabled;
         Note(save,worldActive?"These changes are saved with this world. Its previous saves retain their own settings.":"These are defaults for new worlds. Existing saved worlds keep their own settings.");
-        var creatures=Section(left,"New creatures");creatures.AddChild(GameUi.Button("Personality",()=>{var editor=new PopulationDefaultsWindow();AddChild(editor);editor.Initialize(_creatureDefaults,draft=>_creatureDefaults=draft);GameUi.Popup(editor,new(760,760));}));_devMode=new CheckBox{Text="Developer mode · individual editing",ButtonPressed=initial.DevMode};creatures.AddChild(_devMode);_pages.SetTabHidden(4,!initial.DevMode);_devMode.Toggled+=enabled=>_pages.SetTabHidden(4,!enabled);Note(developer,"Developer controls are enabled for this draft. Apply settings to show individual editing in the world.");
+        var creatures=Section(left,"New creatures");creatures.AddChild(GameUi.Button("Personality",()=>{var editor=new PopulationDefaultsWindow();AddChild(editor);editor.Initialize(_creatureDefaults,draft=>_creatureDefaults=draft,_typeDefaults,all=>_typeDefaults=all);GameUi.Popup(editor,new(760,760));}));_devMode=new CheckBox{Text="Developer mode · individual editing",ButtonPressed=initial.DevMode};creatures.AddChild(_devMode);_pages.SetTabHidden(4,!initial.DevMode);_devMode.Toggled+=enabled=>_pages.SetTabHidden(4,!enabled);Note(developer,"Developer controls are enabled for this draft. Apply settings to show individual editing in the world.");
         var camera=Section(graphics,"Camera & movement");_zoom=Slider(camera,"Camera zoom sensitivity",.25,3,.05,initial.ZoomSensitivity,v=>$"{v:0.00}×");_reducedMotion=new CheckBox{Text="Reduce ambient motion",ButtonPressed=initial.ReducedMotion};camera.AddChild(_reducedMotion);Note(camera,"Reduces decorative movement and particles. Creature walking, facing and physical drops still work normally.");
         var voice=Section(audio,"Voices of the clearing");_volume=Slider(voice,"Creature voice volume",0,1,.05,initial.VoiceVolume,v=>$"{v*100:0.##}%");_voiceLimit=Number(voice,"Concurrent voices",1,8,initial.VoiceLimit);Note(voice,"Nearby conversations share this positional voice limit. This changes the sound mix, not the number of model requests.");
-        if(previewVoice!=null)voice.AddChild(GameUi.Button("Voice preview",previewVoice));
+        _soundVersion=new OptionButton{Name="SpeechSystem"};_soundVersion.AddItem("Sound 1.0 · simple");_soundVersion.AddItem("Sound 2.0 · expressive");_soundVersion.Select(initial.VoiceSoundVersion=="2.0"?1:0);Row(voice,"Speech system").AddChild(_soundVersion);
+        if(previewVoice!=null)voice.AddChild(GameUi.Button("Voice preview",()=>previewVoice(_soundVersion.Selected==1?"2.0":"1.0")));
         var language=Section(accessibility,"Language & conversation");_translation=new CheckBox{Text="Show semantic translations",ButtonPressed=initial.Translation};language.AddChild(_translation);Note(language,"Read the sentences behind the meows in conversation bubbles and memories.");
         var attention=Section(accessibility,"Player observation");_observation=Slider(attention,"Observation sensitivity",0,3,.05,initial.ObservationSensitivity,v=>$"{v:0.00}×");Note(attention,"Controls how strongly sustained player observation affects a Frong's discomfort. Zero disables this modifier.");
 
@@ -107,7 +109,7 @@ public partial class SettingsWindow : Window
         values.AddRange(choices);if(!values.Contains(value))values.Add(value);values.Sort();var field=new OptionButton{SizeFlagsHorizontal=Control.SizeFlags.ExpandFill};foreach(float item in values)field.AddItem(label(item));field.Select(values.IndexOf(value));Row(box,text).AddChild(field);return field;
     }
     private float SliderValue(HSlider slider)=> (float)(slider.Value==_sliderOriginals[slider].Shown?_sliderOriginals[slider].Original:slider.Value);
-    private SettingsDraft Read()=>new(SliderValue(_speed),_dayValues[_day.Selected],(int)_population.Value,_autosave.ButtonPressed,_autosaveValues[_autosaveInterval.Selected],SliderValue(_zoom),SliderValue(_observation),_translation.ButtonPressed,(int)_voiceLimit.Value,SliderValue(_volume),_reducedMotion.ButtonPressed,_devMode.ButtonPressed,_creatureDefaults.Personality,_creatureDefaults.Hunger,_creatureDefaults.Energy,_creatureDefaults.Health);
+    private SettingsDraft Read()=>new(SliderValue(_speed),_dayValues[_day.Selected],(int)_population.Value,_autosave.ButtonPressed,_autosaveValues[_autosaveInterval.Selected],SliderValue(_zoom),SliderValue(_observation),_translation.ButtonPressed,(int)_voiceLimit.Value,SliderValue(_volume),_reducedMotion.ButtonPressed,_devMode.ButtonPressed,_creatureDefaults.Personality,_creatureDefaults.Hunger,_creatureDefaults.Energy,_creatureDefaults.Health,_typeDefaults,_soundVersion.Selected==1?"2.0":"1.0");
     public void SelectCategory(int category){if(category<0||category>=_pages.GetTabCount())throw new ArgumentOutOfRangeException(nameof(category));_pages.CurrentTab=category;}
     private async void Apply()
     {

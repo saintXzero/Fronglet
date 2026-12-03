@@ -63,6 +63,7 @@ public partial class FrongletApp
         var speech=_world.Conversations.First(c=>c.PresentationId.HasValue);P6Click(_gameUi,"≡  Menu");double time=_world.Time,elapsed=speech.PresentationElapsed;var playback=speech.PresentationId;
         P6Click(_pauseActions,"Settings");await InteractionWait(.04);var settings=_settingsWindow!;settings.SelectCategory(2);
         if(capture)await CaptureVisualAsync("settings-audio");
+        var soundSystem=settings.FindChildren("*","OptionButton",true,false).OfType<OptionButton>().Single(o=>o.Name=="SpeechSystem");soundSystem.Select(1);
         P6Click(settings,"Voice preview");await InteractionWait(.05);var preview=settings.GetChildren().OfType<AcceptDialog>().Single();int words=_world.Language.Count;
         P6Click(preview,"Listen to this world's words");bool heard=false;for(int i=0;i<60;i++){await InteractionWait(.025);heard|=_voices.ActivePreviewVoices>0;}
         InteractionAssert(heard&&_voices.ActiveWorldAudibleVoices==0&&_world.Time==time&&speech.PresentationId==playback&&speech.PresentationElapsed==elapsed&&_world.Language.Count==words,"P6 preview leaked into paused world or vocabulary");
@@ -70,10 +71,10 @@ public partial class FrongletApp
         for(int tab=0;tab<4;tab++){settings.SelectCategory(tab);if(capture)await CaptureVisualAsync("settings-"+tab);}
         settings.SelectCategory(0);P6Click(settings,"Personality");await InteractionWait(.05);
         var population=settings.GetChildren().OfType<PopulationDefaultsWindow>().Single();var fields=population.FindChildren("*","SpinBox",true,false).OfType<SpinBox>().ToArray();
-        InteractionAssert(fields.Length==3&&population.FindChildren("*","HSlider",true,false).OfType<HSlider>().Count()==9&&Math.Abs(fields[0].Value-11.37)<.001&&double.TryParse(fields[0].GetLineEdit().Text,System.Globalization.NumberStyles.Float,System.Globalization.CultureInfo.InvariantCulture,out double displayed)&&Math.Abs(displayed-11.37)<.001,"P6 numeric initialization after native frame");
+        InteractionAssert(fields.Length==6&&population.FindChildren("*","HSlider",true,false).OfType<HSlider>().Count()==18&&Math.Abs(fields[0].Value-11.37)<.001&&double.TryParse(fields[0].GetLineEdit().Text,System.Globalization.NumberStyles.Float,System.Globalization.CultureInfo.InvariantCulture,out double displayed)&&Math.Abs(displayed-11.37)<.001,"P6 numeric initialization after native frame");
         if(capture)await CaptureVisualAsync("starting-needs");P6Click(population,"Use these defaults");await P6Until(()=>!IsInstanceValid(population),"P6 population child remained open");
         P6Click(settings,"Apply & save world");await P6Until(()=>!IsInstanceValid(settings)&&!_interfaceBusy,"P6 settings save failed");
-        InteractionAssert(_settings.SimulationSpeed==1.37f&&_settings.VoiceVolume==.437f&&_settings.StartingHunger==11.37f&&_settings.PersonalityDefaults.Curiosity==.823f&&_paused,"P6 unedited numeric settings rounded or resumed world");
+        InteractionAssert(_settings.VoiceSoundVersion=="2.0"&&_voices.SoundVersion=="2.0"&&_settings.SimulationSpeed==1.37f&&_settings.VoiceVolume==.437f&&_settings.StartingHunger==11.37f&&_settings.PersonalityDefaults.Curiosity==.823f&&_paused,"P6 unedited numeric settings rounded or resumed world");
         await CheckP6PauseRoutesAsync(capture);P6Click(_gameUi,"≡  Menu");
         var other=_library.Create("P6 independent world",_defaults,_defaultProfiles);var originalDefaults=_defaultProfiles.ToArray();
         var named=SetupStore.Save(NamedModelSetup.From("P6 isolated alternate",_profiles.Select(p=>p with{ApiModelId="alternate-"+p.ApiModelId}).ToArray(),_settings with{Minds=_settings.Minds with{InferencePermits=3}}));

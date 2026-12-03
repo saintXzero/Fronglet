@@ -6,7 +6,7 @@ namespace Fronglet.UI;
 
 public partial class CreateWorldWindow : Window
 {
-    private WorldSettings _defaults=null!;private ModelSettingsWindow _models=null!;private PersonalityEditor _personality=null!;
+    private WorldSettings _defaults=null!;private ModelSettingsWindow _models=null!;private PersonalityTypeEditor _personality=null!;
     private LineEdit _name=null!;private SpinBox _seed=null!,_population=null!,_cap=null!,_columns=null!,_rows=null!;
     private CheckBox _egg=null!;private OptionButton _mode=null!,_setups=null!;private Label _error=null!;
     private Button _start=null!,_cancel=null!,_saveSetup=null!,_loadSetup=null!;private bool _creating;
@@ -21,7 +21,7 @@ public partial class CreateWorldWindow : Window
         var panel=GameUi.Panel(Vector2.Zero,Vector2.Zero,"#15372f");AddChild(panel);panel.SetAnchorsAndOffsetsPreset(Control.LayoutPreset.FullRect);
         var shell=new VBoxContainer();shell.AddThemeConstantOverride("separation",12);panel.AddChild(shell);shell.AddChild(GameUi.Label("New world",28));
         Tabs=new TabContainer{SizeFlagsVertical=Control.SizeFlags.ExpandFill};shell.AddChild(Tabs);
-        var world=Page("World");var modelHost=new Control{Name="Models"};Tabs.AddChild(modelHost);var personality=Page("Personality");
+        var world=Page("World");var modelHost=new Control{Name="Models"};Tabs.AddChild(modelHost);var personality=new Control{Name="Personality"};Tabs.AddChild(personality);
         _preview=new ConversationPreviewPanel{Name="Conversation"};Tabs.AddChild(_preview);
         SpinBox Number(string label,int minimum,int maximum,int value){var field=new SpinBox{MinValue=minimum,MaxValue=maximum,Value=value,Step=1,SizeFlagsHorizontal=Control.SizeFlags.ExpandFill};Row(world,label,field);return field;}
         _name=new LineEdit{Text="New clearing",MaxLength=64};Row(world,"World name",_name);
@@ -33,17 +33,17 @@ public partial class CreateWorldWindow : Window
         _columns=Number("Map width (chunks)",1,8,defaults.InitialChunkColumns);_rows=Number("Map height (chunks)",1,8,defaults.InitialChunkRows);
         _mode=new OptionButton();_mode.AddItem("Local models");_mode.AddItem("Mock development");_mode.Select(defaults.Mode=="mock"?1:0);Row(world,"Cognition",_mode);
         _models=new ModelSettingsWindow{Visible=false};AddChild(_models);_models.Initialize(profiles,_=>Task.CompletedTask,stop,validateOnSave:false,host:modelHost);
-        _personality=new PersonalityEditor();personality.AddChild(_personality);_personality.Initialize(new(defaults.PersonalityDefaults,defaults.StartingHunger,defaults.StartingEnergy,defaults.StartingHealth));
+        _personality=new PersonalityTypeEditor();personality.AddChild(_personality);_personality.SetAnchorsAndOffsetsPreset(Control.LayoutPreset.FullRect);_personality.Initialize(new(defaults.PersonalityDefaults,defaults.StartingHunger,defaults.StartingEnergy,defaults.StartingHealth),defaults.CreatureDefaultsByType,profiles.Select(p=>p.RegistryId.Replace("-default","")));
         _error=GameUi.Label("",13,new Color("#edb09c"));_error.AutowrapMode=TextServer.AutowrapMode.WordSmart;shell.AddChild(_error);
         var footer=new HBoxContainer();footer.AddThemeConstantOverride("separation",8);shell.AddChild(footer);footer.AddChild(new Control{SizeFlagsHorizontal=Control.SizeFlags.ExpandFill});_cancel=GameUi.Button("Cancel",Close);footer.AddChild(_cancel);
         _start=GameUi.Button("Create world",async()=>
         {
             if(_creating||_preview.Busy)return;
-            try{var draft=ReadDraft();_creating=true;SetPreviewBusy(true);Hide();await create(draft);QueueFree();}
+            try{var draft=ReadDraft();_creating=true;SetPreviewBusy(true);await _preview.StopAndDrainAsync();Hide();await create(draft);QueueFree();}
             catch(Exception error){_error.Text=error.Message;Show();}
             finally{_creating=false;if(IsInstanceValid(this))SetPreviewBusy(_preview.Busy);}
         },true);footer.AddChild(_start);
-        _preview.Initialize(ReadDraft,stop);_preview.BusyChanged=SetPreviewBusy;Tabs.TabChanged+=index=>{_error.Text="";if(index==3)_preview.RefreshLimits();};
+        _preview.Initialize(ReadDraft,stop);_preview.SoundVersionChanged=version=>_defaults=_defaults with{VoiceSoundVersion=version};_preview.BusyChanged=SetPreviewBusy;Tabs.TabChanged+=index=>{_error.Text="";if(index==3)_preview.RefreshLimits();};
         void RefreshSetups()
         {
             _saved=_store?.List()??[];_legacy=setups?.List()??[];_setups.Clear();foreach(var s in _saved)_setups.AddItem(s.Name);foreach(var s in _legacy)_setups.AddItem("Models · "+s.Name);
@@ -58,13 +58,13 @@ public partial class CreateWorldWindow : Window
     {var row=new HBoxContainer();row.AddThemeConstantOverride("separation",12);row.AddChild(new Label{Text=caption,CustomMinimumSize=new(195,34),VerticalAlignment=VerticalAlignment.Center});field.SizeFlagsHorizontal=Control.SizeFlags.ExpandFill;row.AddChild(field);parent.AddChild(row);}
     internal NewWorldDraft ReadDraft()
     {
-        var profiles=_models.ReadDraftProfiles();var p=_personality.ReadDraft();string name=_name.Text.Trim();if(name.Length==0)throw new InvalidDataException("Enter a world name.");
-        var settings=_defaults with{Seed=(int)_seed.Value,InitialPopulation=_egg.ButtonPressed?1:(int)_population.Value,StartWithEgg=_egg.ButtonPressed,PersonalityDefaults=p.Personality,StartingHunger=p.Hunger,StartingEnergy=p.Energy,StartingHealth=p.Health,PopulationCap=(int)_cap.Value,InitialChunkColumns=(int)_columns.Value,InitialChunkRows=(int)_rows.Value,Mode=_mode.Selected==0?"real":"mock",GroundPopulationCap=profiles[0].MaxFrongs,SunPopulationCap=profiles[1].MaxFrongs};settings.Validate();return new(name,settings,profiles);
+        var profiles=_models.ReadDraftProfiles();var types=_personality.ReadDraft();var p=types.GetValueOrDefault("ground")??types.Values.First();string name=_name.Text.Trim();if(name.Length==0)throw new InvalidDataException("Enter a world name.");
+        var settings=_defaults with{Seed=(int)_seed.Value,InitialPopulation=_egg.ButtonPressed?1:(int)_population.Value,StartWithEgg=_egg.ButtonPressed,CreatureDefaultsByType=types,PersonalityDefaults=p.Personality,StartingHunger=p.Hunger,StartingEnergy=p.Energy,StartingHealth=p.Health,PopulationCap=(int)_cap.Value,InitialChunkColumns=(int)_columns.Value,InitialChunkRows=(int)_rows.Value,Mode=_mode.Selected==0?"real":"mock",GroundPopulationCap=profiles[0].MaxFrongs,SunPopulationCap=profiles[1].MaxFrongs};settings.Validate();return new(name,settings,profiles);
     }
     internal void ApplyDraft(NewWorldDraft draft)
     {
         draft.Settings.Validate();_models.SetDraftProfiles(draft.Profiles);_defaults=draft.Settings;_name.Text=draft.Name;_seed.Value=draft.Settings.Seed;_cap.Value=draft.Settings.PopulationCap;_egg.ButtonPressed=draft.Settings.StartWithEgg;_population.Value=draft.Settings.InitialPopulation;_population.Editable=!_egg.ButtonPressed;
-        _columns.Value=draft.Settings.InitialChunkColumns;_rows.Value=draft.Settings.InitialChunkRows;_mode.Select(draft.Settings.Mode=="mock"?1:0);_personality.SetDraft(new(draft.Settings.PersonalityDefaults,draft.Settings.StartingHunger,draft.Settings.StartingEnergy,draft.Settings.StartingHealth));
+        _columns.Value=draft.Settings.InitialChunkColumns;_rows.Value=draft.Settings.InitialChunkRows;_mode.Select(draft.Settings.Mode=="mock"?1:0);_personality.SetDraft(new(draft.Settings.PersonalityDefaults,draft.Settings.StartingHunger,draft.Settings.StartingEnergy,draft.Settings.StartingHealth),draft.Settings.CreatureDefaultsByType);
     }
     private void SaveSetup()
     {

@@ -1,3 +1,11 @@
+# v0.03.3 — creation, previews, plans and sound
+
+2026-12-03. Four creation tabs; separate type defaults; text-only audible previews with summaries and retained model loading; finite saved food promises and a Planning inspector; selectable Sound 1.0 / 2.0 with exclamation emphasis and question pitch. Replies request up to 180 answer tokens and aim for three short sentences; extra sentences are accepted.
+
+906 ordinary checks, Godot UI/input/audio/save/exit checks and both viewport sizes passed. Neutral Sound 1.0 matched the previous synthesizer in 96 comparisons. 202 recorded owner files are unchanged; the explicitly requested Sun default is the only owner model-profile change. See [validation and limits](2026-12-03-v0033-creation-plans-sound.md) and the [player guide](../docs/CREATION_PREVIEW_AND_PLANS.md). Model naturalness and live autonomous plan adoption remain partial. **v0.04 remains the direct llama.cpp update.**
+
+---
+
 # v0.03.2 — conversation lab, friend visits and shared Godot
 
 2026-12-02. Standalone exact-profile conversation trials, attributed delivered turn history, newest group replies, bounded echo/body repair and typed plain speech contracts. Saved friend visits and developer Walk over & talk are implemented. Shared Godot and canonical/version/archive folders are documented.

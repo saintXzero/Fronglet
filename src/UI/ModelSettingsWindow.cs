@@ -123,7 +123,7 @@ public partial class ModelSettingsWindow : Window
             void UpdateBudgetNote()
             {
                 int answer=(int)editor.Tokens.Value,thinking=editor.Thinking.ButtonPressed?(int)editor.Reasoning.Value:0,total=answer+thinking,context=(int)editor.Context.Value;
-                budgetNote.Text=$"Requested generation ceiling: {answer:N0} answer + {thinking:N0} reasoning = {total:N0} tokens. The input prompt also needs room inside the {context:N0}-token context. "+(total>=context?"This context cannot fit the full allowance plus input. Increase context and reload the model in Bionic. ":"")+"The server controls how generation tokens are divided; neither allowance is a guaranteed separate hard cap. Short Frong speech still uses a short sentence. Thinking support and reliability depend on the model.";
+                budgetNote.Text=$"Requested generation ceiling: {answer:N0} answer + {thinking:N0} reasoning = {total:N0} tokens. The input prompt also needs room inside the {context:N0}-token context. "+(total>=context?"This context cannot fit the full allowance plus input. Increase context and reload the model in Bionic. ":"")+"The server controls how generation tokens are divided; neither allowance is a guaranteed separate hard cap. Spoken replies use at most 180 answer tokens and aim for up to three short sentences; lower selected limits still apply. Thinking support and reliability depend on the model.";
             }
             editor.Tokens.ValueChanged+=_=>UpdateBudgetNote();editor.Reasoning.ValueChanged+=_=>UpdateBudgetNote();editor.Context.ValueChanged+=_=>UpdateBudgetNote();editor.Thinking.Toggled+=_=>UpdateBudgetNote();UpdateBudgetNote();
 

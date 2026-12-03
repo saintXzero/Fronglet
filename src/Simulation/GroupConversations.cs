@@ -443,6 +443,7 @@ public sealed partial class SimulationWorld
     {
         if(!session.Summarized.Add(self.Id))return;
         int heard=session.HeardFrom.GetValueOrDefault(self.Id,0);var relevant=session.Lines.Skip(heard).Where(l=>l.WasHeardBy(self.Id)).ToArray();
+        QueueConversationReflection(session,self,relevant);
         var peers=session.HistoryParticipants.Where(id=>id!=self.Id&&relevant.Any(l=>l.SpeakerId==id)).ToArray();
         if(peers.Length==0)return;
         string mine=relevant.FirstOrDefault(l=>l.SpeakerId==self.Id)?.Text??"I listened";

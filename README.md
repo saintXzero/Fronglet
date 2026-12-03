@@ -12,7 +12,7 @@ A local artificial-life sandbox about small creatures, shared memories, and the 
 
 [Get started](#get-started) · [Explore](#a-world-with-a-memory) · [Player guide](docs/PLAY_GUIDE.md) · [Contribute](CONTRIBUTING.md)
 
-**v0.03.2 maintenance prototype** &nbsp; / &nbsp; Windows &nbsp; / &nbsp; Godot .NET &nbsp; / &nbsp; Local models
+**v0.03.3 maintenance prototype** &nbsp; / &nbsp; Windows &nbsp; / &nbsp; Godot .NET &nbsp; / &nbsp; Local models
 
 </div>
 
@@ -57,6 +57,8 @@ This is a **source prototype**, with the engine and model weights installed sepa
 2. Download the [current source](https://github.com/saintXzero/Fronglet/archive/refs/heads/master.zip), or clone this repository. Prior releases remain available for rollback.
 3. Extract Godot .NET once in a shared tools folder and register it with `tools/Setup-Godot.ps1 -GodotPath <console-exe>`. Keep Bionic's local API running and open **Launch Fronglet.cmd**. See [folders and runtime](docs/FOLDERS_AND_RUNTIME.md).
 4. Choose **Model Setups** and **Capacity lab** to check your exact configuration. Then create a world.
+
+Use New World → **Conversation** for a text-only audible preview and personal summaries. Separate Ground/Sun defaults, saved food promises and Sound 1.0 / 2.0 are included; see the [creation and planning guide](docs/CREATION_PREVIEW_AND_PLANS.md).
 
 Open **Conversation Lab.cmd** for real-model pair and group trials, or read the [conversation lab guide](docs/CONVERSATION_LAB.md). Friend visits and developer **Walk over & talk** are included. Tiny-model dialogue quality remains experimental.
 

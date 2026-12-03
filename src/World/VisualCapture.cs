@@ -11,7 +11,7 @@ public partial class FrongletApp
         if(OS.GetCmdlineUserArgs().Contains("--vivi-before"))stage="vivi-before-2026-12-01";
         if(OS.GetCmdlineUserArgs().Contains("--vivi-after"))stage="vivi-after-2026-12-01";
         if(OS.GetCmdlineUserArgs().Contains("--vivi-p1"))stage="vivi-p1-2026-12-01";
-        if(OS.GetCmdlineUserArgs().Contains("--creation-ui-capture"))stage=OS.GetCmdlineUserArgs().Contains("--creation-before")?"creation-before-2026-12-02":"creation-after-2026-12-02";
+        if(OS.GetCmdlineUserArgs().Contains("--creation-ui-capture"))stage=OS.GetCmdlineUserArgs().Contains("--creation-before")?"creation-before-2026-12-02":"creation-after-2026-12-03";
         var size=DisplayServer.WindowGetSize();string folder=ProjectSettings.GlobalizePath($"res://reports/visuals/overhaul/{stage}-{size.X}x{size.Y}");Directory.CreateDirectory(folder);
         using var shot=GetViewport().GetTexture().GetImage();var error=shot.SavePng(Path.Combine(folder,name+".png"));if(error!=Error.Ok)throw new IOException(error.ToString());
         GD.Print("FRONGLET_CAPTURE "+Path.Combine(folder,name+".png"));

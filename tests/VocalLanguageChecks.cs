@@ -31,6 +31,19 @@ internal static class VocalLanguageChecks
         check(variants.Count==64,"64 distinct sound seeds produce 64 different original waveforms");
         short peak=0;for(int i=0;i<sound.Pcm.Length;i+=2)peak=(short)Math.Max(peak,Math.Abs((int)BitConverter.ToInt16(sound.Pcm,i)));
         check(peak>1000&&peak<short.MaxValue*.46&&sound.Pcm[0]==0&&sound.Pcm[^1]==0,"vocabulary audio has smooth silent boundaries and bounded non-clipping amplitude");
+        var plain=VoiceSynth.SynthesizeVocabulary(speaker,book.Encode("hello friend."));
+        var excited=VoiceSynth.SynthesizeVocabulary(speaker,book.Encode("hello friend!"));
+        var question=VoiceSynth.SynthesizeVocabulary(speaker,book.Encode("hello friend?"));
+        double Rms(byte[] pcm){double sum=0;for(int i=0;i<pcm.Length;i+=2){double v=BitConverter.ToInt16(pcm,i);sum+=v*v;}return Math.Sqrt(sum/(pcm.Length/2));}
+        check(Rms(excited.Pcm)/Rms(plain.Pcm) is >1.20 and <1.24,"exclamation sentences are measurably a little louder without normalizing away emphasis");
+        check(Segment(question,0).SequenceEqual(Segment(plain,0))&&!Segment(question,1).SequenceEqual(Segment(plain,1)),"question prosody changes the final word's pitch while preserving earlier word motifs");
+        var expressive=VoiceSynth.SynthesizeVocabulary(speaker,book.Encode("hello friend?"),soundVersion:"2.0");
+        check(!expressive.Pcm.SequenceEqual(question.Pcm)&&expressive.Pcm.SequenceEqual(VoiceSynth.SynthesizeVocabulary(speaker,book.Encode("hello friend?"),soundVersion:"2.0").Pcm),"Sound 2.0 adds deterministic articulation and melodic variations while Sound 1.0 remains selectable");
+        check(expressive.Words.Select(w=>(w.WordId,w.Seed)).SequenceEqual(question.Words.Select(w=>(w.WordId,w.Seed))),"switching sound systems preserves the saved word IDs and language seeds");
+        var advancedVariants=Enumerable.Range(1,64).Select(i=>Convert.ToHexString(System.Security.Cryptography.SHA256.HashData(VoiceSynth.SynthesizeWord(speaker,(uint)i,soundVersion:"2.0")))).ToHashSet();
+        check(advancedVariants.Count==64,"the expressive voice system retains 64 distinct seeded motifs");
+        var soundSettings=new WorldSettings{VoiceSoundVersion="2.0"};check(WorldSnapshots.Restore(WorldSnapshots.Capture(new SimulationWorld(soundSettings))).Settings.VoiceSoundVersion=="2.0","speech system selection persists in world snapshots");
+        Directory.CreateDirectory("work/creation-ui");File.WriteAllBytes("work/creation-ui/sound-1.0-neutral.wav",VoiceSynth.WaveFile(plain.Pcm));File.WriteAllBytes("work/creation-ui/sound-1.0-exclamation.wav",VoiceSynth.WaveFile(excited.Pcm));File.WriteAllBytes("work/creation-ui/sound-1.0-question.wav",VoiceSynth.WaveFile(question.Pcm));File.WriteAllBytes("work/creation-ui/sound-2.0-question.wav",VoiceSynth.WaveFile(expressive.Pcm));
         var world=new SimulationWorld(new(){Mode="mock",InitialPopulation=2,StartWithEgg=false});world.EncodeSpeech("hello friend");
         var profiles=new[]{new ModelProfile{RegistryId="ground-default",ApiModelId="mock-ground"},new ModelProfile{RegistryId="sun-default",ApiModelId="mock-sun"}};
         var library=new WorldLibrary(Path.GetFullPath(Path.Combine("work","vocabulary-"+Guid.NewGuid().ToString("N"))));var session=library.Create("Language",world.Settings,profiles);string id=session.Entry.Id;

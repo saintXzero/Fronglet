@@ -96,8 +96,8 @@ public sealed partial class SimulationWorld
     {
         foreach(var f in Creatures.Where(f=>!f.EconomyInitialized))
         {
-            f.Personality=Personality.FromIdentity(f.Id,Settings.Seed,Settings.PersonalityDefaults);
-            if(applyStartingNeeds){f.Hunger=Settings.StartingHunger;f.Energy=Settings.StartingEnergy;f.Health=Settings.StartingHealth;}
+            var defaults=Settings.DefaultsForType(f.Species);f.Personality=Personality.FromIdentity(f.Id,Settings.Seed,defaults.Personality);
+            if(applyStartingNeeds){f.Hunger=defaults.Hunger;f.Energy=defaults.Energy;f.Health=defaults.Health;}
             f.PersonalInventory=new(Settings.InventorySlots);if(ItemCatalog.IsTool(f.Tool))f.PersonalInventory.TryAdd(f.Tool,1);f.EconomyInitialized=true;
         }
     }

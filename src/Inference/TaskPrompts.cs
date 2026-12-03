@@ -81,6 +81,7 @@ public sealed partial class LocalInferenceProvider
         var intent=c.SocialIntent;var (speaker,heard)=LatestSpeech(c);
         var text=new StringBuilder($"You are {c.Name}. You are talking with {c.Nearby!.Name}, a different individual.\n");
         text.AppendLine("Private character notes, not dialogue:");
+        if(c.SpeechCharacterLimit>100)text.AppendLine("This is a first-meeting chat with no world observations or earlier shared history. Ground and Sun are both small walking creatures with paws, legs and ears; the type names do not mean rooted or floating. Ask about interests, feelings or plans. Do not invent scenery, possessions or an earlier exchange.");
         if(includeExtras&&intent is {Traits.Length:>0})text.AppendLine("Your traits: "+intent.Traits+".");
         string relationship=RelationshipContext(c);if(relationship.Length>0&&relationship is not("You have heard them speak." or "You have heard them before." or "No earlier conversation heard."))text.AppendLine(relationship);
         string goal=intent?.Goal??(heard.Length>0?"Answer their question or react to what they said.":"Introduce yourself or learn one thing about them.");
@@ -93,6 +94,8 @@ public sealed partial class LocalInferenceProvider
             text.AppendLine(emotion);
         }
         if(intent is {Needs.Length:>0})text.AppendLine(intent.Needs);
+        if(c.ActionOutcome.Length>0)text.AppendLine("Your actual recent action: "+c.ActionOutcome);
+        if(c.CanGatherFood&&Regex.IsMatch(heard,@"\b(food|hungry|eat|berries)\b",RegexOptions.IgnoreCase|RegexOptions.CultureInvariant))text.AppendLine("You can gather food and bring a portion back. Offer only if you want to; an explicit commitment can become a personal plan. Do not claim you have done it yet.");
         if(c.Concern is {} concern)text.AppendLine((concern.Direct?"You observed: ":"Someone reported, unverified: ")+FlattenEvidence(concern.Description));
         var lines=EvidenceLines(c).OrderByDescending(l=>plan?.Memory==EvidenceKey(l)).Take(evidenceCount).ToArray();
         if(lines.Length>0)
@@ -102,7 +105,7 @@ public sealed partial class LocalInferenceProvider
         }
         if(includeExtras&&lines.Length==0&&intent is {RelevantObservation.Length:>0}&&(heard.Length==0||!SimulationWorld.IsQuestion(heard))&&(c.Concern==null||!SimulationWorld.ContainsSpeechCopy(intent.RelevantObservation,c.Concern.Description)))text.AppendLine(intent.RelevantObservation);
         bool repetition=c.SocialNovelty.Contains("repeat",StringComparison.OrdinalIgnoreCase);
-        if(includeExtras)
+        if(includeExtras&&c.SpeechCharacterLimit<=100)
         {
             var prior=c.RecentOwnSpeech.Split(" | ",StringSplitOptions.RemoveEmptyEntries).TakeLast(repetition?2:1);
             string previous=string.Join(" | ",prior);
@@ -120,7 +123,7 @@ public sealed partial class LocalInferenceProvider
         text.AppendLine(profile.SocialPrompt);
         if(Regex.IsMatch(heard,@"\b(body|paws?|legs?|fly|flying|wings?|shell|fur|furry|ears?|eyes?|lens|lenses)\b",RegexOptions.IgnoreCase|RegexOptions.CultureInvariant))
             text.AppendLine("Body constraints (never recite): furry; two legs; paws; ears. Cannot fly. No shell.");
-        text.Append("Past events, possessions and shared experiences need evidence. New feelings, preferences and wishes are fine. Write your own complete reply, under 100 characters (roughly 12 words). Answer their actual question, then optionally ask a different follow-up. Their statements describe them; do not adopt or echo their words. Never narrate who said what. If you have no past experience, say so or express a wish instead of inventing one.");
+        text.Append("Past events, possessions and shared experiences need evidence. New feelings, preferences and wishes are fine. "+(c.SpeechCharacterLimit<=100?"Write your own complete reply, under 100 characters (roughly 12 words). ":"Aim for one to three short sentences, about 30–50 words. The reply has a 180-token budget including JSON. Finish your sentences. ")+"Answer their actual question, then optionally ask a different follow-up. Their statements describe them; do not adopt or echo their words. Never narrate who said what. If you have no past experience, say so or express a wish instead of inventing one.");
         return text.ToString();
     }
     private DecisionContext CompactPlanningContext(DecisionContext c)

@@ -23,7 +23,7 @@ public static class ModelRequestPolicy
                 // Some direct Qwen responses reproduce a supplied schema instead
                 // of instantiating it. State the same speech contract as typed
                 // fields; parsing still enforces the complete schema in C#.
-                contract="Exactly three fields: speech = a string containing your spoken reply ("+schema["properties"]?["speech"]?["minLength"]+" to 100 characters); leave = a boolean, allowed "+schema["properties"]?["leave"]?["enum"]?.ToJsonString()+"; to = a string, allowed "+schema["properties"]?["to"]?["enum"]?.ToJsonString()+". No additional fields.";
+                contract="Exactly three fields: speech = a string containing your spoken reply ("+schema["properties"]?["speech"]?["minLength"]+" to "+schema["properties"]?["speech"]?["maxLength"]+" characters); leave = a boolean, allowed "+schema["properties"]?["leave"]?["enum"]?.ToJsonString()+"; to = a string, allowed "+schema["properties"]?["to"]?["enum"]?.ToJsonString()+". No additional fields.";
             }
             request.Remove("response_format");
             if(request["messages"] is not JsonArray messages||messages.FirstOrDefault() is not JsonObject system)throw new InvalidDataException("Visible JSON prompt has no system instruction.");

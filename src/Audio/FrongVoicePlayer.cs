@@ -32,6 +32,7 @@ public partial class FrongVoicePlayer : Node
     public int MaxVoices { get => _maxVoices; set => _maxVoices = Math.Clamp(value, 1, 8); }
     /// <summary>Master creature-voice volume, 0–1. No OS mixer settings are changed.</summary>
     public float Volume { get => _volume; set => _volume = float.IsFinite(value) ? Math.Clamp(value, 0, 1) : 0; }
+    public string SoundVersion {get;set;}=VoiceSynth.SimpleSound;
     public int ActiveVoices => _players.Count(p => p.Playing);
     public int ActiveWorldAudibleVoices => Enumerable.Range(0,_players.Count).Count(i=>_playingKinds[i]!=VoiceKind.Preview&&_players[i].Playing&&!_players[i].StreamPaused);
     public int ActivePreviewVoices => Enumerable.Range(0,_players.Count).Count(i=>_playingKinds[i]==VoiceKind.Preview&&_players[i].Playing);
@@ -96,19 +97,20 @@ public partial class FrongVoicePlayer : Node
         _=SynthesizeAsync(creatureId,null,VoiceKind.Scream,position,Volatile.Read(ref _generation));
     }
 
-    public void TestVoice(Vector2 position,IReadOnlyList<VocalToken>? words=null)
+    public void TestVoice(Vector2 position,IReadOnlyList<VocalToken>? words=null,string? soundVersion=null)
     {
         if(_stopped||Volume<=0||Volatile.Read(ref _pending)>=8)return;
         const string text="Hello, friend! What have you found?";
         Interlocked.Increment(ref _pending);
-        _=SynthesizeAsync(Guid.Parse("9e279ea3-519a-4e6d-b5d4-eac304f88b17"),text,VoiceKind.Preview,position,Volatile.Read(ref _generation),(words??new VocalLanguage(0).Encode(text)).ToArray());
+        _=SynthesizeAsync(Guid.Parse("9e279ea3-519a-4e6d-b5d4-eac304f88b17"),text,VoiceKind.Preview,position,Volatile.Read(ref _generation),(words??new VocalLanguage(0).Encode(text)).ToArray(),soundVersion:soundVersion);
     }
 
-    private async Task SynthesizeAsync(Guid id, string? sentence,VoiceKind kind, Vector2 position, int generation,IReadOnlyList<VocalToken>? words=null,Guid? messageId=null)
+    private async Task SynthesizeAsync(Guid id, string? sentence,VoiceKind kind, Vector2 position, int generation,IReadOnlyList<VocalToken>? words=null,Guid? messageId=null,string? soundVersion=null)
     {
+        string version=soundVersion??SoundVersion;
         try
         {
-            byte[] pcm = await Task.Run(() => kind==VoiceKind.Scream?VoiceSynth.SynthesizeScream(id):words!=null?VoiceSynth.SynthesizeVocabulary(id,words).Pcm:VoiceSynth.Synthesize(id, sentence));
+            byte[] pcm = await Task.Run(() => kind==VoiceKind.Scream?VoiceSynth.SynthesizeScream(id):words!=null?VoiceSynth.SynthesizeVocabulary(id,words,soundVersion:version).Pcm:VoiceSynth.Synthesize(id, sentence));
             if (!_stopped && generation == Volatile.Read(ref _generation))
             {var voice=new ReadyVoice(pcm,position,generation,kind,messageId);if(kind==VoiceKind.Scream)_screams.Enqueue(voice);else if(kind==VoiceKind.Preview)_previews.Enqueue(voice);else _ready.Enqueue(voice);}
             else Interlocked.Decrement(ref _pending);

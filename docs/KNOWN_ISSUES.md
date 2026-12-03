@@ -1,6 +1,10 @@
 # Known issues and remaining work
 
-## Current v0.03.1 maintenance
+## Current v0.03.3 maintenance
+
+Creation tabs, separate type defaults, text-only previews, retained loading, personal summaries, finite food plans and sound versions are implemented. The three-sentence goal never rejects or trims replies. Small models can still invent scenery and misattribute summary details. Live autonomous food-plan adoption is not yet demonstrated; the planning backend currently supports the bounded food-sharing goal. See [v0.03.3 evidence](../reports/2026-12-03-v0033-creation-plans-sound.md).
+
+## Earlier v0.03.1 maintenance
 
 The new-game context-normalization failure is repaired and verified with real
 Bionic/LMS loads. Vivi's visual changes and save/UI regressions are verified;

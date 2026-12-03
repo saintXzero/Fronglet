@@ -33,12 +33,16 @@ public sealed record WorldSettings
     public bool Translation {get;init;}
     public int VoiceLimit {get;init;}=6;
     public float VoiceVolume {get;init;}=.85f;
+    public string VoiceSoundVersion {get;init;}="1.0";
     public bool ReducedMotion {get;init;}
     private PersonalityDefaults? _personalityDefaults;
     public PersonalityDefaults PersonalityDefaults {get=>_personalityDefaults??Fronglet.Simulation.PersonalityDefaults.Standard;init=>_personalityDefaults=value;}
     public float StartingHunger {get;init;}=30;
     public float StartingEnergy {get;init;}=80;
     public float StartingHealth {get;init;}=100;
+    public IReadOnlyDictionary<string,CreatureTypeDefaults>? CreatureDefaultsByType {get;init;}
+    public CreatureTypeDefaults DefaultsForType(string species)=>CreatureDefaultsByType?.GetValueOrDefault(species)??new(PersonalityDefaults,StartingHunger,StartingEnergy,StartingHealth);
+    public bool SameConfiguration(WorldSettings other)=>this with{CreatureDefaultsByType=null}==other with{CreatureDefaultsByType=null}&&(CreatureDefaultsByType??new Dictionary<string,CreatureTypeDefaults>()).OrderBy(p=>p.Key).SequenceEqual((other.CreatureDefaultsByType??new Dictionary<string,CreatureTypeDefaults>()).OrderBy(p=>p.Key));
     public bool DevMode {get;init;}
     public static WorldSettings Load(string path)
     {
@@ -48,7 +52,8 @@ public sealed record WorldSettings
     public void Validate()
     {
         var settings = this;
-        PersonalityDefaults.Validate();
+        if(VoiceSoundVersion is not("1.0" or "2.0"))throw new InvalidDataException("Invalid speech sound version.");
+        PersonalityDefaults.Validate();CreatureTypeDefaults.ValidateAll(CreatureDefaultsByType);
         Minds.Validate();
         if(!float.IsFinite(SettlementSpacing)||SettlementSpacing is <100 or >500||!float.IsFinite(SettlementRadius)||SettlementRadius is <80 or >320)throw new InvalidDataException("Invalid settlement spacing/radius.");
         if(!float.IsFinite(StartingHunger)||StartingHunger is <0 or >100||!float.IsFinite(StartingEnergy)||StartingEnergy is <0 or >100||!float.IsFinite(StartingHealth)||StartingHealth is <1 or >100)throw new InvalidDataException("Invalid starting creature values.");
@@ -241,7 +246,7 @@ public sealed partial class SimulationWorld
         var concern=creature.Perceptions.LastOrDefault(p=>p.Direct&&p.Severity>=.5f&&Time-p.Time<90);
         return new(creature.Id, Guid.NewGuid(), creature.Revision, creature.Hunger, creature.Energy, creature.Position, food?.Position, target,
             nearby == null ? null : new PerceivedFrong(nearby.Id, nearby.Name, nearby.Species), Time >= creature.NextSocialTime, nearby==null?creature.Memories.LastOrDefault()?.Text:creature.Memories.LastOrDefault(m=>m.OtherId==nearby.Id)?.Text, creature.ModelProfile, creature.Name, creature.Species,
-            session?.Phase=="talk", session==null?null:string.Join(" | ",heardLines.TakeLast(6).Select(l=>(Creatures.Find(f=>f.Id==l.SpeakerId)?.Name??"Someone")+": "+l.Text)), WorkAvailable(creature), IsNight,AwarenessSummary(creature,session?.Phase=="talk"),$"Greed {creature.Personality.Greed:0.0}; sociability {creature.Personality.Sociability:0.0}; curiosity {creature.Personality.Curiosity:0.0}; empathy {creature.Personality.Empathy:0.0}; trust {creature.Personality.Trust:0.0}; mood {creature.Mood:0}; fear {creature.Fear:0}; sadness {creature.Sadness:0}",GetEconomyOptions(creature).Take(6).ToArray(),EconomySummary(creature),nearbyGroup?.Id,ConversationFor(creature.Id)?.Id,session?.Participants.Where(id=>!session.Joining.Contains(id)).Select(id=>Creatures.First(f=>f.Id==id)).Select(f=>new PerceivedFrong(f.Id,f.Name,f.Species)).ToArray(),listening,concern,dossier,string.Join(" | ",creature.RecentOwnSpeech.TakeLast(3)),SocialNovelty(creature,nearby?.Id),creature.RetrievedMemories.ToArray(),nearby!=null&&(Settings.Minds.Planning=="important"&&concern!=null||Settings.Minds.Planning=="social"&&(concern!=null||latestOther!=null&&PersonalNoteKind(latestOther.Text)=="feelings"&&heardLines.Count(l=>PersonalNoteKind(l.Text)=="feelings")<=1||session!=null&&session.Lines.Count<=1)), $"{creature.Id}:{session?.Id}:{nearby?.Id}:{concern?.Id}:{(latestOther!=null&&PersonalNoteKind(latestOther.Text)=="feelings"?"feeling":"exchange")}",CanLeaveConversation:MayLeaveConversation(creature,nearby,session,latestOther),ConversationRevision:session?.TurnRevision??0,SocialIntent:socialIntent,SettlementOffers:session==null?GetSettlementOffers(creature):null,FriendToVisit:session==null?ChooseFriendVisit(creature):null);
+            session?.Phase=="talk", session==null?null:string.Join(" | ",heardLines.TakeLast(6).Select(l=>(Creatures.Find(f=>f.Id==l.SpeakerId)?.Name??"Someone")+": "+l.Text)), WorkAvailable(creature), IsNight,AwarenessSummary(creature,session?.Phase=="talk"),$"Greed {creature.Personality.Greed:0.0}; sociability {creature.Personality.Sociability:0.0}; curiosity {creature.Personality.Curiosity:0.0}; empathy {creature.Personality.Empathy:0.0}; trust {creature.Personality.Trust:0.0}; mood {creature.Mood:0}; fear {creature.Fear:0}; sadness {creature.Sadness:0}",GetEconomyOptions(creature).Take(6).ToArray(),EconomySummary(creature),nearbyGroup?.Id,ConversationFor(creature.Id)?.Id,session?.Participants.Where(id=>!session.Joining.Contains(id)).Select(id=>Creatures.First(f=>f.Id==id)).Select(f=>new PerceivedFrong(f.Id,f.Name,f.Species)).ToArray(),listening,concern,dossier,string.Join(" | ",creature.RecentOwnSpeech.TakeLast(3)),SocialNovelty(creature,nearby?.Id),creature.RetrievedMemories.ToArray(),nearby!=null&&(Settings.Minds.Planning=="important"&&concern!=null||Settings.Minds.Planning=="social"&&(concern!=null||latestOther!=null&&PersonalNoteKind(latestOther.Text)=="feelings"&&heardLines.Count(l=>PersonalNoteKind(l.Text)=="feelings")<=1||session!=null&&session.Lines.Count<=1)), $"{creature.Id}:{session?.Id}:{nearby?.Id}:{concern?.Id}:{(latestOther!=null&&PersonalNoteKind(latestOther.Text)=="feelings"?"feeling":"exchange")}",CanLeaveConversation:MayLeaveConversation(creature,nearby,session,latestOther),ConversationRevision:session?.TurnRevision??0,SocialIntent:socialIntent,SettlementOffers:session==null?GetSettlementOffers(creature):null,FriendToVisit:session==null?ChooseFriendVisit(creature):null,CanGatherFood:food?.Portions>=2,ActionOutcome:_plans.TryGetValue(creature.Id,out var plan)&&plan.Status=="completed"&&Time-plan.Created<240?plan.Note:"");
     }
     public sealed record CognitionDiagnostic(Guid ActorId,Guid RequestId,string Profile,string Outcome,DecisionTiming? Timing);
     private readonly Queue<CognitionDiagnostic> _cognitionDiagnostics=new();
@@ -267,6 +272,7 @@ public sealed partial class SimulationWorld
             {TraceCognition(response,"stale_conversation_turn");return false;}
         }
         TraceCognition(response,response.Error??"received");
+        if(response.Context.SummaryMode)return ApplyConversationReflection(f,response);
         if(response.Context.MeditationMode)return ApplyMeditation(f,response);
         if (response.Error != null) { f.LastIntent = "Cognition request failed: " + (response.ErrorDetail??response.Error) + ". Retrying later."; f.NextDecision = Time + 2;var session=Conversations.Find(c=>c.Contains(f.Id));if(session!=null)ConversationFailure(session,response.Error); return false; }
         var d = response.Decision;
@@ -343,6 +349,12 @@ public sealed partial class SimulationWorld
         foreach (var f in Creatures.OrderByDescending(f=>f.Hunger>80||f.Energy<20?3:ConversationReadySpeaker(f.Id)?2:1).ThenBy(f=>f.NextDecision))
         {
             if(f.IsDead || f.Held||f.DeathResponse!=null)continue;
+            if(_reflections.TryGetValue(f.Id,out var reflection)&&Time-reflection.Created>60)_reflections.Remove(f.Id);
+            if(f.PendingRequest==null&&_reflections.TryGetValue(f.Id,out reflection)&&f.Hunger<75&&f.Energy>25&&f.Bleeding<=0&&ConversationFor(f.Id)==null)
+            {
+                var review=CaptureConversationReflection(f,reflection);if(scheduler.TryEnqueue(review)){f.PendingRequest=review.RequestId;f.CognitionStage="queued";count++;}continue;
+            }
+            if(HasActivePlan(f.Id)&&f.Hunger<85&&f.Energy>20&&f.Bleeding<=0)continue;
             if(f.PendingRequest==null&&ShouldMeditate(f))
             {
                 var review=CaptureMeditation(f);if(scheduler.TryEnqueue(review)){f.PendingRequest=review.RequestId;f.Action="meditate";f.NextMeditation=Time+Settings.Minds.MeditationInterval;f.Route.Clear();f.Velocity=Vector2.Zero;f.FaceTarget=null;f.LastIntent="Sitting down to review my needs, memories and relationships. This reserves two inference permits.";count++;}continue;
@@ -403,6 +415,7 @@ public sealed partial class SimulationWorld
             if (f.Action == "speak" && Time >= f.ActionUntil) Finish(f);
             if(f.ConversationPartnerId!=null)continue;
             if(StepDeathResponse(f,dt))continue;
+            if(StepPersonalPlan(f,dt))continue;
             if(StepFriendVisit(f,dt))continue;
             if(StepSettlement(f,dt))continue;
             if(StepWork(f,dt))continue;

@@ -5,7 +5,8 @@ namespace Fronglet.Inference;
 
 public sealed record ChatPreviewParticipant(Guid Id,string Name,string Species,string Profile,Personality Personality);
 public sealed record ChatPreviewMessage(int Number,ChatPreviewParticipant Speaker,string Text,bool Accepted,string? Error=null,Guid? Recipient=null);
-public sealed record ChatPreviewResult(int Accepted,int Attempts,bool Mock,long? InputTokens,long? OutputTokens);
+public sealed record ChatPreviewSummary(ChatPreviewParticipant Speaker,string Text,string? Error=null);
+public sealed record ChatPreviewResult(int Accepted,int Attempts,bool Mock,long? InputTokens,long? OutputTokens,IReadOnlyList<ChatPreviewSummary>? Summaries=null);
 internal sealed class ConversationPreviewRuntime
 {
     internal Func<FileStream> Acquire {get;init;}=BackendWorkloadLock.Acquire;
@@ -20,7 +21,27 @@ public sealed class ConversationPreviewSession
 {
     private readonly ConversationPreviewRuntime _runtime;
     private readonly SemaphoreSlim _cleanupGate=new(1,1);
-    private FileStream? _lease;private CognitionScheduler? _scheduler;private bool _prepared,_running;
+    private FileStream? _lease;private CognitionScheduler? _scheduler;private bool _prepared,_running,_cleanupFailed;private ModelProfile[]? _loadedProfiles;
+    public bool ModelsLoaded=>_prepared&&!_cleanupFailed;
+    public bool NeedsCleanup=>_cleanupFailed;
+    public static bool SameModels(ModelProfile[] a,ModelProfile[] b)=>a.Select(p=>(p.RegistryId,p.ApiModelId,p.Endpoint,p.ContextLength,p.RequestedBackendParallel)).SequenceEqual(b.Select(p=>(p.RegistryId,p.ApiModelId,p.Endpoint,p.ContextLength,p.RequestedBackendParallel)));
+    public bool MatchesModels(ModelProfile[] profiles)=>_loadedProfiles!=null&&SameModels(_loadedProfiles,profiles);
+    public async Task LoadAsync(ModelProfile[] profiles,IProgress<ModelLoadProgress>? progress,CancellationToken token)
+    {
+        if(_running||_cleanupFailed)throw new InvalidOperationException("Finish the current operation or retry cleanup first.");
+        profiles=ModelConfigurationStore.NormalizeAndValidate(profiles);_running=true;
+        try{await PrepareAsync(profiles,progress,token).ConfigureAwait(false);if(_runtime.Provider(profiles) is LocalInferenceProvider local)await local.ValidateAsync(token).ConfigureAwait(false);}
+        catch{await CleanupAsync().ConfigureAwait(false);throw;}
+        finally{_running=false;}
+    }
+    private async Task PrepareAsync(ModelProfile[] profiles,IProgress<ModelLoadProgress>? progress,CancellationToken token)
+    {
+        token.ThrowIfCancellationRequested();if(ModelsLoaded&&MatchesModels(profiles))return;
+        if(CleanupPending)await CleanupAsync().ConfigureAwait(false);
+        _lease=_runtime.Acquire();_prepared=true;
+        using var deadline=new CancellationTokenSource(TimeSpan.FromMinutes(3));
+        await _runtime.Prepare(profiles,progress,deadline.Token).ConfigureAwait(false);_loadedProfiles=profiles.ToArray();token.ThrowIfCancellationRequested();
+    }
     public bool CleanupPending=>_lease!=null||_scheduler!=null||_prepared;
     public ConversationPreviewSession():this(new ConversationPreviewRuntime()){}
     internal ConversationPreviewSession(ConversationPreviewRuntime runtime)=>_runtime=runtime;
@@ -35,7 +56,7 @@ public sealed class ConversationPreviewSession
             int type=i%2;if(used[type]>=profiles[type].MaxFrongs)type=1-type;
             var profile=profiles[type];string species=profile.RegistryId=="ground-default"?"ground":"sun";
             var id=new Guid(SHA256.HashData(Encoding.UTF8.GetBytes($"fronglet-chat-preview:{settings.Seed}:{i}")).AsSpan(0,16));
-            result.Add(new(id,(species=="ground"?"Ground ":"Sun ")+(++used[type]),species,profile.RegistryId,Personality.FromIdentity(id,settings.Seed,settings.PersonalityDefaults)));
+            result.Add(new(id,(species=="ground"?"Ground ":"Sun ")+(++used[type]),species,profile.RegistryId,Personality.FromIdentity(id,settings.Seed,settings.DefaultsForType(species).Personality)));
         }
         return result.ToArray();
     }
@@ -44,23 +65,18 @@ public sealed class ConversationPreviewSession
         var words=new List<string>();foreach(var item in new[]{(p.Greed,"possessive"),(p.Generosity,"generous"),(p.Empathy,"empathetic"),(p.Trust,"trusting"),(p.Ambition,"ambitious"),(p.Curiosity,"curious"),(p.Sociability,"sociable"),(p.Fearfulness,"easily frightened")})if(item.Item1>=.65f)words.Add(item.Item2);
         if(p.Sociability<.35f)words.Add("reserved");if(p.Trust<.35f)words.Add("cautious with strangers");return string.Join(", ",words);
     }
-    public async Task<ChatPreviewResult> RunAsync(WorldSettings settings,ModelProfile[] profiles,int participants,int messages,Func<ChatPreviewMessage,CancellationToken,Task> display,IProgress<ModelLoadProgress>? progress,CancellationToken token)
+    public async Task<ChatPreviewResult> RunAsync(WorldSettings settings,ModelProfile[] profiles,int participants,int messages,Func<ChatPreviewMessage,CancellationToken,Task> display,IProgress<ModelLoadProgress>? progress,CancellationToken token,bool keepLoaded=false)
     {
-        if(_running||CleanupPending)throw new InvalidOperationException("Finish the current preview cleanup first.");
+        if(_running||_cleanupFailed)throw new InvalidOperationException("Finish the current preview cleanup first.");
         profiles=ModelConfigurationStore.NormalizeAndValidate(profiles);var speakers=Participants(settings,profiles,participants);
         if(messages is <1 or >40)throw new ArgumentOutOfRangeException(nameof(messages));
-        _running=true;LocalInferenceProvider? local=null;int accepted=0,attempts=0;
+        _running=true;LocalInferenceProvider? local=null;int accepted=0,attempts=0;bool complete=false;
         try
         {
-            token.ThrowIfCancellationRequested();bool mock=settings.Mode=="mock";
+            token.ThrowIfCancellationRequested();bool mock=settings.Mode=="mock";if(mock&&CleanupPending)await CleanupAsync().ConfigureAwait(false);
             if(!mock)
             {
-                _lease=_runtime.Acquire();_prepared=true;
-                // Let an admitted model load obtain its ownership receipt before
-                // honoring Stop. Aborting the CLI mid-load can leave an ambiguous
-                // instance that cannot safely be claimed or unloaded.
-                using var prepareDeadline=new CancellationTokenSource(TimeSpan.FromMinutes(3));
-                await _runtime.Prepare(profiles,progress,prepareDeadline.Token).ConfigureAwait(false);token.ThrowIfCancellationRequested();
+                await PrepareAsync(profiles,progress,token).ConfigureAwait(false);
             }
             IInferenceProvider provider=mock?new MockInferenceProvider():_runtime.Provider(profiles);local=provider as LocalInferenceProvider;
             if(local!=null)await local.ValidateAsync(token).ConfigureAwait(false);
@@ -70,14 +86,18 @@ public sealed class ConversationPreviewSession
             {
                 token.ThrowIfCancellationRequested();var actor=speakers[current];var latest=history.LastOrDefault(l=>l.Who.Id!=actor.Id);
                 var other=latest.Who??speakers[(current+1)%speakers.Length];
-                var context=new DecisionContext(actor.Id,Guid.NewGuid(),0,settings.StartingHunger,settings.StartingEnergy,default,null,default,
+                var profile=profiles.Single(p=>p.RegistryId==actor.Profile);var needs=settings.DefaultsForType(actor.Species);
+                int historyBudget=Math.Max(400,(profile.ContextLength-profile.MaxOutputTokens-(profile.EnableThinking?profile.ReasoningTokenBudget:0)-800)*2);
+                var recent=new List<(ChatPreviewParticipant Who,string Text)>();int used=0;
+                foreach(var line in history.AsEnumerable().Reverse().Take(6)){if(recent.Count>0&&used+line.Text.Length>historyBudget)break;recent.Insert(0,line);used+=line.Text.Length+line.Who.Name.Length+4;}
+                var context=new DecisionContext(actor.Id,Guid.NewGuid(),0,needs.Hunger,needs.Energy,default,null,default,
                     Nearby:new(other.Id,other.Name,other.Species),ModelProfile:actor.Profile,Name:actor.Name,Species:actor.Species,ConversationMode:true,
-                    ConversationMessage:history.Count==0?null:string.Join(" | ",history.TakeLast(6).Select(l=>l.Who.Name+": "+l.Text)),
+                    ConversationMessage:history.Count==0?null:string.Join(" | ",recent.Select(l=>l.Who.Name+": "+l.Text)),
                     ConversationSessionId:session,GroupMembers:speakers.Select(p=>new PerceivedFrong(p.Id,p.Name,p.Species)).ToArray(),
                     RecentOwnSpeech:string.Join(" | ",history.Where(l=>l.Who.Id==actor.Id).TakeLast(3).Select(l=>l.Text)),
                     PlanSocialTurn:settings.Minds.Planning=="social"&&lastTurn[actor.Id]<0,PlanningKey:session+":"+actor.Id,
-                    CanLeaveConversation:turn>=speakers.Length||settings.StartingHunger>80||settings.StartingEnergy<20,
-                    SocialIntent:new(latest.Who==null?"Ask about one of their interests, feelings or plans.":"Answer or react to the latest message before asking a related follow-up.",latest.Who==null?"":latest.Who.Name+": "+latest.Text,Traits(actor.Personality),"","",settings.StartingHunger>70?"You are hungry.":settings.StartingEnergy<25?"You are tired.":""));
+                    CanLeaveConversation:turn>=speakers.Length||needs.Hunger>80||needs.Energy<20,
+                    SocialIntent:new(latest.Who==null?"Ask about one of their interests, feelings or plans.":"Answer or react to the latest message before asking a related follow-up.",latest.Who==null?"":latest.Who.Name+": "+latest.Text,Traits(actor.Personality),"","",needs.Hunger>70?"You are hungry.":needs.Energy<25?"You are tired.":""),SpeechCharacterLimit:Math.Clamp(Math.Min(profile.MaxOutputTokens,SpeechLimits.OutputTokens)*8,100,SpeechLimits.OutputTokens*8));
                 progress?.Report(new("Conversation",profiles.First(p=>p.RegistryId==actor.Profile).ApiModelId,actor.Name+" is preparing a reply…"));
                 if(!_scheduler.TryEnqueue(context))throw new InvalidOperationException("Preview admission is unavailable.");
                 DecisionResult? result;while(!_scheduler.TryTake(out result))await Task.Delay(20,token).ConfigureAwait(false);
@@ -93,9 +113,21 @@ public sealed class ConversationPreviewSession
                 var next=turn-lastTurn[waiting[0].Id]>=speakers.Length*2?waiting[0]:speakers.FirstOrDefault(p=>p.Id==result.Decision.RecipientId&&p.Id!=actor.Id)??waiting[0];
                 current=Array.IndexOf(speakers,next);
             }
-            return new(accepted,attempts,mock,local?.InputTokens,local?.TotalOutputTokens);
+            var summaries=new List<ChatPreviewSummary>();
+            if(history.Count>0)foreach(var speaker in speakers)
+            {
+                token.ThrowIfCancellationRequested();var profile=profiles.Single(p=>p.RegistryId==speaker.Profile);
+                int characters=Math.Max(400,(profile.ContextLength-profile.MaxOutputTokens-(profile.EnableThinking?profile.ReasoningTokenBudget:0)-700)*2);
+                var lines=new List<string>();int size=0;foreach(var line in history.AsEnumerable().Reverse()){string text=(line.Who.Id==speaker.Id?"Me":line.Who.Name)+": "+line.Text;if(size+text.Length>characters)break;lines.Insert(0,text);size+=text.Length+1;}
+                var c=new DecisionContext(speaker.Id,Guid.NewGuid(),0,0,100,default,null,default,ModelProfile:speaker.Profile,Name:speaker.Name,ReviewContext:"Delivered transcript (earlier turns may be omitted):\n"+string.Join("\n",lines),ReviewGoals:["remember"],SummaryMode:true);
+                progress?.Report(new("Summary",profile.ApiModelId,speaker.Name+" is remembering the conversation…"));
+                if(!_scheduler.TryEnqueue(c))throw new InvalidOperationException("Summary admission unavailable.");
+                DecisionResult? result;while(!_scheduler.TryTake(out result))await Task.Delay(20,token).ConfigureAwait(false);
+                summaries.Add(new(speaker,result?.Decision.ReflectionSummary??"",result?.ErrorDetail??result?.Error));
+            }
+            complete=true;return new(accepted,attempts,mock,local?.InputTokens,local?.TotalOutputTokens,summaries);
         }
-        finally{try{await CleanupAsync().ConfigureAwait(false);}finally{_running=false;}}
+        finally{try{if(_scheduler!=null){await _scheduler.DrainAsync(_runtime.DrainTimeout).ConfigureAwait(false);_scheduler=null;}if(!keepLoaded||!complete||token.IsCancellationRequested)await CleanupAsync().ConfigureAwait(false);}catch{_cleanupFailed=true;throw;}finally{_running=false;}}
     }
     public async Task CleanupAsync()
     {
@@ -104,8 +136,9 @@ public sealed class ConversationPreviewSession
         {
             if(_scheduler!=null){await _scheduler.DrainAsync(_runtime.DrainTimeout).ConfigureAwait(false);_scheduler=null;}
             if(_prepared){using var deadline=new CancellationTokenSource(TimeSpan.FromSeconds(45));await _runtime.Release(deadline.Token).ConfigureAwait(false);_prepared=false;}
-            _lease?.Dispose();_lease=null;
+            _lease?.Dispose();_lease=null;_loadedProfiles=null;_cleanupFailed=false;
         }
+        catch{_cleanupFailed=true;throw;}
         finally{_cleanupGate.Release();}
     }
 }

@@ -17,7 +17,7 @@ public sealed partial class LocalInferenceProvider
             throw new ModelResponseException("InvalidSpeech","speech","The response copies the other speaker's sentence.",repairable:true);
         // Concrete prompt/template artefacts only. Ordinary words such as trust,
         // names and memory remain valid. No claim of semantic hallucination detection.
-        if(DossierSpeech.IsMatch(speech)||speech.Contains("\"}",StringComparison.Ordinal)||speech.Contains("<think>",StringComparison.OrdinalIgnoreCase)||speech.Contains("</think>",StringComparison.OrdinalIgnoreCase)||speech.Contains("<|",StringComparison.Ordinal)||speech.Contains("|>",StringComparison.Ordinal)||speech.StartsWith("{",StringComparison.Ordinal)||speech.StartsWith("```",StringComparison.Ordinal)||speech.Contains('\n')||speech.Contains('\r'))
+        if(DossierSpeech.IsMatch(speech)||speech.Contains("\"}",StringComparison.Ordinal)||speech.Contains("<think>",StringComparison.OrdinalIgnoreCase)||speech.Contains("</think>",StringComparison.OrdinalIgnoreCase)||speech.Contains("<|",StringComparison.Ordinal)||speech.Contains("|>",StringComparison.Ordinal)||speech.StartsWith("{",StringComparison.Ordinal)||speech.StartsWith("```",StringComparison.Ordinal)||(context.SpeechCharacterLimit<=100&&(speech.Contains('\n')||speech.Contains('\r'))))
             throw new ModelResponseException("InvalidSpeech","speech","Visible speech contains prompt scaffolding or template delimiters.");
         foreach(string name in people.Select(p=>p.Name).Append(context.Name).Where(n=>!string.IsNullOrWhiteSpace(n)).Distinct(StringComparer.OrdinalIgnoreCase))
         {

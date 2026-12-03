@@ -16,6 +16,7 @@ internal static class CodaReviewChecks
         }
         Task Sync(Action action){action();return Task.CompletedTask;}
         await Run("CreationPreview",()=>CreationPreviewChecks.RunAsync(Check));
+        await Run("PersonalPlans",()=>PersonalPlanChecks.RunAsync(Check));
         await Run("Gameplay",()=>Sync(()=>GameplayChecks.Run(Check)));
         await Run("P5Settlement",()=>Sync(()=>P5SettlementChecks.Run(Check)));
         await Run("P5AcceptanceReview",()=>Sync(()=>P5AcceptanceReview.Run(Check)));

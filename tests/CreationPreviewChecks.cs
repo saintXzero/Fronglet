@@ -12,6 +12,11 @@ internal static class CreationPreviewChecks
         var speakers=ConversationPreviewSession.Participants(settings,profiles,3);
         check(speakers.Length==3&&speakers.Select(p=>p.Id).Distinct().Count()==3&&speakers.All(p=>p.Personality.Curiosity==.823f),"chat-only speakers use the selected personality distribution without creating world entities");
         check(speakers.SequenceEqual(ConversationPreviewSession.Participants(settings,profiles,3)),"speaker identity, voice seed and sampled traits repeat for the same draft seed");
+        var typed=settings with{CreatureDefaultsByType=new Dictionary<string,CreatureTypeDefaults>{["ground"]=new(new(){Curiosity=.12f,Variation=0},71,60,90),["sun"]=new(new(){Curiosity=.94f,Variation=0},12,80,100),["future_type"]=new(new(){Curiosity=.6f,Variation=0})}};
+        var typedSpeakers=ConversationPreviewSession.Participants(typed,profiles,2);
+        check(typedSpeakers[0].Personality.Curiosity==.12f&&typedSpeakers[1].Personality.Curiosity==.94f,"separate type defaults sample independently and retain extensible type keys");
+        var typedStore=new WorldCreationSetupStore(Path.Combine(root,"typed"));typedStore.Save(new(Guid.NewGuid(),0,"Types",typed,profiles));
+        check(typedStore.List().Single().Settings.SameConfiguration(typed),"all type defaults roundtrip through saved world setups");
         bool rejected=false;try{ConversationPreviewSession.Participants(settings,profiles,5);}catch(InvalidDataException){rejected=true;}check(rejected,"preview participant limits respect selected per-type caps");
         var provider=new PreviewProvider();int prepared=0,released=0;ModelProfile[]? received=null;
         var runtime=new ConversationPreviewRuntime{Acquire=()=>BackendWorkloadLock.AcquireAt(Path.Combine(root,"lock")),Prepare=(p,_,_)=>{prepared++;received=p;return Task.CompletedTask;},Provider=_=>provider,Release=_=>{released++;return Task.CompletedTask;}};
@@ -56,6 +61,15 @@ internal static class CreationPreviewChecks
             stuckProvider.Done.SetResult();await stuckSession.CleanupAsync();check(!stuckSession.CleanupPending&&prematureRelease==1,"delayed generation completion permits verified cleanup retry");
         }
 
+        int loadBefore=prepared,releaseBefore=released;var retained=new ConversationPreviewSession(runtime);
+        await retained.LoadAsync(profiles,null,default);
+        var retainedResult=await retained.RunAsync(settings,profiles,2,2,(_,_)=>Task.CompletedTask,null,default,keepLoaded:true);
+        await retained.RunAsync(settings,profiles.Select(p=>p with{Temperature=.31f}).ToArray(),2,1,(_,_)=>Task.CompletedTask,null,default,keepLoaded:true);
+        check(prepared==loadBefore+1&&released==releaseBefore&&retained.ModelsLoaded&&!retained.NeedsCleanup,"manual model loading retains weights across tests and sampling edits");
+        check(retainedResult.Summaries is{Count:2}&&retainedResult.Summaries.All(s=>s.Text.Length>0&&s.Error==null),"each preview speaker receives its own attributed summary after the delivered conversation");
+        var changed=profiles.Select(p=>p with{ApiModelId=p.ApiModelId+"-changed"}).ToArray();await retained.LoadAsync(changed,null,default);
+        check(prepared==loadBefore+2&&released==releaseBefore+1&&retained.MatchesModels(changed),"changing the selected model releases the previous lifecycle before loading the new one");
+        await retained.CleanupAsync();check(released==releaseBefore+2&&!retained.CleanupPending,"exiting a manually loaded preview releases all its owned resources");
         var store=new WorldCreationSetupStore(Path.Combine(root,"setups"));var id=Guid.NewGuid();
         var saved=store.Save(new(id,0,"My setup",settings,profiles));var loaded=store.List().Single();
         check(loaded.Settings==settings&&loaded.Profiles.SequenceEqual(ModelConfigurationStore.NormalizeAndValidate(profiles))&&loaded.Name=="My setup","world setup roundtrip includes map, needs, personalities, cognition and exact model profiles");
@@ -74,6 +88,7 @@ internal static class CreationPreviewChecks
         public readonly List<DecisionContext> Contexts=[];public int Peak;private int _active;
         public async Task<Decision> DecideAsync(DecisionContext c,CancellationToken token)
         {
+            if(c.SummaryMode)return new("reflect",default,"Remembering",ReflectionSummary:"My companion shared an interest, and I want to learn more.",ReflectionGoal:"remember");
             Peak=Math.Max(Peak,Interlocked.Increment(ref _active));Contexts.Add(c);
             try{await Task.Delay(5,token);return new("speak",default,"fixture",Message:"A different reply for this turn number "+Contexts.Count+".");}
             finally{Interlocked.Decrement(ref _active);}

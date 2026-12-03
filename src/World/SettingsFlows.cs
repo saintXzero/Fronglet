@@ -8,7 +8,7 @@ public partial class FrongletApp
 {
     private WorldSettings _defaults=null!;
     private ModelProfile[] _defaultProfiles=[];
-    private static SettingsDraft PreferencesFor(WorldSettings s)=>new(s.SimulationSpeed,s.DayLengthSeconds,s.PopulationCap,s.AutosaveEnabled,s.AutosaveIntervalSeconds,s.ZoomSensitivity,s.ObservationSensitivity,s.Translation,s.VoiceLimit,s.VoiceVolume,s.ReducedMotion,s.DevMode,s.PersonalityDefaults,s.StartingHunger,s.StartingEnergy,s.StartingHealth);
+    private static SettingsDraft PreferencesFor(WorldSettings s)=>new(s.SimulationSpeed,s.DayLengthSeconds,s.PopulationCap,s.AutosaveEnabled,s.AutosaveIntervalSeconds,s.ZoomSensitivity,s.ObservationSensitivity,s.Translation,s.VoiceLimit,s.VoiceVolume,s.ReducedMotion,s.DevMode,s.PersonalityDefaults,s.StartingHunger,s.StartingEnergy,s.StartingHealth,s.CreatureDefaultsByType,s.VoiceSoundVersion);
     private SettingsWindow? _settingsWindow;
     private bool HasPauseChild=>_entry!=null&&GetChildren().OfType<Window>().Any(w=>w.Visible&&!w.IsQueuedForDeletion());
     private void AttachSettingsChild(Window window)
@@ -37,7 +37,7 @@ public partial class FrongletApp
     {
         if(MenuOperationBusy)throw new InvalidOperationException("Finish the current operation first.");_interfaceBusy=true;try{
         draft.Validate();var previous=_entry==null?_defaults:_settings;
-        var next=previous with{SimulationSpeed=draft.Speed,DayLengthSeconds=draft.DayLengthSeconds,PopulationCap=draft.PopulationCap,InitialPopulation=Math.Min(draft.PopulationCap,previous.InitialPopulation),AutosaveEnabled=draft.AutosaveEnabled,AutosaveIntervalSeconds=draft.AutosaveIntervalSeconds,ZoomSensitivity=draft.ZoomSensitivity,ObservationSensitivity=draft.ObservationSensitivity,Translation=draft.Translation,VoiceLimit=draft.VoiceLimit,VoiceVolume=draft.VoiceVolume,ReducedMotion=draft.ReducedMotion,DevMode=draft.DevMode,PersonalityDefaults=draft.PersonalityDefaults??previous.PersonalityDefaults,StartingHunger=draft.StartingHunger,StartingEnergy=draft.StartingEnergy,StartingHealth=draft.StartingHealth};next.Validate();
+        var next=previous with{SimulationSpeed=draft.Speed,DayLengthSeconds=draft.DayLengthSeconds,PopulationCap=draft.PopulationCap,InitialPopulation=Math.Min(draft.PopulationCap,previous.InitialPopulation),AutosaveEnabled=draft.AutosaveEnabled,AutosaveIntervalSeconds=draft.AutosaveIntervalSeconds,ZoomSensitivity=draft.ZoomSensitivity,ObservationSensitivity=draft.ObservationSensitivity,Translation=draft.Translation,VoiceLimit=draft.VoiceLimit,VoiceVolume=draft.VoiceVolume,ReducedMotion=draft.ReducedMotion,DevMode=draft.DevMode,PersonalityDefaults=draft.PersonalityDefaults??previous.PersonalityDefaults,StartingHunger=draft.StartingHunger,StartingEnergy=draft.StartingEnergy,StartingHealth=draft.StartingHealth,CreatureDefaultsByType=draft.CreatureDefaultsByType,VoiceSoundVersion=draft.VoiceSoundVersion};next.Validate();
         if(_entry!=null){_world.UpdatePreferences(next);_settings=next;ApplyPresentationPreferences();if(!await SaveCurrentAsync()){_world.UpdatePreferences(previous);_settings=previous;ApplyPresentationPreferences();throw new IOException("Could not save world preferences; previous values restored.");}}
         else
         {
@@ -46,7 +46,7 @@ public partial class FrongletApp
         }finally{_interfaceBusy=false;}
     }
     private void ApplyPresentationPreferences()
-    {_speed=_settings.SimulationSpeed;_translation=_settings.Translation;_voices.Volume=_smoke?0:_settings.VoiceVolume;_voices.MaxVoices=_settings.VoiceLimit;if(_view!=null){_view.TranslationEnabled=_translation;_view.ReducedMotion=_settings.ReducedMotion;}}
+    {_speed=_settings.SimulationSpeed;_translation=_settings.Translation;_voices.Volume=_smoke?0:_settings.VoiceVolume;_voices.MaxVoices=_settings.VoiceLimit;_voices.SoundVersion=_settings.VoiceSoundVersion;if(_view!=null){_view.TranslationEnabled=_translation;_view.ReducedMotion=_settings.ReducedMotion;}}
     private void ShowDefaultModels()
     {
         if(MenuOperationBusy)return;var editor=new ModelSettingsWindow();AttachSettingsChild(editor);editor.Initialize(_defaultProfiles,profiles=>{var validated=ModelConfigurationStore.NormalizeAndValidate(profiles);ModelConfigurationStore.Save(_p6FixtureRoot!=null?Path.Combine(_p6FixtureRoot,"config"):ProjectSettings.GlobalizePath("res://config"),validated);_defaultProfiles=validated;if(IsInstanceValid(_settingsWindow))_settingsWindow!.UpdateModelProfiles(validated);_hub.UpdateDefaults(_defaults,_defaultProfiles);return Task.CompletedTask;},_lifetime.Token,validateOnSave:false);GameUi.Popup(editor,new(900,690));
