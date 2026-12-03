@@ -17,6 +17,7 @@ public partial class FrongletApp
         void Until(Func<bool> done,string label){for(int i=0;i<4000&&!done();i++)w.Step(.05f);InteractionAssert(done(),label);}
         async Task Inspect(string name,string status,string phase,string quantities)
         {
+            await P6Until(()=>!IsInstanceValid(_boot)||!_boot!.IsVisibleInTree(),"Loading transition still covers the Planning inspector.",5);
             var actor=w.Creatures.Single(f=>f.Id==donor);
             _selected=donor;_view.Selected=donor;_selectedBuilding=null;_view.SelectedBuilding=null;_inspectorTab="planning";RebuildInspector();
             _camera.Position=PixelWorld.ToScreen(new(actor.Position.X,actor.Position.Y));_camera.ResetSmoothing();_targetZoom=1.6f;_camera.Zoom=Vector2.One*_targetZoom;

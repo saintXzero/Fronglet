@@ -1,3 +1,11 @@
+# Candidate: Coda 2 integration locally checked; model behavior remains open
+
+2026-12-04. On `feat/state-and-living-hall`, not master/release. 989 core checks, 36 suites / 867 assertions, full Godot checks, both native Planning sizes and 102 copied save databases passed. Exact patch tree verified; all190 owner files unchanged.
+
+Live results do not meet semantic/adoption acceptance: candidate17/18 versus control18/18 fixed replies accepted, cost per accepted reply higher; five hall-provisioning offers, zero selections in the bounded unforced run. [Full local acceptance report](2026-12-04-coda2-integration-acceptance.md). **No release bump; master remains v0.03.5.**
+
+---
+
 # v0.03.5 — shorter dialogue context and bounded repetition checks
 
 2026-12-03. Shorter attributed prompts, answer-first turns, optional speech variety, bounded long-copy/identity repair and complete gameplay replies. Final fixed-input measurements: **21.7% fewer input tokens / 20.4% fewer total tokens** across 24 probes per builder on Ground 0.5B and Sun 2B, Thinking off. Generic agreement, invented details and semantic repetition still occur; natural conversation remains partial.

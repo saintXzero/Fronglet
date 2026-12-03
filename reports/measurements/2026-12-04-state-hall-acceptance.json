@@ -1,0 +1,65 @@
+{
+  "date": "2026-12-04",
+  "models": [
+    "qwen2.5-0.5b-instruct",
+    "qwen3.5-2b"
+  ],
+  "context": 2048,
+  "configuredOutput": 120,
+  "thinking": false,
+  "planning": "off",
+  "matchedDialogue": [
+    {
+      "builder": "v0.03.5-builders-current-transport",
+      "matchedProbes": 18,
+      "accepted": 18,
+      "promptTokens": 6092,
+      "outputTokens": 459,
+      "totalTokens": 6551,
+      "httpAttempts": 18,
+      "tokensPerAccepted": 363.94444444444446,
+      "planningRequests": 0
+    },
+    {
+      "builder": "state-aware-candidate",
+      "matchedProbes": 18,
+      "accepted": 17,
+      "promptTokens": 5834,
+      "outputTokens": 472,
+      "totalTokens": 6306,
+      "httpAttempts": 18,
+      "tokensPerAccepted": 370.94117647058823,
+      "planningRequests": 0
+    }
+  ],
+  "hallTrial": {
+    "trialWallSeconds": 120.0577091,
+    "simulatedSeconds": 96.75000144168735,
+    "offered": 5,
+    "selected": 0,
+    "accepted": 0,
+    "results": 92,
+    "adoption": false,
+    "initial": 2,
+    "final": 0,
+    "consumed": 2.000001449137926,
+    "produced": 0,
+    "unexplainedFoodDelta": -1.4491379261016846e-06,
+    "conserved": true,
+    "usage": {
+      "Completed": 92,
+      "Failed": 0,
+      "HttpRequests": 92,
+      "DiscoveryRequests": 96,
+      "Retries": 0,
+      "SocialPlanRequests": 0,
+      "ReportedInputTokens": 13417,
+      "OutputTokens": 1187,
+      "InputTokens": 13417,
+      "TotalOutputTokens": 1187,
+      "ReasoningTokens": 0,
+      "VisibleOutputTokens": 1187
+    }
+  },
+  "scope": "Staged exact-profile tests; no general semantic, latency or capacity improvement established. Raw prompts/context traces remain private."
+}
