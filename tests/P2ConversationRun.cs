@@ -96,10 +96,10 @@ internal static class P2ConversationRun
         if(conversationLab)ConversationLabReport.Write(path);
         Console.WriteLine("Conversation evaluation saved privately to "+path);
     }
-    internal static SimulationWorld MakeWorld(string planning,string scenario)
+    internal static SimulationWorld MakeWorld(string planning,string scenario,int? firstSpeaker=null)
     {
         var world=new SimulationWorld(new(){InitialPopulation=scenario=="group"?3:2,PopulationCap=scenario=="group"?3:2,Mode="real",Minds=new(){Planning=planning,InferencePermits=2},StartingHunger=0,StartingEnergy=90});world.Props.Clear();world.Foods.Clear();
-        int first=scenario is "preference" or "followup"?1:0;var a=world.Creatures[first];var b=world.Creatures[1-first];
+        int first=firstSpeaker??(scenario is "preference" or "followup"?1:0);var a=world.Creatures[first];var b=world.Creatures[1-first];
         for(int i=0;i<world.Creatures.Count;i++){var f=world.Creatures[i];f.Position=f.PreviousPosition=f.Target=world.FindLand(new(760+i*36,490));f.NextDecision=1000;f.Personality=new(.4f,.7f,.8f,.6f,.5f,.8f,.8f);}
         a.FaceTarget=b.Position;var opening=world.Capture(a);a.PendingRequest=opening.RequestId;
         string speech=scenario switch{"introduction"=>"My name is "+a.Name+". What is your name?","preference"=>"I enjoy fishing by the pond.","feeling"=>"I feel lonely when nobody plays with me.","followup"=>"I want to make a fishing rod.","repeated-topic"=>"Is the clearing safe?",_=>"What would you like to learn about me?"};

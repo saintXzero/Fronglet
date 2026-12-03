@@ -5,6 +5,9 @@ using Fronglet.Simulation;
 using Fronglet.Persistence;
 using Fronglet.Audio;
 
+if(args.Length==4&&args[0]=="--state-dialogue-eval"){await StateHallEvaluation.DialogueAsync(args[1],args[2],int.Parse(args[3]));return;}
+if(args.Length==5&&args[0]=="--living-hall-live"){await StateHallEvaluation.HallAsync(args[1],args[2],int.Parse(args[3]),int.Parse(args[4]));return;}
+
 if(args.Length==5&&args[0]=="--dialogue-efficiency-free"){await P2ConversationRun.RunAsync(args[1],args[2],"off",true,true,int.Parse(args[3]),args[4],true);return;}
 if(args.Length==3&&args[0]=="--dialogue-efficiency"){await DialogueEfficiencyRun.RunAsync(args[1],args[2]);return;}
 if(args.Length==3&&args[0]=="--conversation-lab-export"){ConversationLabReport.ExportProfiles(args[1],args[2]);return;}
