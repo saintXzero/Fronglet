@@ -6,8 +6,10 @@ public sealed partial class SimulationWorld
 {
     public List<ConversationInvitation> WaitingConversations {get;}=[];
     public int ActiveTalkers=>Conversations.Sum(c=>c.Participants.Count);
+    private bool HasCommittedPhysicalGoal(Guid id)=>HasActivePlan(id)||HasActiveHallProvision(id)||_settlementGoals.ContainsKey(id);
     private bool AdmitOrQueueConversation(Frong first,Frong second,string opening)
     {
+        if(HasCommittedPhysicalGoal(first.Id)||HasCommittedPhysicalGoal(second.Id))return false;
         if(ActiveTalkers+2<=Settings.Minds.ActiveTalkers){BeginConversation(first,second,opening);return true;}
         if(WaitingConversations.Any(c=>c.FirstId==first.Id||c.SecondId==first.Id||c.FirstId==second.Id||c.SecondId==second.Id))return false;
         WaitingConversations.Add(new(Guid.NewGuid(),first.Id,second.Id,opening,Time,Time+45));first.Action="wait";first.LastIntent="Waiting for room to talk; I can keep taking care of myself.";first.NextSocialTime=Time+5;SaveRevision++;return true;
@@ -22,7 +24,7 @@ public sealed partial class SimulationWorld
             if(ActiveTalkers+2>Settings.Minds.ActiveTalkers)break;
             // Invitations preserve interest, not a right to teleport or interrupt work.
             if(!CanSee(first!,second!.Position)&&!CanHear(first!,second!.Position))continue;
-            if(IsWorkingAction(first!.Action)||IsWorkingAction(second!.Action))continue;
+            if(IsWorkingAction(first!.Action)||IsWorkingAction(second!.Action)||HasCommittedPhysicalGoal(first.Id)||HasCommittedPhysicalGoal(second.Id)||_friendVisits.ContainsKey(first.Id)||_friendVisits.ContainsKey(second.Id))continue;
             WaitingConversations.Remove(invite);BeginConversation(first,second,invite.Opening);SaveRevision++;
         }
     }

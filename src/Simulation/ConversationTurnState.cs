@@ -37,9 +37,11 @@ public sealed partial class SimulationWorld
             var own=self.SocialEpisodes.LastOrDefault(e=>e.SpeakerId==self.Id&&PersonalNoteKind(e.Text)==kind);
             if(own!=null)facts.Add(new(self.Id,own.Id,kind,own.Text));
         }
-        else if(kind!=null&&peer!=null&&(state.RetrievalNeed is ConversationRetrievalNeed.AnswerPartner or ConversationRetrievalNeed.ContinueTopic)&&self.Acquaintances.TryGetValue(peer.Id,out var known))
+        else if(kind!=null&&(state.RetrievalNeed is ConversationRetrievalNeed.AnswerPartner or ConversationRetrievalNeed.ContinueTopic))
         {
-            var note=known.Notes.LastOrDefault(n=>n.Kind==kind);if(note!=null)facts.Add(new(peer.Id,note.MessageId,kind,note.Text));
+            Guid? source=state.RetrievalNeed==ConversationRetrievalNeed.AnswerPartner?state.QuestionerId:peer?.Id;
+            if(source is {} id&&self.Acquaintances.TryGetValue(id,out var known))
+            {var note=known.Notes.LastOrDefault(n=>n.Kind==kind);if(note!=null)facts.Add(new(id,note.MessageId,kind,note.Text));}
         }
         return state with{Facts=facts};
     }
@@ -53,6 +55,11 @@ public sealed partial class SimulationWorld
         {
             var own=heard.LastOrDefault(l=>l.SpeakerId==actorId&&l.Id!=null&&PersonalNoteKind(l.Text)==kind);
             if(own!=null)facts.Add(new(actorId,own.Id!.Value,kind,own.Text));
+        }
+        else if(kind!=null&&state.RetrievalNeed==ConversationRetrievalNeed.AnswerPartner&&state.QuestionerId is {} questioner)
+        {
+            var report=heard.LastOrDefault(l=>l.SpeakerId==questioner&&l.Id!=null&&PersonalNoteKind(l.Text)==kind);
+            if(report!=null)facts.Add(new(questioner,report.Id!.Value,kind,report.Text));
         }
         return state with{Facts=facts};
     }

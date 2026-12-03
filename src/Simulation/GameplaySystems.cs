@@ -71,6 +71,9 @@ public sealed partial class SimulationWorld
         var victim=Creatures.Find(f=>f.Id==creatureId && !f.IsDead && !f.Held);
         if(victim==null)return false;
         EndConversationFor(victim.Id,"ended when I was hurt");ReleaseSettlementGoal(victim,false);victim.ActiveTreeId=null;victim.WorkProgress=0;
+        _friendVisits.Remove(victim.Id);
+        if(HasActiveHallProvision(victim.Id))UpdateHallProvision(victim,_hallProvisions[victim.Id] with{Status="paused",Note="Food delivery paused after injury."});
+        if(HasActivePlan(victim.Id))StopPlan(victim,_plans[victim.Id],"Food promise interrupted by injury.");
         victim.Health=Math.Max(0,victim.Health-28);victim.Bleeding=Math.Min(12,victim.Bleeding+3.5f);
         victim.PendingRequest=null;victim.Revision++;victim.Route.Clear();victim.Action="wait";victim.Velocity=Vector2.Zero;
         victim.LastIntent="I was stabbed. I am bleeding and afraid.";
@@ -160,12 +163,11 @@ public sealed partial class SimulationWorld
     public bool AssignWorker(Guid buildingId,Guid creatureId,string role)
     {
         var building=Buildings.Find(b=>b.Id==buildingId && b.Kind is "workshop" or "restaurant");var f=Creatures.Find(c=>c.Id==creatureId && !c.IsDead && !c.Held);
-        if(building==null || f==null || !building.WorkerIds.Contains(f.Id)&&building.WorkerIds.Count>=(building.Kind=="workshop"?2:3))return false;
+        if(building==null || f==null || HasActivePlan(f.Id)||HasActiveHallProvision(f.Id)||_friendVisits.ContainsKey(f.Id)||f.DeathResponse!=null|| !building.WorkerIds.Contains(f.Id)&&building.WorkerIds.Count>=(building.Kind=="workshop"?2:3))return false;
         role=role.ToLowerInvariant();
         if(building.Kind=="workshop") {if(role is not ("craft" or "crafter" or "worker"))return false;role="craft";}
         else {if(role=="fisher_cook" || role=="worker")role="both";if(role is not ("fisher" or "cook" or "both"))return false;}
         _failedWorkRoutes.Remove(f.Id);_blockedWork.Remove(f.Id);
-        CancelHallProvision(f.Id,"I started another job.");
         EndConversationFor(f.Id,"ended because I started work");ReleaseSettlementGoal(f,false);
         foreach(var old in Buildings)old.WorkerIds.Remove(f.Id);
         building.WorkerIds.Add(f.Id);f.WorkplaceId=building.Id;f.WorkRole=role;f.WorkProgress=0;f.PendingRequest=null;f.Revision++;f.Route.Clear();
@@ -196,7 +198,7 @@ public sealed partial class SimulationWorld
     }
     private bool TryStartWork(Frong f)
     {
-        if(f.IsDead || f.Held || f.ConversationPartnerId!=null || (IsNight && f.HomeId!=null))return false;
+        if(f.IsDead || f.Held || HasCommittedPhysicalGoal(f.Id)||_friendVisits.ContainsKey(f.Id)||f.DeathResponse!=null||f.ConversationPartnerId!=null || (IsNight && f.HomeId!=null))return false;
         var assigned=Buildings.Find(b=>b.Id==f.WorkplaceId);
         if(assigned==null)
         {

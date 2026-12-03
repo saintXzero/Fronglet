@@ -60,6 +60,9 @@ public sealed partial class SimulationWorld
         if(away.LengthSquared()<1)away=Vector2.UnitX;
         var target=FindLand(f.Position+Vector2.Normalize(away)*(20+f.Personality.Fearfulness*25));
         f.DeathResponse=new(belief.SubjectId,witnessed?"panic":"seek",Time+(witnessed?1.2+f.Personality.Fearfulness*1.8:0),Time+24,target.X,target.Y);
+        _friendVisits.Remove(f.Id);
+        if(HasActiveHallProvision(f.Id))UpdateHallProvision(f,_hallProvisions[f.Id] with{Status="paused",Note="Food delivery paused to respond to a death."});
+        if(HasActivePlan(f.Id)){var plan=_plans[f.Id];UpdatePlan(f,plan with{Status="paused",Note=plan.Given==1?"I already delivered the promised portion. Follow-up paused to respond to a death.":"Promise paused to respond to a death."});}
         ReleaseSettlementGoal(f,false);f.ActiveTreeId=null;f.WorkProgress=0;f.Action=witnessed?"panic":"investigate";f.LastIntent=witnessed?"Startled by a death. Getting away, then warning anyone within hearing.":"Checking an unconfirmed report. I need to see evidence myself.";
     }
     private void WarnOfDeath(Frong speaker,PersonBelief belief)

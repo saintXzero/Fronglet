@@ -35,7 +35,8 @@ public sealed partial class LocalInferenceProvider
             if(line.Name==c.Name)messages.Add(new{role="assistant",content=JsonSerializer.Serialize(new{speech=line.Text,leave=false,to="all"})});
             else messages.Add(new{role="user",content=line.Name+" said "+QuoteSpeech(line.Text)});
         var state=c.TurnState;
-        string earlier=state is{QuestionId:not null,ResponseAttempted:false}&&state.QuestionText!=heard?"\nEarlier question: "+QuoteSpeech(state.QuestionText):"";
+        string? questioner=(c.GroupMembers??[]).FirstOrDefault(p=>p.Id==state?.QuestionerId)?.Name;
+        string earlier=state is{QuestionId:not null,ResponseAttempted:false}&&(state.QuestionText!=heard||questioner!=null&&questioner!=speaker)?"\nEarlier question from "+(questioner??"a participant")+": "+QuoteSpeech(state.QuestionText):"";
         messages.Add(new{role="user",content=(heard.Length>0?speaker+" just said "+QuoteSpeech(heard):"Begin the conversation.")+earlier+"\nReply as "+c.Name+" now."+NextTurnTask(c,heard)+repair});
         return messages.ToArray();
     }

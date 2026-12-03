@@ -21,6 +21,9 @@ internal static class PromiseOutcomeChecks
         check(copy.PlanFor(actor.Id)!.Given==1&&copy.PlanFor(actor.Id)!.Status=="completed"&&copy.Creatures[1].PersonalInventory.Count("berries")==1,"fulfilled promise survives reload without repeating its material transfer");
         var speaking=Fixture();actor=speaking.Creatures[0];peer=speaking.Creatures[1];speaking.Step(.05f);var admitted=speaking.PlanFor(actor.Id)!;
         check(admitted.FollowupState=="admitted"&&admitted.FollowupConversationId==speaking.Conversations.Single().Id,"promise follow-up admission is recorded separately from actual speech delivery");
+        var abandoned=WorldSnapshots.Restore(WorldSnapshots.Capture(speaking));abandoned.LeaveConversation(actor.Id);
+        var closed=WorldSnapshots.Restore(WorldSnapshots.Capture(abandoned)).PlanFor(actor.Id)!;
+        check(closed.Status=="completed"&&closed.Given==1&&closed.FollowupState=="unavailable","an admitted but unheard follow-up closes truthfully without undoing delivery, including on reload");
         var session=speaking.Conversations.Single();
         for(int i=0;i<3&&speaking.PlanFor(actor.Id)!.FollowupState!="spoken";i++)
         {

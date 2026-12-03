@@ -43,6 +43,14 @@ internal static class ConversationStateChecks
         var preview=SimulationWorld.BuildPreviewTurnState(sid,self,p,[ownChat,heardQuestion]);
         check(preview.Facts.Single().SpeakerId==self&&preview.Facts.Single().MessageId==ownChat.Id,"text-only preview derives provenance from accepted chat lines without a disposable world");
 
+        var report=new ConversationLine(p,"I prefer berries.",0,self,Guid.NewGuid(),all,"delivered");
+        var ask=new ConversationLine(p,"Do you remember my favorite food?",1,self,Guid.NewGuid(),all,"delivered");
+        var detail=new ConversationLine(third,"I prefer apples.",2,self,Guid.NewGuid(),all,"delivered");
+        var pending=heardQuestion with{Delivery="pending",Id=Guid.NewGuid()};var interrupted=pending with{Delivery="interrupted",Id=Guid.NewGuid()};
+        var group=SimulationWorld.BuildPreviewTurnState(sid,self,third,[report,ask,detail,pending,interrupted]);
+        check(group.QuestionId==ask.Id&&group.Facts.Single().MessageId==report.Id&&group.Facts.Single().SpeakerId==p,"a newer third-party preference and undelivered questions do not replace the actual questioner's attributed evidence");
+        check(world.RetrieveSocialMemory(actor,Guid.NewGuid(),partnerQuestion.QuestionText,true,partnerQuestion).First().Text.Contains("self-reported: I enjoy fishing"),"retrieval follows the actual questioner even when latest speaker differs");
+
         var profiles=new[]{"ground-default","sun-default"}.Select(id=>new ModelProfile{RegistryId=id,ApiModelId="fixture",Endpoint="http://fixture/v1",ContextLength=8192,SystemPrompt="EXACT OWNER SYSTEM",SocialPrompt="EXACT OWNER SOCIAL"}).ToArray();
         using var transport=new Transport();using var http=new HttpClient(transport);
         var candidate=new LocalInferenceProvider(profiles,http);await candidate.DecideAsync(c with{PlanSocialTurn=true,PlanningKey="ordinary"},default);

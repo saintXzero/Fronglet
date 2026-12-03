@@ -43,6 +43,10 @@ internal static class HallProvisioningChecks
         check(restored.HallProvisionFor(id)?.Phase=="gather"&&Until(restored,()=>restored.HallProvisionFor(id)?.Phase=="return"),"Living Hall reload before gathering resumes travel and finite collection");
         var carried=WorldSnapshots.Capture(restored);var carrying=WorldSnapshots.Restore(carried);
         check(Until(carrying,()=>carrying.HallProvisionFor(id)?.Status=="completed")&&carrying.Buildings.Single().Stock.GetValueOrDefault("mushroom")==2,"Living Hall reload after gathering deposits its owned portions once");
+        var conflict=WorldSnapshots.Restore(carried);var donor=conflict.Creatures[0];var friend=conflict.Creatures[1];
+        conflict.UpdatePreferences(conflict.Settings with{DevMode=true});
+        check(!conflict.RequestFriendVisit(donor.Id,friend.Id,true)&&!conflict.RequestFriendVisit(donor.Id,friend.Id,false)&&WorldSnapshots.Restore(WorldSnapshots.Capture(conflict)).HallProvisionFor(donor.Id)?.Status=="active","ordinary and developer friend visits cannot replace a committed hall delivery or corrupt its save");
+        check(conflict.Stab(donor.Id)&&conflict.HallProvisionFor(donor.Id)?.Status=="paused"&&WorldSnapshots.Restore(WorldSnapshots.Capture(conflict)).HallProvisionFor(donor.Id)?.Status=="paused"&&donor.PersonalInventory.Count("mushroom")==2,"injury pauses delivery before the next tick and preserves an immediately reloadable save");
         var done=WorldSnapshots.Capture(carrying);var again=WorldSnapshots.Restore(done);for(int i=0;i<50;i++)again.Step(.05f);
         check(again.HallProvisionFor(id)?.Deposited==2&&again.Buildings.Single().Stock.GetValueOrDefault("mushroom")==2&&FoodTotal(again)==2,"Living Hall completed reload cannot duplicate collection or deposit");
         var legacy=WorldSnapshots.Capture(Fixture()) with{HallProvisions=null};check(WorldSnapshots.Restore(legacy).CaptureHallProvisions().Count==0,"older v3 saves without hall tasks load without inventing goals");

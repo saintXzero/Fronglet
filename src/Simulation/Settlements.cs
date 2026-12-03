@@ -129,7 +129,7 @@ public sealed partial class SimulationWorld
         var halls=Buildings.Where(b=>b.Kind=="town_hall"&&CanSee(f,b.Center)&&Reachable(f.Position,b.Center)).OrderByDescending(b=>SettlementUtility(f,b)).Take(3).ToArray();
         if(f.Hunger>35&&halls.FirstOrDefault(b=>b.Stock.Any(kv=>ItemCatalog.IsFood(kv.Key)&&kv.Value>0)) is {} meal)
             offers.Add(new("eat_hall",meal.Id,0,0,"Eat from the nearby hall's finite food store"));
-        if(HasActivePlan(f.Id)||HasActiveHallProvision(f.Id))return f.Hunger>=85?offers:[];
+        if(HasActivePlan(f.Id)||HasActiveHallProvision(f.Id)||_friendVisits.ContainsKey(f.Id))return f.Hunger>=85?offers:[];
         if(HallProvisionOffer(f,halls) is {} provisioning)offers.Add(provisioning);
         if(!HealthyForConstruction(f))return offers;
         if(f.HomeId==null&&halls.FirstOrDefault(b=>b.SleepingSlots.Any(id=>id==null)) is {} home)
@@ -151,7 +151,7 @@ public sealed partial class SimulationWorld
     {
         if(f.IsDead||f.Held||f.ConversationPartnerId!=null||f.DeathResponse!=null||f.LifeStage!="adult"||_settlementGoals.ContainsKey(f.Id))return false;
         bool urgentMeal=offer.Action=="eat_hall"&&f.Hunger>=85;
-        if((HasActivePlan(f.Id)||HasActiveHallProvision(f.Id))&&!urgentMeal)return false;
+        if((HasActivePlan(f.Id)||HasActiveHallProvision(f.Id)||_friendVisits.ContainsKey(f.Id))&&!urgentMeal)return false;
         if(offer.Action=="provision_hall")return StartHallProvision(f,offer);
         if(offer.Action!="eat_hall"&&!HealthyForConstruction(f))return false;
         var hall=Buildings.Find(b=>b.Id==offer.TargetId&&b.Kind=="town_hall");
@@ -178,6 +178,7 @@ public sealed partial class SimulationWorld
         }
         if(urgentMeal)
         {
+            _friendVisits.Remove(f.Id);
             CancelHallProvision(f.Id,"I stopped the delivery to eat from the hall for my own urgent hunger. My carried food stays mine.");
             if(_plans.TryGetValue(f.Id,out var promise)&&promise.Status is "active" or "paused")StopPlan(f,promise,"I needed the hall's food for my own urgent hunger.");
         }

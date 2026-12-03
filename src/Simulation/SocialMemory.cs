@@ -27,7 +27,9 @@ public sealed partial class SimulationWorld
     }
     public IReadOnlyList<RetrievedMemory> RetrieveSocialMemory(Frong self,Guid? peer,string query,bool conversation=false,ConversationTurnState? turnState=null)
     {
-        var terms=MemoryTerms(query);string queryTopic=SocialTopic(query);
+        string purpose=turnState is{QuestionId:not null,ResponseAttempted:false}&&turnState.QuestionText.Length>0?turnState.QuestionText:query;
+        if(turnState is{RetrievalNeed:ConversationRetrievalNeed.AnswerPartner,QuestionerId:not null})peer=turnState.QuestionerId;
+        var terms=MemoryTerms(purpose);string queryTopic=SocialTopic(purpose);
         string? requested=RequestedNoteKind(turnState is{QuestionId:not null,ResponseAttempted:false}?turnState.QuestionText:query);
         bool answerSelf=turnState?.RetrievalNeed==ConversationRetrievalNeed.AnswerSelf;
         var known=peer.HasValue?self.Acquaintances.GetValueOrDefault(peer.Value):null;
@@ -54,7 +56,7 @@ public sealed partial class SimulationWorld
                 // A question about YOU must not turn a partner's preference into
                 // the actor's identity. Earlier own quotations stay attributed.
                 if(answerSelf&&requested!=null&&kind==requested)score+=e.Source==3?12:-14;
-                else if(turnState.RetrievalNeed==ConversationRetrievalNeed.AnswerPartner&&requested!=null&&kind==requested&&e.Source==0)score+=5;
+                else if(turnState.RetrievalNeed==ConversationRetrievalNeed.AnswerPartner&&requested!=null&&kind==requested)score+=e.OtherId==peer&&(e.Source is 0 or 1)?8:-12;
                 else if(turnState.RetrievalNeed==ConversationRetrievalNeed.ContinueTopic&&kind!=null&&kind==requested)score+=3;
                 if(turnState.RetrievalNeed==ConversationRetrievalNeed.None&&relevance<.35f)score=-1;
                 if(answerSelf&&requested!=null&&kind!=requested&&relevance<.35f)score=-1;

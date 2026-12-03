@@ -73,6 +73,13 @@ public sealed partial class SimulationWorld
         if(!_plans.TryGetValue(line.SpeakerId,out var plan)||plan.Given!=1||plan.FollowupConversationId!=session.Id||plan.FollowupState!="admitted"||!line.WasHeardBy(plan.RecipientId))return;
         var self=Creatures.Find(f=>f.Id==line.SpeakerId);if(self!=null)UpdatePlan(self,plan with{FollowupState="spoken",Note=plan.Note+" My companion heard my follow-up."});
     }
+    private void ClosePromiseFollowups(ConversationState session,Guid? departing=null)
+    {
+        foreach(var plan in _plans.Values.Where(p=>p.FollowupConversationId==session.Id&&p.FollowupState=="admitted"&&(!departing.HasValue||p.ActorId==departing||p.RecipientId==departing)).ToArray())
+        {
+            var actor=Creatures.Find(f=>f.Id==plan.ActorId);if(actor!=null)UpdatePlan(actor,plan with{FollowupState="unavailable",Note=plan.Note+" Follow-up ended before my companion heard me."});
+        }
+    }
     private bool StepPersonalPlan(Frong self,float dt)
     {
         if(!_plans.TryGetValue(self.Id,out var plan)||plan.Status is not("active" or "paused"))return false;
@@ -80,8 +87,8 @@ public sealed partial class SimulationWorld
         var peer=Creatures.Find(f=>f.Id==plan.RecipientId);bool seen=peer!=null&&CanSee(self,peer.Position);
         if(Time>plan.Deadline||peer==null||seen&&peer.IsDead){StopPlan(self,plan,seen&&peer?.IsDead==true?"I saw that my companion died.":"I could not finish this promise in time.");return false;}
         if(self.Held||self.Bleeding>0||self.DeathResponse!=null||self.Hunger>=85||self.Energy<=20||self.Action=="sleep"&&self.Energy<70||self.PendingRequest!=null||ConversationFor(self.Id)!=null)
-        {if(plan.Status!="paused")UpdatePlan(self,plan with{Status="paused",Note="Promise paused for safety, care or an ongoing conversation."});if(self.Action=="plan")Finish(self);return false;}
-        if(plan.Status=="paused")UpdatePlan(self,plan=plan with{Status="active",Note="Returning to my food promise."});
+        {if(plan.Status!="paused")UpdatePlan(self,plan with{Status="paused",Note=plan.Given==1?"I already delivered the promised portion. Follow-up paused for safety or care.":"Promise paused for safety, care or an ongoing conversation."});if(self.Action=="plan")Finish(self);return false;}
+        if(plan.Status=="paused")UpdatePlan(self,plan=plan with{Status="active",Note=plan.Given>0?"Food delivered; seeking a follow-up conversation.":"Returning to my food promise."});
         self.Action="plan";self.NextDecision=Time+1;
         if(plan.Phase=="gather")
         {
@@ -117,7 +124,7 @@ public sealed partial class SimulationWorld
         }
         if(plan.Phase=="talk")
         {
-            if(seen&&peer!=null&&!peer.Held&&!peer.IsDead&&ConversationFor(peer.Id)==null&&!IsWorkingAction(peer.Action)&&peer.DeathResponse==null&&peer.Hunger<85&&peer.Energy>15&&ActiveTalkers+2<=Settings.Minds.ActiveTalkers)
+            if(seen&&peer!=null&&!peer.Held&&!peer.IsDead&&ConversationFor(peer.Id)==null&&!HasCommittedPhysicalGoal(peer.Id)&&!_friendVisits.ContainsKey(peer.Id)&&!IsWorkingAction(peer.Action)&&peer.DeathResponse==null&&peer.Hunger<85&&peer.Energy>15&&ActiveTalkers+2<=Settings.Minds.ActiveTalkers)
             {
                 UpdatePlan(self,plan=plan with{FollowupState="requested"});self.Action="wait";self.NextSocialTime=Time;BeginConversation(self,peer,"");
                 var meeting=ConversationFor(self.Id);

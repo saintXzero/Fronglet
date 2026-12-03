@@ -8,7 +8,7 @@ public sealed partial class SimulationWorld
     private readonly Dictionary<Guid,FriendVisit> _friendVisits=[];
     internal FriendVisitOffer? ChooseFriendVisit(Frong self)
     {
-        if(Time<self.NextSocialTime||self.Hunger>=65||self.Energy<=35||ConversationFor(self.Id)!=null)return null;
+        if(HasActivePlan(self.Id)||HasActiveHallProvision(self.Id)||_settlementGoals.ContainsKey(self.Id)||Time<self.NextSocialTime||self.Hunger>=65||self.Energy<=35||ConversationFor(self.Id)!=null)return null;
         var known=self.Beliefs.Values.Where(b=>b.Status=="alive"&&Time-b.LearnedAt<=300&&self.Relationships.GetValueOrDefault(b.SubjectId,40)>=60)
             .OrderByDescending(b=>self.Relationships.GetValueOrDefault(b.SubjectId,40)+self.Personality.Sociability*20-Vector2.Distance(self.Position,new(b.X,b.Y))*.08f);
         foreach(var belief in known)
@@ -22,7 +22,7 @@ public sealed partial class SimulationWorld
     public bool RequestFriendVisit(Guid actorId,Guid friendId,bool developer=false)
     {
         var actor=Creatures.Find(f=>f.Id==actorId);var friend=Creatures.Find(f=>f.Id==friendId);
-        if(actor==null||friend==null||actor==friend||actor.IsDead||actor.Held||actor.DeathResponse!=null||actor.Hunger>=75||actor.Energy<=25||!developer&&ConversationFor(actorId)!=null||developer&&!Settings.DevMode)return false;
+        if(actor==null||friend==null||actor==friend||actor.IsDead||actor.Held||actor.DeathResponse!=null||HasActivePlan(actorId)||HasActiveHallProvision(actorId)||actor.Hunger>=75||actor.Energy<=25||!developer&&ConversationFor(actorId)!=null||developer&&!Settings.DevMode)return false;
         Vector2 at;
         if(developer){if(friend.IsDead||friend.Held)return false;at=friend.Position;}
         else
@@ -51,7 +51,7 @@ public sealed partial class SimulationWorld
         {
             var group=ConversationFor(friend.Id,false);
             if(group!=null&&JoinConversation(actor.Id,group.Id)){_friendVisits.Remove(actor.Id);return true;}
-            if(group==null&&!IsWorkingAction(friend.Action)&&friend.DeathResponse==null&&friend.Hunger<85&&friend.Energy>15&&ActiveTalkers+2<=Settings.Minds.ActiveTalkers)
+            if(group==null&&!HasCommittedPhysicalGoal(friend.Id)&&(!_friendVisits.TryGetValue(friend.Id,out var otherVisit)||otherVisit.FriendId==actor.Id)&&!IsWorkingAction(friend.Action)&&friend.DeathResponse==null&&friend.Hunger<85&&friend.Energy>15&&ActiveTalkers+2<=Settings.Minds.ActiveTalkers)
             {_friendVisits.Remove(actor.Id);BeginConversation(actor,friend,"");return true;}
         }
         MoveTo(actor,at,dt);return true;
