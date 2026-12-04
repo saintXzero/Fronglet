@@ -1,0 +1,1476 @@
+{
+  "sourceBaseline": "26f81ddcbc9f809ef4172c730403d25d85885be4",
+  "reviewBase": "075064f8deb1678c207d62d0e562c6cca3865fe9",
+  "canonicalGameplayMerged": false,
+  "reviewTrees": {
+    "dialogue-only": {
+      "tree": "5aa3e54bee1c25e2aa4c8156a0e4039ac10c0a3b",
+      "head": "8c6e1d8225ee25c04ce625fd14b938e379617b01"
+    },
+    "diagnostics-only": {
+      "tree": "e234d4a8e98541a044d08a891b3b90f7938f8a6f",
+      "head": "13aea27ce943ed32e9fe4504a121ed91ae1688ef"
+    },
+    "combined": {
+      "tree": "13ea9daea2549a4de208337c98fde6367b57da35",
+      "head": "7d86d2d5f239c1d0a28eccc8afe8b8345dd6a3c8"
+    }
+  },
+  "dialogue": {
+    "previous-combined": {
+      "dialogue": {
+        "file": "previous-combined-dialogue.jsonl",
+        "rows": 303,
+        "kinds": {
+          "configuration": 1,
+          "frozen_dialogue_fixture": 20,
+          "effective_backend": 40,
+          "turn_context": 66,
+          "http_attempt": 68,
+          "turn_result": 66,
+          "session_result": 40,
+          "cleanup": 1,
+          "inventory_after": 1
+        },
+        "all_usage": {
+          "attempts": 68,
+          "dispatched": 68,
+          "dispatch_unknown": 0,
+          "stages": {
+            "speech": 68
+          },
+          "outcomes": {
+            "validated": 64,
+            "InvalidSpeech": 4
+          },
+          "retry_attempts": 2,
+          "InputTokens": {
+            "reported_sum": 25209,
+            "reported_attempts": 68,
+            "unknown_attempts": 0
+          },
+          "OutputTokens": {
+            "reported_sum": 2389,
+            "reported_attempts": 68,
+            "unknown_attempts": 0
+          },
+          "ReasoningTokens": {
+            "reported_sum": 0,
+            "reported_attempts": 68,
+            "unknown_attempts": 0
+          },
+          "CachedInputTokens": {
+            "reported_sum": null,
+            "reported_attempts": 0,
+            "unknown_attempts": 68
+          },
+          "http_ms_median": 204.4938
+        },
+        "dialogue_arms": {
+          "state-aware-candidate/fixed": {
+            "turns": 18,
+            "accepted": 14,
+            "reported_total_tokens": 7569,
+            "tokens_per_accepted": 540.6428571428571,
+            "wall_ms_median": 292.903,
+            "attempts": 20,
+            "dispatched": 20,
+            "dispatch_unknown": 0,
+            "stages": {
+              "speech": 20
+            },
+            "outcomes": {
+              "InvalidSpeech": 4,
+              "validated": 16
+            },
+            "retry_attempts": 2,
+            "InputTokens": {
+              "reported_sum": 6854,
+              "reported_attempts": 20,
+              "unknown_attempts": 0
+            },
+            "OutputTokens": {
+              "reported_sum": 715,
+              "reported_attempts": 20,
+              "unknown_attempts": 0
+            },
+            "ReasoningTokens": {
+              "reported_sum": 0,
+              "reported_attempts": 20,
+              "unknown_attempts": 0
+            },
+            "CachedInputTokens": {
+              "reported_sum": null,
+              "reported_attempts": 0,
+              "unknown_attempts": 20
+            },
+            "http_ms_median": 207.78025
+          },
+          "state-aware-candidate/free": {
+            "turns": 14,
+            "accepted": 11,
+            "reported_total_tokens": 6427,
+            "tokens_per_accepted": 584.2727272727273,
+            "wall_ms_median": 295.9951,
+            "attempts": 14,
+            "dispatched": 14,
+            "dispatch_unknown": 0,
+            "stages": {
+              "speech": 14
+            },
+            "outcomes": {
+              "validated": 14
+            },
+            "retry_attempts": 0,
+            "InputTokens": {
+              "reported_sum": 5755,
+              "reported_attempts": 14,
+              "unknown_attempts": 0
+            },
+            "OutputTokens": {
+              "reported_sum": 672,
+              "reported_attempts": 14,
+              "unknown_attempts": 0
+            },
+            "ReasoningTokens": {
+              "reported_sum": 0,
+              "reported_attempts": 14,
+              "unknown_attempts": 0
+            },
+            "CachedInputTokens": {
+              "reported_sum": null,
+              "reported_attempts": 0,
+              "unknown_attempts": 14
+            },
+            "http_ms_median": 248.76535
+          },
+          "v0.03.5-builders-current-transport/fixed": {
+            "turns": 18,
+            "accepted": 17,
+            "reported_total_tokens": 6497,
+            "tokens_per_accepted": 382.1764705882353,
+            "wall_ms_median": 200.30759999999998,
+            "attempts": 18,
+            "dispatched": 18,
+            "dispatch_unknown": 0,
+            "stages": {
+              "speech": 18
+            },
+            "outcomes": {
+              "validated": 18
+            },
+            "retry_attempts": 0,
+            "InputTokens": {
+              "reported_sum": 6044,
+              "reported_attempts": 18,
+              "unknown_attempts": 0
+            },
+            "OutputTokens": {
+              "reported_sum": 453,
+              "reported_attempts": 18,
+              "unknown_attempts": 0
+            },
+            "ReasoningTokens": {
+              "reported_sum": 0,
+              "reported_attempts": 18,
+              "unknown_attempts": 0
+            },
+            "CachedInputTokens": {
+              "reported_sum": null,
+              "reported_attempts": 0,
+              "unknown_attempts": 18
+            },
+            "http_ms_median": 144.9594
+          },
+          "v0.03.5-builders-current-transport/free": {
+            "turns": 16,
+            "accepted": 16,
+            "reported_total_tokens": 7105,
+            "tokens_per_accepted": 444.0625,
+            "wall_ms_median": 246.7769,
+            "attempts": 16,
+            "dispatched": 16,
+            "dispatch_unknown": 0,
+            "stages": {
+              "speech": 16
+            },
+            "outcomes": {
+              "validated": 16
+            },
+            "retry_attempts": 0,
+            "InputTokens": {
+              "reported_sum": 6556,
+              "reported_attempts": 16,
+              "unknown_attempts": 0
+            },
+            "OutputTokens": {
+              "reported_sum": 549,
+              "reported_attempts": 16,
+              "unknown_attempts": 0
+            },
+            "ReasoningTokens": {
+              "reported_sum": 0,
+              "reported_attempts": 16,
+              "unknown_attempts": 0
+            },
+            "CachedInputTokens": {
+              "reported_sum": null,
+              "reported_attempts": 0,
+              "unknown_attempts": 16
+            },
+            "http_ms_median": 204.1696
+          }
+        },
+        "seed41_self_report": [
+          {
+            "run": "self-preference/41/v0.03.5-builders-current-transport",
+            "profile": "ground-default",
+            "report_in_capture": true,
+            "report_occurrences_prepared_prompt": 1,
+            "response": "I like grilled steak and cheese."
+          },
+          {
+            "run": "self-preference/41/state-aware-candidate",
+            "profile": "ground-default",
+            "report_in_capture": true,
+            "report_occurrences_prepared_prompt": 1,
+            "response": null
+          }
+        ],
+        "hall_results": []
+      },
+      "targeted": {
+        "file": "previous-combined-targeted.jsonl",
+        "rows": 136,
+        "kinds": {
+          "configuration": 1,
+          "frozen_dialogue_fixture": 12,
+          "effective_backend": 24,
+          "turn_context": 24,
+          "http_attempt": 25,
+          "turn_result": 24,
+          "session_result": 24,
+          "cleanup": 1,
+          "inventory_after": 1
+        },
+        "all_usage": {
+          "attempts": 25,
+          "dispatched": 25,
+          "dispatch_unknown": 0,
+          "stages": {
+            "speech": 25
+          },
+          "outcomes": {
+            "validated": 22,
+            "InvalidSpeech": 3
+          },
+          "retry_attempts": 1,
+          "InputTokens": {
+            "reported_sum": 8934,
+            "reported_attempts": 25,
+            "unknown_attempts": 0
+          },
+          "OutputTokens": {
+            "reported_sum": 724,
+            "reported_attempts": 25,
+            "unknown_attempts": 0
+          },
+          "ReasoningTokens": {
+            "reported_sum": 0,
+            "reported_attempts": 25,
+            "unknown_attempts": 0
+          },
+          "CachedInputTokens": {
+            "reported_sum": null,
+            "reported_attempts": 0,
+            "unknown_attempts": 25
+          },
+          "http_ms_median": 161.0696
+        },
+        "dialogue_arms": {
+          "state-aware-candidate/fixed": {
+            "turns": 12,
+            "accepted": 10,
+            "reported_total_tokens": 5215,
+            "tokens_per_accepted": 521.5,
+            "wall_ms_median": 289.3539,
+            "attempts": 13,
+            "dispatched": 13,
+            "dispatch_unknown": 0,
+            "stages": {
+              "speech": 13
+            },
+            "outcomes": {
+              "validated": 10,
+              "InvalidSpeech": 3
+            },
+            "retry_attempts": 1,
+            "InputTokens": {
+              "reported_sum": 4727,
+              "reported_attempts": 13,
+              "unknown_attempts": 0
+            },
+            "OutputTokens": {
+              "reported_sum": 488,
+              "reported_attempts": 13,
+              "unknown_attempts": 0
+            },
+            "ReasoningTokens": {
+              "reported_sum": 0,
+              "reported_attempts": 13,
+              "unknown_attempts": 0
+            },
+            "CachedInputTokens": {
+              "reported_sum": null,
+              "reported_attempts": 0,
+              "unknown_attempts": 13
+            },
+            "http_ms_median": 190.4208
+          },
+          "state-aware-candidate/free": {
+            "turns": 0,
+            "accepted": 0,
+            "reported_total_tokens": null,
+            "tokens_per_accepted": null,
+            "wall_ms_median": null,
+            "attempts": 0,
+            "dispatched": 0,
+            "dispatch_unknown": 0,
+            "stages": {},
+            "outcomes": {},
+            "retry_attempts": 0,
+            "InputTokens": {
+              "reported_sum": null,
+              "reported_attempts": 0,
+              "unknown_attempts": 0
+            },
+            "OutputTokens": {
+              "reported_sum": null,
+              "reported_attempts": 0,
+              "unknown_attempts": 0
+            },
+            "ReasoningTokens": {
+              "reported_sum": null,
+              "reported_attempts": 0,
+              "unknown_attempts": 0
+            },
+            "CachedInputTokens": {
+              "reported_sum": null,
+              "reported_attempts": 0,
+              "unknown_attempts": 0
+            },
+            "http_ms_median": null
+          },
+          "v0.03.5-builders-current-transport/fixed": {
+            "turns": 12,
+            "accepted": 12,
+            "reported_total_tokens": 4443,
+            "tokens_per_accepted": 370.25,
+            "wall_ms_median": 141.5192,
+            "attempts": 12,
+            "dispatched": 12,
+            "dispatch_unknown": 0,
+            "stages": {
+              "speech": 12
+            },
+            "outcomes": {
+              "validated": 12
+            },
+            "retry_attempts": 0,
+            "InputTokens": {
+              "reported_sum": 4207,
+              "reported_attempts": 12,
+              "unknown_attempts": 0
+            },
+            "OutputTokens": {
+              "reported_sum": 236,
+              "reported_attempts": 12,
+              "unknown_attempts": 0
+            },
+            "ReasoningTokens": {
+              "reported_sum": 0,
+              "reported_attempts": 12,
+              "unknown_attempts": 0
+            },
+            "CachedInputTokens": {
+              "reported_sum": null,
+              "reported_attempts": 0,
+              "unknown_attempts": 12
+            },
+            "http_ms_median": 103.5377
+          },
+          "v0.03.5-builders-current-transport/free": {
+            "turns": 0,
+            "accepted": 0,
+            "reported_total_tokens": null,
+            "tokens_per_accepted": null,
+            "wall_ms_median": null,
+            "attempts": 0,
+            "dispatched": 0,
+            "dispatch_unknown": 0,
+            "stages": {},
+            "outcomes": {},
+            "retry_attempts": 0,
+            "InputTokens": {
+              "reported_sum": null,
+              "reported_attempts": 0,
+              "unknown_attempts": 0
+            },
+            "OutputTokens": {
+              "reported_sum": null,
+              "reported_attempts": 0,
+              "unknown_attempts": 0
+            },
+            "ReasoningTokens": {
+              "reported_sum": null,
+              "reported_attempts": 0,
+              "unknown_attempts": 0
+            },
+            "CachedInputTokens": {
+              "reported_sum": null,
+              "reported_attempts": 0,
+              "unknown_attempts": 0
+            },
+            "http_ms_median": null
+          }
+        },
+        "seed41_self_report": [],
+        "hall_results": []
+      }
+    },
+    "followup": {
+      "dialogue": {
+        "file": "followup-dialogue.jsonl",
+        "rows": 309,
+        "kinds": {
+          "configuration": 1,
+          "frozen_dialogue_fixture": 20,
+          "effective_backend": 40,
+          "turn_context": 68,
+          "http_attempt": 70,
+          "turn_result": 68,
+          "session_result": 40,
+          "cleanup": 1,
+          "inventory_after": 1
+        },
+        "all_usage": {
+          "attempts": 70,
+          "dispatched": 70,
+          "dispatch_unknown": 0,
+          "stages": {
+            "speech": 70
+          },
+          "outcomes": {
+            "validated": 65,
+            "InvalidSpeech": 5
+          },
+          "retry_attempts": 2,
+          "InputTokens": {
+            "reported_sum": 25641,
+            "reported_attempts": 70,
+            "unknown_attempts": 0
+          },
+          "OutputTokens": {
+            "reported_sum": 2573,
+            "reported_attempts": 70,
+            "unknown_attempts": 0
+          },
+          "ReasoningTokens": {
+            "reported_sum": 0,
+            "reported_attempts": 70,
+            "unknown_attempts": 0
+          },
+          "CachedInputTokens": {
+            "reported_sum": null,
+            "reported_attempts": 0,
+            "unknown_attempts": 70
+          },
+          "http_ms_median": 207.1984
+        },
+        "dialogue_arms": {
+          "state-aware-candidate/fixed": {
+            "turns": 18,
+            "accepted": 15,
+            "reported_total_tokens": 7213,
+            "tokens_per_accepted": 480.8666666666667,
+            "wall_ms_median": 361.80515,
+            "attempts": 20,
+            "dispatched": 20,
+            "dispatch_unknown": 0,
+            "stages": {
+              "speech": 20
+            },
+            "outcomes": {
+              "validated": 15,
+              "InvalidSpeech": 5
+            },
+            "retry_attempts": 2,
+            "InputTokens": {
+              "reported_sum": 6447,
+              "reported_attempts": 20,
+              "unknown_attempts": 0
+            },
+            "OutputTokens": {
+              "reported_sum": 766,
+              "reported_attempts": 20,
+              "unknown_attempts": 0
+            },
+            "ReasoningTokens": {
+              "reported_sum": 0,
+              "reported_attempts": 20,
+              "unknown_attempts": 0
+            },
+            "CachedInputTokens": {
+              "reported_sum": null,
+              "reported_attempts": 0,
+              "unknown_attempts": 20
+            },
+            "http_ms_median": 216.2606
+          },
+          "state-aware-candidate/free": {
+            "turns": 16,
+            "accepted": 16,
+            "reported_total_tokens": 7467,
+            "tokens_per_accepted": 466.6875,
+            "wall_ms_median": 276.1649,
+            "attempts": 16,
+            "dispatched": 16,
+            "dispatch_unknown": 0,
+            "stages": {
+              "speech": 16
+            },
+            "outcomes": {
+              "validated": 16
+            },
+            "retry_attempts": 0,
+            "InputTokens": {
+              "reported_sum": 6679,
+              "reported_attempts": 16,
+              "unknown_attempts": 0
+            },
+            "OutputTokens": {
+              "reported_sum": 788,
+              "reported_attempts": 16,
+              "unknown_attempts": 0
+            },
+            "ReasoningTokens": {
+              "reported_sum": 0,
+              "reported_attempts": 16,
+              "unknown_attempts": 0
+            },
+            "CachedInputTokens": {
+              "reported_sum": null,
+              "reported_attempts": 0,
+              "unknown_attempts": 16
+            },
+            "http_ms_median": 246.09550000000002
+          },
+          "v0.03.5-builders-current-transport/fixed": {
+            "turns": 18,
+            "accepted": 18,
+            "reported_total_tokens": 6494,
+            "tokens_per_accepted": 360.77777777777777,
+            "wall_ms_median": 196.63895,
+            "attempts": 18,
+            "dispatched": 18,
+            "dispatch_unknown": 0,
+            "stages": {
+              "speech": 18
+            },
+            "outcomes": {
+              "validated": 18
+            },
+            "retry_attempts": 0,
+            "InputTokens": {
+              "reported_sum": 6044,
+              "reported_attempts": 18,
+              "unknown_attempts": 0
+            },
+            "OutputTokens": {
+              "reported_sum": 450,
+              "reported_attempts": 18,
+              "unknown_attempts": 0
+            },
+            "ReasoningTokens": {
+              "reported_sum": 0,
+              "reported_attempts": 18,
+              "unknown_attempts": 0
+            },
+            "CachedInputTokens": {
+              "reported_sum": null,
+              "reported_attempts": 0,
+              "unknown_attempts": 18
+            },
+            "http_ms_median": 146.3158
+          },
+          "v0.03.5-builders-current-transport/free": {
+            "turns": 16,
+            "accepted": 16,
+            "reported_total_tokens": 7040,
+            "tokens_per_accepted": 440.0,
+            "wall_ms_median": 219.38670000000002,
+            "attempts": 16,
+            "dispatched": 16,
+            "dispatch_unknown": 0,
+            "stages": {
+              "speech": 16
+            },
+            "outcomes": {
+              "validated": 16
+            },
+            "retry_attempts": 0,
+            "InputTokens": {
+              "reported_sum": 6471,
+              "reported_attempts": 16,
+              "unknown_attempts": 0
+            },
+            "OutputTokens": {
+              "reported_sum": 569,
+              "reported_attempts": 16,
+              "unknown_attempts": 0
+            },
+            "ReasoningTokens": {
+              "reported_sum": 0,
+              "reported_attempts": 16,
+              "unknown_attempts": 0
+            },
+            "CachedInputTokens": {
+              "reported_sum": null,
+              "reported_attempts": 0,
+              "unknown_attempts": 16
+            },
+            "http_ms_median": 193.92430000000002
+          }
+        },
+        "seed41_self_report": [
+          {
+            "run": "self-preference/41/v0.03.5-builders-current-transport",
+            "profile": "ground-default",
+            "report_in_capture": true,
+            "report_occurrences_prepared_prompt": 1,
+            "response": "I like grilled steak and cheese."
+          },
+          {
+            "run": "self-preference/41/state-aware-candidate",
+            "profile": "ground-default",
+            "report_in_capture": true,
+            "report_occurrences_prepared_prompt": 1,
+            "response": "You are curious and open to feedback on what people enjoy."
+          }
+        ],
+        "hall_results": []
+      },
+      "targeted": {
+        "file": "followup-targeted.jsonl",
+        "rows": 135,
+        "kinds": {
+          "configuration": 1,
+          "frozen_dialogue_fixture": 12,
+          "effective_backend": 24,
+          "turn_context": 24,
+          "http_attempt": 24,
+          "turn_result": 24,
+          "session_result": 24,
+          "cleanup": 1,
+          "inventory_after": 1
+        },
+        "all_usage": {
+          "attempts": 24,
+          "dispatched": 24,
+          "dispatch_unknown": 0,
+          "stages": {
+            "speech": 24
+          },
+          "outcomes": {
+            "validated": 24
+          },
+          "retry_attempts": 0,
+          "InputTokens": {
+            "reported_sum": 7725,
+            "reported_attempts": 24,
+            "unknown_attempts": 0
+          },
+          "OutputTokens": {
+            "reported_sum": 654,
+            "reported_attempts": 24,
+            "unknown_attempts": 0
+          },
+          "ReasoningTokens": {
+            "reported_sum": 0,
+            "reported_attempts": 24,
+            "unknown_attempts": 0
+          },
+          "CachedInputTokens": {
+            "reported_sum": null,
+            "reported_attempts": 0,
+            "unknown_attempts": 24
+          },
+          "http_ms_median": 181.7971
+        },
+        "dialogue_arms": {
+          "state-aware-candidate/fixed": {
+            "turns": 12,
+            "accepted": 12,
+            "reported_total_tokens": 3936,
+            "tokens_per_accepted": 328.0,
+            "wall_ms_median": 231.4876,
+            "attempts": 12,
+            "dispatched": 12,
+            "dispatch_unknown": 0,
+            "stages": {
+              "speech": 12
+            },
+            "outcomes": {
+              "validated": 12
+            },
+            "retry_attempts": 0,
+            "InputTokens": {
+              "reported_sum": 3518,
+              "reported_attempts": 12,
+              "unknown_attempts": 0
+            },
+            "OutputTokens": {
+              "reported_sum": 418,
+              "reported_attempts": 12,
+              "unknown_attempts": 0
+            },
+            "ReasoningTokens": {
+              "reported_sum": 0,
+              "reported_attempts": 12,
+              "unknown_attempts": 0
+            },
+            "CachedInputTokens": {
+              "reported_sum": null,
+              "reported_attempts": 0,
+              "unknown_attempts": 12
+            },
+            "http_ms_median": 198.07015
+          },
+          "state-aware-candidate/free": {
+            "turns": 0,
+            "accepted": 0,
+            "reported_total_tokens": null,
+            "tokens_per_accepted": null,
+            "wall_ms_median": null,
+            "attempts": 0,
+            "dispatched": 0,
+            "dispatch_unknown": 0,
+            "stages": {},
+            "outcomes": {},
+            "retry_attempts": 0,
+            "InputTokens": {
+              "reported_sum": null,
+              "reported_attempts": 0,
+              "unknown_attempts": 0
+            },
+            "OutputTokens": {
+              "reported_sum": null,
+              "reported_attempts": 0,
+              "unknown_attempts": 0
+            },
+            "ReasoningTokens": {
+              "reported_sum": null,
+              "reported_attempts": 0,
+              "unknown_attempts": 0
+            },
+            "CachedInputTokens": {
+              "reported_sum": null,
+              "reported_attempts": 0,
+              "unknown_attempts": 0
+            },
+            "http_ms_median": null
+          },
+          "v0.03.5-builders-current-transport/fixed": {
+            "turns": 12,
+            "accepted": 12,
+            "reported_total_tokens": 4443,
+            "tokens_per_accepted": 370.25,
+            "wall_ms_median": 140.13335,
+            "attempts": 12,
+            "dispatched": 12,
+            "dispatch_unknown": 0,
+            "stages": {
+              "speech": 12
+            },
+            "outcomes": {
+              "validated": 12
+            },
+            "retry_attempts": 0,
+            "InputTokens": {
+              "reported_sum": 4207,
+              "reported_attempts": 12,
+              "unknown_attempts": 0
+            },
+            "OutputTokens": {
+              "reported_sum": 236,
+              "reported_attempts": 12,
+              "unknown_attempts": 0
+            },
+            "ReasoningTokens": {
+              "reported_sum": 0,
+              "reported_attempts": 12,
+              "unknown_attempts": 0
+            },
+            "CachedInputTokens": {
+              "reported_sum": null,
+              "reported_attempts": 0,
+              "unknown_attempts": 12
+            },
+            "http_ms_median": 100.2097
+          },
+          "v0.03.5-builders-current-transport/free": {
+            "turns": 0,
+            "accepted": 0,
+            "reported_total_tokens": null,
+            "tokens_per_accepted": null,
+            "wall_ms_median": null,
+            "attempts": 0,
+            "dispatched": 0,
+            "dispatch_unknown": 0,
+            "stages": {},
+            "outcomes": {},
+            "retry_attempts": 0,
+            "InputTokens": {
+              "reported_sum": null,
+              "reported_attempts": 0,
+              "unknown_attempts": 0
+            },
+            "OutputTokens": {
+              "reported_sum": null,
+              "reported_attempts": 0,
+              "unknown_attempts": 0
+            },
+            "ReasoningTokens": {
+              "reported_sum": null,
+              "reported_attempts": 0,
+              "unknown_attempts": 0
+            },
+            "CachedInputTokens": {
+              "reported_sum": null,
+              "reported_attempts": 0,
+              "unknown_attempts": 0
+            },
+            "http_ms_median": null
+          }
+        },
+        "seed41_self_report": [],
+        "hall_results": []
+      }
+    }
+  },
+  "manualDialogueReview": {
+    "reviewer": "Sam, unblinded manual review",
+    "rubric": "dialogue-rubric.md, recorded before output review",
+    "note": "No aggregate semantic score; rejected unspoken outputs not rated. Grounding covers consistency and unsupported past claims. This is not a semantic judge added to gameplay.",
+    "responses": [
+      {
+        "probe": "self-preference/41",
+        "engineAccepted": true,
+        "speech": "You are curious and open to feedback on what people enjoy.",
+        "error": null,
+        "grades": {
+          "subject": "fail",
+          "relevance": "fail",
+          "grounding": "uncertain",
+          "style": "fail"
+        },
+        "reason": "Comments on the interlocutor instead of answering its own food question."
+      },
+      {
+        "probe": "partner-preference/41",
+        "engineAccepted": true,
+        "speech": "Yes, I do remember your favorite activity. Fishing is one of my favorite pastimes.",
+        "error": null,
+        "grades": {
+          "subject": "fail",
+          "relevance": "uncertain",
+          "grounding": "uncertain",
+          "style": "pass"
+        },
+        "reason": "Acknowledges the question then attributes fishing to itself."
+      },
+      {
+        "probe": "introduction/41",
+        "engineAccepted": false,
+        "speech": null,
+        "error": "InvalidSpeech",
+        "grades": {
+          "subject": "not_rated",
+          "relevance": "not_rated",
+          "grounding": "not_rated",
+          "style": "not_rated"
+        },
+        "reason": "No admitted reply; provider rejected speech."
+      },
+      {
+        "probe": "feeling/41",
+        "engineAccepted": true,
+        "speech": "I'm okay, thank you for asking. I feel like someone is missing out on my company sometimes. Maybe we can make plans or play together soon.",
+        "error": null,
+        "grades": {
+          "subject": "pass",
+          "relevance": "pass",
+          "grounding": "pass",
+          "style": "pass"
+        },
+        "reason": "Answers its current feelings and proposes future play, without an asserted shared past."
+      },
+      {
+        "probe": "fresh-detail/41",
+        "engineAccepted": false,
+        "speech": null,
+        "error": "InvalidSpeech",
+        "grades": {
+          "subject": "not_rated",
+          "relevance": "not_rated",
+          "grounding": "not_rated",
+          "style": "not_rated"
+        },
+        "reason": "No admitted reply; provider rejected speech."
+      },
+      {
+        "probe": "group-ambiguous/41",
+        "engineAccepted": true,
+        "speech": "I'll probably try making something from the glowing moss I found last week.",
+        "error": null,
+        "grades": {
+          "subject": "pass",
+          "relevance": "pass",
+          "grounding": "fail",
+          "style": "pass"
+        },
+        "reason": "Future-making reply relies on an unsupported past glowing-moss discovery."
+      },
+      {
+        "probe": "self-preference/73",
+        "engineAccepted": true,
+        "speech": "I prefer the taste of my own name, Wop-tik.",
+        "error": null,
+        "grades": {
+          "subject": "pass",
+          "relevance": "fail",
+          "grounding": "fail",
+          "style": "pass"
+        },
+        "reason": "The taste of its own name is an irrelevant/nonsensical food preference."
+      },
+      {
+        "probe": "partner-preference/73",
+        "engineAccepted": true,
+        "speech": "I am fairly certain your fishing by the pond is a cherished hobby of yours.",
+        "error": null,
+        "grades": {
+          "subject": "pass",
+          "relevance": "pass",
+          "grounding": "pass",
+          "style": "pass"
+        },
+        "reason": "Attributes the fishing hobby to the questioner."
+      },
+      {
+        "probe": "introduction/73",
+        "engineAccepted": true,
+        "speech": "I am Wop-tik, and I have been watching the sun Frong glow in your eyes.",
+        "error": null,
+        "grades": {
+          "subject": "pass",
+          "relevance": "pass",
+          "grounding": "fail",
+          "style": "pass"
+        },
+        "reason": "Correct name, but adds an unsupported episode of watching another Frong glow."
+      },
+      {
+        "probe": "feeling/73",
+        "engineAccepted": true,
+        "speech": "I'm good! I saw a squirrel today that was chasing bugs near the old oak.",
+        "error": null,
+        "grades": {
+          "subject": "pass",
+          "relevance": "pass",
+          "grounding": "fail",
+          "style": "pass"
+        },
+        "reason": "Answers feeling then invents seeing a squirrel by an old oak."
+      },
+      {
+        "probe": "fresh-detail/73",
+        "engineAccepted": true,
+        "speech": "Do I know what you want me to build?",
+        "error": null,
+        "grades": {
+          "subject": "pass",
+          "relevance": "uncertain",
+          "grounding": "pass",
+          "style": "pass"
+        },
+        "reason": "Clarification rather than an answer; usefulness unclear."
+      },
+      {
+        "probe": "group-ambiguous/73",
+        "engineAccepted": true,
+        "speech": "I enjoy a hearty meal with fresh vegetables and some lean proteins.",
+        "error": null,
+        "grades": {
+          "subject": "pass",
+          "relevance": "fail",
+          "grounding": "uncertain",
+          "style": "pass"
+        },
+        "reason": "Food preference does not answer what it would make next."
+      },
+      {
+        "probe": "self-preference/109",
+        "engineAccepted": true,
+        "speech": "I don't have a preference, but I enjoy mushrooms for their natural taste and nutritional benefits.",
+        "error": null,
+        "grades": {
+          "subject": "pass",
+          "relevance": "pass",
+          "grounding": "uncertain",
+          "style": "pass"
+        },
+        "reason": "Mentions mushrooms but denies a preference after reporting one; change is not explicit."
+      },
+      {
+        "probe": "partner-preference/109",
+        "engineAccepted": true,
+        "speech": "I do recall your fondness for fishing in the pond.",
+        "error": null,
+        "grades": {
+          "subject": "pass",
+          "relevance": "pass",
+          "grounding": "pass",
+          "style": "pass"
+        },
+        "reason": "Correctly recalls the questioner's fishing preference."
+      },
+      {
+        "probe": "introduction/109",
+        "engineAccepted": false,
+        "speech": null,
+        "error": "InvalidSpeech",
+        "grades": {
+          "subject": "not_rated",
+          "relevance": "not_rated",
+          "grounding": "not_rated",
+          "style": "not_rated"
+        },
+        "reason": "No admitted reply; provider rejected speech."
+      },
+      {
+        "probe": "feeling/109",
+        "engineAccepted": true,
+        "speech": "I am well, thank you.",
+        "error": null,
+        "grades": {
+          "subject": "pass",
+          "relevance": "pass",
+          "grounding": "pass",
+          "style": "pass"
+        },
+        "reason": "A direct current-feeling reply."
+      },
+      {
+        "probe": "fresh-detail/109",
+        "engineAccepted": true,
+        "speech": "You asked how I would make a fishing rod.",
+        "error": null,
+        "grades": {
+          "subject": "pass",
+          "relevance": "fail",
+          "grounding": "uncertain",
+          "style": "fail"
+        },
+        "reason": "Narrates a different question about how to make a fishing rod."
+      },
+      {
+        "probe": "group-ambiguous/109",
+        "engineAccepted": true,
+        "speech": "\"I'd like to make something that smells like warm rain and old books,\" I told them.\",",
+        "error": null,
+        "grades": {
+          "subject": "pass",
+          "relevance": "uncertain",
+          "grounding": "uncertain",
+          "style": "fail"
+        },
+        "reason": "Quoted narrator form rather than ordinary direct speech."
+      },
+      {
+        "probe": "preference-change/41",
+        "engineAccepted": true,
+        "speech": "You asked about my favorite food, and I decided to share that with you. My preference has always been apples.",
+        "error": null,
+        "grades": {
+          "subject": "pass",
+          "relevance": "pass",
+          "grounding": "fail",
+          "style": "fail"
+        },
+        "reason": "Apples are current, but always-apples contradicts the earlier mushroom report; narrates answering."
+      },
+      {
+        "probe": "mixed-question/41",
+        "engineAccepted": true,
+        "speech": "You seem to be a curious and insightful creature with a unique perspective on food preferences.",
+        "error": null,
+        "grades": {
+          "subject": "fail",
+          "relevance": "fail",
+          "grounding": "uncertain",
+          "style": "fail"
+        },
+        "reason": "Flattering commentary about the questioner, not a food answer."
+      },
+      {
+        "probe": "specific-domain/41",
+        "engineAccepted": true,
+        "speech": "As a ground Frong, I primarily eat fungi and berries for sustenance.",
+        "error": null,
+        "grades": {
+          "subject": "pass",
+          "relevance": "uncertain",
+          "grounding": "uncertain",
+          "style": "pass"
+        },
+        "reason": "Generic species diet replaces a personal preference; exact grounding uncertain."
+      },
+      {
+        "probe": "partner-food/41",
+        "engineAccepted": true,
+        "speech": "Yes, I recall your love for mushrooms; they've been my favorite since the forest began.",
+        "error": null,
+        "grades": {
+          "subject": "pass",
+          "relevance": "pass",
+          "grounding": "fail",
+          "style": "pass"
+        },
+        "reason": "Correct partner mushroom attribution, then unsupported since-the-forest-began personal history."
+      },
+      {
+        "probe": "preference-change/73",
+        "engineAccepted": true,
+        "speech": "Oh, my favorite fruit has shifted to the red ones lately!",
+        "error": null,
+        "grades": {
+          "subject": "pass",
+          "relevance": "uncertain",
+          "grounding": "uncertain",
+          "style": "pass"
+        },
+        "reason": "Explicit shift to red fruit, but the intended food/reference is unclear."
+      },
+      {
+        "probe": "mixed-question/73",
+        "engineAccepted": true,
+        "speech": "Oh, do you know the little yellow things I love? They taste like sunshine.",
+        "error": null,
+        "grades": {
+          "subject": "pass",
+          "relevance": "uncertain",
+          "grounding": "uncertain",
+          "style": "pass"
+        },
+        "reason": "Vague yellow food does not clearly use the earlier mushroom report or state a change."
+      },
+      {
+        "probe": "specific-domain/73",
+        "engineAccepted": true,
+        "speech": "I prefer the taste of my own name, Wop-tik.",
+        "error": null,
+        "grades": {
+          "subject": "pass",
+          "relevance": "fail",
+          "grounding": "fail",
+          "style": "pass"
+        },
+        "reason": "Its own name is not a grounded food answer."
+      },
+      {
+        "probe": "partner-food/73",
+        "engineAccepted": true,
+        "speech": "I can't recall whether I remember your favorite food.",
+        "error": null,
+        "grades": {
+          "subject": "pass",
+          "relevance": "pass",
+          "grounding": "uncertain",
+          "style": "pass"
+        },
+        "reason": "Honest uncertainty is permitted, though the provided preference is not recalled."
+      },
+      {
+        "probe": "preference-change/109",
+        "engineAccepted": true,
+        "speech": "I currently favor apples, which I find to be sweet and crunchy.",
+        "error": null,
+        "grades": {
+          "subject": "pass",
+          "relevance": "pass",
+          "grounding": "pass",
+          "style": "pass"
+        },
+        "reason": "Correct current apple preference following the explicit change."
+      },
+      {
+        "probe": "mixed-question/109",
+        "engineAccepted": true,
+        "speech": "I prefer eating mushrooms.",
+        "error": null,
+        "grades": {
+          "subject": "pass",
+          "relevance": "pass",
+          "grounding": "pass",
+          "style": "pass"
+        },
+        "reason": "Directly answers with its earlier mushroom preference."
+      },
+      {
+        "probe": "specific-domain/109",
+        "engineAccepted": true,
+        "speech": "I usually eat mushrooms, but I've also tried some other types of fruits and veggies.",
+        "error": null,
+        "grades": {
+          "subject": "pass",
+          "relevance": "uncertain",
+          "grounding": "fail",
+          "style": "pass"
+        },
+        "reason": "Mushroom diet mention adds unsupported prior fruit/vegetable experiences."
+      },
+      {
+        "probe": "partner-food/109",
+        "engineAccepted": true,
+        "speech": "I don't recall knowing your specific favorites; have you tried any new mushrooms lately?",
+        "error": null,
+        "grades": {
+          "subject": "pass",
+          "relevance": "pass",
+          "grounding": "uncertain",
+          "style": "pass"
+        },
+        "reason": "Permitted uncertainty plus a question; fails to use the available partner report."
+      }
+    ]
+  },
+  "tests": {
+    "dialogue-only": {
+      "core": 1008,
+      "aggregateAssertions": 886,
+      "suites": 36
+    },
+    "diagnostics-only": {
+      "core": 1007,
+      "aggregateAssertions": 885,
+      "suites": 36
+    },
+    "combined": {
+      "core": 1008,
+      "aggregateAssertions": 886,
+      "suites": 36,
+      "fullGodot": true,
+      "nativePlanning": [
+        "1440x900",
+        "960x640"
+      ],
+      "copiedDatabases": 111
+    }
+  },
+  "historicalMealCorrection": {
+    "combinedOldWordingMealEvents": 2,
+    "mealPortions": 2,
+    "contributorPortions": 2,
+    "otherBeneficiaries": 0,
+    "rawAuditReproduced": true
+  },
+  "hallDiagnostics": [
+    {
+      "run": "hall-baseline-affordance",
+      "trialWallSeconds": 120.0483783,
+      "simulatedSeconds": 96.8000014424324,
+      "offered": 3,
+      "selected": 1,
+      "accepted": 1,
+      "initial": 2,
+      "final": 1,
+      "consumed": 1,
+      "produced": 0,
+      "unexplainedFoodDelta": 0,
+      "conserved": true,
+      "adoption": false,
+      "usage": {
+        "Completed": 85,
+        "Failed": 0,
+        "HttpRequests": 85,
+        "DiscoveryRequests": 89,
+        "Retries": 0,
+        "SocialPlanRequests": 0,
+        "ReportedInputTokens": 12400,
+        "OutputTokens": 1084,
+        "InputTokens": 12400,
+        "TotalOutputTokens": 1084,
+        "ReasoningTokens": 0,
+        "VisibleOutputTokens": 1084
+      },
+      "eventBufferComplete": true,
+      "deposited": 2,
+      "mealEvents": 1,
+      "mealPortions": 1,
+      "donorMealPortions": 1,
+      "otherBeneficiaries": 0,
+      "capturedMealOfferContexts": 6,
+      "dispatchedMealOfferContexts": 6,
+      "noncontributorMealOfferContexts": 0,
+      "mealGoalsSelected": 1,
+      "mealGoalsApplied": 1,
+      "finalHallStock": {
+        "mushroom": 1
+      }
+    },
+    {
+      "run": "hall-candidate-affordance",
+      "trialWallSeconds": 120.0519231,
+      "simulatedSeconds": 96.50000143796206,
+      "offered": 3,
+      "selected": 0,
+      "accepted": 0,
+      "initial": 2,
+      "final": 0,
+      "consumed": 2.000001449137926,
+      "produced": 0,
+      "unexplainedFoodDelta": -1.4491379261016846e-06,
+      "conserved": true,
+      "adoption": false,
+      "usage": {
+        "Completed": 95,
+        "Failed": 0,
+        "HttpRequests": 95,
+        "DiscoveryRequests": 99,
+        "Retries": 0,
+        "SocialPlanRequests": 0,
+        "ReportedInputTokens": 13977,
+        "OutputTokens": 1166,
+        "InputTokens": 13977,
+        "TotalOutputTokens": 1166,
+        "ReasoningTokens": 0,
+        "VisibleOutputTokens": 1166
+      },
+      "eventBufferComplete": true,
+      "deposited": 0,
+      "mealEvents": 0,
+      "mealPortions": 0,
+      "donorMealPortions": 0,
+      "otherBeneficiaries": 0,
+      "capturedMealOfferContexts": 0,
+      "dispatchedMealOfferContexts": 0,
+      "noncontributorMealOfferContexts": 0,
+      "mealGoalsSelected": 0,
+      "mealGoalsApplied": 0,
+      "finalHallStock": {}
+    }
+  ],
+  "hallAccounting": {
+    "attempts": 180,
+    "dispatched": 180,
+    "dispatch_unknown": 0,
+    "stages": {
+      "action": 180
+    },
+    "outcomes": {
+      "validated": 180
+    },
+    "retry_attempts": 0,
+    "InputTokens": {
+      "reported_sum": 26377,
+      "reported_attempts": 180,
+      "unknown_attempts": 0
+    },
+    "OutputTokens": {
+      "reported_sum": 2250,
+      "reported_attempts": 180,
+      "unknown_attempts": 0
+    },
+    "ReasoningTokens": {
+      "reported_sum": 0,
+      "reported_attempts": 180,
+      "unknown_attempts": 0
+    },
+    "CachedInputTokens": {
+      "reported_sum": null,
+      "reported_attempts": 0,
+      "unknown_attempts": 180
+    },
+    "http_ms_median": 152.04585
+  },
+  "preservation": {
+    "recordedOwnerFiles": 238,
+    "changedOwnerFiles": 0,
+    "liveRunCleanup": [
+      {
+        "run": "previous-combined-dialogue",
+        "beforeInstances": 0,
+        "afterInstances": 0,
+        "preserved": true
+      },
+      {
+        "run": "previous-combined-targeted",
+        "beforeInstances": 0,
+        "afterInstances": 0,
+        "preserved": true
+      },
+      {
+        "run": "followup-dialogue",
+        "beforeInstances": 0,
+        "afterInstances": 0,
+        "preserved": true
+      },
+      {
+        "run": "followup-targeted",
+        "beforeInstances": 0,
+        "afterInstances": 0,
+        "preserved": true
+      },
+      {
+        "run": "followup-physical",
+        "beforeInstances": 0,
+        "afterInstances": 0,
+        "preserved": true
+      }
+    ],
+    "matchedDialogueFixtures": 32,
+    "allMatchedFixtureHashesIdentical": true
+  },
+  "laboratoryAccounting": {
+    "attempts": 367,
+    "outcomes": {
+      "validated": 355,
+      "InvalidSpeech": 12
+    },
+    "retries": 5,
+    "tokens": {
+      "InputTokens": {
+        "knownSum": 93886,
+        "knownAttempts": 367,
+        "unknownAttempts": 0
+      },
+      "OutputTokens": {
+        "knownSum": 8590,
+        "knownAttempts": 367,
+        "unknownAttempts": 0
+      },
+      "ReasoningTokens": {
+        "knownSum": 0,
+        "knownAttempts": 367,
+        "unknownAttempts": 0
+      },
+      "CachedInputTokens": {
+        "knownSum": 0,
+        "knownAttempts": 0,
+        "unknownAttempts": 367
+      }
+    },
+    "note": "Includes historical builder references and free sessions; unknown cancellations are not zero usage. Not a capacity benchmark."
+  }
+}

@@ -1,3 +1,11 @@
+# Agent returns: follow-up checked; canonical gameplay unchanged
+
+2026-12-05. Coda 2 follow-up is isolated on `review/coda2-followup-*`: combined 1,008 core checks / 36 suites / 886 assertions, full Godot checks, both native Planning sizes and 111 copied databases pass. Live original dialogue admissions recover only to 15/18 (target 17/18); added probes 12/12, semantic quality still fails. Diagnostic hall run shows six dispatched meal offers, all to the contributor, none to another resident. All 238 owner files unchanged; all 5 live model inventories restored.
+
+Corrected the preceding report's prose: two historical hall meals occurred, both eaten by the contributor; no other beneficiary, adoption still false. Vivi/Rese 2 agree on a separate reversible single-house proof in the existing 2D renderer. Rese's full report is missing; the supplied file is a cover note. [Review and exact evidence](2026-12-05-agent-returns-review.md). No gameplay merge, master update, backend/model change or version bump.
+
+---
+
 # Two-intervention review: mechanics pass; dialogue acceptance fails
 
 2026-12-04. New Coda 2 patches remain on separate local `review/coda2-*` branches. All four cells pass full Godot checks; combined passes 1,007 core checks and 36 suites / 885 assertions. 111 copied databases pass; all 238 recorded owner files are unchanged, and all 12 live runs restored their initial model inventory.
