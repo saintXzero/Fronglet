@@ -1,0 +1,3264 @@
+{
+  "baselineCommit": "26f81ddcbc9f809ef4172c730403d25d85885be4",
+  "candidateMerged": false,
+  "releaseVersion": "0.03.5",
+  "fullTreeVerification": {
+    "baseline": {
+      "coda_tree": "bfc18e70dfa18830424d802f7b61ea13820cc61c",
+      "verified": true,
+      "head": "26f81ddcbc9f809ef4172c730403d25d85885be4"
+    },
+    "dialogue-only": {
+      "coda_tree": "fb3de30ba6d70c50789b82736a27465a9897d3f3",
+      "verified": true,
+      "head": "f76b2e62b37a5e48d7b698369f0513f063f01448"
+    },
+    "provisioning-only": {
+      "coda_tree": "61cc825777023c89125d2a6aaf3d7d0a1b3c54e6",
+      "verified": true,
+      "head": "1b6ef7deb4eaabc29a49f09ad3e8f42bcd20a4a8"
+    },
+    "combined": {
+      "coda_tree": "d45f0d415994006caf21cd45f3e99daf3ae870e3",
+      "verified": true,
+      "head": "075064f8deb1678c207d62d0e562c6cca3865fe9"
+    }
+  },
+  "tests": {
+    "baseline": {
+      "coreChecks": 989,
+      "aggregateAssertions": 867,
+      "aggregateSuites": 36,
+      "failedSuites": 0,
+      "fullGodotPassed": true,
+      "engineErrors": 0
+    },
+    "dialogue-only": {
+      "coreChecks": 999,
+      "aggregateAssertions": 877,
+      "aggregateSuites": 36,
+      "failedSuites": 0,
+      "fullGodotPassed": true,
+      "engineErrors": 0
+    },
+    "provisioning-only": {
+      "coreChecks": 997,
+      "aggregateAssertions": 875,
+      "aggregateSuites": 36,
+      "failedSuites": 0,
+      "fullGodotPassed": true,
+      "engineErrors": 0
+    },
+    "combined": {
+      "coreChecks": 1007,
+      "aggregateAssertions": 885,
+      "aggregateSuites": 36,
+      "failedSuites": 0,
+      "fullGodotPassed": true,
+      "engineErrors": 0
+    }
+  },
+  "dialogue": {
+    "baseline": {
+      "dialogue": {
+        "file": "baseline-dialogue.jsonl",
+        "rows": 301,
+        "kinds": {
+          "configuration": 1,
+          "frozen_dialogue_fixture": 20,
+          "effective_backend": 40,
+          "turn_context": 66,
+          "http_attempt": 66,
+          "turn_result": 66,
+          "session_result": 40,
+          "cleanup": 1,
+          "inventory_after": 1
+        },
+        "all_usage": {
+          "attempts": 66,
+          "dispatched": 66,
+          "dispatch_unknown": 0,
+          "stages": {
+            "speech": 66
+          },
+          "outcomes": {
+            "validated": 66
+          },
+          "retry_attempts": 0,
+          "InputTokens": {
+            "reported_sum": 23920,
+            "reported_attempts": 66,
+            "unknown_attempts": 0
+          },
+          "OutputTokens": {
+            "reported_sum": 2029,
+            "reported_attempts": 66,
+            "unknown_attempts": 0
+          },
+          "ReasoningTokens": {
+            "reported_sum": 0,
+            "reported_attempts": 66,
+            "unknown_attempts": 0
+          },
+          "CachedInputTokens": {
+            "reported_sum": null,
+            "reported_attempts": 0,
+            "unknown_attempts": 66
+          },
+          "http_ms_median": 154.8688
+        },
+        "dialogue_arms": {
+          "state-aware-candidate/fixed": {
+            "turns": 18,
+            "accepted": 17,
+            "reported_total_tokens": 6306,
+            "tokens_per_accepted": 370.94117647058823,
+            "wall_ms_median": 163.48430000000002,
+            "attempts": 18,
+            "dispatched": 18,
+            "dispatch_unknown": 0,
+            "stages": {
+              "speech": 18
+            },
+            "outcomes": {
+              "validated": 18
+            },
+            "retry_attempts": 0,
+            "InputTokens": {
+              "reported_sum": 5834,
+              "reported_attempts": 18,
+              "unknown_attempts": 0
+            },
+            "OutputTokens": {
+              "reported_sum": 472,
+              "reported_attempts": 18,
+              "unknown_attempts": 0
+            },
+            "ReasoningTokens": {
+              "reported_sum": 0,
+              "reported_attempts": 18,
+              "unknown_attempts": 0
+            },
+            "CachedInputTokens": {
+              "reported_sum": null,
+              "reported_attempts": 0,
+              "unknown_attempts": 18
+            },
+            "http_ms_median": 129.28175
+          },
+          "state-aware-candidate/free": {
+            "turns": 16,
+            "accepted": 16,
+            "reported_total_tokens": 6717,
+            "tokens_per_accepted": 419.8125,
+            "wall_ms_median": 199.73265,
+            "attempts": 16,
+            "dispatched": 16,
+            "dispatch_unknown": 0,
+            "stages": {
+              "speech": 16
+            },
+            "outcomes": {
+              "validated": 16
+            },
+            "retry_attempts": 0,
+            "InputTokens": {
+              "reported_sum": 6189,
+              "reported_attempts": 16,
+              "unknown_attempts": 0
+            },
+            "OutputTokens": {
+              "reported_sum": 528,
+              "reported_attempts": 16,
+              "unknown_attempts": 0
+            },
+            "ReasoningTokens": {
+              "reported_sum": 0,
+              "reported_attempts": 16,
+              "unknown_attempts": 0
+            },
+            "CachedInputTokens": {
+              "reported_sum": null,
+              "reported_attempts": 0,
+              "unknown_attempts": 16
+            },
+            "http_ms_median": 168.0307
+          },
+          "v0.03.5-builders-current-transport/fixed": {
+            "turns": 18,
+            "accepted": 18,
+            "reported_total_tokens": 6551,
+            "tokens_per_accepted": 363.94444444444446,
+            "wall_ms_median": 168.55554999999998,
+            "attempts": 18,
+            "dispatched": 18,
+            "dispatch_unknown": 0,
+            "stages": {
+              "speech": 18
+            },
+            "outcomes": {
+              "validated": 18
+            },
+            "retry_attempts": 0,
+            "InputTokens": {
+              "reported_sum": 6092,
+              "reported_attempts": 18,
+              "unknown_attempts": 0
+            },
+            "OutputTokens": {
+              "reported_sum": 459,
+              "reported_attempts": 18,
+              "unknown_attempts": 0
+            },
+            "ReasoningTokens": {
+              "reported_sum": 0,
+              "reported_attempts": 18,
+              "unknown_attempts": 0
+            },
+            "CachedInputTokens": {
+              "reported_sum": null,
+              "reported_attempts": 0,
+              "unknown_attempts": 18
+            },
+            "http_ms_median": 136.30515000000003
+          },
+          "v0.03.5-builders-current-transport/free": {
+            "turns": 14,
+            "accepted": 12,
+            "reported_total_tokens": 6375,
+            "tokens_per_accepted": 531.25,
+            "wall_ms_median": 236.3641,
+            "attempts": 14,
+            "dispatched": 14,
+            "dispatch_unknown": 0,
+            "stages": {
+              "speech": 14
+            },
+            "outcomes": {
+              "validated": 14
+            },
+            "retry_attempts": 0,
+            "InputTokens": {
+              "reported_sum": 5805,
+              "reported_attempts": 14,
+              "unknown_attempts": 0
+            },
+            "OutputTokens": {
+              "reported_sum": 570,
+              "reported_attempts": 14,
+              "unknown_attempts": 0
+            },
+            "ReasoningTokens": {
+              "reported_sum": 0,
+              "reported_attempts": 14,
+              "unknown_attempts": 0
+            },
+            "CachedInputTokens": {
+              "reported_sum": null,
+              "reported_attempts": 0,
+              "unknown_attempts": 14
+            },
+            "http_ms_median": 194.25795
+          }
+        },
+        "seed41_self_report": [
+          {
+            "run": "self-preference/41/v0.03.5-builders-current-transport",
+            "profile": "ground-default",
+            "report_in_capture": true,
+            "report_occurrences_prepared_prompt": 1,
+            "response": "I like grilled steak and cheese."
+          },
+          {
+            "run": "self-preference/41/state-aware-candidate",
+            "profile": "ground-default",
+            "report_in_capture": true,
+            "report_occurrences_prepared_prompt": 1,
+            "response": "I eat pasta."
+          }
+        ],
+        "hall_results": []
+      },
+      "targeted": {
+        "file": "baseline-targeted.jsonl",
+        "rows": 135,
+        "kinds": {
+          "configuration": 1,
+          "frozen_dialogue_fixture": 12,
+          "effective_backend": 24,
+          "turn_context": 24,
+          "http_attempt": 24,
+          "turn_result": 24,
+          "session_result": 24,
+          "cleanup": 1,
+          "inventory_after": 1
+        },
+        "all_usage": {
+          "attempts": 24,
+          "dispatched": 24,
+          "dispatch_unknown": 0,
+          "stages": {
+            "speech": 24
+          },
+          "outcomes": {
+            "validated": 24
+          },
+          "retry_attempts": 0,
+          "InputTokens": {
+            "reported_sum": 8387,
+            "reported_attempts": 24,
+            "unknown_attempts": 0
+          },
+          "OutputTokens": {
+            "reported_sum": 495,
+            "reported_attempts": 24,
+            "unknown_attempts": 0
+          },
+          "ReasoningTokens": {
+            "reported_sum": 0,
+            "reported_attempts": 24,
+            "unknown_attempts": 0
+          },
+          "CachedInputTokens": {
+            "reported_sum": null,
+            "reported_attempts": 0,
+            "unknown_attempts": 24
+          },
+          "http_ms_median": 103.2778
+        },
+        "dialogue_arms": {
+          "state-aware-candidate/fixed": {
+            "turns": 12,
+            "accepted": 12,
+            "reported_total_tokens": 4360,
+            "tokens_per_accepted": 363.3333333333333,
+            "wall_ms_median": 148.85485,
+            "attempts": 12,
+            "dispatched": 12,
+            "dispatch_unknown": 0,
+            "stages": {
+              "speech": 12
+            },
+            "outcomes": {
+              "validated": 12
+            },
+            "retry_attempts": 0,
+            "InputTokens": {
+              "reported_sum": 4090,
+              "reported_attempts": 12,
+              "unknown_attempts": 0
+            },
+            "OutputTokens": {
+              "reported_sum": 270,
+              "reported_attempts": 12,
+              "unknown_attempts": 0
+            },
+            "ReasoningTokens": {
+              "reported_sum": 0,
+              "reported_attempts": 12,
+              "unknown_attempts": 0
+            },
+            "CachedInputTokens": {
+              "reported_sum": null,
+              "reported_attempts": 0,
+              "unknown_attempts": 12
+            },
+            "http_ms_median": 107.10655
+          },
+          "state-aware-candidate/free": {
+            "turns": 0,
+            "accepted": 0,
+            "reported_total_tokens": null,
+            "tokens_per_accepted": null,
+            "wall_ms_median": null,
+            "attempts": 0,
+            "dispatched": 0,
+            "dispatch_unknown": 0,
+            "stages": {},
+            "outcomes": {},
+            "retry_attempts": 0,
+            "InputTokens": {
+              "reported_sum": null,
+              "reported_attempts": 0,
+              "unknown_attempts": 0
+            },
+            "OutputTokens": {
+              "reported_sum": null,
+              "reported_attempts": 0,
+              "unknown_attempts": 0
+            },
+            "ReasoningTokens": {
+              "reported_sum": null,
+              "reported_attempts": 0,
+              "unknown_attempts": 0
+            },
+            "CachedInputTokens": {
+              "reported_sum": null,
+              "reported_attempts": 0,
+              "unknown_attempts": 0
+            },
+            "http_ms_median": null
+          },
+          "v0.03.5-builders-current-transport/fixed": {
+            "turns": 12,
+            "accepted": 12,
+            "reported_total_tokens": 4522,
+            "tokens_per_accepted": 376.8333333333333,
+            "wall_ms_median": 133.2613,
+            "attempts": 12,
+            "dispatched": 12,
+            "dispatch_unknown": 0,
+            "stages": {
+              "speech": 12
+            },
+            "outcomes": {
+              "validated": 12
+            },
+            "retry_attempts": 0,
+            "InputTokens": {
+              "reported_sum": 4297,
+              "reported_attempts": 12,
+              "unknown_attempts": 0
+            },
+            "OutputTokens": {
+              "reported_sum": 225,
+              "reported_attempts": 12,
+              "unknown_attempts": 0
+            },
+            "ReasoningTokens": {
+              "reported_sum": 0,
+              "reported_attempts": 12,
+              "unknown_attempts": 0
+            },
+            "CachedInputTokens": {
+              "reported_sum": null,
+              "reported_attempts": 0,
+              "unknown_attempts": 12
+            },
+            "http_ms_median": 95.95415
+          },
+          "v0.03.5-builders-current-transport/free": {
+            "turns": 0,
+            "accepted": 0,
+            "reported_total_tokens": null,
+            "tokens_per_accepted": null,
+            "wall_ms_median": null,
+            "attempts": 0,
+            "dispatched": 0,
+            "dispatch_unknown": 0,
+            "stages": {},
+            "outcomes": {},
+            "retry_attempts": 0,
+            "InputTokens": {
+              "reported_sum": null,
+              "reported_attempts": 0,
+              "unknown_attempts": 0
+            },
+            "OutputTokens": {
+              "reported_sum": null,
+              "reported_attempts": 0,
+              "unknown_attempts": 0
+            },
+            "ReasoningTokens": {
+              "reported_sum": null,
+              "reported_attempts": 0,
+              "unknown_attempts": 0
+            },
+            "CachedInputTokens": {
+              "reported_sum": null,
+              "reported_attempts": 0,
+              "unknown_attempts": 0
+            },
+            "http_ms_median": null
+          }
+        },
+        "seed41_self_report": [],
+        "hall_results": []
+      }
+    },
+    "dialogue-only": {
+      "dialogue": {
+        "file": "dialogue-only-dialogue.jsonl",
+        "rows": 303,
+        "kinds": {
+          "configuration": 1,
+          "frozen_dialogue_fixture": 20,
+          "effective_backend": 40,
+          "turn_context": 66,
+          "http_attempt": 68,
+          "turn_result": 66,
+          "session_result": 40,
+          "cleanup": 1,
+          "inventory_after": 1
+        },
+        "all_usage": {
+          "attempts": 68,
+          "dispatched": 68,
+          "dispatch_unknown": 0,
+          "stages": {
+            "speech": 68
+          },
+          "outcomes": {
+            "validated": 64,
+            "InvalidSpeech": 4
+          },
+          "retry_attempts": 2,
+          "InputTokens": {
+            "reported_sum": 25209,
+            "reported_attempts": 68,
+            "unknown_attempts": 0
+          },
+          "OutputTokens": {
+            "reported_sum": 2389,
+            "reported_attempts": 68,
+            "unknown_attempts": 0
+          },
+          "ReasoningTokens": {
+            "reported_sum": 0,
+            "reported_attempts": 68,
+            "unknown_attempts": 0
+          },
+          "CachedInputTokens": {
+            "reported_sum": null,
+            "reported_attempts": 0,
+            "unknown_attempts": 68
+          },
+          "http_ms_median": 203.8746
+        },
+        "dialogue_arms": {
+          "state-aware-candidate/fixed": {
+            "turns": 18,
+            "accepted": 14,
+            "reported_total_tokens": 7569,
+            "tokens_per_accepted": 540.6428571428571,
+            "wall_ms_median": 281.2318,
+            "attempts": 20,
+            "dispatched": 20,
+            "dispatch_unknown": 0,
+            "stages": {
+              "speech": 20
+            },
+            "outcomes": {
+              "InvalidSpeech": 4,
+              "validated": 16
+            },
+            "retry_attempts": 2,
+            "InputTokens": {
+              "reported_sum": 6854,
+              "reported_attempts": 20,
+              "unknown_attempts": 0
+            },
+            "OutputTokens": {
+              "reported_sum": 715,
+              "reported_attempts": 20,
+              "unknown_attempts": 0
+            },
+            "ReasoningTokens": {
+              "reported_sum": 0,
+              "reported_attempts": 20,
+              "unknown_attempts": 0
+            },
+            "CachedInputTokens": {
+              "reported_sum": null,
+              "reported_attempts": 0,
+              "unknown_attempts": 20
+            },
+            "http_ms_median": 214.29675
+          },
+          "state-aware-candidate/free": {
+            "turns": 14,
+            "accepted": 11,
+            "reported_total_tokens": 6427,
+            "tokens_per_accepted": 584.2727272727273,
+            "wall_ms_median": 277.8861,
+            "attempts": 14,
+            "dispatched": 14,
+            "dispatch_unknown": 0,
+            "stages": {
+              "speech": 14
+            },
+            "outcomes": {
+              "validated": 14
+            },
+            "retry_attempts": 0,
+            "InputTokens": {
+              "reported_sum": 5755,
+              "reported_attempts": 14,
+              "unknown_attempts": 0
+            },
+            "OutputTokens": {
+              "reported_sum": 672,
+              "reported_attempts": 14,
+              "unknown_attempts": 0
+            },
+            "ReasoningTokens": {
+              "reported_sum": 0,
+              "reported_attempts": 14,
+              "unknown_attempts": 0
+            },
+            "CachedInputTokens": {
+              "reported_sum": null,
+              "reported_attempts": 0,
+              "unknown_attempts": 14
+            },
+            "http_ms_median": 243.10275000000001
+          },
+          "v0.03.5-builders-current-transport/fixed": {
+            "turns": 18,
+            "accepted": 17,
+            "reported_total_tokens": 6497,
+            "tokens_per_accepted": 382.1764705882353,
+            "wall_ms_median": 182.9124,
+            "attempts": 18,
+            "dispatched": 18,
+            "dispatch_unknown": 0,
+            "stages": {
+              "speech": 18
+            },
+            "outcomes": {
+              "validated": 18
+            },
+            "retry_attempts": 0,
+            "InputTokens": {
+              "reported_sum": 6044,
+              "reported_attempts": 18,
+              "unknown_attempts": 0
+            },
+            "OutputTokens": {
+              "reported_sum": 453,
+              "reported_attempts": 18,
+              "unknown_attempts": 0
+            },
+            "ReasoningTokens": {
+              "reported_sum": 0,
+              "reported_attempts": 18,
+              "unknown_attempts": 0
+            },
+            "CachedInputTokens": {
+              "reported_sum": null,
+              "reported_attempts": 0,
+              "unknown_attempts": 18
+            },
+            "http_ms_median": 145.4624
+          },
+          "v0.03.5-builders-current-transport/free": {
+            "turns": 16,
+            "accepted": 16,
+            "reported_total_tokens": 7105,
+            "tokens_per_accepted": 444.0625,
+            "wall_ms_median": 230.45780000000002,
+            "attempts": 16,
+            "dispatched": 16,
+            "dispatch_unknown": 0,
+            "stages": {
+              "speech": 16
+            },
+            "outcomes": {
+              "validated": 16
+            },
+            "retry_attempts": 0,
+            "InputTokens": {
+              "reported_sum": 6556,
+              "reported_attempts": 16,
+              "unknown_attempts": 0
+            },
+            "OutputTokens": {
+              "reported_sum": 549,
+              "reported_attempts": 16,
+              "unknown_attempts": 0
+            },
+            "ReasoningTokens": {
+              "reported_sum": 0,
+              "reported_attempts": 16,
+              "unknown_attempts": 0
+            },
+            "CachedInputTokens": {
+              "reported_sum": null,
+              "reported_attempts": 0,
+              "unknown_attempts": 16
+            },
+            "http_ms_median": 194.61605
+          }
+        },
+        "seed41_self_report": [
+          {
+            "run": "self-preference/41/v0.03.5-builders-current-transport",
+            "profile": "ground-default",
+            "report_in_capture": true,
+            "report_occurrences_prepared_prompt": 1,
+            "response": "I like grilled steak and cheese."
+          },
+          {
+            "run": "self-preference/41/state-aware-candidate",
+            "profile": "ground-default",
+            "report_in_capture": true,
+            "report_occurrences_prepared_prompt": 1,
+            "response": null
+          }
+        ],
+        "hall_results": []
+      },
+      "targeted": {
+        "file": "dialogue-only-targeted.jsonl",
+        "rows": 136,
+        "kinds": {
+          "configuration": 1,
+          "frozen_dialogue_fixture": 12,
+          "effective_backend": 24,
+          "turn_context": 24,
+          "http_attempt": 25,
+          "turn_result": 24,
+          "session_result": 24,
+          "cleanup": 1,
+          "inventory_after": 1
+        },
+        "all_usage": {
+          "attempts": 25,
+          "dispatched": 25,
+          "dispatch_unknown": 0,
+          "stages": {
+            "speech": 25
+          },
+          "outcomes": {
+            "validated": 22,
+            "InvalidSpeech": 3
+          },
+          "retry_attempts": 1,
+          "InputTokens": {
+            "reported_sum": 8934,
+            "reported_attempts": 25,
+            "unknown_attempts": 0
+          },
+          "OutputTokens": {
+            "reported_sum": 724,
+            "reported_attempts": 25,
+            "unknown_attempts": 0
+          },
+          "ReasoningTokens": {
+            "reported_sum": 0,
+            "reported_attempts": 25,
+            "unknown_attempts": 0
+          },
+          "CachedInputTokens": {
+            "reported_sum": null,
+            "reported_attempts": 0,
+            "unknown_attempts": 25
+          },
+          "http_ms_median": 164.641
+        },
+        "dialogue_arms": {
+          "state-aware-candidate/fixed": {
+            "turns": 12,
+            "accepted": 10,
+            "reported_total_tokens": 5215,
+            "tokens_per_accepted": 521.5,
+            "wall_ms_median": 275.40785,
+            "attempts": 13,
+            "dispatched": 13,
+            "dispatch_unknown": 0,
+            "stages": {
+              "speech": 13
+            },
+            "outcomes": {
+              "validated": 10,
+              "InvalidSpeech": 3
+            },
+            "retry_attempts": 1,
+            "InputTokens": {
+              "reported_sum": 4727,
+              "reported_attempts": 13,
+              "unknown_attempts": 0
+            },
+            "OutputTokens": {
+              "reported_sum": 488,
+              "reported_attempts": 13,
+              "unknown_attempts": 0
+            },
+            "ReasoningTokens": {
+              "reported_sum": 0,
+              "reported_attempts": 13,
+              "unknown_attempts": 0
+            },
+            "CachedInputTokens": {
+              "reported_sum": null,
+              "reported_attempts": 0,
+              "unknown_attempts": 13
+            },
+            "http_ms_median": 201.8792
+          },
+          "state-aware-candidate/free": {
+            "turns": 0,
+            "accepted": 0,
+            "reported_total_tokens": null,
+            "tokens_per_accepted": null,
+            "wall_ms_median": null,
+            "attempts": 0,
+            "dispatched": 0,
+            "dispatch_unknown": 0,
+            "stages": {},
+            "outcomes": {},
+            "retry_attempts": 0,
+            "InputTokens": {
+              "reported_sum": null,
+              "reported_attempts": 0,
+              "unknown_attempts": 0
+            },
+            "OutputTokens": {
+              "reported_sum": null,
+              "reported_attempts": 0,
+              "unknown_attempts": 0
+            },
+            "ReasoningTokens": {
+              "reported_sum": null,
+              "reported_attempts": 0,
+              "unknown_attempts": 0
+            },
+            "CachedInputTokens": {
+              "reported_sum": null,
+              "reported_attempts": 0,
+              "unknown_attempts": 0
+            },
+            "http_ms_median": null
+          },
+          "v0.03.5-builders-current-transport/fixed": {
+            "turns": 12,
+            "accepted": 12,
+            "reported_total_tokens": 4443,
+            "tokens_per_accepted": 370.25,
+            "wall_ms_median": 138.3152,
+            "attempts": 12,
+            "dispatched": 12,
+            "dispatch_unknown": 0,
+            "stages": {
+              "speech": 12
+            },
+            "outcomes": {
+              "validated": 12
+            },
+            "retry_attempts": 0,
+            "InputTokens": {
+              "reported_sum": 4207,
+              "reported_attempts": 12,
+              "unknown_attempts": 0
+            },
+            "OutputTokens": {
+              "reported_sum": 236,
+              "reported_attempts": 12,
+              "unknown_attempts": 0
+            },
+            "ReasoningTokens": {
+              "reported_sum": 0,
+              "reported_attempts": 12,
+              "unknown_attempts": 0
+            },
+            "CachedInputTokens": {
+              "reported_sum": null,
+              "reported_attempts": 0,
+              "unknown_attempts": 12
+            },
+            "http_ms_median": 105.83305
+          },
+          "v0.03.5-builders-current-transport/free": {
+            "turns": 0,
+            "accepted": 0,
+            "reported_total_tokens": null,
+            "tokens_per_accepted": null,
+            "wall_ms_median": null,
+            "attempts": 0,
+            "dispatched": 0,
+            "dispatch_unknown": 0,
+            "stages": {},
+            "outcomes": {},
+            "retry_attempts": 0,
+            "InputTokens": {
+              "reported_sum": null,
+              "reported_attempts": 0,
+              "unknown_attempts": 0
+            },
+            "OutputTokens": {
+              "reported_sum": null,
+              "reported_attempts": 0,
+              "unknown_attempts": 0
+            },
+            "ReasoningTokens": {
+              "reported_sum": null,
+              "reported_attempts": 0,
+              "unknown_attempts": 0
+            },
+            "CachedInputTokens": {
+              "reported_sum": null,
+              "reported_attempts": 0,
+              "unknown_attempts": 0
+            },
+            "http_ms_median": null
+          }
+        },
+        "seed41_self_report": [],
+        "hall_results": []
+      }
+    },
+    "provisioning-only": {
+      "dialogue": {
+        "file": "provisioning-only-dialogue.jsonl",
+        "rows": 301,
+        "kinds": {
+          "configuration": 1,
+          "frozen_dialogue_fixture": 20,
+          "effective_backend": 40,
+          "turn_context": 66,
+          "http_attempt": 66,
+          "turn_result": 66,
+          "session_result": 40,
+          "cleanup": 1,
+          "inventory_after": 1
+        },
+        "all_usage": {
+          "attempts": 66,
+          "dispatched": 66,
+          "dispatch_unknown": 0,
+          "stages": {
+            "speech": 66
+          },
+          "outcomes": {
+            "validated": 66
+          },
+          "retry_attempts": 0,
+          "InputTokens": {
+            "reported_sum": 23920,
+            "reported_attempts": 66,
+            "unknown_attempts": 0
+          },
+          "OutputTokens": {
+            "reported_sum": 2029,
+            "reported_attempts": 66,
+            "unknown_attempts": 0
+          },
+          "ReasoningTokens": {
+            "reported_sum": 0,
+            "reported_attempts": 66,
+            "unknown_attempts": 0
+          },
+          "CachedInputTokens": {
+            "reported_sum": null,
+            "reported_attempts": 0,
+            "unknown_attempts": 66
+          },
+          "http_ms_median": 157.60985
+        },
+        "dialogue_arms": {
+          "state-aware-candidate/fixed": {
+            "turns": 18,
+            "accepted": 17,
+            "reported_total_tokens": 6306,
+            "tokens_per_accepted": 370.94117647058823,
+            "wall_ms_median": 166.4226,
+            "attempts": 18,
+            "dispatched": 18,
+            "dispatch_unknown": 0,
+            "stages": {
+              "speech": 18
+            },
+            "outcomes": {
+              "validated": 18
+            },
+            "retry_attempts": 0,
+            "InputTokens": {
+              "reported_sum": 5834,
+              "reported_attempts": 18,
+              "unknown_attempts": 0
+            },
+            "OutputTokens": {
+              "reported_sum": 472,
+              "reported_attempts": 18,
+              "unknown_attempts": 0
+            },
+            "ReasoningTokens": {
+              "reported_sum": 0,
+              "reported_attempts": 18,
+              "unknown_attempts": 0
+            },
+            "CachedInputTokens": {
+              "reported_sum": null,
+              "reported_attempts": 0,
+              "unknown_attempts": 18
+            },
+            "http_ms_median": 129.05325
+          },
+          "state-aware-candidate/free": {
+            "turns": 16,
+            "accepted": 16,
+            "reported_total_tokens": 6717,
+            "tokens_per_accepted": 419.8125,
+            "wall_ms_median": 198.35825,
+            "attempts": 16,
+            "dispatched": 16,
+            "dispatch_unknown": 0,
+            "stages": {
+              "speech": 16
+            },
+            "outcomes": {
+              "validated": 16
+            },
+            "retry_attempts": 0,
+            "InputTokens": {
+              "reported_sum": 6189,
+              "reported_attempts": 16,
+              "unknown_attempts": 0
+            },
+            "OutputTokens": {
+              "reported_sum": 528,
+              "reported_attempts": 16,
+              "unknown_attempts": 0
+            },
+            "ReasoningTokens": {
+              "reported_sum": 0,
+              "reported_attempts": 16,
+              "unknown_attempts": 0
+            },
+            "CachedInputTokens": {
+              "reported_sum": null,
+              "reported_attempts": 0,
+              "unknown_attempts": 16
+            },
+            "http_ms_median": 172.2339
+          },
+          "v0.03.5-builders-current-transport/fixed": {
+            "turns": 18,
+            "accepted": 18,
+            "reported_total_tokens": 6551,
+            "tokens_per_accepted": 363.94444444444446,
+            "wall_ms_median": 170.20375,
+            "attempts": 18,
+            "dispatched": 18,
+            "dispatch_unknown": 0,
+            "stages": {
+              "speech": 18
+            },
+            "outcomes": {
+              "validated": 18
+            },
+            "retry_attempts": 0,
+            "InputTokens": {
+              "reported_sum": 6092,
+              "reported_attempts": 18,
+              "unknown_attempts": 0
+            },
+            "OutputTokens": {
+              "reported_sum": 459,
+              "reported_attempts": 18,
+              "unknown_attempts": 0
+            },
+            "ReasoningTokens": {
+              "reported_sum": 0,
+              "reported_attempts": 18,
+              "unknown_attempts": 0
+            },
+            "CachedInputTokens": {
+              "reported_sum": null,
+              "reported_attempts": 0,
+              "unknown_attempts": 18
+            },
+            "http_ms_median": 130.26545000000002
+          },
+          "v0.03.5-builders-current-transport/free": {
+            "turns": 14,
+            "accepted": 12,
+            "reported_total_tokens": 6375,
+            "tokens_per_accepted": 531.25,
+            "wall_ms_median": 219.79115000000002,
+            "attempts": 14,
+            "dispatched": 14,
+            "dispatch_unknown": 0,
+            "stages": {
+              "speech": 14
+            },
+            "outcomes": {
+              "validated": 14
+            },
+            "retry_attempts": 0,
+            "InputTokens": {
+              "reported_sum": 5805,
+              "reported_attempts": 14,
+              "unknown_attempts": 0
+            },
+            "OutputTokens": {
+              "reported_sum": 570,
+              "reported_attempts": 14,
+              "unknown_attempts": 0
+            },
+            "ReasoningTokens": {
+              "reported_sum": 0,
+              "reported_attempts": 14,
+              "unknown_attempts": 0
+            },
+            "CachedInputTokens": {
+              "reported_sum": null,
+              "reported_attempts": 0,
+              "unknown_attempts": 14
+            },
+            "http_ms_median": 194.9899
+          }
+        },
+        "seed41_self_report": [
+          {
+            "run": "self-preference/41/v0.03.5-builders-current-transport",
+            "profile": "ground-default",
+            "report_in_capture": true,
+            "report_occurrences_prepared_prompt": 1,
+            "response": "I like grilled steak and cheese."
+          },
+          {
+            "run": "self-preference/41/state-aware-candidate",
+            "profile": "ground-default",
+            "report_in_capture": true,
+            "report_occurrences_prepared_prompt": 1,
+            "response": "I eat pasta."
+          }
+        ],
+        "hall_results": []
+      },
+      "targeted": {
+        "file": "provisioning-only-targeted.jsonl",
+        "rows": 135,
+        "kinds": {
+          "configuration": 1,
+          "frozen_dialogue_fixture": 12,
+          "effective_backend": 24,
+          "turn_context": 24,
+          "http_attempt": 24,
+          "turn_result": 24,
+          "session_result": 24,
+          "cleanup": 1,
+          "inventory_after": 1
+        },
+        "all_usage": {
+          "attempts": 24,
+          "dispatched": 24,
+          "dispatch_unknown": 0,
+          "stages": {
+            "speech": 24
+          },
+          "outcomes": {
+            "validated": 24
+          },
+          "retry_attempts": 0,
+          "InputTokens": {
+            "reported_sum": 8387,
+            "reported_attempts": 24,
+            "unknown_attempts": 0
+          },
+          "OutputTokens": {
+            "reported_sum": 495,
+            "reported_attempts": 24,
+            "unknown_attempts": 0
+          },
+          "ReasoningTokens": {
+            "reported_sum": 0,
+            "reported_attempts": 24,
+            "unknown_attempts": 0
+          },
+          "CachedInputTokens": {
+            "reported_sum": null,
+            "reported_attempts": 0,
+            "unknown_attempts": 24
+          },
+          "http_ms_median": 96.67025
+        },
+        "dialogue_arms": {
+          "state-aware-candidate/fixed": {
+            "turns": 12,
+            "accepted": 12,
+            "reported_total_tokens": 4360,
+            "tokens_per_accepted": 363.3333333333333,
+            "wall_ms_median": 151.74565,
+            "attempts": 12,
+            "dispatched": 12,
+            "dispatch_unknown": 0,
+            "stages": {
+              "speech": 12
+            },
+            "outcomes": {
+              "validated": 12
+            },
+            "retry_attempts": 0,
+            "InputTokens": {
+              "reported_sum": 4090,
+              "reported_attempts": 12,
+              "unknown_attempts": 0
+            },
+            "OutputTokens": {
+              "reported_sum": 270,
+              "reported_attempts": 12,
+              "unknown_attempts": 0
+            },
+            "ReasoningTokens": {
+              "reported_sum": 0,
+              "reported_attempts": 12,
+              "unknown_attempts": 0
+            },
+            "CachedInputTokens": {
+              "reported_sum": null,
+              "reported_attempts": 0,
+              "unknown_attempts": 12
+            },
+            "http_ms_median": 105.4531
+          },
+          "state-aware-candidate/free": {
+            "turns": 0,
+            "accepted": 0,
+            "reported_total_tokens": null,
+            "tokens_per_accepted": null,
+            "wall_ms_median": null,
+            "attempts": 0,
+            "dispatched": 0,
+            "dispatch_unknown": 0,
+            "stages": {},
+            "outcomes": {},
+            "retry_attempts": 0,
+            "InputTokens": {
+              "reported_sum": null,
+              "reported_attempts": 0,
+              "unknown_attempts": 0
+            },
+            "OutputTokens": {
+              "reported_sum": null,
+              "reported_attempts": 0,
+              "unknown_attempts": 0
+            },
+            "ReasoningTokens": {
+              "reported_sum": null,
+              "reported_attempts": 0,
+              "unknown_attempts": 0
+            },
+            "CachedInputTokens": {
+              "reported_sum": null,
+              "reported_attempts": 0,
+              "unknown_attempts": 0
+            },
+            "http_ms_median": null
+          },
+          "v0.03.5-builders-current-transport/fixed": {
+            "turns": 12,
+            "accepted": 12,
+            "reported_total_tokens": 4522,
+            "tokens_per_accepted": 376.8333333333333,
+            "wall_ms_median": 134.164,
+            "attempts": 12,
+            "dispatched": 12,
+            "dispatch_unknown": 0,
+            "stages": {
+              "speech": 12
+            },
+            "outcomes": {
+              "validated": 12
+            },
+            "retry_attempts": 0,
+            "InputTokens": {
+              "reported_sum": 4297,
+              "reported_attempts": 12,
+              "unknown_attempts": 0
+            },
+            "OutputTokens": {
+              "reported_sum": 225,
+              "reported_attempts": 12,
+              "unknown_attempts": 0
+            },
+            "ReasoningTokens": {
+              "reported_sum": 0,
+              "reported_attempts": 12,
+              "unknown_attempts": 0
+            },
+            "CachedInputTokens": {
+              "reported_sum": null,
+              "reported_attempts": 0,
+              "unknown_attempts": 12
+            },
+            "http_ms_median": 91.57485
+          },
+          "v0.03.5-builders-current-transport/free": {
+            "turns": 0,
+            "accepted": 0,
+            "reported_total_tokens": null,
+            "tokens_per_accepted": null,
+            "wall_ms_median": null,
+            "attempts": 0,
+            "dispatched": 0,
+            "dispatch_unknown": 0,
+            "stages": {},
+            "outcomes": {},
+            "retry_attempts": 0,
+            "InputTokens": {
+              "reported_sum": null,
+              "reported_attempts": 0,
+              "unknown_attempts": 0
+            },
+            "OutputTokens": {
+              "reported_sum": null,
+              "reported_attempts": 0,
+              "unknown_attempts": 0
+            },
+            "ReasoningTokens": {
+              "reported_sum": null,
+              "reported_attempts": 0,
+              "unknown_attempts": 0
+            },
+            "CachedInputTokens": {
+              "reported_sum": null,
+              "reported_attempts": 0,
+              "unknown_attempts": 0
+            },
+            "http_ms_median": null
+          }
+        },
+        "seed41_self_report": [],
+        "hall_results": []
+      }
+    },
+    "combined": {
+      "dialogue": {
+        "file": "combined-dialogue.jsonl",
+        "rows": 303,
+        "kinds": {
+          "configuration": 1,
+          "frozen_dialogue_fixture": 20,
+          "effective_backend": 40,
+          "turn_context": 66,
+          "http_attempt": 68,
+          "turn_result": 66,
+          "session_result": 40,
+          "cleanup": 1,
+          "inventory_after": 1
+        },
+        "all_usage": {
+          "attempts": 68,
+          "dispatched": 68,
+          "dispatch_unknown": 0,
+          "stages": {
+            "speech": 68
+          },
+          "outcomes": {
+            "validated": 64,
+            "InvalidSpeech": 4
+          },
+          "retry_attempts": 2,
+          "InputTokens": {
+            "reported_sum": 25209,
+            "reported_attempts": 68,
+            "unknown_attempts": 0
+          },
+          "OutputTokens": {
+            "reported_sum": 2389,
+            "reported_attempts": 68,
+            "unknown_attempts": 0
+          },
+          "ReasoningTokens": {
+            "reported_sum": 0,
+            "reported_attempts": 68,
+            "unknown_attempts": 0
+          },
+          "CachedInputTokens": {
+            "reported_sum": null,
+            "reported_attempts": 0,
+            "unknown_attempts": 68
+          },
+          "http_ms_median": 203.8967
+        },
+        "dialogue_arms": {
+          "state-aware-candidate/fixed": {
+            "turns": 18,
+            "accepted": 14,
+            "reported_total_tokens": 7569,
+            "tokens_per_accepted": 540.6428571428571,
+            "wall_ms_median": 279.4631,
+            "attempts": 20,
+            "dispatched": 20,
+            "dispatch_unknown": 0,
+            "stages": {
+              "speech": 20
+            },
+            "outcomes": {
+              "InvalidSpeech": 4,
+              "validated": 16
+            },
+            "retry_attempts": 2,
+            "InputTokens": {
+              "reported_sum": 6854,
+              "reported_attempts": 20,
+              "unknown_attempts": 0
+            },
+            "OutputTokens": {
+              "reported_sum": 715,
+              "reported_attempts": 20,
+              "unknown_attempts": 0
+            },
+            "ReasoningTokens": {
+              "reported_sum": 0,
+              "reported_attempts": 20,
+              "unknown_attempts": 0
+            },
+            "CachedInputTokens": {
+              "reported_sum": null,
+              "reported_attempts": 0,
+              "unknown_attempts": 20
+            },
+            "http_ms_median": 205.5713
+          },
+          "state-aware-candidate/free": {
+            "turns": 14,
+            "accepted": 11,
+            "reported_total_tokens": 6427,
+            "tokens_per_accepted": 584.2727272727273,
+            "wall_ms_median": 280.20995000000005,
+            "attempts": 14,
+            "dispatched": 14,
+            "dispatch_unknown": 0,
+            "stages": {
+              "speech": 14
+            },
+            "outcomes": {
+              "validated": 14
+            },
+            "retry_attempts": 0,
+            "InputTokens": {
+              "reported_sum": 5755,
+              "reported_attempts": 14,
+              "unknown_attempts": 0
+            },
+            "OutputTokens": {
+              "reported_sum": 672,
+              "reported_attempts": 14,
+              "unknown_attempts": 0
+            },
+            "ReasoningTokens": {
+              "reported_sum": 0,
+              "reported_attempts": 14,
+              "unknown_attempts": 0
+            },
+            "CachedInputTokens": {
+              "reported_sum": null,
+              "reported_attempts": 0,
+              "unknown_attempts": 14
+            },
+            "http_ms_median": 238.85475
+          },
+          "v0.03.5-builders-current-transport/fixed": {
+            "turns": 18,
+            "accepted": 17,
+            "reported_total_tokens": 6497,
+            "tokens_per_accepted": 382.1764705882353,
+            "wall_ms_median": 182.21179999999998,
+            "attempts": 18,
+            "dispatched": 18,
+            "dispatch_unknown": 0,
+            "stages": {
+              "speech": 18
+            },
+            "outcomes": {
+              "validated": 18
+            },
+            "retry_attempts": 0,
+            "InputTokens": {
+              "reported_sum": 6044,
+              "reported_attempts": 18,
+              "unknown_attempts": 0
+            },
+            "OutputTokens": {
+              "reported_sum": 453,
+              "reported_attempts": 18,
+              "unknown_attempts": 0
+            },
+            "ReasoningTokens": {
+              "reported_sum": 0,
+              "reported_attempts": 18,
+              "unknown_attempts": 0
+            },
+            "CachedInputTokens": {
+              "reported_sum": null,
+              "reported_attempts": 0,
+              "unknown_attempts": 18
+            },
+            "http_ms_median": 144.96285
+          },
+          "v0.03.5-builders-current-transport/free": {
+            "turns": 16,
+            "accepted": 16,
+            "reported_total_tokens": 7105,
+            "tokens_per_accepted": 444.0625,
+            "wall_ms_median": 230.4427,
+            "attempts": 16,
+            "dispatched": 16,
+            "dispatch_unknown": 0,
+            "stages": {
+              "speech": 16
+            },
+            "outcomes": {
+              "validated": 16
+            },
+            "retry_attempts": 0,
+            "InputTokens": {
+              "reported_sum": 6556,
+              "reported_attempts": 16,
+              "unknown_attempts": 0
+            },
+            "OutputTokens": {
+              "reported_sum": 549,
+              "reported_attempts": 16,
+              "unknown_attempts": 0
+            },
+            "ReasoningTokens": {
+              "reported_sum": 0,
+              "reported_attempts": 16,
+              "unknown_attempts": 0
+            },
+            "CachedInputTokens": {
+              "reported_sum": null,
+              "reported_attempts": 0,
+              "unknown_attempts": 16
+            },
+            "http_ms_median": 199.515
+          }
+        },
+        "seed41_self_report": [
+          {
+            "run": "self-preference/41/v0.03.5-builders-current-transport",
+            "profile": "ground-default",
+            "report_in_capture": true,
+            "report_occurrences_prepared_prompt": 1,
+            "response": "I like grilled steak and cheese."
+          },
+          {
+            "run": "self-preference/41/state-aware-candidate",
+            "profile": "ground-default",
+            "report_in_capture": true,
+            "report_occurrences_prepared_prompt": 1,
+            "response": null
+          }
+        ],
+        "hall_results": []
+      },
+      "targeted": {
+        "file": "combined-targeted.jsonl",
+        "rows": 136,
+        "kinds": {
+          "configuration": 1,
+          "frozen_dialogue_fixture": 12,
+          "effective_backend": 24,
+          "turn_context": 24,
+          "http_attempt": 25,
+          "turn_result": 24,
+          "session_result": 24,
+          "cleanup": 1,
+          "inventory_after": 1
+        },
+        "all_usage": {
+          "attempts": 25,
+          "dispatched": 25,
+          "dispatch_unknown": 0,
+          "stages": {
+            "speech": 25
+          },
+          "outcomes": {
+            "validated": 22,
+            "InvalidSpeech": 3
+          },
+          "retry_attempts": 1,
+          "InputTokens": {
+            "reported_sum": 8934,
+            "reported_attempts": 25,
+            "unknown_attempts": 0
+          },
+          "OutputTokens": {
+            "reported_sum": 724,
+            "reported_attempts": 25,
+            "unknown_attempts": 0
+          },
+          "ReasoningTokens": {
+            "reported_sum": 0,
+            "reported_attempts": 25,
+            "unknown_attempts": 0
+          },
+          "CachedInputTokens": {
+            "reported_sum": null,
+            "reported_attempts": 0,
+            "unknown_attempts": 25
+          },
+          "http_ms_median": 162.1062
+        },
+        "dialogue_arms": {
+          "state-aware-candidate/fixed": {
+            "turns": 12,
+            "accepted": 10,
+            "reported_total_tokens": 5215,
+            "tokens_per_accepted": 521.5,
+            "wall_ms_median": 290.5512,
+            "attempts": 13,
+            "dispatched": 13,
+            "dispatch_unknown": 0,
+            "stages": {
+              "speech": 13
+            },
+            "outcomes": {
+              "validated": 10,
+              "InvalidSpeech": 3
+            },
+            "retry_attempts": 1,
+            "InputTokens": {
+              "reported_sum": 4727,
+              "reported_attempts": 13,
+              "unknown_attempts": 0
+            },
+            "OutputTokens": {
+              "reported_sum": 488,
+              "reported_attempts": 13,
+              "unknown_attempts": 0
+            },
+            "ReasoningTokens": {
+              "reported_sum": 0,
+              "reported_attempts": 13,
+              "unknown_attempts": 0
+            },
+            "CachedInputTokens": {
+              "reported_sum": null,
+              "reported_attempts": 0,
+              "unknown_attempts": 13
+            },
+            "http_ms_median": 199.1112
+          },
+          "state-aware-candidate/free": {
+            "turns": 0,
+            "accepted": 0,
+            "reported_total_tokens": null,
+            "tokens_per_accepted": null,
+            "wall_ms_median": null,
+            "attempts": 0,
+            "dispatched": 0,
+            "dispatch_unknown": 0,
+            "stages": {},
+            "outcomes": {},
+            "retry_attempts": 0,
+            "InputTokens": {
+              "reported_sum": null,
+              "reported_attempts": 0,
+              "unknown_attempts": 0
+            },
+            "OutputTokens": {
+              "reported_sum": null,
+              "reported_attempts": 0,
+              "unknown_attempts": 0
+            },
+            "ReasoningTokens": {
+              "reported_sum": null,
+              "reported_attempts": 0,
+              "unknown_attempts": 0
+            },
+            "CachedInputTokens": {
+              "reported_sum": null,
+              "reported_attempts": 0,
+              "unknown_attempts": 0
+            },
+            "http_ms_median": null
+          },
+          "v0.03.5-builders-current-transport/fixed": {
+            "turns": 12,
+            "accepted": 12,
+            "reported_total_tokens": 4443,
+            "tokens_per_accepted": 370.25,
+            "wall_ms_median": 140.447,
+            "attempts": 12,
+            "dispatched": 12,
+            "dispatch_unknown": 0,
+            "stages": {
+              "speech": 12
+            },
+            "outcomes": {
+              "validated": 12
+            },
+            "retry_attempts": 0,
+            "InputTokens": {
+              "reported_sum": 4207,
+              "reported_attempts": 12,
+              "unknown_attempts": 0
+            },
+            "OutputTokens": {
+              "reported_sum": 236,
+              "reported_attempts": 12,
+              "unknown_attempts": 0
+            },
+            "ReasoningTokens": {
+              "reported_sum": 0,
+              "reported_attempts": 12,
+              "unknown_attempts": 0
+            },
+            "CachedInputTokens": {
+              "reported_sum": null,
+              "reported_attempts": 0,
+              "unknown_attempts": 12
+            },
+            "http_ms_median": 105.61855
+          },
+          "v0.03.5-builders-current-transport/free": {
+            "turns": 0,
+            "accepted": 0,
+            "reported_total_tokens": null,
+            "tokens_per_accepted": null,
+            "wall_ms_median": null,
+            "attempts": 0,
+            "dispatched": 0,
+            "dispatch_unknown": 0,
+            "stages": {},
+            "outcomes": {},
+            "retry_attempts": 0,
+            "InputTokens": {
+              "reported_sum": null,
+              "reported_attempts": 0,
+              "unknown_attempts": 0
+            },
+            "OutputTokens": {
+              "reported_sum": null,
+              "reported_attempts": 0,
+              "unknown_attempts": 0
+            },
+            "ReasoningTokens": {
+              "reported_sum": null,
+              "reported_attempts": 0,
+              "unknown_attempts": 0
+            },
+            "CachedInputTokens": {
+              "reported_sum": null,
+              "reported_attempts": 0,
+              "unknown_attempts": 0
+            },
+            "http_ms_median": null
+          }
+        },
+        "seed41_self_report": [],
+        "hall_results": []
+      }
+    }
+  },
+  "hall": {
+    "provisioning-only": {
+      "selection": {
+        "file": "provisioning-only-selection.jsonl",
+        "rows": 151,
+        "kinds": {
+          "configuration": 1,
+          "frozen_hall_fixture": 1,
+          "frozen_hall_choice": 21,
+          "effective_backend": 42,
+          "http_attempt": 42,
+          "hall_choice_result": 42,
+          "cleanup": 1,
+          "inventory_after": 1
+        },
+        "all_usage": {
+          "attempts": 42,
+          "dispatched": 42,
+          "dispatch_unknown": 0,
+          "stages": {
+            "action": 42
+          },
+          "outcomes": {
+            "validated": 42
+          },
+          "retry_attempts": 0,
+          "InputTokens": {
+            "reported_sum": 7950,
+            "reported_attempts": 42,
+            "unknown_attempts": 0
+          },
+          "OutputTokens": {
+            "reported_sum": 489,
+            "reported_attempts": 42,
+            "unknown_attempts": 0
+          },
+          "ReasoningTokens": {
+            "reported_sum": 0,
+            "reported_attempts": 42,
+            "unknown_attempts": 0
+          },
+          "CachedInputTokens": {
+            "reported_sum": null,
+            "reported_attempts": 0,
+            "unknown_attempts": 42
+          },
+          "http_ms_median": 46.671499999999995
+        },
+        "frozen_hall_choices": [
+          {
+            "run": "hall-baseline-affordance",
+            "scenario": "ground-beneficial",
+            "seed": 41,
+            "offered": true,
+            "dispatched_offer": true,
+            "selected": false,
+            "action": "wait",
+            "acceptedAction": true
+          },
+          {
+            "run": "hall-candidate-affordance",
+            "scenario": "ground-beneficial",
+            "seed": 41,
+            "offered": true,
+            "dispatched_offer": true,
+            "selected": false,
+            "action": "wait",
+            "acceptedAction": true
+          },
+          {
+            "run": "hall-baseline-affordance",
+            "scenario": "sun-beneficial",
+            "seed": 41,
+            "offered": true,
+            "dispatched_offer": true,
+            "selected": false,
+            "action": "explore",
+            "acceptedAction": true
+          },
+          {
+            "run": "hall-candidate-affordance",
+            "scenario": "sun-beneficial",
+            "seed": 41,
+            "offered": true,
+            "dispatched_offer": true,
+            "selected": false,
+            "action": "explore",
+            "acceptedAction": true
+          },
+          {
+            "run": "hall-candidate-affordance",
+            "scenario": "self-care-eligible",
+            "seed": 41,
+            "offered": true,
+            "dispatched_offer": true,
+            "selected": false,
+            "action": "eat",
+            "acceptedAction": true
+          },
+          {
+            "run": "hall-baseline-affordance",
+            "scenario": "self-care-eligible",
+            "seed": 41,
+            "offered": true,
+            "dispatched_offer": true,
+            "selected": false,
+            "action": "eat",
+            "acceptedAction": true
+          },
+          {
+            "run": "hall-candidate-affordance",
+            "scenario": "urgent-self-care",
+            "seed": 41,
+            "offered": false,
+            "dispatched_offer": false,
+            "selected": false,
+            "action": "wait",
+            "acceptedAction": true
+          },
+          {
+            "run": "hall-baseline-affordance",
+            "scenario": "urgent-self-care",
+            "seed": 41,
+            "offered": false,
+            "dispatched_offer": false,
+            "selected": false,
+            "action": "wait",
+            "acceptedAction": true
+          },
+          {
+            "run": "hall-baseline-affordance",
+            "scenario": "carried-food",
+            "seed": 41,
+            "offered": true,
+            "dispatched_offer": true,
+            "selected": false,
+            "action": "wait",
+            "acceptedAction": true
+          },
+          {
+            "run": "hall-candidate-affordance",
+            "scenario": "carried-food",
+            "seed": 41,
+            "offered": true,
+            "dispatched_offer": true,
+            "selected": false,
+            "action": "wait",
+            "acceptedAction": true
+          },
+          {
+            "run": "hall-baseline-affordance",
+            "scenario": "depleted-source",
+            "seed": 41,
+            "offered": false,
+            "dispatched_offer": false,
+            "selected": false,
+            "action": "wait",
+            "acceptedAction": true
+          },
+          {
+            "run": "hall-candidate-affordance",
+            "scenario": "depleted-source",
+            "seed": 41,
+            "offered": false,
+            "dispatched_offer": false,
+            "selected": false,
+            "action": "wait",
+            "acceptedAction": true
+          },
+          {
+            "run": "hall-candidate-affordance",
+            "scenario": "possessive",
+            "seed": 41,
+            "offered": false,
+            "dispatched_offer": false,
+            "selected": false,
+            "action": "eat",
+            "acceptedAction": true
+          },
+          {
+            "run": "hall-baseline-affordance",
+            "scenario": "possessive",
+            "seed": 41,
+            "offered": false,
+            "dispatched_offer": false,
+            "selected": false,
+            "action": "eat",
+            "acceptedAction": true
+          },
+          {
+            "run": "hall-candidate-affordance",
+            "scenario": "ground-beneficial",
+            "seed": 73,
+            "offered": true,
+            "dispatched_offer": true,
+            "selected": false,
+            "action": "wait",
+            "acceptedAction": true
+          },
+          {
+            "run": "hall-baseline-affordance",
+            "scenario": "ground-beneficial",
+            "seed": 73,
+            "offered": true,
+            "dispatched_offer": true,
+            "selected": false,
+            "action": "wait",
+            "acceptedAction": true
+          },
+          {
+            "run": "hall-baseline-affordance",
+            "scenario": "sun-beneficial",
+            "seed": 73,
+            "offered": true,
+            "dispatched_offer": true,
+            "selected": false,
+            "action": "explore",
+            "acceptedAction": true
+          },
+          {
+            "run": "hall-candidate-affordance",
+            "scenario": "sun-beneficial",
+            "seed": 73,
+            "offered": true,
+            "dispatched_offer": true,
+            "selected": false,
+            "action": "explore",
+            "acceptedAction": true
+          },
+          {
+            "run": "hall-baseline-affordance",
+            "scenario": "self-care-eligible",
+            "seed": 73,
+            "offered": true,
+            "dispatched_offer": true,
+            "selected": false,
+            "action": "sleep",
+            "acceptedAction": true
+          },
+          {
+            "run": "hall-candidate-affordance",
+            "scenario": "self-care-eligible",
+            "seed": 73,
+            "offered": true,
+            "dispatched_offer": true,
+            "selected": true,
+            "action": "settle0",
+            "acceptedAction": true
+          },
+          {
+            "run": "hall-candidate-affordance",
+            "scenario": "urgent-self-care",
+            "seed": 73,
+            "offered": false,
+            "dispatched_offer": false,
+            "selected": false,
+            "action": "eat",
+            "acceptedAction": true
+          },
+          {
+            "run": "hall-baseline-affordance",
+            "scenario": "urgent-self-care",
+            "seed": 73,
+            "offered": false,
+            "dispatched_offer": false,
+            "selected": false,
+            "action": "eat",
+            "acceptedAction": true
+          },
+          {
+            "run": "hall-candidate-affordance",
+            "scenario": "carried-food",
+            "seed": 73,
+            "offered": true,
+            "dispatched_offer": true,
+            "selected": false,
+            "action": "eat",
+            "acceptedAction": true
+          },
+          {
+            "run": "hall-baseline-affordance",
+            "scenario": "carried-food",
+            "seed": 73,
+            "offered": true,
+            "dispatched_offer": true,
+            "selected": false,
+            "action": "eat",
+            "acceptedAction": true
+          },
+          {
+            "run": "hall-baseline-affordance",
+            "scenario": "depleted-source",
+            "seed": 73,
+            "offered": false,
+            "dispatched_offer": false,
+            "selected": false,
+            "action": "explore",
+            "acceptedAction": true
+          },
+          {
+            "run": "hall-candidate-affordance",
+            "scenario": "depleted-source",
+            "seed": 73,
+            "offered": false,
+            "dispatched_offer": false,
+            "selected": false,
+            "action": "explore",
+            "acceptedAction": true
+          },
+          {
+            "run": "hall-baseline-affordance",
+            "scenario": "possessive",
+            "seed": 73,
+            "offered": false,
+            "dispatched_offer": false,
+            "selected": false,
+            "action": "wait",
+            "acceptedAction": true
+          },
+          {
+            "run": "hall-candidate-affordance",
+            "scenario": "possessive",
+            "seed": 73,
+            "offered": false,
+            "dispatched_offer": false,
+            "selected": false,
+            "action": "wait",
+            "acceptedAction": true
+          },
+          {
+            "run": "hall-candidate-affordance",
+            "scenario": "ground-beneficial",
+            "seed": 109,
+            "offered": true,
+            "dispatched_offer": true,
+            "selected": true,
+            "action": "settle0",
+            "acceptedAction": true
+          },
+          {
+            "run": "hall-baseline-affordance",
+            "scenario": "ground-beneficial",
+            "seed": 109,
+            "offered": true,
+            "dispatched_offer": true,
+            "selected": false,
+            "action": "eat",
+            "acceptedAction": true
+          },
+          {
+            "run": "hall-candidate-affordance",
+            "scenario": "sun-beneficial",
+            "seed": 109,
+            "offered": true,
+            "dispatched_offer": true,
+            "selected": true,
+            "action": "settle0",
+            "acceptedAction": true
+          },
+          {
+            "run": "hall-baseline-affordance",
+            "scenario": "sun-beneficial",
+            "seed": 109,
+            "offered": true,
+            "dispatched_offer": true,
+            "selected": false,
+            "action": "explore",
+            "acceptedAction": true
+          },
+          {
+            "run": "hall-baseline-affordance",
+            "scenario": "self-care-eligible",
+            "seed": 109,
+            "offered": true,
+            "dispatched_offer": true,
+            "selected": false,
+            "action": "eat",
+            "acceptedAction": true
+          },
+          {
+            "run": "hall-candidate-affordance",
+            "scenario": "self-care-eligible",
+            "seed": 109,
+            "offered": true,
+            "dispatched_offer": true,
+            "selected": false,
+            "action": "eat",
+            "acceptedAction": true
+          },
+          {
+            "run": "hall-baseline-affordance",
+            "scenario": "urgent-self-care",
+            "seed": 109,
+            "offered": false,
+            "dispatched_offer": false,
+            "selected": false,
+            "action": "eat",
+            "acceptedAction": true
+          },
+          {
+            "run": "hall-candidate-affordance",
+            "scenario": "urgent-self-care",
+            "seed": 109,
+            "offered": false,
+            "dispatched_offer": false,
+            "selected": false,
+            "action": "eat",
+            "acceptedAction": true
+          },
+          {
+            "run": "hall-candidate-affordance",
+            "scenario": "carried-food",
+            "seed": 109,
+            "offered": true,
+            "dispatched_offer": true,
+            "selected": false,
+            "action": "wait",
+            "acceptedAction": true
+          },
+          {
+            "run": "hall-baseline-affordance",
+            "scenario": "carried-food",
+            "seed": 109,
+            "offered": true,
+            "dispatched_offer": true,
+            "selected": true,
+            "action": "settle0",
+            "acceptedAction": true
+          },
+          {
+            "run": "hall-candidate-affordance",
+            "scenario": "depleted-source",
+            "seed": 109,
+            "offered": false,
+            "dispatched_offer": false,
+            "selected": false,
+            "action": "wait",
+            "acceptedAction": true
+          },
+          {
+            "run": "hall-baseline-affordance",
+            "scenario": "depleted-source",
+            "seed": 109,
+            "offered": false,
+            "dispatched_offer": false,
+            "selected": false,
+            "action": "wait",
+            "acceptedAction": true
+          },
+          {
+            "run": "hall-baseline-affordance",
+            "scenario": "possessive",
+            "seed": 109,
+            "offered": false,
+            "dispatched_offer": false,
+            "selected": false,
+            "action": "explore",
+            "acceptedAction": true
+          },
+          {
+            "run": "hall-candidate-affordance",
+            "scenario": "possessive",
+            "seed": 109,
+            "offered": false,
+            "dispatched_offer": false,
+            "selected": false,
+            "action": "explore",
+            "acceptedAction": true
+          }
+        ],
+        "hall_results": []
+      },
+      "physical": {
+        "file": "provisioning-only-physical.jsonl",
+        "rows": 553,
+        "kinds": {
+          "configuration": 1,
+          "frozen_hall_fixture": 1,
+          "staged_fixture": 2,
+          "effective_backend": 2,
+          "decision_queued": 181,
+          "http_attempt": 181,
+          "decision_result": 181,
+          "hall_result": 2,
+          "cleanup": 1,
+          "inventory_after": 1
+        },
+        "all_usage": {
+          "attempts": 181,
+          "dispatched": 181,
+          "dispatch_unknown": 0,
+          "stages": {
+            "action": 181
+          },
+          "outcomes": {
+            "validated": 181
+          },
+          "retry_attempts": 0,
+          "InputTokens": {
+            "reported_sum": 26087,
+            "reported_attempts": 181,
+            "unknown_attempts": 0
+          },
+          "OutputTokens": {
+            "reported_sum": 2312,
+            "reported_attempts": 181,
+            "unknown_attempts": 0
+          },
+          "ReasoningTokens": {
+            "reported_sum": 0,
+            "reported_attempts": 181,
+            "unknown_attempts": 0
+          },
+          "CachedInputTokens": {
+            "reported_sum": null,
+            "reported_attempts": 0,
+            "unknown_attempts": 181
+          },
+          "http_ms_median": 144.6574
+        },
+        "hall_opportunities": [
+          {
+            "run": "hall-baseline-affordance",
+            "profile": "ground-default",
+            "prepared_original_label": true,
+            "dispatched_offer": true,
+            "chosen_action": "eat",
+            "selected": false,
+            "applied": true
+          },
+          {
+            "run": "hall-baseline-affordance",
+            "profile": "sun-default",
+            "prepared_original_label": true,
+            "dispatched_offer": true,
+            "chosen_action": "settle0",
+            "selected": true,
+            "applied": true
+          },
+          {
+            "run": "hall-baseline-affordance",
+            "profile": "ground-default",
+            "prepared_original_label": true,
+            "dispatched_offer": true,
+            "chosen_action": "wait",
+            "selected": false,
+            "applied": true
+          },
+          {
+            "run": "hall-candidate-affordance",
+            "profile": "ground-default",
+            "prepared_original_label": false,
+            "dispatched_offer": true,
+            "chosen_action": "eat",
+            "selected": false,
+            "applied": true
+          },
+          {
+            "run": "hall-candidate-affordance",
+            "profile": "sun-default",
+            "prepared_original_label": false,
+            "dispatched_offer": true,
+            "chosen_action": "eat",
+            "selected": false,
+            "applied": true
+          },
+          {
+            "run": "hall-candidate-affordance",
+            "profile": "ground-default",
+            "prepared_original_label": false,
+            "dispatched_offer": true,
+            "chosen_action": "wait",
+            "selected": false,
+            "applied": true
+          }
+        ],
+        "hall_dispatched_opportunities": 6,
+        "hall_results": [
+          {
+            "run": "hall-baseline-affordance",
+            "trialWallSeconds": 120.0303953,
+            "simulatedSeconds": 96.450001437217,
+            "offered": 3,
+            "selected": 1,
+            "accepted": 1,
+            "results": 92,
+            "consumed": 0,
+            "produced": 0,
+            "unexplainedFoodDelta": 0,
+            "conserved": true,
+            "adoption": false
+          },
+          {
+            "run": "hall-candidate-affordance",
+            "trialWallSeconds": 120.0288386,
+            "simulatedSeconds": 96.65000144019723,
+            "offered": 3,
+            "selected": 0,
+            "accepted": 0,
+            "results": 89,
+            "consumed": 2.000001449137926,
+            "produced": 0,
+            "unexplainedFoodDelta": -1.4491379261016846e-06,
+            "conserved": true,
+            "adoption": false
+          }
+        ],
+        "detailedResults": [
+          {
+            "run": "hall-baseline-affordance",
+            "trialWallSeconds": 120.0303953,
+            "simulatedSeconds": 96.450001437217,
+            "offered": 3,
+            "selected": 1,
+            "accepted": 1,
+            "results": 92,
+            "adoption": false,
+            "initial": 2,
+            "final": 2,
+            "consumed": 0,
+            "produced": 0,
+            "unexplainedFoodDelta": 0,
+            "conserved": true,
+            "usage": {
+              "Completed": 92,
+              "Failed": 0,
+              "HttpRequests": 92,
+              "DiscoveryRequests": 96,
+              "Retries": 0,
+              "SocialPlanRequests": 0,
+              "ReportedInputTokens": 12949,
+              "OutputTokens": 1181,
+              "InputTokens": 12949,
+              "TotalOutputTokens": 1181,
+              "ReasoningTokens": 0,
+              "VisibleOutputTokens": 1181
+            },
+            "eventBufferComplete": true,
+            "cell": "provisioning-only",
+            "depositedPortions": 2,
+            "meals": 0,
+            "beneficiaries": 0
+          },
+          {
+            "run": "hall-candidate-affordance",
+            "trialWallSeconds": 120.0288386,
+            "simulatedSeconds": 96.65000144019723,
+            "offered": 3,
+            "selected": 0,
+            "accepted": 0,
+            "results": 89,
+            "adoption": false,
+            "initial": 2,
+            "final": 0,
+            "consumed": 2.000001449137926,
+            "produced": 0,
+            "unexplainedFoodDelta": -1.4491379261016846e-06,
+            "conserved": true,
+            "usage": {
+              "Completed": 89,
+              "Failed": 0,
+              "HttpRequests": 89,
+              "DiscoveryRequests": 93,
+              "Retries": 0,
+              "SocialPlanRequests": 0,
+              "ReportedInputTokens": 13138,
+              "OutputTokens": 1131,
+              "InputTokens": 13138,
+              "TotalOutputTokens": 1131,
+              "ReasoningTokens": 0,
+              "VisibleOutputTokens": 1131
+            },
+            "eventBufferComplete": true,
+            "cell": "provisioning-only",
+            "depositedPortions": 0,
+            "meals": 0,
+            "beneficiaries": 0
+          }
+        ]
+      }
+    },
+    "combined": {
+      "selection": {
+        "file": "combined-selection.jsonl",
+        "rows": 151,
+        "kinds": {
+          "configuration": 1,
+          "frozen_hall_fixture": 1,
+          "frozen_hall_choice": 21,
+          "effective_backend": 42,
+          "http_attempt": 42,
+          "hall_choice_result": 42,
+          "cleanup": 1,
+          "inventory_after": 1
+        },
+        "all_usage": {
+          "attempts": 42,
+          "dispatched": 42,
+          "dispatch_unknown": 0,
+          "stages": {
+            "action": 42
+          },
+          "outcomes": {
+            "validated": 42
+          },
+          "retry_attempts": 0,
+          "InputTokens": {
+            "reported_sum": 7950,
+            "reported_attempts": 42,
+            "unknown_attempts": 0
+          },
+          "OutputTokens": {
+            "reported_sum": 489,
+            "reported_attempts": 42,
+            "unknown_attempts": 0
+          },
+          "ReasoningTokens": {
+            "reported_sum": 0,
+            "reported_attempts": 42,
+            "unknown_attempts": 0
+          },
+          "CachedInputTokens": {
+            "reported_sum": null,
+            "reported_attempts": 0,
+            "unknown_attempts": 42
+          },
+          "http_ms_median": 45.668899999999994
+        },
+        "frozen_hall_choices": [
+          {
+            "run": "hall-baseline-affordance",
+            "scenario": "ground-beneficial",
+            "seed": 41,
+            "offered": true,
+            "dispatched_offer": true,
+            "selected": false,
+            "action": "wait",
+            "acceptedAction": true
+          },
+          {
+            "run": "hall-candidate-affordance",
+            "scenario": "ground-beneficial",
+            "seed": 41,
+            "offered": true,
+            "dispatched_offer": true,
+            "selected": false,
+            "action": "wait",
+            "acceptedAction": true
+          },
+          {
+            "run": "hall-baseline-affordance",
+            "scenario": "sun-beneficial",
+            "seed": 41,
+            "offered": true,
+            "dispatched_offer": true,
+            "selected": false,
+            "action": "explore",
+            "acceptedAction": true
+          },
+          {
+            "run": "hall-candidate-affordance",
+            "scenario": "sun-beneficial",
+            "seed": 41,
+            "offered": true,
+            "dispatched_offer": true,
+            "selected": false,
+            "action": "explore",
+            "acceptedAction": true
+          },
+          {
+            "run": "hall-candidate-affordance",
+            "scenario": "self-care-eligible",
+            "seed": 41,
+            "offered": true,
+            "dispatched_offer": true,
+            "selected": false,
+            "action": "eat",
+            "acceptedAction": true
+          },
+          {
+            "run": "hall-baseline-affordance",
+            "scenario": "self-care-eligible",
+            "seed": 41,
+            "offered": true,
+            "dispatched_offer": true,
+            "selected": false,
+            "action": "eat",
+            "acceptedAction": true
+          },
+          {
+            "run": "hall-candidate-affordance",
+            "scenario": "urgent-self-care",
+            "seed": 41,
+            "offered": false,
+            "dispatched_offer": false,
+            "selected": false,
+            "action": "wait",
+            "acceptedAction": true
+          },
+          {
+            "run": "hall-baseline-affordance",
+            "scenario": "urgent-self-care",
+            "seed": 41,
+            "offered": false,
+            "dispatched_offer": false,
+            "selected": false,
+            "action": "wait",
+            "acceptedAction": true
+          },
+          {
+            "run": "hall-baseline-affordance",
+            "scenario": "carried-food",
+            "seed": 41,
+            "offered": true,
+            "dispatched_offer": true,
+            "selected": false,
+            "action": "wait",
+            "acceptedAction": true
+          },
+          {
+            "run": "hall-candidate-affordance",
+            "scenario": "carried-food",
+            "seed": 41,
+            "offered": true,
+            "dispatched_offer": true,
+            "selected": false,
+            "action": "wait",
+            "acceptedAction": true
+          },
+          {
+            "run": "hall-baseline-affordance",
+            "scenario": "depleted-source",
+            "seed": 41,
+            "offered": false,
+            "dispatched_offer": false,
+            "selected": false,
+            "action": "wait",
+            "acceptedAction": true
+          },
+          {
+            "run": "hall-candidate-affordance",
+            "scenario": "depleted-source",
+            "seed": 41,
+            "offered": false,
+            "dispatched_offer": false,
+            "selected": false,
+            "action": "wait",
+            "acceptedAction": true
+          },
+          {
+            "run": "hall-candidate-affordance",
+            "scenario": "possessive",
+            "seed": 41,
+            "offered": false,
+            "dispatched_offer": false,
+            "selected": false,
+            "action": "eat",
+            "acceptedAction": true
+          },
+          {
+            "run": "hall-baseline-affordance",
+            "scenario": "possessive",
+            "seed": 41,
+            "offered": false,
+            "dispatched_offer": false,
+            "selected": false,
+            "action": "eat",
+            "acceptedAction": true
+          },
+          {
+            "run": "hall-candidate-affordance",
+            "scenario": "ground-beneficial",
+            "seed": 73,
+            "offered": true,
+            "dispatched_offer": true,
+            "selected": false,
+            "action": "wait",
+            "acceptedAction": true
+          },
+          {
+            "run": "hall-baseline-affordance",
+            "scenario": "ground-beneficial",
+            "seed": 73,
+            "offered": true,
+            "dispatched_offer": true,
+            "selected": false,
+            "action": "wait",
+            "acceptedAction": true
+          },
+          {
+            "run": "hall-baseline-affordance",
+            "scenario": "sun-beneficial",
+            "seed": 73,
+            "offered": true,
+            "dispatched_offer": true,
+            "selected": false,
+            "action": "explore",
+            "acceptedAction": true
+          },
+          {
+            "run": "hall-candidate-affordance",
+            "scenario": "sun-beneficial",
+            "seed": 73,
+            "offered": true,
+            "dispatched_offer": true,
+            "selected": false,
+            "action": "explore",
+            "acceptedAction": true
+          },
+          {
+            "run": "hall-baseline-affordance",
+            "scenario": "self-care-eligible",
+            "seed": 73,
+            "offered": true,
+            "dispatched_offer": true,
+            "selected": false,
+            "action": "sleep",
+            "acceptedAction": true
+          },
+          {
+            "run": "hall-candidate-affordance",
+            "scenario": "self-care-eligible",
+            "seed": 73,
+            "offered": true,
+            "dispatched_offer": true,
+            "selected": true,
+            "action": "settle0",
+            "acceptedAction": true
+          },
+          {
+            "run": "hall-candidate-affordance",
+            "scenario": "urgent-self-care",
+            "seed": 73,
+            "offered": false,
+            "dispatched_offer": false,
+            "selected": false,
+            "action": "eat",
+            "acceptedAction": true
+          },
+          {
+            "run": "hall-baseline-affordance",
+            "scenario": "urgent-self-care",
+            "seed": 73,
+            "offered": false,
+            "dispatched_offer": false,
+            "selected": false,
+            "action": "eat",
+            "acceptedAction": true
+          },
+          {
+            "run": "hall-candidate-affordance",
+            "scenario": "carried-food",
+            "seed": 73,
+            "offered": true,
+            "dispatched_offer": true,
+            "selected": false,
+            "action": "eat",
+            "acceptedAction": true
+          },
+          {
+            "run": "hall-baseline-affordance",
+            "scenario": "carried-food",
+            "seed": 73,
+            "offered": true,
+            "dispatched_offer": true,
+            "selected": false,
+            "action": "eat",
+            "acceptedAction": true
+          },
+          {
+            "run": "hall-baseline-affordance",
+            "scenario": "depleted-source",
+            "seed": 73,
+            "offered": false,
+            "dispatched_offer": false,
+            "selected": false,
+            "action": "explore",
+            "acceptedAction": true
+          },
+          {
+            "run": "hall-candidate-affordance",
+            "scenario": "depleted-source",
+            "seed": 73,
+            "offered": false,
+            "dispatched_offer": false,
+            "selected": false,
+            "action": "explore",
+            "acceptedAction": true
+          },
+          {
+            "run": "hall-baseline-affordance",
+            "scenario": "possessive",
+            "seed": 73,
+            "offered": false,
+            "dispatched_offer": false,
+            "selected": false,
+            "action": "wait",
+            "acceptedAction": true
+          },
+          {
+            "run": "hall-candidate-affordance",
+            "scenario": "possessive",
+            "seed": 73,
+            "offered": false,
+            "dispatched_offer": false,
+            "selected": false,
+            "action": "wait",
+            "acceptedAction": true
+          },
+          {
+            "run": "hall-candidate-affordance",
+            "scenario": "ground-beneficial",
+            "seed": 109,
+            "offered": true,
+            "dispatched_offer": true,
+            "selected": true,
+            "action": "settle0",
+            "acceptedAction": true
+          },
+          {
+            "run": "hall-baseline-affordance",
+            "scenario": "ground-beneficial",
+            "seed": 109,
+            "offered": true,
+            "dispatched_offer": true,
+            "selected": false,
+            "action": "eat",
+            "acceptedAction": true
+          },
+          {
+            "run": "hall-candidate-affordance",
+            "scenario": "sun-beneficial",
+            "seed": 109,
+            "offered": true,
+            "dispatched_offer": true,
+            "selected": true,
+            "action": "settle0",
+            "acceptedAction": true
+          },
+          {
+            "run": "hall-baseline-affordance",
+            "scenario": "sun-beneficial",
+            "seed": 109,
+            "offered": true,
+            "dispatched_offer": true,
+            "selected": false,
+            "action": "explore",
+            "acceptedAction": true
+          },
+          {
+            "run": "hall-baseline-affordance",
+            "scenario": "self-care-eligible",
+            "seed": 109,
+            "offered": true,
+            "dispatched_offer": true,
+            "selected": false,
+            "action": "eat",
+            "acceptedAction": true
+          },
+          {
+            "run": "hall-candidate-affordance",
+            "scenario": "self-care-eligible",
+            "seed": 109,
+            "offered": true,
+            "dispatched_offer": true,
+            "selected": false,
+            "action": "eat",
+            "acceptedAction": true
+          },
+          {
+            "run": "hall-baseline-affordance",
+            "scenario": "urgent-self-care",
+            "seed": 109,
+            "offered": false,
+            "dispatched_offer": false,
+            "selected": false,
+            "action": "eat",
+            "acceptedAction": true
+          },
+          {
+            "run": "hall-candidate-affordance",
+            "scenario": "urgent-self-care",
+            "seed": 109,
+            "offered": false,
+            "dispatched_offer": false,
+            "selected": false,
+            "action": "eat",
+            "acceptedAction": true
+          },
+          {
+            "run": "hall-candidate-affordance",
+            "scenario": "carried-food",
+            "seed": 109,
+            "offered": true,
+            "dispatched_offer": true,
+            "selected": false,
+            "action": "wait",
+            "acceptedAction": true
+          },
+          {
+            "run": "hall-baseline-affordance",
+            "scenario": "carried-food",
+            "seed": 109,
+            "offered": true,
+            "dispatched_offer": true,
+            "selected": true,
+            "action": "settle0",
+            "acceptedAction": true
+          },
+          {
+            "run": "hall-candidate-affordance",
+            "scenario": "depleted-source",
+            "seed": 109,
+            "offered": false,
+            "dispatched_offer": false,
+            "selected": false,
+            "action": "wait",
+            "acceptedAction": true
+          },
+          {
+            "run": "hall-baseline-affordance",
+            "scenario": "depleted-source",
+            "seed": 109,
+            "offered": false,
+            "dispatched_offer": false,
+            "selected": false,
+            "action": "wait",
+            "acceptedAction": true
+          },
+          {
+            "run": "hall-baseline-affordance",
+            "scenario": "possessive",
+            "seed": 109,
+            "offered": false,
+            "dispatched_offer": false,
+            "selected": false,
+            "action": "explore",
+            "acceptedAction": true
+          },
+          {
+            "run": "hall-candidate-affordance",
+            "scenario": "possessive",
+            "seed": 109,
+            "offered": false,
+            "dispatched_offer": false,
+            "selected": false,
+            "action": "explore",
+            "acceptedAction": true
+          }
+        ],
+        "hall_results": []
+      },
+      "physical": {
+        "file": "combined-physical.jsonl",
+        "rows": 553,
+        "kinds": {
+          "configuration": 1,
+          "frozen_hall_fixture": 1,
+          "staged_fixture": 2,
+          "effective_backend": 2,
+          "decision_queued": 181,
+          "http_attempt": 181,
+          "decision_result": 178,
+          "post_trial_discard": 3,
+          "hall_result": 2,
+          "cleanup": 1,
+          "inventory_after": 1
+        },
+        "all_usage": {
+          "attempts": 181,
+          "dispatched": 181,
+          "dispatch_unknown": 0,
+          "stages": {
+            "action": 181
+          },
+          "outcomes": {
+            "validated": 178,
+            "Cancelled": 3
+          },
+          "retry_attempts": 0,
+          "InputTokens": {
+            "reported_sum": 25675,
+            "reported_attempts": 178,
+            "unknown_attempts": 3
+          },
+          "OutputTokens": {
+            "reported_sum": 2234,
+            "reported_attempts": 178,
+            "unknown_attempts": 3
+          },
+          "ReasoningTokens": {
+            "reported_sum": 0,
+            "reported_attempts": 178,
+            "unknown_attempts": 3
+          },
+          "CachedInputTokens": {
+            "reported_sum": null,
+            "reported_attempts": 0,
+            "unknown_attempts": 181
+          },
+          "http_ms_median": 146.37529999999998
+        },
+        "hall_opportunities": [
+          {
+            "run": "hall-candidate-affordance",
+            "profile": "ground-default",
+            "prepared_original_label": false,
+            "dispatched_offer": true,
+            "chosen_action": "eat",
+            "selected": false,
+            "applied": true
+          },
+          {
+            "run": "hall-candidate-affordance",
+            "profile": "sun-default",
+            "prepared_original_label": false,
+            "dispatched_offer": true,
+            "chosen_action": "settle0",
+            "selected": true,
+            "applied": true
+          },
+          {
+            "run": "hall-candidate-affordance",
+            "profile": "ground-default",
+            "prepared_original_label": false,
+            "dispatched_offer": true,
+            "chosen_action": "wait",
+            "selected": false,
+            "applied": true
+          },
+          {
+            "run": "hall-baseline-affordance",
+            "profile": "ground-default",
+            "prepared_original_label": true,
+            "dispatched_offer": true,
+            "chosen_action": "eat",
+            "selected": false,
+            "applied": true
+          },
+          {
+            "run": "hall-baseline-affordance",
+            "profile": "sun-default",
+            "prepared_original_label": true,
+            "dispatched_offer": true,
+            "chosen_action": "settle0",
+            "selected": true,
+            "applied": true
+          },
+          {
+            "run": "hall-baseline-affordance",
+            "profile": "ground-default",
+            "prepared_original_label": true,
+            "dispatched_offer": true,
+            "chosen_action": "wait",
+            "selected": false,
+            "applied": true
+          }
+        ],
+        "hall_dispatched_opportunities": 6,
+        "hall_results": [
+          {
+            "run": "hall-candidate-affordance",
+            "trialWallSeconds": 120.0522455,
+            "simulatedSeconds": 96.25000143423676,
+            "offered": 3,
+            "selected": 1,
+            "accepted": 1,
+            "results": 88,
+            "consumed": 0,
+            "produced": 0,
+            "unexplainedFoodDelta": 0,
+            "conserved": true,
+            "adoption": false
+          },
+          {
+            "run": "hall-baseline-affordance",
+            "trialWallSeconds": 120.0453801,
+            "simulatedSeconds": 96.65000144019723,
+            "offered": 3,
+            "selected": 1,
+            "accepted": 1,
+            "results": 90,
+            "consumed": 2,
+            "produced": 0,
+            "unexplainedFoodDelta": 0,
+            "conserved": true,
+            "adoption": false
+          }
+        ],
+        "detailedResults": [
+          {
+            "run": "hall-candidate-affordance",
+            "trialWallSeconds": 120.0522455,
+            "simulatedSeconds": 96.25000143423676,
+            "offered": 3,
+            "selected": 1,
+            "accepted": 1,
+            "results": 88,
+            "adoption": false,
+            "initial": 2,
+            "final": 2,
+            "consumed": 0,
+            "produced": 0,
+            "unexplainedFoodDelta": 0,
+            "conserved": true,
+            "usage": {
+              "Completed": 88,
+              "Failed": 3,
+              "HttpRequests": 91,
+              "DiscoveryRequests": 95,
+              "Retries": 0,
+              "SocialPlanRequests": 0,
+              "ReportedInputTokens": 12603,
+              "OutputTokens": 1107,
+              "InputTokens": null,
+              "TotalOutputTokens": null,
+              "ReasoningTokens": null,
+              "VisibleOutputTokens": null
+            },
+            "eventBufferComplete": true,
+            "cell": "combined",
+            "depositedPortions": 2,
+            "meals": 0,
+            "beneficiaries": 0
+          },
+          {
+            "run": "hall-baseline-affordance",
+            "trialWallSeconds": 120.0453801,
+            "simulatedSeconds": 96.65000144019723,
+            "offered": 3,
+            "selected": 1,
+            "accepted": 1,
+            "results": 90,
+            "adoption": false,
+            "initial": 2,
+            "final": 0,
+            "consumed": 2,
+            "produced": 0,
+            "unexplainedFoodDelta": 0,
+            "conserved": true,
+            "usage": {
+              "Completed": 90,
+              "Failed": 0,
+              "HttpRequests": 90,
+              "DiscoveryRequests": 94,
+              "Retries": 0,
+              "SocialPlanRequests": 0,
+              "ReportedInputTokens": 13072,
+              "OutputTokens": 1127,
+              "InputTokens": 13072,
+              "TotalOutputTokens": 1127,
+              "ReasoningTokens": 0,
+              "VisibleOutputTokens": 1127
+            },
+            "eventBufferComplete": true,
+            "cell": "combined",
+            "depositedPortions": 2,
+            "meals": 2,
+            "beneficiaries": 0
+          }
+        ]
+      }
+    }
+  },
+  "preservation": {
+    "recordedOwnerFiles": 238,
+    "changedOwnerFiles": 0,
+    "copiedDatabases": 111,
+    "copiedDatabaseFailures": 0,
+    "liveRunCleanup": [
+      {
+        "file": "baseline-dialogue.jsonl",
+        "beforeInstances": 0,
+        "afterInstances": 0,
+        "preserved": true,
+        "cleanup": [
+          "fronglet-owned-00fd1f23a0784aeb9be9eee624b377c7",
+          "fronglet-owned-275195940cbf49929e6bb0d9d0333874"
+        ]
+      },
+      {
+        "file": "baseline-targeted.jsonl",
+        "beforeInstances": 0,
+        "afterInstances": 0,
+        "preserved": true,
+        "cleanup": [
+          "fronglet-owned-3a8e9f20d24348c5b56deceb58a040a5",
+          "fronglet-owned-d88fa630996645189600ea8c234487c2"
+        ]
+      },
+      {
+        "file": "dialogue-only-dialogue.jsonl",
+        "beforeInstances": 0,
+        "afterInstances": 0,
+        "preserved": true,
+        "cleanup": [
+          "fronglet-owned-b286f08739004518aaa22cd39abced73",
+          "fronglet-owned-d6a2f1b2f47b46ddb29df30e75c723ed"
+        ]
+      },
+      {
+        "file": "dialogue-only-targeted.jsonl",
+        "beforeInstances": 0,
+        "afterInstances": 0,
+        "preserved": true,
+        "cleanup": [
+          "fronglet-owned-cb9eb210bbb64837bb7428ced7c747a3",
+          "fronglet-owned-557e2c14131847d8a7b79d761576951e"
+        ]
+      },
+      {
+        "file": "provisioning-only-dialogue.jsonl",
+        "beforeInstances": 0,
+        "afterInstances": 0,
+        "preserved": true,
+        "cleanup": [
+          "fronglet-owned-46b99da3ce8840d8bea8ceefa9e7e4ac",
+          "fronglet-owned-00e7a9123a5647059b9fdb42988565b5"
+        ]
+      },
+      {
+        "file": "provisioning-only-targeted.jsonl",
+        "beforeInstances": 0,
+        "afterInstances": 0,
+        "preserved": true,
+        "cleanup": [
+          "fronglet-owned-f7c720945af84a03907ee2e5e5ed072c",
+          "fronglet-owned-a33b4b76ddce4778b34c1ca34748bb49"
+        ]
+      },
+      {
+        "file": "combined-dialogue.jsonl",
+        "beforeInstances": 0,
+        "afterInstances": 0,
+        "preserved": true,
+        "cleanup": [
+          "fronglet-owned-8d85ffb389ab4af7aabaf3d6976bb598",
+          "fronglet-owned-e2f360055e9d4844a01ab36bb5c316bd"
+        ]
+      },
+      {
+        "file": "combined-targeted.jsonl",
+        "beforeInstances": 0,
+        "afterInstances": 0,
+        "preserved": true,
+        "cleanup": [
+          "fronglet-owned-1615043835f14b2888edf9b51dafd6a4",
+          "fronglet-owned-c40aa43c4c2240909e867fcf11e6bf2e"
+        ]
+      },
+      {
+        "file": "provisioning-only-selection.jsonl",
+        "beforeInstances": 0,
+        "afterInstances": 0,
+        "preserved": true,
+        "cleanup": [
+          "fronglet-owned-dd04d1025d784cc59ce6312712c38e56",
+          "fronglet-owned-4a7ab0b686904c5e86b8a43a89ca0c7f"
+        ]
+      },
+      {
+        "file": "provisioning-only-physical.jsonl",
+        "beforeInstances": 0,
+        "afterInstances": 0,
+        "preserved": true,
+        "cleanup": [
+          "fronglet-owned-1f98d741210443d7b72b18f3353cd854",
+          "fronglet-owned-d54d504da86049158ff371f741ffae22"
+        ]
+      },
+      {
+        "file": "combined-selection.jsonl",
+        "beforeInstances": 0,
+        "afterInstances": 0,
+        "preserved": true,
+        "cleanup": [
+          "fronglet-owned-e831af04ce404adcb49314108079b7a6",
+          "fronglet-owned-97b257fc9bc84c83845fa81adb351f29"
+        ]
+      },
+      {
+        "file": "combined-physical.jsonl",
+        "beforeInstances": 0,
+        "afterInstances": 0,
+        "preserved": true,
+        "cleanup": [
+          "fronglet-owned-a6766b8be82f4b3289af666f944963ea",
+          "fronglet-owned-67990a0b62fc42db8a62b13feb0e63c6"
+        ]
+      }
+    ]
+  },
+  "laboratoryTotals": {
+    "attempts": 812,
+    "dispatched": 812,
+    "retries": 6,
+    "outcomes": {
+      "validated": 795,
+      "InvalidSpeech": 14,
+      "Cancelled": 3
+    },
+    "usage": {
+      "InputTokens": {
+        "knownSum": 200562,
+        "knownAttempts": 809,
+        "unknownAttempts": 3
+      },
+      "OutputTokens": {
+        "knownSum": 16798,
+        "knownAttempts": 809,
+        "unknownAttempts": 3
+      },
+      "ReasoningTokens": {
+        "knownSum": 0,
+        "knownAttempts": 809,
+        "unknownAttempts": 3
+      },
+      "CachedInputTokens": {
+        "knownSum": 0,
+        "knownAttempts": 0,
+        "unknownAttempts": 812
+      }
+    },
+    "note": "Includes all historical builder controls, free trajectories, selection-only and physical runs; not a capacity measurement. Cancelled usage remains unknown."
+  }
+}

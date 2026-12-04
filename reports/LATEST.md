@@ -1,3 +1,11 @@
+# Two-intervention review: mechanics pass; dialogue acceptance fails
+
+2026-12-04. New Coda 2 patches remain on separate local `review/coda2-*` branches. All four cells pass full Godot checks; combined passes 1,007 core checks and 36 suites / 885 assertions. 111 copied databases pass; all 238 recorded owner files are unchanged, and all 12 live runs restored their initial model inventory.
+
+Matched original fixed dialogue probes regress from 17/18 to 14/18 accepted replies, with higher token cost per accepted reply. Hall frozen selection improves from 1/12 to 3/12 eligible choices, but physical trials do not establish an adoption improvement: all four end without another resident eating. No canonical gameplay merge, master update, model/backend change or version bump. [Full acceptance report](2026-12-04-two-interventions-acceptance.md) · [Three requested research handovers](agent-briefs/2026-12-04/README.md).
+
+---
+
 # Candidate: Coda 2 integration locally checked; model behavior remains open
 
 2026-12-04. On `feat/state-and-living-hall`, not master/release. 989 core checks, 36 suites / 867 assertions, full Godot checks, both native Planning sizes and 102 copied save databases passed. Exact patch tree verified; all190 owner files unchanged.
