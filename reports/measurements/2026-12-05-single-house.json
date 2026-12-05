@@ -1,0 +1,1394 @@
+{
+  "reviewBranch": "review/coda2-single-house-proof",
+  "sourceBaseline": "26f81ddcbc9f809ef4172c730403d25d85885be4",
+  "reviewHead": "6937d33b6d22251259f1da0dd61cbfe4cb98ccea",
+  "originalCodaTree": "d6b38eb27c5b76cb8756b7adfc50bec8c2891d37",
+  "canonicalMerged": false,
+  "version": "0.03.5",
+  "tests": {
+    "core": 996,
+    "aggregateSuites": 36,
+    "aggregateAssertions": 867,
+    "aggregateFailures": 0,
+    "fullGodot": true,
+    "buildWarnings": 0,
+    "buildErrors": 0,
+    "copiedDatabases": 111,
+    "copiedDatabaseFailures": 0
+  },
+  "assetValidation": {
+    "status": "PASS",
+    "cleanBuilds": 2,
+    "sameHostEncodingIdentical": true,
+    "compressedMatchesShipped": false,
+    "zlibRuntime": "1.3.1.zlib-ng",
+    "atlasSize": [
+      512,
+      256
+    ],
+    "decodedBytes": 524288,
+    "bounds": {
+      "shell": [
+        13,
+        26,
+        115,
+        102
+      ],
+      "front": [
+        13,
+        70,
+        115,
+        91
+      ],
+      "bed-empty": [
+        50,
+        49,
+        89,
+        74
+      ],
+      "bed-assigned": [
+        50,
+        49,
+        89,
+        74
+      ],
+      "crate": [
+        57,
+        75,
+        74,
+        93
+      ]
+    },
+    "rgbaSha256": "af2f2e65dce610fa176aa5f77fe93882db3acbf9c7f36935a5d850d475d635ef",
+    "pngSha256": "289b4290f50c597a0e9ce689bcd563412ca239b6910e55b58e05127ad108f730"
+  },
+  "native": {
+    "1440x900": {
+      "requestedFrames": 58,
+      "defaultOffFrames": 27,
+      "imageSize": [
+        1440,
+        900
+      ],
+      "failures": [],
+      "sameSnapshotPerPair": true,
+      "fallbackReversalPixelChecks": true,
+      "unchangedHall": true,
+      "viewportLayout": "production Keep, fills1440x900"
+    },
+    "960x640": {
+      "requestedFrames": 58,
+      "defaultOffFrames": 27,
+      "imageSize": [
+        960,
+        640
+      ],
+      "failures": [],
+      "sameSnapshotPerPair": true,
+      "fallbackReversalPixelChecks": true,
+      "unchangedHall": true,
+      "viewportLayout": "Expand"
+    }
+  },
+  "performance": [
+    {
+      "resolution": "1440x900",
+      "scene": "house-normal",
+      "raw": {
+        "Scene": "house-normal",
+        "WarmupFrames": 300,
+        "SampleFrames": 1200,
+        "Repeats": 3,
+        "Resolution": "(1440, 900)",
+        "Zoom": 1.45,
+        "WorldTime": 0,
+        "Actors": 6,
+        "Buildings": 3,
+        "Engine": "4.7.2-stable (official)",
+        "Device": "NVIDIA GeForce RTX 4070",
+        "Atlas": "289b4290f50c597a0e9ce689bcd563412ca239b6910e55b58e05127ad108f730",
+        "Trials": [
+          {
+            "Repeat": 0,
+            "Variant": "off",
+            "CpuCanvasMs": {
+              "Median": 1.5167,
+              "P95": 1.6289,
+              "P99": 1.8749,
+              "Min": 1.4541,
+              "Max": 6.2748
+            },
+            "ManagedDrawBytes": {
+              "Median": 16496,
+              "P95": 16496,
+              "P99": 16496,
+              "Min": 16496,
+              "Max": 16496
+            },
+            "FrameIntervalMs": {
+              "Median": 16.9285,
+              "P95": 17.6015,
+              "P99": 18.3898,
+              "Min": 16.1749,
+              "Max": 25.2387
+            },
+            "EngineProcessMs": {
+              "Median": 15.914000000000001,
+              "P95": 21.974,
+              "P99": 22.345,
+              "Min": 15.053,
+              "Max": 22.345
+            },
+            "DrawCalls": {
+              "Median": 8192,
+              "P95": 8192,
+              "P99": 8192,
+              "Min": 8192,
+              "Max": 8192
+            },
+            "EngineTextureBytes": {
+              "Median": 29068308,
+              "P95": 29068308,
+              "P99": 29068308,
+              "Min": 29068308,
+              "Max": 29068308
+            },
+            "ProcessWorkingSet": 324100096
+          },
+          {
+            "Repeat": 0,
+            "Variant": "on",
+            "CpuCanvasMs": {
+              "Median": 1.4634,
+              "P95": 1.5901,
+              "P99": 1.812,
+              "Min": 1.4123,
+              "Max": 2.6278
+            },
+            "ManagedDrawBytes": {
+              "Median": 15232,
+              "P95": 15232,
+              "P99": 15232,
+              "Min": 15232,
+              "Max": 15232
+            },
+            "FrameIntervalMs": {
+              "Median": 16.7313,
+              "P95": 17.4097,
+              "P99": 18.1266,
+              "Min": 15.9635,
+              "Max": 25.1033
+            },
+            "EngineProcessMs": {
+              "Median": 15.74,
+              "P95": 22.511,
+              "P99": 22.511,
+              "Min": 14.98,
+              "Max": 22.511
+            },
+            "DrawCalls": {
+              "Median": 8164,
+              "P95": 8164,
+              "P99": 8164,
+              "Min": 8164,
+              "Max": 8164
+            },
+            "EngineTextureBytes": {
+              "Median": 29068308,
+              "P95": 29068308,
+              "P99": 29068308,
+              "Min": 29068308,
+              "Max": 29068308
+            },
+            "ProcessWorkingSet": 323997696
+          },
+          {
+            "Repeat": 1,
+            "Variant": "on",
+            "CpuCanvasMs": {
+              "Median": 1.4665,
+              "P95": 1.5512,
+              "P99": 1.7396,
+              "Min": 1.4229,
+              "Max": 3.4799
+            },
+            "ManagedDrawBytes": {
+              "Median": 15232,
+              "P95": 15232,
+              "P99": 15232,
+              "Min": 15232,
+              "Max": 15232
+            },
+            "FrameIntervalMs": {
+              "Median": 16.692,
+              "P95": 17.4251,
+              "P99": 18.284,
+              "Min": 15.9873,
+              "Max": 24.704
+            },
+            "EngineProcessMs": {
+              "Median": 15.744000000000002,
+              "P95": 22.297,
+              "P99": 22.297,
+              "Min": 14.905,
+              "Max": 22.297
+            },
+            "DrawCalls": {
+              "Median": 8164,
+              "P95": 8164,
+              "P99": 8164,
+              "Min": 8164,
+              "Max": 8164
+            },
+            "EngineTextureBytes": {
+              "Median": 29068308,
+              "P95": 29068308,
+              "P99": 29068308,
+              "Min": 29068308,
+              "Max": 29068308
+            },
+            "ProcessWorkingSet": 324284416
+          },
+          {
+            "Repeat": 1,
+            "Variant": "off",
+            "CpuCanvasMs": {
+              "Median": 1.5126,
+              "P95": 1.6295,
+              "P99": 1.7865,
+              "Min": 1.4693,
+              "Max": 3.727
+            },
+            "ManagedDrawBytes": {
+              "Median": 16496,
+              "P95": 16496,
+              "P99": 16496,
+              "Min": 16496,
+              "Max": 16496
+            },
+            "FrameIntervalMs": {
+              "Median": 16.9606,
+              "P95": 17.6607,
+              "P99": 18.4449,
+              "Min": 16.2787,
+              "Max": 23.3234
+            },
+            "EngineProcessMs": {
+              "Median": 15.923,
+              "P95": 18.378,
+              "P99": 21.162,
+              "Min": 14.923,
+              "Max": 21.162
+            },
+            "DrawCalls": {
+              "Median": 8192,
+              "P95": 8192,
+              "P99": 8192,
+              "Min": 8192,
+              "Max": 8192
+            },
+            "EngineTextureBytes": {
+              "Median": 29068308,
+              "P95": 29068308,
+              "P99": 29068308,
+              "Min": 29068308,
+              "Max": 29068308
+            },
+            "ProcessWorkingSet": 324870144
+          },
+          {
+            "Repeat": 2,
+            "Variant": "off",
+            "CpuCanvasMs": {
+              "Median": 1.5088,
+              "P95": 1.6487,
+              "P99": 1.8763,
+              "Min": 1.4629,
+              "Max": 2.9166
+            },
+            "ManagedDrawBytes": {
+              "Median": 16496,
+              "P95": 16496,
+              "P99": 16496,
+              "Min": 16496,
+              "Max": 16496
+            },
+            "FrameIntervalMs": {
+              "Median": 16.896,
+              "P95": 17.6256,
+              "P99": 18.6358,
+              "Min": 16.1833,
+              "Max": 24.9813
+            },
+            "EngineProcessMs": {
+              "Median": 15.886000000000001,
+              "P95": 22.214000000000002,
+              "P99": 22.235000000000003,
+              "Min": 14.878,
+              "Max": 22.235000000000003
+            },
+            "DrawCalls": {
+              "Median": 8192,
+              "P95": 8192,
+              "P99": 8192,
+              "Min": 8192,
+              "Max": 8192
+            },
+            "EngineTextureBytes": {
+              "Median": 29068308,
+              "P95": 29068308,
+              "P99": 29068308,
+              "Min": 29068308,
+              "Max": 29068308
+            },
+            "ProcessWorkingSet": 324280320
+          },
+          {
+            "Repeat": 2,
+            "Variant": "on",
+            "CpuCanvasMs": {
+              "Median": 1.4576,
+              "P95": 1.5816,
+              "P99": 1.7636,
+              "Min": 1.4105,
+              "Max": 2.1418
+            },
+            "ManagedDrawBytes": {
+              "Median": 15232,
+              "P95": 15232,
+              "P99": 15232,
+              "Min": 15232,
+              "Max": 15232
+            },
+            "FrameIntervalMs": {
+              "Median": 16.7134,
+              "P95": 17.4033,
+              "P99": 18.2106,
+              "Min": 15.8404,
+              "Max": 24.9617
+            },
+            "EngineProcessMs": {
+              "Median": 15.796000000000001,
+              "P95": 22.558999999999997,
+              "P99": 22.558999999999997,
+              "Min": 14.875,
+              "Max": 22.558999999999997
+            },
+            "DrawCalls": {
+              "Median": 8164,
+              "P95": 8164,
+              "P99": 8164,
+              "Min": 8164,
+              "Max": 8164
+            },
+            "EngineTextureBytes": {
+              "Median": 29068308,
+              "P95": 29068308,
+              "P99": 29068308,
+              "Min": 29068308,
+              "Max": 29068308
+            },
+            "ProcessWorkingSet": 324276224
+          }
+        ],
+        "GpuFrameMs": null,
+        "InferenceThroughput": null,
+        "Interpretation": "Paused mock world, frozen camera/poses, forced entity redraw, uncapped VSync-off. CPU canvas recording/allocation is not whole-game CPU. Frame interval includes engine/wait/render scheduling, not GPU timestamps. Atlas stays loaded in BOTH modes; texture monitor is engine-accounted, not device VRAM. No live inference, moving-world/40-actor, shimmer or shared-GPU capacity claim."
+      },
+      "off": {
+        "medianCpuCanvasMs": 1.5126,
+        "medianOfP95CpuCanvasMs": 1.6295,
+        "medianManagedDrawBytes": 16496,
+        "medianFrameIntervalMs": 16.9285,
+        "medianDrawCalls": 8192,
+        "engineTextureBytes": 29068308
+      },
+      "on": {
+        "medianCpuCanvasMs": 1.4634,
+        "medianOfP95CpuCanvasMs": 1.5816,
+        "medianManagedDrawBytes": 15232,
+        "medianFrameIntervalMs": 16.7134,
+        "medianDrawCalls": 8164,
+        "engineTextureBytes": 29068308
+      }
+    },
+    {
+      "resolution": "1440x900",
+      "scene": "settlement-normal",
+      "raw": {
+        "Scene": "settlement-normal",
+        "WarmupFrames": 300,
+        "SampleFrames": 1200,
+        "Repeats": 3,
+        "Resolution": "(1440, 900)",
+        "Zoom": 1.7,
+        "WorldTime": 0,
+        "Actors": 6,
+        "Buildings": 3,
+        "Engine": "4.7.2-stable (official)",
+        "Device": "NVIDIA GeForce RTX 4070",
+        "Atlas": "289b4290f50c597a0e9ce689bcd563412ca239b6910e55b58e05127ad108f730",
+        "Trials": [
+          {
+            "Repeat": 0,
+            "Variant": "off",
+            "CpuCanvasMs": {
+              "Median": 1.5083,
+              "P95": 1.6409,
+              "P99": 1.8399,
+              "Min": 1.4446,
+              "Max": 3.7408
+            },
+            "ManagedDrawBytes": {
+              "Median": 16496,
+              "P95": 16496,
+              "P99": 16496,
+              "Min": 16496,
+              "Max": 16496
+            },
+            "FrameIntervalMs": {
+              "Median": 13.7556,
+              "P95": 14.4801,
+              "P99": 15.2457,
+              "Min": 13.0776,
+              "Max": 18.665
+            },
+            "EngineProcessMs": {
+              "Median": 14.34,
+              "P95": 15.945999999999998,
+              "P99": 15.945999999999998,
+              "Min": 13.741,
+              "Max": 15.945999999999998
+            },
+            "DrawCalls": {
+              "Median": 6407,
+              "P95": 6407,
+              "P99": 6407,
+              "Min": 6407,
+              "Max": 6407
+            },
+            "EngineTextureBytes": {
+              "Median": 29391054,
+              "P95": 29391054,
+              "P99": 29391054,
+              "Min": 29391054,
+              "Max": 29391054
+            },
+            "ProcessWorkingSet": 321310720
+          },
+          {
+            "Repeat": 0,
+            "Variant": "on",
+            "CpuCanvasMs": {
+              "Median": 1.4547,
+              "P95": 1.5469,
+              "P99": 1.7492,
+              "Min": 1.3983,
+              "Max": 3.3092
+            },
+            "ManagedDrawBytes": {
+              "Median": 15232,
+              "P95": 15232,
+              "P99": 15232,
+              "Min": 15232,
+              "Max": 15232
+            },
+            "FrameIntervalMs": {
+              "Median": 13.5881,
+              "P95": 14.2261,
+              "P99": 14.7548,
+              "Min": 12.9886,
+              "Max": 18.0882
+            },
+            "EngineProcessMs": {
+              "Median": 14.101,
+              "P95": 15.08,
+              "P99": 15.08,
+              "Min": 13.700000000000001,
+              "Max": 15.08
+            },
+            "DrawCalls": {
+              "Median": 6379,
+              "P95": 6379,
+              "P99": 6379,
+              "Min": 6379,
+              "Max": 6379
+            },
+            "EngineTextureBytes": {
+              "Median": 29391054,
+              "P95": 29391054,
+              "P99": 29391054,
+              "Min": 29391054,
+              "Max": 29391054
+            },
+            "ProcessWorkingSet": 321441792
+          },
+          {
+            "Repeat": 1,
+            "Variant": "on",
+            "CpuCanvasMs": {
+              "Median": 1.4545,
+              "P95": 1.5682,
+              "P99": 1.7777,
+              "Min": 1.3958,
+              "Max": 2.0251
+            },
+            "ManagedDrawBytes": {
+              "Median": 15232,
+              "P95": 15232,
+              "P99": 15232,
+              "Min": 15232,
+              "Max": 15232
+            },
+            "FrameIntervalMs": {
+              "Median": 13.6502,
+              "P95": 14.3622,
+              "P99": 14.8861,
+              "Min": 12.969,
+              "Max": 21.5846
+            },
+            "EngineProcessMs": {
+              "Median": 14.388,
+              "P95": 19.25,
+              "P99": 19.25,
+              "Min": 13.842,
+              "Max": 19.25
+            },
+            "DrawCalls": {
+              "Median": 6379,
+              "P95": 6379,
+              "P99": 6379,
+              "Min": 6379,
+              "Max": 6379
+            },
+            "EngineTextureBytes": {
+              "Median": 29391054,
+              "P95": 29391054,
+              "P99": 29391054,
+              "Min": 29391054,
+              "Max": 29391054
+            },
+            "ProcessWorkingSet": 323538944
+          },
+          {
+            "Repeat": 1,
+            "Variant": "off",
+            "CpuCanvasMs": {
+              "Median": 1.5054,
+              "P95": 1.6069,
+              "P99": 1.8518,
+              "Min": 1.4531,
+              "Max": 3.5653
+            },
+            "ManagedDrawBytes": {
+              "Median": 16496,
+              "P95": 16496,
+              "P99": 16496,
+              "Min": 16496,
+              "Max": 16496
+            },
+            "FrameIntervalMs": {
+              "Median": 13.804,
+              "P95": 14.5483,
+              "P99": 15.1223,
+              "Min": 13.0596,
+              "Max": 21.8002
+            },
+            "EngineProcessMs": {
+              "Median": 14.434000000000001,
+              "P95": 19.306,
+              "P99": 19.306,
+              "Min": 13.941,
+              "Max": 19.306
+            },
+            "DrawCalls": {
+              "Median": 6407,
+              "P95": 6407,
+              "P99": 6407,
+              "Min": 6407,
+              "Max": 6407
+            },
+            "EngineTextureBytes": {
+              "Median": 29391054,
+              "P95": 29391054,
+              "P99": 29391054,
+              "Min": 29391054,
+              "Max": 29391054
+            },
+            "ProcessWorkingSet": 323538944
+          },
+          {
+            "Repeat": 2,
+            "Variant": "off",
+            "CpuCanvasMs": {
+              "Median": 1.5057,
+              "P95": 1.6332,
+              "P99": 1.8101,
+              "Min": 1.4465,
+              "Max": 4.2232
+            },
+            "ManagedDrawBytes": {
+              "Median": 16496,
+              "P95": 16496,
+              "P99": 16496,
+              "Min": 16496,
+              "Max": 16496
+            },
+            "FrameIntervalMs": {
+              "Median": 13.7674,
+              "P95": 14.569,
+              "P99": 15.2474,
+              "Min": 13.0527,
+              "Max": 21.2051
+            },
+            "EngineProcessMs": {
+              "Median": 14.667,
+              "P95": 15.462,
+              "P99": 15.462,
+              "Min": 13.96,
+              "Max": 15.826
+            },
+            "DrawCalls": {
+              "Median": 6407,
+              "P95": 6407,
+              "P99": 6407,
+              "Min": 6407,
+              "Max": 6407
+            },
+            "EngineTextureBytes": {
+              "Median": 29391054,
+              "P95": 29391054,
+              "P99": 29391054,
+              "Min": 29391054,
+              "Max": 29391054
+            },
+            "ProcessWorkingSet": 323751936
+          },
+          {
+            "Repeat": 2,
+            "Variant": "on",
+            "CpuCanvasMs": {
+              "Median": 1.4534,
+              "P95": 1.583,
+              "P99": 1.7277,
+              "Min": 1.405,
+              "Max": 2.5651
+            },
+            "ManagedDrawBytes": {
+              "Median": 15232,
+              "P95": 15232,
+              "P99": 15232,
+              "Min": 15232,
+              "Max": 15232
+            },
+            "FrameIntervalMs": {
+              "Median": 13.6147,
+              "P95": 14.2676,
+              "P99": 14.9081,
+              "Min": 13.0001,
+              "Max": 21.7154
+            },
+            "EngineProcessMs": {
+              "Median": 14.166,
+              "P95": 19.162,
+              "P99": 19.162,
+              "Min": 13.66,
+              "Max": 19.162
+            },
+            "DrawCalls": {
+              "Median": 6379,
+              "P95": 6379,
+              "P99": 6379,
+              "Min": 6379,
+              "Max": 6379
+            },
+            "EngineTextureBytes": {
+              "Median": 29391054,
+              "P95": 29391054,
+              "P99": 29391054,
+              "Min": 29391054,
+              "Max": 29391054
+            },
+            "ProcessWorkingSet": 323383296
+          }
+        ],
+        "GpuFrameMs": null,
+        "InferenceThroughput": null,
+        "Interpretation": "Paused mock world, frozen camera/poses, forced entity redraw, uncapped VSync-off. CPU canvas recording/allocation is not whole-game CPU. Frame interval includes engine/wait/render scheduling, not GPU timestamps. Atlas stays loaded in BOTH modes; texture monitor is engine-accounted, not device VRAM. No live inference, moving-world/40-actor, shimmer or shared-GPU capacity claim."
+      },
+      "off": {
+        "medianCpuCanvasMs": 1.5057,
+        "medianOfP95CpuCanvasMs": 1.6332,
+        "medianManagedDrawBytes": 16496,
+        "medianFrameIntervalMs": 13.7674,
+        "medianDrawCalls": 6407,
+        "engineTextureBytes": 29391054
+      },
+      "on": {
+        "medianCpuCanvasMs": 1.4545,
+        "medianOfP95CpuCanvasMs": 1.5682,
+        "medianManagedDrawBytes": 15232,
+        "medianFrameIntervalMs": 13.6147,
+        "medianDrawCalls": 6379,
+        "engineTextureBytes": 29391054
+      }
+    },
+    {
+      "resolution": "960x640",
+      "scene": "house-normal",
+      "raw": {
+        "Scene": "house-normal",
+        "WarmupFrames": 300,
+        "SampleFrames": 1200,
+        "Repeats": 3,
+        "Resolution": "(960, 640)",
+        "Zoom": 1.45,
+        "WorldTime": 0,
+        "Actors": 6,
+        "Buildings": 3,
+        "Engine": "4.7.2-stable (official)",
+        "Device": "NVIDIA GeForce RTX 4070",
+        "Atlas": "289b4290f50c597a0e9ce689bcd563412ca239b6910e55b58e05127ad108f730",
+        "Trials": [
+          {
+            "Repeat": 0,
+            "Variant": "off",
+            "CpuCanvasMs": {
+              "Median": 1.5063,
+              "P95": 1.6544,
+              "P99": 1.8289,
+              "Min": 1.4596,
+              "Max": 6.1785
+            },
+            "ManagedDrawBytes": {
+              "Median": 16488,
+              "P95": 16488,
+              "P99": 16488,
+              "Min": 16488,
+              "Max": 16488
+            },
+            "FrameIntervalMs": {
+              "Median": 16.7449,
+              "P95": 17.4747,
+              "P99": 18.525,
+              "Min": 16.0779,
+              "Max": 25.0896
+            },
+            "EngineProcessMs": {
+              "Median": 15.744000000000002,
+              "P95": 19.278,
+              "P99": 22.457,
+              "Min": 14.803,
+              "Max": 22.457
+            },
+            "DrawCalls": {
+              "Median": 8192,
+              "P95": 8192,
+              "P99": 8192,
+              "Min": 8192,
+              "Max": 8192
+            },
+            "EngineTextureBytes": {
+              "Median": 23528128,
+              "P95": 23528128,
+              "P99": 23528128,
+              "Min": 23528128,
+              "Max": 23528128
+            },
+            "ProcessWorkingSet": 315224064
+          },
+          {
+            "Repeat": 0,
+            "Variant": "on",
+            "CpuCanvasMs": {
+              "Median": 1.4598,
+              "P95": 1.5886,
+              "P99": 1.7815,
+              "Min": 1.3999,
+              "Max": 2.7221
+            },
+            "ManagedDrawBytes": {
+              "Median": 15224,
+              "P95": 15224,
+              "P99": 15224,
+              "Min": 15224,
+              "Max": 15224
+            },
+            "FrameIntervalMs": {
+              "Median": 16.6098,
+              "P95": 17.2797,
+              "P99": 18.0696,
+              "Min": 15.923,
+              "Max": 24.7537
+            },
+            "EngineProcessMs": {
+              "Median": 15.895,
+              "P95": 22.349,
+              "P99": 22.349,
+              "Min": 14.784,
+              "Max": 22.349
+            },
+            "DrawCalls": {
+              "Median": 8164,
+              "P95": 8164,
+              "P99": 8164,
+              "Min": 8164,
+              "Max": 8164
+            },
+            "EngineTextureBytes": {
+              "Median": 23528128,
+              "P95": 23528128,
+              "P99": 23528128,
+              "Min": 23528128,
+              "Max": 23528128
+            },
+            "ProcessWorkingSet": 309846016
+          },
+          {
+            "Repeat": 1,
+            "Variant": "on",
+            "CpuCanvasMs": {
+              "Median": 1.4603,
+              "P95": 1.5822,
+              "P99": 1.7835,
+              "Min": 1.4072,
+              "Max": 2.6326
+            },
+            "ManagedDrawBytes": {
+              "Median": 15224,
+              "P95": 15224,
+              "P99": 15224,
+              "Min": 15224,
+              "Max": 15224
+            },
+            "FrameIntervalMs": {
+              "Median": 16.6131,
+              "P95": 17.2229,
+              "P99": 17.9146,
+              "Min": 15.9065,
+              "Max": 24.8384
+            },
+            "EngineProcessMs": {
+              "Median": 15.498,
+              "P95": 21.958,
+              "P99": 21.958,
+              "Min": 14.849,
+              "Max": 21.958
+            },
+            "DrawCalls": {
+              "Median": 8164,
+              "P95": 8164,
+              "P99": 8164,
+              "Min": 8164,
+              "Max": 8164
+            },
+            "EngineTextureBytes": {
+              "Median": 23528128,
+              "P95": 23528128,
+              "P99": 23528128,
+              "Min": 23528128,
+              "Max": 23528128
+            },
+            "ProcessWorkingSet": 310239232
+          },
+          {
+            "Repeat": 1,
+            "Variant": "off",
+            "CpuCanvasMs": {
+              "Median": 1.5097,
+              "P95": 1.6125,
+              "P99": 1.864,
+              "Min": 1.4582,
+              "Max": 2.7487
+            },
+            "ManagedDrawBytes": {
+              "Median": 16488,
+              "P95": 16488,
+              "P99": 16488,
+              "Min": 16488,
+              "Max": 16488
+            },
+            "FrameIntervalMs": {
+              "Median": 16.7971,
+              "P95": 17.4837,
+              "P99": 18.1755,
+              "Min": 16.0951,
+              "Max": 24.7095
+            },
+            "EngineProcessMs": {
+              "Median": 15.689000000000002,
+              "P95": 22.012,
+              "P99": 22.336000000000002,
+              "Min": 14.822999999999999,
+              "Max": 22.336000000000002
+            },
+            "DrawCalls": {
+              "Median": 8192,
+              "P95": 8192,
+              "P99": 8192,
+              "Min": 8192,
+              "Max": 8192
+            },
+            "EngineTextureBytes": {
+              "Median": 23528128,
+              "P95": 23528128,
+              "P99": 23528128,
+              "Min": 23528128,
+              "Max": 23528128
+            },
+            "ProcessWorkingSet": 310669312
+          },
+          {
+            "Repeat": 2,
+            "Variant": "off",
+            "CpuCanvasMs": {
+              "Median": 1.5115,
+              "P95": 1.6184,
+              "P99": 1.8535,
+              "Min": 1.4632,
+              "Max": 2.7589
+            },
+            "ManagedDrawBytes": {
+              "Median": 16488,
+              "P95": 16488,
+              "P99": 16488,
+              "Min": 16488,
+              "Max": 16488
+            },
+            "FrameIntervalMs": {
+              "Median": 16.8107,
+              "P95": 17.5539,
+              "P99": 18.2767,
+              "Min": 15.9986,
+              "Max": 24.8419
+            },
+            "EngineProcessMs": {
+              "Median": 15.747,
+              "P95": 21.653,
+              "P99": 22.112,
+              "Min": 14.953,
+              "Max": 22.112
+            },
+            "DrawCalls": {
+              "Median": 8192,
+              "P95": 8192,
+              "P99": 8192,
+              "Min": 8192,
+              "Max": 8192
+            },
+            "EngineTextureBytes": {
+              "Median": 23528128,
+              "P95": 23528128,
+              "P99": 23528128,
+              "Min": 23528128,
+              "Max": 23528128
+            },
+            "ProcessWorkingSet": 310980608
+          },
+          {
+            "Repeat": 2,
+            "Variant": "on",
+            "CpuCanvasMs": {
+              "Median": 1.4605,
+              "P95": 1.6025,
+              "P99": 1.7674,
+              "Min": 1.4093,
+              "Max": 2.5624
+            },
+            "ManagedDrawBytes": {
+              "Median": 15224,
+              "P95": 15224,
+              "P99": 15224,
+              "Min": 15224,
+              "Max": 15224
+            },
+            "FrameIntervalMs": {
+              "Median": 16.6611,
+              "P95": 17.3779,
+              "P99": 18.0182,
+              "Min": 15.9248,
+              "Max": 25.1132
+            },
+            "EngineProcessMs": {
+              "Median": 15.718,
+              "P95": 21.284000000000002,
+              "P99": 22.291999999999998,
+              "Min": 14.828,
+              "Max": 22.291999999999998
+            },
+            "DrawCalls": {
+              "Median": 8164,
+              "P95": 8164,
+              "P99": 8164,
+              "Min": 8164,
+              "Max": 8164
+            },
+            "EngineTextureBytes": {
+              "Median": 23528128,
+              "P95": 23528128,
+              "P99": 23528128,
+              "Min": 23528128,
+              "Max": 23528128
+            },
+            "ProcessWorkingSet": 310714368
+          }
+        ],
+        "GpuFrameMs": null,
+        "InferenceThroughput": null,
+        "Interpretation": "Paused mock world, frozen camera/poses, forced entity redraw, uncapped VSync-off. CPU canvas recording/allocation is not whole-game CPU. Frame interval includes engine/wait/render scheduling, not GPU timestamps. Atlas stays loaded in BOTH modes; texture monitor is engine-accounted, not device VRAM. No live inference, moving-world/40-actor, shimmer or shared-GPU capacity claim."
+      },
+      "off": {
+        "medianCpuCanvasMs": 1.5097,
+        "medianOfP95CpuCanvasMs": 1.6184,
+        "medianManagedDrawBytes": 16488,
+        "medianFrameIntervalMs": 16.7971,
+        "medianDrawCalls": 8192,
+        "engineTextureBytes": 23528128
+      },
+      "on": {
+        "medianCpuCanvasMs": 1.4603,
+        "medianOfP95CpuCanvasMs": 1.5886,
+        "medianManagedDrawBytes": 15224,
+        "medianFrameIntervalMs": 16.6131,
+        "medianDrawCalls": 8164,
+        "engineTextureBytes": 23528128
+      }
+    },
+    {
+      "resolution": "960x640",
+      "scene": "settlement-normal",
+      "raw": {
+        "Scene": "settlement-normal",
+        "WarmupFrames": 300,
+        "SampleFrames": 1200,
+        "Repeats": 3,
+        "Resolution": "(960, 640)",
+        "Zoom": 1.7,
+        "WorldTime": 0,
+        "Actors": 6,
+        "Buildings": 3,
+        "Engine": "4.7.2-stable (official)",
+        "Device": "NVIDIA GeForce RTX 4070",
+        "Atlas": "289b4290f50c597a0e9ce689bcd563412ca239b6910e55b58e05127ad108f730",
+        "Trials": [
+          {
+            "Repeat": 0,
+            "Variant": "off",
+            "CpuCanvasMs": {
+              "Median": 1.5138,
+              "P95": 1.6395,
+              "P99": 1.8144,
+              "Min": 1.4574,
+              "Max": 2.7967
+            },
+            "ManagedDrawBytes": {
+              "Median": 16488,
+              "P95": 16488,
+              "P99": 16488,
+              "Min": 16488,
+              "Max": 16488
+            },
+            "FrameIntervalMs": {
+              "Median": 15.2119,
+              "P95": 15.9021,
+              "P99": 16.4821,
+              "Min": 14.4111,
+              "Max": 22.9121
+            },
+            "EngineProcessMs": {
+              "Median": 15.682000000000002,
+              "P95": 20.247999999999998,
+              "P99": 20.247999999999998,
+              "Min": 15.187000000000001,
+              "Max": 20.247999999999998
+            },
+            "DrawCalls": {
+              "Median": 7238,
+              "P95": 7238,
+              "P99": 7238,
+              "Min": 7238,
+              "Max": 7238
+            },
+            "EngineTextureBytes": {
+              "Median": 23850874,
+              "P95": 23850874,
+              "P99": 23850874,
+              "Min": 23850874,
+              "Max": 23850874
+            },
+            "ProcessWorkingSet": 320385024
+          },
+          {
+            "Repeat": 0,
+            "Variant": "on",
+            "CpuCanvasMs": {
+              "Median": 1.4582,
+              "P95": 1.58,
+              "P99": 1.7853,
+              "Min": 1.4127,
+              "Max": 3.1663
+            },
+            "ManagedDrawBytes": {
+              "Median": 15224,
+              "P95": 15224,
+              "P99": 15224,
+              "Min": 15224,
+              "Max": 15224
+            },
+            "FrameIntervalMs": {
+              "Median": 15.0069,
+              "P95": 15.654,
+              "P99": 16.6939,
+              "Min": 14.403,
+              "Max": 23.5093
+            },
+            "EngineProcessMs": {
+              "Median": 15.422,
+              "P95": 21.072,
+              "P99": 21.072,
+              "Min": 15.029,
+              "Max": 21.072
+            },
+            "DrawCalls": {
+              "Median": 7210,
+              "P95": 7210,
+              "P99": 7210,
+              "Min": 7210,
+              "Max": 7210
+            },
+            "EngineTextureBytes": {
+              "Median": 23850874,
+              "P95": 23850874,
+              "P99": 23850874,
+              "Min": 23850874,
+              "Max": 23850874
+            },
+            "ProcessWorkingSet": 320380928
+          },
+          {
+            "Repeat": 1,
+            "Variant": "on",
+            "CpuCanvasMs": {
+              "Median": 1.455,
+              "P95": 1.5759,
+              "P99": 1.8022,
+              "Min": 1.4025,
+              "Max": 3.3472
+            },
+            "ManagedDrawBytes": {
+              "Median": 15224,
+              "P95": 15224,
+              "P99": 15224,
+              "Min": 15224,
+              "Max": 15224
+            },
+            "FrameIntervalMs": {
+              "Median": 14.9627,
+              "P95": 15.5693,
+              "P99": 16.5091,
+              "Min": 14.3634,
+              "Max": 22.1321
+            },
+            "EngineProcessMs": {
+              "Median": 15.304,
+              "P95": 19.980999999999998,
+              "P99": 19.980999999999998,
+              "Min": 15.059,
+              "Max": 19.980999999999998
+            },
+            "DrawCalls": {
+              "Median": 7210,
+              "P95": 7210,
+              "P99": 7210,
+              "Min": 7210,
+              "Max": 7210
+            },
+            "EngineTextureBytes": {
+              "Median": 23850874,
+              "P95": 23850874,
+              "P99": 23850874,
+              "Min": 23850874,
+              "Max": 23850874
+            },
+            "ProcessWorkingSet": 320380928
+          },
+          {
+            "Repeat": 1,
+            "Variant": "off",
+            "CpuCanvasMs": {
+              "Median": 1.5047,
+              "P95": 1.6246,
+              "P99": 1.8121,
+              "Min": 1.4494,
+              "Max": 2.5827
+            },
+            "ManagedDrawBytes": {
+              "Median": 16488,
+              "P95": 16488,
+              "P99": 16488,
+              "Min": 16488,
+              "Max": 16488
+            },
+            "FrameIntervalMs": {
+              "Median": 15.1227,
+              "P95": 15.833,
+              "P99": 16.5264,
+              "Min": 14.4626,
+              "Max": 22.9549
+            },
+            "EngineProcessMs": {
+              "Median": 15.564,
+              "P95": 20.682,
+              "P99": 20.682,
+              "Min": 15.062000000000001,
+              "Max": 20.682
+            },
+            "DrawCalls": {
+              "Median": 7238,
+              "P95": 7238,
+              "P99": 7238,
+              "Min": 7238,
+              "Max": 7238
+            },
+            "EngineTextureBytes": {
+              "Median": 23850874,
+              "P95": 23850874,
+              "P99": 23850874,
+              "Min": 23850874,
+              "Max": 23850874
+            },
+            "ProcessWorkingSet": 320393216
+          },
+          {
+            "Repeat": 2,
+            "Variant": "off",
+            "CpuCanvasMs": {
+              "Median": 1.5075,
+              "P95": 1.6163,
+              "P99": 1.8262,
+              "Min": 1.4546,
+              "Max": 2.7816
+            },
+            "ManagedDrawBytes": {
+              "Median": 16488,
+              "P95": 16488,
+              "P99": 16488,
+              "Min": 16488,
+              "Max": 16488
+            },
+            "FrameIntervalMs": {
+              "Median": 15.1601,
+              "P95": 15.8258,
+              "P99": 16.486,
+              "Min": 14.3456,
+              "Max": 23.4319
+            },
+            "EngineProcessMs": {
+              "Median": 15.626999999999999,
+              "P95": 20.643,
+              "P99": 20.643,
+              "Min": 15.167,
+              "Max": 20.643
+            },
+            "DrawCalls": {
+              "Median": 7238,
+              "P95": 7238,
+              "P99": 7238,
+              "Min": 7238,
+              "Max": 7238
+            },
+            "EngineTextureBytes": {
+              "Median": 23850874,
+              "P95": 23850874,
+              "P99": 23850874,
+              "Min": 23850874,
+              "Max": 23850874
+            },
+            "ProcessWorkingSet": 320647168
+          },
+          {
+            "Repeat": 2,
+            "Variant": "on",
+            "CpuCanvasMs": {
+              "Median": 1.4561,
+              "P95": 1.5568,
+              "P99": 1.7989,
+              "Min": 1.4039,
+              "Max": 2.6106
+            },
+            "ManagedDrawBytes": {
+              "Median": 15224,
+              "P95": 15224,
+              "P99": 15224,
+              "Min": 15224,
+              "Max": 15224
+            },
+            "FrameIntervalMs": {
+              "Median": 14.9739,
+              "P95": 15.635,
+              "P99": 16.2411,
+              "Min": 14.2753,
+              "Max": 24.0888
+            },
+            "EngineProcessMs": {
+              "Median": 15.366,
+              "P95": 20.755,
+              "P99": 20.755,
+              "Min": 15.127,
+              "Max": 20.755
+            },
+            "DrawCalls": {
+              "Median": 7210,
+              "P95": 7210,
+              "P99": 7210,
+              "Min": 7210,
+              "Max": 7210
+            },
+            "EngineTextureBytes": {
+              "Median": 23850874,
+              "P95": 23850874,
+              "P99": 23850874,
+              "Min": 23850874,
+              "Max": 23850874
+            },
+            "ProcessWorkingSet": 321204224
+          }
+        ],
+        "GpuFrameMs": null,
+        "InferenceThroughput": null,
+        "Interpretation": "Paused mock world, frozen camera/poses, forced entity redraw, uncapped VSync-off. CPU canvas recording/allocation is not whole-game CPU. Frame interval includes engine/wait/render scheduling, not GPU timestamps. Atlas stays loaded in BOTH modes; texture monitor is engine-accounted, not device VRAM. No live inference, moving-world/40-actor, shimmer or shared-GPU capacity claim."
+      },
+      "off": {
+        "medianCpuCanvasMs": 1.5075,
+        "medianOfP95CpuCanvasMs": 1.6246,
+        "medianManagedDrawBytes": 16488,
+        "medianFrameIntervalMs": 15.1601,
+        "medianDrawCalls": 7238,
+        "engineTextureBytes": 23850874
+      },
+      "on": {
+        "medianCpuCanvasMs": 1.4561,
+        "medianOfP95CpuCanvasMs": 1.5759,
+        "medianManagedDrawBytes": 15224,
+        "medianFrameIntervalMs": 14.9739,
+        "medianDrawCalls": 7210,
+        "engineTextureBytes": 23850874
+      }
+    }
+  ],
+  "limitations": [
+    "Paused six-actor mock scene, not moving-world or40-actor stress",
+    "Frame intervals are scheduling/render waits, not GPU timestamps",
+    "Atlas is resident in both timed arms, not incremental VRAM",
+    "Shared-GPU/inference benchmark and temporal shimmer remain pending",
+    "Visual approval pending; no merge or release",
+    "1440 uses original full viewport;960 retaken with fixture-only expanded viewport. Earlier960x600 cropped runs discarded."
+  ],
+  "ownerPreservation": {
+    "recordedFiles": 238,
+    "changedFiles": 0
+  },
+  "capturedFrames": 170,
+  "sampledFrames": 28800,
+  "warmupFrames": 7200
+}

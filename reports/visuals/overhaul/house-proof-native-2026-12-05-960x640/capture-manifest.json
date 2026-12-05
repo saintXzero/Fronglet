@@ -1,0 +1,1609 @@
+{
+  "GameVersion": "0.03.5",
+  "Seed": 4317,
+  "Window": "(960, 640)",
+  "Mode": "mock",
+  "Requested": true,
+  "Load": "valid v1",
+  "Missing": "DirectoryNotFoundException: Could not find a part of the path \u0027C:\\Users\\GPT-CODEX\\Documents\\Fronglet\\work\\house-proof-acceptance\\work\\house-proof-0f3254b6a3874a8f82193d7a5dc18ac9\\absent-kit\\house-kit.json\u0027.",
+  "Corrupt": "InvalidDataException: House kit v1 asset hash mismatch.",
+  "Metadata": "InvalidDataException: House kit v1 asset hash mismatch.",
+  "Frames": [
+    {
+      "File": "empty-bed-off.png",
+      "Variant": "off",
+      "PixelHash": "1677960e2dc7fdb0b182181c674192ce748ef71e7399fc50c1b1e841b0cd5533",
+      "AssetHash": null,
+      "AssetPixelHash": null,
+      "Target": "77dcb9d5-9616-407b-a7d6-a62819755536",
+      "ImageSize": [
+        960,
+        640
+      ],
+      "World": [
+        710,
+        510
+      ],
+      "Camera": [
+        820,
+        502.39996
+      ],
+      "Zoom": 4,
+      "Time": 0,
+      "DayPhase": 0.3333333333333333,
+      "StateHash": "badd6cfd1b9d194ed750bc7ebf82d9e7d39f47e026a65a990c775dce22983f0c",
+      "ContentScaleAspect": "Expand"
+    },
+    {
+      "File": "empty-bed-on.png",
+      "Variant": "on",
+      "PixelHash": "810548c7fe1098240816889a60c3e68129f016ca6843d39c4cef3ff9fac31345",
+      "AssetHash": "289b4290f50c597a0e9ce689bcd563412ca239b6910e55b58e05127ad108f730",
+      "AssetPixelHash": "af2f2e65dce610fa176aa5f77fe93882db3acbf9c7f36935a5d850d475d635ef",
+      "Target": "77dcb9d5-9616-407b-a7d6-a62819755536",
+      "ImageSize": [
+        960,
+        640
+      ],
+      "World": [
+        710,
+        510
+      ],
+      "Camera": [
+        820,
+        502.39996
+      ],
+      "Zoom": 4,
+      "Time": 0,
+      "DayPhase": 0.3333333333333333,
+      "StateHash": "badd6cfd1b9d194ed750bc7ebf82d9e7d39f47e026a65a990c775dce22983f0c",
+      "ContentScaleAspect": "Expand"
+    },
+    {
+      "File": "house-normal-off.png",
+      "Variant": "off",
+      "PixelHash": "3fe6f6cf46ac123aee393c0614d86f31f5f1a2be01cdc9fe74d1ec41074ebdf2",
+      "AssetHash": null,
+      "AssetPixelHash": null,
+      "Target": "77dcb9d5-9616-407b-a7d6-a62819755536",
+      "ImageSize": [
+        960,
+        640
+      ],
+      "World": [
+        710,
+        510
+      ],
+      "Camera": [
+        820,
+        502.39996
+      ],
+      "Zoom": 1.45,
+      "Time": 0,
+      "DayPhase": 0.3333333333333333,
+      "StateHash": "70e972604ef2d089c861dd47745f5517fb3aaf61185e4fde70c62c03a3b2b625",
+      "ContentScaleAspect": "Expand"
+    },
+    {
+      "File": "house-normal-on.png",
+      "Variant": "on",
+      "PixelHash": "65d4a8574f1174e4598a44a8697f0ff07f794680a7e7e7df55924958c3127bb9",
+      "AssetHash": "289b4290f50c597a0e9ce689bcd563412ca239b6910e55b58e05127ad108f730",
+      "AssetPixelHash": "af2f2e65dce610fa176aa5f77fe93882db3acbf9c7f36935a5d850d475d635ef",
+      "Target": "77dcb9d5-9616-407b-a7d6-a62819755536",
+      "ImageSize": [
+        960,
+        640
+      ],
+      "World": [
+        710,
+        510
+      ],
+      "Camera": [
+        820,
+        502.39996
+      ],
+      "Zoom": 1.45,
+      "Time": 0,
+      "DayPhase": 0.3333333333333333,
+      "StateHash": "70e972604ef2d089c861dd47745f5517fb3aaf61185e4fde70c62c03a3b2b625",
+      "ContentScaleAspect": "Expand"
+    },
+    {
+      "File": "house-normal-missing-fallback.png",
+      "Variant": "missing-fallback",
+      "PixelHash": "3fe6f6cf46ac123aee393c0614d86f31f5f1a2be01cdc9fe74d1ec41074ebdf2",
+      "AssetHash": null,
+      "AssetPixelHash": null,
+      "Target": "77dcb9d5-9616-407b-a7d6-a62819755536",
+      "ImageSize": [
+        960,
+        640
+      ],
+      "World": [
+        710,
+        510
+      ],
+      "Camera": [
+        820,
+        502.39996
+      ],
+      "Zoom": 1.45,
+      "Time": 0,
+      "DayPhase": 0.3333333333333333,
+      "StateHash": "70e972604ef2d089c861dd47745f5517fb3aaf61185e4fde70c62c03a3b2b625",
+      "ContentScaleAspect": "Expand"
+    },
+    {
+      "File": "house-normal-invalid-fallback.png",
+      "Variant": "invalid-fallback",
+      "PixelHash": "3fe6f6cf46ac123aee393c0614d86f31f5f1a2be01cdc9fe74d1ec41074ebdf2",
+      "AssetHash": null,
+      "AssetPixelHash": null,
+      "Target": "77dcb9d5-9616-407b-a7d6-a62819755536",
+      "ImageSize": [
+        960,
+        640
+      ],
+      "World": [
+        710,
+        510
+      ],
+      "Camera": [
+        820,
+        502.39996
+      ],
+      "Zoom": 1.45,
+      "Time": 0,
+      "DayPhase": 0.3333333333333333,
+      "StateHash": "70e972604ef2d089c861dd47745f5517fb3aaf61185e4fde70c62c03a3b2b625",
+      "ContentScaleAspect": "Expand"
+    },
+    {
+      "File": "house-normal-invalid-metadata-fallback.png",
+      "Variant": "invalid-metadata-fallback",
+      "PixelHash": "3fe6f6cf46ac123aee393c0614d86f31f5f1a2be01cdc9fe74d1ec41074ebdf2",
+      "AssetHash": null,
+      "AssetPixelHash": null,
+      "Target": "77dcb9d5-9616-407b-a7d6-a62819755536",
+      "ImageSize": [
+        960,
+        640
+      ],
+      "World": [
+        710,
+        510
+      ],
+      "Camera": [
+        820,
+        502.39996
+      ],
+      "Zoom": 1.45,
+      "Time": 0,
+      "DayPhase": 0.3333333333333333,
+      "StateHash": "70e972604ef2d089c861dd47745f5517fb3aaf61185e4fde70c62c03a3b2b625",
+      "ContentScaleAspect": "Expand"
+    },
+    {
+      "File": "house-normal-off-again.png",
+      "Variant": "off-again",
+      "PixelHash": "3fe6f6cf46ac123aee393c0614d86f31f5f1a2be01cdc9fe74d1ec41074ebdf2",
+      "AssetHash": null,
+      "AssetPixelHash": null,
+      "Target": "77dcb9d5-9616-407b-a7d6-a62819755536",
+      "ImageSize": [
+        960,
+        640
+      ],
+      "World": [
+        710,
+        510
+      ],
+      "Camera": [
+        820,
+        502.39996
+      ],
+      "Zoom": 1.45,
+      "Time": 0,
+      "DayPhase": 0.3333333333333333,
+      "StateHash": "70e972604ef2d089c861dd47745f5517fb3aaf61185e4fde70c62c03a3b2b625",
+      "ContentScaleAspect": "Expand"
+    },
+    {
+      "File": "house-close-off.png",
+      "Variant": "off",
+      "PixelHash": "84409654c2050f982de0c299f35e27199f5891186d68932b61b4c3a944076f25",
+      "AssetHash": null,
+      "AssetPixelHash": null,
+      "Target": "77dcb9d5-9616-407b-a7d6-a62819755536",
+      "ImageSize": [
+        960,
+        640
+      ],
+      "World": [
+        710,
+        510
+      ],
+      "Camera": [
+        820,
+        502.39996
+      ],
+      "Zoom": 4,
+      "Time": 0,
+      "DayPhase": 0.3333333333333333,
+      "StateHash": "70e972604ef2d089c861dd47745f5517fb3aaf61185e4fde70c62c03a3b2b625",
+      "ContentScaleAspect": "Expand"
+    },
+    {
+      "File": "house-close-on.png",
+      "Variant": "on",
+      "PixelHash": "649f1fa0d13fdf7e44497ace4ff74c762a239278644d2355f7c779e060145b63",
+      "AssetHash": "289b4290f50c597a0e9ce689bcd563412ca239b6910e55b58e05127ad108f730",
+      "AssetPixelHash": "af2f2e65dce610fa176aa5f77fe93882db3acbf9c7f36935a5d850d475d635ef",
+      "Target": "77dcb9d5-9616-407b-a7d6-a62819755536",
+      "ImageSize": [
+        960,
+        640
+      ],
+      "World": [
+        710,
+        510
+      ],
+      "Camera": [
+        820,
+        502.39996
+      ],
+      "Zoom": 4,
+      "Time": 0,
+      "DayPhase": 0.3333333333333333,
+      "StateHash": "70e972604ef2d089c861dd47745f5517fb3aaf61185e4fde70c62c03a3b2b625",
+      "ContentScaleAspect": "Expand"
+    },
+    {
+      "File": "selected-normal-off.png",
+      "Variant": "off",
+      "PixelHash": "3f5bdfd33839a0844832790242c4591ddd61b78461b5d1eecdc7ec097f0b4520",
+      "AssetHash": null,
+      "AssetPixelHash": null,
+      "Target": "77dcb9d5-9616-407b-a7d6-a62819755536",
+      "ImageSize": [
+        960,
+        640
+      ],
+      "World": [
+        710,
+        510
+      ],
+      "Camera": [
+        820,
+        502.39996
+      ],
+      "Zoom": 1.45,
+      "Time": 0,
+      "DayPhase": 0.3333333333333333,
+      "StateHash": "70e972604ef2d089c861dd47745f5517fb3aaf61185e4fde70c62c03a3b2b625",
+      "ContentScaleAspect": "Expand"
+    },
+    {
+      "File": "selected-normal-on.png",
+      "Variant": "on",
+      "PixelHash": "f8d226a5f49075d06313e9795d01c110c42d63928a9656a061a7e0f477d072ad",
+      "AssetHash": "289b4290f50c597a0e9ce689bcd563412ca239b6910e55b58e05127ad108f730",
+      "AssetPixelHash": "af2f2e65dce610fa176aa5f77fe93882db3acbf9c7f36935a5d850d475d635ef",
+      "Target": "77dcb9d5-9616-407b-a7d6-a62819755536",
+      "ImageSize": [
+        960,
+        640
+      ],
+      "World": [
+        710,
+        510
+      ],
+      "Camera": [
+        820,
+        502.39996
+      ],
+      "Zoom": 1.45,
+      "Time": 0,
+      "DayPhase": 0.3333333333333333,
+      "StateHash": "70e972604ef2d089c861dd47745f5517fb3aaf61185e4fde70c62c03a3b2b625",
+      "ContentScaleAspect": "Expand"
+    },
+    {
+      "File": "selected-close-off.png",
+      "Variant": "off",
+      "PixelHash": "7b9d01251cea30e1fc5190c764029f441154b8625a803a19e02960f3ec226e13",
+      "AssetHash": null,
+      "AssetPixelHash": null,
+      "Target": "77dcb9d5-9616-407b-a7d6-a62819755536",
+      "ImageSize": [
+        960,
+        640
+      ],
+      "World": [
+        710,
+        510
+      ],
+      "Camera": [
+        820,
+        502.39996
+      ],
+      "Zoom": 4,
+      "Time": 0,
+      "DayPhase": 0.3333333333333333,
+      "StateHash": "70e972604ef2d089c861dd47745f5517fb3aaf61185e4fde70c62c03a3b2b625",
+      "ContentScaleAspect": "Expand"
+    },
+    {
+      "File": "selected-close-on.png",
+      "Variant": "on",
+      "PixelHash": "f671cc049d97d8fbed2b43181290ae4d75207d51e57a2959a20e7cdc7e3f8c26",
+      "AssetHash": "289b4290f50c597a0e9ce689bcd563412ca239b6910e55b58e05127ad108f730",
+      "AssetPixelHash": "af2f2e65dce610fa176aa5f77fe93882db3acbf9c7f36935a5d850d475d635ef",
+      "Target": "77dcb9d5-9616-407b-a7d6-a62819755536",
+      "ImageSize": [
+        960,
+        640
+      ],
+      "World": [
+        710,
+        510
+      ],
+      "Camera": [
+        820,
+        502.39996
+      ],
+      "Zoom": 4,
+      "Time": 0,
+      "DayPhase": 0.3333333333333333,
+      "StateHash": "70e972604ef2d089c861dd47745f5517fb3aaf61185e4fde70c62c03a3b2b625",
+      "ContentScaleAspect": "Expand"
+    },
+    {
+      "File": "bed-behind-off.png",
+      "Variant": "off",
+      "PixelHash": "2744bb41e73ffdf136cf8bc1ee3d1a3dd86a7a3e33ff4e8c71c398bd4a16510f",
+      "AssetHash": null,
+      "AssetPixelHash": null,
+      "Target": "77dcb9d5-9616-407b-a7d6-a62819755536",
+      "ImageSize": [
+        960,
+        640
+      ],
+      "World": [
+        710,
+        510
+      ],
+      "Camera": [
+        820,
+        502.39996
+      ],
+      "Zoom": 4,
+      "Time": 0,
+      "DayPhase": 0.3333333333333333,
+      "StateHash": "b70de086be86f14d157d4ecc8ff75c46fb00050994d33e77d8c415d6e4655a6c",
+      "ContentScaleAspect": "Expand"
+    },
+    {
+      "File": "bed-behind-on.png",
+      "Variant": "on",
+      "PixelHash": "acea09e72149196aaa750c27851ce60e4b15801d05a8da2c2215b679d238ae43",
+      "AssetHash": "289b4290f50c597a0e9ce689bcd563412ca239b6910e55b58e05127ad108f730",
+      "AssetPixelHash": "af2f2e65dce610fa176aa5f77fe93882db3acbf9c7f36935a5d850d475d635ef",
+      "Target": "77dcb9d5-9616-407b-a7d6-a62819755536",
+      "ImageSize": [
+        960,
+        640
+      ],
+      "World": [
+        710,
+        510
+      ],
+      "Camera": [
+        820,
+        502.39996
+      ],
+      "Zoom": 4,
+      "Time": 0,
+      "DayPhase": 0.3333333333333333,
+      "StateHash": "b70de086be86f14d157d4ecc8ff75c46fb00050994d33e77d8c415d6e4655a6c",
+      "ContentScaleAspect": "Expand"
+    },
+    {
+      "File": "bed-front-off.png",
+      "Variant": "off",
+      "PixelHash": "decec95d74994c84a6188505a83334b281335c2cd39e12aa796856b94a54b5b0",
+      "AssetHash": null,
+      "AssetPixelHash": null,
+      "Target": "77dcb9d5-9616-407b-a7d6-a62819755536",
+      "ImageSize": [
+        960,
+        640
+      ],
+      "World": [
+        710,
+        510
+      ],
+      "Camera": [
+        820,
+        502.39996
+      ],
+      "Zoom": 4,
+      "Time": 0,
+      "DayPhase": 0.3333333333333333,
+      "StateHash": "c707c45f21210a8f51b9bf35aa0e62b98372a5c33a423c63a1accc7846a1913c",
+      "ContentScaleAspect": "Expand"
+    },
+    {
+      "File": "bed-front-on.png",
+      "Variant": "on",
+      "PixelHash": "01a5e29504a1cfb4f69ec27652b9615cd47c7ab0b17d554b01a9eaf2ef8fe087",
+      "AssetHash": "289b4290f50c597a0e9ce689bcd563412ca239b6910e55b58e05127ad108f730",
+      "AssetPixelHash": "af2f2e65dce610fa176aa5f77fe93882db3acbf9c7f36935a5d850d475d635ef",
+      "Target": "77dcb9d5-9616-407b-a7d6-a62819755536",
+      "ImageSize": [
+        960,
+        640
+      ],
+      "World": [
+        710,
+        510
+      ],
+      "Camera": [
+        820,
+        502.39996
+      ],
+      "Zoom": 4,
+      "Time": 0,
+      "DayPhase": 0.3333333333333333,
+      "StateHash": "c707c45f21210a8f51b9bf35aa0e62b98372a5c33a423c63a1accc7846a1913c",
+      "ContentScaleAspect": "Expand"
+    },
+    {
+      "File": "chest-behind-off.png",
+      "Variant": "off",
+      "PixelHash": "c0a10099da87b50b1dcc4f1320dd125a3bc4bcd31a629a9044ca9278511416b6",
+      "AssetHash": null,
+      "AssetPixelHash": null,
+      "Target": "77dcb9d5-9616-407b-a7d6-a62819755536",
+      "ImageSize": [
+        960,
+        640
+      ],
+      "World": [
+        710,
+        510
+      ],
+      "Camera": [
+        820,
+        502.39996
+      ],
+      "Zoom": 4,
+      "Time": 0,
+      "DayPhase": 0.3333333333333333,
+      "StateHash": "2b41f70e03e3703b86c102b2c255e016eb6544c0d11671e55ea1eec65343a1c1",
+      "ContentScaleAspect": "Expand"
+    },
+    {
+      "File": "chest-behind-on.png",
+      "Variant": "on",
+      "PixelHash": "0ead510962a22b8e71f23cbc66073144b86b25c727c297a255c6045d33c00ecd",
+      "AssetHash": "289b4290f50c597a0e9ce689bcd563412ca239b6910e55b58e05127ad108f730",
+      "AssetPixelHash": "af2f2e65dce610fa176aa5f77fe93882db3acbf9c7f36935a5d850d475d635ef",
+      "Target": "77dcb9d5-9616-407b-a7d6-a62819755536",
+      "ImageSize": [
+        960,
+        640
+      ],
+      "World": [
+        710,
+        510
+      ],
+      "Camera": [
+        820,
+        502.39996
+      ],
+      "Zoom": 4,
+      "Time": 0,
+      "DayPhase": 0.3333333333333333,
+      "StateHash": "2b41f70e03e3703b86c102b2c255e016eb6544c0d11671e55ea1eec65343a1c1",
+      "ContentScaleAspect": "Expand"
+    },
+    {
+      "File": "chest-front-off.png",
+      "Variant": "off",
+      "PixelHash": "d1252a7fba72e97b46500f271fd9667e771fa2847e6167c9a8aa751a02a70026",
+      "AssetHash": null,
+      "AssetPixelHash": null,
+      "Target": "77dcb9d5-9616-407b-a7d6-a62819755536",
+      "ImageSize": [
+        960,
+        640
+      ],
+      "World": [
+        710,
+        510
+      ],
+      "Camera": [
+        820,
+        502.39996
+      ],
+      "Zoom": 4,
+      "Time": 0,
+      "DayPhase": 0.3333333333333333,
+      "StateHash": "720a20c3b9667da8f6aaa8f78aab1cd177a9f67bd7ee16d7b149b4f01ce53b78",
+      "ContentScaleAspect": "Expand"
+    },
+    {
+      "File": "chest-front-on.png",
+      "Variant": "on",
+      "PixelHash": "8c52d3b3f5b58d7ec6818d31b6d7912997ff2f80441c6fac3329bec240ed4e22",
+      "AssetHash": "289b4290f50c597a0e9ce689bcd563412ca239b6910e55b58e05127ad108f730",
+      "AssetPixelHash": "af2f2e65dce610fa176aa5f77fe93882db3acbf9c7f36935a5d850d475d635ef",
+      "Target": "77dcb9d5-9616-407b-a7d6-a62819755536",
+      "ImageSize": [
+        960,
+        640
+      ],
+      "World": [
+        710,
+        510
+      ],
+      "Camera": [
+        820,
+        502.39996
+      ],
+      "Zoom": 4,
+      "Time": 0,
+      "DayPhase": 0.3333333333333333,
+      "StateHash": "720a20c3b9667da8f6aaa8f78aab1cd177a9f67bd7ee16d7b149b4f01ce53b78",
+      "ContentScaleAspect": "Expand"
+    },
+    {
+      "File": "doorway-off.png",
+      "Variant": "off",
+      "PixelHash": "e9d2d37fbb4c347c60c4246590efa12cf0ce90a03e0fb2e6acaf0132fc4a3855",
+      "AssetHash": null,
+      "AssetPixelHash": null,
+      "Target": "77dcb9d5-9616-407b-a7d6-a62819755536",
+      "ImageSize": [
+        960,
+        640
+      ],
+      "World": [
+        710,
+        510
+      ],
+      "Camera": [
+        820,
+        502.39996
+      ],
+      "Zoom": 4,
+      "Time": 0,
+      "DayPhase": 0.3333333333333333,
+      "StateHash": "4f507134e225407336f728919e592a41b25efdcbfd540dcb03e54a2ff06b07e2",
+      "ContentScaleAspect": "Expand"
+    },
+    {
+      "File": "doorway-on.png",
+      "Variant": "on",
+      "PixelHash": "73a24d35f14425cb1fead1a36a928547955e7005d0599b97e9409e63c6b6c432",
+      "AssetHash": "289b4290f50c597a0e9ce689bcd563412ca239b6910e55b58e05127ad108f730",
+      "AssetPixelHash": "af2f2e65dce610fa176aa5f77fe93882db3acbf9c7f36935a5d850d475d635ef",
+      "Target": "77dcb9d5-9616-407b-a7d6-a62819755536",
+      "ImageSize": [
+        960,
+        640
+      ],
+      "World": [
+        710,
+        510
+      ],
+      "Camera": [
+        820,
+        502.39996
+      ],
+      "Zoom": 4,
+      "Time": 0,
+      "DayPhase": 0.3333333333333333,
+      "StateHash": "4f507134e225407336f728919e592a41b25efdcbfd540dcb03e54a2ff06b07e2",
+      "ContentScaleAspect": "Expand"
+    },
+    {
+      "File": "picked-up-off.png",
+      "Variant": "off",
+      "PixelHash": "984525a52ddc1420844c9e4630767cddfed9c67480803665e27e17001db44a9b",
+      "AssetHash": null,
+      "AssetPixelHash": null,
+      "Target": "77dcb9d5-9616-407b-a7d6-a62819755536",
+      "ImageSize": [
+        960,
+        640
+      ],
+      "World": [
+        710,
+        510
+      ],
+      "Camera": [
+        820,
+        502.39996
+      ],
+      "Zoom": 4,
+      "Time": 0,
+      "DayPhase": 0.3333333333333333,
+      "StateHash": "5ee7306fc372dad7e2502b18b7e64f73983abc2ffd7dd06b41f265558af0f64f",
+      "ContentScaleAspect": "Expand"
+    },
+    {
+      "File": "picked-up-on.png",
+      "Variant": "on",
+      "PixelHash": "e23c27c7356f02cbfef6c4ff499021cb9baf06121d7d465535930401e0f94b98",
+      "AssetHash": "289b4290f50c597a0e9ce689bcd563412ca239b6910e55b58e05127ad108f730",
+      "AssetPixelHash": "af2f2e65dce610fa176aa5f77fe93882db3acbf9c7f36935a5d850d475d635ef",
+      "Target": "77dcb9d5-9616-407b-a7d6-a62819755536",
+      "ImageSize": [
+        960,
+        640
+      ],
+      "World": [
+        710,
+        510
+      ],
+      "Camera": [
+        820,
+        502.39996
+      ],
+      "Zoom": 4,
+      "Time": 0,
+      "DayPhase": 0.3333333333333333,
+      "StateHash": "5ee7306fc372dad7e2502b18b7e64f73983abc2ffd7dd06b41f265558af0f64f",
+      "ContentScaleAspect": "Expand"
+    },
+    {
+      "File": "asleep-normal-off.png",
+      "Variant": "off",
+      "PixelHash": "8fcef337a136bd1e15bb4091b4d1b6343886ccc64bb7b303d942b3608cbff716",
+      "AssetHash": null,
+      "AssetPixelHash": null,
+      "Target": "77dcb9d5-9616-407b-a7d6-a62819755536",
+      "ImageSize": [
+        960,
+        640
+      ],
+      "World": [
+        710,
+        510
+      ],
+      "Camera": [
+        820,
+        502.39996
+      ],
+      "Zoom": 1.45,
+      "Time": 0,
+      "DayPhase": 0.3333333333333333,
+      "StateHash": "47743a365436cb617f558c52be8dc6d0115167e7a7fb07dee03dcab75420c786",
+      "ContentScaleAspect": "Expand"
+    },
+    {
+      "File": "asleep-normal-on.png",
+      "Variant": "on",
+      "PixelHash": "8e227b0f4cf225569ff53be137b513fefe9a15dffb64e0b950c992c426e06ad8",
+      "AssetHash": "289b4290f50c597a0e9ce689bcd563412ca239b6910e55b58e05127ad108f730",
+      "AssetPixelHash": "af2f2e65dce610fa176aa5f77fe93882db3acbf9c7f36935a5d850d475d635ef",
+      "Target": "77dcb9d5-9616-407b-a7d6-a62819755536",
+      "ImageSize": [
+        960,
+        640
+      ],
+      "World": [
+        710,
+        510
+      ],
+      "Camera": [
+        820,
+        502.39996
+      ],
+      "Zoom": 1.45,
+      "Time": 0,
+      "DayPhase": 0.3333333333333333,
+      "StateHash": "47743a365436cb617f558c52be8dc6d0115167e7a7fb07dee03dcab75420c786",
+      "ContentScaleAspect": "Expand"
+    },
+    {
+      "File": "asleep-close-off.png",
+      "Variant": "off",
+      "PixelHash": "ddb875a48e3f90b268213669196b6e8ce75b3b3060356cb374afbd8848d69b10",
+      "AssetHash": null,
+      "AssetPixelHash": null,
+      "Target": "77dcb9d5-9616-407b-a7d6-a62819755536",
+      "ImageSize": [
+        960,
+        640
+      ],
+      "World": [
+        710,
+        510
+      ],
+      "Camera": [
+        820,
+        502.39996
+      ],
+      "Zoom": 4,
+      "Time": 0,
+      "DayPhase": 0.3333333333333333,
+      "StateHash": "47743a365436cb617f558c52be8dc6d0115167e7a7fb07dee03dcab75420c786",
+      "ContentScaleAspect": "Expand"
+    },
+    {
+      "File": "asleep-close-on.png",
+      "Variant": "on",
+      "PixelHash": "2e1f072e9dbe18a7757d7eb731c64474bc632922488c8f03ca4239e2e88db453",
+      "AssetHash": "289b4290f50c597a0e9ce689bcd563412ca239b6910e55b58e05127ad108f730",
+      "AssetPixelHash": "af2f2e65dce610fa176aa5f77fe93882db3acbf9c7f36935a5d850d475d635ef",
+      "Target": "77dcb9d5-9616-407b-a7d6-a62819755536",
+      "ImageSize": [
+        960,
+        640
+      ],
+      "World": [
+        710,
+        510
+      ],
+      "Camera": [
+        820,
+        502.39996
+      ],
+      "Zoom": 4,
+      "Time": 0,
+      "DayPhase": 0.3333333333333333,
+      "StateHash": "47743a365436cb617f558c52be8dc6d0115167e7a7fb07dee03dcab75420c786",
+      "ContentScaleAspect": "Expand"
+    },
+    {
+      "File": "direction-0-off.png",
+      "Variant": "off",
+      "PixelHash": "41183a0ac3b32b4029be941274b1b766bd3aba8e8637d8b4bbab321ab37134b7",
+      "AssetHash": null,
+      "AssetPixelHash": null,
+      "Target": "77dcb9d5-9616-407b-a7d6-a62819755536",
+      "ImageSize": [
+        960,
+        640
+      ],
+      "World": [
+        710,
+        510
+      ],
+      "Camera": [
+        820,
+        502.39996
+      ],
+      "Zoom": 4,
+      "Time": 0,
+      "DayPhase": 0.3333333333333333,
+      "StateHash": "360125cb81d1c36eb59b9b0ae916c23ca98043a115d746d1ca7312be3ff0084f",
+      "ContentScaleAspect": "Expand"
+    },
+    {
+      "File": "direction-0-on.png",
+      "Variant": "on",
+      "PixelHash": "f02539d285275608750f8232a7790b2991976107347e4964efcc2e5bc18fc768",
+      "AssetHash": "289b4290f50c597a0e9ce689bcd563412ca239b6910e55b58e05127ad108f730",
+      "AssetPixelHash": "af2f2e65dce610fa176aa5f77fe93882db3acbf9c7f36935a5d850d475d635ef",
+      "Target": "77dcb9d5-9616-407b-a7d6-a62819755536",
+      "ImageSize": [
+        960,
+        640
+      ],
+      "World": [
+        710,
+        510
+      ],
+      "Camera": [
+        820,
+        502.39996
+      ],
+      "Zoom": 4,
+      "Time": 0,
+      "DayPhase": 0.3333333333333333,
+      "StateHash": "360125cb81d1c36eb59b9b0ae916c23ca98043a115d746d1ca7312be3ff0084f",
+      "ContentScaleAspect": "Expand"
+    },
+    {
+      "File": "direction-1-off.png",
+      "Variant": "off",
+      "PixelHash": "006e56e9f00e82eea90585b10922592223490740c1c5540354cb904b70a57b2e",
+      "AssetHash": null,
+      "AssetPixelHash": null,
+      "Target": "77dcb9d5-9616-407b-a7d6-a62819755536",
+      "ImageSize": [
+        960,
+        640
+      ],
+      "World": [
+        710,
+        510
+      ],
+      "Camera": [
+        820,
+        502.39996
+      ],
+      "Zoom": 4,
+      "Time": 0,
+      "DayPhase": 0.3333333333333333,
+      "StateHash": "6030c5237071dc3b8ef7a197bf9e8a3fd99815750dfe69fcb77e74731fd391f9",
+      "ContentScaleAspect": "Expand"
+    },
+    {
+      "File": "direction-1-on.png",
+      "Variant": "on",
+      "PixelHash": "fdf1a560fea08316c94fa82d46d6c3ac663b0dbe5cb510f488e6e94387b8122b",
+      "AssetHash": "289b4290f50c597a0e9ce689bcd563412ca239b6910e55b58e05127ad108f730",
+      "AssetPixelHash": "af2f2e65dce610fa176aa5f77fe93882db3acbf9c7f36935a5d850d475d635ef",
+      "Target": "77dcb9d5-9616-407b-a7d6-a62819755536",
+      "ImageSize": [
+        960,
+        640
+      ],
+      "World": [
+        710,
+        510
+      ],
+      "Camera": [
+        820,
+        502.39996
+      ],
+      "Zoom": 4,
+      "Time": 0,
+      "DayPhase": 0.3333333333333333,
+      "StateHash": "6030c5237071dc3b8ef7a197bf9e8a3fd99815750dfe69fcb77e74731fd391f9",
+      "ContentScaleAspect": "Expand"
+    },
+    {
+      "File": "direction-2-off.png",
+      "Variant": "off",
+      "PixelHash": "3d56c78c98fa8be3a270df7ebcf5762682fde2f4a0dc82c810842fae101074e2",
+      "AssetHash": null,
+      "AssetPixelHash": null,
+      "Target": "77dcb9d5-9616-407b-a7d6-a62819755536",
+      "ImageSize": [
+        960,
+        640
+      ],
+      "World": [
+        710,
+        510
+      ],
+      "Camera": [
+        820,
+        502.39996
+      ],
+      "Zoom": 4,
+      "Time": 0,
+      "DayPhase": 0.3333333333333333,
+      "StateHash": "a9e641af1387684619e6f8db38f275c25cde4af6248518c3b45da088398eede4",
+      "ContentScaleAspect": "Expand"
+    },
+    {
+      "File": "direction-2-on.png",
+      "Variant": "on",
+      "PixelHash": "86bf68c7eb35216fd19f91602e8e1d51e987722eddf5e39c33857d3acce0e884",
+      "AssetHash": "289b4290f50c597a0e9ce689bcd563412ca239b6910e55b58e05127ad108f730",
+      "AssetPixelHash": "af2f2e65dce610fa176aa5f77fe93882db3acbf9c7f36935a5d850d475d635ef",
+      "Target": "77dcb9d5-9616-407b-a7d6-a62819755536",
+      "ImageSize": [
+        960,
+        640
+      ],
+      "World": [
+        710,
+        510
+      ],
+      "Camera": [
+        820,
+        502.39996
+      ],
+      "Zoom": 4,
+      "Time": 0,
+      "DayPhase": 0.3333333333333333,
+      "StateHash": "a9e641af1387684619e6f8db38f275c25cde4af6248518c3b45da088398eede4",
+      "ContentScaleAspect": "Expand"
+    },
+    {
+      "File": "direction-3-off.png",
+      "Variant": "off",
+      "PixelHash": "12f78cb644f3d5123229c550362a6cc190070998587603fffef67a4442b87768",
+      "AssetHash": null,
+      "AssetPixelHash": null,
+      "Target": "77dcb9d5-9616-407b-a7d6-a62819755536",
+      "ImageSize": [
+        960,
+        640
+      ],
+      "World": [
+        710,
+        510
+      ],
+      "Camera": [
+        820,
+        502.39996
+      ],
+      "Zoom": 4,
+      "Time": 0,
+      "DayPhase": 0.3333333333333333,
+      "StateHash": "7aab06c611ec5900eafac068edac27064bbee288a3e587cd5606598ebf0e9390",
+      "ContentScaleAspect": "Expand"
+    },
+    {
+      "File": "direction-3-on.png",
+      "Variant": "on",
+      "PixelHash": "63b85b1540db883aadd46c72e11dc1ae1fb7e36cfae3a10429c510903a373f8d",
+      "AssetHash": "289b4290f50c597a0e9ce689bcd563412ca239b6910e55b58e05127ad108f730",
+      "AssetPixelHash": "af2f2e65dce610fa176aa5f77fe93882db3acbf9c7f36935a5d850d475d635ef",
+      "Target": "77dcb9d5-9616-407b-a7d6-a62819755536",
+      "ImageSize": [
+        960,
+        640
+      ],
+      "World": [
+        710,
+        510
+      ],
+      "Camera": [
+        820,
+        502.39996
+      ],
+      "Zoom": 4,
+      "Time": 0,
+      "DayPhase": 0.3333333333333333,
+      "StateHash": "7aab06c611ec5900eafac068edac27064bbee288a3e587cd5606598ebf0e9390",
+      "ContentScaleAspect": "Expand"
+    },
+    {
+      "File": "direction-4-off.png",
+      "Variant": "off",
+      "PixelHash": "a06beba1a872f804bf367c7398fbd4f658ebbe32a250cf2427f60fe92a14679c",
+      "AssetHash": null,
+      "AssetPixelHash": null,
+      "Target": "77dcb9d5-9616-407b-a7d6-a62819755536",
+      "ImageSize": [
+        960,
+        640
+      ],
+      "World": [
+        710,
+        510
+      ],
+      "Camera": [
+        820,
+        502.39996
+      ],
+      "Zoom": 4,
+      "Time": 0,
+      "DayPhase": 0.3333333333333333,
+      "StateHash": "ec1811842113c638739defe2b80c17e99ee48b0e4c32a784b802438a388f03c5",
+      "ContentScaleAspect": "Expand"
+    },
+    {
+      "File": "direction-4-on.png",
+      "Variant": "on",
+      "PixelHash": "20b41f512205eecc70456900acb9b7b82ddb26170b4b4e1e14ccaa3ce7375bb7",
+      "AssetHash": "289b4290f50c597a0e9ce689bcd563412ca239b6910e55b58e05127ad108f730",
+      "AssetPixelHash": "af2f2e65dce610fa176aa5f77fe93882db3acbf9c7f36935a5d850d475d635ef",
+      "Target": "77dcb9d5-9616-407b-a7d6-a62819755536",
+      "ImageSize": [
+        960,
+        640
+      ],
+      "World": [
+        710,
+        510
+      ],
+      "Camera": [
+        820,
+        502.39996
+      ],
+      "Zoom": 4,
+      "Time": 0,
+      "DayPhase": 0.3333333333333333,
+      "StateHash": "ec1811842113c638739defe2b80c17e99ee48b0e4c32a784b802438a388f03c5",
+      "ContentScaleAspect": "Expand"
+    },
+    {
+      "File": "direction-5-off.png",
+      "Variant": "off",
+      "PixelHash": "e336ab8a242bc7d7a18486da88854e2be532c3eb4ca42e90acb5154f92610607",
+      "AssetHash": null,
+      "AssetPixelHash": null,
+      "Target": "77dcb9d5-9616-407b-a7d6-a62819755536",
+      "ImageSize": [
+        960,
+        640
+      ],
+      "World": [
+        710,
+        510
+      ],
+      "Camera": [
+        820,
+        502.39996
+      ],
+      "Zoom": 4,
+      "Time": 0,
+      "DayPhase": 0.3333333333333333,
+      "StateHash": "7b3e046fcf25ac91a23fc3f83da0bb88040738ee518cb328ede7ed4e95daa00f",
+      "ContentScaleAspect": "Expand"
+    },
+    {
+      "File": "direction-5-on.png",
+      "Variant": "on",
+      "PixelHash": "de43f23444049614c89afe0b033c20de43bf5787bf125f58981ee0c358ba0f16",
+      "AssetHash": "289b4290f50c597a0e9ce689bcd563412ca239b6910e55b58e05127ad108f730",
+      "AssetPixelHash": "af2f2e65dce610fa176aa5f77fe93882db3acbf9c7f36935a5d850d475d635ef",
+      "Target": "77dcb9d5-9616-407b-a7d6-a62819755536",
+      "ImageSize": [
+        960,
+        640
+      ],
+      "World": [
+        710,
+        510
+      ],
+      "Camera": [
+        820,
+        502.39996
+      ],
+      "Zoom": 4,
+      "Time": 0,
+      "DayPhase": 0.3333333333333333,
+      "StateHash": "7b3e046fcf25ac91a23fc3f83da0bb88040738ee518cb328ede7ed4e95daa00f",
+      "ContentScaleAspect": "Expand"
+    },
+    {
+      "File": "direction-6-off.png",
+      "Variant": "off",
+      "PixelHash": "b8c3c770dd5cbadde922b58d4e257bb18c0c0f23ea48a42b2da2d335d7b50f06",
+      "AssetHash": null,
+      "AssetPixelHash": null,
+      "Target": "77dcb9d5-9616-407b-a7d6-a62819755536",
+      "ImageSize": [
+        960,
+        640
+      ],
+      "World": [
+        710,
+        510
+      ],
+      "Camera": [
+        820,
+        502.39996
+      ],
+      "Zoom": 4,
+      "Time": 0,
+      "DayPhase": 0.3333333333333333,
+      "StateHash": "4bc0475404b06088632d95209123a6af866a84c9ff77c1fef95064f6e7f3b180",
+      "ContentScaleAspect": "Expand"
+    },
+    {
+      "File": "direction-6-on.png",
+      "Variant": "on",
+      "PixelHash": "6ad58abe5cef99d95f5e8af8cd60b7ea7b5cd731323c2cc7374fcec94cf198e1",
+      "AssetHash": "289b4290f50c597a0e9ce689bcd563412ca239b6910e55b58e05127ad108f730",
+      "AssetPixelHash": "af2f2e65dce610fa176aa5f77fe93882db3acbf9c7f36935a5d850d475d635ef",
+      "Target": "77dcb9d5-9616-407b-a7d6-a62819755536",
+      "ImageSize": [
+        960,
+        640
+      ],
+      "World": [
+        710,
+        510
+      ],
+      "Camera": [
+        820,
+        502.39996
+      ],
+      "Zoom": 4,
+      "Time": 0,
+      "DayPhase": 0.3333333333333333,
+      "StateHash": "4bc0475404b06088632d95209123a6af866a84c9ff77c1fef95064f6e7f3b180",
+      "ContentScaleAspect": "Expand"
+    },
+    {
+      "File": "direction-7-off.png",
+      "Variant": "off",
+      "PixelHash": "88de303758a8339fc3dab21fa794f4d152339121e889f8a76f0e62796bde59ee",
+      "AssetHash": null,
+      "AssetPixelHash": null,
+      "Target": "77dcb9d5-9616-407b-a7d6-a62819755536",
+      "ImageSize": [
+        960,
+        640
+      ],
+      "World": [
+        710,
+        510
+      ],
+      "Camera": [
+        820,
+        502.39996
+      ],
+      "Zoom": 4,
+      "Time": 0,
+      "DayPhase": 0.3333333333333333,
+      "StateHash": "8d23b325209774395f4c0ca59c2034ad49a17a987e982b3641a9fd16a9de0d21",
+      "ContentScaleAspect": "Expand"
+    },
+    {
+      "File": "direction-7-on.png",
+      "Variant": "on",
+      "PixelHash": "cc0ca718de3c8ef3edfaece1fe94a3f15e2414e7bbdd583dac7128ce2fff246b",
+      "AssetHash": "289b4290f50c597a0e9ce689bcd563412ca239b6910e55b58e05127ad108f730",
+      "AssetPixelHash": "af2f2e65dce610fa176aa5f77fe93882db3acbf9c7f36935a5d850d475d635ef",
+      "Target": "77dcb9d5-9616-407b-a7d6-a62819755536",
+      "ImageSize": [
+        960,
+        640
+      ],
+      "World": [
+        710,
+        510
+      ],
+      "Camera": [
+        820,
+        502.39996
+      ],
+      "Zoom": 4,
+      "Time": 0,
+      "DayPhase": 0.3333333333333333,
+      "StateHash": "8d23b325209774395f4c0ca59c2034ad49a17a987e982b3641a9fd16a9de0d21",
+      "ContentScaleAspect": "Expand"
+    },
+    {
+      "File": "settlement-normal-off.png",
+      "Variant": "off",
+      "PixelHash": "8d9059b592543816c64afae72fe6e0376f408fee023375b8b43136cb108ff2eb",
+      "AssetHash": null,
+      "AssetPixelHash": null,
+      "Target": "77dcb9d5-9616-407b-a7d6-a62819755536",
+      "ImageSize": [
+        960,
+        640
+      ],
+      "World": [
+        790,
+        490
+      ],
+      "Camera": [
+        905,
+        527.6
+      ],
+      "Zoom": 1.7,
+      "Time": 0,
+      "DayPhase": 0.3333333333333333,
+      "StateHash": "8d23b325209774395f4c0ca59c2034ad49a17a987e982b3641a9fd16a9de0d21",
+      "ContentScaleAspect": "Expand"
+    },
+    {
+      "File": "settlement-normal-on.png",
+      "Variant": "on",
+      "PixelHash": "2d7c73bc1bff205b7cbae2cad037280c12aead1e252c44573cad05448cab7922",
+      "AssetHash": "289b4290f50c597a0e9ce689bcd563412ca239b6910e55b58e05127ad108f730",
+      "AssetPixelHash": "af2f2e65dce610fa176aa5f77fe93882db3acbf9c7f36935a5d850d475d635ef",
+      "Target": "77dcb9d5-9616-407b-a7d6-a62819755536",
+      "ImageSize": [
+        960,
+        640
+      ],
+      "World": [
+        790,
+        490
+      ],
+      "Camera": [
+        905,
+        527.6
+      ],
+      "Zoom": 1.7,
+      "Time": 0,
+      "DayPhase": 0.3333333333333333,
+      "StateHash": "8d23b325209774395f4c0ca59c2034ad49a17a987e982b3641a9fd16a9de0d21",
+      "ContentScaleAspect": "Expand"
+    },
+    {
+      "File": "pan-left-off.png",
+      "Variant": "off",
+      "PixelHash": "881c9c92e1ada7eb2c3c7329d05f398321eef60afe3d45c33a17b46802e3d850",
+      "AssetHash": null,
+      "AssetPixelHash": null,
+      "Target": "77dcb9d5-9616-407b-a7d6-a62819755536",
+      "ImageSize": [
+        960,
+        640
+      ],
+      "World": [
+        690,
+        535
+      ],
+      "Camera": [
+        781.75,
+        504.5
+      ],
+      "Zoom": 1.45,
+      "Time": 0,
+      "DayPhase": 0.3333333333333333,
+      "StateHash": "8d23b325209774395f4c0ca59c2034ad49a17a987e982b3641a9fd16a9de0d21",
+      "ContentScaleAspect": "Expand"
+    },
+    {
+      "File": "pan-left-on.png",
+      "Variant": "on",
+      "PixelHash": "85694c637e2e091e7e007dde2775275fd3a7952b5f6d566c2ed89e9f66420197",
+      "AssetHash": "289b4290f50c597a0e9ce689bcd563412ca239b6910e55b58e05127ad108f730",
+      "AssetPixelHash": "af2f2e65dce610fa176aa5f77fe93882db3acbf9c7f36935a5d850d475d635ef",
+      "Target": "77dcb9d5-9616-407b-a7d6-a62819755536",
+      "ImageSize": [
+        960,
+        640
+      ],
+      "World": [
+        690,
+        535
+      ],
+      "Camera": [
+        781.75,
+        504.5
+      ],
+      "Zoom": 1.45,
+      "Time": 0,
+      "DayPhase": 0.3333333333333333,
+      "StateHash": "8d23b325209774395f4c0ca59c2034ad49a17a987e982b3641a9fd16a9de0d21",
+      "ContentScaleAspect": "Expand"
+    },
+    {
+      "File": "after-expansion-off.png",
+      "Variant": "off",
+      "PixelHash": "36621990cd56a310447e89d5fb6ea42c07fa7dd971194776581422d6f9934fb6",
+      "AssetHash": null,
+      "AssetPixelHash": null,
+      "Target": "77dcb9d5-9616-407b-a7d6-a62819755536",
+      "ImageSize": [
+        960,
+        640
+      ],
+      "World": [
+        710,
+        510
+      ],
+      "Camera": [
+        820,
+        502.39996
+      ],
+      "Zoom": 1.45,
+      "Time": 0,
+      "DayPhase": 0.3333333333333333,
+      "StateHash": "24cc2869654f2bc79b7fcb7ec64695c72a85e982ed47e3066400910776dd00b9",
+      "ContentScaleAspect": "Expand"
+    },
+    {
+      "File": "after-expansion-on.png",
+      "Variant": "on",
+      "PixelHash": "cfd1253a87c72e6f8c059fd30453681ff1896b329d0999491ceb38ca6eca92b3",
+      "AssetHash": "289b4290f50c597a0e9ce689bcd563412ca239b6910e55b58e05127ad108f730",
+      "AssetPixelHash": "af2f2e65dce610fa176aa5f77fe93882db3acbf9c7f36935a5d850d475d635ef",
+      "Target": "77dcb9d5-9616-407b-a7d6-a62819755536",
+      "ImageSize": [
+        960,
+        640
+      ],
+      "World": [
+        710,
+        510
+      ],
+      "Camera": [
+        820,
+        502.39996
+      ],
+      "Zoom": 1.45,
+      "Time": 0,
+      "DayPhase": 0.3333333333333333,
+      "StateHash": "24cc2869654f2bc79b7fcb7ec64695c72a85e982ed47e3066400910776dd00b9",
+      "ContentScaleAspect": "Expand"
+    },
+    {
+      "File": "night-normal-off.png",
+      "Variant": "off",
+      "PixelHash": "ac3bbebf6a40d308d94fde707cfc0a6fcb7b830e3b2e379ea9a73705ead6de37",
+      "AssetHash": null,
+      "AssetPixelHash": null,
+      "Target": "77dcb9d5-9616-407b-a7d6-a62819755536",
+      "ImageSize": [
+        960,
+        640
+      ],
+      "World": [
+        710,
+        510
+      ],
+      "Camera": [
+        820,
+        502.39996
+      ],
+      "Zoom": 1.45,
+      "Time": 240,
+      "DayPhase": 0,
+      "StateHash": "6ea6f7f782e992fea1e84dbb080f4b87c18014d3e605c982d5acfd9b76ab83e7",
+      "ContentScaleAspect": "Expand"
+    },
+    {
+      "File": "night-normal-on.png",
+      "Variant": "on",
+      "PixelHash": "613aec9dcedfac3eff91280912b0a51d2d1dc810bccfb7c5344a80241bd066b6",
+      "AssetHash": "289b4290f50c597a0e9ce689bcd563412ca239b6910e55b58e05127ad108f730",
+      "AssetPixelHash": "af2f2e65dce610fa176aa5f77fe93882db3acbf9c7f36935a5d850d475d635ef",
+      "Target": "77dcb9d5-9616-407b-a7d6-a62819755536",
+      "ImageSize": [
+        960,
+        640
+      ],
+      "World": [
+        710,
+        510
+      ],
+      "Camera": [
+        820,
+        502.39996
+      ],
+      "Zoom": 1.45,
+      "Time": 240,
+      "DayPhase": 0,
+      "StateHash": "6ea6f7f782e992fea1e84dbb080f4b87c18014d3e605c982d5acfd9b76ab83e7",
+      "ContentScaleAspect": "Expand"
+    },
+    {
+      "File": "night-close-off.png",
+      "Variant": "off",
+      "PixelHash": "ccde395c0a4f16663e8116ddd128e3ab40f2fd3442d7cd0bbebd11ccd06988fb",
+      "AssetHash": null,
+      "AssetPixelHash": null,
+      "Target": "77dcb9d5-9616-407b-a7d6-a62819755536",
+      "ImageSize": [
+        960,
+        640
+      ],
+      "World": [
+        710,
+        510
+      ],
+      "Camera": [
+        820,
+        502.39996
+      ],
+      "Zoom": 4,
+      "Time": 240,
+      "DayPhase": 0,
+      "StateHash": "6ea6f7f782e992fea1e84dbb080f4b87c18014d3e605c982d5acfd9b76ab83e7",
+      "ContentScaleAspect": "Expand"
+    },
+    {
+      "File": "night-close-on.png",
+      "Variant": "on",
+      "PixelHash": "1940d9907975c12fe18398c15e8cba739506f6a11f7be51c3e3327f58e98ac6f",
+      "AssetHash": "289b4290f50c597a0e9ce689bcd563412ca239b6910e55b58e05127ad108f730",
+      "AssetPixelHash": "af2f2e65dce610fa176aa5f77fe93882db3acbf9c7f36935a5d850d475d635ef",
+      "Target": "77dcb9d5-9616-407b-a7d6-a62819755536",
+      "ImageSize": [
+        960,
+        640
+      ],
+      "World": [
+        710,
+        510
+      ],
+      "Camera": [
+        820,
+        502.39996
+      ],
+      "Zoom": 4,
+      "Time": 240,
+      "DayPhase": 0,
+      "StateHash": "6ea6f7f782e992fea1e84dbb080f4b87c18014d3e605c982d5acfd9b76ab83e7",
+      "ContentScaleAspect": "Expand"
+    },
+    {
+      "File": "town-hall-occupied-off.png",
+      "Variant": "off",
+      "PixelHash": "966a35761f1115c507d4003765c9f3da23245cb4821d1ab8e84516302a07617f",
+      "AssetHash": null,
+      "AssetPixelHash": null,
+      "Target": "77dcb9d5-9616-407b-a7d6-a62819755536",
+      "ImageSize": [
+        960,
+        640
+      ],
+      "World": [
+        810,
+        510
+      ],
+      "Camera": [
+        905,
+        544.39996
+      ],
+      "Zoom": 3.8,
+      "Time": 87.20000129938126,
+      "DayPhase": 0.5755555591649479,
+      "StateHash": "d9f95d8e02d58ea310a6d8ad97e4aa9162d67530e42731abd092cccccf9a7c0b",
+      "ContentScaleAspect": "Expand"
+    },
+    {
+      "File": "town-hall-occupied-on.png",
+      "Variant": "on",
+      "PixelHash": "966a35761f1115c507d4003765c9f3da23245cb4821d1ab8e84516302a07617f",
+      "AssetHash": "289b4290f50c597a0e9ce689bcd563412ca239b6910e55b58e05127ad108f730",
+      "AssetPixelHash": "af2f2e65dce610fa176aa5f77fe93882db3acbf9c7f36935a5d850d475d635ef",
+      "Target": "77dcb9d5-9616-407b-a7d6-a62819755536",
+      "ImageSize": [
+        960,
+        640
+      ],
+      "World": [
+        810,
+        510
+      ],
+      "Camera": [
+        905,
+        544.39996
+      ],
+      "Zoom": 3.8,
+      "Time": 87.20000129938126,
+      "DayPhase": 0.5755555591649479,
+      "StateHash": "d9f95d8e02d58ea310a6d8ad97e4aa9162d67530e42731abd092cccccf9a7c0b",
+      "ContentScaleAspect": "Expand"
+    }
+  ],
+  "Comparisons": [
+    {
+      "Name": "empty-bed",
+      "ExpectedHouseChange": true,
+      "SamePixels": false
+    },
+    {
+      "Name": "house-normal",
+      "ExpectedHouseChange": true,
+      "SamePixels": false
+    },
+    {
+      "Name": "house-normal fallback",
+      "Missing": true,
+      "Invalid": true,
+      "InvalidMetadata": true,
+      "Reversal": true
+    },
+    {
+      "Name": "house-close",
+      "ExpectedHouseChange": true,
+      "SamePixels": false
+    },
+    {
+      "Name": "selected-normal",
+      "ExpectedHouseChange": true,
+      "SamePixels": false
+    },
+    {
+      "Name": "selected-close",
+      "ExpectedHouseChange": true,
+      "SamePixels": false
+    },
+    {
+      "Name": "bed-behind",
+      "ExpectedHouseChange": true,
+      "SamePixels": false
+    },
+    {
+      "Name": "bed-front",
+      "ExpectedHouseChange": true,
+      "SamePixels": false
+    },
+    {
+      "Name": "chest-behind",
+      "ExpectedHouseChange": true,
+      "SamePixels": false
+    },
+    {
+      "Name": "chest-front",
+      "ExpectedHouseChange": true,
+      "SamePixels": false
+    },
+    {
+      "Name": "doorway",
+      "ExpectedHouseChange": true,
+      "SamePixels": false
+    },
+    {
+      "Name": "picked-up",
+      "ExpectedHouseChange": true,
+      "SamePixels": false
+    },
+    {
+      "Name": "asleep-normal",
+      "ExpectedHouseChange": true,
+      "SamePixels": false
+    },
+    {
+      "Name": "asleep-close",
+      "ExpectedHouseChange": true,
+      "SamePixels": false
+    },
+    {
+      "Name": "direction-0",
+      "ExpectedHouseChange": true,
+      "SamePixels": false
+    },
+    {
+      "Name": "direction-1",
+      "ExpectedHouseChange": true,
+      "SamePixels": false
+    },
+    {
+      "Name": "direction-2",
+      "ExpectedHouseChange": true,
+      "SamePixels": false
+    },
+    {
+      "Name": "direction-3",
+      "ExpectedHouseChange": true,
+      "SamePixels": false
+    },
+    {
+      "Name": "direction-4",
+      "ExpectedHouseChange": true,
+      "SamePixels": false
+    },
+    {
+      "Name": "direction-5",
+      "ExpectedHouseChange": true,
+      "SamePixels": false
+    },
+    {
+      "Name": "direction-6",
+      "ExpectedHouseChange": true,
+      "SamePixels": false
+    },
+    {
+      "Name": "direction-7",
+      "ExpectedHouseChange": true,
+      "SamePixels": false
+    },
+    {
+      "Name": "settlement-normal",
+      "ExpectedHouseChange": true,
+      "SamePixels": false
+    },
+    {
+      "Name": "pan-left",
+      "ExpectedHouseChange": true,
+      "SamePixels": false
+    },
+    {
+      "Name": "after-expansion",
+      "ExpectedHouseChange": true,
+      "SamePixels": false
+    },
+    {
+      "Name": "night-normal",
+      "ExpectedHouseChange": true,
+      "SamePixels": false
+    },
+    {
+      "Name": "night-close",
+      "ExpectedHouseChange": true,
+      "SamePixels": false
+    },
+    {
+      "Name": "town-hall-occupied",
+      "ExpectedHouseChange": false,
+      "SamePixels": true
+    }
+  ],
+  "Failures": [],
+  "Source": "native staged fixture; world-only HUD hidden; same paused snapshot within each comparison; no model calls"
+}

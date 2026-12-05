@@ -1,3 +1,11 @@
+# Single-house proof: native evidence ready for Vivi
+
+2026-12-05. Isolated `review/coda2-single-house-proof` at `6937d33`; no merge/release bump. Exact Coda trees verified, 996 core checks / 36 suites / 867 assertions, full Godot checks, 111 copied databases and four final native runs pass. 170 final PNGs at actual 1440×900/960×640; complete fallback/reversal and unchanged-hall comparisons pass. All 238 recorded owner files are unchanged.
+
+Sam fixed cross-host PNG validation, standing-face furniture occlusion in the reviewed house, and the fixture's cropped small viewport. Repeated paused-renderer trials show modestly lower CPU canvas time/allocation; this is not an FPS, GPU or concurrent-inference claim. Temporal shimmer and shared-GPU testing remain pending before promotion. [Native review and measurements](2026-12-05-single-house-native-review.md). Vivi/owner visual approval remains pending; other buildings, terrain, cognition, saves and settings are unchanged.
+
+---
+
 # Agent returns: follow-up checked; canonical gameplay unchanged
 
 2026-12-05. Coda 2 follow-up is isolated on `review/coda2-followup-*`: combined 1,008 core checks / 36 suites / 886 assertions, full Godot checks, both native Planning sizes and 111 copied databases pass. Live original dialogue admissions recover only to 15/18 (target 17/18); added probes 12/12, semantic quality still fails. Diagnostic hall run shows six dispatched meal offers, all to the contributor, none to another resident. All 238 owner files unchanged; all 5 live model inventories restored.
