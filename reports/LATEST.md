@@ -1,3 +1,11 @@
+# Shared-source house V2: native evidence ready for Vivi
+
+2026-12-12. Coda2's three patches replay to exact trees on isolated `review/coda2-house-hd2d`. One source now generates the2D atlas and real GLBs; Godot import validates bounds/sockets and camera calibration. Sam adds reversible material contrast refinement, native pan sequences and selected/unselected overlap coverage while preserving45% fade, sorting, picking, geometry and normal-play fallback. Final source `511450a`; no merge, version bump or backend change.
+
+Full suite passes996 core checks with a clean build; aggregate36 suites/867 assertions and111 copied database round-trips pass. All744 fresh native2D frames reload with exact pixel hashes; packet includes598 plus4 native3D captures. All249 recorded owner files unchanged. Paused43200-frame renderer receipt shows V2 essentially matching V1 CPU/allocation; no FPS/GPU/live-inference claim. Final face/motion judgment, broader moving/shared-GPU tests and owner approval remain open. [Full review](2026-12-12-house-hd2d-native-review.md). Separate [Rese2 research assignment](agent-briefs/2026-12-12/rese2-advanced-npc-interaction.md) requests several evidence/design/evaluation outputs for original NPC interaction systems.
+
+---
+
 # House continuity handovers and unfinished-work audit
 
 2026-12-12. Remade separate Coda2/Vivi handovers for a house source that generates current2D layers and a real3D export/calibration proof for future HD2D. Implementation starts at reviewed house `6937d33`, preserving Sam's fixes; no renderer migration or production promotion. [Assignments](agent-briefs/2026-12-12/README.md).

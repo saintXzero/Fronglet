@@ -1,0 +1,649 @@
+{
+  "GameVersion": "0.03.5",
+  "Seed": 4317,
+  "Window": "(1440, 900)",
+  "Mode": "mock",
+  "Requested": true,
+  "Revision": 2,
+  "Load": "valid v2",
+  "Missing": "DirectoryNotFoundException: Could not find a part of the path 'C:\\Users\\GPT-CODEX\\Documents\\Fronglet\\work\\house-proof-acceptance\\work\\house-proof-130a991f808d49a59b811c4e8dbb1c1b\\absent-kit\\house-kit.json'.",
+  "Corrupt": "InvalidDataException: House kit asset hash mismatch.",
+  "Metadata": "InvalidDataException: House kit asset hash mismatch.",
+  "Frames": [
+    {
+      "File": "house-normal-off.png",
+      "Variant": "off",
+      "PixelHash": "dbe40624edb8fb2fb07e5f3f0586566f210bdd902520d691d3f7787bcf2c3044",
+      "AssetHash": null,
+      "AssetPixelHash": null,
+      "AssetRevision": null,
+      "AssetSourceHash": null,
+      "Target": "1f81f4d9-d67b-404f-96e4-3c5ba6c65278",
+      "ImageSize": [
+        1440,
+        900
+      ],
+      "World": [
+        710,
+        510
+      ],
+      "Camera": [
+        820,
+        502.39996
+      ],
+      "Zoom": 1.45,
+      "Time": 0,
+      "DayPhase": 0.3333333333333333,
+      "StateHash": "77a9364be52332d912a022cd888d342197b52e4c701ed0105e6dd068a89e2aaa",
+      "ContentScaleAspect": "Expand"
+    },
+    {
+      "File": "house-normal-v1.png",
+      "Variant": "v1",
+      "PixelHash": "aef5d836512f6467e6eb6f6889b4c19e534db5df0279807f2c5b5fc7d99fc734",
+      "AssetHash": "289b4290f50c597a0e9ce689bcd563412ca239b6910e55b58e05127ad108f730",
+      "AssetPixelHash": "af2f2e65dce610fa176aa5f77fe93882db3acbf9c7f36935a5d850d475d635ef",
+      "AssetRevision": 1,
+      "AssetSourceHash": null,
+      "Target": "1f81f4d9-d67b-404f-96e4-3c5ba6c65278",
+      "ImageSize": [
+        1440,
+        900
+      ],
+      "World": [
+        710,
+        510
+      ],
+      "Camera": [
+        820,
+        502.39996
+      ],
+      "Zoom": 1.45,
+      "Time": 0,
+      "DayPhase": 0.3333333333333333,
+      "StateHash": "77a9364be52332d912a022cd888d342197b52e4c701ed0105e6dd068a89e2aaa",
+      "ContentScaleAspect": "Expand"
+    },
+    {
+      "File": "house-normal-v2.png",
+      "Variant": "v2",
+      "PixelHash": "5ddba032891bac4b64405e9ba00c25972a76c98fc256c00ee846d1e4fc098a85",
+      "AssetHash": "dbb51c39ef17c2ab12c2120cb6805eecd92f586390bdb25e392adedb78610068",
+      "AssetPixelHash": "5aba38ebec9ab7ca30dbabc4cd5dca47dc27c7451b2ec430cfcab12f0fffa7a9",
+      "AssetRevision": 2,
+      "AssetSourceHash": "d773476d684e64c878250f751016bcf786401412241908e5296c5ff0965c1741",
+      "Target": "1f81f4d9-d67b-404f-96e4-3c5ba6c65278",
+      "ImageSize": [
+        1440,
+        900
+      ],
+      "World": [
+        710,
+        510
+      ],
+      "Camera": [
+        820,
+        502.39996
+      ],
+      "Zoom": 1.45,
+      "Time": 0,
+      "DayPhase": 0.3333333333333333,
+      "StateHash": "77a9364be52332d912a022cd888d342197b52e4c701ed0105e6dd068a89e2aaa",
+      "ContentScaleAspect": "Expand"
+    },
+    {
+      "File": "house-close-off.png",
+      "Variant": "off",
+      "PixelHash": "32bd79227e68f203138f454e272a6b53722f7536e52a319ddef28d68af666a0c",
+      "AssetHash": null,
+      "AssetPixelHash": null,
+      "AssetRevision": null,
+      "AssetSourceHash": null,
+      "Target": "1f81f4d9-d67b-404f-96e4-3c5ba6c65278",
+      "ImageSize": [
+        1440,
+        900
+      ],
+      "World": [
+        710,
+        510
+      ],
+      "Camera": [
+        820,
+        502.39996
+      ],
+      "Zoom": 4,
+      "Time": 0,
+      "DayPhase": 0.3333333333333333,
+      "StateHash": "77a9364be52332d912a022cd888d342197b52e4c701ed0105e6dd068a89e2aaa",
+      "ContentScaleAspect": "Expand"
+    },
+    {
+      "File": "house-close-v1.png",
+      "Variant": "v1",
+      "PixelHash": "fc19c84c5a4ad486cf87b80f3c0d37358214f5d9bee8bf99290a866fb78eba93",
+      "AssetHash": "289b4290f50c597a0e9ce689bcd563412ca239b6910e55b58e05127ad108f730",
+      "AssetPixelHash": "af2f2e65dce610fa176aa5f77fe93882db3acbf9c7f36935a5d850d475d635ef",
+      "AssetRevision": 1,
+      "AssetSourceHash": null,
+      "Target": "1f81f4d9-d67b-404f-96e4-3c5ba6c65278",
+      "ImageSize": [
+        1440,
+        900
+      ],
+      "World": [
+        710,
+        510
+      ],
+      "Camera": [
+        820,
+        502.39996
+      ],
+      "Zoom": 4,
+      "Time": 0,
+      "DayPhase": 0.3333333333333333,
+      "StateHash": "77a9364be52332d912a022cd888d342197b52e4c701ed0105e6dd068a89e2aaa",
+      "ContentScaleAspect": "Expand"
+    },
+    {
+      "File": "house-close-v2.png",
+      "Variant": "v2",
+      "PixelHash": "dc84ae3e1b7e21d3848e0335bb8b77fa3bd875a7348a1f76eea4b53c2cb6ad7f",
+      "AssetHash": "dbb51c39ef17c2ab12c2120cb6805eecd92f586390bdb25e392adedb78610068",
+      "AssetPixelHash": "5aba38ebec9ab7ca30dbabc4cd5dca47dc27c7451b2ec430cfcab12f0fffa7a9",
+      "AssetRevision": 2,
+      "AssetSourceHash": "d773476d684e64c878250f751016bcf786401412241908e5296c5ff0965c1741",
+      "Target": "1f81f4d9-d67b-404f-96e4-3c5ba6c65278",
+      "ImageSize": [
+        1440,
+        900
+      ],
+      "World": [
+        710,
+        510
+      ],
+      "Camera": [
+        820,
+        502.39996
+      ],
+      "Zoom": 4,
+      "Time": 0,
+      "DayPhase": 0.3333333333333333,
+      "StateHash": "77a9364be52332d912a022cd888d342197b52e4c701ed0105e6dd068a89e2aaa",
+      "ContentScaleAspect": "Expand"
+    },
+    {
+      "File": "selected-close-off.png",
+      "Variant": "off",
+      "PixelHash": "efc9998878c7ae2650ccce3b777bb09cfe1fdd00b319b74f4fcce59b8c3cf46f",
+      "AssetHash": null,
+      "AssetPixelHash": null,
+      "AssetRevision": null,
+      "AssetSourceHash": null,
+      "Target": "1f81f4d9-d67b-404f-96e4-3c5ba6c65278",
+      "ImageSize": [
+        1440,
+        900
+      ],
+      "World": [
+        710,
+        510
+      ],
+      "Camera": [
+        820,
+        502.39996
+      ],
+      "Zoom": 4,
+      "Time": 0,
+      "DayPhase": 0.3333333333333333,
+      "StateHash": "77a9364be52332d912a022cd888d342197b52e4c701ed0105e6dd068a89e2aaa",
+      "ContentScaleAspect": "Expand"
+    },
+    {
+      "File": "selected-close-v1.png",
+      "Variant": "v1",
+      "PixelHash": "2ef0610a112e0fe5fc079b8e5d437ae46ebe827e210811fcfa2aa5f1ae3a9778",
+      "AssetHash": "289b4290f50c597a0e9ce689bcd563412ca239b6910e55b58e05127ad108f730",
+      "AssetPixelHash": "af2f2e65dce610fa176aa5f77fe93882db3acbf9c7f36935a5d850d475d635ef",
+      "AssetRevision": 1,
+      "AssetSourceHash": null,
+      "Target": "1f81f4d9-d67b-404f-96e4-3c5ba6c65278",
+      "ImageSize": [
+        1440,
+        900
+      ],
+      "World": [
+        710,
+        510
+      ],
+      "Camera": [
+        820,
+        502.39996
+      ],
+      "Zoom": 4,
+      "Time": 0,
+      "DayPhase": 0.3333333333333333,
+      "StateHash": "77a9364be52332d912a022cd888d342197b52e4c701ed0105e6dd068a89e2aaa",
+      "ContentScaleAspect": "Expand"
+    },
+    {
+      "File": "selected-close-v2.png",
+      "Variant": "v2",
+      "PixelHash": "c18e11fc5de7eeeebe49c417280c1a566c2085f5c9f219949bd5d85203075d09",
+      "AssetHash": "dbb51c39ef17c2ab12c2120cb6805eecd92f586390bdb25e392adedb78610068",
+      "AssetPixelHash": "5aba38ebec9ab7ca30dbabc4cd5dca47dc27c7451b2ec430cfcab12f0fffa7a9",
+      "AssetRevision": 2,
+      "AssetSourceHash": "d773476d684e64c878250f751016bcf786401412241908e5296c5ff0965c1741",
+      "Target": "1f81f4d9-d67b-404f-96e4-3c5ba6c65278",
+      "ImageSize": [
+        1440,
+        900
+      ],
+      "World": [
+        710,
+        510
+      ],
+      "Camera": [
+        820,
+        502.39996
+      ],
+      "Zoom": 4,
+      "Time": 0,
+      "DayPhase": 0.3333333333333333,
+      "StateHash": "77a9364be52332d912a022cd888d342197b52e4c701ed0105e6dd068a89e2aaa",
+      "ContentScaleAspect": "Expand"
+    },
+    {
+      "File": "asleep-close-off.png",
+      "Variant": "off",
+      "PixelHash": "a5a9a8560b6bb7f9063607da43dba2c022617e71de8b944f325b2e1e3f8186ec",
+      "AssetHash": null,
+      "AssetPixelHash": null,
+      "AssetRevision": null,
+      "AssetSourceHash": null,
+      "Target": "1f81f4d9-d67b-404f-96e4-3c5ba6c65278",
+      "ImageSize": [
+        1440,
+        900
+      ],
+      "World": [
+        710,
+        510
+      ],
+      "Camera": [
+        820,
+        502.39996
+      ],
+      "Zoom": 4,
+      "Time": 0,
+      "DayPhase": 0.3333333333333333,
+      "StateHash": "66adaa493531b143b6bddc807888d8aadb3fa68fd7c98119106320c0d59bb9e1",
+      "ContentScaleAspect": "Expand"
+    },
+    {
+      "File": "asleep-close-v1.png",
+      "Variant": "v1",
+      "PixelHash": "7f634fd4dd4516be72b0b07ef7ef0cca76eff37c389db1b251ced71de69166cd",
+      "AssetHash": "289b4290f50c597a0e9ce689bcd563412ca239b6910e55b58e05127ad108f730",
+      "AssetPixelHash": "af2f2e65dce610fa176aa5f77fe93882db3acbf9c7f36935a5d850d475d635ef",
+      "AssetRevision": 1,
+      "AssetSourceHash": null,
+      "Target": "1f81f4d9-d67b-404f-96e4-3c5ba6c65278",
+      "ImageSize": [
+        1440,
+        900
+      ],
+      "World": [
+        710,
+        510
+      ],
+      "Camera": [
+        820,
+        502.39996
+      ],
+      "Zoom": 4,
+      "Time": 0,
+      "DayPhase": 0.3333333333333333,
+      "StateHash": "66adaa493531b143b6bddc807888d8aadb3fa68fd7c98119106320c0d59bb9e1",
+      "ContentScaleAspect": "Expand"
+    },
+    {
+      "File": "asleep-close-v2.png",
+      "Variant": "v2",
+      "PixelHash": "cdc91e98bde4f0f6dda1286bc1fae358d55099c48988ae11b6f303484fbc6d18",
+      "AssetHash": "dbb51c39ef17c2ab12c2120cb6805eecd92f586390bdb25e392adedb78610068",
+      "AssetPixelHash": "5aba38ebec9ab7ca30dbabc4cd5dca47dc27c7451b2ec430cfcab12f0fffa7a9",
+      "AssetRevision": 2,
+      "AssetSourceHash": "d773476d684e64c878250f751016bcf786401412241908e5296c5ff0965c1741",
+      "Target": "1f81f4d9-d67b-404f-96e4-3c5ba6c65278",
+      "ImageSize": [
+        1440,
+        900
+      ],
+      "World": [
+        710,
+        510
+      ],
+      "Camera": [
+        820,
+        502.39996
+      ],
+      "Zoom": 4,
+      "Time": 0,
+      "DayPhase": 0.3333333333333333,
+      "StateHash": "66adaa493531b143b6bddc807888d8aadb3fa68fd7c98119106320c0d59bb9e1",
+      "ContentScaleAspect": "Expand"
+    },
+    {
+      "File": "night-normal-off.png",
+      "Variant": "off",
+      "PixelHash": "e3e3b05e446e7e6aa21b32bdf29d16f297a547a3e172da02f8960b852f8165f6",
+      "AssetHash": null,
+      "AssetPixelHash": null,
+      "AssetRevision": null,
+      "AssetSourceHash": null,
+      "Target": "1f81f4d9-d67b-404f-96e4-3c5ba6c65278",
+      "ImageSize": [
+        1440,
+        900
+      ],
+      "World": [
+        710,
+        510
+      ],
+      "Camera": [
+        820,
+        502.39996
+      ],
+      "Zoom": 1.45,
+      "Time": 240,
+      "DayPhase": 0,
+      "StateHash": "20bde0b1d828bbbd6feb9f58b93fcbbbd652f9a880026ff0515218930f72aaba",
+      "ContentScaleAspect": "Expand"
+    },
+    {
+      "File": "night-normal-v1.png",
+      "Variant": "v1",
+      "PixelHash": "190b411048799ee15112274a7173644c5753b81b2f07c6abfa6416ab14354591",
+      "AssetHash": "289b4290f50c597a0e9ce689bcd563412ca239b6910e55b58e05127ad108f730",
+      "AssetPixelHash": "af2f2e65dce610fa176aa5f77fe93882db3acbf9c7f36935a5d850d475d635ef",
+      "AssetRevision": 1,
+      "AssetSourceHash": null,
+      "Target": "1f81f4d9-d67b-404f-96e4-3c5ba6c65278",
+      "ImageSize": [
+        1440,
+        900
+      ],
+      "World": [
+        710,
+        510
+      ],
+      "Camera": [
+        820,
+        502.39996
+      ],
+      "Zoom": 1.45,
+      "Time": 240,
+      "DayPhase": 0,
+      "StateHash": "20bde0b1d828bbbd6feb9f58b93fcbbbd652f9a880026ff0515218930f72aaba",
+      "ContentScaleAspect": "Expand"
+    },
+    {
+      "File": "night-normal-v2.png",
+      "Variant": "v2",
+      "PixelHash": "2d12084a3cf7b3ae6406c31780086ee4ada9e8e797dab0f4c27bb696e6744850",
+      "AssetHash": "dbb51c39ef17c2ab12c2120cb6805eecd92f586390bdb25e392adedb78610068",
+      "AssetPixelHash": "5aba38ebec9ab7ca30dbabc4cd5dca47dc27c7451b2ec430cfcab12f0fffa7a9",
+      "AssetRevision": 2,
+      "AssetSourceHash": "d773476d684e64c878250f751016bcf786401412241908e5296c5ff0965c1741",
+      "Target": "1f81f4d9-d67b-404f-96e4-3c5ba6c65278",
+      "ImageSize": [
+        1440,
+        900
+      ],
+      "World": [
+        710,
+        510
+      ],
+      "Camera": [
+        820,
+        502.39996
+      ],
+      "Zoom": 1.45,
+      "Time": 240,
+      "DayPhase": 0,
+      "StateHash": "20bde0b1d828bbbd6feb9f58b93fcbbbd652f9a880026ff0515218930f72aaba",
+      "ContentScaleAspect": "Expand"
+    },
+    {
+      "File": "town-hall-occupied-off.png",
+      "Variant": "off",
+      "PixelHash": "665735c3c5299d0baf9f554a93497106349d06db9c71da3f0ad824321e202fbd",
+      "AssetHash": null,
+      "AssetPixelHash": null,
+      "AssetRevision": null,
+      "AssetSourceHash": null,
+      "Target": "1f81f4d9-d67b-404f-96e4-3c5ba6c65278",
+      "ImageSize": [
+        1440,
+        900
+      ],
+      "World": [
+        810,
+        510
+      ],
+      "Camera": [
+        905,
+        544.39996
+      ],
+      "Zoom": 3.8,
+      "Time": 87.20000129938126,
+      "DayPhase": 0.5755555591649479,
+      "StateHash": "a1b36c343d6d65199ee4f032139956570e1fc360fdf3fffbcc683f4bca72a126",
+      "ContentScaleAspect": "Expand"
+    },
+    {
+      "File": "town-hall-occupied-v1.png",
+      "Variant": "v1",
+      "PixelHash": "665735c3c5299d0baf9f554a93497106349d06db9c71da3f0ad824321e202fbd",
+      "AssetHash": "289b4290f50c597a0e9ce689bcd563412ca239b6910e55b58e05127ad108f730",
+      "AssetPixelHash": "af2f2e65dce610fa176aa5f77fe93882db3acbf9c7f36935a5d850d475d635ef",
+      "AssetRevision": 1,
+      "AssetSourceHash": null,
+      "Target": "1f81f4d9-d67b-404f-96e4-3c5ba6c65278",
+      "ImageSize": [
+        1440,
+        900
+      ],
+      "World": [
+        810,
+        510
+      ],
+      "Camera": [
+        905,
+        544.39996
+      ],
+      "Zoom": 3.8,
+      "Time": 87.20000129938126,
+      "DayPhase": 0.5755555591649479,
+      "StateHash": "a1b36c343d6d65199ee4f032139956570e1fc360fdf3fffbcc683f4bca72a126",
+      "ContentScaleAspect": "Expand"
+    },
+    {
+      "File": "town-hall-occupied-v2.png",
+      "Variant": "v2",
+      "PixelHash": "665735c3c5299d0baf9f554a93497106349d06db9c71da3f0ad824321e202fbd",
+      "AssetHash": "dbb51c39ef17c2ab12c2120cb6805eecd92f586390bdb25e392adedb78610068",
+      "AssetPixelHash": "5aba38ebec9ab7ca30dbabc4cd5dca47dc27c7451b2ec430cfcab12f0fffa7a9",
+      "AssetRevision": 2,
+      "AssetSourceHash": "d773476d684e64c878250f751016bcf786401412241908e5296c5ff0965c1741",
+      "Target": "1f81f4d9-d67b-404f-96e4-3c5ba6c65278",
+      "ImageSize": [
+        1440,
+        900
+      ],
+      "World": [
+        810,
+        510
+      ],
+      "Camera": [
+        905,
+        544.39996
+      ],
+      "Zoom": 3.8,
+      "Time": 87.20000129938126,
+      "DayPhase": 0.5755555591649479,
+      "StateHash": "a1b36c343d6d65199ee4f032139956570e1fc360fdf3fffbcc683f4bca72a126",
+      "ContentScaleAspect": "Expand"
+    }
+  ],
+  "Comparisons": [
+    {
+      "Name": "empty-bed",
+      "ExpectedHouseChange": true,
+      "SamePixels": false
+    },
+    {
+      "Name": "house-normal",
+      "ExpectedHouseChange": true,
+      "SamePixels": false
+    },
+    {
+      "Name": "house-normal fallback",
+      "Missing": true,
+      "Invalid": true,
+      "InvalidMetadata": true,
+      "Reversal": true
+    },
+    {
+      "Name": "house-close",
+      "ExpectedHouseChange": true,
+      "SamePixels": false
+    },
+    {
+      "Name": "selected-normal",
+      "ExpectedHouseChange": true,
+      "SamePixels": false
+    },
+    {
+      "Name": "selected-close",
+      "ExpectedHouseChange": true,
+      "SamePixels": false
+    },
+    {
+      "Name": "bed-behind",
+      "ExpectedHouseChange": true,
+      "SamePixels": false
+    },
+    {
+      "Name": "bed-front",
+      "ExpectedHouseChange": true,
+      "SamePixels": false
+    },
+    {
+      "Name": "chest-behind",
+      "ExpectedHouseChange": true,
+      "SamePixels": false
+    },
+    {
+      "Name": "chest-front",
+      "ExpectedHouseChange": true,
+      "SamePixels": false
+    },
+    {
+      "Name": "doorway",
+      "ExpectedHouseChange": true,
+      "SamePixels": false
+    },
+    {
+      "Name": "picked-up",
+      "ExpectedHouseChange": true,
+      "SamePixels": false
+    },
+    {
+      "Name": "asleep-normal",
+      "ExpectedHouseChange": true,
+      "SamePixels": false
+    },
+    {
+      "Name": "asleep-close",
+      "ExpectedHouseChange": true,
+      "SamePixels": false
+    },
+    {
+      "Name": "direction-0",
+      "ExpectedHouseChange": true,
+      "SamePixels": false
+    },
+    {
+      "Name": "direction-1",
+      "ExpectedHouseChange": true,
+      "SamePixels": false
+    },
+    {
+      "Name": "direction-2",
+      "ExpectedHouseChange": true,
+      "SamePixels": false
+    },
+    {
+      "Name": "direction-3",
+      "ExpectedHouseChange": true,
+      "SamePixels": false
+    },
+    {
+      "Name": "direction-4",
+      "ExpectedHouseChange": true,
+      "SamePixels": false
+    },
+    {
+      "Name": "direction-5",
+      "ExpectedHouseChange": true,
+      "SamePixels": false
+    },
+    {
+      "Name": "direction-6",
+      "ExpectedHouseChange": true,
+      "SamePixels": false
+    },
+    {
+      "Name": "direction-7",
+      "ExpectedHouseChange": true,
+      "SamePixels": false
+    },
+    {
+      "Name": "settlement-normal",
+      "ExpectedHouseChange": true,
+      "SamePixels": false
+    },
+    {
+      "Name": "pan-left",
+      "ExpectedHouseChange": true,
+      "SamePixels": false
+    },
+    {
+      "Name": "after-expansion",
+      "ExpectedHouseChange": true,
+      "SamePixels": false
+    },
+    {
+      "Name": "night-normal",
+      "ExpectedHouseChange": true,
+      "SamePixels": false
+    },
+    {
+      "Name": "night-close",
+      "ExpectedHouseChange": true,
+      "SamePixels": false
+    },
+    {
+      "Name": "town-hall-occupied",
+      "ExpectedHouseChange": false,
+      "SamePixels": true
+    }
+  ],
+  "Failures": [],
+  "Source": "native staged fixture; world-only HUD hidden; same paused snapshot within each comparison; no model calls",
+  "FullRunFrames": 184,
+  "FullManifestSha256": "40dd6386ed854293c816d00023ef0b17158841b9dd05094ed1644bccb4b6cc54",
+  "SelectionNote": "Representative committed PNGs only; full 184-frame manifest and evidence are retained unchanged in the Vivi packet."
+}

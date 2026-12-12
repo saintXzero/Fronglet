@@ -1,0 +1,197 @@
+{
+  "date": "2026-12-12",
+  "branch": "review/coda2-house-hd2d",
+  "head": "511450a8d5cef7fb1499a4b0d51ad00401ba830a",
+  "tree": "5d1c71a3f803672aa23d0acc45cf4db6c244ba07",
+  "metricsSourceHead": "092bacacad85093999d53c20c29eea0ed9f7a790",
+  "finalSourceDifference": "Only opt-in supplemental fixture cases/selection metadata and flag allowlist; renderer/materials/metrics unchanged.",
+  "codaReplayTrees": [
+    "734cb9cb9320f610a11076fa7e0c7665021eaf53",
+    "167b06201e9c70856248f8e98266378996d6f02d",
+    "f349dc2007ef13cadd94dc69b32bb9d1533d0a92"
+  ],
+  "nativeRuns": [
+    {
+      "resolution": "1440x900",
+      "arm": "requested",
+      "frames": 184,
+      "failures": [],
+      "rawPixelsVerified": true
+    },
+    {
+      "resolution": "1440x900",
+      "arm": "v1-only",
+      "frames": 58,
+      "failures": [],
+      "rawPixelsVerified": true
+    },
+    {
+      "resolution": "1440x900",
+      "arm": "default-off",
+      "frames": 27,
+      "failures": [],
+      "rawPixelsVerified": true
+    },
+    {
+      "resolution": "1440x900",
+      "arm": "supplement-unselected",
+      "framesIncluded": 30,
+      "fullFixtureFramesValidated": 103,
+      "failures": [],
+      "rawPixelsVerified": true,
+      "selectedUnselectedPhysicalStateParity": true
+    },
+    {
+      "resolution": "960x640",
+      "arm": "requested",
+      "frames": 184,
+      "failures": [],
+      "rawPixelsVerified": true
+    },
+    {
+      "resolution": "960x640",
+      "arm": "v1-only",
+      "frames": 58,
+      "failures": [],
+      "rawPixelsVerified": true
+    },
+    {
+      "resolution": "960x640",
+      "arm": "default-off",
+      "frames": 27,
+      "failures": [],
+      "rawPixelsVerified": true
+    },
+    {
+      "resolution": "960x640",
+      "arm": "supplement-unselected",
+      "framesIncluded": 30,
+      "fullFixtureFramesValidated": 103,
+      "failures": [],
+      "rawPixelsVerified": true,
+      "selectedUnselectedPhysicalStateParity": true
+    }
+  ],
+  "nativePngs": 598,
+  "proofPngs": 4,
+  "coreChecks": 996,
+  "aggregateAssertions": 867,
+  "copiedDatabases": 111,
+  "ownerFilesUnchanged": 249,
+  "proofProjectionRoundedMaxResidualPx": 3.0000000002416982e-05,
+  "rendererCells": [
+    {
+      "resolution": "1440x900",
+      "scene": "house-normal",
+      "arms": {
+        "off": {
+          "cpuMedianMs": 1.5194,
+          "cpuP95Ms": 1.6332,
+          "managedDrawBytes": 16488,
+          "frameIntervalMs": 16.7165
+        },
+        "v1": {
+          "cpuMedianMs": 1.4707,
+          "cpuP95Ms": 1.5591,
+          "managedDrawBytes": 15224,
+          "frameIntervalMs": 16.6
+        },
+        "v2": {
+          "cpuMedianMs": 1.4701,
+          "cpuP95Ms": 1.5803,
+          "managedDrawBytes": 15224,
+          "frameIntervalMs": 16.5956
+        }
+      }
+    },
+    {
+      "resolution": "1440x900",
+      "scene": "settlement-normal",
+      "arms": {
+        "off": {
+          "cpuMedianMs": 1.5141,
+          "cpuP95Ms": 1.6367,
+          "managedDrawBytes": 16488,
+          "frameIntervalMs": 13.6733
+        },
+        "v1": {
+          "cpuMedianMs": 1.4579,
+          "cpuP95Ms": 1.5639,
+          "managedDrawBytes": 15224,
+          "frameIntervalMs": 13.4798
+        },
+        "v2": {
+          "cpuMedianMs": 1.4569,
+          "cpuP95Ms": 1.5364,
+          "managedDrawBytes": 15224,
+          "frameIntervalMs": 13.5218
+        }
+      }
+    },
+    {
+      "resolution": "960x640",
+      "scene": "house-normal",
+      "arms": {
+        "off": {
+          "cpuMedianMs": 1.5213,
+          "cpuP95Ms": 1.6175,
+          "managedDrawBytes": 16488,
+          "frameIntervalMs": 16.8797
+        },
+        "v1": {
+          "cpuMedianMs": 1.4701,
+          "cpuP95Ms": 1.5527,
+          "managedDrawBytes": 15224,
+          "frameIntervalMs": 16.6154
+        },
+        "v2": {
+          "cpuMedianMs": 1.4726,
+          "cpuP95Ms": 1.5973,
+          "managedDrawBytes": 15224,
+          "frameIntervalMs": 16.6686
+        }
+      }
+    },
+    {
+      "resolution": "960x640",
+      "scene": "settlement-normal",
+      "arms": {
+        "off": {
+          "cpuMedianMs": 1.5106,
+          "cpuP95Ms": 1.61,
+          "managedDrawBytes": 16488,
+          "frameIntervalMs": 15.231
+        },
+        "v1": {
+          "cpuMedianMs": 1.4586,
+          "cpuP95Ms": 1.5643,
+          "managedDrawBytes": 15224,
+          "frameIntervalMs": 15.0457
+        },
+        "v2": {
+          "cpuMedianMs": 1.4578,
+          "cpuP95Ms": 1.568,
+          "managedDrawBytes": 15224,
+          "frameIntervalMs": 15.0226
+        }
+      }
+    }
+  ],
+  "recordedFrames": 43200,
+  "warmupFrames": 10800,
+  "gpuFrameTime": null,
+  "liveInference": null,
+  "interpretation": "Medians of 3 per-trial summaries. Paused six-actor mock fixtures, atlases resident in all arms. CPU canvas recording/allocation, not FPS, GPU time or shared-inference capacity. No final visual approval. Pan sequence is saved native steps, not realtime FPS.",
+  "rawFolders": {
+    "1440x900": {
+      "requested": "C:\\Users\\GPT-CODEX\\Documents\\Fronglet\\work\\house-proof-acceptance\\work\\house-proof-130a991f808d49a59b811c4e8dbb1c1b\\captures-1440x900",
+      "v1-only": "C:\\Users\\GPT-CODEX\\Documents\\Fronglet\\work\\house-proof-acceptance\\work\\house-proof-a67c0317efe046dfb105db1180c4ce2b\\captures-1440x900",
+      "default-off": "C:\\Users\\GPT-CODEX\\Documents\\Fronglet\\work\\house-proof-acceptance\\work\\house-proof-76935c2e8de14ef7885f1b7c39b095ca\\captures-1440x900"
+    },
+    "960x640": {
+      "requested": "C:\\Users\\GPT-CODEX\\Documents\\Fronglet\\work\\house-proof-acceptance\\work\\house-proof-4c1ca878f9b1484db059f9629ab2f45a\\captures-960x640",
+      "v1-only": "C:\\Users\\GPT-CODEX\\Documents\\Fronglet\\work\\house-proof-acceptance\\work\\house-proof-78fc01b5f23a46598b73d8b1fd3f8b9b\\captures-960x640",
+      "default-off": "C:\\Users\\GPT-CODEX\\Documents\\Fronglet\\work\\house-proof-acceptance\\work\\house-proof-e944e8fcce7345bb8fb52ea574cb93f3\\captures-960x640"
+    }
+  }
+}

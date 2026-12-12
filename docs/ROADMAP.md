@@ -2,7 +2,7 @@
 
 ## Current status — 2026-12-12
 
-Use the [current unfinished-work audit](../reports/2026-12-12-status-and-house-handover.md) for implementation and acceptance status. The milestone list below is historical: egg care/hatching/growth, observation, SQLite v3, current-setup benchmarking and finite autonomous hall/house construction now exist. Natural dialogue, voluntary shared-hall adoption, longer capacity trials and wider autonomous town progression remain open. The next isolated house unit adds a shared source for current2D and futureHD2D; it is not implemented by its handover. Direct llama.cpp remains assigned to v0.04.
+Use the [current unfinished-work audit](../reports/2026-12-12-status-and-house-handover.md) for implementation and acceptance status. The milestone list below is historical: egg care/hatching/growth, observation, SQLite v3, current-setup benchmarking and finite autonomous hall/house construction now exist. Natural dialogue, voluntary shared-hall adoption, longer capacity trials and wider autonomous town progression remain open. Shared-source houseV2 now has isolated native2D/GLB validation; visual approval and broader performance gates remain open, and the game stays2D. Direct llama.cpp remains assigned to v0.04.
 
 ## Historical milestone list
 

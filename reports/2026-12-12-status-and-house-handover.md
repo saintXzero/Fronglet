@@ -16,6 +16,8 @@ Remote branch/release state was not refreshed in this audit. Local implementatio
 
 ## Next house unit
 
+**Later same-day return:** shared geometry/materials/sockets, derived2D atlas and actualGLB proof are implemented and mechanically validated on isolated review branch `511450a`; see [the native acceptance receipt](2026-12-12-house-hd2d-native-review.md). They remain unmerged. The assignment/remaining-work description below records the earlier handover point; visual approval and broader performance gates remain open.
+
 V1 passed local regression and paused-renderer checks on December5, but remains projected2D artwork. Its source is not yet a shared mesh/material definition. The owner now requests future HD2D compatibility: [revised Coda2 assignment](agent-briefs/2026-12-12/coda2-house-hd2d.md), [Vivi assignment](agent-briefs/2026-12-12/vivi-house-hd2d.md), and [proposed common contract](agent-briefs/2026-12-12/house-hd2d-contract.md).
 
 **Still to implement:** shared geometry/material/socket source, derived2D atlas, real3D export/import proof and calibration tests. **Still to accept:** fresh v2 visual review, motion stability, moving-world/shared-GPU performance, owner approval and any subsequent promotion. These handovers do not implement those features or authorize a broader renderer migration.

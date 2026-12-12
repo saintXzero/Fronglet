@@ -1,0 +1,30 @@
+{
+  "date": "2026-12-12",
+  "houseHead": "511450a8d5cef7fb1499a4b0d51ad00401ba830a",
+  "packages": [
+    {
+      "recipient": "Vivi",
+      "path": "C:\\Users\\GPT-CODEX\\Downloads\\Fronglet-Sam-to-Vivi-house-V2-native-2026-12-12.zip",
+      "bytes": 90199815,
+      "sha256": "9aa636d0960571a92ece023e4922c6c099a5f694c031957d54a11b12cc54b5c3"
+    },
+    {
+      "recipient": "Rese2",
+      "path": "C:\\Users\\GPT-CODEX\\Downloads\\Fronglet-Sam-to-Rese2-advanced-NPC-interactions-2026-12-12.zip",
+      "bytes": 9640549,
+      "sha256": "28f5d13fb1746a6e21581891d52feb763c0f66937989338e49727125a250209b"
+    }
+  ],
+  "viviPayloadFiles": 642,
+  "viviNativePngs": 602,
+  "rese2RequestedOutputs": [
+    "evidence and tactics",
+    "original Fronglet design",
+    "evaluation and budget",
+    "priorities and Coda2 brief",
+    "optional later experiments"
+  ],
+  "allPacketHashesVerified": true,
+  "agentContacted": false,
+  "mergeOrVersionBump": false
+}

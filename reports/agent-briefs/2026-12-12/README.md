@@ -1,5 +1,7 @@
 # House continuity handovers — 2026-12-12
 
+Later same-day return: [V2 native validation](../../2026-12-12-house-hd2d-native-review.md) is complete on the isolated review branch. Fresh Vivi and separate Rese2 packages are recorded in [the return-delivery receipt](returns-delivery.json). [Rese2's new assignment](rese2-advanced-npc-interaction.md) requests several research/design/evaluation outputs for original NPC interaction systems. The original assignment details below are retained as history; no production promotion is implied.
+
 Owner request: make the single-house proof reusable for future HD2D, remake the handover, and audit unfinished work.
 
 Send each agent its own package; the owner relays the responses. No agent has been contacted automatically.

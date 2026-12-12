@@ -2,6 +2,8 @@
 
 ## Current cross-check — 2026-12-12
 
+Later same-day update: the isolated shared-source houseV2 now has native2D and actualGLB import/calibration validation. It is not merged or visually approved. Face readability still needs Vivi's verdict; temporal captures are provided, and moving-world/GPU/shared-inference gates remain open. See [the fresh review](../reports/2026-12-12-house-hd2d-native-review.md). Earlier assignment-status statements below are historical.
+
 The [source and acceptance audit](../reports/2026-12-12-status-and-house-handover.md) supersedes conflicting status statements in the dated sections below. In particular, egg care/growth and finite hall/house construction are implemented; their broader lifecycle/town progression remains incomplete. Recent dialogue experiments failed semantic acceptance. The v1 house is review-only; a renderer-independent house source/3D export is the new assignment, not a delivered feature. Keep implementation, quality validation, visual approval and release status distinct.
 
 ## Current v0.03.3 maintenance
