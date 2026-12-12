@@ -1,0 +1,37 @@
+{
+  "date": "2026-12-12",
+  "houseHead": "6937d33b6d22251259f1da0dd61cbfe4cb98ccea",
+  "houseTree": "29af4a7ce454e8ea145edbcacea2ce019d361ed6",
+  "trackedBlobs": 650,
+  "sourceFilesIncluded": 344,
+  "reportImagesOmitted": 306,
+  "allArchiveBlobIdsVerified": true,
+  "patchCount": 5,
+  "cleanPatchReplayTree": "29af4a7ce454e8ea145edbcacea2ce019d361ed6",
+  "bundleHeadVerified": true,
+  "bundlePrerequisite": "26f81ddcbc9f809ef4172c730403d25d85885be4",
+  "historicalPngCountPerPackage": 24,
+  "actualPngDimensionsChecked": [
+    "1440x900",
+    "960x640"
+  ],
+  "newRuntimeTests": false,
+  "packages": [
+    {
+      "agent": "Coda2",
+      "path": "C:\\Users\\GPT-CODEX\\Downloads\\Fronglet-Sam-to-Coda2-house-HD2D-2026-12-12.zip",
+      "bytes": 10608727,
+      "sha256": "c85777327b156af09efd8de2458c84705cf0b6954a2df998bc38904e32586859",
+      "payloadFiles": 386
+    },
+    {
+      "agent": "Vivi",
+      "path": "C:\\Users\\GPT-CODEX\\Downloads\\Fronglet-Sam-to-Vivi-house-HD2D-2026-12-12.zip",
+      "bytes": 2934944,
+      "sha256": "933fcac28881b95fdad2d1ae7f23d94a7992132e99c623b66030851dacb0fe80",
+      "payloadFiles": 34
+    }
+  ],
+  "ownerConfigurationHashesUnchanged": true,
+  "stagingDirectory": "C:\\Users\\GPT-CODEX\\Documents\\Fronglet\\work\\house-hd2d-handover-2026-12-12-ce18ebbd"
+}

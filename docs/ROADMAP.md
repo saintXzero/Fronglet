@@ -1,5 +1,11 @@
 # Roadmap
 
+## Current status — 2026-12-12
+
+Use the [current unfinished-work audit](../reports/2026-12-12-status-and-house-handover.md) for implementation and acceptance status. The milestone list below is historical: egg care/hatching/growth, observation, SQLite v3, current-setup benchmarking and finite autonomous hall/house construction now exist. Natural dialogue, voluntary shared-hall adoption, longer capacity trials and wider autonomous town progression remain open. The next isolated house unit adds a shared source for current2D and futureHD2D; it is not implemented by its handover. Direct llama.cpp remains assigned to v0.04.
+
+## Historical milestone list
+
 - M0 complete: runnable Godot/.NET application, repository, documentation, launch and test workflow.
 - M1 substantial foundation: larger finite plot island; diagonal split water tiles, ragged void edges, expansion, original shaded trees, smaller eight-direction sprites, interpolation, smooth pickup/drop, camera/selection, food, pause/speed, editable model/world settings and benchmark menu. Remaining: fire tool, wider visual/input/DPI polish and packaging.
 - M2 foundations: movement with routing around water, hunger/energy, finite food, rest, mock or real choices, immutable IDs, local speech/memory. Remaining: reliable survival choices, richer personality/needs, hygiene/play and entertainment balancing.

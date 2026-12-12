@@ -1,5 +1,9 @@
 # Known issues and remaining work
 
+## Current cross-check — 2026-12-12
+
+The [source and acceptance audit](../reports/2026-12-12-status-and-house-handover.md) supersedes conflicting status statements in the dated sections below. In particular, egg care/growth and finite hall/house construction are implemented; their broader lifecycle/town progression remains incomplete. Recent dialogue experiments failed semantic acceptance. The v1 house is review-only; a renderer-independent house source/3D export is the new assignment, not a delivered feature. Keep implementation, quality validation, visual approval and release status distinct.
+
 ## Current v0.03.3 maintenance
 
 Creation tabs, separate type defaults, text-only previews, retained loading, personal summaries, finite food plans and sound versions are implemented. The three-sentence goal never rejects or trims replies. Small models can still invent scenery and misattribute summary details. Live autonomous food-plan adoption is not yet demonstrated; the planning backend currently supports the bounded food-sharing goal. See [v0.03.3 evidence](../reports/2026-12-03-v0033-creation-plans-sound.md).

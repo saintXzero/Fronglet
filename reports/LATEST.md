@@ -1,3 +1,11 @@
+# House continuity handovers and unfinished-work audit
+
+2026-12-12. Remade separate Coda2/Vivi handovers for a house source that generates current2D layers and a real3D export/calibration proof for future HD2D. Implementation starts at reviewed house `6937d33`, preserving Sam's fixes; no renderer migration or production promotion. [Assignments](agent-briefs/2026-12-12/README.md).
+
+[Current source/acceptance audit](2026-12-12-status-and-house-handover.md) distinguishes unfinished mechanics from failed quality acceptance, pending visuals/performance and unreleased candidates. Older roadmap/known-issues claims are cross-referenced as historical. Documentation/packages only: no fresh runtime result, code/settings/save change, backend switch, merge, version bump or release.
+
+---
+
 # Single-house proof: native evidence ready for Vivi
 
 2026-12-05. Isolated `review/coda2-single-house-proof` at `6937d33`; no merge/release bump. Exact Coda trees verified, 996 core checks / 36 suites / 867 assertions, full Godot checks, 111 copied databases and four final native runs pass. 170 final PNGs at actual 1440×900/960×640; complete fallback/reversal and unchanged-hall comparisons pass. All 238 recorded owner files are unchanged.
