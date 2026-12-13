@@ -1,0 +1,62 @@
+{
+  "archive": "Fronglet-Vivi-to-Sam-prop-module-native-review-2026-12-13.zip",
+  "archiveSha256": "03b23c68091754cc8058416d151c4dfec07186c7466ddcffa35e89495bad9608",
+  "crcVerified": true,
+  "files": [
+    {
+      "path": "visuals/04-bushes-close.png",
+      "bytes": 33165,
+      "sha256": "ea94ae2cd94b114859cf604cc029edb214a65705cc8a4eb592f6e744c35a7df6"
+    },
+    {
+      "path": "visuals/07-matched-raw.png",
+      "bytes": 12181,
+      "sha256": "090a541fabd5fcb07844db0ea4ec35e0ef39b44a8f2620d87925c77d0cec15c7"
+    },
+    {
+      "path": "visuals/02-trees-close.png",
+      "bytes": 38501,
+      "sha256": "ab0c67bc34542834bd123d2e97249a42c161c6beff3d8ab2855b92dc54e7c02f"
+    },
+    {
+      "path": "visuals/03-fieldstones-close.png",
+      "bytes": 27104,
+      "sha256": "3fb3c30b11699c3265996998d549a7d4ce2d39599d87039090affa55fa3417a4"
+    },
+    {
+      "path": "visuals/01-common-scale.png",
+      "bytes": 34832,
+      "sha256": "d84b0c8d4893ae0a9505a942a82cda0874cfeebdc0f175127ec37a9a1efb229f"
+    },
+    {
+      "path": "visuals/05-asse-gallery.png",
+      "bytes": 123033,
+      "sha256": "03af6af4ac5df6185e387e360f96dc2772652c7fb3e04abbe6d2f4202ddb7b38"
+    },
+    {
+      "path": "visuals/06-asse-common-scale.png",
+      "bytes": 15627,
+      "sha256": "7b19ff0880bcd276cb52b8611bb8478d15135096d3b0bf73560a9f763c0b6785"
+    },
+    {
+      "path": "VISUAL_REVIEW.md",
+      "bytes": 7264,
+      "sha256": "da08109db12d3f9c9f22cd7d92b5abc3ec7b651242cf3270af9c2d11b91e5535"
+    },
+    {
+      "path": "evidence-verification.json",
+      "bytes": 14447,
+      "sha256": "51cab061c9148a18d31d694ac1c66cb7de59f81865b6d3acf36be66b8f8e2744"
+    },
+    {
+      "path": "HANDOVER.md",
+      "bytes": 2190,
+      "sha256": "f4234bee903fa7b40e3b624cc48592ee72364d801be03faedfaf8b6001701dea"
+    },
+    {
+      "path": "README.md",
+      "bytes": 698,
+      "sha256": "a4f8fcd45f6e2e6b7b932ab79e66d33791cddc5effaba7eb2ad00887452e1c0b"
+    }
+  ]
+}

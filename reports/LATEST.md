@@ -1,6 +1,12 @@
+# Vivi approves nine generated prop samples
+
+2026-12-13. **APPROVE** for tree, fieldstone and leafy-bush seeds 1/42/12 as isolated gallery artwork. No revision or new assignment requested. [Verdict, exact approval set and archived return](2026-12-13-vivi-prop-module-verdict.md). The module is technically validated and these nine visuals pass the bounded review; live-world/save/physics integration, building meshes, unseen seeds, owner acceptance and town/shared-GPU gates remain separate. Documentation-only intake: no generator/preset change, production activation or version bump.
+
+---
+
 # Prop module integrated; isolated lighting finish approved
 
-2026-12-13. Asse's independent seeded prop library, six presets, exporter and standalone gallery are integrated. Trees/stones/bushes generate meshes; building presets validate cosmetic proposals only. 6,396 module assertions, 989 existing core checks, clean builds, native imports, 19 identical exports and 12 saved-image pair checks pass. **New visual variants await Vivi; live-world art and construction are not connected.** [Module, usage and acceptance](2026-12-13-prop-module-integration.md).
+2026-12-13. Asse's independent seeded prop library, six presets, exporter and standalone gallery are integrated. Trees/stones/bushes generate meshes; building presets validate cosmetic proposals only. 6,396 module assertions, 989 existing core checks, clean builds, native imports, 19 identical exports and 12 saved-image pair checks pass. Vivi has since approved the nine sampled gallery variants; live-world art and construction remain unconnected. [Module, usage and acceptance](2026-12-13-prop-module-integration.md).
 
 Vivi separately **approves the isolated lighting finish for owner review**; no further variant requested. Residual front-threshold marks and wider performance remain open. [Verdict and return](2026-12-13-vivi-lighting-finish-verdict.md). The lighting branch/assets remain frozen, with no renderer migration or release bump.
 

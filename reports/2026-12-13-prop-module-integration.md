@@ -1,6 +1,6 @@
 # Procedural prop module — integration and acceptance, 2026-12-13
 
-Asse's independent prop library and standard presets are integrated into the main project. The playable renderer remains on its existing art; generated 3D variants are **gallery-only, pending Vivi's visual review**. No live-world construction, model calls, save-schema change, backend migration or release/version bump is part of this unit.
+Asse's independent prop library and standard presets are integrated into the main project. The playable renderer remains on its existing art; generated 3D variants are **gallery-only; Vivi has approved the nine sampled examples** ([verdict](2026-12-13-vivi-prop-module-verdict.md)). No live-world construction, model calls, save-schema change, backend migration or release/version bump is part of this unit.
 
 ## Code and presets
 
@@ -31,7 +31,7 @@ An initial local package-feed path was corrected before the successful build. Sa
 
 [Actual approved-control/variant common-scale render](visuals/overhaul/prop-module-2026-12-13/common-scale-control-and-variants.png). Order: approved control; trees seeds 1/42/12; stones seeds 1/42/12; bushes seeds 1/42/12. The common frame uses 49.3 internal pixels per diagonal .6 house footprint and 3× nearest output. Close views use one fixed magnification per family; do not compare those family rows as equal-world-size illustrations.
 
-Vivi must judge the new variants' silhouette, material/readability, coherence with the approved control and small stone/bush readability. The old exact-tree approval does not automatically approve a new generated variant or the entire seed space. No full-town/LOD/shimmer, physics/navigation, moving-camera or shared-GPU/LLM capacity acceptance is claimed. Engine-independent array/index byte counts are not runtime VRAM. No performance gain was measured by Sam.
+Vivi has approved the nine sampled variants' silhouette, material/readability and coherence with the control in this isolated gallery. Small stone/bush readability on actual textured terrain and other seeds remain future checks. The old exact-tree approval does not automatically approve a new generated variant or the entire seed space. No full-town/LOD/shimmer, physics/navigation, moving-camera or shared-GPU/LLM capacity acceptance is claimed. Engine-independent array/index byte counts are not runtime VRAM. No performance gain was measured by Sam.
 
 Current measured corpus: trees 1,228 triangles / 1,712–1,758 vertices / 3 materials; stones 112 triangles / 192–204 vertices / 2 materials; bushes 480 triangles / 656–696 vertices / 2 materials. No textures. Cross-platform floating-point stability is explicitly limited to the tested .NET 11 Windows x64 fixtures until revalidated elsewhere. Actual gameplay placement, harvesting/collision envelopes, persistent world descriptors and model-originated design plans are future integration tasks. Future renderer material pooling must account for complete resolved palette properties, rather than assuming a shared material ID always has the same edited color.
 

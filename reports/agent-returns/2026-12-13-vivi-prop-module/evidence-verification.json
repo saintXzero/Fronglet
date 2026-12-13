@@ -1,0 +1,607 @@
+{
+  "input": "Fronglet-Sam-to-Vivi-prop-module-native-review-2026-12-13.zip",
+  "archive_sha256": "3d9c1a65ce5948c533377960b77fe0209be5460506e4db3382c8ee8c22e4c26c",
+  "zip_crc_ok": true,
+  "manifest_payloads": 81,
+  "manifest_passed": 81,
+  "unlisted_zip_entries": [
+    "manifest.json"
+  ],
+  "manifest_results": [
+    {
+      "path": "asse-provenance/HANDOVER.md",
+      "length_ok": true,
+      "sha256_ok": true
+    },
+    {
+      "path": "asse-provenance/validation/RESULTS.md",
+      "length_ok": true,
+      "sha256_ok": true
+    },
+    {
+      "path": "control/asset-metadata.json",
+      "length_ok": true,
+      "sha256_ok": true
+    },
+    {
+      "path": "control/tree-small.glb",
+      "length_ok": true,
+      "sha256_ok": true
+    },
+    {
+      "path": "evidence/catalog.json",
+      "length_ok": true,
+      "sha256_ok": true
+    },
+    {
+      "path": "evidence/close-approved-control-raw.png",
+      "length_ok": true,
+      "sha256_ok": true
+    },
+    {
+      "path": "evidence/close-approved-control.png",
+      "length_ok": true,
+      "sha256_ok": true
+    },
+    {
+      "path": "evidence/close-fieldstone-1-raw.png",
+      "length_ok": true,
+      "sha256_ok": true
+    },
+    {
+      "path": "evidence/close-fieldstone-1.png",
+      "length_ok": true,
+      "sha256_ok": true
+    },
+    {
+      "path": "evidence/close-fieldstone-12-raw.png",
+      "length_ok": true,
+      "sha256_ok": true
+    },
+    {
+      "path": "evidence/close-fieldstone-12.png",
+      "length_ok": true,
+      "sha256_ok": true
+    },
+    {
+      "path": "evidence/close-fieldstone-42-raw.png",
+      "length_ok": true,
+      "sha256_ok": true
+    },
+    {
+      "path": "evidence/close-fieldstone-42.png",
+      "length_ok": true,
+      "sha256_ok": true
+    },
+    {
+      "path": "evidence/close-leafy-1-raw.png",
+      "length_ok": true,
+      "sha256_ok": true
+    },
+    {
+      "path": "evidence/close-leafy-1.png",
+      "length_ok": true,
+      "sha256_ok": true
+    },
+    {
+      "path": "evidence/close-leafy-12-raw.png",
+      "length_ok": true,
+      "sha256_ok": true
+    },
+    {
+      "path": "evidence/close-leafy-12.png",
+      "length_ok": true,
+      "sha256_ok": true
+    },
+    {
+      "path": "evidence/close-leafy-42-raw.png",
+      "length_ok": true,
+      "sha256_ok": true
+    },
+    {
+      "path": "evidence/close-leafy-42.png",
+      "length_ok": true,
+      "sha256_ok": true
+    },
+    {
+      "path": "evidence/close-small-deciduous-1-raw.png",
+      "length_ok": true,
+      "sha256_ok": true
+    },
+    {
+      "path": "evidence/close-small-deciduous-1.png",
+      "length_ok": true,
+      "sha256_ok": true
+    },
+    {
+      "path": "evidence/close-small-deciduous-12-raw.png",
+      "length_ok": true,
+      "sha256_ok": true
+    },
+    {
+      "path": "evidence/close-small-deciduous-12.png",
+      "length_ok": true,
+      "sha256_ok": true
+    },
+    {
+      "path": "evidence/close-small-deciduous-42-raw.png",
+      "length_ok": true,
+      "sha256_ok": true
+    },
+    {
+      "path": "evidence/close-small-deciduous-42.png",
+      "length_ok": true,
+      "sha256_ok": true
+    },
+    {
+      "path": "evidence/common-scale-control-and-variants-raw.png",
+      "length_ok": true,
+      "sha256_ok": true
+    },
+    {
+      "path": "evidence/common-scale-control-and-variants.png",
+      "length_ok": true,
+      "sha256_ok": true
+    },
+    {
+      "path": "evidence/core-build.log",
+      "length_ok": true,
+      "sha256_ok": true
+    },
+    {
+      "path": "evidence/core-tests.log",
+      "length_ok": true,
+      "sha256_ok": true
+    },
+    {
+      "path": "evidence/export-validation.json",
+      "length_ok": true,
+      "sha256_ok": true
+    },
+    {
+      "path": "evidence/fixture/gallery.gd",
+      "length_ok": true,
+      "sha256_ok": true
+    },
+    {
+      "path": "evidence/fixture/project.godot",
+      "length_ok": true,
+      "sha256_ok": true
+    },
+    {
+      "path": "evidence/fixture/review.gd",
+      "length_ok": true,
+      "sha256_ok": true
+    },
+    {
+      "path": "evidence/fixture/tree-control.glb",
+      "length_ok": true,
+      "sha256_ok": true
+    },
+    {
+      "path": "evidence/gallery-run.log",
+      "length_ok": true,
+      "sha256_ok": true
+    },
+    {
+      "path": "evidence/gallery.png",
+      "length_ok": true,
+      "sha256_ok": true
+    },
+    {
+      "path": "evidence/game-build.log",
+      "length_ok": true,
+      "sha256_ok": true
+    },
+    {
+      "path": "evidence/game-compile-items.json",
+      "length_ok": true,
+      "sha256_ok": true
+    },
+    {
+      "path": "evidence/integration-receipt.json",
+      "length_ok": true,
+      "sha256_ok": true
+    },
+    {
+      "path": "evidence/main-final-build.log",
+      "length_ok": true,
+      "sha256_ok": true
+    },
+    {
+      "path": "evidence/main-final-compile-items.json",
+      "length_ok": true,
+      "sha256_ok": true
+    },
+    {
+      "path": "evidence/matched-receipt.json",
+      "length_ok": true,
+      "sha256_ok": true
+    },
+    {
+      "path": "evidence/matched-review-ok.log",
+      "length_ok": true,
+      "sha256_ok": true
+    },
+    {
+      "path": "evidence/module-tests.log",
+      "length_ok": true,
+      "sha256_ok": true
+    },
+    {
+      "path": "evidence/native.json",
+      "length_ok": true,
+      "sha256_ok": true
+    },
+    {
+      "path": "evidence/pixel-verification.json",
+      "length_ok": true,
+      "sha256_ok": true
+    },
+    {
+      "path": "evidence/pixel-verification.log",
+      "length_ok": true,
+      "sha256_ok": true
+    },
+    {
+      "path": "evidence/scale-3x.png",
+      "length_ok": true,
+      "sha256_ok": true
+    },
+    {
+      "path": "evidence/scale-raw.png",
+      "length_ok": true,
+      "sha256_ok": true
+    },
+    {
+      "path": "git-receipt.json",
+      "length_ok": true,
+      "sha256_ok": true
+    },
+    {
+      "path": "HANDOVER.md",
+      "length_ok": true,
+      "sha256_ok": true
+    },
+    {
+      "path": "index.html",
+      "length_ok": true,
+      "sha256_ok": true
+    },
+    {
+      "path": "RESULTS.md",
+      "length_ok": true,
+      "sha256_ok": true
+    },
+    {
+      "path": "source/assets/props/presets/buildings/house.v1.json",
+      "length_ok": true,
+      "sha256_ok": true
+    },
+    {
+      "path": "source/assets/props/presets/buildings/restaurant.v1.json",
+      "length_ok": true,
+      "sha256_ok": true
+    },
+    {
+      "path": "source/assets/props/presets/buildings/shop.v1.json",
+      "length_ok": true,
+      "sha256_ok": true
+    },
+    {
+      "path": "source/assets/props/presets/bushes/leafy.v1.json",
+      "length_ok": true,
+      "sha256_ok": true
+    },
+    {
+      "path": "source/assets/props/presets/stones/fieldstone.v1.json",
+      "length_ok": true,
+      "sha256_ok": true
+    },
+    {
+      "path": "source/assets/props/presets/trees/small-deciduous.v1.json",
+      "length_ok": true,
+      "sha256_ok": true
+    },
+    {
+      "path": "source/Fronglet.csproj",
+      "length_ok": true,
+      "sha256_ok": true
+    },
+    {
+      "path": "source/src/Props/Contracts.cs",
+      "length_ok": true,
+      "sha256_ok": true
+    },
+    {
+      "path": "source/src/Props/Fronglet.Props.csproj",
+      "length_ok": true,
+      "sha256_ok": true
+    },
+    {
+      "path": "source/src/Props/Generation.cs",
+      "length_ok": true,
+      "sha256_ok": true
+    },
+    {
+      "path": "source/src/Props/Geometry.cs",
+      "length_ok": true,
+      "sha256_ok": true
+    },
+    {
+      "path": "source/src/Props/Interiors.cs",
+      "length_ok": true,
+      "sha256_ok": true
+    },
+    {
+      "path": "source/src/Props/Presets.cs",
+      "length_ok": true,
+      "sha256_ok": true
+    },
+    {
+      "path": "source/src/Props/Woodland.cs",
+      "length_ok": true,
+      "sha256_ok": true
+    },
+    {
+      "path": "source/tools/prop-gallery/.gdignore",
+      "length_ok": true,
+      "sha256_ok": true
+    },
+    {
+      "path": "source/tools/prop-gallery/Export/Glb.cs",
+      "length_ok": true,
+      "sha256_ok": true
+    },
+    {
+      "path": "source/tools/prop-gallery/Export/Program.cs",
+      "length_ok": true,
+      "sha256_ok": true
+    },
+    {
+      "path": "source/tools/prop-gallery/Export/PropExport.csproj",
+      "length_ok": true,
+      "sha256_ok": true
+    },
+    {
+      "path": "source/tools/prop-gallery/Gallery.ps1",
+      "length_ok": true,
+      "sha256_ok": true
+    },
+    {
+      "path": "source/tools/prop-gallery/native/gallery.gd",
+      "length_ok": true,
+      "sha256_ok": true
+    },
+    {
+      "path": "source/tools/prop-gallery/native/project.godot",
+      "length_ok": true,
+      "sha256_ok": true
+    },
+    {
+      "path": "source/tools/prop-gallery/README.md",
+      "length_ok": true,
+      "sha256_ok": true
+    },
+    {
+      "path": "source/tools/prop-gallery/Tests/Program.cs",
+      "length_ok": true,
+      "sha256_ok": true
+    },
+    {
+      "path": "source/tools/prop-gallery/Tests/PropTests.csproj",
+      "length_ok": true,
+      "sha256_ok": true
+    },
+    {
+      "path": "verify/make-plan.py",
+      "length_ok": true,
+      "sha256_ok": true
+    },
+    {
+      "path": "verify/project.godot",
+      "length_ok": true,
+      "sha256_ok": true
+    },
+    {
+      "path": "verify/README.txt",
+      "length_ok": true,
+      "sha256_ok": true
+    },
+    {
+      "path": "verify/verify.gd",
+      "length_ok": true,
+      "sha256_ok": true
+    }
+  ],
+  "native_receipt_pins_passed": 11,
+  "native_receipt_pins_total": 11,
+  "supplied_pixel_verification_hashes_passed": 12,
+  "exact_3x_pairs_passed": 12,
+  "pairs": [
+    {
+      "name": "close-approved-control",
+      "raw_size": [
+        192,
+        144
+      ],
+      "output_size": [
+        576,
+        432
+      ],
+      "decoded_rgb_sha256": "4fa0ff65bdba09934e0412b007eb585e5ea7a273a55421f29e29ece91578069d",
+      "native_receipt_hash_ok": true,
+      "supplied_pixel_verification_hash_ok": true,
+      "exact_3x_nearest": true
+    },
+    {
+      "name": "close-small-deciduous-1",
+      "raw_size": [
+        192,
+        144
+      ],
+      "output_size": [
+        576,
+        432
+      ],
+      "decoded_rgb_sha256": "7fda9f6dd7b57144a59fe795ae9ca365c3b43cecfa034e7e1f77dca896dbbe23",
+      "native_receipt_hash_ok": true,
+      "supplied_pixel_verification_hash_ok": true,
+      "exact_3x_nearest": true
+    },
+    {
+      "name": "close-small-deciduous-42",
+      "raw_size": [
+        192,
+        144
+      ],
+      "output_size": [
+        576,
+        432
+      ],
+      "decoded_rgb_sha256": "5a5cb114edbec0540d721496413f84055ca1960f72c212f09d115b32cd7238c7",
+      "native_receipt_hash_ok": true,
+      "supplied_pixel_verification_hash_ok": true,
+      "exact_3x_nearest": true
+    },
+    {
+      "name": "close-small-deciduous-12",
+      "raw_size": [
+        192,
+        144
+      ],
+      "output_size": [
+        576,
+        432
+      ],
+      "decoded_rgb_sha256": "6a01aa9e2833d0c121c280449b7e2024c94d4738547c9c48fa24b47b979d4c63",
+      "native_receipt_hash_ok": true,
+      "supplied_pixel_verification_hash_ok": true,
+      "exact_3x_nearest": true
+    },
+    {
+      "name": "close-fieldstone-1",
+      "raw_size": [
+        192,
+        144
+      ],
+      "output_size": [
+        576,
+        432
+      ],
+      "decoded_rgb_sha256": "553b67d029720f78ecd354ea41df16bad4af88b97f5f4ec40d72bef70b6e40b3",
+      "native_receipt_hash_ok": true,
+      "supplied_pixel_verification_hash_ok": true,
+      "exact_3x_nearest": true
+    },
+    {
+      "name": "close-fieldstone-42",
+      "raw_size": [
+        192,
+        144
+      ],
+      "output_size": [
+        576,
+        432
+      ],
+      "decoded_rgb_sha256": "3f4725c4eb5d51dd0e320a7c0b786da0130d3addd5ce33943ce28d9009985f93",
+      "native_receipt_hash_ok": true,
+      "supplied_pixel_verification_hash_ok": true,
+      "exact_3x_nearest": true
+    },
+    {
+      "name": "close-fieldstone-12",
+      "raw_size": [
+        192,
+        144
+      ],
+      "output_size": [
+        576,
+        432
+      ],
+      "decoded_rgb_sha256": "3025d05a45dc5fd0c0df9d84f1ccec3337174857ba094636ad39c146cbbd75ef",
+      "native_receipt_hash_ok": true,
+      "supplied_pixel_verification_hash_ok": true,
+      "exact_3x_nearest": true
+    },
+    {
+      "name": "close-leafy-1",
+      "raw_size": [
+        192,
+        144
+      ],
+      "output_size": [
+        576,
+        432
+      ],
+      "decoded_rgb_sha256": "340dbd2a99935d980254de207155deef93e915e5a728eb89d5b4bcc0a6e96566",
+      "native_receipt_hash_ok": true,
+      "supplied_pixel_verification_hash_ok": true,
+      "exact_3x_nearest": true
+    },
+    {
+      "name": "close-leafy-42",
+      "raw_size": [
+        192,
+        144
+      ],
+      "output_size": [
+        576,
+        432
+      ],
+      "decoded_rgb_sha256": "35701ebf5973b7b5a3be18d9721da98087ec399ee6ef8ac4f5d83e1eb36d7eac",
+      "native_receipt_hash_ok": true,
+      "supplied_pixel_verification_hash_ok": true,
+      "exact_3x_nearest": true
+    },
+    {
+      "name": "close-leafy-12",
+      "raw_size": [
+        192,
+        144
+      ],
+      "output_size": [
+        576,
+        432
+      ],
+      "decoded_rgb_sha256": "cacd8341a2401c90720d732b6ccee76f1b62ef54ef3e770039e8e8dcb5a2c2a4",
+      "native_receipt_hash_ok": true,
+      "supplied_pixel_verification_hash_ok": true,
+      "exact_3x_nearest": true
+    },
+    {
+      "name": "common-scale-control-and-variants",
+      "raw_size": [
+        480,
+        108
+      ],
+      "output_size": [
+        1440,
+        324
+      ],
+      "decoded_rgb_sha256": "844e6cf28ac9e772633993b304feb0e54b185cf77eef9ccc04957153bbad7349",
+      "native_receipt_hash_ok": true,
+      "supplied_pixel_verification_hash_ok": true,
+      "exact_3x_nearest": true
+    },
+    {
+      "name": "asse-common-scale",
+      "raw_size": [
+        480,
+        108
+      ],
+      "output_size": [
+        1440,
+        324
+      ],
+      "decoded_rgb_sha256": "5396a48d4e9407e787f86fd7a87c177a273cac7345759e4be06fd2df844c5e33",
+      "native_receipt_hash_ok": null,
+      "supplied_pixel_verification_hash_ok": true,
+      "exact_3x_nearest": true
+    }
+  ],
+  "control_sha256": "8a641386477f0a4f644565f7edfd1d830476dc5c5f704b22f763d2827f34e379",
+  "fixture_control_sha256": "8a641386477f0a4f644565f7edfd1d830476dc5c5f704b22f763d2827f34e379",
+  "control_matches_pin": true,
+  "scope": "Local archive and decoded RGB verification only; no Godot, source replay, generator, or performance tests rerun."
+}
