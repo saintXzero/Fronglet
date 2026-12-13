@@ -1,3 +1,9 @@
+# Standalone HD2D lighting lab available
+
+2026-12-13. Owner-authorized small true-3D house/pixel/shadow/window-light test on `experiment/hd2d-light`. Native captures, aperture and floor-light probes, sockets, input, exact saved-pixel scaling and an end-to-end launcher run pass. A calibration mannequin provides a future 3D Frong seam; no production rig, game renderer migration or save/model work. [Report and captures](2026-12-13-hd2d-light-lab.md). No merge/version bump; visual and broad performance acceptance remain open.
+
+---
+
 # Vivi rejects occupant C; HD2D destination clarified
 
 2026-12-13. **REJECT C as the accepted house presentation.** C resolves B's detached head, but makes behind-furniture Frongs appear to stand on the bed/chest. Stop the experiment; retain isolated default-off A/B/C and do not start D, merge, bump or promote. V2 architecture/materials/shared-source geometry remain approved in scope. Both B allocation outliers and broader performance gates remain unresolved.

@@ -1,0 +1,326 @@
+{
+	"captures": [
+		{
+			"actor": "(0.42, 0.0, 0.46)",
+			"fog": true,
+			"internal": "(480, 300)",
+			"name": "01-window-open",
+			"output": "(1440, 900)",
+			"pixelScale": 3,
+			"rawPixelHash": "1e19faa055285a9fb6d7c5dacb5c621872bd0ca892633697f74f105ac3ea831f",
+			"shadows": true,
+			"shutterClosed": false,
+			"sunDirection": "(0.916391, -0.384884, 0.109967)"
+		},
+		{
+			"actor": "(0.42, 0.0, 0.46)",
+			"fog": true,
+			"internal": "(480, 300)",
+			"name": "02-window-closed",
+			"output": "(1440, 900)",
+			"pixelScale": 3,
+			"rawPixelHash": "9a3be3efade5f52bd2169d69901546686fae8e13cdba1af5ae5cbc4940fb5975",
+			"shadows": true,
+			"shutterClosed": true,
+			"sunDirection": "(0.916391, -0.384884, 0.109967)"
+		},
+		{
+			"actor": "(0.42, 0.0, 0.46)",
+			"fog": false,
+			"internal": "(480, 300)",
+			"name": "03-rays-off",
+			"output": "(1440, 900)",
+			"pixelScale": 3,
+			"rawPixelHash": "c953b652a4bfa44f44b82ac808d2be3a9b2118d822c11c0e0fbd706c34a63365",
+			"shadows": true,
+			"shutterClosed": false,
+			"sunDirection": "(0.916391, -0.384884, 0.109967)"
+		},
+		{
+			"actor": "(0.42, 0.0, 0.46)",
+			"fog": true,
+			"internal": "(480, 300)",
+			"name": "04-shadows-off",
+			"output": "(1440, 900)",
+			"pixelScale": 3,
+			"rawPixelHash": "e8d8a1ad260c87b51a6f38d2e203533e0dbc7bed3d37a941d441c08f8cef340e",
+			"shadows": false,
+			"shutterClosed": false,
+			"sunDirection": "(0.916391, -0.384884, 0.109967)"
+		},
+		{
+			"actor": "(0.42, 0.0, 0.46)",
+			"fog": true,
+			"internal": "(480, 300)",
+			"name": "05-sun-changed",
+			"output": "(1440, 900)",
+			"pixelScale": 3,
+			"rawPixelHash": "9281bfd2f903bbc1843689348183c45e8c5ed2c76907a42fdeb4877b2c7227bc",
+			"shadows": true,
+			"shutterClosed": false,
+			"sunDirection": "(0.64715, -0.7396, -0.1849)"
+		},
+		{
+			"actor": "(0.42, 0.0, 0.46)",
+			"fog": true,
+			"internal": "(480, 300)",
+			"name": "06-camera-orbit",
+			"output": "(1440, 900)",
+			"pixelScale": 3,
+			"rawPixelHash": "ab398b57d146ccbef3f4b6de0bf5cf58a927c94ffa12314413d240a951131831",
+			"shadows": true,
+			"shutterClosed": false,
+			"sunDirection": "(0.916391, -0.384884, 0.109967)"
+		},
+		{
+			"actor": "(0.23, 0.0, 0.04)",
+			"fog": true,
+			"internal": "(480, 300)",
+			"name": "actor-depth-00",
+			"output": "(1440, 900)",
+			"pixelScale": 3,
+			"rawPixelHash": "72e4a2d8ee25284b6b5d771d5ba5b3ee7e4a36d036455772e946cd291fe6c24a",
+			"shadows": true,
+			"shutterClosed": false,
+			"sunDirection": "(0.916391, -0.384884, 0.109967)"
+		},
+		{
+			"actor": "(0.23, 0.0, 0.074545)",
+			"fog": true,
+			"internal": "(480, 300)",
+			"name": "actor-depth-01",
+			"output": "(1440, 900)",
+			"pixelScale": 3,
+			"rawPixelHash": "680d9b3df341f8d331d74d3da0cd92e3085dde031098c2ac9697a5829eab5c2e",
+			"shadows": true,
+			"shutterClosed": false,
+			"sunDirection": "(0.916391, -0.384884, 0.109967)"
+		},
+		{
+			"actor": "(0.23, 0.0, 0.109091)",
+			"fog": true,
+			"internal": "(480, 300)",
+			"name": "actor-depth-02",
+			"output": "(1440, 900)",
+			"pixelScale": 3,
+			"rawPixelHash": "e8725ecfc61b0a4ee476881aceb8095f5fc1ba046ca4017e6f72721c20cce75d",
+			"shadows": true,
+			"shutterClosed": false,
+			"sunDirection": "(0.916391, -0.384884, 0.109967)"
+		},
+		{
+			"actor": "(0.23, 0.0, 0.143636)",
+			"fog": true,
+			"internal": "(480, 300)",
+			"name": "actor-depth-03",
+			"output": "(1440, 900)",
+			"pixelScale": 3,
+			"rawPixelHash": "6aafb0488261f31b10b7b46d1906125765b187be478954ac9ac6aed3b5cc5c85",
+			"shadows": true,
+			"shutterClosed": false,
+			"sunDirection": "(0.916391, -0.384884, 0.109967)"
+		},
+		{
+			"actor": "(0.23, 0.0, 0.178182)",
+			"fog": true,
+			"internal": "(480, 300)",
+			"name": "actor-depth-04",
+			"output": "(1440, 900)",
+			"pixelScale": 3,
+			"rawPixelHash": "c08e6c511330a00bbd7d65beff17bc502a3d05d630faf196af241a60f0e064bd",
+			"shadows": true,
+			"shutterClosed": false,
+			"sunDirection": "(0.916391, -0.384884, 0.109967)"
+		},
+		{
+			"actor": "(0.23, 0.0, 0.212727)",
+			"fog": true,
+			"internal": "(480, 300)",
+			"name": "actor-depth-05",
+			"output": "(1440, 900)",
+			"pixelScale": 3,
+			"rawPixelHash": "b9ba8a712ce0b310214b2804e78f46574b794926691d0e76332739949a83f65f",
+			"shadows": true,
+			"shutterClosed": false,
+			"sunDirection": "(0.916391, -0.384884, 0.109967)"
+		},
+		{
+			"actor": "(0.23, 0.0, 0.247273)",
+			"fog": true,
+			"internal": "(480, 300)",
+			"name": "actor-depth-06",
+			"output": "(1440, 900)",
+			"pixelScale": 3,
+			"rawPixelHash": "fe956c4fc3b74c7ecd03a193ecd4f8d6eab34f1b7b2dec2154599aff5d15e70e",
+			"shadows": true,
+			"shutterClosed": false,
+			"sunDirection": "(0.916391, -0.384884, 0.109967)"
+		},
+		{
+			"actor": "(0.23, 0.0, 0.281818)",
+			"fog": true,
+			"internal": "(480, 300)",
+			"name": "actor-depth-07",
+			"output": "(1440, 900)",
+			"pixelScale": 3,
+			"rawPixelHash": "b45fddd2e2703475574a9088a480d8ff8f2f71572a7098610b15e2cf2860584c",
+			"shadows": true,
+			"shutterClosed": false,
+			"sunDirection": "(0.916391, -0.384884, 0.109967)"
+		},
+		{
+			"actor": "(0.23, 0.0, 0.316364)",
+			"fog": true,
+			"internal": "(480, 300)",
+			"name": "actor-depth-08",
+			"output": "(1440, 900)",
+			"pixelScale": 3,
+			"rawPixelHash": "704b5344add1d66f69edb3979a0c25810d11c73101df08ec402e850b6d579b3a",
+			"shadows": true,
+			"shutterClosed": false,
+			"sunDirection": "(0.916391, -0.384884, 0.109967)"
+		},
+		{
+			"actor": "(0.23, 0.0, 0.350909)",
+			"fog": true,
+			"internal": "(480, 300)",
+			"name": "actor-depth-09",
+			"output": "(1440, 900)",
+			"pixelScale": 3,
+			"rawPixelHash": "5ffd4dbb8d5f6d1393b8daec9bcd688d8b4d50a9782a85bce6a5c092483f91a6",
+			"shadows": true,
+			"shutterClosed": false,
+			"sunDirection": "(0.916391, -0.384884, 0.109967)"
+		},
+		{
+			"actor": "(0.23, 0.0, 0.385455)",
+			"fog": true,
+			"internal": "(480, 300)",
+			"name": "actor-depth-10",
+			"output": "(1440, 900)",
+			"pixelScale": 3,
+			"rawPixelHash": "e4c03d7e8732cf28c0e2ad104f430a34eac5770c7b2ffbfadb1affa5aafeb56d",
+			"shadows": true,
+			"shutterClosed": false,
+			"sunDirection": "(0.916391, -0.384884, 0.109967)"
+		},
+		{
+			"actor": "(0.23, 0.0, 0.42)",
+			"fog": true,
+			"internal": "(480, 300)",
+			"name": "actor-depth-11",
+			"output": "(1440, 900)",
+			"pixelScale": 3,
+			"rawPixelHash": "28dc40c09290e28d609cd89c46b5e81f058759ea17ac7d76acb70e6c7ecdfd5c",
+			"shadows": true,
+			"shutterClosed": false,
+			"sunDirection": "(0.916391, -0.384884, 0.109967)"
+		}
+	],
+	"engine": {
+		"build": "official",
+		"hash": "ed1daf0bf001b61586d9930840f2f1394092c079",
+		"hex": 263938,
+		"major": 4,
+		"minor": 7,
+		"patch": 2,
+		"status": "stable",
+		"string": "4.7.2-stable (official)",
+		"timestamp": 0
+	},
+	"failures": [],
+	"metrics": [
+		{
+			"deviceTextureBytes": 96452608.0,
+			"interpretation": "RenderingServer per-viewport CPU/GPU queries, excludes game logic and shared inference; zero GPU value is unavailable. Raw root/setup columns included, not whole-game FPS.",
+			"label": "rays-and-shadows",
+			"repetition": 0,
+			"samples": 240,
+			"viewportCpuMedianMs": 0.199000000953674,
+			"viewportCpuP95Ms": 0.252999991178513,
+			"viewportGpuMedianMs": 0.555999994277954,
+			"viewportGpuP95Ms": 0.632000029087067,
+			"warmup": 90
+		},
+		{
+			"deviceTextureBytes": 96452608.0,
+			"interpretation": "RenderingServer per-viewport CPU/GPU queries, excludes game logic and shared inference; zero GPU value is unavailable. Raw root/setup columns included, not whole-game FPS.",
+			"label": "shadows-only",
+			"repetition": 0,
+			"samples": 240,
+			"viewportCpuMedianMs": 0.194999992847443,
+			"viewportCpuP95Ms": 0.238000005483627,
+			"viewportGpuMedianMs": 0.802999973297119,
+			"viewportGpuP95Ms": 0.879999995231628,
+			"warmup": 90
+		},
+		{
+			"deviceTextureBytes": 96452608.0,
+			"interpretation": "RenderingServer per-viewport CPU/GPU queries, excludes game logic and shared inference; zero GPU value is unavailable. Raw root/setup columns included, not whole-game FPS.",
+			"label": "shadows-only",
+			"repetition": 1,
+			"samples": 240,
+			"viewportCpuMedianMs": 0.194000005722046,
+			"viewportCpuP95Ms": 0.229000002145767,
+			"viewportGpuMedianMs": 0.930999994277954,
+			"viewportGpuP95Ms": 1.02100002765656,
+			"warmup": 90
+		},
+		{
+			"deviceTextureBytes": 96452608.0,
+			"interpretation": "RenderingServer per-viewport CPU/GPU queries, excludes game logic and shared inference; zero GPU value is unavailable. Raw root/setup columns included, not whole-game FPS.",
+			"label": "rays-and-shadows",
+			"repetition": 1,
+			"samples": 240,
+			"viewportCpuMedianMs": 0.202000007033348,
+			"viewportCpuP95Ms": 0.254999995231628,
+			"viewportGpuMedianMs": 1.07200002670288,
+			"viewportGpuP95Ms": 1.96399998664856,
+			"warmup": 90
+		},
+		{
+			"deviceTextureBytes": 96452608.0,
+			"interpretation": "RenderingServer per-viewport CPU/GPU queries, excludes game logic and shared inference; zero GPU value is unavailable. Raw root/setup columns included, not whole-game FPS.",
+			"label": "rays-and-shadows",
+			"repetition": 2,
+			"samples": 240,
+			"viewportCpuMedianMs": 0.203999996185303,
+			"viewportCpuP95Ms": 0.254000008106232,
+			"viewportGpuMedianMs": 1.17400002479553,
+			"viewportGpuP95Ms": 2.12100005149841,
+			"warmup": 90
+		},
+		{
+			"deviceTextureBytes": 96452608.0,
+			"interpretation": "RenderingServer per-viewport CPU/GPU queries, excludes game logic and shared inference; zero GPU value is unavailable. Raw root/setup columns included, not whole-game FPS.",
+			"label": "shadows-only",
+			"repetition": 2,
+			"samples": 240,
+			"viewportCpuMedianMs": 0.188999995589256,
+			"viewportCpuP95Ms": 0.216999992728233,
+			"viewportGpuMedianMs": 1.00800001621246,
+			"viewportGpuP95Ms": 1.91400003433228,
+			"warmup": 90
+		}
+	],
+	"nativeInputChecked": true,
+	"renderer": "forward_plus",
+	"scope": "Independent rendering calibration, scripted actor probes (not game AI/physics), no save/model access; no production character mesh/rig or promotion.",
+	"sourceSha256": "d773476d684e64c878250f751016bcf786401412241908e5296c5ff0965c1741",
+	"windowFloorLuma": {
+		"closed": 0.360490203318,
+		"open": 0.689836530496677
+	},
+	"windowRayProbes": [
+		{
+			"blocked": 0,
+			"clear": 2,
+			"closed": false
+		},
+		{
+			"blocked": 2,
+			"clear": 0,
+			"closed": true
+		}
+	]
+}

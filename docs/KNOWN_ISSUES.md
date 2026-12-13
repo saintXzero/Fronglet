@@ -1,5 +1,9 @@
 # Known issues and remaining work
 
+## Isolated HD2D light lab — 2026-12-13
+
+An owner-authorized standalone 3D house/pixel/shadow/window-light experiment is available on `experiment/hd2d-light`, source `fcc1831`. It is separate from rejected A/B/C cutaways and does not change the playable renderer. Both viewport runs and launcher/pixel/aperture checks pass; production art/rigs, broad performance/temporal stability and visual approval remain open. [Evidence and launcher location](../reports/2026-12-13-hd2d-light-lab.md). No merge/version bump.
+
 ## Final occupant C verdict and owner direction — 2026-12-13
 
 Vivi **rejects C** for final presentation: full-body readability improves, but behind-bed/chest feet appear on the mattress/lid, misleading physical depth/action. A/B/C remain isolated, disabled by default and preserved; the experiment stops with no D, merge or version bump. V2 architecture/material approval and the useful HD2D registration contract remain. Historical 6,928-byte and fresh 6,752-byte B allocation causes and wider performance gates remain unresolved. [Verdict and evidence](../reports/2026-12-13-occupant-cutaway-verdict.md).

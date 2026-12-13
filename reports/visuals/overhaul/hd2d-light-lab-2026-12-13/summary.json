@@ -1,0 +1,46 @@
+[
+  {
+    "viewport": "(1440, 900)",
+    "internal": "(480, 300)",
+    "pixelScale": 3,
+    "captures": 18,
+    "floorLuma": {
+      "closed": 0.360490203318,
+      "open": 0.689836530496677
+    },
+    "arms": {
+      "rays-and-shadows": {
+        "cpuMedianMs": 0.202000007033348,
+        "gpuMedianMs": 1.07200002670288,
+        "gpuP95Ms": 1.96399998664856
+      },
+      "shadows-only": {
+        "cpuMedianMs": 0.194000005722046,
+        "gpuMedianMs": 0.930999994277954,
+        "gpuP95Ms": 1.02100002765656
+      }
+    }
+  },
+  {
+    "viewport": "(960, 640)",
+    "internal": "(480, 320)",
+    "pixelScale": 2,
+    "captures": 18,
+    "floorLuma": {
+      "closed": 0.35772375468115,
+      "open": 0.688093611210585
+    },
+    "arms": {
+      "rays-and-shadows": {
+        "cpuMedianMs": 0.202000007033348,
+        "gpuMedianMs": 1.12300002574921,
+        "gpuP95Ms": 2.09899997711182
+      },
+      "shadows-only": {
+        "cpuMedianMs": 0.194000005722046,
+        "gpuMedianMs": 0.957000017166138,
+        "gpuP95Ms": 1.74600005149841
+      }
+    }
+  }
+]
