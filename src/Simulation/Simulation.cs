@@ -35,6 +35,7 @@ public sealed record WorldSettings
     public float VoiceVolume {get;init;}=.85f;
     public string VoiceSoundVersion {get;init;}="1.0";
     public bool ReducedMotion {get;init;}
+    public bool ShowGraphicsMemory {get;init;}
     private PersonalityDefaults? _personalityDefaults;
     public PersonalityDefaults PersonalityDefaults {get=>_personalityDefaults??Fronglet.Simulation.PersonalityDefaults.Standard;init=>_personalityDefaults=value;}
     public float StartingHunger {get;init;}=30;

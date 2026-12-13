@@ -48,7 +48,7 @@ public partial class FrongletApp : Node2D
             _defaults=_settings;_defaultProfiles=_profiles;string preferencesPath=ProjectSettings.GlobalizePath("user://new-world-preferences.json");if(File.Exists(preferencesPath)){try{_defaults=WorldSettings.Load(preferencesPath);}catch(Exception e){GD.PushWarning("New world preferences ignored: "+e.Message);}}
             var args=OS.GetCmdlineUserArgs();bool interaction=args.Contains("--interaction-smoke");bool capture=args.Any(a=>a.StartsWith("--capture-"));
             bool backendReview=args.Contains("--backend-review-smoke");
-            bool p6World=args.Contains("--p6-menu-smoke")||args.Contains("--capture-p6"),p6Hub=args.Contains("--p6-hub-exit-smoke")||args.Contains("--creation-hub-preview-check")||args.Contains("--creation-live-preview-check")||args.Contains("--creation-close-preview-check");
+            bool p6World=args.Contains("--p6-menu-smoke")||args.Contains("--capture-p6")||args.Contains("--graphics-memory-check"),p6Hub=args.Contains("--p6-hub-exit-smoke")||args.Contains("--creation-hub-preview-check")||args.Contains("--creation-live-preview-check")||args.Contains("--creation-close-preview-check");
             _smoke=args.Contains("--smoke-test")||args.Contains("--live-smoke");bool bootLive=args.Contains("--boot-live-check")||args.Contains("--boot-recovery-check");bool fixture=_smoke||interaction||capture||args.Contains("--exit-smoke")||bootLive||backendReview||p6World||p6Hub;
             if(args.Contains("--smoke-test")||interaction||capture||args.Contains("--exit-smoke"))_settings=_settings with{Mode="mock",StartWithEgg=false};
             if(args.Contains("--capture-hall-planning"))
@@ -90,6 +90,7 @@ public partial class FrongletApp : Node2D
             if(bootLive){await RunBootLiveCheckAsync(args.First(a=>a.StartsWith("--source-world="))[15..],args.Contains("--boot-recovery-check"));return;}
             if(fixture){await CreateWorldAsync(new("Engine check",_settings,_profiles));if(interaction)StartInteractionChecks();}
             if(backendReview){await RunBackendReviewAsync();return;}
+            if(args.Contains("--graphics-memory-check")){await RunGraphicsMemoryCheckAsync();return;}
             if(p6World){await RunP6MenuCheckAsync(capture);return;}
             if(capture)await RunVisualCaptureAsync();
             if(args.Contains("--exit-smoke")){_paused=true;_world.Step(.5f);Notification((int)NotificationWMCloseRequest);}
@@ -112,7 +113,7 @@ public partial class FrongletApp : Node2D
         if(_cognition!=null){await _cognition.DisposeAsync();_cognition=null!;}
         if(_world!=null){string? cleanup=await ReleaseWorldModelsAsync();if(cleanup!=null)throw new InvalidOperationException(cleanup);}
         _voices.StopAll();_heard.Clear();_heardScreams.Clear();foreach(var creature in session.World.Creatures)_heardScreams[creature.Id]=creature.FearScreamSerial;if(_view!=null){RemoveChild(_view);_view.QueueFree();}
-        _world=session.World;_settings=_world.Settings;_profiles=session.Profiles;_entry=session.Entry;
+        _graphicsMemory.ResetPeak();_world=session.World;_settings=_world.Settings;_profiles=session.Profiles;_entry=session.Entry;
         _selected=null;_selectedBuilding=null;_pressCandidate=null;_accumulator=0;_lastAutosave=_world.Time;_savedRevision=_world.SaveRevision;
         _view=new PixelWorld{World=_world,TranslationEnabled=_translation};AddChild(_view);
         _selectedEgg=null;ApplyPresentationPreferences();

@@ -7,6 +7,7 @@ namespace Fronglet.World;
 
 public partial class FrongletApp
 {
+    private GraphicsMemoryOverlay _graphicsMemory=null!;
     private PanelContainer _toolPanel=null!,_inspector=null!,_noticePanel=null!;
     private VBoxContainer _toolContents=null!,_inspectorContents=null!;
     private Guid? _selectedBuilding,_relationship;
@@ -30,7 +31,7 @@ public partial class FrongletApp
         _toolPanel=GameUi.Panel(new(508,410),new(424,365));_toolPanel.Visible=false;_gameUi.AddChild(_toolPanel);_toolContents=new VBoxContainer();_toolContents.AddThemeConstantOverride("separation",8);_toolPanel.AddChild(_toolContents);
         _inspector=GameUi.Panel(new(20,420),new(421,456));_inspector.Visible=false;_gameUi.AddChild(_inspector);
         var scroll=new ScrollContainer{CustomMinimumSize=new(390,420),HorizontalScrollMode=ScrollContainer.ScrollMode.Disabled};_inspector.AddChild(scroll);_inspectorContents=new VBoxContainer{SizeFlagsHorizontal=Control.SizeFlags.ExpandFill};_inspectorContents.AddThemeConstantOverride("separation",10);scroll.AddChild(_inspectorContents);
-        _diagnostics=GameUi.Label("",13);_diagnostics.Position=new(20,80);_diagnostics.Visible=false;_gameUi.AddChild(_diagnostics);BuildPauseMenu();
+        _diagnostics=GameUi.Label("",13);_diagnostics.Position=new(20,140);_diagnostics.Visible=false;_gameUi.AddChild(_diagnostics);_graphicsMemory=new GraphicsMemoryOverlay{Position=new(20,20),Visible=false};_gameUi.AddChild(_graphicsMemory);BuildPauseMenu();
     }
     private VBoxContainer _pauseActions=null!,_saveActions=null!;
     private bool _savePage;
