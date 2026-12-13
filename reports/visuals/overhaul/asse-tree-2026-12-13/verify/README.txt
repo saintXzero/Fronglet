@@ -1,0 +1,1 @@
+Run python make-plan.py, then Godot --headless --path <this-directory> --script verify.gd. The plan resolves this package's sibling resolution folders. The archived result covers all 154 tree-review raw/composed pairs. Engine/runtime caches are excluded.

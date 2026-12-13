@@ -1,0 +1,6 @@
+{
+	"failures": [],
+	"method": "Saved raw-target decoded hash then exact all-pixel equality against saved composed output after integer nearest upscale; independent headless Godot Image reload.",
+	"pairs": 154,
+	"pngs": 308
+}

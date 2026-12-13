@@ -1,3 +1,9 @@
+# Asse tree prototype passes native technical checks
+
+2026-12-13. One original texture-free 3D tree is available only in the opt-in `experiment/hd2d-tree` lab. Reproducible source, shared meshes, matched close/gameplay-scale native images at both target resolutions, 308 saved-PNG checks and the unchanged default control pass. Godot tracks +28 KiB for the shared import/three instances; this is not exact VRAM or LLM headroom. Vivi's visual review and broad performance gates remain pending. [Evidence, limitations and launcher](2026-12-13-asse-tree-native-review.md). No playable-world change, lighting fix, merge or version bump.
+
+---
+
 # In-game graphics memory is measurable
 
 2026-12-13. Added an optional per-world graphics readout under Settings → Graphics & interface: current/peak tracked total plus textures/buffers, MiB, once per second while visible. Label states Godot estimate/external LLM excluded; it is not exact device/process VRAM or free model headroom. Two native resolution/settings/real-texture allocation-and-release checks, 989 core checks and 867 aggregate assertions pass; build has zero warnings/errors. [Feature and evidence](2026-12-13-graphics-memory-stat.md). No model/backend or renderer switch, owner-config overwrite or release bump. Vivi/Asse work below remains separate.
@@ -8,7 +14,7 @@
 
 2026-12-13. Real opaque depth/pixel/window/shadow direction passes scoped review; haze, suspected base/trim issues, invalid actor test intersections and missing native gameplay-size framing prevent promotion. No lighting follow-up, renderer migration, merge or version bump. [Verdict and archived evidence](2026-12-13-hd2d-light-lab-verdict.md).
 
-Under the owner's separate asset-builder instruction, a bounded [single-tree Asse brief](agent-briefs/2026-12-13/asse-one-tree.md) is prepared, with immutable lab references and explicit prototype/validation limits. No asset is implemented. Gameplay backlog and the newly requested graphics-memory readout remain separate.
+Under the owner's separate asset-builder instruction, a bounded [single-tree Asse brief](agent-briefs/2026-12-13/asse-one-tree.md) is prepared, with immutable lab references and explicit prototype/validation limits. The tree prototype now has a separate native review above. Gameplay backlog remains separate; the graphics-memory readout is recorded in its own report.
 
 ---
 

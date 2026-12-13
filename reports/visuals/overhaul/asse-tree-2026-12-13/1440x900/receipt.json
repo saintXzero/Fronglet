@@ -1,0 +1,2448 @@
+{
+	"captures": [
+		{
+			"actor": "(0.44, 0.0, 0.32)",
+			"actorTransform": "[X: (1.0, 0.0, 0.0), Y: (0.0, 1.0, 0.0), Z: (0.0, 0.0, 1.0), O: (0.44, 0.0, 0.32)]",
+			"cameraSize": 1.01999998092651,
+			"cameraTransform": "[X: (0.707107, 0.0, -0.707107), Y: (-0.349394, 0.869395, -0.349394), Z: (0.614755, 0.494118, 0.614755), O: (1.468035, 0.963823, 1.468035)]",
+			"fog": false,
+			"houseFootprintOutputPixels": 748.701553344727,
+			"internal": "(480, 300)",
+			"name": "close-shadows-only-primitives",
+			"output": "(1440, 900)",
+			"pixelScale": 3,
+			"rawPixelHash": "926637d2a0a2eb1f16410f2cc03f02a0e5100f90acf4b981112e5504cdd08698",
+			"shadows": true,
+			"shutterClosed": false,
+			"sunDirection": "(0.916391, -0.384884, 0.109967)",
+			"treeInstanceRoots": [
+				"(-0.2, -0.045, -0.25)",
+				"(0.75, -0.045, -0.12)",
+				"(-0.25, -0.045, 0.75)"
+			],
+			"treeVariant": "primitives"
+		},
+		{
+			"actor": "(0.44, 0.0, 0.32)",
+			"actorTransform": "[X: (1.0, 0.0, 0.0), Y: (0.0, 1.0, 0.0), Z: (0.0, 0.0, 1.0), O: (0.44, 0.0, 0.32)]",
+			"cameraSize": 1.01999998092651,
+			"cameraTransform": "[X: (0.707107, 0.0, -0.707107), Y: (-0.349394, 0.869395, -0.349394), Z: (0.614755, 0.494118, 0.614755), O: (1.468035, 0.963823, 1.468035)]",
+			"fog": false,
+			"houseFootprintOutputPixels": 748.701553344727,
+			"internal": "(480, 300)",
+			"name": "close-shadows-only-asse",
+			"output": "(1440, 900)",
+			"pixelScale": 3,
+			"rawPixelHash": "93f542860a7f7001bf8cfdb679ad56aca3c69ce6e5bca54d64daf572f05c5a19",
+			"shadows": true,
+			"shutterClosed": false,
+			"sunDirection": "(0.916391, -0.384884, 0.109967)",
+			"treeInstanceRoots": [
+				"(-0.2, -0.045, -0.25)",
+				"(0.75, -0.045, -0.12)",
+				"(-0.25, -0.045, 0.75)"
+			],
+			"treeVariant": "asse"
+		},
+		{
+			"actor": "(0.44, 0.0, 0.32)",
+			"actorTransform": "[X: (1.0, 0.0, 0.0), Y: (0.0, 1.0, 0.0), Z: (0.0, 0.0, 1.0), O: (0.44, 0.0, 0.32)]",
+			"cameraSize": 1.01999998092651,
+			"cameraTransform": "[X: (0.707107, 0.0, -0.707107), Y: (-0.349394, 0.869395, -0.349394), Z: (0.614755, 0.494118, 0.614755), O: (1.468035, 0.963823, 1.468035)]",
+			"fog": true,
+			"houseFootprintOutputPixels": 748.701553344727,
+			"internal": "(480, 300)",
+			"name": "close-current-fog-primitives",
+			"output": "(1440, 900)",
+			"pixelScale": 3,
+			"rawPixelHash": "c7580d7c503608f721803b5f7fd153ba0a25943175a36c3433f52e0ad0e04b52",
+			"shadows": true,
+			"shutterClosed": false,
+			"sunDirection": "(0.916391, -0.384884, 0.109967)",
+			"treeInstanceRoots": [
+				"(-0.2, -0.045, -0.25)",
+				"(0.75, -0.045, -0.12)",
+				"(-0.25, -0.045, 0.75)"
+			],
+			"treeVariant": "primitives"
+		},
+		{
+			"actor": "(0.44, 0.0, 0.32)",
+			"actorTransform": "[X: (1.0, 0.0, 0.0), Y: (0.0, 1.0, 0.0), Z: (0.0, 0.0, 1.0), O: (0.44, 0.0, 0.32)]",
+			"cameraSize": 1.01999998092651,
+			"cameraTransform": "[X: (0.707107, 0.0, -0.707107), Y: (-0.349394, 0.869395, -0.349394), Z: (0.614755, 0.494118, 0.614755), O: (1.468035, 0.963823, 1.468035)]",
+			"fog": true,
+			"houseFootprintOutputPixels": 748.701553344727,
+			"internal": "(480, 300)",
+			"name": "close-current-fog-asse",
+			"output": "(1440, 900)",
+			"pixelScale": 3,
+			"rawPixelHash": "f2cf2e190fca8d4488a1e3ca12783d248f4cce22e42c5a9f9745bd8c48080071",
+			"shadows": true,
+			"shutterClosed": false,
+			"sunDirection": "(0.916391, -0.384884, 0.109967)",
+			"treeInstanceRoots": [
+				"(-0.2, -0.045, -0.25)",
+				"(0.75, -0.045, -0.12)",
+				"(-0.25, -0.045, 0.75)"
+			],
+			"treeVariant": "asse"
+		},
+		{
+			"actor": "(0.44, 0.0, 0.32)",
+			"actorTransform": "[X: (1.0, 0.0, 0.0), Y: (0.0, 1.0, 0.0), Z: (0.0, 0.0, 1.0), O: (0.44, 0.0, 0.32)]",
+			"cameraSize": 5.16345882415771,
+			"cameraTransform": "[X: (0.707107, 0.0, -0.707107), Y: (-0.349394, 0.869395, -0.349394), Z: (0.614755, 0.494118, 0.614755), O: (1.468035, 0.963823, 1.468035)]",
+			"fog": false,
+			"houseFootprintOutputPixels": 147.899963378906,
+			"internal": "(480, 300)",
+			"name": "gameplay-shadows-only-primitives",
+			"output": "(1440, 900)",
+			"pixelScale": 3,
+			"rawPixelHash": "cb08bda89d35acb0bd44229c023a4e6aaa249ca94ab326a999dc73e2816bd8ed",
+			"shadows": true,
+			"shutterClosed": false,
+			"sunDirection": "(0.916391, -0.384884, 0.109967)",
+			"treeInstanceRoots": [
+				"(-0.2, -0.045, -0.25)",
+				"(0.75, -0.045, -0.12)",
+				"(-0.25, -0.045, 0.75)"
+			],
+			"treeVariant": "primitives"
+		},
+		{
+			"actor": "(0.44, 0.0, 0.32)",
+			"actorTransform": "[X: (1.0, 0.0, 0.0), Y: (0.0, 1.0, 0.0), Z: (0.0, 0.0, 1.0), O: (0.44, 0.0, 0.32)]",
+			"cameraSize": 5.16345882415771,
+			"cameraTransform": "[X: (0.707107, 0.0, -0.707107), Y: (-0.349394, 0.869395, -0.349394), Z: (0.614755, 0.494118, 0.614755), O: (1.468035, 0.963823, 1.468035)]",
+			"fog": false,
+			"houseFootprintOutputPixels": 147.899963378906,
+			"internal": "(480, 300)",
+			"name": "gameplay-shadows-only-asse",
+			"output": "(1440, 900)",
+			"pixelScale": 3,
+			"rawPixelHash": "065ed3ce6ad7650624617c845a0def2ae5ada97cdce554c678d3c35e9f1c66af",
+			"shadows": true,
+			"shutterClosed": false,
+			"sunDirection": "(0.916391, -0.384884, 0.109967)",
+			"treeInstanceRoots": [
+				"(-0.2, -0.045, -0.25)",
+				"(0.75, -0.045, -0.12)",
+				"(-0.25, -0.045, 0.75)"
+			],
+			"treeVariant": "asse"
+		},
+		{
+			"actor": "(0.44, 0.0, 0.080566)",
+			"actorTransform": "[X: (1.0, 0.0, 0.0), Y: (0.0, 1.0, 0.0), Z: (0.0, 0.0, 1.0), O: (0.44, 0.0, 0.080566)]",
+			"cameraSize": 5.16345882415771,
+			"cameraTransform": "[X: (0.707107, 0.0, -0.707107), Y: (-0.349394, 0.869395, -0.349394), Z: (0.614755, 0.494118, 0.614755), O: (1.468035, 0.963823, 1.468035)]",
+			"fog": false,
+			"houseFootprintOutputPixels": 147.899963378906,
+			"internal": "(480, 300)",
+			"name": "valid-floor-motion-000",
+			"output": "(1440, 900)",
+			"pixelScale": 3,
+			"rawPixelHash": "99f1e5d96836f1f0a4069bdbeb64226c51ec75e40b2e9ff7fc3416edb45ace76",
+			"shadows": true,
+			"shutterClosed": false,
+			"sunDirection": "(0.916391, -0.384884, 0.109967)",
+			"treeInstanceRoots": [
+				"(-0.2, -0.045, -0.25)",
+				"(0.75, -0.045, -0.12)",
+				"(-0.25, -0.045, 0.75)"
+			],
+			"treeVariant": "asse"
+		},
+		{
+			"actor": "(0.44, 0.0, 0.082616)",
+			"actorTransform": "[X: (1.0, 0.0, 0.0), Y: (0.0, 1.0, 0.0), Z: (0.0, 0.0, 1.0), O: (0.44, 0.0, 0.082616)]",
+			"cameraSize": 5.16345882415771,
+			"cameraTransform": "[X: (0.707107, 0.0, -0.707107), Y: (-0.349394, 0.869395, -0.349394), Z: (0.614755, 0.494118, 0.614755), O: (1.468035, 0.963823, 1.468035)]",
+			"fog": false,
+			"houseFootprintOutputPixels": 147.899963378906,
+			"internal": "(480, 300)",
+			"name": "valid-floor-motion-001",
+			"output": "(1440, 900)",
+			"pixelScale": 3,
+			"rawPixelHash": "833a7e8752b1053b9ded6dff4e1b25fc5323ea3863235515dfcdb6ac8136b53d",
+			"shadows": true,
+			"shutterClosed": false,
+			"sunDirection": "(0.916391, -0.384884, 0.109967)",
+			"treeInstanceRoots": [
+				"(-0.2, -0.045, -0.25)",
+				"(0.75, -0.045, -0.12)",
+				"(-0.25, -0.045, 0.75)"
+			],
+			"treeVariant": "asse"
+		},
+		{
+			"actor": "(0.44, 0.0, 0.085444)",
+			"actorTransform": "[X: (1.0, 0.0, 0.0), Y: (0.0, 1.0, 0.0), Z: (0.0, 0.0, 1.0), O: (0.44, 0.0, 0.085444)]",
+			"cameraSize": 5.16345882415771,
+			"cameraTransform": "[X: (0.707107, 0.0, -0.707107), Y: (-0.349394, 0.869395, -0.349394), Z: (0.614755, 0.494118, 0.614755), O: (1.468035, 0.963823, 1.468035)]",
+			"fog": false,
+			"houseFootprintOutputPixels": 147.899963378906,
+			"internal": "(480, 300)",
+			"name": "valid-floor-motion-002",
+			"output": "(1440, 900)",
+			"pixelScale": 3,
+			"rawPixelHash": "27dd70647e5c609547ac6b428762d0df94169dab2bdf58442e045bf55c49e4df",
+			"shadows": true,
+			"shutterClosed": false,
+			"sunDirection": "(0.916391, -0.384884, 0.109967)",
+			"treeInstanceRoots": [
+				"(-0.2, -0.045, -0.25)",
+				"(0.75, -0.045, -0.12)",
+				"(-0.25, -0.045, 0.75)"
+			],
+			"treeVariant": "asse"
+		},
+		{
+			"actor": "(0.44, 0.0, 0.088882)",
+			"actorTransform": "[X: (1.0, 0.0, 0.0), Y: (0.0, 1.0, 0.0), Z: (0.0, 0.0, 1.0), O: (0.44, 0.0, 0.088882)]",
+			"cameraSize": 5.16345882415771,
+			"cameraTransform": "[X: (0.707107, 0.0, -0.707107), Y: (-0.349394, 0.869395, -0.349394), Z: (0.614755, 0.494118, 0.614755), O: (1.468035, 0.963823, 1.468035)]",
+			"fog": false,
+			"houseFootprintOutputPixels": 147.899963378906,
+			"internal": "(480, 300)",
+			"name": "valid-floor-motion-003",
+			"output": "(1440, 900)",
+			"pixelScale": 3,
+			"rawPixelHash": "ba31c0ac365a990756cd0f5b5dbff9bd879fc18e8f1445e0fcbeaa0422197c87",
+			"shadows": true,
+			"shutterClosed": false,
+			"sunDirection": "(0.916391, -0.384884, 0.109967)",
+			"treeInstanceRoots": [
+				"(-0.2, -0.045, -0.25)",
+				"(0.75, -0.045, -0.12)",
+				"(-0.25, -0.045, 0.75)"
+			],
+			"treeVariant": "asse"
+		},
+		{
+			"actor": "(0.44, 0.0, 0.092231)",
+			"actorTransform": "[X: (1.0, 0.0, 0.0), Y: (0.0, 1.0, 0.0), Z: (0.0, 0.0, 1.0), O: (0.44, 0.0, 0.092231)]",
+			"cameraSize": 5.16345882415771,
+			"cameraTransform": "[X: (0.707107, 0.0, -0.707107), Y: (-0.349394, 0.869395, -0.349394), Z: (0.614755, 0.494118, 0.614755), O: (1.468035, 0.963823, 1.468035)]",
+			"fog": false,
+			"houseFootprintOutputPixels": 147.899963378906,
+			"internal": "(480, 300)",
+			"name": "valid-floor-motion-004",
+			"output": "(1440, 900)",
+			"pixelScale": 3,
+			"rawPixelHash": "7f3d9c204dd221373e3e5437dd560d44a09e3afe4ff32dbb6be6a3e7b472e475",
+			"shadows": true,
+			"shutterClosed": false,
+			"sunDirection": "(0.916391, -0.384884, 0.109967)",
+			"treeInstanceRoots": [
+				"(-0.2, -0.045, -0.25)",
+				"(0.75, -0.045, -0.12)",
+				"(-0.25, -0.045, 0.75)"
+			],
+			"treeVariant": "asse"
+		},
+		{
+			"actor": "(0.44, 0.0, 0.096756)",
+			"actorTransform": "[X: (1.0, 0.0, 0.0), Y: (0.0, 1.0, 0.0), Z: (0.0, 0.0, 1.0), O: (0.44, 0.0, 0.096756)]",
+			"cameraSize": 5.16345882415771,
+			"cameraTransform": "[X: (0.707107, 0.0, -0.707107), Y: (-0.349394, 0.869395, -0.349394), Z: (0.614755, 0.494118, 0.614755), O: (1.468035, 0.963823, 1.468035)]",
+			"fog": false,
+			"houseFootprintOutputPixels": 147.899963378906,
+			"internal": "(480, 300)",
+			"name": "valid-floor-motion-005",
+			"output": "(1440, 900)",
+			"pixelScale": 3,
+			"rawPixelHash": "4a29a8c191017ba7869380c4de4e2c730a0cf1d52bc7a29056fc667a11623c6d",
+			"shadows": true,
+			"shutterClosed": false,
+			"sunDirection": "(0.916391, -0.384884, 0.109967)",
+			"treeInstanceRoots": [
+				"(-0.2, -0.045, -0.25)",
+				"(0.75, -0.045, -0.12)",
+				"(-0.25, -0.045, 0.75)"
+			],
+			"treeVariant": "asse"
+		},
+		{
+			"actor": "(0.44, 0.0, 0.101281)",
+			"actorTransform": "[X: (1.0, 0.0, 0.0), Y: (0.0, 1.0, 0.0), Z: (0.0, 0.0, 1.0), O: (0.44, 0.0, 0.101281)]",
+			"cameraSize": 5.16345882415771,
+			"cameraTransform": "[X: (0.707107, 0.0, -0.707107), Y: (-0.349394, 0.869395, -0.349394), Z: (0.614755, 0.494118, 0.614755), O: (1.468035, 0.963823, 1.468035)]",
+			"fog": false,
+			"houseFootprintOutputPixels": 147.899963378906,
+			"internal": "(480, 300)",
+			"name": "valid-floor-motion-006",
+			"output": "(1440, 900)",
+			"pixelScale": 3,
+			"rawPixelHash": "7d9e3453e6872457d6bd0c3755973b34ab23cc095bbe56688c64463f45aaf99f",
+			"shadows": true,
+			"shutterClosed": false,
+			"sunDirection": "(0.916391, -0.384884, 0.109967)",
+			"treeInstanceRoots": [
+				"(-0.2, -0.045, -0.25)",
+				"(0.75, -0.045, -0.12)",
+				"(-0.25, -0.045, 0.75)"
+			],
+			"treeVariant": "asse"
+		},
+		{
+			"actor": "(0.44, 0.0, 0.106371)",
+			"actorTransform": "[X: (1.0, 0.0, 0.0), Y: (0.0, 1.0, 0.0), Z: (0.0, 0.0, 1.0), O: (0.44, 0.0, 0.106371)]",
+			"cameraSize": 5.16345882415771,
+			"cameraTransform": "[X: (0.707107, 0.0, -0.707107), Y: (-0.349394, 0.869395, -0.349394), Z: (0.614755, 0.494118, 0.614755), O: (1.468035, 0.963823, 1.468035)]",
+			"fog": false,
+			"houseFootprintOutputPixels": 147.899963378906,
+			"internal": "(480, 300)",
+			"name": "valid-floor-motion-007",
+			"output": "(1440, 900)",
+			"pixelScale": 3,
+			"rawPixelHash": "cb18e1c6c35c5bcec52d444a87b4eedff40e3dd34c0c8492f5a5c2e90ac2b523",
+			"shadows": true,
+			"shutterClosed": false,
+			"sunDirection": "(0.916391, -0.384884, 0.109967)",
+			"treeInstanceRoots": [
+				"(-0.2, -0.045, -0.25)",
+				"(0.75, -0.045, -0.12)",
+				"(-0.25, -0.045, 0.75)"
+			],
+			"treeVariant": "asse"
+		},
+		{
+			"actor": "(0.44, 0.0, 0.111038)",
+			"actorTransform": "[X: (1.0, 0.0, 0.0), Y: (0.0, 1.0, 0.0), Z: (0.0, 0.0, 1.0), O: (0.44, 0.0, 0.111038)]",
+			"cameraSize": 5.16345882415771,
+			"cameraTransform": "[X: (0.707107, 0.0, -0.707107), Y: (-0.349394, 0.869395, -0.349394), Z: (0.614755, 0.494118, 0.614755), O: (1.468035, 0.963823, 1.468035)]",
+			"fog": false,
+			"houseFootprintOutputPixels": 147.899963378906,
+			"internal": "(480, 300)",
+			"name": "valid-floor-motion-008",
+			"output": "(1440, 900)",
+			"pixelScale": 3,
+			"rawPixelHash": "d6c9fcb9b1263dd0ddb3fda4b3dc32c982a994e60a76ddd43f95bb09f9c1a198",
+			"shadows": true,
+			"shutterClosed": false,
+			"sunDirection": "(0.916391, -0.384884, 0.109967)",
+			"treeInstanceRoots": [
+				"(-0.2, -0.045, -0.25)",
+				"(0.75, -0.045, -0.12)",
+				"(-0.25, -0.045, 0.75)"
+			],
+			"treeVariant": "asse"
+		},
+		{
+			"actor": "(0.44, 0.0, 0.115704)",
+			"actorTransform": "[X: (1.0, 0.0, 0.0), Y: (0.0, 1.0, 0.0), Z: (0.0, 0.0, 1.0), O: (0.44, 0.0, 0.115704)]",
+			"cameraSize": 5.16345882415771,
+			"cameraTransform": "[X: (0.707107, 0.0, -0.707107), Y: (-0.349394, 0.869395, -0.349394), Z: (0.614755, 0.494118, 0.614755), O: (1.468035, 0.963823, 1.468035)]",
+			"fog": false,
+			"houseFootprintOutputPixels": 147.899963378906,
+			"internal": "(480, 300)",
+			"name": "valid-floor-motion-009",
+			"output": "(1440, 900)",
+			"pixelScale": 3,
+			"rawPixelHash": "fed2c741f3b02014a1e6c77c8dd74057a4f6fe0ea40118426b3ca3d1406df438",
+			"shadows": true,
+			"shutterClosed": false,
+			"sunDirection": "(0.916391, -0.384884, 0.109967)",
+			"treeInstanceRoots": [
+				"(-0.2, -0.045, -0.25)",
+				"(0.75, -0.045, -0.12)",
+				"(-0.25, -0.045, 0.75)"
+			],
+			"treeVariant": "asse"
+		},
+		{
+			"actor": "(0.44, 0.0, 0.120371)",
+			"actorTransform": "[X: (1.0, 0.0, 0.0), Y: (0.0, 1.0, 0.0), Z: (0.0, 0.0, 1.0), O: (0.44, 0.0, 0.120371)]",
+			"cameraSize": 5.16345882415771,
+			"cameraTransform": "[X: (0.707107, 0.0, -0.707107), Y: (-0.349394, 0.869395, -0.349394), Z: (0.614755, 0.494118, 0.614755), O: (1.468035, 0.963823, 1.468035)]",
+			"fog": false,
+			"houseFootprintOutputPixels": 147.899963378906,
+			"internal": "(480, 300)",
+			"name": "valid-floor-motion-010",
+			"output": "(1440, 900)",
+			"pixelScale": 3,
+			"rawPixelHash": "74b0d04dfe459f160a58d23af99785d41e056fea76cdb2a0e975945eb452e009",
+			"shadows": true,
+			"shutterClosed": false,
+			"sunDirection": "(0.916391, -0.384884, 0.109967)",
+			"treeInstanceRoots": [
+				"(-0.2, -0.045, -0.25)",
+				"(0.75, -0.045, -0.12)",
+				"(-0.25, -0.045, 0.75)"
+			],
+			"treeVariant": "asse"
+		},
+		{
+			"actor": "(0.44, 0.0, 0.125038)",
+			"actorTransform": "[X: (1.0, 0.0, 0.0), Y: (0.0, 1.0, 0.0), Z: (0.0, 0.0, 1.0), O: (0.44, 0.0, 0.125038)]",
+			"cameraSize": 5.16345882415771,
+			"cameraTransform": "[X: (0.707107, 0.0, -0.707107), Y: (-0.349394, 0.869395, -0.349394), Z: (0.614755, 0.494118, 0.614755), O: (1.468035, 0.963823, 1.468035)]",
+			"fog": false,
+			"houseFootprintOutputPixels": 147.899963378906,
+			"internal": "(480, 300)",
+			"name": "valid-floor-motion-011",
+			"output": "(1440, 900)",
+			"pixelScale": 3,
+			"rawPixelHash": "57724b4ace2f128faba597727fe34ad3554139ac6807778e00948203bb4de7db",
+			"shadows": true,
+			"shutterClosed": false,
+			"sunDirection": "(0.916391, -0.384884, 0.109967)",
+			"treeInstanceRoots": [
+				"(-0.2, -0.045, -0.25)",
+				"(0.75, -0.045, -0.12)",
+				"(-0.25, -0.045, 0.75)"
+			],
+			"treeVariant": "asse"
+		},
+		{
+			"actor": "(0.44, 0.0, 0.129704)",
+			"actorTransform": "[X: (1.0, 0.0, 0.0), Y: (0.0, 1.0, 0.0), Z: (0.0, 0.0, 1.0), O: (0.44, 0.0, 0.129704)]",
+			"cameraSize": 5.16345882415771,
+			"cameraTransform": "[X: (0.707107, 0.0, -0.707107), Y: (-0.349394, 0.869395, -0.349394), Z: (0.614755, 0.494118, 0.614755), O: (1.468035, 0.963823, 1.468035)]",
+			"fog": false,
+			"houseFootprintOutputPixels": 147.899963378906,
+			"internal": "(480, 300)",
+			"name": "valid-floor-motion-012",
+			"output": "(1440, 900)",
+			"pixelScale": 3,
+			"rawPixelHash": "1ab8df7752e6c43654ab88e06e61c605dd1a25b3aba240714444ac27a32ba2ac",
+			"shadows": true,
+			"shutterClosed": false,
+			"sunDirection": "(0.916391, -0.384884, 0.109967)",
+			"treeInstanceRoots": [
+				"(-0.2, -0.045, -0.25)",
+				"(0.75, -0.045, -0.12)",
+				"(-0.25, -0.045, 0.75)"
+			],
+			"treeVariant": "asse"
+		},
+		{
+			"actor": "(0.44, 0.0, 0.134371)",
+			"actorTransform": "[X: (1.0, 0.0, 0.0), Y: (0.0, 1.0, 0.0), Z: (0.0, 0.0, 1.0), O: (0.44, 0.0, 0.134371)]",
+			"cameraSize": 5.16345882415771,
+			"cameraTransform": "[X: (0.707107, 0.0, -0.707107), Y: (-0.349394, 0.869395, -0.349394), Z: (0.614755, 0.494118, 0.614755), O: (1.468035, 0.963823, 1.468035)]",
+			"fog": false,
+			"houseFootprintOutputPixels": 147.899963378906,
+			"internal": "(480, 300)",
+			"name": "valid-floor-motion-013",
+			"output": "(1440, 900)",
+			"pixelScale": 3,
+			"rawPixelHash": "7d978f452c1fb68e87c3560924be70a4525ee28aac0be3db0cfa9ec1e3b857c7",
+			"shadows": true,
+			"shutterClosed": false,
+			"sunDirection": "(0.916391, -0.384884, 0.109967)",
+			"treeInstanceRoots": [
+				"(-0.2, -0.045, -0.25)",
+				"(0.75, -0.045, -0.12)",
+				"(-0.25, -0.045, 0.75)"
+			],
+			"treeVariant": "asse"
+		},
+		{
+			"actor": "(0.44, 0.0, 0.139176)",
+			"actorTransform": "[X: (1.0, 0.0, 0.0), Y: (0.0, 1.0, 0.0), Z: (0.0, 0.0, 1.0), O: (0.44, 0.0, 0.139176)]",
+			"cameraSize": 5.16345882415771,
+			"cameraTransform": "[X: (0.707107, 0.0, -0.707107), Y: (-0.349394, 0.869395, -0.349394), Z: (0.614755, 0.494118, 0.614755), O: (1.468035, 0.963823, 1.468035)]",
+			"fog": false,
+			"houseFootprintOutputPixels": 147.899963378906,
+			"internal": "(480, 300)",
+			"name": "valid-floor-motion-014",
+			"output": "(1440, 900)",
+			"pixelScale": 3,
+			"rawPixelHash": "a398114c1456fcd064635050138899613e5f03bd6a432557400c58ad3160ef3d",
+			"shadows": true,
+			"shutterClosed": false,
+			"sunDirection": "(0.916391, -0.384884, 0.109967)",
+			"treeInstanceRoots": [
+				"(-0.2, -0.045, -0.25)",
+				"(0.75, -0.045, -0.12)",
+				"(-0.25, -0.045, 0.75)"
+			],
+			"treeVariant": "asse"
+		},
+		{
+			"actor": "(0.44, 0.0, 0.143842)",
+			"actorTransform": "[X: (1.0, 0.0, 0.0), Y: (0.0, 1.0, 0.0), Z: (0.0, 0.0, 1.0), O: (0.44, 0.0, 0.143842)]",
+			"cameraSize": 5.16345882415771,
+			"cameraTransform": "[X: (0.707107, 0.0, -0.707107), Y: (-0.349394, 0.869395, -0.349394), Z: (0.614755, 0.494118, 0.614755), O: (1.468035, 0.963823, 1.468035)]",
+			"fog": false,
+			"houseFootprintOutputPixels": 147.899963378906,
+			"internal": "(480, 300)",
+			"name": "valid-floor-motion-015",
+			"output": "(1440, 900)",
+			"pixelScale": 3,
+			"rawPixelHash": "6cb17bff16acd95e29c32fe40593b8c377735309c5a32df802e1189870445125",
+			"shadows": true,
+			"shutterClosed": false,
+			"sunDirection": "(0.916391, -0.384884, 0.109967)",
+			"treeInstanceRoots": [
+				"(-0.2, -0.045, -0.25)",
+				"(0.75, -0.045, -0.12)",
+				"(-0.25, -0.045, 0.75)"
+			],
+			"treeVariant": "asse"
+		},
+		{
+			"actor": "(0.44, 0.0, 0.148509)",
+			"actorTransform": "[X: (1.0, 0.0, 0.0), Y: (0.0, 1.0, 0.0), Z: (0.0, 0.0, 1.0), O: (0.44, 0.0, 0.148509)]",
+			"cameraSize": 5.16345882415771,
+			"cameraTransform": "[X: (0.707107, 0.0, -0.707107), Y: (-0.349394, 0.869395, -0.349394), Z: (0.614755, 0.494118, 0.614755), O: (1.468035, 0.963823, 1.468035)]",
+			"fog": false,
+			"houseFootprintOutputPixels": 147.899963378906,
+			"internal": "(480, 300)",
+			"name": "valid-floor-motion-016",
+			"output": "(1440, 900)",
+			"pixelScale": 3,
+			"rawPixelHash": "ab2f56fabe4884d6c7a7881e5ff81e0837688f59b15d20769a2828e0b29c6674",
+			"shadows": true,
+			"shutterClosed": false,
+			"sunDirection": "(0.916391, -0.384884, 0.109967)",
+			"treeInstanceRoots": [
+				"(-0.2, -0.045, -0.25)",
+				"(0.75, -0.045, -0.12)",
+				"(-0.25, -0.045, 0.75)"
+			],
+			"treeVariant": "asse"
+		},
+		{
+			"actor": "(0.44, 0.0, 0.153176)",
+			"actorTransform": "[X: (1.0, 0.0, 0.0), Y: (0.0, 1.0, 0.0), Z: (0.0, 0.0, 1.0), O: (0.44, 0.0, 0.153176)]",
+			"cameraSize": 5.16345882415771,
+			"cameraTransform": "[X: (0.707107, 0.0, -0.707107), Y: (-0.349394, 0.869395, -0.349394), Z: (0.614755, 0.494118, 0.614755), O: (1.468035, 0.963823, 1.468035)]",
+			"fog": false,
+			"houseFootprintOutputPixels": 147.899963378906,
+			"internal": "(480, 300)",
+			"name": "valid-floor-motion-017",
+			"output": "(1440, 900)",
+			"pixelScale": 3,
+			"rawPixelHash": "3e9115e5e7ff67b99b4802bb5bfb67d332944c4178a8b8f5de7ac1f6f6ce1c06",
+			"shadows": true,
+			"shutterClosed": false,
+			"sunDirection": "(0.916391, -0.384884, 0.109967)",
+			"treeInstanceRoots": [
+				"(-0.2, -0.045, -0.25)",
+				"(0.75, -0.045, -0.12)",
+				"(-0.25, -0.045, 0.75)"
+			],
+			"treeVariant": "asse"
+		},
+		{
+			"actor": "(0.44, 0.0, 0.157972)",
+			"actorTransform": "[X: (1.0, 0.0, 0.0), Y: (0.0, 1.0, 0.0), Z: (0.0, 0.0, 1.0), O: (0.44, 0.0, 0.157972)]",
+			"cameraSize": 5.16345882415771,
+			"cameraTransform": "[X: (0.707107, 0.0, -0.707107), Y: (-0.349394, 0.869395, -0.349394), Z: (0.614755, 0.494118, 0.614755), O: (1.468035, 0.963823, 1.468035)]",
+			"fog": false,
+			"houseFootprintOutputPixels": 147.899963378906,
+			"internal": "(480, 300)",
+			"name": "valid-floor-motion-018",
+			"output": "(1440, 900)",
+			"pixelScale": 3,
+			"rawPixelHash": "fac622fa758e4222ca42741bbe7511edd2fe5fdfe1fa3512184c8705497fb96b",
+			"shadows": true,
+			"shutterClosed": false,
+			"sunDirection": "(0.916391, -0.384884, 0.109967)",
+			"treeInstanceRoots": [
+				"(-0.2, -0.045, -0.25)",
+				"(0.75, -0.045, -0.12)",
+				"(-0.25, -0.045, 0.75)"
+			],
+			"treeVariant": "asse"
+		},
+		{
+			"actor": "(0.44, 0.0, 0.162768)",
+			"actorTransform": "[X: (1.0, 0.0, 0.0), Y: (0.0, 1.0, 0.0), Z: (0.0, 0.0, 1.0), O: (0.44, 0.0, 0.162768)]",
+			"cameraSize": 5.16345882415771,
+			"cameraTransform": "[X: (0.707107, 0.0, -0.707107), Y: (-0.349394, 0.869395, -0.349394), Z: (0.614755, 0.494118, 0.614755), O: (1.468035, 0.963823, 1.468035)]",
+			"fog": false,
+			"houseFootprintOutputPixels": 147.899963378906,
+			"internal": "(480, 300)",
+			"name": "valid-floor-motion-019",
+			"output": "(1440, 900)",
+			"pixelScale": 3,
+			"rawPixelHash": "397b92f4c9899453560b0850444bda743092254eb33793faa50a7e577c8c1c36",
+			"shadows": true,
+			"shutterClosed": false,
+			"sunDirection": "(0.916391, -0.384884, 0.109967)",
+			"treeInstanceRoots": [
+				"(-0.2, -0.045, -0.25)",
+				"(0.75, -0.045, -0.12)",
+				"(-0.25, -0.045, 0.75)"
+			],
+			"treeVariant": "asse"
+		},
+		{
+			"actor": "(0.44, 0.0, 0.167565)",
+			"actorTransform": "[X: (1.0, 0.0, 0.0), Y: (0.0, 1.0, 0.0), Z: (0.0, 0.0, 1.0), O: (0.44, 0.0, 0.167565)]",
+			"cameraSize": 5.16345882415771,
+			"cameraTransform": "[X: (0.707107, 0.0, -0.707107), Y: (-0.349394, 0.869395, -0.349394), Z: (0.614755, 0.494118, 0.614755), O: (1.468035, 0.963823, 1.468035)]",
+			"fog": false,
+			"houseFootprintOutputPixels": 147.899963378906,
+			"internal": "(480, 300)",
+			"name": "valid-floor-motion-020",
+			"output": "(1440, 900)",
+			"pixelScale": 3,
+			"rawPixelHash": "135d3fae190d67c4ba72e2a6d341e23733aa7a595cd524a3d0b184d48f01906c",
+			"shadows": true,
+			"shutterClosed": false,
+			"sunDirection": "(0.916391, -0.384884, 0.109967)",
+			"treeInstanceRoots": [
+				"(-0.2, -0.045, -0.25)",
+				"(0.75, -0.045, -0.12)",
+				"(-0.25, -0.045, 0.75)"
+			],
+			"treeVariant": "asse"
+		},
+		{
+			"actor": "(0.44, 0.0, 0.172231)",
+			"actorTransform": "[X: (1.0, 0.0, 0.0), Y: (0.0, 1.0, 0.0), Z: (0.0, 0.0, 1.0), O: (0.44, 0.0, 0.172231)]",
+			"cameraSize": 5.16345882415771,
+			"cameraTransform": "[X: (0.707107, 0.0, -0.707107), Y: (-0.349394, 0.869395, -0.349394), Z: (0.614755, 0.494118, 0.614755), O: (1.468035, 0.963823, 1.468035)]",
+			"fog": false,
+			"houseFootprintOutputPixels": 147.899963378906,
+			"internal": "(480, 300)",
+			"name": "valid-floor-motion-021",
+			"output": "(1440, 900)",
+			"pixelScale": 3,
+			"rawPixelHash": "ab9cabd05b8f2cca78e3bb11931adb7ae032162e9fe9b9622090ce74bce2f757",
+			"shadows": true,
+			"shutterClosed": false,
+			"sunDirection": "(0.916391, -0.384884, 0.109967)",
+			"treeInstanceRoots": [
+				"(-0.2, -0.045, -0.25)",
+				"(0.75, -0.045, -0.12)",
+				"(-0.25, -0.045, 0.75)"
+			],
+			"treeVariant": "asse"
+		},
+		{
+			"actor": "(0.44, 0.0, 0.177028)",
+			"actorTransform": "[X: (1.0, 0.0, 0.0), Y: (0.0, 1.0, 0.0), Z: (0.0, 0.0, 1.0), O: (0.44, 0.0, 0.177028)]",
+			"cameraSize": 5.16345882415771,
+			"cameraTransform": "[X: (0.707107, 0.0, -0.707107), Y: (-0.349394, 0.869395, -0.349394), Z: (0.614755, 0.494118, 0.614755), O: (1.468035, 0.963823, 1.468035)]",
+			"fog": false,
+			"houseFootprintOutputPixels": 147.899963378906,
+			"internal": "(480, 300)",
+			"name": "valid-floor-motion-022",
+			"output": "(1440, 900)",
+			"pixelScale": 3,
+			"rawPixelHash": "0c0bde31a8f6eeaef54a0a905ce3aeab6235af81846d09d7763f91996b287a7b",
+			"shadows": true,
+			"shutterClosed": false,
+			"sunDirection": "(0.916391, -0.384884, 0.109967)",
+			"treeInstanceRoots": [
+				"(-0.2, -0.045, -0.25)",
+				"(0.75, -0.045, -0.12)",
+				"(-0.25, -0.045, 0.75)"
+			],
+			"treeVariant": "asse"
+		},
+		{
+			"actor": "(0.44, 0.0, 0.181808)",
+			"actorTransform": "[X: (1.0, 0.0, 0.0), Y: (0.0, 1.0, 0.0), Z: (0.0, 0.0, 1.0), O: (0.44, 0.0, 0.181808)]",
+			"cameraSize": 5.16345882415771,
+			"cameraTransform": "[X: (0.707107, 0.0, -0.707107), Y: (-0.349394, 0.869395, -0.349394), Z: (0.614755, 0.494118, 0.614755), O: (1.468035, 0.963823, 1.468035)]",
+			"fog": false,
+			"houseFootprintOutputPixels": 147.899963378906,
+			"internal": "(480, 300)",
+			"name": "valid-floor-motion-023",
+			"output": "(1440, 900)",
+			"pixelScale": 3,
+			"rawPixelHash": "d4eb344cb40b75bebed05dbbef83c7763cbec6404c6ac56b25a3b9293d8b8c90",
+			"shadows": true,
+			"shutterClosed": false,
+			"sunDirection": "(0.916391, -0.384884, 0.109967)",
+			"treeInstanceRoots": [
+				"(-0.2, -0.045, -0.25)",
+				"(0.75, -0.045, -0.12)",
+				"(-0.25, -0.045, 0.75)"
+			],
+			"treeVariant": "asse"
+		},
+		{
+			"actor": "(0.44, 0.0, 0.186475)",
+			"actorTransform": "[X: (1.0, 0.0, 0.0), Y: (0.0, 1.0, 0.0), Z: (0.0, 0.0, 1.0), O: (0.44, 0.0, 0.186475)]",
+			"cameraSize": 5.16345882415771,
+			"cameraTransform": "[X: (0.707107, 0.0, -0.707107), Y: (-0.349394, 0.869395, -0.349394), Z: (0.614755, 0.494118, 0.614755), O: (1.468035, 0.963823, 1.468035)]",
+			"fog": false,
+			"houseFootprintOutputPixels": 147.899963378906,
+			"internal": "(480, 300)",
+			"name": "valid-floor-motion-024",
+			"output": "(1440, 900)",
+			"pixelScale": 3,
+			"rawPixelHash": "5bd2a8b027ba29432de2e1b5607bb154dfd3802977af667b039d2dd5f6c2283a",
+			"shadows": true,
+			"shutterClosed": false,
+			"sunDirection": "(0.916391, -0.384884, 0.109967)",
+			"treeInstanceRoots": [
+				"(-0.2, -0.045, -0.25)",
+				"(0.75, -0.045, -0.12)",
+				"(-0.25, -0.045, 0.75)"
+			],
+			"treeVariant": "asse"
+		},
+		{
+			"actor": "(0.44, 0.0, 0.191141)",
+			"actorTransform": "[X: (1.0, 0.0, 0.0), Y: (0.0, 1.0, 0.0), Z: (0.0, 0.0, 1.0), O: (0.44, 0.0, 0.191141)]",
+			"cameraSize": 5.16345882415771,
+			"cameraTransform": "[X: (0.707107, 0.0, -0.707107), Y: (-0.349394, 0.869395, -0.349394), Z: (0.614755, 0.494118, 0.614755), O: (1.468035, 0.963823, 1.468035)]",
+			"fog": false,
+			"houseFootprintOutputPixels": 147.899963378906,
+			"internal": "(480, 300)",
+			"name": "valid-floor-motion-025",
+			"output": "(1440, 900)",
+			"pixelScale": 3,
+			"rawPixelHash": "8c653fc2caa9d54ebe7093195919cdfdb7706c176ad05a327b8511bc5dc83fe8",
+			"shadows": true,
+			"shutterClosed": false,
+			"sunDirection": "(0.916391, -0.384884, 0.109967)",
+			"treeInstanceRoots": [
+				"(-0.2, -0.045, -0.25)",
+				"(0.75, -0.045, -0.12)",
+				"(-0.25, -0.045, 0.75)"
+			],
+			"treeVariant": "asse"
+		},
+		{
+			"actor": "(0.44, 0.0, 0.195938)",
+			"actorTransform": "[X: (1.0, 0.0, 0.0), Y: (0.0, 1.0, 0.0), Z: (0.0, 0.0, 1.0), O: (0.44, 0.0, 0.195938)]",
+			"cameraSize": 5.16345882415771,
+			"cameraTransform": "[X: (0.707107, 0.0, -0.707107), Y: (-0.349394, 0.869395, -0.349394), Z: (0.614755, 0.494118, 0.614755), O: (1.468035, 0.963823, 1.468035)]",
+			"fog": false,
+			"houseFootprintOutputPixels": 147.899963378906,
+			"internal": "(480, 300)",
+			"name": "valid-floor-motion-026",
+			"output": "(1440, 900)",
+			"pixelScale": 3,
+			"rawPixelHash": "077f2f7d91d6b8d683a3325bfadb6ebb3e2d830d8863f65f5abab85609e3654a",
+			"shadows": true,
+			"shutterClosed": false,
+			"sunDirection": "(0.916391, -0.384884, 0.109967)",
+			"treeInstanceRoots": [
+				"(-0.2, -0.045, -0.25)",
+				"(0.75, -0.045, -0.12)",
+				"(-0.25, -0.045, 0.75)"
+			],
+			"treeVariant": "asse"
+		},
+		{
+			"actor": "(0.44, 0.0, 0.200604)",
+			"actorTransform": "[X: (1.0, 0.0, 0.0), Y: (0.0, 1.0, 0.0), Z: (0.0, 0.0, 1.0), O: (0.44, 0.0, 0.200604)]",
+			"cameraSize": 5.16345882415771,
+			"cameraTransform": "[X: (0.707107, 0.0, -0.707107), Y: (-0.349394, 0.869395, -0.349394), Z: (0.614755, 0.494118, 0.614755), O: (1.468035, 0.963823, 1.468035)]",
+			"fog": false,
+			"houseFootprintOutputPixels": 147.899963378906,
+			"internal": "(480, 300)",
+			"name": "valid-floor-motion-027",
+			"output": "(1440, 900)",
+			"pixelScale": 3,
+			"rawPixelHash": "f7ebac40b72a6111c413b3f5b278b0c8c0cba183d00f9798618ed48e2f8015cc",
+			"shadows": true,
+			"shutterClosed": false,
+			"sunDirection": "(0.916391, -0.384884, 0.109967)",
+			"treeInstanceRoots": [
+				"(-0.2, -0.045, -0.25)",
+				"(0.75, -0.045, -0.12)",
+				"(-0.25, -0.045, 0.75)"
+			],
+			"treeVariant": "asse"
+		},
+		{
+			"actor": "(0.44, 0.0, 0.205271)",
+			"actorTransform": "[X: (1.0, 0.0, 0.0), Y: (0.0, 1.0, 0.0), Z: (0.0, 0.0, 1.0), O: (0.44, 0.0, 0.205271)]",
+			"cameraSize": 5.16345882415771,
+			"cameraTransform": "[X: (0.707107, 0.0, -0.707107), Y: (-0.349394, 0.869395, -0.349394), Z: (0.614755, 0.494118, 0.614755), O: (1.468035, 0.963823, 1.468035)]",
+			"fog": false,
+			"houseFootprintOutputPixels": 147.899963378906,
+			"internal": "(480, 300)",
+			"name": "valid-floor-motion-028",
+			"output": "(1440, 900)",
+			"pixelScale": 3,
+			"rawPixelHash": "368e4e757d607c2b365b7deb8ceb2762618548f69f89ae007af9483b1fab3d69",
+			"shadows": true,
+			"shutterClosed": false,
+			"sunDirection": "(0.916391, -0.384884, 0.109967)",
+			"treeInstanceRoots": [
+				"(-0.2, -0.045, -0.25)",
+				"(0.75, -0.045, -0.12)",
+				"(-0.25, -0.045, 0.75)"
+			],
+			"treeVariant": "asse"
+		},
+		{
+			"actor": "(0.44, 0.0, 0.209938)",
+			"actorTransform": "[X: (1.0, 0.0, 0.0), Y: (0.0, 1.0, 0.0), Z: (0.0, 0.0, 1.0), O: (0.44, 0.0, 0.209938)]",
+			"cameraSize": 5.16345882415771,
+			"cameraTransform": "[X: (0.707107, 0.0, -0.707107), Y: (-0.349394, 0.869395, -0.349394), Z: (0.614755, 0.494118, 0.614755), O: (1.468035, 0.963823, 1.468035)]",
+			"fog": false,
+			"houseFootprintOutputPixels": 147.899963378906,
+			"internal": "(480, 300)",
+			"name": "valid-floor-motion-029",
+			"output": "(1440, 900)",
+			"pixelScale": 3,
+			"rawPixelHash": "2ae98da368407cff4147b787b0bf1c1789b6c81e3de12962d48d6449a634b6a0",
+			"shadows": true,
+			"shutterClosed": false,
+			"sunDirection": "(0.916391, -0.384884, 0.109967)",
+			"treeInstanceRoots": [
+				"(-0.2, -0.045, -0.25)",
+				"(0.75, -0.045, -0.12)",
+				"(-0.25, -0.045, 0.75)"
+			],
+			"treeVariant": "asse"
+		},
+		{
+			"actor": "(0.44, 0.0, 0.214613)",
+			"actorTransform": "[X: (1.0, 0.0, 0.0), Y: (0.0, 1.0, 0.0), Z: (0.0, 0.0, 1.0), O: (0.44, 0.0, 0.214613)]",
+			"cameraSize": 5.16345882415771,
+			"cameraTransform": "[X: (0.707107, 0.0, -0.707107), Y: (-0.349394, 0.869395, -0.349394), Z: (0.614755, 0.494118, 0.614755), O: (1.468035, 0.963823, 1.468035)]",
+			"fog": false,
+			"houseFootprintOutputPixels": 147.899963378906,
+			"internal": "(480, 300)",
+			"name": "valid-floor-motion-030",
+			"output": "(1440, 900)",
+			"pixelScale": 3,
+			"rawPixelHash": "8206b921723ef43ba9c87820dd0818181313698636771d086053a13fe3c9890d",
+			"shadows": true,
+			"shutterClosed": false,
+			"sunDirection": "(0.916391, -0.384884, 0.109967)",
+			"treeInstanceRoots": [
+				"(-0.2, -0.045, -0.25)",
+				"(0.75, -0.045, -0.12)",
+				"(-0.25, -0.045, 0.75)"
+			],
+			"treeVariant": "asse"
+		},
+		{
+			"actor": "(0.44, 0.0, 0.219279)",
+			"actorTransform": "[X: (1.0, 0.0, 0.0), Y: (0.0, 1.0, 0.0), Z: (0.0, 0.0, 1.0), O: (0.44, 0.0, 0.219279)]",
+			"cameraSize": 5.16345882415771,
+			"cameraTransform": "[X: (0.707107, 0.0, -0.707107), Y: (-0.349394, 0.869395, -0.349394), Z: (0.614755, 0.494118, 0.614755), O: (1.468035, 0.963823, 1.468035)]",
+			"fog": false,
+			"houseFootprintOutputPixels": 147.899963378906,
+			"internal": "(480, 300)",
+			"name": "valid-floor-motion-031",
+			"output": "(1440, 900)",
+			"pixelScale": 3,
+			"rawPixelHash": "3086ec7c8b44d5ccda61472a963a6a1e3c26564ac857460506459d3636f5301c",
+			"shadows": true,
+			"shutterClosed": false,
+			"sunDirection": "(0.916391, -0.384884, 0.109967)",
+			"treeInstanceRoots": [
+				"(-0.2, -0.045, -0.25)",
+				"(0.75, -0.045, -0.12)",
+				"(-0.25, -0.045, 0.75)"
+			],
+			"treeVariant": "asse"
+		},
+		{
+			"actor": "(0.44, 0.0, 0.223946)",
+			"actorTransform": "[X: (1.0, 0.0, 0.0), Y: (0.0, 1.0, 0.0), Z: (0.0, 0.0, 1.0), O: (0.44, 0.0, 0.223946)]",
+			"cameraSize": 5.16345882415771,
+			"cameraTransform": "[X: (0.707107, 0.0, -0.707107), Y: (-0.349394, 0.869395, -0.349394), Z: (0.614755, 0.494118, 0.614755), O: (1.468035, 0.963823, 1.468035)]",
+			"fog": false,
+			"houseFootprintOutputPixels": 147.899963378906,
+			"internal": "(480, 300)",
+			"name": "valid-floor-motion-032",
+			"output": "(1440, 900)",
+			"pixelScale": 3,
+			"rawPixelHash": "f0beb076ed23365cf5c33121ed98da12c8c27a770dd84a161877d2f7eab21156",
+			"shadows": true,
+			"shutterClosed": false,
+			"sunDirection": "(0.916391, -0.384884, 0.109967)",
+			"treeInstanceRoots": [
+				"(-0.2, -0.045, -0.25)",
+				"(0.75, -0.045, -0.12)",
+				"(-0.25, -0.045, 0.75)"
+			],
+			"treeVariant": "asse"
+		},
+		{
+			"actor": "(0.44, 0.0, 0.228613)",
+			"actorTransform": "[X: (1.0, 0.0, 0.0), Y: (0.0, 1.0, 0.0), Z: (0.0, 0.0, 1.0), O: (0.44, 0.0, 0.228613)]",
+			"cameraSize": 5.16345882415771,
+			"cameraTransform": "[X: (0.707107, 0.0, -0.707107), Y: (-0.349394, 0.869395, -0.349394), Z: (0.614755, 0.494118, 0.614755), O: (1.468035, 0.963823, 1.468035)]",
+			"fog": false,
+			"houseFootprintOutputPixels": 147.899963378906,
+			"internal": "(480, 300)",
+			"name": "valid-floor-motion-033",
+			"output": "(1440, 900)",
+			"pixelScale": 3,
+			"rawPixelHash": "cc5824aeccdff19727de1a5639d90de01f0fe58fd3fba29e2f9d6c2254172150",
+			"shadows": true,
+			"shutterClosed": false,
+			"sunDirection": "(0.916391, -0.384884, 0.109967)",
+			"treeInstanceRoots": [
+				"(-0.2, -0.045, -0.25)",
+				"(0.75, -0.045, -0.12)",
+				"(-0.25, -0.045, 0.75)"
+			],
+			"treeVariant": "asse"
+		},
+		{
+			"actor": "(0.44, 0.0, 0.233279)",
+			"actorTransform": "[X: (1.0, 0.0, 0.0), Y: (0.0, 1.0, 0.0), Z: (0.0, 0.0, 1.0), O: (0.44, 0.0, 0.233279)]",
+			"cameraSize": 5.16345882415771,
+			"cameraTransform": "[X: (0.707107, 0.0, -0.707107), Y: (-0.349394, 0.869395, -0.349394), Z: (0.614755, 0.494118, 0.614755), O: (1.468035, 0.963823, 1.468035)]",
+			"fog": false,
+			"houseFootprintOutputPixels": 147.899963378906,
+			"internal": "(480, 300)",
+			"name": "valid-floor-motion-034",
+			"output": "(1440, 900)",
+			"pixelScale": 3,
+			"rawPixelHash": "1b3d1bb11e1aa3a6c2fb866844c984b22d0a8a1ff4e7792158473ec9352dfaae",
+			"shadows": true,
+			"shutterClosed": false,
+			"sunDirection": "(0.916391, -0.384884, 0.109967)",
+			"treeInstanceRoots": [
+				"(-0.2, -0.045, -0.25)",
+				"(0.75, -0.045, -0.12)",
+				"(-0.25, -0.045, 0.75)"
+			],
+			"treeVariant": "asse"
+		},
+		{
+			"actor": "(0.44, 0.0, 0.237946)",
+			"actorTransform": "[X: (1.0, 0.0, 0.0), Y: (0.0, 1.0, 0.0), Z: (0.0, 0.0, 1.0), O: (0.44, 0.0, 0.237946)]",
+			"cameraSize": 5.16345882415771,
+			"cameraTransform": "[X: (0.707107, 0.0, -0.707107), Y: (-0.349394, 0.869395, -0.349394), Z: (0.614755, 0.494118, 0.614755), O: (1.468035, 0.963823, 1.468035)]",
+			"fog": false,
+			"houseFootprintOutputPixels": 147.899963378906,
+			"internal": "(480, 300)",
+			"name": "valid-floor-motion-035",
+			"output": "(1440, 900)",
+			"pixelScale": 3,
+			"rawPixelHash": "2f0213253698ca565524e5ad542215c8322046421685e9efc1871dee54f49088",
+			"shadows": true,
+			"shutterClosed": false,
+			"sunDirection": "(0.916391, -0.384884, 0.109967)",
+			"treeInstanceRoots": [
+				"(-0.2, -0.045, -0.25)",
+				"(0.75, -0.045, -0.12)",
+				"(-0.25, -0.045, 0.75)"
+			],
+			"treeVariant": "asse"
+		},
+		{
+			"actor": "(0.44, 0.0, 0.242613)",
+			"actorTransform": "[X: (1.0, 0.0, 0.0), Y: (0.0, 1.0, 0.0), Z: (0.0, 0.0, 1.0), O: (0.44, 0.0, 0.242613)]",
+			"cameraSize": 5.16345882415771,
+			"cameraTransform": "[X: (0.707107, 0.0, -0.707107), Y: (-0.349394, 0.869395, -0.349394), Z: (0.614755, 0.494118, 0.614755), O: (1.468035, 0.963823, 1.468035)]",
+			"fog": false,
+			"houseFootprintOutputPixels": 147.899963378906,
+			"internal": "(480, 300)",
+			"name": "valid-floor-motion-036",
+			"output": "(1440, 900)",
+			"pixelScale": 3,
+			"rawPixelHash": "f55b9268a57540f7546b83710584451c709df59a0a16b3f0bd938842b761c9be",
+			"shadows": true,
+			"shutterClosed": false,
+			"sunDirection": "(0.916391, -0.384884, 0.109967)",
+			"treeInstanceRoots": [
+				"(-0.2, -0.045, -0.25)",
+				"(0.75, -0.045, -0.12)",
+				"(-0.25, -0.045, 0.75)"
+			],
+			"treeVariant": "asse"
+		},
+		{
+			"actor": "(0.44, 0.0, 0.247279)",
+			"actorTransform": "[X: (1.0, 0.0, 0.0), Y: (0.0, 1.0, 0.0), Z: (0.0, 0.0, 1.0), O: (0.44, 0.0, 0.247279)]",
+			"cameraSize": 5.16345882415771,
+			"cameraTransform": "[X: (0.707107, 0.0, -0.707107), Y: (-0.349394, 0.869395, -0.349394), Z: (0.614755, 0.494118, 0.614755), O: (1.468035, 0.963823, 1.468035)]",
+			"fog": false,
+			"houseFootprintOutputPixels": 147.899963378906,
+			"internal": "(480, 300)",
+			"name": "valid-floor-motion-037",
+			"output": "(1440, 900)",
+			"pixelScale": 3,
+			"rawPixelHash": "8bf624b55ecc6458f3fdc5b6258c54a5b0fe30ae58a1111715d9f7a90c164c05",
+			"shadows": true,
+			"shutterClosed": false,
+			"sunDirection": "(0.916391, -0.384884, 0.109967)",
+			"treeInstanceRoots": [
+				"(-0.2, -0.045, -0.25)",
+				"(0.75, -0.045, -0.12)",
+				"(-0.25, -0.045, 0.75)"
+			],
+			"treeVariant": "asse"
+		},
+		{
+			"actor": "(0.44, 0.0, 0.251946)",
+			"actorTransform": "[X: (1.0, 0.0, 0.0), Y: (0.0, 1.0, 0.0), Z: (0.0, 0.0, 1.0), O: (0.44, 0.0, 0.251946)]",
+			"cameraSize": 5.16345882415771,
+			"cameraTransform": "[X: (0.707107, 0.0, -0.707107), Y: (-0.349394, 0.869395, -0.349394), Z: (0.614755, 0.494118, 0.614755), O: (1.468035, 0.963823, 1.468035)]",
+			"fog": false,
+			"houseFootprintOutputPixels": 147.899963378906,
+			"internal": "(480, 300)",
+			"name": "valid-floor-motion-038",
+			"output": "(1440, 900)",
+			"pixelScale": 3,
+			"rawPixelHash": "8bdcc9471357ab968824140f076ae7ebc92a72ed6717d3a022b33e08e8efcb52",
+			"shadows": true,
+			"shutterClosed": false,
+			"sunDirection": "(0.916391, -0.384884, 0.109967)",
+			"treeInstanceRoots": [
+				"(-0.2, -0.045, -0.25)",
+				"(0.75, -0.045, -0.12)",
+				"(-0.25, -0.045, 0.75)"
+			],
+			"treeVariant": "asse"
+		},
+		{
+			"actor": "(0.44, 0.0, 0.256613)",
+			"actorTransform": "[X: (1.0, 0.0, 0.0), Y: (0.0, 1.0, 0.0), Z: (0.0, 0.0, 1.0), O: (0.44, 0.0, 0.256613)]",
+			"cameraSize": 5.16345882415771,
+			"cameraTransform": "[X: (0.707107, 0.0, -0.707107), Y: (-0.349394, 0.869395, -0.349394), Z: (0.614755, 0.494118, 0.614755), O: (1.468035, 0.963823, 1.468035)]",
+			"fog": false,
+			"houseFootprintOutputPixels": 147.899963378906,
+			"internal": "(480, 300)",
+			"name": "valid-floor-motion-039",
+			"output": "(1440, 900)",
+			"pixelScale": 3,
+			"rawPixelHash": "b0b7926abbdf020266a9ff3e5603bd13e4369f7d133e809c00a2d1c028155e1a",
+			"shadows": true,
+			"shutterClosed": false,
+			"sunDirection": "(0.916391, -0.384884, 0.109967)",
+			"treeInstanceRoots": [
+				"(-0.2, -0.045, -0.25)",
+				"(0.75, -0.045, -0.12)",
+				"(-0.25, -0.045, 0.75)"
+			],
+			"treeVariant": "asse"
+		},
+		{
+			"actor": "(0.44, 0.0, 0.261279)",
+			"actorTransform": "[X: (1.0, 0.0, 0.0), Y: (0.0, 1.0, 0.0), Z: (0.0, 0.0, 1.0), O: (0.44, 0.0, 0.261279)]",
+			"cameraSize": 5.16345882415771,
+			"cameraTransform": "[X: (0.707107, 0.0, -0.707107), Y: (-0.349394, 0.869395, -0.349394), Z: (0.614755, 0.494118, 0.614755), O: (1.468035, 0.963823, 1.468035)]",
+			"fog": false,
+			"houseFootprintOutputPixels": 147.899963378906,
+			"internal": "(480, 300)",
+			"name": "valid-floor-motion-040",
+			"output": "(1440, 900)",
+			"pixelScale": 3,
+			"rawPixelHash": "8b002b1c39997b18af76e53a1baf3a5a3da0eaeadc6a31d0f0dca2c4cb8c2942",
+			"shadows": true,
+			"shutterClosed": false,
+			"sunDirection": "(0.916391, -0.384884, 0.109967)",
+			"treeInstanceRoots": [
+				"(-0.2, -0.045, -0.25)",
+				"(0.75, -0.045, -0.12)",
+				"(-0.25, -0.045, 0.75)"
+			],
+			"treeVariant": "asse"
+		},
+		{
+			"actor": "(0.44, 0.0, 0.265946)",
+			"actorTransform": "[X: (1.0, 0.0, 0.0), Y: (0.0, 1.0, 0.0), Z: (0.0, 0.0, 1.0), O: (0.44, 0.0, 0.265946)]",
+			"cameraSize": 5.16345882415771,
+			"cameraTransform": "[X: (0.707107, 0.0, -0.707107), Y: (-0.349394, 0.869395, -0.349394), Z: (0.614755, 0.494118, 0.614755), O: (1.468035, 0.963823, 1.468035)]",
+			"fog": false,
+			"houseFootprintOutputPixels": 147.899963378906,
+			"internal": "(480, 300)",
+			"name": "valid-floor-motion-041",
+			"output": "(1440, 900)",
+			"pixelScale": 3,
+			"rawPixelHash": "9e60a604a0a3ad76902cc0c18219450a39d5e245a008c2abdf63f3c15d763ab7",
+			"shadows": true,
+			"shutterClosed": false,
+			"sunDirection": "(0.916391, -0.384884, 0.109967)",
+			"treeInstanceRoots": [
+				"(-0.2, -0.045, -0.25)",
+				"(0.75, -0.045, -0.12)",
+				"(-0.25, -0.045, 0.75)"
+			],
+			"treeVariant": "asse"
+		},
+		{
+			"actor": "(0.44, 0.0, 0.270613)",
+			"actorTransform": "[X: (1.0, 0.0, 0.0), Y: (0.0, 1.0, 0.0), Z: (0.0, 0.0, 1.0), O: (0.44, 0.0, 0.270613)]",
+			"cameraSize": 5.16345882415771,
+			"cameraTransform": "[X: (0.707107, 0.0, -0.707107), Y: (-0.349394, 0.869395, -0.349394), Z: (0.614755, 0.494118, 0.614755), O: (1.468035, 0.963823, 1.468035)]",
+			"fog": false,
+			"houseFootprintOutputPixels": 147.899963378906,
+			"internal": "(480, 300)",
+			"name": "valid-floor-motion-042",
+			"output": "(1440, 900)",
+			"pixelScale": 3,
+			"rawPixelHash": "26870b8ac1cbcb158b10f5f4ecde8084cd3b59a30409338c78b4a6f50593f13a",
+			"shadows": true,
+			"shutterClosed": false,
+			"sunDirection": "(0.916391, -0.384884, 0.109967)",
+			"treeInstanceRoots": [
+				"(-0.2, -0.045, -0.25)",
+				"(0.75, -0.045, -0.12)",
+				"(-0.25, -0.045, 0.75)"
+			],
+			"treeVariant": "asse"
+		},
+		{
+			"actor": "(0.44, 0.0, 0.275279)",
+			"actorTransform": "[X: (1.0, 0.0, 0.0), Y: (0.0, 1.0, 0.0), Z: (0.0, 0.0, 1.0), O: (0.44, 0.0, 0.275279)]",
+			"cameraSize": 5.16345882415771,
+			"cameraTransform": "[X: (0.707107, 0.0, -0.707107), Y: (-0.349394, 0.869395, -0.349394), Z: (0.614755, 0.494118, 0.614755), O: (1.468035, 0.963823, 1.468035)]",
+			"fog": false,
+			"houseFootprintOutputPixels": 147.899963378906,
+			"internal": "(480, 300)",
+			"name": "valid-floor-motion-043",
+			"output": "(1440, 900)",
+			"pixelScale": 3,
+			"rawPixelHash": "b49151a8dbd48eafd7e59c1871dea400360cdc24a992838342496c62916f9e79",
+			"shadows": true,
+			"shutterClosed": false,
+			"sunDirection": "(0.916391, -0.384884, 0.109967)",
+			"treeInstanceRoots": [
+				"(-0.2, -0.045, -0.25)",
+				"(0.75, -0.045, -0.12)",
+				"(-0.25, -0.045, 0.75)"
+			],
+			"treeVariant": "asse"
+		},
+		{
+			"actor": "(0.44, 0.0, 0.279946)",
+			"actorTransform": "[X: (1.0, 0.0, 0.0), Y: (0.0, 1.0, 0.0), Z: (0.0, 0.0, 1.0), O: (0.44, 0.0, 0.279946)]",
+			"cameraSize": 5.16345882415771,
+			"cameraTransform": "[X: (0.707107, 0.0, -0.707107), Y: (-0.349394, 0.869395, -0.349394), Z: (0.614755, 0.494118, 0.614755), O: (1.468035, 0.963823, 1.468035)]",
+			"fog": false,
+			"houseFootprintOutputPixels": 147.899963378906,
+			"internal": "(480, 300)",
+			"name": "valid-floor-motion-044",
+			"output": "(1440, 900)",
+			"pixelScale": 3,
+			"rawPixelHash": "6b04f3602e788502531e2ce7c845f85173c7895a415dcb3c716eb73d0234e29f",
+			"shadows": true,
+			"shutterClosed": false,
+			"sunDirection": "(0.916391, -0.384884, 0.109967)",
+			"treeInstanceRoots": [
+				"(-0.2, -0.045, -0.25)",
+				"(0.75, -0.045, -0.12)",
+				"(-0.25, -0.045, 0.75)"
+			],
+			"treeVariant": "asse"
+		},
+		{
+			"actor": "(0.44, 0.0, 0.284613)",
+			"actorTransform": "[X: (1.0, 0.0, 0.0), Y: (0.0, 1.0, 0.0), Z: (0.0, 0.0, 1.0), O: (0.44, 0.0, 0.284613)]",
+			"cameraSize": 5.16345882415771,
+			"cameraTransform": "[X: (0.707107, 0.0, -0.707107), Y: (-0.349394, 0.869395, -0.349394), Z: (0.614755, 0.494118, 0.614755), O: (1.468035, 0.963823, 1.468035)]",
+			"fog": false,
+			"houseFootprintOutputPixels": 147.899963378906,
+			"internal": "(480, 300)",
+			"name": "valid-floor-motion-045",
+			"output": "(1440, 900)",
+			"pixelScale": 3,
+			"rawPixelHash": "1cdda4419ee72e5f16ff1b718a5702cbae985a483a440b6a96f16ecaff347b99",
+			"shadows": true,
+			"shutterClosed": false,
+			"sunDirection": "(0.916391, -0.384884, 0.109967)",
+			"treeInstanceRoots": [
+				"(-0.2, -0.045, -0.25)",
+				"(0.75, -0.045, -0.12)",
+				"(-0.25, -0.045, 0.75)"
+			],
+			"treeVariant": "asse"
+		},
+		{
+			"actor": "(0.44, 0.0, 0.289279)",
+			"actorTransform": "[X: (1.0, 0.0, 0.0), Y: (0.0, 1.0, 0.0), Z: (0.0, 0.0, 1.0), O: (0.44, 0.0, 0.289279)]",
+			"cameraSize": 5.16345882415771,
+			"cameraTransform": "[X: (0.707107, 0.0, -0.707107), Y: (-0.349394, 0.869395, -0.349394), Z: (0.614755, 0.494118, 0.614755), O: (1.468035, 0.963823, 1.468035)]",
+			"fog": false,
+			"houseFootprintOutputPixels": 147.899963378906,
+			"internal": "(480, 300)",
+			"name": "valid-floor-motion-046",
+			"output": "(1440, 900)",
+			"pixelScale": 3,
+			"rawPixelHash": "170241e20d98576104657b83e071cfd3e74fa2ad9b0ef52603da532c689aa940",
+			"shadows": true,
+			"shutterClosed": false,
+			"sunDirection": "(0.916391, -0.384884, 0.109967)",
+			"treeInstanceRoots": [
+				"(-0.2, -0.045, -0.25)",
+				"(0.75, -0.045, -0.12)",
+				"(-0.25, -0.045, 0.75)"
+			],
+			"treeVariant": "asse"
+		},
+		{
+			"actor": "(0.44, 0.0, 0.293946)",
+			"actorTransform": "[X: (1.0, 0.0, 0.0), Y: (0.0, 1.0, 0.0), Z: (0.0, 0.0, 1.0), O: (0.44, 0.0, 0.293946)]",
+			"cameraSize": 5.16345882415771,
+			"cameraTransform": "[X: (0.707107, 0.0, -0.707107), Y: (-0.349394, 0.869395, -0.349394), Z: (0.614755, 0.494118, 0.614755), O: (1.468035, 0.963823, 1.468035)]",
+			"fog": false,
+			"houseFootprintOutputPixels": 147.899963378906,
+			"internal": "(480, 300)",
+			"name": "valid-floor-motion-047",
+			"output": "(1440, 900)",
+			"pixelScale": 3,
+			"rawPixelHash": "a19d53d00a6452fc7fede5e490bac3a77e7f45365c5c004da2bf447451e6a6a0",
+			"shadows": true,
+			"shutterClosed": false,
+			"sunDirection": "(0.916391, -0.384884, 0.109967)",
+			"treeInstanceRoots": [
+				"(-0.2, -0.045, -0.25)",
+				"(0.75, -0.045, -0.12)",
+				"(-0.25, -0.045, 0.75)"
+			],
+			"treeVariant": "asse"
+		},
+		{
+			"actor": "(0.44, 0.0, 0.298613)",
+			"actorTransform": "[X: (1.0, 0.0, 0.0), Y: (0.0, 1.0, 0.0), Z: (0.0, 0.0, 1.0), O: (0.44, 0.0, 0.298613)]",
+			"cameraSize": 5.16345882415771,
+			"cameraTransform": "[X: (0.707107, 0.0, -0.707107), Y: (-0.349394, 0.869395, -0.349394), Z: (0.614755, 0.494118, 0.614755), O: (1.468035, 0.963823, 1.468035)]",
+			"fog": false,
+			"houseFootprintOutputPixels": 147.899963378906,
+			"internal": "(480, 300)",
+			"name": "valid-floor-motion-048",
+			"output": "(1440, 900)",
+			"pixelScale": 3,
+			"rawPixelHash": "62c5e43fa66a6c37e5548fc9ad53b7715d984967df7a175dcf879b0cb5220e8b",
+			"shadows": true,
+			"shutterClosed": false,
+			"sunDirection": "(0.916391, -0.384884, 0.109967)",
+			"treeInstanceRoots": [
+				"(-0.2, -0.045, -0.25)",
+				"(0.75, -0.045, -0.12)",
+				"(-0.25, -0.045, 0.75)"
+			],
+			"treeVariant": "asse"
+		},
+		{
+			"actor": "(0.44, 0.0, 0.30328)",
+			"actorTransform": "[X: (1.0, 0.0, 0.0), Y: (0.0, 1.0, 0.0), Z: (0.0, 0.0, 1.0), O: (0.44, 0.0, 0.30328)]",
+			"cameraSize": 5.16345882415771,
+			"cameraTransform": "[X: (0.707107, 0.0, -0.707107), Y: (-0.349394, 0.869395, -0.349394), Z: (0.614755, 0.494118, 0.614755), O: (1.468035, 0.963823, 1.468035)]",
+			"fog": false,
+			"houseFootprintOutputPixels": 147.899963378906,
+			"internal": "(480, 300)",
+			"name": "valid-floor-motion-049",
+			"output": "(1440, 900)",
+			"pixelScale": 3,
+			"rawPixelHash": "4ee9c66edd4a173caacc43cd0f6694b6756a6dd7117b05c281e20e8f2d319d45",
+			"shadows": true,
+			"shutterClosed": false,
+			"sunDirection": "(0.916391, -0.384884, 0.109967)",
+			"treeInstanceRoots": [
+				"(-0.2, -0.045, -0.25)",
+				"(0.75, -0.045, -0.12)",
+				"(-0.25, -0.045, 0.75)"
+			],
+			"treeVariant": "asse"
+		},
+		{
+			"actor": "(0.44, 0.0, 0.307946)",
+			"actorTransform": "[X: (1.0, 0.0, 0.0), Y: (0.0, 1.0, 0.0), Z: (0.0, 0.0, 1.0), O: (0.44, 0.0, 0.307946)]",
+			"cameraSize": 5.16345882415771,
+			"cameraTransform": "[X: (0.707107, 0.0, -0.707107), Y: (-0.349394, 0.869395, -0.349394), Z: (0.614755, 0.494118, 0.614755), O: (1.468035, 0.963823, 1.468035)]",
+			"fog": false,
+			"houseFootprintOutputPixels": 147.899963378906,
+			"internal": "(480, 300)",
+			"name": "valid-floor-motion-050",
+			"output": "(1440, 900)",
+			"pixelScale": 3,
+			"rawPixelHash": "74e474314ac839341da95ca579deffbb3a70de9d23efaab6fdeb1c4ff3b93614",
+			"shadows": true,
+			"shutterClosed": false,
+			"sunDirection": "(0.916391, -0.384884, 0.109967)",
+			"treeInstanceRoots": [
+				"(-0.2, -0.045, -0.25)",
+				"(0.75, -0.045, -0.12)",
+				"(-0.25, -0.045, 0.75)"
+			],
+			"treeVariant": "asse"
+		},
+		{
+			"actor": "(0.44, 0.0, 0.312613)",
+			"actorTransform": "[X: (1.0, 0.0, 0.0), Y: (0.0, 1.0, 0.0), Z: (0.0, 0.0, 1.0), O: (0.44, 0.0, 0.312613)]",
+			"cameraSize": 5.16345882415771,
+			"cameraTransform": "[X: (0.707107, 0.0, -0.707107), Y: (-0.349394, 0.869395, -0.349394), Z: (0.614755, 0.494118, 0.614755), O: (1.468035, 0.963823, 1.468035)]",
+			"fog": false,
+			"houseFootprintOutputPixels": 147.899963378906,
+			"internal": "(480, 300)",
+			"name": "valid-floor-motion-051",
+			"output": "(1440, 900)",
+			"pixelScale": 3,
+			"rawPixelHash": "3492ea7ef350fb4ea467fad359e1ae34efb95625e806e2cb55073e5149d8f981",
+			"shadows": true,
+			"shutterClosed": false,
+			"sunDirection": "(0.916391, -0.384884, 0.109967)",
+			"treeInstanceRoots": [
+				"(-0.2, -0.045, -0.25)",
+				"(0.75, -0.045, -0.12)",
+				"(-0.25, -0.045, 0.75)"
+			],
+			"treeVariant": "asse"
+		},
+		{
+			"actor": "(0.44, 0.0, 0.317279)",
+			"actorTransform": "[X: (1.0, 0.0, 0.0), Y: (0.0, 1.0, 0.0), Z: (0.0, 0.0, 1.0), O: (0.44, 0.0, 0.317279)]",
+			"cameraSize": 5.16345882415771,
+			"cameraTransform": "[X: (0.707107, 0.0, -0.707107), Y: (-0.349394, 0.869395, -0.349394), Z: (0.614755, 0.494118, 0.614755), O: (1.468035, 0.963823, 1.468035)]",
+			"fog": false,
+			"houseFootprintOutputPixels": 147.899963378906,
+			"internal": "(480, 300)",
+			"name": "valid-floor-motion-052",
+			"output": "(1440, 900)",
+			"pixelScale": 3,
+			"rawPixelHash": "3420cbce2d60187fd49a706134c48c1245d6cc689b3098aee76abf714333dbb3",
+			"shadows": true,
+			"shutterClosed": false,
+			"sunDirection": "(0.916391, -0.384884, 0.109967)",
+			"treeInstanceRoots": [
+				"(-0.2, -0.045, -0.25)",
+				"(0.75, -0.045, -0.12)",
+				"(-0.25, -0.045, 0.75)"
+			],
+			"treeVariant": "asse"
+		},
+		{
+			"actor": "(0.44, 0.0, 0.321946)",
+			"actorTransform": "[X: (1.0, 0.0, 0.0), Y: (0.0, 1.0, 0.0), Z: (0.0, 0.0, 1.0), O: (0.44, 0.0, 0.321946)]",
+			"cameraSize": 5.16345882415771,
+			"cameraTransform": "[X: (0.707107, 0.0, -0.707107), Y: (-0.349394, 0.869395, -0.349394), Z: (0.614755, 0.494118, 0.614755), O: (1.468035, 0.963823, 1.468035)]",
+			"fog": false,
+			"houseFootprintOutputPixels": 147.899963378906,
+			"internal": "(480, 300)",
+			"name": "valid-floor-motion-053",
+			"output": "(1440, 900)",
+			"pixelScale": 3,
+			"rawPixelHash": "d1c779409c83f9d4cb4ba34c2937e73bdea315399a9b5e5159466d87fb74bf4e",
+			"shadows": true,
+			"shutterClosed": false,
+			"sunDirection": "(0.916391, -0.384884, 0.109967)",
+			"treeInstanceRoots": [
+				"(-0.2, -0.045, -0.25)",
+				"(0.75, -0.045, -0.12)",
+				"(-0.25, -0.045, 0.75)"
+			],
+			"treeVariant": "asse"
+		},
+		{
+			"actor": "(0.44, 0.0, 0.326613)",
+			"actorTransform": "[X: (1.0, 0.0, 0.0), Y: (0.0, 1.0, 0.0), Z: (0.0, 0.0, 1.0), O: (0.44, 0.0, 0.326613)]",
+			"cameraSize": 5.16345882415771,
+			"cameraTransform": "[X: (0.707107, 0.0, -0.707107), Y: (-0.349394, 0.869395, -0.349394), Z: (0.614755, 0.494118, 0.614755), O: (1.468035, 0.963823, 1.468035)]",
+			"fog": false,
+			"houseFootprintOutputPixels": 147.899963378906,
+			"internal": "(480, 300)",
+			"name": "valid-floor-motion-054",
+			"output": "(1440, 900)",
+			"pixelScale": 3,
+			"rawPixelHash": "8021197b88ab47d1c0c5f25aa18aca202d56fa7ca1f4eb1d2e3a183bd3a465f9",
+			"shadows": true,
+			"shutterClosed": false,
+			"sunDirection": "(0.916391, -0.384884, 0.109967)",
+			"treeInstanceRoots": [
+				"(-0.2, -0.045, -0.25)",
+				"(0.75, -0.045, -0.12)",
+				"(-0.25, -0.045, 0.75)"
+			],
+			"treeVariant": "asse"
+		},
+		{
+			"actor": "(0.44, 0.0, 0.33128)",
+			"actorTransform": "[X: (1.0, 0.0, 0.0), Y: (0.0, 1.0, 0.0), Z: (0.0, 0.0, 1.0), O: (0.44, 0.0, 0.33128)]",
+			"cameraSize": 5.16345882415771,
+			"cameraTransform": "[X: (0.707107, 0.0, -0.707107), Y: (-0.349394, 0.869395, -0.349394), Z: (0.614755, 0.494118, 0.614755), O: (1.468035, 0.963823, 1.468035)]",
+			"fog": false,
+			"houseFootprintOutputPixels": 147.899963378906,
+			"internal": "(480, 300)",
+			"name": "valid-floor-motion-055",
+			"output": "(1440, 900)",
+			"pixelScale": 3,
+			"rawPixelHash": "628ec370daff9226c3b96a1d22053f789e9acee7cf806dba8d3d87d101d961f2",
+			"shadows": true,
+			"shutterClosed": false,
+			"sunDirection": "(0.916391, -0.384884, 0.109967)",
+			"treeInstanceRoots": [
+				"(-0.2, -0.045, -0.25)",
+				"(0.75, -0.045, -0.12)",
+				"(-0.25, -0.045, 0.75)"
+			],
+			"treeVariant": "asse"
+		},
+		{
+			"actor": "(0.44, 0.0, 0.335946)",
+			"actorTransform": "[X: (1.0, 0.0, 0.0), Y: (0.0, 1.0, 0.0), Z: (0.0, 0.0, 1.0), O: (0.44, 0.0, 0.335946)]",
+			"cameraSize": 5.16345882415771,
+			"cameraTransform": "[X: (0.707107, 0.0, -0.707107), Y: (-0.349394, 0.869395, -0.349394), Z: (0.614755, 0.494118, 0.614755), O: (1.468035, 0.963823, 1.468035)]",
+			"fog": false,
+			"houseFootprintOutputPixels": 147.899963378906,
+			"internal": "(480, 300)",
+			"name": "valid-floor-motion-056",
+			"output": "(1440, 900)",
+			"pixelScale": 3,
+			"rawPixelHash": "567da85ebf1e1944d7cb6a6b84603e1baca1b71ff51cf631b09b9180f4a94729",
+			"shadows": true,
+			"shutterClosed": false,
+			"sunDirection": "(0.916391, -0.384884, 0.109967)",
+			"treeInstanceRoots": [
+				"(-0.2, -0.045, -0.25)",
+				"(0.75, -0.045, -0.12)",
+				"(-0.25, -0.045, 0.75)"
+			],
+			"treeVariant": "asse"
+		},
+		{
+			"actor": "(0.44, 0.0, 0.340613)",
+			"actorTransform": "[X: (1.0, 0.0, 0.0), Y: (0.0, 1.0, 0.0), Z: (0.0, 0.0, 1.0), O: (0.44, 0.0, 0.340613)]",
+			"cameraSize": 5.16345882415771,
+			"cameraTransform": "[X: (0.707107, 0.0, -0.707107), Y: (-0.349394, 0.869395, -0.349394), Z: (0.614755, 0.494118, 0.614755), O: (1.468035, 0.963823, 1.468035)]",
+			"fog": false,
+			"houseFootprintOutputPixels": 147.899963378906,
+			"internal": "(480, 300)",
+			"name": "valid-floor-motion-057",
+			"output": "(1440, 900)",
+			"pixelScale": 3,
+			"rawPixelHash": "4094941b8806502acc4411e382e9f545539cc43921731d2818dae24365fdcceb",
+			"shadows": true,
+			"shutterClosed": false,
+			"sunDirection": "(0.916391, -0.384884, 0.109967)",
+			"treeInstanceRoots": [
+				"(-0.2, -0.045, -0.25)",
+				"(0.75, -0.045, -0.12)",
+				"(-0.25, -0.045, 0.75)"
+			],
+			"treeVariant": "asse"
+		},
+		{
+			"actor": "(0.44, 0.0, 0.345279)",
+			"actorTransform": "[X: (1.0, 0.0, 0.0), Y: (0.0, 1.0, 0.0), Z: (0.0, 0.0, 1.0), O: (0.44, 0.0, 0.345279)]",
+			"cameraSize": 5.16345882415771,
+			"cameraTransform": "[X: (0.707107, 0.0, -0.707107), Y: (-0.349394, 0.869395, -0.349394), Z: (0.614755, 0.494118, 0.614755), O: (1.468035, 0.963823, 1.468035)]",
+			"fog": false,
+			"houseFootprintOutputPixels": 147.899963378906,
+			"internal": "(480, 300)",
+			"name": "valid-floor-motion-058",
+			"output": "(1440, 900)",
+			"pixelScale": 3,
+			"rawPixelHash": "fe70321336dc9d26224182578f43f8e1349ce9798bebf9a1a3f93ad546521423",
+			"shadows": true,
+			"shutterClosed": false,
+			"sunDirection": "(0.916391, -0.384884, 0.109967)",
+			"treeInstanceRoots": [
+				"(-0.2, -0.045, -0.25)",
+				"(0.75, -0.045, -0.12)",
+				"(-0.25, -0.045, 0.75)"
+			],
+			"treeVariant": "asse"
+		},
+		{
+			"actor": "(0.44, 0.0, 0.349946)",
+			"actorTransform": "[X: (1.0, 0.0, 0.0), Y: (0.0, 1.0, 0.0), Z: (0.0, 0.0, 1.0), O: (0.44, 0.0, 0.349946)]",
+			"cameraSize": 5.16345882415771,
+			"cameraTransform": "[X: (0.707107, 0.0, -0.707107), Y: (-0.349394, 0.869395, -0.349394), Z: (0.614755, 0.494118, 0.614755), O: (1.468035, 0.963823, 1.468035)]",
+			"fog": false,
+			"houseFootprintOutputPixels": 147.899963378906,
+			"internal": "(480, 300)",
+			"name": "valid-floor-motion-059",
+			"output": "(1440, 900)",
+			"pixelScale": 3,
+			"rawPixelHash": "03babc5d2d2e5965696c2320e779e50837182769ff7d0f9e5431b9dbcb8ed062",
+			"shadows": true,
+			"shutterClosed": false,
+			"sunDirection": "(0.916391, -0.384884, 0.109967)",
+			"treeInstanceRoots": [
+				"(-0.2, -0.045, -0.25)",
+				"(0.75, -0.045, -0.12)",
+				"(-0.25, -0.045, 0.75)"
+			],
+			"treeVariant": "asse"
+		},
+		{
+			"actor": "(0.44, 0.0, 0.354613)",
+			"actorTransform": "[X: (1.0, 0.0, 0.0), Y: (0.0, 1.0, 0.0), Z: (0.0, 0.0, 1.0), O: (0.44, 0.0, 0.354613)]",
+			"cameraSize": 5.16345882415771,
+			"cameraTransform": "[X: (0.707107, 0.0, -0.707107), Y: (-0.349394, 0.869395, -0.349394), Z: (0.614755, 0.494118, 0.614755), O: (1.468035, 0.963823, 1.468035)]",
+			"fog": false,
+			"houseFootprintOutputPixels": 147.899963378906,
+			"internal": "(480, 300)",
+			"name": "valid-floor-motion-060",
+			"output": "(1440, 900)",
+			"pixelScale": 3,
+			"rawPixelHash": "0ba6a0d0726cfe05ab3c8cc9458e5b3fb54e3101dc90841a4e5e7bf97cb56f16",
+			"shadows": true,
+			"shutterClosed": false,
+			"sunDirection": "(0.916391, -0.384884, 0.109967)",
+			"treeInstanceRoots": [
+				"(-0.2, -0.045, -0.25)",
+				"(0.75, -0.045, -0.12)",
+				"(-0.25, -0.045, 0.75)"
+			],
+			"treeVariant": "asse"
+		},
+		{
+			"actor": "(0.44, 0.0, 0.35928)",
+			"actorTransform": "[X: (1.0, 0.0, 0.0), Y: (0.0, 1.0, 0.0), Z: (0.0, 0.0, 1.0), O: (0.44, 0.0, 0.35928)]",
+			"cameraSize": 5.16345882415771,
+			"cameraTransform": "[X: (0.707107, 0.0, -0.707107), Y: (-0.349394, 0.869395, -0.349394), Z: (0.614755, 0.494118, 0.614755), O: (1.468035, 0.963823, 1.468035)]",
+			"fog": false,
+			"houseFootprintOutputPixels": 147.899963378906,
+			"internal": "(480, 300)",
+			"name": "valid-floor-motion-061",
+			"output": "(1440, 900)",
+			"pixelScale": 3,
+			"rawPixelHash": "508acefb9e98c9bd908f871f6f36772514656fe1e203e0c0752ce61a9b2c9014",
+			"shadows": true,
+			"shutterClosed": false,
+			"sunDirection": "(0.916391, -0.384884, 0.109967)",
+			"treeInstanceRoots": [
+				"(-0.2, -0.045, -0.25)",
+				"(0.75, -0.045, -0.12)",
+				"(-0.25, -0.045, 0.75)"
+			],
+			"treeVariant": "asse"
+		},
+		{
+			"actor": "(0.44, 0.0, 0.36)",
+			"actorTransform": "[X: (1.0, 0.0, 0.0), Y: (0.0, 1.0, 0.0), Z: (0.0, 0.0, 1.0), O: (0.44, 0.0, 0.36)]",
+			"cameraSize": 5.16345882415771,
+			"cameraTransform": "[X: (0.707107, 0.0, -0.707107), Y: (-0.349394, 0.869395, -0.349394), Z: (0.614755, 0.494118, 0.614755), O: (1.468035, 0.963823, 1.468035)]",
+			"fog": false,
+			"houseFootprintOutputPixels": 147.899963378906,
+			"internal": "(480, 300)",
+			"name": "valid-floor-motion-062",
+			"output": "(1440, 900)",
+			"pixelScale": 3,
+			"rawPixelHash": "4b22aa0308147e5488ae1d522932e24579693d312a5680550dde70f66fa58ab3",
+			"shadows": true,
+			"shutterClosed": false,
+			"sunDirection": "(0.916391, -0.384884, 0.109967)",
+			"treeInstanceRoots": [
+				"(-0.2, -0.045, -0.25)",
+				"(0.75, -0.045, -0.12)",
+				"(-0.25, -0.045, 0.75)"
+			],
+			"treeVariant": "asse"
+		},
+		{
+			"actor": "(0.44, 0.0, 0.36)",
+			"actorTransform": "[X: (1.0, 0.0, 0.0), Y: (0.0, 1.0, 0.0), Z: (0.0, 0.0, 1.0), O: (0.44, 0.0, 0.36)]",
+			"cameraSize": 0.600000023841858,
+			"cameraTransform": "[X: (0.707107, 0.0, -0.707107), Y: (-0.349394, 0.869395, -0.349394), Z: (0.614755, 0.494118, 0.614755), O: (0.968035, 1.053823, 0.918035)]",
+			"fog": false,
+			"houseFootprintOutputPixels": 1272.79220581055,
+			"internal": "(480, 300)",
+			"name": "tree-angle-0",
+			"output": "(1440, 900)",
+			"pixelScale": 3,
+			"rawPixelHash": "c5b2d324abed56a118ffa6078acd05f040eac711ca3fcab6d1fb474f5cc2e024",
+			"shadows": true,
+			"shutterClosed": false,
+			"sunDirection": "(0.916391, -0.384884, 0.109967)",
+			"treeInstanceRoots": [
+				"(-0.2, -0.045, -0.25)",
+				"(0.75, -0.045, -0.12)",
+				"(-0.25, -0.045, 0.75)"
+			],
+			"treeVariant": "asse"
+		},
+		{
+			"actor": "(0.44, 0.0, 0.36)",
+			"actorTransform": "[X: (1.0, 0.0, 0.0), Y: (0.0, 1.0, 0.0), Z: (0.0, 0.0, 1.0), O: (0.44, 0.0, 0.36)]",
+			"cameraSize": 0.600000023841858,
+			"cameraTransform": "[X: (-0.0, 0.0, -1.0), Y: (-0.494118, 0.869395, 0.0), Z: (0.869395, 0.494118, -0.0), O: (1.451851, 1.053823, -0.25)]",
+			"fog": false,
+			"houseFootprintOutputPixels": 899.999908447266,
+			"internal": "(480, 300)",
+			"name": "tree-angle-1",
+			"output": "(1440, 900)",
+			"pixelScale": 3,
+			"rawPixelHash": "92b5860872700c8d9d9c7c4b5f5b69dbb2999c4b7891540af2d15fdaecacd5b7",
+			"shadows": true,
+			"shutterClosed": false,
+			"sunDirection": "(0.916391, -0.384884, 0.109967)",
+			"treeInstanceRoots": [
+				"(-0.2, -0.045, -0.25)",
+				"(0.75, -0.045, -0.12)",
+				"(-0.25, -0.045, 0.75)"
+			],
+			"treeVariant": "asse"
+		},
+		{
+			"actor": "(0.44, 0.0, 0.36)",
+			"actorTransform": "[X: (1.0, 0.0, 0.0), Y: (0.0, 1.0, 0.0), Z: (0.0, 0.0, 1.0), O: (0.44, 0.0, 0.36)]",
+			"cameraSize": 0.600000023841858,
+			"cameraTransform": "[X: (-0.707107, 0.0, -0.707107), Y: (-0.349394, 0.869395, 0.349394), Z: (0.614755, 0.494118, -0.614755), O: (0.968035, 1.053823, -1.418035)]",
+			"fog": false,
+			"houseFootprintOutputPixels": 0.0000457763671875,
+			"internal": "(480, 300)",
+			"name": "tree-angle-2",
+			"output": "(1440, 900)",
+			"pixelScale": 3,
+			"rawPixelHash": "2fa7d5734dc30285a6024f037ba29bf9db8666584f2930fc1400ce4ba8d14d36",
+			"shadows": true,
+			"shutterClosed": false,
+			"sunDirection": "(0.916391, -0.384884, 0.109967)",
+			"treeInstanceRoots": [
+				"(-0.2, -0.045, -0.25)",
+				"(0.75, -0.045, -0.12)",
+				"(-0.25, -0.045, 0.75)"
+			],
+			"treeVariant": "asse"
+		},
+		{
+			"actor": "(0.44, 0.0, 0.36)",
+			"actorTransform": "[X: (1.0, 0.0, 0.0), Y: (0.0, 1.0, 0.0), Z: (0.0, 0.0, 1.0), O: (0.44, 0.0, 0.36)]",
+			"cameraSize": 0.600000023841858,
+			"cameraTransform": "[X: (-1.0, 0.0, 0.0), Y: (0.0, 0.869395, 0.494118), Z: (-0.0, 0.494118, -0.869395), O: (-0.2, 1.053823, -1.901851)]",
+			"fog": false,
+			"houseFootprintOutputPixels": 900.000091552734,
+			"internal": "(480, 300)",
+			"name": "tree-angle-3",
+			"output": "(1440, 900)",
+			"pixelScale": 3,
+			"rawPixelHash": "a932157c1c3ae5486fafd022bc0af08a50fe8d922e1d1c7635e56922d40c4185",
+			"shadows": true,
+			"shutterClosed": false,
+			"sunDirection": "(0.916391, -0.384884, 0.109967)",
+			"treeInstanceRoots": [
+				"(-0.2, -0.045, -0.25)",
+				"(0.75, -0.045, -0.12)",
+				"(-0.25, -0.045, 0.75)"
+			],
+			"treeVariant": "asse"
+		},
+		{
+			"actor": "(0.44, 0.0, 0.36)",
+			"actorTransform": "[X: (1.0, 0.0, 0.0), Y: (0.0, 1.0, 0.0), Z: (0.0, 0.0, 1.0), O: (0.44, 0.0, 0.36)]",
+			"cameraSize": 0.600000023841858,
+			"cameraTransform": "[X: (-0.707107, 0.0, 0.707107), Y: (0.349394, 0.869395, 0.349394), Z: (-0.614755, 0.494118, -0.614755), O: (-1.368035, 1.053823, -1.418035)]",
+			"fog": false,
+			"houseFootprintOutputPixels": 1272.7922744751,
+			"internal": "(480, 300)",
+			"name": "tree-angle-4",
+			"output": "(1440, 900)",
+			"pixelScale": 3,
+			"rawPixelHash": "863314a3f557691fe218443bd4734e8360dc8d5ea467414432f2e979572099f3",
+			"shadows": true,
+			"shutterClosed": false,
+			"sunDirection": "(0.916391, -0.384884, 0.109967)",
+			"treeInstanceRoots": [
+				"(-0.2, -0.045, -0.25)",
+				"(0.75, -0.045, -0.12)",
+				"(-0.25, -0.045, 0.75)"
+			],
+			"treeVariant": "asse"
+		},
+		{
+			"actor": "(0.44, 0.0, 0.36)",
+			"actorTransform": "[X: (1.0, 0.0, 0.0), Y: (0.0, 1.0, 0.0), Z: (0.0, 0.0, 1.0), O: (0.44, 0.0, 0.36)]",
+			"cameraSize": 0.600000023841858,
+			"cameraTransform": "[X: (-0.0, 0.0, 1.0), Y: (0.494118, 0.869395, 0.0), Z: (-0.869395, 0.494118, -0.0), O: (-1.851851, 1.053823, -0.25)]",
+			"fog": false,
+			"houseFootprintOutputPixels": 900.000183105469,
+			"internal": "(480, 300)",
+			"name": "tree-angle-5",
+			"output": "(1440, 900)",
+			"pixelScale": 3,
+			"rawPixelHash": "bb26bd040a3d61f0833622ed84cbc08d59c98322ccb07d349288920b271ebf67",
+			"shadows": true,
+			"shutterClosed": false,
+			"sunDirection": "(0.916391, -0.384884, 0.109967)",
+			"treeInstanceRoots": [
+				"(-0.2, -0.045, -0.25)",
+				"(0.75, -0.045, -0.12)",
+				"(-0.25, -0.045, 0.75)"
+			],
+			"treeVariant": "asse"
+		},
+		{
+			"actor": "(0.44, 0.0, 0.36)",
+			"actorTransform": "[X: (1.0, 0.0, 0.0), Y: (0.0, 1.0, 0.0), Z: (0.0, 0.0, 1.0), O: (0.44, 0.0, 0.36)]",
+			"cameraSize": 0.600000023841858,
+			"cameraTransform": "[X: (0.707107, 0.0, 0.707107), Y: (0.349394, 0.869395, -0.349394), Z: (-0.614755, 0.494118, 0.614755), O: (-1.368035, 1.053823, 0.918035)]",
+			"fog": false,
+			"houseFootprintOutputPixels": 0.0,
+			"internal": "(480, 300)",
+			"name": "tree-angle-6",
+			"output": "(1440, 900)",
+			"pixelScale": 3,
+			"rawPixelHash": "afbc6454280ab01491fa611192eb9462438d4f98a70247bf95fa154a4903aa5b",
+			"shadows": true,
+			"shutterClosed": false,
+			"sunDirection": "(0.916391, -0.384884, 0.109967)",
+			"treeInstanceRoots": [
+				"(-0.2, -0.045, -0.25)",
+				"(0.75, -0.045, -0.12)",
+				"(-0.25, -0.045, 0.75)"
+			],
+			"treeVariant": "asse"
+		},
+		{
+			"actor": "(0.44, 0.0, 0.36)",
+			"actorTransform": "[X: (1.0, 0.0, 0.0), Y: (0.0, 1.0, 0.0), Z: (0.0, 0.0, 1.0), O: (0.44, 0.0, 0.36)]",
+			"cameraSize": 0.600000023841858,
+			"cameraTransform": "[X: (1.0, 0.0, 0.0), Y: (0.0, 0.869395, -0.494118), Z: (-0.0, 0.494118, 0.869395), O: (-0.2, 1.053823, 1.40185)]",
+			"fog": false,
+			"houseFootprintOutputPixels": 899.999816894531,
+			"internal": "(480, 300)",
+			"name": "tree-angle-7",
+			"output": "(1440, 900)",
+			"pixelScale": 3,
+			"rawPixelHash": "6015410994e86b0378f1f3d41a9ec05b3a729fbed2aca2a5c4d51374d4d65848",
+			"shadows": true,
+			"shutterClosed": false,
+			"sunDirection": "(0.916391, -0.384884, 0.109967)",
+			"treeInstanceRoots": [
+				"(-0.2, -0.045, -0.25)",
+				"(0.75, -0.045, -0.12)",
+				"(-0.25, -0.045, 0.75)"
+			],
+			"treeVariant": "asse"
+		}
+	],
+	"engine": {
+		"build": "official",
+		"hash": "ed1daf0bf001b61586d9930840f2f1394092c079",
+		"hex": 263938,
+		"major": 4,
+		"minor": 7,
+		"patch": 2,
+		"status": "stable",
+		"string": "4.7.2-stable (official)",
+		"timestamp": 0
+	},
+	"failures": [],
+	"importMemory": {
+		"after": {
+			"buffersBytes": 8322180,
+			"engineTrackedBytes": 112055616,
+			"texturesBytes": 96321536
+		},
+		"before": {
+			"buffersBytes": 8293548,
+			"engineTrackedBytes": 112026944,
+			"texturesBytes": 96321536
+		},
+		"scope": "Engine counters before/after one shared import and three instances; includes engine instance bookkeeping, not exact driver residency or device-wide VRAM. Asset resources remain resident in both timed arms."
+	},
+	"matchedPairs": [
+		{
+			"name": "close-shadows-only",
+			"samePixels": false,
+			"state": "{\"actor\":\"[X: (1.0, 0.0, 0.0), Y: (0.0, 1.0, 0.0), Z: (0.0, 0.0, 1.0), O: (0.44, 0.0, 0.32)]\",\"camera\":\"[X: (0.707107, 0.0, -0.707107), Y: (-0.349394, 0.869395, -0.349394), Z: (0.614755, 0.494118, 0.614755), O: (1.468035, 0.963823, 1.468035)]\",\"fog\":false,\"house\":true,\"shadows\":true,\"size\":1.01999998092651,\"sun\":\"[X: (-0.119145, 0.0, 0.992877), Y: (0.382142, 0.922965, 0.045857), Z: (-0.916391, 0.384884, -0.109967), O: (0.0, 0.0, 0.0)]\",\"sunEnergy\":2.09999990463257}"
+		},
+		{
+			"name": "close-current-fog",
+			"samePixels": false,
+			"state": "{\"actor\":\"[X: (1.0, 0.0, 0.0), Y: (0.0, 1.0, 0.0), Z: (0.0, 0.0, 1.0), O: (0.44, 0.0, 0.32)]\",\"camera\":\"[X: (0.707107, 0.0, -0.707107), Y: (-0.349394, 0.869395, -0.349394), Z: (0.614755, 0.494118, 0.614755), O: (1.468035, 0.963823, 1.468035)]\",\"fog\":true,\"house\":true,\"shadows\":true,\"size\":1.01999998092651,\"sun\":\"[X: (-0.119145, 0.0, 0.992877), Y: (0.382142, 0.922965, 0.045857), Z: (-0.916391, 0.384884, -0.109967), O: (0.0, 0.0, 0.0)]\",\"sunEnergy\":2.09999990463257}"
+		},
+		{
+			"name": "gameplay-shadows-only",
+			"samePixels": false,
+			"state": "{\"actor\":\"[X: (1.0, 0.0, 0.0), Y: (0.0, 1.0, 0.0), Z: (0.0, 0.0, 1.0), O: (0.44, 0.0, 0.32)]\",\"camera\":\"[X: (0.707107, 0.0, -0.707107), Y: (-0.349394, 0.869395, -0.349394), Z: (0.614755, 0.494118, 0.614755), O: (1.468035, 0.963823, 1.468035)]\",\"fog\":false,\"house\":true,\"shadows\":true,\"size\":5.16345882415771,\"sun\":\"[X: (-0.119145, 0.0, 0.992877), Y: (0.382142, 0.922965, 0.045857), Z: (-0.916391, 0.384884, -0.109967), O: (0.0, 0.0, 0.0)]\",\"sunEnergy\":2.09999990463257}"
+		}
+	],
+	"metadata": {
+		"animation": false,
+		"assetId": "tree-small-prototype-01",
+		"author": "Asse (AI)",
+		"axes": "X/Z ground, +Y up",
+		"bounds": {
+			"max": [
+				0.143442124,
+				0.379999995,
+				0.128417566
+			],
+			"min": [
+				-0.118244074,
+				0.0,
+				-0.137444243
+			],
+			"size": [
+				0.261686198,
+				0.379999995,
+				0.265861809
+			]
+		},
+		"canopyBounds": {
+			"max": [
+				0.143442124,
+				0.379999995,
+				0.128417566
+			],
+			"min": [
+				-0.118244074,
+				0.171000004,
+				-0.137444243
+			],
+			"size": [
+				0.261686198,
+				0.208999991,
+				0.265861809
+			]
+		},
+		"canopyDiameterXZ": 0.286995554,
+		"canopyMaxChord3D": 0.293051676,
+		"canopyMaxRadiusFromRootXZ": 0.146328395,
+		"colliders": false,
+		"counts": {
+			"materials": 3.0,
+			"meshes": 2.0,
+			"primitives": 3.0,
+			"textures": 0.0,
+			"triangles": 1228.0,
+			"vertices": 1740.0
+		},
+		"emission": false,
+		"exportUnitsPerSimulationUnit": 0.01,
+		"externalDependencies": [],
+		"file": "delivery/tree-small.glb",
+		"format": "glTF 2.0 binary",
+		"generation": {
+			"requires": "Python 3.10+ standard library",
+			"seed": null,
+			"source": "source/build_tree.py"
+		},
+		"geometryBytes": {
+			"attributes": 41760.0,
+			"binChunk": 49128.0,
+			"glbFile": 52276.0,
+			"indices": 7368.0,
+			"normals": 20880.0,
+			"positions": 20880.0
+		},
+		"groundPlane": false,
+		"height": 0.379999995,
+		"lightOrShadowBake": false,
+		"materials": [
+			{
+				"alphaMode": "OPAQUE",
+				"baseColorSRGB": "#956543",
+				"metallic": 0.0,
+				"name": "Hazel",
+				"roughness": 0.9
+			},
+			{
+				"alphaMode": "OPAQUE",
+				"baseColorSRGB": "#4D7744",
+				"metallic": 0.0,
+				"name": "Laurel",
+				"roughness": 0.87
+			},
+			{
+				"alphaMode": "OPAQUE",
+				"baseColorSRGB": "#83A552",
+				"metallic": 0.0,
+				"name": "Leaf",
+				"roughness": 0.85
+			}
+		],
+		"nodes": [
+			"TreeRoot",
+			"Trunk",
+			"Canopy"
+		],
+		"optionalExtensions": [
+			"GODOT_single_root"
+		],
+		"primitives": [
+			{
+				"indexBytes": 2184.0,
+				"material": "Hazel",
+				"node": "Trunk",
+				"normalBytes": 5352.0,
+				"positionBytes": 5352.0,
+				"triangles": 364.0,
+				"vertices": 446.0
+			},
+			{
+				"indexBytes": 2688.0,
+				"material": "Laurel",
+				"node": "Canopy",
+				"normalBytes": 7668.0,
+				"positionBytes": 7668.0,
+				"triangles": 448.0,
+				"vertices": 639.0
+			},
+			{
+				"indexBytes": 2496.0,
+				"material": "Leaf",
+				"node": "Canopy",
+				"normalBytes": 7860.0,
+				"positionBytes": 7860.0,
+				"triangles": 416.0,
+				"vertices": 655.0
+			}
+		],
+		"rig": false,
+		"root": {
+			"name": "TreeRoot",
+			"origin": "ground contact center",
+			"rotationXYZDegrees": [
+				0.0,
+				0.0,
+				0.0
+			],
+			"scale": [
+				1.0,
+				1.0,
+				1.0
+			],
+			"translation": [
+				0.0,
+				0.0,
+				0.0
+			]
+		},
+		"scripts": false,
+		"sha256": "8a641386477f0a4f644565f7edfd1d830476dc5c5f704b22f763d2827f34e379",
+		"sockets": [],
+		"status": "Experimental prototype",
+		"storage": "Float32 XYZ positions and normals, uint16 indices. Packed bytes only. Runtime VRAM unmeasured.",
+		"textures": [],
+		"trunkBaseDiameterXZ": 0.044000001
+	},
+	"metrics": [
+		{
+			"deviceTextureBytes": 96452608.0,
+			"interpretation": "RenderingServer per-viewport CPU/GPU queries, excludes game logic and shared inference; zero GPU value is unavailable. Raw root/setup columns included, not whole-game FPS.",
+			"label": "close-primitives",
+			"repetition": 0,
+			"samples": 240,
+			"viewportCpuMedianMs": 0.225999996066093,
+			"viewportCpuP95Ms": 0.337000012397766,
+			"viewportGpuMedianMs": 0.261999994516373,
+			"viewportGpuP95Ms": 0.500999987125397,
+			"warmup": 90
+		},
+		{
+			"deviceTextureBytes": 96452608.0,
+			"interpretation": "RenderingServer per-viewport CPU/GPU queries, excludes game logic and shared inference; zero GPU value is unavailable. Raw root/setup columns included, not whole-game FPS.",
+			"label": "close-asse",
+			"repetition": 0,
+			"samples": 240,
+			"viewportCpuMedianMs": 0.204999998211861,
+			"viewportCpuP95Ms": 0.259999990463257,
+			"viewportGpuMedianMs": 0.666999995708466,
+			"viewportGpuP95Ms": 1.74199998378754,
+			"warmup": 90
+		},
+		{
+			"deviceTextureBytes": 96452608.0,
+			"interpretation": "RenderingServer per-viewport CPU/GPU queries, excludes game logic and shared inference; zero GPU value is unavailable. Raw root/setup columns included, not whole-game FPS.",
+			"label": "close-asse",
+			"repetition": 1,
+			"samples": 240,
+			"viewportCpuMedianMs": 0.207000002264977,
+			"viewportCpuP95Ms": 0.256000012159348,
+			"viewportGpuMedianMs": 0.876999974250793,
+			"viewportGpuP95Ms": 1.01499998569489,
+			"warmup": 90
+		},
+		{
+			"deviceTextureBytes": 96452608.0,
+			"interpretation": "RenderingServer per-viewport CPU/GPU queries, excludes game logic and shared inference; zero GPU value is unavailable. Raw root/setup columns included, not whole-game FPS.",
+			"label": "close-primitives",
+			"repetition": 1,
+			"samples": 240,
+			"viewportCpuMedianMs": 0.216000005602837,
+			"viewportCpuP95Ms": 0.264999985694885,
+			"viewportGpuMedianMs": 0.962000012397766,
+			"viewportGpuP95Ms": 1.83599996566772,
+			"warmup": 90
+		},
+		{
+			"deviceTextureBytes": 96452608.0,
+			"interpretation": "RenderingServer per-viewport CPU/GPU queries, excludes game logic and shared inference; zero GPU value is unavailable. Raw root/setup columns included, not whole-game FPS.",
+			"label": "close-primitives",
+			"repetition": 2,
+			"samples": 240,
+			"viewportCpuMedianMs": 0.203999996185303,
+			"viewportCpuP95Ms": 0.261999994516373,
+			"viewportGpuMedianMs": 0.952000021934509,
+			"viewportGpuP95Ms": 1.06200003623962,
+			"warmup": 90
+		},
+		{
+			"deviceTextureBytes": 96452608.0,
+			"interpretation": "RenderingServer per-viewport CPU/GPU queries, excludes game logic and shared inference; zero GPU value is unavailable. Raw root/setup columns included, not whole-game FPS.",
+			"label": "close-asse",
+			"repetition": 2,
+			"samples": 240,
+			"viewportCpuMedianMs": 0.214000001549721,
+			"viewportCpuP95Ms": 0.270000010728836,
+			"viewportGpuMedianMs": 1.06099998950958,
+			"viewportGpuP95Ms": 1.72500002384186,
+			"warmup": 90
+		},
+		{
+			"deviceTextureBytes": 96452608.0,
+			"interpretation": "RenderingServer per-viewport CPU/GPU queries, excludes game logic and shared inference; zero GPU value is unavailable. Raw root/setup columns included, not whole-game FPS.",
+			"label": "gameplay-primitives",
+			"repetition": 0,
+			"samples": 240,
+			"viewportCpuMedianMs": 0.208000004291534,
+			"viewportCpuP95Ms": 0.272000014781952,
+			"viewportGpuMedianMs": 1.09099996089935,
+			"viewportGpuP95Ms": 1.59300005435944,
+			"warmup": 90
+		},
+		{
+			"deviceTextureBytes": 96452608.0,
+			"interpretation": "RenderingServer per-viewport CPU/GPU queries, excludes game logic and shared inference; zero GPU value is unavailable. Raw root/setup columns included, not whole-game FPS.",
+			"label": "gameplay-asse",
+			"repetition": 0,
+			"samples": 240,
+			"viewportCpuMedianMs": 0.200000002980232,
+			"viewportCpuP95Ms": 0.266999989748001,
+			"viewportGpuMedianMs": 1.05299997329712,
+			"viewportGpuP95Ms": 1.18599998950958,
+			"warmup": 90
+		},
+		{
+			"deviceTextureBytes": 96452608.0,
+			"interpretation": "RenderingServer per-viewport CPU/GPU queries, excludes game logic and shared inference; zero GPU value is unavailable. Raw root/setup columns included, not whole-game FPS.",
+			"label": "gameplay-asse",
+			"repetition": 1,
+			"samples": 240,
+			"viewportCpuMedianMs": 0.203999996185303,
+			"viewportCpuP95Ms": 0.266999989748001,
+			"viewportGpuMedianMs": 1.03299999237061,
+			"viewportGpuP95Ms": 1.67200005054474,
+			"warmup": 90
+		},
+		{
+			"deviceTextureBytes": 96452608.0,
+			"interpretation": "RenderingServer per-viewport CPU/GPU queries, excludes game logic and shared inference; zero GPU value is unavailable. Raw root/setup columns included, not whole-game FPS.",
+			"label": "gameplay-primitives",
+			"repetition": 1,
+			"samples": 240,
+			"viewportCpuMedianMs": 0.209999993443489,
+			"viewportCpuP95Ms": 0.270999997854233,
+			"viewportGpuMedianMs": 1.11199998855591,
+			"viewportGpuP95Ms": 1.875,
+			"warmup": 90
+		},
+		{
+			"deviceTextureBytes": 96452608.0,
+			"interpretation": "RenderingServer per-viewport CPU/GPU queries, excludes game logic and shared inference; zero GPU value is unavailable. Raw root/setup columns included, not whole-game FPS.",
+			"label": "gameplay-primitives",
+			"repetition": 2,
+			"samples": 240,
+			"viewportCpuMedianMs": 0.209999993443489,
+			"viewportCpuP95Ms": 0.270999997854233,
+			"viewportGpuMedianMs": 1.05499994754791,
+			"viewportGpuP95Ms": 1.48800003528595,
+			"warmup": 90
+		},
+		{
+			"deviceTextureBytes": 96452608.0,
+			"interpretation": "RenderingServer per-viewport CPU/GPU queries, excludes game logic and shared inference; zero GPU value is unavailable. Raw root/setup columns included, not whole-game FPS.",
+			"label": "gameplay-asse",
+			"repetition": 2,
+			"samples": 240,
+			"viewportCpuMedianMs": 0.24600000679493,
+			"viewportCpuP95Ms": 0.337000012397766,
+			"viewportGpuMedianMs": 0.842999994754791,
+			"viewportGpuP95Ms": 1.88499999046326,
+			"warmup": 90
+		}
+	],
+	"motion": [
+		{
+			"actor": "(0.44, 0.0, 0.080566)",
+			"cameraSize": 5.16345882415771,
+			"elapsedSeconds": 0.045078,
+			"step": 0
+		},
+		{
+			"actor": "(0.44, 0.0, 0.082616)",
+			"cameraSize": 5.16345882415771,
+			"elapsedSeconds": 0.078538,
+			"step": 1
+		},
+		{
+			"actor": "(0.44, 0.0, 0.085444)",
+			"cameraSize": 5.16345882415771,
+			"elapsedSeconds": 0.10965,
+			"step": 2
+		},
+		{
+			"actor": "(0.44, 0.0, 0.088882)",
+			"cameraSize": 5.16345882415771,
+			"elapsedSeconds": 0.140807,
+			"step": 3
+		},
+		{
+			"actor": "(0.44, 0.0, 0.092231)",
+			"cameraSize": 5.16345882415771,
+			"elapsedSeconds": 0.182113,
+			"step": 4
+		},
+		{
+			"actor": "(0.44, 0.0, 0.096756)",
+			"cameraSize": 5.16345882415771,
+			"elapsedSeconds": 0.231853,
+			"step": 5
+		},
+		{
+			"actor": "(0.44, 0.0, 0.101281)",
+			"cameraSize": 5.16345882415771,
+			"elapsedSeconds": 0.280947,
+			"step": 6
+		},
+		{
+			"actor": "(0.44, 0.0, 0.106371)",
+			"cameraSize": 5.16345882415771,
+			"elapsedSeconds": 0.331972,
+			"step": 7
+		},
+		{
+			"actor": "(0.44, 0.0, 0.111038)",
+			"cameraSize": 5.16345882415771,
+			"elapsedSeconds": 0.381732,
+			"step": 8
+		},
+		{
+			"actor": "(0.44, 0.0, 0.115704)",
+			"cameraSize": 5.16345882415771,
+			"elapsedSeconds": 0.431413,
+			"step": 9
+		},
+		{
+			"actor": "(0.44, 0.0, 0.120371)",
+			"cameraSize": 5.16345882415771,
+			"elapsedSeconds": 0.481204,
+			"step": 10
+		},
+		{
+			"actor": "(0.44, 0.0, 0.125038)",
+			"cameraSize": 5.16345882415771,
+			"elapsedSeconds": 0.531426,
+			"step": 11
+		},
+		{
+			"actor": "(0.44, 0.0, 0.129704)",
+			"cameraSize": 5.16345882415771,
+			"elapsedSeconds": 0.581122,
+			"step": 12
+		},
+		{
+			"actor": "(0.44, 0.0, 0.134371)",
+			"cameraSize": 5.16345882415771,
+			"elapsedSeconds": 0.631577,
+			"step": 13
+		},
+		{
+			"actor": "(0.44, 0.0, 0.139176)",
+			"cameraSize": 5.16345882415771,
+			"elapsedSeconds": 0.681343,
+			"step": 14
+		},
+		{
+			"actor": "(0.44, 0.0, 0.143842)",
+			"cameraSize": 5.16345882415771,
+			"elapsedSeconds": 0.731324,
+			"step": 15
+		},
+		{
+			"actor": "(0.44, 0.0, 0.148509)",
+			"cameraSize": 5.16345882415771,
+			"elapsedSeconds": 0.781187,
+			"step": 16
+		},
+		{
+			"actor": "(0.44, 0.0, 0.153176)",
+			"cameraSize": 5.16345882415771,
+			"elapsedSeconds": 0.831603,
+			"step": 17
+		},
+		{
+			"actor": "(0.44, 0.0, 0.157972)",
+			"cameraSize": 5.16345882415771,
+			"elapsedSeconds": 0.882495,
+			"step": 18
+		},
+		{
+			"actor": "(0.44, 0.0, 0.162768)",
+			"cameraSize": 5.16345882415771,
+			"elapsedSeconds": 0.931302,
+			"step": 19
+		},
+		{
+			"actor": "(0.44, 0.0, 0.167565)",
+			"cameraSize": 5.16345882415771,
+			"elapsedSeconds": 0.981302,
+			"step": 20
+		},
+		{
+			"actor": "(0.44, 0.0, 0.172231)",
+			"cameraSize": 5.16345882415771,
+			"elapsedSeconds": 1.031218,
+			"step": 21
+		},
+		{
+			"actor": "(0.44, 0.0, 0.177028)",
+			"cameraSize": 5.16345882415771,
+			"elapsedSeconds": 1.081181,
+			"step": 22
+		},
+		{
+			"actor": "(0.44, 0.0, 0.181808)",
+			"cameraSize": 5.16345882415771,
+			"elapsedSeconds": 1.131272,
+			"step": 23
+		},
+		{
+			"actor": "(0.44, 0.0, 0.186475)",
+			"cameraSize": 5.16345882415771,
+			"elapsedSeconds": 1.183921,
+			"step": 24
+		},
+		{
+			"actor": "(0.44, 0.0, 0.191141)",
+			"cameraSize": 5.16345882415771,
+			"elapsedSeconds": 1.236207,
+			"step": 25
+		},
+		{
+			"actor": "(0.44, 0.0, 0.195938)",
+			"cameraSize": 5.16345882415771,
+			"elapsedSeconds": 1.28434,
+			"step": 26
+		},
+		{
+			"actor": "(0.44, 0.0, 0.200604)",
+			"cameraSize": 5.16345882415771,
+			"elapsedSeconds": 1.334206,
+			"step": 27
+		},
+		{
+			"actor": "(0.44, 0.0, 0.205271)",
+			"cameraSize": 5.16345882415771,
+			"elapsedSeconds": 1.38417,
+			"step": 28
+		},
+		{
+			"actor": "(0.44, 0.0, 0.209938)",
+			"cameraSize": 5.16345882415771,
+			"elapsedSeconds": 1.435303,
+			"step": 29
+		},
+		{
+			"actor": "(0.44, 0.0, 0.214613)",
+			"cameraSize": 5.16345882415771,
+			"elapsedSeconds": 1.484212,
+			"step": 30
+		},
+		{
+			"actor": "(0.44, 0.0, 0.219279)",
+			"cameraSize": 5.16345882415771,
+			"elapsedSeconds": 1.533476,
+			"step": 31
+		},
+		{
+			"actor": "(0.44, 0.0, 0.223946)",
+			"cameraSize": 5.16345882415771,
+			"elapsedSeconds": 1.584188,
+			"step": 32
+		},
+		{
+			"actor": "(0.44, 0.0, 0.228613)",
+			"cameraSize": 5.16345882415771,
+			"elapsedSeconds": 1.636486,
+			"step": 33
+		},
+		{
+			"actor": "(0.44, 0.0, 0.233279)",
+			"cameraSize": 5.16345882415771,
+			"elapsedSeconds": 1.686063,
+			"step": 34
+		},
+		{
+			"actor": "(0.44, 0.0, 0.237946)",
+			"cameraSize": 5.16345882415771,
+			"elapsedSeconds": 1.733657,
+			"step": 35
+		},
+		{
+			"actor": "(0.44, 0.0, 0.242613)",
+			"cameraSize": 5.16345882415771,
+			"elapsedSeconds": 1.783691,
+			"step": 36
+		},
+		{
+			"actor": "(0.44, 0.0, 0.247279)",
+			"cameraSize": 5.16345882415771,
+			"elapsedSeconds": 1.834897,
+			"step": 37
+		},
+		{
+			"actor": "(0.44, 0.0, 0.251946)",
+			"cameraSize": 5.16345882415771,
+			"elapsedSeconds": 1.883994,
+			"step": 38
+		},
+		{
+			"actor": "(0.44, 0.0, 0.256613)",
+			"cameraSize": 5.16345882415771,
+			"elapsedSeconds": 1.93633,
+			"step": 39
+		},
+		{
+			"actor": "(0.44, 0.0, 0.261279)",
+			"cameraSize": 5.16345882415771,
+			"elapsedSeconds": 1.983942,
+			"step": 40
+		},
+		{
+			"actor": "(0.44, 0.0, 0.265946)",
+			"cameraSize": 5.16345882415771,
+			"elapsedSeconds": 2.034415,
+			"step": 41
+		},
+		{
+			"actor": "(0.44, 0.0, 0.270613)",
+			"cameraSize": 5.16345882415771,
+			"elapsedSeconds": 2.08457,
+			"step": 42
+		},
+		{
+			"actor": "(0.44, 0.0, 0.275279)",
+			"cameraSize": 5.16345882415771,
+			"elapsedSeconds": 2.13345,
+			"step": 43
+		},
+		{
+			"actor": "(0.44, 0.0, 0.279946)",
+			"cameraSize": 5.16345882415771,
+			"elapsedSeconds": 2.183932,
+			"step": 44
+		},
+		{
+			"actor": "(0.44, 0.0, 0.284613)",
+			"cameraSize": 5.16345882415771,
+			"elapsedSeconds": 2.234385,
+			"step": 45
+		},
+		{
+			"actor": "(0.44, 0.0, 0.289279)",
+			"cameraSize": 5.16345882415771,
+			"elapsedSeconds": 2.284473,
+			"step": 46
+		},
+		{
+			"actor": "(0.44, 0.0, 0.293946)",
+			"cameraSize": 5.16345882415771,
+			"elapsedSeconds": 2.336522,
+			"step": 47
+		},
+		{
+			"actor": "(0.44, 0.0, 0.298613)",
+			"cameraSize": 5.16345882415771,
+			"elapsedSeconds": 2.384106,
+			"step": 48
+		},
+		{
+			"actor": "(0.44, 0.0, 0.30328)",
+			"cameraSize": 5.16345882415771,
+			"elapsedSeconds": 2.434809,
+			"step": 49
+		},
+		{
+			"actor": "(0.44, 0.0, 0.307946)",
+			"cameraSize": 5.16345882415771,
+			"elapsedSeconds": 2.484777,
+			"step": 50
+		},
+		{
+			"actor": "(0.44, 0.0, 0.312613)",
+			"cameraSize": 5.16345882415771,
+			"elapsedSeconds": 2.534493,
+			"step": 51
+		},
+		{
+			"actor": "(0.44, 0.0, 0.317279)",
+			"cameraSize": 5.16345882415771,
+			"elapsedSeconds": 2.583851,
+			"step": 52
+		},
+		{
+			"actor": "(0.44, 0.0, 0.321946)",
+			"cameraSize": 5.16345882415771,
+			"elapsedSeconds": 2.635525,
+			"step": 53
+		},
+		{
+			"actor": "(0.44, 0.0, 0.326613)",
+			"cameraSize": 5.16345882415771,
+			"elapsedSeconds": 2.683672,
+			"step": 54
+		},
+		{
+			"actor": "(0.44, 0.0, 0.33128)",
+			"cameraSize": 5.16345882415771,
+			"elapsedSeconds": 2.734701,
+			"step": 55
+		},
+		{
+			"actor": "(0.44, 0.0, 0.335946)",
+			"cameraSize": 5.16345882415771,
+			"elapsedSeconds": 2.784013,
+			"step": 56
+		},
+		{
+			"actor": "(0.44, 0.0, 0.340613)",
+			"cameraSize": 5.16345882415771,
+			"elapsedSeconds": 2.835913,
+			"step": 57
+		},
+		{
+			"actor": "(0.44, 0.0, 0.345279)",
+			"cameraSize": 5.16345882415771,
+			"elapsedSeconds": 2.884103,
+			"step": 58
+		},
+		{
+			"actor": "(0.44, 0.0, 0.349946)",
+			"cameraSize": 5.16345882415771,
+			"elapsedSeconds": 2.933634,
+			"step": 59
+		},
+		{
+			"actor": "(0.44, 0.0, 0.354613)",
+			"cameraSize": 5.16345882415771,
+			"elapsedSeconds": 2.984417,
+			"step": 60
+		},
+		{
+			"actor": "(0.44, 0.0, 0.35928)",
+			"cameraSize": 5.16345882415771,
+			"elapsedSeconds": 3.036221,
+			"step": 61
+		},
+		{
+			"actor": "(0.44, 0.0, 0.36)",
+			"cameraSize": 5.16345882415771,
+			"elapsedSeconds": 3.084674,
+			"step": 62
+		}
+	],
+	"nativeImport": {
+		"instances": 3,
+		"rootPlacementY": -0.045,
+		"sharedMeshResources": 2
+	},
+	"nativeInputChecked": true,
+	"renderer": "forward_plus",
+	"scope": "Opt-in original tree asset review. Native gameplay-scale lab framing, not a migrated gameplay world. Continuous tweened calibration motion, not simulation navigation. House/light/material settings unchanged; no production promotion.",
+	"sourceTreeSha256": "8a641386477f0a4f644565f7edfd1d830476dc5c5f704b22f763d2827f34e379",
+	"validFloorChecks": 64,
+	"windowRayProbes": [
+		{
+			"blocked": 0,
+			"clear": 2,
+			"closed": false
+		},
+		{
+			"blocked": 2,
+			"clear": 0,
+			"closed": true
+		}
+	]
+}

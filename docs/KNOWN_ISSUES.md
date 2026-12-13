@@ -1,8 +1,12 @@
 # Known issues and remaining work
 
+## Asse tree prototype — 2026-12-13
+
+Native technical checks pass on the isolated opt-in `experiment/hd2d-tree` branch: reproducible source, shared meshes, both target resolutions, gameplay-size framing, collision-free calibration motion and saved-pixel validation. Vivi visual review, shadow/contact presentation and town/shared-GPU performance remain open. +28 KiB is Godot-tracked import/instance memory, not exact VRAM or LLM capacity. [Evidence and launcher](../reports/2026-12-13-asse-tree-native-review.md). Prior lighting-finish revise still applies; playable renderer and settings are unchanged. No promotion, merge or version bump.
+
 ## Vivi light-lab verdict — 2026-12-13
 
-Isolated real 3D/pixel/depth direction is approved in scope; lighting finish remains revise. Shutter-closed haze, bright base/front strips and bed/trim stipple need diagnostics without assuming cause. Actor-depth 02–06 intersect the bed; collision-free floor contact/readability is not proven. Current framing is about five times prior gameplay house size; the derived proxy is not native gameplay evidence. No lighting follow-up or production promotion is implemented. [Review](../reports/2026-12-13-hd2d-light-lab-verdict.md). One owner-authorized Asse tree prototype is separately briefed, not delivered.
+Isolated real 3D/pixel/depth direction is approved in scope; lighting finish remains revise. Shutter-closed haze, bright base/front strips and bed/trim stipple need diagnostics without assuming cause. Actor-depth 02–06 intersect the bed; collision-free floor contact/readability is not proven. Current framing is about five times prior gameplay house size; the derived proxy is not native gameplay evidence. No lighting follow-up or production promotion is implemented. [Review](../reports/2026-12-13-hd2d-light-lab-verdict.md). The separately owner-authorized Asse tree prototype now has native validation in the isolated review above.
 
 ## Isolated HD2D light lab — 2026-12-13
 

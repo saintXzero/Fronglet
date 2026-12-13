@@ -1,0 +1,81 @@
+{
+  "defaultIncludesTreeFile": false,
+  "defaultFailures": [],
+  "nativeInputChecked": true,
+  "captureCount": 18,
+  "priorBaselineHashComparisons": [
+    {
+      "name": "01-window-open",
+      "hashEqual": true
+    },
+    {
+      "name": "02-window-closed",
+      "hashEqual": true
+    },
+    {
+      "name": "03-rays-off",
+      "hashEqual": true
+    },
+    {
+      "name": "04-shadows-off",
+      "hashEqual": true
+    },
+    {
+      "name": "05-sun-changed",
+      "hashEqual": true
+    },
+    {
+      "name": "06-camera-orbit",
+      "hashEqual": true
+    },
+    {
+      "name": "actor-depth-00",
+      "hashEqual": true
+    },
+    {
+      "name": "actor-depth-01",
+      "hashEqual": true
+    },
+    {
+      "name": "actor-depth-02",
+      "hashEqual": true
+    },
+    {
+      "name": "actor-depth-03",
+      "hashEqual": true
+    },
+    {
+      "name": "actor-depth-04",
+      "hashEqual": true
+    },
+    {
+      "name": "actor-depth-05",
+      "hashEqual": true
+    },
+    {
+      "name": "actor-depth-06",
+      "hashEqual": true
+    },
+    {
+      "name": "actor-depth-07",
+      "hashEqual": true
+    },
+    {
+      "name": "actor-depth-08",
+      "hashEqual": true
+    },
+    {
+      "name": "actor-depth-09",
+      "hashEqual": true
+    },
+    {
+      "name": "actor-depth-10",
+      "hashEqual": true
+    },
+    {
+      "name": "actor-depth-11",
+      "hashEqual": true
+    }
+  ],
+  "scope": "Same saved-size original fixture compared with earlier recorded baseline. Hash differences, if any, do not by themselves diagnose rendering regression."
+}

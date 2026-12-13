@@ -1,0 +1,39 @@
+{
+  "archive": "Fronglet-Asse-to-Sam-one-tree-2026-12-13.zip",
+  "archiveBytes": 522209,
+  "archiveSha256": "6fc43ccc9952faa40477383c493a0b12a82b9be87d85125fdaa974fe70551163",
+  "crcVerified": true,
+  "assetSha256": "8a641386477f0a4f644565f7edfd1d830476dc5c5f704b22f763d2827f34e379",
+  "files": [
+    {
+      "path": "authoring-preview.png",
+      "bytes": 482839,
+      "sha256": "1724f166da0f325857e1ecf59ce6a4b6de63c70baeb768ec8e9165302bfcae4c"
+    },
+    {
+      "path": "delivery/asset-metadata.json",
+      "bytes": 3164,
+      "sha256": "c2dae7dca7c2c1e7463d9ce6e4b80e763372dfc6709611949a2f4273eecd9ac5"
+    },
+    {
+      "path": "delivery/tree-small.glb",
+      "bytes": 52276,
+      "sha256": "8a641386477f0a4f644565f7edfd1d830476dc5c5f704b22f763d2827f34e379"
+    },
+    {
+      "path": "HANDOVER.md",
+      "bytes": 2043,
+      "sha256": "0cd80ec78faa4b453a1146cbb1a0a4fb651347051d364aa0de66bb1ba596cbe0"
+    },
+    {
+      "path": "source/build_tree.py",
+      "bytes": 13047,
+      "sha256": "f7043d75a6183ab409f9d2214a268e84c0028be8a6a270aaeda66e24b1860ff3"
+    },
+    {
+      "path": "source/inspect_tree.py",
+      "bytes": 9022,
+      "sha256": "21ae1edec0bc3e302308cb5faf96e090cbd78e3011a1edf8ff7f39d4a2fb98a8"
+    }
+  ]
+}

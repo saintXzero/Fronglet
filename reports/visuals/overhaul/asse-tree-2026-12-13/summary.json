@@ -1,0 +1,168 @@
+{
+  "1440x900": {
+    "captures": 77,
+    "motion": 63,
+    "validFloorChecks": 64,
+    "houseFootprint": 147.899963378906,
+    "engineMemoryBefore": {
+      "buffersBytes": 8293548,
+      "engineTrackedBytes": 112026944,
+      "texturesBytes": 96321536
+    },
+    "engineMemoryAfter": {
+      "buffersBytes": 8322180,
+      "engineTrackedBytes": 112055616,
+      "texturesBytes": 96321536
+    },
+    "engineImportDeltaBytes": {
+      "buffersBytes": 28632,
+      "engineTrackedBytes": 28672,
+      "texturesBytes": 0
+    },
+    "metrics": [
+      {
+        "label": "close-asse",
+        "trialCpuMedianMs": [
+          0.204999998211861,
+          0.207000002264977,
+          0.214000001549721
+        ],
+        "trialGpuMedianMs": [
+          0.666999995708466,
+          0.876999974250793,
+          1.06099998950958
+        ],
+        "medianOfTrialCpuMedians": 0.207000002264977,
+        "medianOfTrialGpuMedians": 0.876999974250793
+      },
+      {
+        "label": "close-primitives",
+        "trialCpuMedianMs": [
+          0.225999996066093,
+          0.216000005602837,
+          0.203999996185303
+        ],
+        "trialGpuMedianMs": [
+          0.261999994516373,
+          0.962000012397766,
+          0.952000021934509
+        ],
+        "medianOfTrialCpuMedians": 0.216000005602837,
+        "medianOfTrialGpuMedians": 0.952000021934509
+      },
+      {
+        "label": "gameplay-asse",
+        "trialCpuMedianMs": [
+          0.200000002980232,
+          0.203999996185303,
+          0.24600000679493
+        ],
+        "trialGpuMedianMs": [
+          1.05299997329712,
+          1.03299999237061,
+          0.842999994754791
+        ],
+        "medianOfTrialCpuMedians": 0.203999996185303,
+        "medianOfTrialGpuMedians": 1.03299999237061
+      },
+      {
+        "label": "gameplay-primitives",
+        "trialCpuMedianMs": [
+          0.208000004291534,
+          0.209999993443489,
+          0.209999993443489
+        ],
+        "trialGpuMedianMs": [
+          1.09099996089935,
+          1.11199998855591,
+          1.05499994754791
+        ],
+        "medianOfTrialCpuMedians": 0.209999993443489,
+        "medianOfTrialGpuMedians": 1.09099996089935
+      }
+    ]
+  },
+  "960x640": {
+    "captures": 77,
+    "motion": 63,
+    "validFloorChecks": 64,
+    "houseFootprint": 98.5999755859375,
+    "engineMemoryBefore": {
+      "buffersBytes": 8293548,
+      "engineTrackedBytes": 114484544,
+      "texturesBytes": 98779136
+    },
+    "engineMemoryAfter": {
+      "buffersBytes": 8322180,
+      "engineTrackedBytes": 114513216,
+      "texturesBytes": 98779136
+    },
+    "engineImportDeltaBytes": {
+      "buffersBytes": 28632,
+      "engineTrackedBytes": 28672,
+      "texturesBytes": 0
+    },
+    "metrics": [
+      {
+        "label": "close-asse",
+        "trialCpuMedianMs": [
+          0.214000001549721,
+          0.209000006318092,
+          0.204999998211861
+        ],
+        "trialGpuMedianMs": [
+          0.635999977588654,
+          0.954999983310699,
+          1.24699997901917
+        ],
+        "medianOfTrialCpuMedians": 0.209000006318092,
+        "medianOfTrialGpuMedians": 0.954999983310699
+      },
+      {
+        "label": "close-primitives",
+        "trialCpuMedianMs": [
+          0.257999986410141,
+          0.216000005602837,
+          0.208000004291534
+        ],
+        "trialGpuMedianMs": [
+          0.263999998569489,
+          0.995999991893768,
+          1.192999958992
+        ],
+        "medianOfTrialCpuMedians": 0.216000005602837,
+        "medianOfTrialGpuMedians": 0.995999991893768
+      },
+      {
+        "label": "gameplay-asse",
+        "trialCpuMedianMs": [
+          0.197999998927116,
+          0.196999996900558,
+          0.212999999523163
+        ],
+        "trialGpuMedianMs": [
+          1.21200001239777,
+          1.16600000858307,
+          0.98199999332428
+        ],
+        "medianOfTrialCpuMedians": 0.197999998927116,
+        "medianOfTrialGpuMedians": 1.16600000858307
+      },
+      {
+        "label": "gameplay-primitives",
+        "trialCpuMedianMs": [
+          0.206000000238419,
+          0.209000006318092,
+          0.232999995350838
+        ],
+        "trialGpuMedianMs": [
+          1.13900005817413,
+          1.17200005054474,
+          0.898000001907349
+        ],
+        "medianOfTrialCpuMedians": 0.209000006318092,
+        "medianOfTrialGpuMedians": 1.13900005817413
+      }
+    ]
+  }
+}
