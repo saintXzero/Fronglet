@@ -1,0 +1,16 @@
+config_version=5
+
+[application]
+config/name="Fronglet Prop Gallery"
+
+[display]
+window/size/viewport_width=480
+window/size/viewport_height=300
+
+[debug]
+file_logging/enable_file_logging=false
+
+[rendering]
+renderer/rendering_method="forward_plus"
+environment/defaults/default_clear_color=Color(0.06, 0.13, 0.11, 1)
+lights_and_shadows/directional_shadow/size=2048
