@@ -1,0 +1,532 @@
+{
+  "schemaVersion": 1,
+  "columns": 3,
+  "rows": [
+    {
+      "id": "small-deciduous",
+      "seed": "1",
+      "file": "small-deciduous-1.glb",
+      "descriptor": "small-deciduous-1.json",
+      "hash": "6a65d0eb97429cd2223c06d4dac8ee68afe56d757f9b495e8149988b8d110d9e",
+      "glbSha256": "78ac1a18b120ea5eb59e78a0f12dff3cecbb602eb579ca8bf4507d6d532a833a",
+      "glbBytes": 51900,
+      "min": [
+        -0.121247,
+        0,
+        -0.126725
+      ],
+      "max": [
+        0.131545,
+        0.340695,
+        0.138014
+      ],
+      "sockets": [
+        {
+          "name": "origin",
+          "role": "trunk",
+          "position": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "name": "top",
+          "role": "canopy",
+          "position": [
+            0,
+            0.340695,
+            0
+          ]
+        }
+      ],
+      "vertices": 1737,
+      "triangles": 1228,
+      "attributeBytes": 41688,
+      "indexBytes": 7368,
+      "surfaces": 3,
+      "materials": [
+        {
+          "id": "hazel",
+          "color": "#956543",
+          "roughnessPermille": 900
+        },
+        {
+          "id": "laurel",
+          "color": "#4D7744",
+          "roughnessPermille": 870
+        },
+        {
+          "id": "leaf",
+          "color": "#83A552",
+          "roughnessPermille": 850
+        }
+      ]
+    },
+    {
+      "id": "small-deciduous",
+      "seed": "42",
+      "file": "small-deciduous-42.glb",
+      "descriptor": "small-deciduous-42.json",
+      "hash": "190bb0e2b63019fcff87bc7354e19b602a5491268eea8d4e420b342d4d1e7220",
+      "glbSha256": "0b6f59eb0a973b3ddf382fe79d9fb92bc22ae9f2de0d1aff6217860dd6dbe87b",
+      "glbBytes": 51780,
+      "min": [
+        -0.132639,
+        0,
+        -0.127977
+      ],
+      "max": [
+        0.142733,
+        0.387088,
+        0.113958
+      ],
+      "sockets": [
+        {
+          "name": "origin",
+          "role": "trunk",
+          "position": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "name": "top",
+          "role": "canopy",
+          "position": [
+            0,
+            0.387088,
+            0
+          ]
+        }
+      ],
+      "vertices": 1732,
+      "triangles": 1228,
+      "attributeBytes": 41568,
+      "indexBytes": 7368,
+      "surfaces": 3,
+      "materials": [
+        {
+          "id": "hazel",
+          "color": "#956543",
+          "roughnessPermille": 900
+        },
+        {
+          "id": "laurel",
+          "color": "#4D7744",
+          "roughnessPermille": 870
+        },
+        {
+          "id": "leaf",
+          "color": "#83A552",
+          "roughnessPermille": 850
+        }
+      ]
+    },
+    {
+      "id": "small-deciduous",
+      "seed": "12",
+      "file": "small-deciduous-12.glb",
+      "descriptor": "small-deciduous-12.json",
+      "hash": "19c28977a2d9a0d3ec2b274ee4c3b946c2a4158fcac08102d548aa916bb9aa51",
+      "glbSha256": "be16dfec301be1a69157ea682a4998d714ddd63c89d3daa38e7cdc55cedc2a91",
+      "glbBytes": 51920,
+      "min": [
+        -0.111006,
+        0,
+        -0.128323
+      ],
+      "max": [
+        0.126824,
+        0.337752,
+        0.11444
+      ],
+      "sockets": [
+        {
+          "name": "origin",
+          "role": "trunk",
+          "position": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "name": "top",
+          "role": "canopy",
+          "position": [
+            0,
+            0.337752,
+            0
+          ]
+        }
+      ],
+      "vertices": 1738,
+      "triangles": 1228,
+      "attributeBytes": 41712,
+      "indexBytes": 7368,
+      "surfaces": 3,
+      "materials": [
+        {
+          "id": "hazel",
+          "color": "#956543",
+          "roughnessPermille": 900
+        },
+        {
+          "id": "laurel",
+          "color": "#4D7744",
+          "roughnessPermille": 870
+        },
+        {
+          "id": "leaf",
+          "color": "#83A552",
+          "roughnessPermille": 850
+        }
+      ]
+    },
+    {
+      "id": "fieldstone",
+      "seed": "1",
+      "file": "fieldstone-1.glb",
+      "descriptor": "fieldstone-1.json",
+      "hash": "c6834422d04aa0e2f0bc8c9da6525ada16abd0554c7197ccb39b1a7a77ceb8d6",
+      "glbSha256": "fba4d3eab9fe1c3ab6e52977f358d0d842adb7069edc5afc494f1420692738cf",
+      "glbBytes": 7492,
+      "min": [
+        -0.042404,
+        0,
+        -0.063837
+      ],
+      "max": [
+        0.054972,
+        0.041043,
+        0.064588
+      ],
+      "sockets": [
+        {
+          "name": "origin",
+          "role": "stone",
+          "position": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "name": "top",
+          "role": "stone",
+          "position": [
+            0,
+            0.041043,
+            0
+          ]
+        }
+      ],
+      "vertices": 203,
+      "triangles": 112,
+      "attributeBytes": 4872,
+      "indexBytes": 672,
+      "surfaces": 2,
+      "materials": [
+        {
+          "id": "slate",
+          "color": "#827E77",
+          "roughnessPermille": 940
+        },
+        {
+          "id": "flint",
+          "color": "#A29B88",
+          "roughnessPermille": 925
+        }
+      ]
+    },
+    {
+      "id": "fieldstone",
+      "seed": "42",
+      "file": "fieldstone-42.glb",
+      "descriptor": "fieldstone-42.json",
+      "hash": "381f3aaa494d0defaf9fb8a0a4eab81ef3d83a2f496dd551bcb81a4511de78c4",
+      "glbSha256": "fcd588ec1a862dfcb8c00bbc531b3826e6860df340036251eadbd0e9432e2152",
+      "glbBytes": 7268,
+      "min": [
+        -0.059271,
+        0,
+        -0.047448
+      ],
+      "max": [
+        0.041041,
+        0.062099,
+        0.048056
+      ],
+      "sockets": [
+        {
+          "name": "origin",
+          "role": "stone",
+          "position": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "name": "top",
+          "role": "stone",
+          "position": [
+            0,
+            0.062099,
+            0
+          ]
+        }
+      ],
+      "vertices": 194,
+      "triangles": 112,
+      "attributeBytes": 4656,
+      "indexBytes": 672,
+      "surfaces": 2,
+      "materials": [
+        {
+          "id": "slate",
+          "color": "#827E77",
+          "roughnessPermille": 940
+        },
+        {
+          "id": "flint",
+          "color": "#A29B88",
+          "roughnessPermille": 925
+        }
+      ]
+    },
+    {
+      "id": "fieldstone",
+      "seed": "12",
+      "file": "fieldstone-12.glb",
+      "descriptor": "fieldstone-12.json",
+      "hash": "3304882d8b4b50f82da0ddc6ce62c406410d54b9dd5b2ba08721b69b85074026",
+      "glbSha256": "6448de894893e4cc50ecaf17013d71670a3eae7f9fca5ad633f8642eccca0acf",
+      "glbBytes": 7468,
+      "min": [
+        -0.064323,
+        0,
+        -0.04975
+      ],
+      "max": [
+        0.056651,
+        0.066416,
+        0.048928
+      ],
+      "sockets": [
+        {
+          "name": "origin",
+          "role": "stone",
+          "position": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "name": "top",
+          "role": "stone",
+          "position": [
+            0,
+            0.066416,
+            0
+          ]
+        }
+      ],
+      "vertices": 202,
+      "triangles": 112,
+      "attributeBytes": 4848,
+      "indexBytes": 672,
+      "surfaces": 2,
+      "materials": [
+        {
+          "id": "slate",
+          "color": "#827E77",
+          "roughnessPermille": 940
+        },
+        {
+          "id": "flint",
+          "color": "#A29B88",
+          "roughnessPermille": 925
+        }
+      ]
+    },
+    {
+      "id": "leafy",
+      "seed": "1",
+      "file": "leafy-1.glb",
+      "descriptor": "leafy-1.json",
+      "hash": "5674f51ff9a5a39ad1fa8410b6c751e4e80eb9f6211680474309c31b649b2fe6",
+      "glbSha256": "c974bcf25a277ecfeb1c19a4b53d3fb6106fc4f1478f032bc0285890f89e18ff",
+      "glbBytes": 21260,
+      "min": [
+        -0.076791,
+        0,
+        -0.064497
+      ],
+      "max": [
+        0.08034,
+        0.12965,
+        0.055285
+      ],
+      "sockets": [
+        {
+          "name": "origin",
+          "role": "bush",
+          "position": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "name": "top",
+          "role": "bush",
+          "position": [
+            0,
+            0.12965,
+            0
+          ]
+        }
+      ],
+      "vertices": 684,
+      "triangles": 480,
+      "attributeBytes": 16416,
+      "indexBytes": 2880,
+      "surfaces": 2,
+      "materials": [
+        {
+          "id": "myrtle",
+          "color": "#38634A",
+          "roughnessPermille": 885
+        },
+        {
+          "id": "sage",
+          "color": "#729844",
+          "roughnessPermille": 855
+        }
+      ]
+    },
+    {
+      "id": "leafy",
+      "seed": "42",
+      "file": "leafy-42.glb",
+      "descriptor": "leafy-42.json",
+      "hash": "6ce352a410a37c6f0f8c4a5b17d7c211266fb345580e9dc483a3319652a45627",
+      "glbSha256": "0b04490ddc80846e40225702a0159f9cdc94e4eef17b6fc6e7ca5d14ab474ac8",
+      "glbBytes": 21072,
+      "min": [
+        -0.07996,
+        0,
+        -0.051039
+      ],
+      "max": [
+        0.079696,
+        0.101022,
+        0.059311
+      ],
+      "sockets": [
+        {
+          "name": "origin",
+          "role": "bush",
+          "position": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "name": "top",
+          "role": "bush",
+          "position": [
+            0,
+            0.101022,
+            0
+          ]
+        }
+      ],
+      "vertices": 676,
+      "triangles": 480,
+      "attributeBytes": 16224,
+      "indexBytes": 2880,
+      "surfaces": 2,
+      "materials": [
+        {
+          "id": "myrtle",
+          "color": "#38634A",
+          "roughnessPermille": 885
+        },
+        {
+          "id": "sage",
+          "color": "#729844",
+          "roughnessPermille": 855
+        }
+      ]
+    },
+    {
+      "id": "leafy",
+      "seed": "12",
+      "file": "leafy-12.glb",
+      "descriptor": "leafy-12.json",
+      "hash": "67bbeb2a5ddb02d54b49739ef2d3ba1a00041778354c48afd3f9aaf746287f04",
+      "glbSha256": "0b9b12c6d488c30712fa09d433270e15089c3c3c0ecec1e278874c98d837adff",
+      "glbBytes": 21116,
+      "min": [
+        -0.062366,
+        0,
+        -0.071652
+      ],
+      "max": [
+        0.055881,
+        0.1159,
+        0.062772
+      ],
+      "sockets": [
+        {
+          "name": "origin",
+          "role": "bush",
+          "position": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "name": "top",
+          "role": "bush",
+          "position": [
+            0,
+            0.1159,
+            0
+          ]
+        }
+      ],
+      "vertices": 678,
+      "triangles": 480,
+      "attributeBytes": 16272,
+      "indexBytes": 2880,
+      "surfaces": 2,
+      "materials": [
+        {
+          "id": "myrtle",
+          "color": "#38634A",
+          "roughnessPermille": 885
+        },
+        {
+          "id": "sage",
+          "color": "#729844",
+          "roughnessPermille": 855
+        }
+      ]
+    }
+  ],
+  "cache": {
+    "count": 9,
+    "capacity": 12,
+    "hits": 0,
+    "misses": 9,
+    "evictions": 0
+  }
+}

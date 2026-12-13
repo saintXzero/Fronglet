@@ -1,0 +1,73 @@
+{
+  "schemaVersion": 1,
+  "id": "shop",
+  "presetVersion": 1,
+  "generator": "building",
+  "generatorVersion": 1,
+  "status": "template-only",
+  "units": "simulation",
+  "origin": "floor-corner",
+  "footprint": { "width": 60, "depth": 60 },
+  "roles": [ "counter", "shelf" ],
+  "budget": { "vertices": 0, "triangles": 0, "materials": 0 },
+  "materials": [],
+  "parameters": null,
+  "template": {
+    "anchors": [
+      {
+        "role": "counter",
+        "occupied": { "x": 10, "z": 10, "width": 26, "depth": 15 },
+        "socket": "work",
+        "x": 23,
+        "height": 0,
+        "z": 25
+      },
+      {
+        "role": "shelf",
+        "occupied": { "x": 45, "z": 43, "width": 10, "depth": 10 },
+        "socket": "serve",
+        "x": 50,
+        "height": 0,
+        "z": 43
+      }
+    ],
+    "clearances": [
+      { "x": 30, "z": 25, "width": 14, "depth": 35 },
+      { "x": 16, "z": 25, "width": 14, "depth": 8 },
+      { "x": 40, "z": 33, "width": 20, "depth": 10 },
+      { "x": 42, "z": 53, "width": 18, "depth": 7 },
+      { "x": 55, "z": 42, "width": 5, "depth": 18 }
+    ],
+    "palettes": [ "oat", "clay" ],
+    "layouts": [
+      {
+        "id": "quiet",
+        "slots": [ "west", "corner" ]
+      },
+      {
+        "id": "bright",
+        "slots": [ "window", "alcove", "corner" ]
+      }
+    ],
+    "slots": [
+      {
+        "id": "west",
+        "area": { "x": 6, "z": 35, "width": 7, "depth": 8 }
+      },
+      {
+        "id": "corner",
+        "area": { "x": 6, "z": 46, "width": 9, "depth": 9 }
+      },
+      {
+        "id": "window",
+        "area": { "x": 45, "z": 7, "width": 8, "depth": 8 }
+      },
+      {
+        "id": "alcove",
+        "area": { "x": 17, "z": 44, "width": 8, "depth": 8 }
+      }
+    ],
+    "decorations": [ "fern", "basket", "vase" ],
+    "maxDecorations": 2
+  }
+}

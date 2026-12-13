@@ -1,5 +1,11 @@
 # Architecture
 
+## Independent procedural props
+
+`src/Props/Fronglet.Props.csproj` owns versioned preset validation, stable named seed streams, resolved immutable mesh/descriptor data, bounded per-queue caching and protected cosmetic interior recipes. It depends on neither Godot nor simulation/inference. `assets/props/presets` holds the six v1 tree/stone/bush and template-only building presets. Resolved descriptors freeze the parameters/palette; they are not yet fields in actual world snapshots. Simulation continues to own placement, resources, jobs, occupancy and gameplay construction.
+
+The main Godot project explicitly excludes the module/gallery C# and keeps the existing renderer active. `tools/prop-gallery` consumes the module in a standalone exporter, maps neutral surfaces to GLB and uses a separate native gallery. Future 2D/3D render and save adapters can reference these contracts without moving cognition or simulation into an asset generator. [Current acceptance and limits](../reports/2026-12-13-prop-module-integration.md).
+
 ## Isolated v0.03 candidate
 
 The model-aware dispatcher reserves a ready actual instance before charging weighted inference permits, skips saturated instances, bounds outstanding actor/request identities and separates queue age from admitted deadlines. A noncooperative task retains its reservation until it returns; failed shutdown drain prevents model release and world resume. Runtime bindings separate saved resource choices from unique owned aliases. Atomic per-session lease intent/receipts verify current-session cleanup and preserve borrowed or ambiguous prior-session instances. See [backend contracts](BACKEND_STABILITY.md), [presentation contracts](CONVERSATION_PRESENTATION.md) and [local validation](../reports/2026-11-30-coda-backend-stability-review.md). Older sections below describe the released foundation; the candidate is not a complete v0.03 release.

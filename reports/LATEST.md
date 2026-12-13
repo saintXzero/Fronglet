@@ -1,6 +1,14 @@
+# Prop module integrated; isolated lighting finish approved
+
+2026-12-13. Asse's independent seeded prop library, six presets, exporter and standalone gallery are integrated. Trees/stones/bushes generate meshes; building presets validate cosmetic proposals only. 6,396 module assertions, 989 existing core checks, clean builds, native imports, 19 identical exports and 12 saved-image pair checks pass. **New visual variants await Vivi; live-world art and construction are not connected.** [Module, usage and acceptance](2026-12-13-prop-module-integration.md).
+
+Vivi separately **approves the isolated lighting finish for owner review**; no further variant requested. Residual front-threshold marks and wider performance remain open. [Verdict and return](2026-12-13-vivi-lighting-finish-verdict.md). The lighting branch/assets remain frozen, with no renderer migration or release bump.
+
+---
+
 # Lighting follow-up implemented; Asse prop module brief prepared
 
-2026-12-13. Opt-in `experiment/hd2d-light-finish` addresses contact/filter noise and bounds real window scattering. Both native resolutions, 416 saved-PNG checks, input/aperture/clear-floor checks and unchanged 18 default hashes pass. Closed-window ROI glow is about 97% lower against matched original fog; this image metric is not a zero-leakage or performance claim. **Vivi visual review remains pending.** [Candidate, measurements and limits](2026-12-13-hd2d-light-finish.md).
+2026-12-13. Opt-in `experiment/hd2d-light-finish` addresses contact/filter noise and bounds real window scattering. Both native resolutions, 416 saved-PNG checks, input/aperture/clear-floor checks and unchanged 18 default hashes pass. Closed-window ROI glow is about 97% lower against matched original fog; this image metric is not a zero-leakage or performance claim. Vivi subsequently approved the isolated finish for owner review; residual close-up marks and production gates remain. [Candidate, measurements and limits](2026-12-13-hd2d-light-finish.md).
 
 The owner corrected the procedural prop-module recipient to **Asse (asset)**. [Bounded module handover](agent-briefs/2026-12-13/asse-prop-module.md): reusable generator, standard tree/stone/bush presets and a future validated building-interior extension. It is prepared for external implementation; no module or new building gameplay is claimed. No main-game renderer change, promotion, merge or version bump.
 

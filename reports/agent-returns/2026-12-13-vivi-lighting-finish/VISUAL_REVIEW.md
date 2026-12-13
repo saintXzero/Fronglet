@@ -1,0 +1,29 @@
+# Scoped visual review — lighting finish
+## Decision and scope
+APPROVE isolated candidate fb45fa00e6161b9f5faf9f1b3fbb48e4e9240a5f for owner review. Original baseline 66ae614ec5a51ec1523ddc27643f56552db3c7ac. I read HANDOVER.md first, RESULTS.md, receipts, comparison frames and sampled motion sequences. The archive is a runnable subset, not independent Git verification. All images are native isolated Forward+ lab output, not playable Fronglet screenshots. No new asset or broader visual work is authorized.
+
+## Findings (all paths under evidence/{resolution}/captures/)
+| Criterion | Verdict | Native evidence and rationale |
+|---|---|---|
+| Trunk-shadow contact | Pass | tree-0..7-legacy/candidate.png at both sizes. Especially tree-1, tree-3, tree-7: the legacy bright gap is conspicuous; candidate shadow visibly meets trunk. Angles 0,2,4,5,6 also acceptable; some back-facing contact is naturally obscured. Hard edges stronger but geometry is unchanged. |
+| Window scattering | Pass | close-candidate-open.png vs close-candidate-closed.png and close-shadows-open.png, both resolutions. The opening and distinct paired floor-light patches communicate the aperture; localized scattering is subtle, not a room-wide beam. Closed room retains a dim warm area but not the original broad veil. |
+| Rear-base strips | Pass scoped | close-legacy-closed.png vs close-contact-legacy-fog-closed.png vs close-candidate-closed.png: continuous bright seam under the window-side/rear wall largely disappears with new shadow settings. No proof every remaining bright pixel is correct light transport. |
+| Front strips and stipple | Accept with caveat | close-candidate-open.png and close-candidate-closed.png (960x640 and 1440x900): front-right trim and threshold remain brightly lit; dark punctate marks visible along lit edges. Similar marks in close-shadows-open/closed.png, so not solely the fog. Roofless opening makes direct light plausible; exact cause of marks not established. Not prominent at native gameplay size; no new variant or asset edit requested. |
+| Hard sampling | Pass scoped | tree-0..7 pairs and close-candidate-open.png show coherent solid cast shadows rather than diffuse/noisy edges. Stair-stepping is consistent with integer pixel composition; fine stipple not eliminated. |
+| Normal scale | Pass lighting only | gameplay-candidate-open/closed.png both outputs: ~98.6 and ~147.9px house footprint; house silhouette, window, mannequin head/body and main furniture remain distinguishable. Less atmospheric warmth than legacy but better readability. Bed partially occluded by mannequin in fixed pose; not an occupant acceptance test. |
+| Sampled movement | Pass scoped | floor-motion-000..041 and camera-motion-000..029 both outputs, review sheets. Mannequin passes the bed on the clear path without obvious major depth reversal or broad haze pop; edge quantization changes with movement. The small camera sweep preserves scene coherence. No certification of continuous frame pacing or universal shimmer; sampled motion isn't gameplay. |
+
+No remaining visual blocker for this isolated finish. Specific nonblocking marks are recorded above, rather than misrepresenting the result as artifact-free. The old Space stress path still intersects bed; valid floor test is not a replacement for full gameplay navigation, selection, sleeping, or original sprite rendering.
+
+## Technical evidence and limits
+Supplied source lighting_review.gd apply() confirms legacy .10/1.0 soft-low, candidate .02/2.0 hard, reverse cull and SSAO disabled. Candidate ellipsoid size (0.15,0.09,0.33), center (0.16,0.065,0.40), density .35 and volumetric light strength 2.0; shutter state is set separately in house_views(). No global migration requested. Reported 2048/16-bit atlas and unchanged GLBs/roots accepted within supplied source/receipt scope.
+
+Sam's measured positive sRGB-luma ROI (same new shadows) shows closed original-fog .065870–.081483, candidate .001465–.002193; ~97% reduction. Candidate open .004586–.006630 remains above closed. These are image differences, not photometric measurements or proof of zero leaks. Native aperture/floor response and 43 mesh checks per output reported passing. Both receipt failure arrays empty. Default-off receipt reports 18 prior hashes unchanged, no tree file or lighting flag. Those historical matches were not independently rerun.
+
+Reported medians of three timed SubViewport trials (legacy → candidate): 1440 CPU .214→.216ms, GPU 1.080→1.077ms; 960 CPU .208→.207ms, GPU 1.221→1.276ms. No credible speed gain; stationary isolated trials, uncontrolled clocks/desktop, matched resource counters are not driver VRAM or town/inference capacity. No fresh benchmarking by Vivi. Production performance remains gated.
+
+## Visual sheets
+house-960.png: four arms at both framings (reduced thumbnails); house-1440.png: close arms. gameplay-*.png: center crops at native output scale (no invented detail), compare open/closed and four arms. tree-*.png: eight matched angles. floor-*.png: 42 chronological frames per resolution. camera-*.png: 30 full-scene thumbnails; camera-native-*.png: fixed center crops at native scale for closer inspection. All sheets are unretouched source crops or nearest-resampled thumbnails with labels, not new runtime renders. Refer to original archive for full frames.
+
+## Independent integrity
+Pillow decoded original RGB bytes and compared SHA-256 with both native receipts. Each raw image then converted to RGBA and nearest-resized to composed dimensions; exact whole-image byte equality checked. 530/530 manifest payloads (size+SHA256), 208/208 decoded raw hashes, 208/208 raw/composed pairs pass; 416 final images represented. This validates supplied evidence integrity, not origin authentication or runtime reproduction. Diagnostic payloads verified by archive manifest; no independent Godot diagnostic rerun. No code edits, new art, engine runs or repository operations.

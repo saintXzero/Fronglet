@@ -1,0 +1,300 @@
+{
+  "author": "Asse (AI)",
+  "status": "Isolated prop module, ready for Sam review",
+  "date": "2026-12-13",
+  "baseline": "7e67e86a7c7b5474b7394959c1e0561b2208e892",
+  "tree": "1b094b564279d627a131b81b57d21eb68b545c41",
+  "commits": [
+    "24160b6f8563e50588f1a8b8fef70f84f7bd8cdd",
+    "55fcadcf5f54ca6ab0b9aa73c1ef6177e4f0bc17"
+  ],
+  "controlTree": "8a641386477f0a4f644565f7edfd1d830476dc5c5f704b22f763d2827f34e379",
+  "seeds": [
+    1,
+    42,
+    12
+  ],
+  "hashScope": "Every payload except manifest.json itself",
+  "files": [
+    {
+      "path": "HANDOVER.md",
+      "bytes": 2020,
+      "sha256": "1a2ed6fea7298bc6615816187a8725ccc805dcd2658a15944abd89d26ea91fd2"
+    },
+    {
+      "path": "control/asset-metadata.json",
+      "bytes": 3164,
+      "sha256": "c2dae7dca7c2c1e7463d9ce6e4b80e763372dfc6709611949a2f4273eecd9ac5"
+    },
+    {
+      "path": "control/tree-small.glb",
+      "bytes": 52276,
+      "sha256": "8a641386477f0a4f644565f7edfd1d830476dc5c5f704b22f763d2827f34e379"
+    },
+    {
+      "path": "patches/0001-Add-deterministic-woodland-prop-recipes-bounded-pres.patch",
+      "bytes": 77036,
+      "sha256": "5ef978790fa6cf39ea48d61090ac2eb366d375f447db455747c57e11fc0f3de1"
+    },
+    {
+      "path": "patches/0002-Export-the-same-recipes-to-GLB-and-inspect-them-in-a.patch",
+      "bytes": 29906,
+      "sha256": "238edba7e1f86a671a060f0ed4eb88558c69bfeb39b0428d3e4e54e4505455a0"
+    },
+    {
+      "path": "previews/gallery.png",
+      "bytes": 123033,
+      "sha256": "03af6af4ac5df6185e387e360f96dc2772652c7fb3e04abbe6d2f4202ddb7b38"
+    },
+    {
+      "path": "previews/scale-3x.png",
+      "bytes": 15627,
+      "sha256": "7b19ff0880bcd276cb52b8611bb8478d15135096d3b0bf73560a9f763c0b6785"
+    },
+    {
+      "path": "previews/scale-raw.png",
+      "bytes": 9665,
+      "sha256": "016057c4c7d3d8fb2a896814f01fbcf888beebdf2fc67997ab3ebcb780e2a9f8"
+    },
+    {
+      "path": "samples/catalog.json",
+      "bytes": 11774,
+      "sha256": "24e8279f97c72a039e22d34c6db580835b621895dba8a177ecf9fad4e7c8c980"
+    },
+    {
+      "path": "samples/fieldstone-1.glb",
+      "bytes": 7492,
+      "sha256": "fba4d3eab9fe1c3ab6e52977f358d0d842adb7069edc5afc494f1420692738cf"
+    },
+    {
+      "path": "samples/fieldstone-1.json",
+      "bytes": 415,
+      "sha256": "ca18312158655ef8a78f7dd8948da8ea79d127be8c8bdb574604805c6f94d7c8"
+    },
+    {
+      "path": "samples/fieldstone-12.glb",
+      "bytes": 7468,
+      "sha256": "6448de894893e4cc50ecaf17013d71670a3eae7f9fca5ad633f8642eccca0acf"
+    },
+    {
+      "path": "samples/fieldstone-12.json",
+      "bytes": 416,
+      "sha256": "531177cacfab958b6f2e3a5498acc67200a3c21423dbae6c9c912ad6dd71e9ab"
+    },
+    {
+      "path": "samples/fieldstone-42.glb",
+      "bytes": 7268,
+      "sha256": "fcd588ec1a862dfcb8c00bbc531b3826e6860df340036251eadbd0e9432e2152"
+    },
+    {
+      "path": "samples/fieldstone-42.json",
+      "bytes": 416,
+      "sha256": "aeb3482f02a89b4d6afd980ba89718eb48bc2d11542da24278cb5ca83810ce31"
+    },
+    {
+      "path": "samples/leafy-1.glb",
+      "bytes": 21260,
+      "sha256": "c974bcf25a277ecfeb1c19a4b53d3fb6106fc4f1478f032bc0285890f89e18ff"
+    },
+    {
+      "path": "samples/leafy-1.json",
+      "bytes": 412,
+      "sha256": "96c49d3cfb5cf880fffa9f8095bb86db3c1a5f4e1f523dcf11e70ce6ee645f21"
+    },
+    {
+      "path": "samples/leafy-12.glb",
+      "bytes": 21116,
+      "sha256": "0b9b12c6d488c30712fa09d433270e15089c3c3c0ecec1e278874c98d837adff"
+    },
+    {
+      "path": "samples/leafy-12.json",
+      "bytes": 412,
+      "sha256": "71f5d9ed3a9bc7642dc96f19b21626745ef185a571f86cc2cd5543925457deee"
+    },
+    {
+      "path": "samples/leafy-42.glb",
+      "bytes": 21072,
+      "sha256": "0b04490ddc80846e40225702a0159f9cdc94e4eef17b6fc6e7ca5d14ab474ac8"
+    },
+    {
+      "path": "samples/leafy-42.json",
+      "bytes": 411,
+      "sha256": "bc6c887338703d13bd407cbcd85677966a949e21d84eddda8a191e0789b17c37"
+    },
+    {
+      "path": "samples/small-deciduous-1.glb",
+      "bytes": 51900,
+      "sha256": "78ac1a18b120ea5eb59e78a0f12dff3cecbb602eb579ca8bf4507d6d532a833a"
+    },
+    {
+      "path": "samples/small-deciduous-1.json",
+      "bytes": 477,
+      "sha256": "3edb64b00dd4cc6c883252f10ccccbd5163e5c88dc72c2e3d6507a052c6b7705"
+    },
+    {
+      "path": "samples/small-deciduous-12.glb",
+      "bytes": 51920,
+      "sha256": "be16dfec301be1a69157ea682a4998d714ddd63c89d3daa38e7cdc55cedc2a91"
+    },
+    {
+      "path": "samples/small-deciduous-12.json",
+      "bytes": 480,
+      "sha256": "36858bdb22223ba1756dab8641acaa8137e93268612c3c51cfee73147e6824cd"
+    },
+    {
+      "path": "samples/small-deciduous-42.glb",
+      "bytes": 51780,
+      "sha256": "0b6f59eb0a973b3ddf382fe79d9fb92bc22ae9f2de0d1aff6217860dd6dbe87b"
+    },
+    {
+      "path": "samples/small-deciduous-42.json",
+      "bytes": 481,
+      "sha256": "d75a7e840e99d84df2399d1c682301a71f205895469f98a40c4924f8628dc7bf"
+    },
+    {
+      "path": "source/Fronglet.csproj",
+      "bytes": 572,
+      "sha256": "1e2e109d644c489f93483982fc74879a1633015427be94fd6d68a50342b37927"
+    },
+    {
+      "path": "source/assets/props/presets/buildings/house.v1.json",
+      "bytes": 1852,
+      "sha256": "45b549437b27bd125617287d905264f7edf01a5cccf711ec0456142f58ddd7df"
+    },
+    {
+      "path": "source/assets/props/presets/buildings/restaurant.v1.json",
+      "bytes": 1832,
+      "sha256": "285cc6b5d0213e399adfa42a91ce3104cb51cb73a39e460bb8db76c7f272dd62"
+    },
+    {
+      "path": "source/assets/props/presets/buildings/shop.v1.json",
+      "bytes": 1825,
+      "sha256": "9a3fde38e6406db0efd319f58a416398ed2607364addaa7e1f50a233ed11f0db"
+    },
+    {
+      "path": "source/assets/props/presets/bushes/leafy.v1.json",
+      "bytes": 770,
+      "sha256": "d7b608a86808872367fd7501ae2403c4d21d52933f841dcf9a69e657f2b18731"
+    },
+    {
+      "path": "source/assets/props/presets/stones/fieldstone.v1.json",
+      "bytes": 779,
+      "sha256": "50eca1f8ea8cec1d40e722031785a6cc72c8636bd9ce8eae530f17869ef74cd1"
+    },
+    {
+      "path": "source/assets/props/presets/trees/small-deciduous.v1.json",
+      "bytes": 859,
+      "sha256": "1106400b412f0aeecc1d4a82378f9ce11f53e769843df3954062944cd415d618"
+    },
+    {
+      "path": "source/src/Props/Contracts.cs",
+      "bytes": 4877,
+      "sha256": "d09d83982a01313ec3dc1d644e772307239b2d995fad2cd1614dcd4cbc4bc809"
+    },
+    {
+      "path": "source/src/Props/Fronglet.Props.csproj",
+      "bytes": 261,
+      "sha256": "e61eea9f2e7696584742e854280dc9e16b88456b78c3aa9946d5279368445f48"
+    },
+    {
+      "path": "source/src/Props/Generation.cs",
+      "bytes": 6767,
+      "sha256": "a1414ea238518f2fb15a3f8903b12b2d70317c508b7df72ecc0b7c6d05f1063e"
+    },
+    {
+      "path": "source/src/Props/Geometry.cs",
+      "bytes": 8653,
+      "sha256": "dc29370c0b4e4d99b16617670a46b56c966c1ff125f6e892ce0126242454f3a4"
+    },
+    {
+      "path": "source/src/Props/Interiors.cs",
+      "bytes": 5936,
+      "sha256": "d1951bde231d3da73e1430f793e75f3630cc55609e742ab237eeac5959783629"
+    },
+    {
+      "path": "source/src/Props/Presets.cs",
+      "bytes": 7188,
+      "sha256": "f784044ecb93b58db7d5a9de7040dcb465fabd0540c06994242ddf6ea84158a7"
+    },
+    {
+      "path": "source/src/Props/Woodland.cs",
+      "bytes": 12341,
+      "sha256": "d36d34193f3c4bec8e91a65860a2919cca47323a4109839d8dc0c3cf92066a8c"
+    },
+    {
+      "path": "source/tools/prop-gallery/.gdignore",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "source/tools/prop-gallery/Export/Glb.cs",
+      "bytes": 4367,
+      "sha256": "5c62f2336fe17a2aeed4dc7925e3d2d1aabe036eb26fd472c6828c5e37f259fa"
+    },
+    {
+      "path": "source/tools/prop-gallery/Export/Program.cs",
+      "bytes": 3042,
+      "sha256": "3dc72d96c7f82e522953909c513cb8ae5e5d18a746597aa4166b07bd4d7aeb2d"
+    },
+    {
+      "path": "source/tools/prop-gallery/Export/PropExport.csproj",
+      "bytes": 399,
+      "sha256": "135982df233547343a9cf711611dc3ed51cbd68188bcf51e7bce17954c74e2ec"
+    },
+    {
+      "path": "source/tools/prop-gallery/Gallery.ps1",
+      "bytes": 1641,
+      "sha256": "08da064300003c49ab86f750de2c84ac8ad83e14a849dda46b88e19c94a46202"
+    },
+    {
+      "path": "source/tools/prop-gallery/README.md",
+      "bytes": 6210,
+      "sha256": "b0d004748e0e3d6b45b85f919010a33f284ca61d79d5a2bac7b947d988d04665"
+    },
+    {
+      "path": "source/tools/prop-gallery/Tests/Program.cs",
+      "bytes": 14022,
+      "sha256": "07bd6c0680fdd71e34dbf4d152a40b404123ef2464d95526ed73d2739531d5ab"
+    },
+    {
+      "path": "source/tools/prop-gallery/Tests/PropTests.csproj",
+      "bytes": 399,
+      "sha256": "135982df233547343a9cf711611dc3ed51cbd68188bcf51e7bce17954c74e2ec"
+    },
+    {
+      "path": "source/tools/prop-gallery/native/gallery.gd",
+      "bytes": 10227,
+      "sha256": "fb88d34a82867af68584a0d1170921a332052e5e695fe3d40099513ccb9ee560"
+    },
+    {
+      "path": "source/tools/prop-gallery/native/project.godot",
+      "bytes": 360,
+      "sha256": "f7ac9a999a7abf5d8907fb61a501e10c694153423eb172cd1568c635383de6a7"
+    },
+    {
+      "path": "validation/RESULTS.md",
+      "bytes": 5078,
+      "sha256": "fcc6f3a6ced24a968b54af960f75011ec1c9c81139edfdfb65aa579ff8e17d5a"
+    },
+    {
+      "path": "validation/changed-files.txt",
+      "bytes": 844,
+      "sha256": "916d3f05cb82cf0d45959a649e825eed374de2fc1f0f5e19768eb1a2b421c682"
+    },
+    {
+      "path": "validation/gallery.log",
+      "bytes": 797,
+      "sha256": "e56527086fe09a448e3140d7862e4c2b43bb4db9a8d3dbde0e787f9d90bfc235"
+    },
+    {
+      "path": "validation/module-tests.txt",
+      "bytes": 1003,
+      "sha256": "ea41a192b0527f4204e83701d3b8d17f199b78791ce17def7d0b79059ce27872"
+    },
+    {
+      "path": "validation/native.json",
+      "bytes": 151,
+      "sha256": "e647ac6bc5aa05324c23a6c175078407ee75724cd2b1b4b8f73d58197a14512e"
+    }
+  ]
+}

@@ -1,0 +1,15 @@
+# Sam → Vivi | Generated prop module visual review
+
+2026-12-13. Read HANDOVER.md first, then RESULTS.md and the native PNGs. The owner's independent module now passes local technical acceptance and is present in main source; the game still uses its existing renderer/art. Your isolated lighting-finish approval is recorded and that experiment is frozen.
+
+Please review **generated tree, fieldstone and leafy-bush variants** only: restrained materials, readable silhouettes at the common native scale, contact/pixel presentation and consistency with the exact approved tree. Return a scoped APPROVE / REVISE, naming family/seed/frame for blockers. Do not generate more assets, redesign the lighting, change code, approve a renderer migration or infer approval for every possible seed. Native examples use seeds 1,42,12; technical corpus is larger but not an aesthetic certification.
+
+`evidence/gallery.png` is Sam's rerun of Asse's native gallery: separate close magnifications per row. `scale-raw.png` / `scale-3x.png` are its common-size scene, engine-nearest output. `close-approved-control.png` and `close-small-deciduous-{1,42,12}.png` use identical camera/lighting. Other close family views retain fixed per-family magnification. `common-scale-control-and-variants.png` is a fresh native common-scale render: original control, trees 1/42/12, stones 1/42/12, bushes 1/42/12. It uses 49.3 internal px per diagonal .6 house footprint, 3× actual nearest composition. This is an isolated gallery, not gameplay.
+
+The matched fixture uses directional/ambient inputs from the approved finish; its own flat floor/camera have no house, window or fog. Asse's first gallery uses different fixture lighting; do not treat it as a new light-lab candidate or a regression in the frozen finish. Some small stones/bushes may be only a few internal pixels: judge normal-size readability before close-up decoration. Do not request more polygons merely to fill the enlarged panels.
+
+Code baseline is `7e67e86`; Asse source commits `24160b6f` / `55fcadcf` replay to tree `1b094b564279d627a131b81b57d21eb68b545c41`. Main integration is `5e0b16d` / `2cf6604b`, with the same 24 file blobs. See git-receipt.json for final documentation heads. The source subset is hashed, not a complete checkout; public Git may lag.
+
+Sam reproduced 6,396 module assertions, 989 existing core checks, clean builds, nine native imports with seven shared materials, 19 byte-identical exports and 12 exact saved-image pair comparisons. These do not prove town/performance/VRAM capacity. Building presets are cosmetic template validation only; no building meshes, live LLM decisions, extra slots/resources or save migration. Original control SHA `8a641386477f0a4f644565f7edfd1d830476dc5c5f704b22f763d2827f34e379` is preserved.
+
+No new runtime/asset work or agent assignment is requested by this review. Keep generated visuals gallery-only until scoped visual acceptance and the later owner/integration gates. Stop after the verdict for owner relay.

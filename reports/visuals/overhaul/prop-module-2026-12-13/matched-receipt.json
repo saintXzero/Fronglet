@@ -1,0 +1,96 @@
+{
+	"captures": [
+		{
+			"cameraSize": 0.474999994039536,
+			"cameraTransform": "[X: (0.707107, 0.0, -0.707107), Y: (-0.349377, 0.869409, -0.349377), Z: (0.614765, 0.494094, 0.614765), O: (1.226036, 1.127778, 1.11007)]",
+			"internal": "(192, 144)",
+			"name": "close-approved-control",
+			"output": "(576, 432)",
+			"rawPixelHash": "4fa0ff65bdba09934e0412b007eb585e5ea7a273a55421f29e29ece91578069d"
+		},
+		{
+			"cameraSize": 0.474999994039536,
+			"cameraTransform": "[X: (0.707107, 0.0, -0.707107), Y: (-0.349377, 0.869409, -0.349377), Z: (0.614765, 0.494094, 0.614765), O: (1.226036, 1.127778, 1.11007)]",
+			"internal": "(192, 144)",
+			"name": "close-small-deciduous-1",
+			"output": "(576, 432)",
+			"rawPixelHash": "7fda9f6dd7b57144a59fe795ae9ca365c3b43cecfa034e7e1f77dca896dbbe23"
+		},
+		{
+			"cameraSize": 0.474999994039536,
+			"cameraTransform": "[X: (0.707107, 0.0, -0.707107), Y: (-0.349377, 0.869409, -0.349377), Z: (0.614765, 0.494094, 0.614765), O: (1.226036, 1.127778, 1.11007)]",
+			"internal": "(192, 144)",
+			"name": "close-small-deciduous-42",
+			"output": "(576, 432)",
+			"rawPixelHash": "5a5cb114edbec0540d721496413f84055ca1960f72c212f09d115b32cd7238c7"
+		},
+		{
+			"cameraSize": 0.474999994039536,
+			"cameraTransform": "[X: (0.707107, 0.0, -0.707107), Y: (-0.349377, 0.869409, -0.349377), Z: (0.614765, 0.494094, 0.614765), O: (1.226036, 1.127778, 1.11007)]",
+			"internal": "(192, 144)",
+			"name": "close-small-deciduous-12",
+			"output": "(576, 432)",
+			"rawPixelHash": "6a01aa9e2833d0c121c280449b7e2024c94d4738547c9c48fa24b47b979d4c63"
+		},
+		{
+			"cameraSize": 0.174999997019768,
+			"cameraTransform": "[X: (0.707107, 0.0, -0.707107), Y: (-0.349377, 0.869409, -0.349377), Z: (0.614765, 0.494094, 0.614765), O: (1.177953, 0.971778, 1.158154)]",
+			"internal": "(192, 144)",
+			"name": "close-fieldstone-1",
+			"output": "(576, 432)",
+			"rawPixelHash": "553b67d029720f78ecd354ea41df16bad4af88b97f5f4ec40d72bef70b6e40b3"
+		},
+		{
+			"cameraSize": 0.174999997019768,
+			"cameraTransform": "[X: (0.707107, 0.0, -0.707107), Y: (-0.349377, 0.869409, -0.349377), Z: (0.614765, 0.494094, 0.614765), O: (1.177953, 0.971778, 1.158154)]",
+			"internal": "(192, 144)",
+			"name": "close-fieldstone-42",
+			"output": "(576, 432)",
+			"rawPixelHash": "3f4725c4eb5d51dd0e320a7c0b786da0130d3addd5ce33943ce28d9009985f93"
+		},
+		{
+			"cameraSize": 0.174999997019768,
+			"cameraTransform": "[X: (0.707107, 0.0, -0.707107), Y: (-0.349377, 0.869409, -0.349377), Z: (0.614765, 0.494094, 0.614765), O: (1.177953, 0.971778, 1.158154)]",
+			"internal": "(192, 144)",
+			"name": "close-fieldstone-12",
+			"output": "(576, 432)",
+			"rawPixelHash": "3025d05a45dc5fd0c0df9d84f1ccec3337174857ba094636ad39c146cbbd75ef"
+		},
+		{
+			"cameraSize": 0.207000002264977,
+			"cameraTransform": "[X: (0.707107, 0.0, -0.707107), Y: (-0.349377, 0.869409, -0.349377), Z: (0.614765, 0.494094, 0.614765), O: (1.180074, 0.991778, 1.156032)]",
+			"internal": "(192, 144)",
+			"name": "close-leafy-1",
+			"output": "(576, 432)",
+			"rawPixelHash": "340dbd2a99935d980254de207155deef93e915e5a728eb89d5b4bcc0a6e96566"
+		},
+		{
+			"cameraSize": 0.207000002264977,
+			"cameraTransform": "[X: (0.707107, 0.0, -0.707107), Y: (-0.349377, 0.869409, -0.349377), Z: (0.614765, 0.494094, 0.614765), O: (1.180074, 0.991778, 1.156032)]",
+			"internal": "(192, 144)",
+			"name": "close-leafy-42",
+			"output": "(576, 432)",
+			"rawPixelHash": "35701ebf5973b7b5a3be18d9721da98087ec399ee6ef8ac4f5d83e1eb36d7eac"
+		},
+		{
+			"cameraSize": 0.207000002264977,
+			"cameraTransform": "[X: (0.707107, 0.0, -0.707107), Y: (-0.349377, 0.869409, -0.349377), Z: (0.614765, 0.494094, 0.614765), O: (1.180074, 0.991778, 1.156032)]",
+			"internal": "(192, 144)",
+			"name": "close-leafy-12",
+			"output": "(576, 432)",
+			"rawPixelHash": "cacd8341a2401c90720d732b6ccee76f1b62ef54ef3e770039e8e8dcb5a2c2a4"
+		},
+		{
+			"cameraSize": 1.85884463787079,
+			"cameraTransform": "[X: (0.707107, 0.0, -0.707107), Y: (-0.349377, 0.869409, -0.349377), Z: (0.614765, 0.494094, 0.614765), O: (1.168053, 1.068778, 1.168053)]",
+			"internal": "(480, 108)",
+			"name": "common-scale-control-and-variants",
+			"output": "(1440, 324)",
+			"rawPixelHash": "844e6cf28ac9e772633993b304feb0e54b185cf77eef9ccc04957153bbad7349"
+		}
+	],
+	"commonScaleOrder": "approved control, trees seed 1/42/12, stones seed 1/42/12, bushes seed 1/42/12",
+	"controlSha256": "8a641386477f0a4f644565f7edfd1d830476dc5c5f704b22f763d2827f34e379",
+	"lighting": "Directional/ambient inputs from approved isolated finish, hard filtering; gallery has its own continuous floor/camera and no house/window/fog. This is not a full light-lab reproduction or playable world.",
+	"source": "Sam native matched gallery; original meshes, floor Y=0, identical close framing within each family, 49.3 internal px per diagonal .6 house footprint in common-scale image."
+}

@@ -1,0 +1,32 @@
+{
+  "byteIdenticalFiles": [
+    "catalog.json",
+    "fieldstone-1.glb",
+    "fieldstone-1.json",
+    "fieldstone-12.glb",
+    "fieldstone-12.json",
+    "fieldstone-42.glb",
+    "fieldstone-42.json",
+    "leafy-1.glb",
+    "leafy-1.json",
+    "leafy-12.glb",
+    "leafy-12.json",
+    "leafy-42.glb",
+    "leafy-42.json",
+    "small-deciduous-1.glb",
+    "small-deciduous-1.json",
+    "small-deciduous-12.glb",
+    "small-deciduous-12.json",
+    "small-deciduous-42.glb",
+    "small-deciduous-42.json"
+  ],
+  "count": 19,
+  "native": {
+    "engine": "4.7.2-stable (official)",
+    "imported": 9,
+    "passed": true,
+    "rendered": true,
+    "renderer": "forward_plus",
+    "sharedMaterials": 7
+  }
+}

@@ -1,0 +1,87 @@
+{
+  "archive": "Fronglet-Vivi-to-Sam-lighting-finish-review-2026-12-13.zip",
+  "archiveSha256": "ee2540b3df20d3219e7a9ed598acbe2cbd01a6540ee74c5dd02e65317a793cbb",
+  "crcVerified": true,
+  "files": [
+    {
+      "path": "HANDOVER.md",
+      "bytes": 2178,
+      "sha256": "c32456110a178ed351c9a2a637faea91a61ac05569d8ca20e655677f4c782acd"
+    },
+    {
+      "path": "README.md",
+      "bytes": 388,
+      "sha256": "558d919ca010504de80dd2a9dd8871e58e5e195b021d0aa0269e2c0d67bd18c0"
+    },
+    {
+      "path": "VISUAL_REVIEW.md",
+      "bytes": 5960,
+      "sha256": "46bcf19c25d2b33329ead58238040dbc9ac3e6c35eb3f9bfc53adcf12340ca2c"
+    },
+    {
+      "path": "camera-1440x900.png",
+      "bytes": 48232,
+      "sha256": "b7499d5b82da51c0190d871e4543d3f5527d8254f509b5ba15a91a981cbda49e"
+    },
+    {
+      "path": "camera-960x640.png",
+      "bytes": 49632,
+      "sha256": "b4b0430f313f3a848ea452fa0f5f84c055c884f69e16b45e1b73b59e8cdeaac9"
+    },
+    {
+      "path": "camera-native-1440x900.png",
+      "bytes": 170601,
+      "sha256": "512704145ec87e1e56b34f8e0125401491464dd690dcf62df865f3ba0a5d7113"
+    },
+    {
+      "path": "camera-native-960x640.png",
+      "bytes": 149584,
+      "sha256": "cd9e1862820e3183fedef8d711177edaa778b2807ed8ba2083c953072e4a36a4"
+    },
+    {
+      "path": "evidence-verification.json",
+      "bytes": 532,
+      "sha256": "be36287783312470cdfe3c73548ce25731869455d5f1b2719f2fbcdc3ffa14f7"
+    },
+    {
+      "path": "floor-1440x900.png",
+      "bytes": 170861,
+      "sha256": "a8298fac271979e8f3c6bd43a2cc17f80af1321547c900b3a3adacbc75ed9bac"
+    },
+    {
+      "path": "floor-960x640.png",
+      "bytes": 180215,
+      "sha256": "faa1f51d5137e11d9d0ab1d752cc5b3ba33c4200bc75e1619a3f61a8516f4028"
+    },
+    {
+      "path": "gameplay-1440x900.png",
+      "bytes": 42233,
+      "sha256": "93bfa396f28a23f626751458515658d80375c50b69fe580c59b61ab2484dde95"
+    },
+    {
+      "path": "gameplay-960x640.png",
+      "bytes": 36683,
+      "sha256": "fc352f9f300962a61c4ca76d1bad5857a1e3cb36e2412a73acd22ffd7e9e2610"
+    },
+    {
+      "path": "house-1440.png",
+      "bytes": 138438,
+      "sha256": "df73fbdd3c6de354e3bb394266ee2c66cf8fac54a6f0a926f48ba9a11bc618c5"
+    },
+    {
+      "path": "house-960.png",
+      "bytes": 121404,
+      "sha256": "e59166552685b349543aa770650f41c26174a945db69f6a3aca5815086a017f4"
+    },
+    {
+      "path": "tree-1440x900.png",
+      "bytes": 140064,
+      "sha256": "08c8294f6985bcaba98c31bc6f82bc1d19b40435d6ba7218561dbd11edeac739"
+    },
+    {
+      "path": "tree-960x640.png",
+      "bytes": 146963,
+      "sha256": "5e7385ea8dca3df4590c3b4355cd251e655c3aa958639c0da0c01b840dbfa1d2"
+    }
+  ]
+}

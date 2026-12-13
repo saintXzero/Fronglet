@@ -1,0 +1,608 @@
+From 55fcadcf5f54ca6ab0b9aa73c1ef6177e4f0bc17 Mon Sep 17 00:00:00 2001
+From: "Codex (AI)" <codex-ai@fronglet.invalid>
+Date: Sun, 13 Dec 2026 22:48:36 +0100
+Subject: [PATCH 2/2] Export the same recipes to GLB and inspect them in a
+ standalone Godot gallery
+
+Add the opt-in .NET export command, seeded native preview, import checks and replay documentation. No production renderer hooks.
+---
+ tools/prop-gallery/Export/Glb.cs            | 106 +++++++++
+ tools/prop-gallery/Export/Program.cs        |  79 +++++++
+ tools/prop-gallery/Export/PropExport.csproj |  12 +
+ tools/prop-gallery/Gallery.ps1              |  31 +++
+ tools/prop-gallery/README.md                |  62 +++++
+ tools/prop-gallery/native/gallery.gd        | 236 ++++++++++++++++++++
+ tools/prop-gallery/native/project.godot     |  16 ++
+ 7 files changed, 542 insertions(+)
+ create mode 100644 tools/prop-gallery/Export/Glb.cs
+ create mode 100644 tools/prop-gallery/Export/Program.cs
+ create mode 100644 tools/prop-gallery/Export/PropExport.csproj
+ create mode 100644 tools/prop-gallery/Gallery.ps1
+ create mode 100644 tools/prop-gallery/README.md
+ create mode 100644 tools/prop-gallery/native/gallery.gd
+ create mode 100644 tools/prop-gallery/native/project.godot
+
+diff --git a/tools/prop-gallery/Export/Glb.cs b/tools/prop-gallery/Export/Glb.cs
+new file mode 100644
+index 0000000000000000000000000000000000000000..1c7991099e2f66cc3c01f8f665e9c2099682bdb1
+--- /dev/null
++++ b/tools/prop-gallery/Export/Glb.cs
+@@ -0,0 +1,106 @@
++using System.Text;
++using System.Text.Json;
++using Fronglet.Props;
++
++// Only translates already validated neutral surfaces to glTF. No authored geometry here.
++internal static class Glb
++{
++    internal static byte[] Encode(Recipe recipe)
++    {
++        using var buffer = new MemoryStream();
++        using var bin = new BinaryWriter(buffer, Encoding.UTF8, true);
++        var views = new List<object>();
++        var accessors = new List<object>();
++
++        int Store(Surface s, string field)
++        {
++            while (buffer.Position % 4 != 0) bin.Write((byte)0);
++            long start = buffer.Position;
++            bool indices = field == "indices";
++            var values = field == "POSITION" ? s.Positions : s.Normals;
++            if (indices)
++            {
++                foreach (ushort index in s.Indices) bin.Write(index);
++            }
++            else
++            {
++                foreach (var v in values) { bin.Write(v.X); bin.Write(v.Y); bin.Write(v.Z); }
++            }
++            int id = views.Count;
++            views.Add(new { buffer = 0, byteOffset = start, byteLength = buffer.Position - start, target = indices ? 34963 : 34962 });
++            if (indices)
++                accessors.Add(new { bufferView = id, componentType = 5123, count = s.Indices.Length, type = "SCALAR" });
++            else
++                accessors.Add(new
++                {
++                    bufferView = id,
++                    componentType = 5126,
++                    count = values.Length,
++                    type = "VEC3",
++                    min = new[] { values.Min(p => p.X), values.Min(p => p.Y), values.Min(p => p.Z) },
++                    max = new[] { values.Max(p => p.X), values.Max(p => p.Y), values.Max(p => p.Z) }
++                });
++            return id;
++        }
++
++        static double[] Linear(string hex)
++        {
++            double LinearChannel(int i)
++            {
++                double c = Convert.ToInt32(hex.Substring(i, 2), 16) / 255.0;
++                return c <= .04045 ? c / 12.92 : Math.Pow((c + .055) / 1.055, 2.4);
++            }
++            return [LinearChannel(1), LinearChannel(3), LinearChannel(5), 1];
++        }
++        var groups = recipe.Surfaces.GroupBy(s => s.Role, StringComparer.Ordinal).ToArray();
++        var nodes = new List<object> { new { name = "PropRoot", children = Enumerable.Range(1, groups.Length).ToArray() } };
++        var meshes = new List<object>();
++        foreach (var group in groups)
++        {
++            nodes.Add(new { name = group.Key, mesh = meshes.Count });
++            var primitives = group.Select(s => new
++            {
++                attributes = new { POSITION = Store(s, "POSITION"), NORMAL = Store(s, "NORMAL") },
++                indices = Store(s, "indices"),
++                material = s.Material,
++                mode = 4
++            }).ToArray();
++            meshes.Add(new { name = group.Key, primitives });
++        }
++        var materials = recipe.Descriptor.Materials.Select(m => new
++        {
++            name = m.Id,
++            alphaMode = "OPAQUE",
++            doubleSided = false,
++            pbrMetallicRoughness = new { baseColorFactor = Linear(m.Color), metallicFactor = 0, roughnessFactor = m.RoughnessPermille / 1000.0 }
++        });
++        var json = JsonSerializer.SerializeToUtf8Bytes(new
++        {
++            asset = new { version = "2.0", generator = "Fronglet.Props / Asse" },
++            extensionsUsed = new[] { "GODOT_single_root" },
++            scene = 0,
++            scenes = new[] { new { nodes = new[] { 0 } } },
++            nodes,
++            meshes,
++            materials,
++            accessors,
++            bufferViews = views,
++            buffers = new[] { new { byteLength = buffer.Length } }
++        });
++        using var output = new MemoryStream();
++        using var w = new BinaryWriter(output);
++        int Aligned(int n) => (n + 3) & ~3;
++        w.Write(0x46546C67);
++        w.Write(2);
++        w.Write(28 + Aligned(json.Length) + Aligned((int)buffer.Length));
++        w.Write(Aligned(json.Length));
++        w.Write(0x4E4F534A);
++        w.Write(json);
++        while (output.Position % 4 != 0) w.Write((byte)32);
++        w.Write(Aligned((int)buffer.Length));
++        w.Write(0x004E4942);
++        w.Write(buffer.GetBuffer(), 0, (int)buffer.Length);
++        while (output.Position % 4 != 0) w.Write((byte)0);
++        return output.ToArray();
++    }
++}
+diff --git a/tools/prop-gallery/Export/Program.cs b/tools/prop-gallery/Export/Program.cs
+new file mode 100644
+index 0000000000000000000000000000000000000000..4aa489c486b7c795affb37a98b3eb98bb4906132
+--- /dev/null
++++ b/tools/prop-gallery/Export/Program.cs
+@@ -0,0 +1,79 @@
++using System.Globalization;
++using System.Numerics;
++using System.Security.Cryptography;
++using System.Text.Json;
++using Fronglet.Props;
++
++CultureInfo.CurrentCulture = CultureInfo.InvariantCulture;
++var seeds = new List<ulong>();
++if (args.Length is < 2 or > 5) return Usage();
++foreach (var value in args.Skip(1))
++{
++    if (!ulong.TryParse(value, NumberStyles.None, CultureInfo.InvariantCulture, out var seed) || seeds.Contains(seed))
++        return Usage();
++    seeds.Add(seed);
++}
++var root = Path.GetFullPath(args[0]);
++Directory.CreateDirectory(root);
++var cache = new RecipeCache(12);
++var rows = new List<object>();
++var files = new[] { "trees/small-deciduous.v1.json", "stones/fieldstone.v1.json", "bushes/leafy.v1.json" };
++foreach (var file in files)
++{
++    var loaded = Presets.Load(Path.Combine("assets/props/presets", file));
++    if (!loaded.Ok) return Fail(loaded.Error!);
++    var preset = loaded.Value!;
++    if (Path.GetFileName(file) != $"{preset.Id}.v1.json") return Fail(new("id", file, "ID and file differ."));
++    foreach (var seed in seeds)
++    {
++        var request = new Request(preset.Id, 1, 1, seed);
++        var result = cache.Get(preset, request);
++        if (!result.Ok) return Fail(result.Error!);
++        Recipe recipe = result.Value!;
++        var bytes = Glb.Encode(recipe);
++        string stem = $"{preset.Id}-{seed}";
++        File.WriteAllBytes(Path.Combine(root, stem + ".glb"), bytes);
++        File.WriteAllText(Path.Combine(root, stem + ".json"), PropGenerator.WriteDescriptor(recipe.Descriptor) + "\n");
++        rows.Add(new
++        {
++            id = preset.Id,
++            seed = seed.ToString(CultureInfo.InvariantCulture),
++            file = stem + ".glb",
++            descriptor = stem + ".json",
++            hash = PropGenerator.Hash(recipe),
++            glbSha256 = Convert.ToHexStringLower(SHA256.HashData(bytes)),
++            glbBytes = bytes.Length,
++            min = Xyz(recipe.Bounds.Min),
++            max = Xyz(recipe.Bounds.Max),
++            sockets = recipe.Sockets.Select(s => new { s.Name, s.Role, position = Xyz(s.Position) }),
++            recipe.Vertices,
++            recipe.Triangles,
++            recipe.AttributeBytes,
++            recipe.IndexBytes,
++            surfaces = recipe.Surfaces.Length,
++            materials = recipe.Descriptor.Materials
++        });
++    }
++}
++var options = new JsonSerializerOptions { WriteIndented = true, PropertyNamingPolicy = JsonNamingPolicy.CamelCase };
++File.WriteAllText(Path.Combine(root, "catalog.json"), JsonSerializer.Serialize(new
++{
++    schemaVersion = 1,
++    columns = seeds.Count,
++    rows,
++    cache = cache.Stats
++}, options) + "\n");
++Console.WriteLine($"Exported {rows.Count} woodland recipes and GLBs to {root}");
++return 0;
++
++static float[] Xyz(Vector3 v) => [v.X, v.Y, v.Z];
++static int Fail(Problem problem)
++{
++    Console.Error.WriteLine(JsonSerializer.Serialize(problem));
++    return 1;
++}
++static int Usage()
++{
++    Console.Error.WriteLine("From the repository root, supply OUTPUT_DIRECTORY and one to four distinct unsigned 64-bit seeds.");
++    return 2;
++}
+diff --git a/tools/prop-gallery/Export/PropExport.csproj b/tools/prop-gallery/Export/PropExport.csproj
+new file mode 100644
+index 0000000000000000000000000000000000000000..677c9affdf647319719f17c6155d77009b72c2b1
+--- /dev/null
++++ b/tools/prop-gallery/Export/PropExport.csproj
+@@ -0,0 +1,12 @@
++<Project Sdk="Microsoft.NET.Sdk">
++  <PropertyGroup>
++    <OutputType>Exe</OutputType>
++    <TargetFramework>net11.0</TargetFramework>
++    <Nullable>enable</Nullable>
++    <ImplicitUsings>enable</ImplicitUsings>
++    <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
++  </PropertyGroup>
++  <ItemGroup>
++    <ProjectReference Include="../../../src/Props/Fronglet.Props.csproj" />
++  </ItemGroup>
++</Project>
+diff --git a/tools/prop-gallery/Gallery.ps1 b/tools/prop-gallery/Gallery.ps1
+new file mode 100644
+index 0000000000000000000000000000000000000000..e82dcac158d3e19a6504726941f8e00dec7fb469
+--- /dev/null
++++ b/tools/prop-gallery/Gallery.ps1
+@@ -0,0 +1,31 @@
++[CmdletBinding()]
++param(
++    [string]$Godot,
++    [ValidateCount(1,4)][UInt64[]]$Seeds = @(1,42,12),
++    [switch]$CheckOnly
++)
++$ErrorActionPreference = 'Stop'
++if ($CheckOnly -and -not $Godot) { throw 'CheckOnly requires the Godot console executable.' }
++if ($Godot) { $engine = (Get-Command $Godot -CommandType Application -ErrorAction Stop).Source }
++Push-Location (Join-Path $PSScriptRoot '../..')
++try {
++    $out = Join-Path (Get-Location).Path ('work/prop-gallery-' + [Guid]::NewGuid().ToString('N'))
++    $seedArgs = @($Seeds | ForEach-Object { $_.ToString([Globalization.CultureInfo]::InvariantCulture) })
++    dotnet run --project tools/prop-gallery/Export -c Release -- $out @seedArgs
++    if ($LASTEXITCODE -ne 0) { throw 'Export failed.' }
++    if ($Godot) {
++        $mode = @('--position','-16000,-16000','--resolution','480x300','--rendering-method','forward_plus','--rendering-driver','vulkan')
++        if ($CheckOnly) { $mode = @('--headless') }
++        $log = Join-Path $out 'gallery.log'
++        & $engine @mode --audio-driver Dummy --quit-after 300 --path tools/prop-gallery/native --script res://gallery.gd --log-file $log -- $out
++        if ($LASTEXITCODE -ne 0 -or (Select-String -Quiet -LiteralPath $log -Pattern 'SCRIPT ERROR|ERROR:')) {
++            throw "Gallery failed. See $log"
++        }
++        $receipt = Get-Content -Raw -LiteralPath (Join-Path $out 'native.json') | ConvertFrom-Json
++        if (-not $receipt.passed -or $receipt.imported -ne (3 * $Seeds.Count) -or $receipt.rendered -ne (-not $CheckOnly)) {
++            throw 'Gallery receipt mismatch.'
++        }
++    }
++    Write-Output $out
++}
++finally { Pop-Location }
+diff --git a/tools/prop-gallery/README.md b/tools/prop-gallery/README.md
+new file mode 100644
+index 0000000000000000000000000000000000000000..95621f801118c722931a937506c817c5388a8b88
+--- /dev/null
++++ b/tools/prop-gallery/README.md
+@@ -0,0 +1,62 @@
++# Woodland prop gallery
++
++From a repository root or the handover's `source` directory, use .NET 11. The built-in export needs no engine or third-party packages.
++
++```powershell
++dotnet run --project tools/prop-gallery/Export -c Release -- work/samples 1 42 12
++```
++
++For exports **and** native PNGs in one step, supply the Godot 4.7.2 console executable to the PowerShell launcher. It prints a fresh directory under `work/`. Add `-CheckOnly` to validate imports without rendering. The launcher uses Forward+ and Vulkan for images.
++
++```powershell
++./tools/prop-gallery/Gallery.ps1 -Godot $Godot -Seeds 1,42,12
++dotnet run --project tools/prop-gallery/Tests -c Release
++```
++
++Use one to four distinct unsigned 64-bit seeds. The exporter writes one GLB and one resolved descriptor per prop per seed. `catalog.json` records SHA-256 pins, measurements, socket metadata and cache counts. The gallery reads only those local exports. It checks hashes, transforms, winding, counts, bounds, materials and normals, pools the seven material IDs across the samples and reuses the same meshes for both views. The native project sits under a Godot scan exclusion. The sole root project edit excludes the module and gallery C# from normal compilation.
++
++## Generate and restore
++
++```csharp
++using Fronglet.Props;
++
++var preset = Presets.Load("assets/props/presets/trees/small-deciduous.v1.json");
++if (!preset.Ok) throw new InvalidDataException(preset.Error!.Reason);
++var cache = new RecipeCache(16);
++var result = cache.Get(preset.Value!, new Request("small-deciduous", 1, 1, 42));
++if (!result.Ok) throw new InvalidDataException(result.Error!.Reason);
++var recipe = result.Value!;
++string frozen = PropGenerator.WriteDescriptor(recipe.Descriptor);
++string fingerprint = PropGenerator.Hash(recipe);
++var read = PropGenerator.ReadDescriptor(frozen);
++if (!read.Ok) throw new InvalidDataException(read.Error!.Reason);
++var restored = PropGenerator.Generate(read.Value!);
++```
++
++Inspect `Result.Error` for the first rejected field, code and reason. Keep a cache per generation queue, capacity 1–128 immutable recipes. It uses least-recently-used eviction keyed by the complete resolved descriptor. `Stats` exposes count, capacity, hits, misses and evictions. Dropping cache entries cannot reclaim references held by callers. Generate on demand and share results across placements. No game save or render loop is connected.
++
++## Editing and stability
++
++- `assets/props/presets` defines the six v1 IDs. Edit the numeric ranges, palette RGB and roughness within the ceilings in `Presets.cs`. Width, height and depth are scale factors in thousandths. Turn is degrees around the 45° drafting orientation. Slope controls the family-specific lean. Profile 0–2 changes the crest, stone contour or side growth.
++- `Woodland.cs` uses tenths of a simulation unit for profile coordinates. Its tree adapts Asse's original `build_tree.py` from the approved experiment. All three generators emit X/Z ground, +Y up, root at zero, float32 positions and normals and uint16 triangle indices. Opaque matte materials use constant linearized RGB, no maps, metallic or emission. Closed leafy masses intentionally overlap. The neutral footprint is one 20 × 20 plot. Visual overhang grants no navigation authority. `Space.FromPlot(x,y,elevation)` returns `(x × .01, elevation, y × .01)`. The floor in this gallery is Y = 0. Lab placement at −.045 belongs to the instance.
++- The six field streams use the first little-endian 64 bits of SHA-256 of UTF-8 `Fronglet.Props/v1/{id}/{field}`, XOR seed, then SplitMix64. Draws use unsigned remainder over the inclusive integer interval. No shared simulation RNG, ordering dependence or process hash.
++- V1 descriptors freeze versions, seed, resolved dimensions, shape, palette, footprint and budget. Restoration uses these values directly. To change the algorithm, retain v1 for old descriptors and introduce a new version. Unsupported versions fail explicitly.
++- The recipe fingerprint uses SHA-256 over an ordered binary stream. `Generation.cs` specifies the field order, UTF-8 strings with BinaryWriter length prefixes, little-endian integers and indices, and vectors rounded to millionths, ties to even. Descriptor keys sort ordinally and arrays retain order. The tested scope is .NET 11 on Windows x64. Floating-point trigonometry and crease decisions may differ on other platforms. Re-run the fixed fixtures before extending the support claim.
++
++## Future interiors
++
++`house`, `shop` and `restaurant` are data-only templates. Mesh requests return `unsupported_generator`. A builder may propose only allowlisted palette, layout, slot and decoration IDs. Layouts select available slots, with at most two cosmetic placements. The two house examples below retain the original 60 × 60 corner origin, bed, chest and sleep/chest sockets.
++
++```csharp
++var home = Presets.Load("assets/props/presets/buildings/house.v1.json").Value!;
++var quiet = new DesignIntent("moss", "quiet", [new("west", "fern")]);
++var bright = new DesignIntent("clay", "bright", [new("window", "vase"), new("alcove", "basket")]);
++var a = Interiors.Plan(home, new Request("house", 1, 1, 123, quiet));
++var b = Interiors.Plan(home, new Request("house", 1, 1, 123, bright));
++```
++
++`Interiors.Write` and `Interiors.Restore` round-trip the frozen template and resolved slots. Protected rectangles reserve access from both open edges to the functional furniture. Invalid proposals return an inspectable refusal, with no silent substitution. The shop and restaurant work and serving anchors are provisional examples only. This module has no authority over occupancy, jobs, inventory, construction, or the simulation's `house`, `workshop`, `restaurant` and `town_hall` kinds.
++
++## Viewing the evidence
++
++`gallery.png` is a Godot viewport sheet, 192 × 144 per tile enlarged 2×, at 45° azimuth and 29.61° elevation. Rows use different magnifications. `scale-raw.png` uses one common scale of 49.5 internal pixels across a diagonal house footprint. `scale-3x.png` is its exact integer enlargement. Groups follow seed order with tree, stone and bush from left to right. These standalone views leave gameplay readability, lighting approval and whole-world resource costs open.
+diff --git a/tools/prop-gallery/native/gallery.gd b/tools/prop-gallery/native/gallery.gd
+new file mode 100644
+index 0000000000000000000000000000000000000000..27a0fe967f35a78009c7e46993ef5204dbd4e444
+--- /dev/null
++++ b/tools/prop-gallery/native/gallery.gd
+@@ -0,0 +1,236 @@
++extends SceneTree
++# Standalone import and preview of the C# exports. No project assets or game startup.
++const TILE := Vector2i(192, 144)
++const ELEV := 29.61
++const ROWS := ["small-deciduous", "fieldstone", "leafy"]
++const LABELS := ["Deciduous tree", "Fieldstone", "Leafy bush"]
++const GROUND := ["#acb39a", "#849471", "#acb39a"]
++const HEIGHT := [0.475, 0.175, 0.207]
++var folder: String
++var issue := false
++var pooled := {}
++var props: Array[Node3D] = []
++var stage: SubViewport
++var camera: Camera3D
++var meadow: StandardMaterial3D
++
++func _init() -> void:
++    call_deferred("run")
++
++func check(ok: bool, message: String) -> void:
++    if not ok:
++        issue = true
++        push_error(message)
++
++func point(v: Array) -> Vector3:
++    return Vector3(v[0], v[1], v[2])
++
++func import_prop(row: Dictionary) -> Node3D:
++    var name_in: String = row.file
++    if name_in != name_in.get_file() or name_in != row.id + "-" + row.seed + ".glb" or not str(row.seed).is_valid_int():
++        return null
++    var path := folder.path_join(name_in)
++    if FileAccess.get_sha256(path) != row.glbSha256:
++        return null
++    var doc := GLTFDocument.new()
++    var state := GLTFState.new()
++    if doc.append_from_file(path, state) != OK:
++        return null
++    var prop := doc.generate_scene(state) as Node3D
++    if prop == null:
++        return null
++    check(prop.name == &"PropRoot" and prop.transform == Transform3D.IDENTITY, "root")
++    var count := 0
++    var vertices := 0
++    var triangles := 0
++    var bounds := AABB()
++    for part in prop.get_children():
++        var instance := part as MeshInstance3D
++        if instance == null:
++            check(false, "unexpected child")
++            continue
++        check(instance.transform == Transform3D.IDENTITY, "unapplied basis")
++        var mesh := instance.mesh
++        bounds = bounds.merge(mesh.get_aabb())
++        for s in mesh.get_surface_count():
++            var a := mesh.surface_get_arrays(s)
++            var points: PackedVector3Array = a[Mesh.ARRAY_VERTEX]
++            var normals: PackedVector3Array = a[Mesh.ARRAY_NORMAL]
++            var indices: PackedInt32Array = a[Mesh.ARRAY_INDEX]
++            vertices += points.size()
++            triangles += indices.size() / 3
++            check(normals.size() == points.size(), "vertex normals")
++            for j in range(0, indices.size(), 3):
++                var p := indices[j]
++                var q := indices[j + 1]
++                var r := indices[j + 2]
++                var face := (points[r] - points[p]).cross(points[q] - points[p])
++                check(face.dot(normals[p] + normals[q] + normals[r]) > 0, "Godot winding")
++            var mat := mesh.surface_get_material(s) as StandardMaterial3D
++            var expected: Dictionary = row.materials[count]
++            check(mat.resource_name == expected.id and mat.albedo_color.to_html(false) == expected.color.substr(1).to_lower(), "albedo")
++            check(mat.albedo_texture == null and mat.transparency == BaseMaterial3D.TRANSPARENCY_DISABLED and not mat.emission_enabled, "opaque")
++            check(is_equal_approx(mat.roughness, expected.roughnessPermille / 1000.0) and mat.metallic == 0, "matte")
++            if not pooled.has(mat.resource_name):
++                pooled[mat.resource_name] = mat
++            mesh.surface_set_material(s, pooled[mat.resource_name])
++            count += 1
++    check(count == int(row.surfaces) and vertices == int(row.vertices) and triangles == int(row.triangles), "counts")
++    check(bounds.position.distance_to(point(row.min)) < 0.00001 and bounds.end.distance_to(point(row.max)) < 0.00001, "bounds")
++    print("IMPORTED ", name_in, "  ", vertices, " vertices  ", triangles, " triangles")
++    return prop
++
++func make_stage() -> void:
++    stage = SubViewport.new()
++    stage.own_world_3d = true
++    stage.size = TILE
++    stage.render_target_update_mode = SubViewport.UPDATE_ALWAYS
++    stage.msaa_3d = Viewport.MSAA_DISABLED
++    stage.use_taa = false
++    stage.use_debanding = false
++    root.add_child(stage)
++    var world := WorldEnvironment.new()
++    var env := Environment.new()
++    env.background_mode = Environment.BG_COLOR
++    env.background_color = Color("#d0d6b7")
++    env.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR
++    env.ambient_light_color = Color("#cfdef1")
++    env.ambient_light_energy = 0.57
++    world.environment = env
++    stage.add_child(world)
++    var sun := DirectionalLight3D.new()
++    sun.light_color = Color("#fff1da")
++    sun.light_energy = 1.55
++    sun.shadow_enabled = true
++    sun.directional_shadow_max_distance = 3.0
++    sun.directional_shadow_mode = DirectionalLight3D.SHADOW_ORTHOGONAL
++    sun.shadow_bias = 0.025
++    sun.shadow_normal_bias = 0.38
++    stage.add_child(sun)
++    sun.look_at(Vector3(0.24, -1.0, -0.75))
++    var ground := MeshInstance3D.new()
++    var box := BoxMesh.new()
++    box.size = Vector3(30, 0.02, 30)
++    meadow = StandardMaterial3D.new()
++    meadow.roughness = 1.0
++    box.material = meadow
++    ground.mesh = box
++    ground.position.y = -0.01
++    stage.add_child(ground)
++    camera = Camera3D.new()
++    camera.projection = Camera3D.PROJECTION_ORTHOGONAL
++    camera.near = 0.01
++    camera.far = 8.0
++    stage.add_child(camera)
++    camera.current = true
++
++func frame(size: float, lift: float, shift: float) -> void:
++    var angle := deg_to_rad(ELEV)
++    var target := Vector3.UP * lift + Vector3(1, 0, -1).normalized() * shift
++    camera.size = size
++    camera.position = target + (Vector3(1, 0, 1).normalized() * cos(angle) + Vector3.UP * sin(angle)) * 1.9
++    camera.look_at(target, Vector3.UP)
++
++func pixels(view: SubViewport) -> Image:
++    for i in 4:
++        await RenderingServer.frame_post_draw
++    var image := view.get_texture().get_image()
++    check(image != null and image.get_size() == view.size, "readback")
++    return image
++
++func text_at(sheet: SubViewport, value: String, x: int, y: int, size: int, color: String) -> void:
++    var label := Label.new()
++    label.text = value
++    label.add_theme_font_size_override("font_size", size)
++    label.add_theme_color_override("font_color", Color(color))
++    label.position = Vector2(x, y)
++    sheet.add_child(label)
++
++func place(sheet: SubViewport, image: Image, x: int, y: int, zoom: int) -> void:
++    var tile := TextureRect.new()
++    tile.texture = ImageTexture.create_from_image(image)
++    tile.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
++    tile.position = Vector2(x, y)
++    tile.size = Vector2(image.get_size() * zoom)
++    sheet.add_child(tile)
++
++func render(rows: Array, cols: int) -> void:
++    make_stage()
++    var sheet := SubViewport.new()
++    sheet.size = Vector2i(maxi(796, cols * 396 + 44), 1158)
++    sheet.render_target_update_mode = SubViewport.UPDATE_ALWAYS
++    root.add_child(sheet)
++    var bg := ColorRect.new()
++    bg.color = Color("#f6f5eb")
++    bg.size = Vector2(sheet.size)
++    sheet.add_child(bg)
++    text_at(sheet, "Woodland props", 28, 12, 31, "#183d32")
++    text_at(sheet, "FRONGLET     /     GODOT  3D     /     ISOLATED  GALLERY", sheet.size.x - 414, 26, 13, "#3a6351")
++    for col in cols:
++        text_at(sheet, "SEED   " + rows[col].seed, 28 + col * 396, 65, 16, "#4c6c47")
++    for i in rows.size():
++        var r := i / cols
++        var c := i % cols
++        if c == 0:
++            text_at(sheet, LABELS[r] + "    /    " + str(int(rows[i].triangles)) + " triangles", 28, 96 + 340*r, 17, "#244638")
++        stage.add_child(props[i])
++        meadow.albedo_color = Color(GROUND[r])
++        frame(HEIGHT[r], [0.189, 0.033, 0.053][r], [0.082, 0.014, 0.017][r])
++        var shot := await pixels(stage)
++        place(sheet, shot, 28 + 396*c, 126 + 340*r, 2)
++        stage.remove_child(props[i])
++    text_at(sheet, "Orthographic views at different magnifications    /    45° azimuth    ·    29.61° elevation    /    2× nearest", 28, 1114, 14, "#3a6351")
++    var final := await pixels(sheet)
++    check(final.save_png(folder.path_join("gallery.png")) == OK, "gallery PNG")
++    stage.size = Vector2i(480, 108)
++    meadow.albedo_color = Color("#718c59")
++    # Isolated scale test at 49.5 internal pixels per diagonal house footprint.
++    var density := 49.5 / (0.6 * sqrt(2.0))
++    frame(108.0 / density, 0.13, 0)
++    for i in rows.size():
++        var family := i / cols
++        var off := (i % cols - (cols - 1) * 0.5) * 110.0
++        props[i].position = Vector3(1, 0, -1).normalized() * (off + (family - 1) * 27.0) / density
++        stage.add_child(props[i])
++    var scaled := await pixels(stage)
++    check(scaled.save_png(folder.path_join("scale-raw.png")) == OK, "scale PNG")
++    scaled.resize(1440, 324, Image.INTERPOLATE_NEAREST)
++    check(scaled.save_png(folder.path_join("scale-3x.png")) == OK, "nearest PNG")
++    for node in props:
++        stage.remove_child(node)
++
++func run() -> void:
++    var args := OS.get_cmdline_user_args()
++    if args.size() != 1:
++        quit(2)
++        return
++    folder = args[0]
++    var manifest: Variant = JSON.parse_string(FileAccess.get_file_as_string(folder.path_join("catalog.json")))
++    if not manifest is Dictionary or manifest.get("schemaVersion") != 1:
++        quit(2)
++        return
++    var cols := int(manifest.columns)
++    var rows: Array = manifest.rows
++    if cols < 1 or cols > 4 or rows.size() != cols * 3:
++        quit(2)
++        return
++    for i in rows.size():
++        var row: Dictionary = rows[i]
++        check(row.id == ROWS[i / cols] and row.seed == rows[i % cols].seed, "catalog order")
++        var instance := import_prop(row)
++        check(instance != null, "GLB pin or import failed")
++        if instance != null:
++            props.append(instance)
++    check(pooled.size() == 7, "palette pool")
++    var draw := DisplayServer.get_name() != "headless"
++    if not issue and draw:
++        await render(rows, cols)
++    for node in props:
++        node.free()
++    var receipt := {"engine": Engine.get_version_info().string, "renderer": RenderingServer.get_current_rendering_method(),
++        "imported": props.size(), "sharedMaterials": pooled.size(), "rendered": draw and not issue, "passed": not issue}
++    var file := FileAccess.open(folder.path_join("native.json"), FileAccess.WRITE)
++    file.store_string(JSON.stringify(receipt, "  ") + "\n")
++    file.close()
++    print("PROP_GALLERY ", JSON.stringify(receipt))
++    quit(1 if issue else 0)
+diff --git a/tools/prop-gallery/native/project.godot b/tools/prop-gallery/native/project.godot
+new file mode 100644
+index 0000000000000000000000000000000000000000..867db059bd7f4eeb623485da9b42daa33a8344a3
+--- /dev/null
++++ b/tools/prop-gallery/native/project.godot
+@@ -0,0 +1,16 @@
++config_version=5
++
++[application]
++config/name="Fronglet Prop Gallery"
++
++[display]
++window/size/viewport_width=480
++window/size/viewport_height=300
++
++[debug]
++file_logging/enable_file_logging=false
++
++[rendering]
++renderer/rendering_method="forward_plus"
++environment/defaults/default_clear_color=Color(0.06, 0.13, 0.11, 1)
++lights_and_shadows/directional_shadow/size=2048

@@ -1,0 +1,27 @@
+{
+  "schemaVersion": 1,
+  "id": "small-deciduous",
+  "presetVersion": 1,
+  "generator": "tree",
+  "generatorVersion": 1,
+  "status": "ready",
+  "units": "simulation",
+  "origin": "ground-center",
+  "footprint": { "width": 20, "depth": 20 },
+  "roles": [ "trunk", "canopy" ],
+  "budget": { "vertices": 3000, "triangles": 1500, "materials": 3 },
+  "materials": [
+    { "id": "hazel", "color": "#956543", "roughnessPermille": 900 },
+    { "id": "laurel", "color": "#4D7744", "roughnessPermille": 870 },
+    { "id": "leaf", "color": "#83A552", "roughnessPermille": 850 }
+  ],
+  "parameters": {
+    "width": { "min": 844, "max": 1000 },
+    "height": { "min": 875, "max": 1030 },
+    "depth": { "min": 830, "max": 997 },
+    "turn": { "min": -43, "max": 43 },
+    "slope": { "min": -98, "max": 98 },
+    "profile": { "min": 0, "max": 2 }
+  },
+  "template": null
+}

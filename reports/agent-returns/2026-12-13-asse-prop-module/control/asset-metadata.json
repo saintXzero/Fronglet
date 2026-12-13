@@ -1,0 +1,160 @@
+{
+  "assetId": "tree-small-prototype-01",
+  "author": "Asse (AI)",
+  "status": "Experimental prototype",
+  "file": "delivery/tree-small.glb",
+  "sha256": "8a641386477f0a4f644565f7edfd1d830476dc5c5f704b22f763d2827f34e379",
+  "format": "glTF 2.0 binary",
+  "optionalExtensions": [
+    "GODOT_single_root"
+  ],
+  "generation": {
+    "source": "source/build_tree.py",
+    "requires": "Python 3.10+ standard library",
+    "seed": null
+  },
+  "axes": "X/Z ground, +Y up",
+  "exportUnitsPerSimulationUnit": 0.01,
+  "root": {
+    "name": "TreeRoot",
+    "origin": "ground contact center",
+    "translation": [
+      0,
+      0,
+      0
+    ],
+    "rotationXYZDegrees": [
+      0,
+      0,
+      0
+    ],
+    "scale": [
+      1,
+      1,
+      1
+    ]
+  },
+  "nodes": [
+    "TreeRoot",
+    "Trunk",
+    "Canopy"
+  ],
+  "sockets": [],
+  "bounds": {
+    "min": [
+      -0.118244074,
+      0.0,
+      -0.137444243
+    ],
+    "max": [
+      0.143442124,
+      0.379999995,
+      0.128417566
+    ],
+    "size": [
+      0.261686198,
+      0.379999995,
+      0.265861809
+    ]
+  },
+  "canopyBounds": {
+    "min": [
+      -0.118244074,
+      0.171000004,
+      -0.137444243
+    ],
+    "max": [
+      0.143442124,
+      0.379999995,
+      0.128417566
+    ],
+    "size": [
+      0.261686198,
+      0.208999991,
+      0.265861809
+    ]
+  },
+  "height": 0.379999995,
+  "canopyDiameterXZ": 0.286995554,
+  "canopyMaxRadiusFromRootXZ": 0.146328395,
+  "canopyMaxChord3D": 0.293051676,
+  "trunkBaseDiameterXZ": 0.044000001,
+  "counts": {
+    "meshes": 2,
+    "primitives": 3,
+    "materials": 3,
+    "triangles": 1228,
+    "vertices": 1740,
+    "textures": 0
+  },
+  "geometryBytes": {
+    "positions": 20880,
+    "normals": 20880,
+    "attributes": 41760,
+    "indices": 7368,
+    "binChunk": 49128,
+    "glbFile": 52276
+  },
+  "storage": "Float32 XYZ positions and normals, uint16 indices. Packed bytes only. Runtime VRAM unmeasured.",
+  "materials": [
+    {
+      "name": "Hazel",
+      "baseColorSRGB": "#956543",
+      "roughness": 0.9,
+      "metallic": 0,
+      "alphaMode": "OPAQUE"
+    },
+    {
+      "name": "Laurel",
+      "baseColorSRGB": "#4D7744",
+      "roughness": 0.87,
+      "metallic": 0,
+      "alphaMode": "OPAQUE"
+    },
+    {
+      "name": "Leaf",
+      "baseColorSRGB": "#83A552",
+      "roughness": 0.85,
+      "metallic": 0,
+      "alphaMode": "OPAQUE"
+    }
+  ],
+  "primitives": [
+    {
+      "node": "Trunk",
+      "material": "Hazel",
+      "triangles": 364,
+      "vertices": 446,
+      "positionBytes": 5352,
+      "normalBytes": 5352,
+      "indexBytes": 2184
+    },
+    {
+      "node": "Canopy",
+      "material": "Laurel",
+      "triangles": 448,
+      "vertices": 639,
+      "positionBytes": 7668,
+      "normalBytes": 7668,
+      "indexBytes": 2688
+    },
+    {
+      "node": "Canopy",
+      "material": "Leaf",
+      "triangles": 416,
+      "vertices": 655,
+      "positionBytes": 7860,
+      "normalBytes": 7860,
+      "indexBytes": 2496
+    }
+  ],
+  "externalDependencies": [],
+  "textures": [],
+  "emission": false,
+  "lightOrShadowBake": false,
+  "groundPlane": false,
+  "rig": false,
+  "animation": false,
+  "colliders": false,
+  "scripts": false
+}

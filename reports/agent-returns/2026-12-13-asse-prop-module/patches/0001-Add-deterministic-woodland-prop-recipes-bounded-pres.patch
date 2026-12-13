@@ -1,0 +1,1676 @@
+From 24160b6f8563e50588f1a8b8fef70f84f7bd8cdd Mon Sep 17 00:00:00 2001
+From: "Codex (AI)" <codex-ai@fronglet.invalid>
+Date: Sun, 13 Dec 2026 22:47:57 +0100
+Subject: [PATCH 1/2] Add deterministic woodland prop recipes, bounded presets
+ and interior checks
+
+Keep generated meshes and templates independent of the production project. Cover replay, geometry budgets, cache eviction and cosmetic clearance constraints with isolated tests.
+---
+ Fronglet.csproj                               |   1 +
+ assets/props/presets/buildings/house.v1.json  |  73 +++++
+ .../presets/buildings/restaurant.v1.json      |  73 +++++
+ assets/props/presets/buildings/shop.v1.json   |  73 +++++
+ assets/props/presets/bushes/leafy.v1.json     |  26 ++
+ .../props/presets/stones/fieldstone.v1.json   |  26 ++
+ .../presets/trees/small-deciduous.v1.json     |  27 ++
+ src/Props/Contracts.cs                        |  97 +++++++
+ src/Props/Fronglet.Props.csproj               |   8 +
+ src/Props/Generation.cs                       | 183 ++++++++++++
+ src/Props/Geometry.cs                         | 192 +++++++++++++
+ src/Props/Interiors.cs                        | 106 +++++++
+ src/Props/Presets.cs                          | 146 ++++++++++
+ src/Props/Woodland.cs                         | 262 ++++++++++++++++++
+ tools/prop-gallery/.gdignore                  |   0
+ tools/prop-gallery/Tests/Program.cs           | 224 +++++++++++++++
+ tools/prop-gallery/Tests/PropTests.csproj     |  12 +
+ 17 files changed, 1529 insertions(+)
+ create mode 100644 assets/props/presets/buildings/house.v1.json
+ create mode 100644 assets/props/presets/buildings/restaurant.v1.json
+ create mode 100644 assets/props/presets/buildings/shop.v1.json
+ create mode 100644 assets/props/presets/bushes/leafy.v1.json
+ create mode 100644 assets/props/presets/stones/fieldstone.v1.json
+ create mode 100644 assets/props/presets/trees/small-deciduous.v1.json
+ create mode 100644 src/Props/Contracts.cs
+ create mode 100644 src/Props/Fronglet.Props.csproj
+ create mode 100644 src/Props/Generation.cs
+ create mode 100644 src/Props/Geometry.cs
+ create mode 100644 src/Props/Interiors.cs
+ create mode 100644 src/Props/Presets.cs
+ create mode 100644 src/Props/Woodland.cs
+ create mode 100644 tools/prop-gallery/.gdignore
+ create mode 100644 tools/prop-gallery/Tests/Program.cs
+ create mode 100644 tools/prop-gallery/Tests/PropTests.csproj
+
+diff --git a/Fronglet.csproj b/Fronglet.csproj
+index cf9ce405e7923793b1873af755f9094931cf746d..3fa26c692f848ab5e9522d0267ec581985d9059a 100644
+--- a/Fronglet.csproj
++++ b/Fronglet.csproj
+@@ -6,6 +6,7 @@
+     <ImplicitUsings>enable</ImplicitUsings>
+   </PropertyGroup>
+   <ItemGroup>
++    <Compile Remove="src/Props/**/*.cs;tools/prop-gallery/**/*.cs" />
+     <Compile Remove="tests/**/*.cs;work/**/*.cs;src/Simulation/**/*.cs;src/Inference/**/*.cs;src/Persistence/**/*.cs;src/Audio/*Synth.cs" />
+     <ProjectReference Include="src/Simulation/Fronglet.Core.csproj" />
+   </ItemGroup>
+diff --git a/assets/props/presets/buildings/house.v1.json b/assets/props/presets/buildings/house.v1.json
+new file mode 100644
+index 0000000000000000000000000000000000000000..d6f95c1965e9f033b4916da511bf5e517c5cb871
+--- /dev/null
++++ b/assets/props/presets/buildings/house.v1.json
+@@ -0,0 +1,73 @@
++{
++  "schemaVersion": 1,
++  "id": "house",
++  "presetVersion": 1,
++  "generator": "building",
++  "generatorVersion": 1,
++  "status": "template-only",
++  "units": "simulation",
++  "origin": "floor-corner",
++  "footprint": { "width": 60, "depth": 60 },
++  "roles": [ "bed", "chest" ],
++  "budget": { "vertices": 0, "triangles": 0, "materials": 0 },
++  "materials": [],
++  "parameters": null,
++  "template": {
++    "anchors": [
++      {
++        "role": "bed",
++        "occupied": { "x": 8, "z": 8, "width": 30, "depth": 17 },
++        "socket": "sleep",
++        "x": 23,
++        "height": 6.698027926132379,
++        "z": 16.5
++      },
++      {
++        "role": "chest",
++        "occupied": { "x": 45, "z": 43, "width": 10, "depth": 10 },
++        "socket": "chest",
++        "x": 50,
++        "height": 9.568611323046257,
++        "z": 48
++      }
++    ],
++    "clearances": [
++      { "x": 30, "z": 25, "width": 14, "depth": 35 },
++      { "x": 16, "z": 25, "width": 14, "depth": 8 },
++      { "x": 40, "z": 33, "width": 20, "depth": 10 },
++      { "x": 42, "z": 53, "width": 18, "depth": 7 },
++      { "x": 55, "z": 42, "width": 5, "depth": 18 }
++    ],
++    "palettes": [ "moss", "clay" ],
++    "layouts": [
++      {
++        "id": "quiet",
++        "slots": [ "west", "corner" ]
++      },
++      {
++        "id": "bright",
++        "slots": [ "window", "alcove", "corner" ]
++      }
++    ],
++    "slots": [
++      {
++        "id": "west",
++        "area": { "x": 6, "z": 35, "width": 7, "depth": 8 }
++      },
++      {
++        "id": "corner",
++        "area": { "x": 6, "z": 46, "width": 9, "depth": 9 }
++      },
++      {
++        "id": "window",
++        "area": { "x": 45, "z": 7, "width": 8, "depth": 8 }
++      },
++      {
++        "id": "alcove",
++        "area": { "x": 17, "z": 44, "width": 8, "depth": 8 }
++      }
++    ],
++    "decorations": [ "fern", "basket", "vase" ],
++    "maxDecorations": 2
++  }
++}
+diff --git a/assets/props/presets/buildings/restaurant.v1.json b/assets/props/presets/buildings/restaurant.v1.json
+new file mode 100644
+index 0000000000000000000000000000000000000000..f74a13739e379cf4374444ecf08901aab8df7832
+--- /dev/null
++++ b/assets/props/presets/buildings/restaurant.v1.json
+@@ -0,0 +1,73 @@
++{
++  "schemaVersion": 1,
++  "id": "restaurant",
++  "presetVersion": 1,
++  "generator": "building",
++  "generatorVersion": 1,
++  "status": "template-only",
++  "units": "simulation",
++  "origin": "floor-corner",
++  "footprint": { "width": 60, "depth": 60 },
++  "roles": [ "counter", "table" ],
++  "budget": { "vertices": 0, "triangles": 0, "materials": 0 },
++  "materials": [],
++  "parameters": null,
++  "template": {
++    "anchors": [
++      {
++        "role": "counter",
++        "occupied": { "x": 10, "z": 10, "width": 26, "depth": 15 },
++        "socket": "work",
++        "x": 23,
++        "height": 0,
++        "z": 25
++      },
++      {
++        "role": "table",
++        "occupied": { "x": 45, "z": 43, "width": 10, "depth": 10 },
++        "socket": "serve",
++        "x": 50,
++        "height": 0,
++        "z": 43
++      }
++    ],
++    "clearances": [
++      { "x": 30, "z": 25, "width": 14, "depth": 35 },
++      { "x": 16, "z": 25, "width": 14, "depth": 8 },
++      { "x": 40, "z": 33, "width": 20, "depth": 10 },
++      { "x": 42, "z": 53, "width": 18, "depth": 7 },
++      { "x": 55, "z": 42, "width": 5, "depth": 18 }
++    ],
++    "palettes": [ "moss", "clay" ],
++    "layouts": [
++      {
++        "id": "quiet",
++        "slots": [ "west", "corner" ]
++      },
++      {
++        "id": "bright",
++        "slots": [ "window", "alcove", "corner" ]
++      }
++    ],
++    "slots": [
++      {
++        "id": "west",
++        "area": { "x": 6, "z": 35, "width": 7, "depth": 8 }
++      },
++      {
++        "id": "corner",
++        "area": { "x": 6, "z": 46, "width": 9, "depth": 9 }
++      },
++      {
++        "id": "window",
++        "area": { "x": 45, "z": 7, "width": 8, "depth": 8 }
++      },
++      {
++        "id": "alcove",
++        "area": { "x": 17, "z": 44, "width": 8, "depth": 8 }
++      }
++    ],
++    "decorations": [ "fern", "basket", "vase" ],
++    "maxDecorations": 2
++  }
++}
+diff --git a/assets/props/presets/buildings/shop.v1.json b/assets/props/presets/buildings/shop.v1.json
+new file mode 100644
+index 0000000000000000000000000000000000000000..c3bb0753830ba65be0421c879b4079cf704c0993
+--- /dev/null
++++ b/assets/props/presets/buildings/shop.v1.json
+@@ -0,0 +1,73 @@
++{
++  "schemaVersion": 1,
++  "id": "shop",
++  "presetVersion": 1,
++  "generator": "building",
++  "generatorVersion": 1,
++  "status": "template-only",
++  "units": "simulation",
++  "origin": "floor-corner",
++  "footprint": { "width": 60, "depth": 60 },
++  "roles": [ "counter", "shelf" ],
++  "budget": { "vertices": 0, "triangles": 0, "materials": 0 },
++  "materials": [],
++  "parameters": null,
++  "template": {
++    "anchors": [
++      {
++        "role": "counter",
++        "occupied": { "x": 10, "z": 10, "width": 26, "depth": 15 },
++        "socket": "work",
++        "x": 23,
++        "height": 0,
++        "z": 25
++      },
++      {
++        "role": "shelf",
++        "occupied": { "x": 45, "z": 43, "width": 10, "depth": 10 },
++        "socket": "serve",
++        "x": 50,
++        "height": 0,
++        "z": 43
++      }
++    ],
++    "clearances": [
++      { "x": 30, "z": 25, "width": 14, "depth": 35 },
++      { "x": 16, "z": 25, "width": 14, "depth": 8 },
++      { "x": 40, "z": 33, "width": 20, "depth": 10 },
++      { "x": 42, "z": 53, "width": 18, "depth": 7 },
++      { "x": 55, "z": 42, "width": 5, "depth": 18 }
++    ],
++    "palettes": [ "oat", "clay" ],
++    "layouts": [
++      {
++        "id": "quiet",
++        "slots": [ "west", "corner" ]
++      },
++      {
++        "id": "bright",
++        "slots": [ "window", "alcove", "corner" ]
++      }
++    ],
++    "slots": [
++      {
++        "id": "west",
++        "area": { "x": 6, "z": 35, "width": 7, "depth": 8 }
++      },
++      {
++        "id": "corner",
++        "area": { "x": 6, "z": 46, "width": 9, "depth": 9 }
++      },
++      {
++        "id": "window",
++        "area": { "x": 45, "z": 7, "width": 8, "depth": 8 }
++      },
++      {
++        "id": "alcove",
++        "area": { "x": 17, "z": 44, "width": 8, "depth": 8 }
++      }
++    ],
++    "decorations": [ "fern", "basket", "vase" ],
++    "maxDecorations": 2
++  }
++}
+diff --git a/assets/props/presets/bushes/leafy.v1.json b/assets/props/presets/bushes/leafy.v1.json
+new file mode 100644
+index 0000000000000000000000000000000000000000..4a071d4bdef11d065c951b1463d1c559cccfa06a
+--- /dev/null
++++ b/assets/props/presets/bushes/leafy.v1.json
+@@ -0,0 +1,26 @@
++{
++  "schemaVersion": 1,
++  "id": "leafy",
++  "presetVersion": 1,
++  "generator": "bush",
++  "generatorVersion": 1,
++  "status": "ready",
++  "units": "simulation",
++  "origin": "ground-center",
++  "footprint": { "width": 20, "depth": 20 },
++  "roles": [ "bush" ],
++  "budget": { "vertices": 1300, "triangles": 560, "materials": 2 },
++  "materials": [
++    { "id": "myrtle", "color": "#38634A", "roughnessPermille": 885 },
++    { "id": "sage", "color": "#729844", "roughnessPermille": 855 }
++  ],
++  "parameters": {
++    "width": { "min": 820, "max": 1000 },
++    "height": { "min": 740, "max": 1040 },
++    "depth": { "min": 810, "max": 985 },
++    "turn": { "min": -179, "max": 179 },
++    "slope": { "min": -95, "max": 95 },
++    "profile": { "min": 0, "max": 2 }
++  },
++  "template": null
++}
+diff --git a/assets/props/presets/stones/fieldstone.v1.json b/assets/props/presets/stones/fieldstone.v1.json
+new file mode 100644
+index 0000000000000000000000000000000000000000..6dbcc387d873680169cd94a30e7eeda01f889835
+--- /dev/null
++++ b/assets/props/presets/stones/fieldstone.v1.json
+@@ -0,0 +1,26 @@
++{
++  "schemaVersion": 1,
++  "id": "fieldstone",
++  "presetVersion": 1,
++  "generator": "stone",
++  "generatorVersion": 1,
++  "status": "ready",
++  "units": "simulation",
++  "origin": "ground-center",
++  "footprint": { "width": 20, "depth": 20 },
++  "roles": [ "stone" ],
++  "budget": { "vertices": 320, "triangles": 112, "materials": 2 },
++  "materials": [
++    { "id": "slate", "color": "#827E77", "roughnessPermille": 940 },
++    { "id": "flint", "color": "#A29B88", "roughnessPermille": 925 }
++  ],
++  "parameters": {
++    "width": { "min": 780, "max": 1000 },
++    "height": { "min": 702, "max": 1035 },
++    "depth": { "min": 730, "max": 1000 },
++    "turn": { "min": -180, "max": 179 },
++    "slope": { "min": -100, "max": 100 },
++    "profile": { "min": 0, "max": 2 }
++  },
++  "template": null
++}
+diff --git a/assets/props/presets/trees/small-deciduous.v1.json b/assets/props/presets/trees/small-deciduous.v1.json
+new file mode 100644
+index 0000000000000000000000000000000000000000..c75e032e223c125ebf65e78a74a55497bf494823
+--- /dev/null
++++ b/assets/props/presets/trees/small-deciduous.v1.json
+@@ -0,0 +1,27 @@
++{
++  "schemaVersion": 1,
++  "id": "small-deciduous",
++  "presetVersion": 1,
++  "generator": "tree",
++  "generatorVersion": 1,
++  "status": "ready",
++  "units": "simulation",
++  "origin": "ground-center",
++  "footprint": { "width": 20, "depth": 20 },
++  "roles": [ "trunk", "canopy" ],
++  "budget": { "vertices": 3000, "triangles": 1500, "materials": 3 },
++  "materials": [
++    { "id": "hazel", "color": "#956543", "roughnessPermille": 900 },
++    { "id": "laurel", "color": "#4D7744", "roughnessPermille": 870 },
++    { "id": "leaf", "color": "#83A552", "roughnessPermille": 850 }
++  ],
++  "parameters": {
++    "width": { "min": 844, "max": 1000 },
++    "height": { "min": 875, "max": 1030 },
++    "depth": { "min": 830, "max": 997 },
++    "turn": { "min": -43, "max": 43 },
++    "slope": { "min": -98, "max": 98 },
++    "profile": { "min": 0, "max": 2 }
++  },
++  "template": null
++}
+diff --git a/src/Props/Contracts.cs b/src/Props/Contracts.cs
+new file mode 100644
+index 0000000000000000000000000000000000000000..65cabca15607ebcbf40e58103a2e3f7aa87e7662
+--- /dev/null
++++ b/src/Props/Contracts.cs
+@@ -0,0 +1,97 @@
++using System.Collections.Immutable;
++using System.Numerics;
++
++namespace Fronglet.Props;
++
++public sealed record Problem(string Code, string Field, string Reason);
++
++public sealed record Result<T> where T : class
++{
++    public T? Value { get; }
++    public Problem? Error { get; }
++    public bool Ok => Error is null;
++    internal Result(T value) => Value = value;
++    internal Result(Problem error) => Error = error;
++}
++
++// Fail at the first invalid field. Public input boundaries return structured errors.
++internal sealed class Invalid(Problem problem) : Exception(problem.Reason)
++{
++    internal Problem Problem => problem;
++    internal static void Require([System.Diagnostics.CodeAnalysis.DoesNotReturnIf(false)] bool valid,
++        string code, string field, string reason)
++    {
++        if (!valid) throw new Invalid(new(code, field, reason));
++    }
++
++    internal static Result<T> Try<T>(Func<T> action) where T : class
++    {
++        try { return new(action()); }
++        catch (Invalid e) { return new(e.Problem); }
++    }
++}
++
++public static class Space
++{
++    public const int PlotSize = 20;
++    public const float Scale = .01f;
++    // Simulation (X,Y) -> horizontal (X,Z). Elevation is already in export units.
++    public static Vector3 FromPlot(float x, float y, float elevation = 0) => new(x * Scale, elevation, y * Scale);
++}
++
++public sealed record Request(string PresetId, int PresetVersion, int GeneratorVersion, ulong Seed,
++    DesignIntent? Intent = null);
++public sealed record Material(string Id, string Color, int RoughnessPermille);
++public sealed record Budget(int Vertices, int Triangles, int Materials);
++public sealed record Footprint(int Width, int Depth); // logical simulation units only
++public sealed record Interval(int Min, int Max);
++public sealed record ShapeRanges(Interval Width, Interval Height, Interval Depth,
++    Interval Turn, Interval Slope, Interval Profile);
++public sealed record Shape(int Width, int Height, int Depth, int Turn, int Slope, int Profile);
++
++public sealed record Preset(int SchemaVersion, string Id, int PresetVersion, string Generator,
++    int GeneratorVersion, string Status, string Units, string Origin, Footprint Footprint,
++    ImmutableArray<string> Roles, Budget Budget, ImmutableArray<Material> Materials,
++    ShapeRanges? Parameters, Template? Template);
++
++// A descriptor is the complete, resolved input to one version of a generator.
++// Regeneration reads these values directly, without consulting seed streams or presets.
++public sealed record Descriptor(int SchemaVersion, string PresetId, int PresetVersion, string Generator,
++    int GeneratorVersion, ulong Seed, Footprint Footprint, Budget Budget,
++    ImmutableArray<Material> Materials, Shape Choices);
++
++public readonly record struct Bounds(Vector3 Min, Vector3 Max);
++public readonly record struct Socket(string Name, string Role, Vector3 Position);
++public sealed record Surface(string Role, int Material, ImmutableArray<Vector3> Positions,
++    ImmutableArray<Vector3> Normals, ImmutableArray<ushort> Indices);
++
++public sealed record Recipe(Descriptor Descriptor, Bounds Bounds, ImmutableArray<Socket> Sockets,
++    ImmutableArray<Surface> Surfaces)
++{
++    public Footprint Footprint => Descriptor.Footprint;
++    public int Vertices => Surfaces.Sum(s => s.Positions.Length);
++    public int Triangles => Surfaces.Sum(s => s.Indices.Length / 3);
++    public int AttributeBytes => Vertices * 24;
++    public int IndexBytes => Triangles * 6;
++}
++
++// Local X/Z rectangles in simulation units. Interior anchors retain source precision.
++public sealed record Rect(int X, int Z, int Width, int Depth)
++{
++    internal bool Inside(int size) => X >= 0 && Z >= 0 && Width > 0 && Depth > 0 &&
++        Width <= size && Depth <= size && X <= size - Width && Z <= size - Depth;
++    internal bool Intersects(Rect other) => X < other.X + other.Width && X + Width > other.X &&
++        Z < other.Z + other.Depth && Z + Depth > other.Z;
++}
++public sealed record Anchor(string Role, Rect Occupied, string Socket, decimal X, decimal Height, decimal Z);
++public sealed record Slot(string Id, Rect Area);
++public sealed record Layout(string Id, ImmutableArray<string> Slots);
++public sealed record Template(ImmutableArray<Anchor> Anchors, ImmutableArray<Rect> Clearances,
++    ImmutableArray<string> Palettes, ImmutableArray<Layout> Layouts, ImmutableArray<Slot> Slots,
++    ImmutableArray<string> Decorations, int MaxDecorations);
++public sealed record Decoration(string Slot, string Item);
++public sealed record DesignIntent(string PaletteId, string LayoutId, ImmutableArray<Decoration> Decorations);
++public sealed record Placement(string Slot, string Item, Rect Area);
++public sealed record InteriorRecipe(int SchemaVersion, string PresetId, int PresetVersion, int GeneratorVersion,
++    ulong Seed, Footprint Footprint, Template Template,
++    string PaletteId, string LayoutId, ImmutableArray<Placement> Decorations);
+diff --git a/src/Props/Fronglet.Props.csproj b/src/Props/Fronglet.Props.csproj
+new file mode 100644
+index 0000000000000000000000000000000000000000..61bb3f81fd0f645c89e5485dac29c32d20203ad5
+--- /dev/null
++++ b/src/Props/Fronglet.Props.csproj
+@@ -0,0 +1,8 @@
++<Project Sdk="Microsoft.NET.Sdk">
++  <PropertyGroup>
++    <TargetFramework>net11.0</TargetFramework>
++    <Nullable>enable</Nullable>
++    <ImplicitUsings>enable</ImplicitUsings>
++    <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
++  </PropertyGroup>
++</Project>
+diff --git a/src/Props/Generation.cs b/src/Props/Generation.cs
+new file mode 100644
+index 0000000000000000000000000000000000000000..f46cbd141fe75e24cafe51db1af7154c96b90c14
+--- /dev/null
++++ b/src/Props/Generation.cs
+@@ -0,0 +1,183 @@
++using System.Buffers.Binary;
++using System.Numerics;
++using System.Security.Cryptography;
++using System.Text;
++using System.Text.Json;
++using static Fronglet.Props.Invalid;
++
++namespace Fronglet.Props;
++
++// One independent SplitMix64 state per field. Never touches simulation RNG.
++internal struct Stream64
++{
++    private ulong state;
++    internal Stream64(ulong seed, string name)
++    {
++        byte[] key = SHA256.HashData(Encoding.UTF8.GetBytes("Fronglet.Props/v1/" + name));
++        state = seed ^ BinaryPrimitives.ReadUInt64LittleEndian(key);
++    }
++
++    internal ulong Next()
++    {
++        unchecked
++        {
++            ulong z = state += 0x9E3779B97F4A7C15UL;
++            z = (z ^ (z >> 30)) * 0xBF58476D1CE4E5B9UL;
++            z = (z ^ (z >> 27)) * 0x94D049BB133111EBUL;
++            return z ^ (z >> 31);
++        }
++    }
++
++    internal int Draw(Interval range) => range.Min + (int)(Next() % (uint)(range.Max - range.Min + 1));
++}
++
++public static class PropGenerator
++{
++    public static Result<Descriptor> Resolve(Preset p, Request request) => Try(() =>
++    {
++        Presets.Check(p);
++        Presets.Match(p, request);
++        Require(p.Parameters != null, "unsupported_generator", "generator", "Template only. Use Interiors.Plan for cosmetic intent.");
++        Require(request.Intent == null, "intent", "intent", "Interior choices do not apply to woodland props.");
++        var ranges = p.Parameters;
++        int Pick(string name, Interval range) => new Stream64(request.Seed, p.Id + "/" + name).Draw(range);
++        var shape = new Shape(Pick("width", ranges.Width), Pick("height", ranges.Height), Pick("depth", ranges.Depth),
++            Pick("turn", ranges.Turn), Pick("slope", ranges.Slope), Pick("profile", ranges.Profile));
++        return new Descriptor(1, p.Id, p.PresetVersion, p.Generator, p.GeneratorVersion, request.Seed,
++            p.Footprint, p.Budget, p.Materials, shape);
++    });
++
++    public static Result<Descriptor> ReadDescriptor(string json) => Try(() =>
++    {
++        var d = Presets.Read<Descriptor>(json);
++        Presets.CheckDescriptor(d);
++        return d;
++    });
++
++    public static Result<Recipe> Generate(Descriptor descriptor) => Try(() =>
++    {
++        Presets.CheckDescriptor(descriptor);
++        var recipe = Woodland.Build(descriptor);
++        Geometry.Check(recipe);
++        return recipe;
++    });
++
++    public static Result<Recipe> Validate(Recipe recipe) => Try(() =>
++    {
++        Require(recipe != null, "missing", "recipe", "Recipe required.");
++        Presets.CheckDescriptor(recipe.Descriptor);
++        Geometry.Check(recipe);
++        return recipe;
++    });
++
++    // Canonical snapshot: sorted ordinal keys, ordered arrays, strings and integers only.
++    public static string WriteDescriptor(Descriptor descriptor)
++    {
++        using var buffer = new MemoryStream();
++        using (var json = new Utf8JsonWriter(buffer))
++        {
++            void Canonical(JsonElement e)
++            {
++                if (e.ValueKind == JsonValueKind.Object)
++                {
++                    json.WriteStartObject();
++                    foreach (var p in e.EnumerateObject().OrderBy(p => p.Name, StringComparer.Ordinal))
++                    {
++                        json.WritePropertyName(p.Name);
++                        Canonical(p.Value);
++                    }
++                    json.WriteEndObject();
++                }
++                else if (e.ValueKind == JsonValueKind.Array)
++                {
++                    json.WriteStartArray();
++                    foreach (var item in e.EnumerateArray()) Canonical(item);
++                    json.WriteEndArray();
++                }
++                else e.WriteTo(json);
++            }
++            Canonical(JsonSerializer.SerializeToElement(descriptor, Presets.Json));
++        }
++        return Encoding.UTF8.GetString(buffer.ToArray());
++    }
++
++    // Hash the full recipe, including a descriptor, independent of JSON input ordering.
++    public static string Hash(Recipe recipe)
++    {
++        using var bytes = new MemoryStream();
++        using var w = new BinaryWriter(bytes, Encoding.UTF8, true);
++        void Point(Vector3 v)
++        {
++            w.Write(Geometry.Micro(v.X));
++            w.Write(Geometry.Micro(v.Y));
++            w.Write(Geometry.Micro(v.Z));
++        }
++        w.Write("Fronglet.Props/recipe/v1");
++        w.Write(WriteDescriptor(recipe.Descriptor));
++        Point(recipe.Bounds.Min);
++        Point(recipe.Bounds.Max);
++        w.Write(recipe.Sockets.Length);
++        foreach (var anchor in recipe.Sockets)
++        {
++            w.Write(anchor.Name);
++            w.Write(anchor.Role);
++            Point(anchor.Position);
++        }
++        w.Write(recipe.Surfaces.Length);
++        foreach (var s in recipe.Surfaces)
++        {
++            w.Write(s.Role);
++            w.Write(s.Material);
++            w.Write(s.Positions.Length);
++            foreach (var p in s.Positions) Point(p);
++            foreach (var n in s.Normals) Point(n);
++            w.Write(s.Indices.Length);
++            foreach (var i in s.Indices) w.Write(i);
++        }
++        w.Flush();
++        return Convert.ToHexStringLower(SHA256.HashData(bytes.GetBuffer().AsSpan(0, (int)bytes.Length)));
++    }
++}
++
++public readonly record struct CacheStats(int Count, int Capacity, long Hits, long Misses, long Evictions);
++
++// Owned by one generation queue. No static state. Eviction drops only the cache reference.
++public sealed class RecipeCache
++{
++    private readonly Dictionary<string, (Recipe Value, LinkedListNode<string> Node)> entries = new(StringComparer.Ordinal);
++    private readonly LinkedList<string> recent = new();
++    private readonly int capacity;
++    private long hits, misses, evictions;
++    public CacheStats Stats => new(entries.Count, capacity, hits, misses, evictions);
++
++    public RecipeCache(int capacity)
++    {
++        if (capacity is < 1 or > 128) throw new ArgumentOutOfRangeException(nameof(capacity));
++        this.capacity = capacity;
++    }
++
++    public Result<Recipe> Get(Preset preset, Request request)
++    {
++        var resolved = PropGenerator.Resolve(preset, request);
++        if (!resolved.Ok) return new(resolved.Error!);
++        var key = PropGenerator.WriteDescriptor(resolved.Value!);
++        if (entries.TryGetValue(key, out var item))
++        {
++            hits++;
++            recent.Remove(item.Node);
++            recent.AddFirst(item.Node);
++            return new(item.Value);
++        }
++        misses++;
++        var result = PropGenerator.Generate(resolved.Value!);
++        if (!result.Ok) return result;
++        if (entries.Count == capacity)
++        {
++            entries.Remove(recent.Last!.Value);
++            recent.RemoveLast();
++            evictions++;
++        }
++        entries.Add(key, (result.Value!, recent.AddFirst(key)));
++        return result;
++    }
++}
+diff --git a/src/Props/Geometry.cs b/src/Props/Geometry.cs
+new file mode 100644
+index 0000000000000000000000000000000000000000..cf7ab479933dd475f440f9ed6f48889540d384ce
+--- /dev/null
++++ b/src/Props/Geometry.cs
+@@ -0,0 +1,192 @@
++using System.Collections.Immutable;
++using System.Numerics;
++using static Fronglet.Props.Invalid;
++
++namespace Fronglet.Props;
++
++internal static class Geometry
++{
++    internal static int Micro(float v) => checked((int)Math.Round((double)v * 1_000_000, MidpointRounding.ToEven));
++    internal static Vector3 Snap(Vector3 v) => new(Micro(v.X) / 1e6f, Micro(v.Y) / 1e6f, Micro(v.Z) / 1e6f);
++    private static bool Finite(Vector3 v) => float.IsFinite(v.X) && float.IsFinite(v.Y) && float.IsFinite(v.Z);
++
++    internal static Bounds Measure(ImmutableArray<Surface> surfaces)
++    {
++        Vector3 min = new(float.PositiveInfinity), max = new(float.NegativeInfinity);
++        foreach (var s in surfaces)
++            foreach (var p in s.Positions)
++            {
++                min = Vector3.Min(p, min);
++                max = Vector3.Max(p, max);
++            }
++        return new(min, max);
++    }
++
++    internal static void Check(Recipe r)
++    {
++        var d = r.Descriptor;
++        var roles = Presets.Lookup(d.PresetId).Roles;
++        var b = d.Budget;
++        Require(!r.Surfaces.IsDefault && r.Surfaces.Length == d.Materials.Length, "count", "surfaces", "One surface per material.");
++        int vertices = 0, triangles = 0;
++        var ground = new HashSet<Vector3>();
++        var edges = new HashSet<(Vector3, Vector3)>();
++        for (int k = 0; k < r.Surfaces.Length; k++)
++        {
++            var s = r.Surfaces[k];
++            Require(s != null && s.Role == roles[Math.Min(k, roles.Length - 1)], "roles", "surface", "Unexpected role.");
++            Require(s.Material == k, "material", s.Role, "Missing or misordered material reference.");
++            Require(!s.Positions.IsDefaultOrEmpty && !s.Normals.IsDefault && s.Normals.Length == s.Positions.Length &&
++                !s.Indices.IsDefaultOrEmpty && s.Indices.Length % 3 == 0, "count", s.Role, "Invalid attribute or index count.");
++            vertices += s.Positions.Length;
++            triangles += s.Indices.Length / 3;
++            Require(vertices <= b.Vertices && triangles <= b.Triangles, "budget", s.Role, "Geometry budget exceeded.");
++            (float height, float radius) = s.Role switch
++            {
++                "trunk" or "canopy" => (.42f, .15f),
++                "stone" => (.11f, .1f),
++                _ => (.16f, .10f)
++            };
++            for (int j = 0; j < s.Positions.Length; j++)
++            {
++                Vector3 p = s.Positions[j], n = s.Normals[j];
++                Require(Finite(p) && Finite(n), "finite", s.Role, "Nonfinite position or normal.");
++                Require(Math.Abs(n.LengthSquared() - 1) < .00001f, "normal", s.Role, "Unit normals required.");
++                Require(p.Y >= 0 && p.Y <= height && p.X * p.X + p.Z * p.Z <= radius * radius,
++                    "envelope", s.Role, "Outside local height or radial limit.");
++                if (p.Y == 0)
++                {
++                    Require(s.Role != "canopy" && (s.Role != "trunk" || p.Length() <= .0225f), "ground", s.Role, "Invalid foot.");
++                    ground.Add(p);
++                }
++            }
++
++            var used = new bool[s.Positions.Length];
++            for (int j = 0; j < s.Indices.Length; j += 3)
++            {
++                int ia = s.Indices[j], ib = s.Indices[j + 1], ic = s.Indices[j + 2];
++                Require(Math.Max(ia, Math.Max(ib, ic)) < used.Length, "index", s.Role, "Out-of-bounds index.");
++                used[ia] = used[ib] = used[ic] = true;
++                var a = s.Positions[ia];
++                var v = s.Positions[ib];
++                var c = s.Positions[ic];
++                var face = Vector3.Cross(v - a, c - a);
++                Require(face.LengthSquared() > 1e-18f && Vector3.Dot(face, s.Normals[ia]) > 0 &&
++                    Vector3.Dot(face, s.Normals[ib]) > 0 && Vector3.Dot(face, s.Normals[ic]) > 0,
++                    "winding", s.Role, "Degenerate or inverted triangle.");
++                Require(edges.Add((a, v)) && edges.Add((v, c)) && edges.Add((c, a)), "edge", s.Role, "Repeated directed edge.");
++            }
++            Require(used.All(v => v), "index", s.Role, "Unused vertex.");
++        }
++        Require(edges.All(e => edges.Contains((e.Item2, e.Item1))), "edge", "surfaces", "Open edge.");
++        Require(ground.Contains(Vector3.Zero), "ground", "origin", "Missing centered ground contact.");
++        Require(Measure(r.Surfaces) == r.Bounds && r.Bounds.Max.Y > 0, "bounds", "bounds", "Incorrect measured bounds.");
++        Require(!r.Sockets.IsDefault && r.Sockets.Length == 2 &&
++            r.Sockets[0] == new Socket("origin", roles[0], Vector3.Zero) &&
++            r.Sockets[1] == new Socket("top", roles[^1], new(0, r.Bounds.Max.Y, 0)),
++            "socket", "sockets", "Wrong socket names, roles or registration.");
++    }
++}
++
++// One builder per material. Closed rings run counterclockwise around the positive axis.
++internal sealed class MeshBuilder
++{
++    private readonly List<Vector3> points = [];
++    private readonly List<(int A, int B, int C)> faces = [];
++
++    public int Add(Vector3 p)
++    {
++        points.Add(p);
++        return points.Count - 1;
++    }
++
++    public void Cap(int[] ring, Vector3 center, bool top)
++    {
++        int c = Add(center);
++        for (int i = 0; i < ring.Length; i++)
++        {
++            int a = ring[i], b = ring[(i + 1) % ring.Length];
++            faces.Add(top ? (a, b, c) : (b, a, c));
++        }
++    }
++
++    public void Band(int[] lower, int[] upper, int skip = -2)
++    {
++        for (int i = 0; i < lower.Length; i++)
++        {
++            int j = (i + 1) % lower.Length;
++            if (i == skip || j == skip) continue;
++            int a = lower[i], b = lower[j], c = upper[j], d = upper[i];
++            if (Vector3.DistanceSquared(points[a], points[c]) <= Vector3.DistanceSquared(points[b], points[d]))
++            {
++                faces.Add((a, b, c));
++                faces.Add((c, d, a));
++            }
++            else
++            {
++                faces.Add((a, b, d));
++                faces.Add((b, c, d));
++            }
++        }
++    }
++
++    // Split hard edges but share smooth corners within each material.
++    public Surface Pack(string role, int material, float crease, Func<Vector3, Vector3> warp)
++    {
++        var xyz = points.Select(p => Geometry.Snap(warp(p))).ToArray();
++        var normals = new Vector3[faces.Count];
++        var adjacent = new List<int>[xyz.Length];
++        for (int i = 0; i < faces.Count; i++)
++        {
++            var (a, b, c) = faces[i];
++            normals[i] = Vector3.Normalize(Vector3.Cross(xyz[b] - xyz[a], xyz[c] - xyz[a]));
++            (adjacent[a] ??= []).Add(i);
++            (adjacent[b] ??= []).Add(i);
++            (adjacent[c] ??= []).Add(i);
++        }
++        var vertices = ImmutableArray.CreateBuilder<Vector3>();
++        var outputNormals = ImmutableArray.CreateBuilder<Vector3>();
++        var indices = new ushort[faces.Count * 3];
++        float threshold = MathF.Cos(crease * MathF.PI / 180);
++        // Group faces at each vertex by smooth edge connectivity, in fixed insertion order.
++        for (int v = 0; v < xyz.Length; v++)
++        {
++            var pending = adjacent[v];
++            if (pending == null) continue;
++            var group = new List<int>();
++            while (pending.Count != 0)
++            {
++                group.Clear();
++                group.Add(pending[0]);
++                pending.RemoveAt(0);
++                for (int i = 0; i < group.Count; i++)
++                {
++                    int f = group[i];
++                    for (int j = pending.Count - 1; j >= 0; j--)
++                    {
++                        int g = pending[j];
++                        if (Vector3.Dot(normals[f], normals[g]) < threshold || !SharesEdge(faces[f], faces[g])) continue;
++                        group.Add(g);
++                        pending.RemoveAt(j);
++                    }
++                }
++                Vector3 sum = Vector3.Zero;
++                foreach (int i in group)
++                {
++                    sum += normals[i];
++                    int corner = faces[i].A == v ? 0 : faces[i].B == v ? 1 : 2;
++                    indices[i * 3 + corner] = checked((ushort)vertices.Count);
++                }
++                vertices.Add(xyz[v]);
++                outputNormals.Add(Geometry.Snap(Vector3.Normalize(sum)));
++            }
++        }
++        return new(role, material, vertices.ToImmutable(), outputNormals.ToImmutable(), [.. indices]);
++    }
++
++    private static bool SharesEdge((int, int, int) f, (int, int, int) g)
++    {
++        int In(int i) => i == g.Item1 || i == g.Item2 || i == g.Item3 ? 1 : 0;
++        return In(f.Item1) + In(f.Item2) + In(f.Item3) == 2;
++    }
++}
+diff --git a/src/Props/Interiors.cs b/src/Props/Interiors.cs
+new file mode 100644
+index 0000000000000000000000000000000000000000..587e628e645c407f1846d10186dac8e7095e0541
+--- /dev/null
++++ b/src/Props/Interiors.cs
+@@ -0,0 +1,106 @@
++using System.Collections.Immutable;
++using System.Text.Json;
++using static Fronglet.Props.Invalid;
++
++namespace Fronglet.Props;
++
++/// <summary>Cosmetic proposals only. No mesh, pathfinding, occupancy or job assignment.</summary>
++public static class Interiors
++{
++    // Bed and chest come from the pinned roofless house. Future templates have
++    // provisional review fixtures, never aliases for actual simulation buildings.
++    private static Anchor[] Protected(string id) => id switch
++    {
++        "house" => [
++            new("bed", new(8, 8, 30, 17), "sleep", 23, 6.698027926132379m, 16.5m),
++            new("chest", new(45, 43, 10, 10), "chest", 50, 9.568611323046257m, 48)
++        ],
++        "shop" or "restaurant" => [
++            new("counter", new(10, 10, 26, 15), "work", 23, 0, 25),
++            new(id == "shop" ? "shelf" : "table", new(45, 43, 10, 10), "serve", 50, 0, 43)
++        ],
++        _ => throw new Invalid(new("not_template", "presetId", "No interior template."))
++    };
++
++    // Connected reserved floor strips from the two open front edges to both roles.
++    private static readonly Rect[] Routes =
++        [new(30, 25, 14, 35), new(16, 25, 14, 8), new(40, 33, 20, 10), new(42, 53, 18, 7), new(55, 42, 5, 18)];
++
++    private static void Ids(ImmutableArray<string> ids, string[] allowed, string field)
++    {
++        Require(!ids.IsDefaultOrEmpty && ids.Length <= allowed.Length && ids.Distinct().Count() == ids.Length &&
++            ids.All(id => allowed.Contains(id)), "invalid_id", field, "Expected distinct allowlisted IDs.");
++    }
++
++    internal static void CheckTemplate(string id, Template? t)
++    {
++        Require(t != null && !t.Anchors.IsDefault && t.Anchors.SequenceEqual(Protected(id)),
++            "anchors", "template.anchors", "Required furniture or socket changed.");
++        Require(!t.Clearances.IsDefault && t.Clearances.SequenceEqual(Routes),
++            "access", "template.clearances", "Protected circulation changed.");
++        Ids(t.Palettes, ["moss", "clay", "oat"], "palettes");
++        Ids(t.Decorations, ["fern", "basket", "vase"], "decorations");
++        Require(t.MaxDecorations is >= 0 and <= 2 && !t.Slots.IsDefaultOrEmpty && t.Slots.Length <= 4 &&
++            t.Slots.All(s => s != null), "budget", "slots", "Expected 1..4 slots and at most two decorations.");
++        string[] names = t.Slots.Select(s => s.Id).ToArray();
++        Ids([.. names], ["west", "alcove", "corner", "window"], "slots");
++        foreach (var s in t.Slots)
++        {
++            var a = s.Area;
++            Require(a != null && a.Inside(57) && a.X >= 3 && a.Z >= 3 && a.Width <= 10 && a.Depth <= 10,
++                "bounds", s.Id, "Slot crosses wall margin or size limit.");
++            Require(!Routes.Any(a.Intersects), "blocked_access", s.Id, "Slot blocks a protected path.");
++            Require(!t.Anchors.Any(r => a.Intersects(r.Occupied)), "overlap", s.Id, "Slot overlaps required furniture.");
++        }
++        Require(!t.Layouts.IsDefaultOrEmpty && t.Layouts.Length <= 2 && t.Layouts.All(x => x != null),
++            "layout", "layouts", "Expected one or two cosmetic layouts.");
++        Ids([.. t.Layouts.Select(l => l.Id)], ["quiet", "bright"], "layouts");
++        foreach (var l in t.Layouts) Ids(l.Slots, names, l.Id);
++    }
++
++    public static Result<InteriorRecipe> Plan(Preset p, Request request) => Try(() =>
++    {
++        Presets.Check(p);
++        Presets.Match(p, request);
++        Require(p.Template != null, "not_template", "template", "No interior support for props.");
++        return Resolve(p.Id, request.Seed, p.Template, request.Intent);
++    });
++
++    private static InteriorRecipe Resolve(string id, ulong seed, Template t, DesignIntent? intent)
++    {
++        var design = intent ?? new DesignIntent(t.Palettes[0], t.Layouts[0].Id, []);
++        Require(t.Palettes.Contains(design.PaletteId), "palette", "paletteId", "Unknown palette.");
++        var layout = t.Layouts.FirstOrDefault(l => l.Id == design.LayoutId);
++        Require(layout != null, "layout", "layoutId", "Unknown layout.");
++        Require(!design.Decorations.IsDefault && design.Decorations.Length <= t.MaxDecorations,
++            "budget", "decorations", "Too many decorations.");
++        var placed = new List<Placement>();
++        foreach (var d in design.Decorations)
++        {
++            Require(d != null && t.Decorations.Contains(d.Item) && layout.Slots.Contains(d.Slot),
++                "invalid_id", "decoration", "Unknown item or unavailable slot.");
++            Rect area = t.Slots.Single(s => s.Id == d.Slot).Area;
++            Require(!placed.Any(x => x.Area.Intersects(area)), "overlap", d.Slot, "Decorations overlap.");
++            placed.Add(new(d.Slot, d.Item, area));
++        }
++        return new(1, id, 1, 1, seed, new(60, 60), t, design.PaletteId, design.LayoutId,
++            [.. placed.OrderBy(d => d.Slot, StringComparer.Ordinal)]);
++    }
++
++    public static string Write(InteriorRecipe recipe) => JsonSerializer.Serialize(recipe, Presets.Json);
++
++    // Revalidate the frozen, bounded template and the recorded placements without loading today's preset.
++    public static Result<InteriorRecipe> Restore(string json) => Try(() =>
++    {
++        var r = Presets.Read<InteriorRecipe>(json);
++        Presets.Versions(r.SchemaVersion, r.PresetVersion, r.GeneratorVersion);
++        CheckTemplate(r.PresetId, r.Template);
++        Require(r.Footprint == new Footprint(60, 60) && !r.Decorations.IsDefault &&
++            r.Decorations.Length <= 2 && r.Decorations.All(d => d != null),
++            "snapshot", "decorations", "Invalid interior snapshot.");
++        var intent = new DesignIntent(r.PaletteId, r.LayoutId, [.. r.Decorations.Select(d => new Decoration(d.Slot, d.Item))]);
++        var restored = Resolve(r.PresetId, r.Seed, r.Template, intent);
++        Require(r.Decorations.SequenceEqual(restored.Decorations), "snapshot", "placements", "Slot geometry changed.");
++        return restored;
++    });
++}
+diff --git a/src/Props/Presets.cs b/src/Props/Presets.cs
+new file mode 100644
+index 0000000000000000000000000000000000000000..9c524f214c31d6ce3361119e8baecc2b15474bf9
+--- /dev/null
++++ b/src/Props/Presets.cs
+@@ -0,0 +1,146 @@
++using System.Collections.Immutable;
++using System.Text;
++using System.Text.Json;
++using System.Text.Json.Serialization;
++using static Fronglet.Props.Invalid;
++
++namespace Fronglet.Props;
++
++public static class Presets
++{
++    internal static readonly JsonSerializerOptions Json = new()
++    {
++        PropertyNamingPolicy = JsonNamingPolicy.CamelCase,
++        AllowDuplicateProperties = false,
++        RespectNullableAnnotations = true,
++        RespectRequiredConstructorParameters = true,
++        UnmappedMemberHandling = JsonUnmappedMemberHandling.Disallow,
++        MaxDepth = 16
++    };
++
++    // Generator v1 hard limits. Human-edited data can narrow them, never raise them.
++    internal sealed record Spec(string Generator, string[] Roles, string[] Materials, int Vertices, int Triangles);
++    internal static Spec Lookup(string id) => id switch
++    {
++        "small-deciduous" => new("tree", ["trunk", "canopy"], ["hazel", "laurel", "leaf"], 3600, 1500),
++        "fieldstone" => new("stone", ["stone"], ["slate", "flint"], 384, 128),
++        "leafy" => new("bush", ["bush"], ["myrtle", "sage"], 1500, 600),
++        "house" => new("building", ["bed", "chest"], [], 0, 0),
++        "shop" => new("building", ["counter", "shelf"], [], 0, 0),
++        "restaurant" => new("building", ["counter", "table"], [], 0, 0),
++        _ => throw new Invalid(new("unknown_id", "presetId", "No such preset in the v1 catalog."))
++    };
++
++    internal static T Read<T>(string text) where T : class
++    {
++        Require(text is { Length: > 0 and <= 32768 }, "length", "json", "Expected 1..32768 characters.");
++        try
++        {
++            var value = JsonSerializer.Deserialize<T>(text, Json);
++            Require(value != null, "malformed", "$", "A JSON object is required.");
++            return value;
++        }
++        catch (JsonException ex)
++        {
++            throw new Invalid(new("malformed", ex.Path ?? "$", "Check required fields, types, finite numbers and duplicate or unknown keys."));
++        }
++    }
++
++    public static Result<Preset> Parse(string json) => Try(() => Check(Read<Preset>(json)));
++    public static string Write(Preset preset) => JsonSerializer.Serialize(preset, Json);
++
++    public static Result<Preset> Load(string path) => Try(() =>
++    {
++        try
++        {
++            using var file = File.OpenRead(path);
++            Require(file.Length is > 0 and <= 32768, "length", "file", "Preset exceeds 32 KiB or is empty.");
++            using var reader = new StreamReader(file, new UTF8Encoding(false, true), false);
++            return Check(Read<Preset>(reader.ReadToEnd()));
++        }
++        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or ArgumentException)
++        {
++            throw new Invalid(new("file", "path", "Expected a readable UTF-8 preset file."));
++        }
++    });
++
++    internal static void Versions(int schema, int preset, int generator)
++    {
++        Require(schema == 1, "schema", "schemaVersion", "Expected schema 1.");
++        Require(preset == 1, "preset_version", "presetVersion", "Expected preset version 1.");
++        Require(generator == 1, "generator_version", "generatorVersion", "Expected generator version 1.");
++    }
++
++    internal static void Match(Preset p, Request request)
++    {
++        Require(request != null && request.PresetId == p.Id, "unknown_id", "request", "Preset ID mismatch.");
++        Versions(1, request.PresetVersion, request.GeneratorVersion);
++    }
++
++    internal static Preset Check(Preset p)
++    {
++        Require(p != null, "missing", "preset", "Preset is required.");
++        Versions(p.SchemaVersion, p.PresetVersion, p.GeneratorVersion);
++        var spec = Lookup(p.Id);
++        bool future = spec.Generator == "building";
++        Require(p.Generator == spec.Generator, "generator", "generator", "Unsupported generator for this preset.");
++        Require(p.Status == (future ? "template-only" : "ready") && p.Units == "simulation" &&
++            p.Origin == (future ? "floor-corner" : "ground-center"), "contract", "origin", "Status, units or origin mismatch.");
++        Require(!p.Roles.IsDefault && p.Roles.SequenceEqual(spec.Roles), "roles", "roles", "Required roles changed.");
++        if (future)
++        {
++            Require(p.Parameters == null && p.Footprint == new Footprint(60, 60) &&
++                p.Budget == new Budget(0, 0, 0) && !p.Materials.IsDefault && p.Materials.Length == 0,
++                "template", "budget", "Building templates do not emit meshes.");
++            Interiors.CheckTemplate(p.Id, p.Template);
++        }
++        else
++        {
++            Require(p.Parameters != null && p.Template == null, "parameters", "parameters", "Shape ranges required.");
++            CheckLive(spec, p.Footprint, p.Budget, p.Materials);
++            ShapeLimits(p.Parameters);
++        }
++        return p;
++    }
++
++    internal static void CheckLive(Spec spec, Footprint footprint, Budget b, ImmutableArray<Material> materials)
++    {
++        Require(spec.Generator != "building", "unsupported_generator", "generator", "Template only. No building mesh generator.");
++        Require(footprint == new Footprint(Space.PlotSize, Space.PlotSize), "footprint", "footprint", "Expected one logical plot.");
++        Require(b is { Vertices: > 0, Triangles: > 0 } && b.Vertices <= spec.Vertices && b.Triangles <= spec.Triangles &&
++            b.Materials == spec.Materials.Length, "budget", "budget", "Invalid v1 budget.");
++        Require(!materials.IsDefault && materials.Length == b.Materials, "material", "materials", "Incorrect palette size.");
++        for (int i = 0; i < materials.Length; i++)
++        {
++            var m = materials[i];
++            Require(m != null && m.Id == spec.Materials[i] && m.Color is { Length: 7 } &&
++                m.Color[0] == '#' && m.Color.Skip(1).All(char.IsAsciiHexDigit) &&
++                m.RoughnessPermille is >= 750 and <= 1000, "material", $"materials[{i}]", "Expected the named matte RGB material.");
++        }
++    }
++
++    internal static void ShapeLimits(ShapeRanges r)
++    {
++        static void Bound(string field, Interval v, int lo, int hi) =>
++            Require(v != null && v.Min >= lo && v.Min <= v.Max && v.Max <= hi, "range", field, $"Expected {lo}..{hi}.");
++        Bound("width", r.Width, 720, 1000);
++        Bound("height", r.Height, 700, 1040);
++        Bound("depth", r.Depth, 720, 1000);
++        Bound("turn", r.Turn, -180, 180);
++        Bound("slope", r.Slope, -100, 100);
++        Bound("profile", r.Profile, 0, 2);
++    }
++
++    internal static void CheckDescriptor(Descriptor d)
++    {
++        Require(d != null, "missing", "descriptor", "Descriptor required.");
++        Versions(d.SchemaVersion, d.PresetVersion, d.GeneratorVersion);
++        var spec = Lookup(d.PresetId);
++        Require(d.Generator == spec.Generator, "generator", "generator", "Wrong generator for preset.");
++        CheckLive(spec, d.Footprint, d.Budget, d.Materials);
++        var s = d.Choices;
++        Require(s != null, "parameters", "choices", "Resolved choices required.");
++        static Interval Fixed(int v) => new(v, v);
++        ShapeLimits(new(Fixed(s.Width), Fixed(s.Height), Fixed(s.Depth), Fixed(s.Turn), Fixed(s.Slope), Fixed(s.Profile)));
++    }
++}
+diff --git a/src/Props/Woodland.cs b/src/Props/Woodland.cs
+new file mode 100644
+index 0000000000000000000000000000000000000000..51fef687e6e59401799303553cd2360e5dadc3a5
+--- /dev/null
++++ b/src/Props/Woodland.cs
+@@ -0,0 +1,262 @@
++using System.Collections.Immutable;
++using System.Numerics;
++using static System.MathF;
++using V = System.Numerics.Vector3;
++
++namespace Fronglet.Props;
++
++// Original Asse profiles. Work in a 45 degree drafting frame, in tenths of
++// simulation units. Warp joined pieces together before calculating normals.
++internal static class Woodland
++{
++    internal static Recipe Build(Descriptor d)
++    {
++        Shape shape = d.Choices;
++        float angle = (45 + shape.Turn) * PI / 180;
++        float cs = Cos(angle), sn = Sin(angle);
++        V Transform(V p)
++        {
++            float x = p.X, y = p.Y, z = p.Z;
++            switch (d.Generator)
++            {
++                case "tree":
++                    float high = Math.Clamp((y - 268) / 108, 0, 1);
++                    x += (shape.Profile - 1) * 28 * high * high;
++                    y += (shape.Profile - 1) * (high * 8 - Math.Clamp((y - 130) / 75, 0, 1) * 5);
++                    y += shape.Slope * .001f * x * Math.Clamp((y - 90) / 100, 0, 1);
++                    break;
++                case "bush":
++                    y *= 1 + shape.Slope * .000012f * x;
++                    break;
++                case "stone":
++                    y *= 1 + shape.Slope * .000024f * x;
++                    break;
++            }
++            x *= shape.Width * 1e-6f;
++            y *= shape.Height * 1e-6f;
++            z *= shape.Depth * 1e-6f;
++            return new(cs * x + sn * z, y, cs * z - sn * x);
++        }
++
++        MeshBuilder first = new(), second = new();
++        ImmutableArray<Surface> surfaces;
++        if (d.Generator == "tree")
++        {
++            MeshBuilder flush = new();
++            Trunk(first);
++            Crown(second, flush);
++            surfaces = [first.Pack("trunk", 0, 32, Transform), second.Pack("canopy", 1, 26, Transform),
++                flush.Pack("canopy", 2, 26, Transform)];
++        }
++        else if (d.Generator == "stone")
++        {
++            Rock(first, second, shape.Profile);
++            surfaces = [first.Pack("stone", 0, 16, Transform), second.Pack("stone", 1, 16, Transform)];
++        }
++        else if (d.Generator == "bush")
++        {
++            Shrub(first, second, shape.Profile);
++            surfaces = [first.Pack("bush", 0, 28, Transform), second.Pack("bush", 1, 28, Transform)];
++        }
++        else throw new Invalid(new("unsupported_generator", "generator", d.Generator));
++        Bounds bounds = Geometry.Measure(surfaces);
++        return new(d, bounds, [new("origin", surfaces[0].Role, V.Zero),
++            new("top", surfaces[^1].Role, new V(0, bounds.Max.Y, 0))], surfaces);
++    }
++
++    private readonly record struct Section(float X, float Y, float Z, float Radius)
++    {
++        internal V Center => new(X, Y, Z);
++    }
++
++    private static readonly Section[] Stem = [
++        new(0,0,0,22), new(-1,11,0,19), new(-4,38,-1,16), new(-7,77,-3,15),
++        new(-4,106,-3,14), new(6,129,-6,12.5f), new(18,154,-9,11.5f),
++        new(25,176,-10,11), new(24,198,-7,10), new(18,229,-11,8), new(9,282,-16,5)
++    ];
++
++    private static readonly Dictionary<int, (int Mid, Section[] Limb)> Forks = new()
++    {
++        [3] = (4, [new(-31, 107, 0, 11), new(-49, 127, 3, 9.5f), new(-69, 142, 5, 8.5f), new(-79, 164, 9, 7), new(-81, 203, 12, 5)]),
++        [4] = (2, [new(-4, 137, -26, 9), new(-11, 155, -51, 8), new(3, 201, -70, 5)]),
++        [5] = (0, [new(36, 153, -3, 10.5f), new(56, 162, 9, 9.3f), new(76, 181, 10, 8.5f), new(85, 223, 13, 5)]),
++        [7] = (6, [new(15, 198, 16, 8), new(-6, 213, 38, 7), new(-14, 246, 57, 4)])
++    };
++
++    private static void Trunk(MeshBuilder m)
++    {
++        var rings = new int[Stem.Length][];
++        for (int j = 0; j < Stem.Length; j++)
++        {
++            rings[j] = new int[8];
++            for (int i = 0; i < 8; i++)
++            {
++                float a = i * PI / 4;
++                float r = Stem[j].Radius * (j < 2 && i % 2 == 1 ? .9f : 1);
++                rings[j][i] = m.Add(Stem[j].Center + new V(r * Cos(a), 0, -r * Sin(a)));
++            }
++        }
++        m.Cap(rings[0], V.Zero, false);
++        for (int j = 0; j < rings.Length - 1; j++)
++        {
++            var lo = rings[j];
++            var hi = rings[j + 1];
++            if (!Forks.TryGetValue(j, out var fork)) { m.Band(lo, hi); continue; }
++            var (mid, branch) = fork;
++            // Each branch shares the six edges of an opening in the parent ring.
++            m.Band(lo, hi, mid);
++            int l = (mid + 7) % 8, r = (mid + 1) % 8;
++            int[] last = [lo[l], lo[mid], lo[r], hi[r], hi[mid], hi[l]];
++            V previous = (Stem[j].Center + Stem[j + 1].Center) * .5f;
++            V side = V.Cross(V.UnitY, new(Cos(mid * PI / 4), 0, -Sin(mid * PI / 4)));
++            for (int k = 0; k < branch.Length; k++)
++            {
++                var current = branch[k];
++                V axis = V.Normalize(branch[Math.Min(k + 1, branch.Length - 1)].Center - previous);
++                V low = V.Normalize(V.Cross(side, axis)), across = V.Cross(axis, low);
++                var ring = new int[6];
++                for (int i = 0; i < 6; i++)
++                {
++                    float a = (i - 1) * PI / 3;
++                    ring[i] = m.Add(current.Center + (low * Cos(a) + across * Sin(a)) * current.Radius);
++                }
++                m.Band(last, ring);
++                last = ring;
++                previous = current.Center;
++            }
++            m.Cap(last, previous, true);
++        }
++        m.Cap(rings[^1], Stem[^1].Center, true);
++    }
++
++    private static readonly (int[] Reach, int[] Edge)[] Contours = [
++        ([99,100,80,99,94,76,98,102,93,78,101,96], [1,-6,8,3,0,7,-6,-1,2,9,0,2]),
++        ([90,101,98,78,96,99,80,95,101,97,76,99], [5,0,-4,5,6,2,8,3,-2,-6,7,-2]),
++        ([97,79,101,96,79,100,96,98,77,95,101,96], [3,7,-3,-6,6,1,-2,2,7,5,-2,-4])
++    ];
++    private static readonly (float H, float W, float Turn, float Amount)[] Levels =
++        [(-.74f, .69f, 4, .75f), (-.32f, 1, 0, 1), (.20f, .95f, 2, .78f), (.69f, .72f, 9, .32f)];
++
++    private static void Lobe(MeshBuilder m, V center, V size, float heading, Vector2 lean, Vector2 slope, int contour,
++        bool rooted = false)
++    {
++        var (reach, edge) = Contours[contour];
++        int[]? last = null;
++        foreach (var (h, width, twist, amount) in Levels)
++        {
++            int[] ring = new int[12];
++            for (int i = 0; i < ring.Length; i++)
++            {
++                float a = (heading + twist + 30 * i) * PI / 180;
++                float u = Cos(a), v = -Sin(a), radius = width * (1 + (reach[i] * .01f - 1) * amount);
++                if (rooted && last == null)
++                {
++                    ring[i] = m.Add(new(37 * u, 0, 32 * v));
++                    continue;
++                }
++                float y = size.Y * h + (slope.X * u + slope.Y * v) * width + edge[i] * size.Y * .025f * amount;
++                ring[i] = m.Add(center + new V(size.X * u * radius + lean.X * h, y, size.Z * v * radius + lean.Y * h));
++            }
++            if (last == null) m.Cap(ring, center - new V(lean.X, size.Y, lean.Y), false);
++            else m.Band(last, ring);
++            last = ring;
++        }
++        m.Cap(last!, center + new V(lean.X, size.Y, lean.Y), true);
++    }
++
++    private static void Pair(MeshBuilder m, V start, V normal, V a, float widthA, V b, float widthB)
++    {
++        void Bud(V tip, float width)
++        {
++            V origin = V.Lerp(start, tip, .03f);
++            V d = tip - origin;
++            V across = V.Normalize(V.Cross(normal, d)), up = V.Cross(V.Normalize(d), across);
++            int[] Ring(float t, float scale, float offset)
++            {
++                V c = origin + d * t + up * (offset * width);
++                float r = width * scale;
++                return [m.Add(c + across * r), m.Add(c + up * (.65f * r)),
++                    m.Add(c - across * r), m.Add(c - up * (.55f * r))];
++            }
++            var low = Ring(.40f, 1, .20f);
++            var high = Ring(.74f, .82f, .22f);
++            m.Cap(low, origin, false);
++            m.Band(low, high);
++            m.Cap(high, tip, true);
++        }
++        Bud(a, widthA);
++        Bud(b, widthB);
++    }
++
++    private static void Crown(MeshBuilder green, MeshBuilder leaf)
++    {
++        Lobe(green, new(18, 239, -62), new(85, 68, 68), 7, new(-10, 4), new(-10, 3), 1);
++        Lobe(leaf, new(-56, 275, -29), new(70, 53, 65), -9, new(-5, 10), new(12, -4), 0);
++        Lobe(green, new(-80, 226, 11), new(62, 48, 62), 18, new(10, -5), new(13, 6), 2);
++        Lobe(green, new(75, 251, 17), new(65, 58, 66), -6, new(-9, -9), new(-14, 3), 0);
++        Lobe(green, new(-18, 255, 58), new(68, 56, 64), 38, new(7, -5), new(-6, -8), 1);
++        Lobe(leaf, new(22, 319, -3), new(76, 61, 72), -18, new(10, -6), new(-6, 4), 2);
++        Lobe(leaf, new(73, 257, 65), new(48, 41, 40), 16, new(-8, 2), new(-10, 4), 0);
++        Pair(leaf, new(-101, 274, -2), new(-.3f, .9f, 1), new(-141, 257, 6), 14, new(-112, 243, 40), 15);
++        Pair(leaf, new(-19, 285, 95), new(0, .7f, 1), new(-60, 266, 108), 13, new(-6, 252, 131), 16);
++        Pair(green, new(-89, 227, 49), new(0, .2f, 1), new(-118, 195, 59), 13, new(-77, 180, 59), 18);
++        Pair(leaf, new(31, 353, -36), new(0, 1, 1), new(-2, 355, -74), 12, new(77, 371, -60), 16);
++        Pair(green, new(99, 263, 29), new(.7f, .6f, 1), new(136, 233, 54), 17, new(135, 278, 41), 14);
++        Pair(leaf, new(19, 270, -106), new(0, .5f, -1), new(-26, 250, -124), 15, new(34, 232, -138), 16);
++    }
++
++    // Broad lower skirt, a raised central rosette and three pairs of folded tips.
++    private static void Shrub(MeshBuilder dark, MeshBuilder light, int profile)
++    {
++        int lift = (profile - 1) * 10;
++        Lobe(dark, new(0, 39, 0), new(68, 39, 58), 5, new(0, 0), new(3, -2), profile, true);
++        Lobe(dark, new(-40, 47 + lift, -4), new(46, 34, 40), -5, new(4, 3), new(5, 2), 1);
++        Lobe(light, new(36, 48 - lift, 8), new(47, 33, 45), 12, new(-2, 1), new(-4, 1), 0);
++        Lobe(light, new(-5, 76, -14), new(53, 38, 44), 0, new(lift, 1), new(-3, 4), 2);
++        Pair(light, new(-42, 58 + lift, 12), new(0, 1, 1), new(-76, 52 + lift, 36), 12, new(-47, 39 + lift, 48), 11);
++        Pair(dark, new(4, 51, 31), new(0, 1, 1), new(-24, 74, 60), 13, new(20, 66, 63), 12);
++        Pair(light, new(-9, 92, -24), new(0, 1, 1), new(-44, 119, -33), 13, new(9, 130, -34), 14);
++    }
++
++    // A clipped, sloping slab with a small attached flake. No face-based color noise.
++    private static readonly (int X, int Z, int Cut)[][] Outlines = [
++        [(78,6,6), (50,-41,3), (-5,-52,-1), (-63,-31,-6), (-76,-4,-9), (-42,39,0), (6,48,1), (64,29,5)],
++        [(61,5,8), (57,-35,12), (11,-54,5), (-46,-43,-5), (-67,-11,-8), (-40,44,0), (-3,56,1), (41,41,4)],
++        [(69,8,1), (32,-49,-8), (-19,-55,-12), (-49,-20,-6), (-54,1,1), (-37,44,9), (12,55,14), (48,36,6)]
++    ];
++
++    private static void Rock(MeshBuilder body, MeshBuilder flake, int profile)
++    {
++        void Slab(MeshBuilder m, V center, float size, int style)
++        {
++            int[] Ring(float width, float height, float skew)
++            {
++                var ring = new int[Outlines[style].Length];
++                for (int i = 0; i < ring.Length; i++)
++                {
++                    var (x, z, cut) = Outlines[style][i];
++                    float h = height + cut * (height / 65);
++                    // The exposed edge of the small flake meets the floor.
++                    if (height == 0 && size < 1 && x > 0) h = -center.Y / size;
++                    ring[i] = m.Add(center + new V(x * width + skew * (style - 1), h, z * width + skew * .4f) * size);
++                }
++                return ring;
++            }
++            var baseRing = Ring(.78f, 0, 0);
++            var belt = Ring(1, 17, 1);
++            var rim = Ring(.68f - style * .12f, 52 + style * 9, 12);
++            m.Cap(baseRing, center, false);
++            m.Band(baseRing, belt);
++            if (size == 1)
++            {
++                var shoulder = Ring(.92f - style * .08f, 39 + style * 5, 5);
++                m.Band(belt, shoulder);
++                m.Band(shoulder, rim);
++            }
++            else m.Band(belt, rim);
++            m.Cap(rim, center + new V(10 * (style - 1), 56 + style * 11, 0) * size, true);
++        }
++        Slab(body, V.Zero, 1, profile);
++        Slab(flake, new V(47, 3, 28 - 10 * profile), .44f, 2 - profile);
++    }
++}
+diff --git a/tools/prop-gallery/.gdignore b/tools/prop-gallery/.gdignore
+new file mode 100644
+index 0000000000000000000000000000000000000000..e69de29bb2d1d6434b8b29ae775ad8c2e48c5391
+diff --git a/tools/prop-gallery/Tests/Program.cs b/tools/prop-gallery/Tests/Program.cs
+new file mode 100644
+index 0000000000000000000000000000000000000000..21b18bbae0087e46a6804fe2b358ec033eae4616
+--- /dev/null
++++ b/tools/prop-gallery/Tests/Program.cs
+@@ -0,0 +1,224 @@
++using System.Globalization;
++using System.Numerics;
++using System.Text.Json.Nodes;
++using Fronglet.Props;
++using static Fronglet.Props.PropGenerator;
++
++CultureInfo.CurrentCulture = CultureInfo.InvariantCulture;
++int checks = 0;
++void Check(bool ok, string name)
++{
++    if (!ok) throw new Exception("FAIL " + name);
++    checks++;
++}
++T Good<T>(Result<T> r) where T : class => r.Value ?? throw new Exception($"FAIL {r.Error}");
++void Bad<T>(Result<T> r, string code) where T : class =>
++    Check(!r.Ok && r.Error?.Code == code && r.Value == null, $"expected {code}, received {r.Error}");
++
++string directory = "assets/props/presets";
++var catalog = Directory.EnumerateFiles(directory, "*.json", SearchOption.AllDirectories)
++    .Order(StringComparer.Ordinal).Select(f => Good(Presets.Load(f))).ToDictionary(p => p.Id);
++Check(catalog.Count == 6, "six shipped presets");
++var tree = catalog["small-deciduous"];
++var bush = catalog["leafy"];
++var stone = catalog["fieldstone"];
++var house = catalog["house"];
++Request Req(Preset p, ulong seed = 1, DesignIntent? intent = null) => new(p.Id, 1, 1, seed, intent);
++Descriptor ResolveOne(Preset p, ulong seed) => Good(Resolve(p, Req(p, seed)));
++Recipe Make(Preset p, ulong seed) => Good(Generate(ResolveOne(p, seed)));
++
++foreach (var p in catalog.Values)
++{
++    var json = Presets.Write(p);
++    Check(Presets.Write(Good(Presets.Parse(json))) == json, "preset round trip " + p.Id);
++}
++Check(Vector3.Distance(Space.FromPlot(60, -20, .09f), new(.6f, .09f, -.2f)) < 1e-6f, "X/Y mapping and elevation");
++string raw = Presets.Write(tree);
++Bad(Presets.Parse(raw.Replace("\"schemaVersion\":1", "\"schemaVersion\":1,\"schemaVersion\":2")), "malformed");
++Bad(Presets.Parse(raw.Replace("\"schemaVersion\":1", "\"schemaVersion\":2")), "schema");
++Bad(Presets.Parse(raw.Replace("small-deciduous", "../house")), "unknown_id");
++Bad(Presets.Parse(raw.Replace("\"tree\"", "\"vine\"")), "generator");
++Bad(Presets.Parse(raw.Replace("844", "1e9999")), "malformed");
++Bad(Presets.Parse(raw.Replace("844", "NaN")), "malformed");
++Bad(Presets.Parse(raw.Replace("844", "1001")), "range");
++Bad(Presets.Parse(raw.Replace("1500", "1501")), "budget");
++Bad(Presets.Parse(raw.Replace("#956543", "invalid")), "material");
++Bad(Presets.Parse(raw.Replace("900", "699")), "material");
++Bad(Presets.Parse(raw.Replace("canopy", "chest")), "roles");
++Bad(Presets.Parse(raw.Replace("\"schemaVersion\"", "\"untrusted\"")), "malformed");
++Bad(Presets.Parse("null"), "malformed");
++Bad(Presets.Parse("{"), "malformed");
++Bad(Presets.Parse(new string(' ', 33000)), "length");
++Bad(Presets.Load("no-such-preset.json"), "file");
++Bad(Resolve(tree, Req(stone)), "unknown_id");
++Bad(Resolve(tree, Req(tree) with { PresetVersion = 2 }), "preset_version");
++Bad(Resolve(tree, Req(tree) with { GeneratorVersion = 2 }), "generator_version");
++Bad(Resolve(tree, Req(tree, 9, new("clay", "bright", []))), "intent");
++Console.WriteLine("PASS presets, units, schema, version and malformed input checks");
++
++var fixedShape = ResolveOne(tree, 1);
++Check(fixedShape.Choices == new Shape(996, 903, 991, 18, 73, 0), "named SplitMix64 stream fixture");
++var descriptor = WriteDescriptor(fixedShape);
++var reversed = new JsonObject();
++foreach (var kv in JsonNode.Parse(descriptor)!.AsObject().Reverse()) reversed.Add(kv.Key, kv.Value!.DeepClone());
++Check(WriteDescriptor(Good(ReadDescriptor(reversed.ToJsonString()))) == descriptor, "canonical property order");
++Bad(ReadDescriptor(descriptor.Replace("\"generatorVersion\":1", "\"generatorVersion\":42")), "generator_version");
++Bad(ReadDescriptor(descriptor.Replace("\"presetVersion\":1", "\"presetVersion\":0")), "preset_version");
++Bad(ReadDescriptor(descriptor.Replace("\"profile\":0", "\"profile\":-1")), "range");
++var altered = tree with { Parameters = tree.Parameters! with { Width = new(750, 750) } };
++var changed = ResolveOne(altered, 1);
++Check(changed.Choices == fixedShape.Choices with { Width = 750 }, "independent substreams");
++var repainted = tree with { Materials = tree.Materials.SetItem(0, tree.Materials[0] with { Color = "#885532" }) };
++var original = Make(tree, 1);
++string pinnedHash = Hash(original);
++Check(pinnedHash != Hash(Make(altered, 1)) && pinnedHash != Hash(Make(repainted, 1)), "changed inputs change output");
++Check(pinnedHash == Hash(Good(Generate(Good(ReadDescriptor(descriptor))))), "frozen descriptor survives edits");
++var custom = Good(Generate(changed with { Seed = 0 }));
++Check(custom.Surfaces[0].Positions.SequenceEqual(Make(altered, 1).Surfaces[0].Positions), "restore never rerolls choices");
++Check(Good(ReadDescriptor(WriteDescriptor(ResolveOne(tree, ulong.MaxValue)))).Seed == ulong.MaxValue, "full 64-bit seed");
++
++var fixtures = new Dictionary<string, string>
++{
++    ["small-deciduous"] = "6a65d0eb97429cd2223c06d4dac8ee68afe56d757f9b495e8149988b8d110d9e",
++    ["fieldstone"] = "c6834422d04aa0e2f0bc8c9da6525ada16abd0554c7197ccb39b1a7a77ceb8d6",
++    ["leafy"] = "5674f51ff9a5a39ad1fa8410b6c751e4e80eb9f6211680474309c31b649b2fe6"
++};
++var expectedOrder = new Dictionary<(string, ulong), string>();
++foreach (var p in new[] { tree, bush, stone })
++{
++    Check(Hash(Make(p, 1)) == fixtures[p.Id], "v1 recipe fixture " + p.Id);
++    foreach (ulong seed in new ulong[] { 1, 2, 42, 995, ulong.MaxValue })
++        expectedOrder[(p.Id, seed)] = Hash(Make(p, seed));
++}
++foreach (var ((id, seed), hash) in expectedOrder.Reverse())
++{
++    Make(stone, seed ^ 1777);
++    var restored = Good(Generate(Good(ReadDescriptor(WriteDescriptor(ResolveOne(catalog[id], seed))))));
++    Check(Hash(restored) == hash, "reverse order and intervening work");
++}
++Console.WriteLine("PASS pinned stream and recipe fixtures, order independence, frozen replay after edits");
++
++var s = original.Surfaces[0];
++Result<Recipe> Mutant(Surface mutated) => Validate(original with { Surfaces = original.Surfaces.SetItem(0, mutated) });
++Bad(Mutant(s with { Positions = s.Positions.SetItem(0, new(float.NaN, 0, 0)) }), "finite");
++Bad(Mutant(s with { Normals = s.Normals.SetItem(0, new(0, float.PositiveInfinity, 0)) }), "finite");
++Bad(Mutant(s with { Normals = s.Normals.SetItem(0, Vector3.Zero) }), "normal");
++Bad(Mutant(s with { Indices = s.Indices.SetItem(0, ushort.MaxValue) }), "index");
++Bad(Mutant(s with { Indices = s.Indices.RemoveAt(0) }), "count");
++Bad(Mutant(s with { Indices = s.Indices.SetItem(0, s.Indices[1]) }), "winding");
++Bad(Mutant(s with { Material = 4 }), "material");
++Bad(Mutant(s with { Positions = s.Positions.SetItem(0, new(0, -.01f, 0)) }), "envelope");
++Bad(Mutant(s with { Positions = s.Positions.SetItem(0, new(.023f, 0, 0)) }), "ground");
++Bad(Validate(original with { Bounds = default }), "bounds");
++Bad(Validate(original with { Sockets = [] }), "socket");
++Bad(Validate(original with { Surfaces = [] }), "count");
++Bad(Generate(fixedShape with { Budget = new(3000, 100, 3) }), "budget");
++Bad(Generate(fixedShape with { Budget = new(30, 1500, 3) }), "budget");
++Bad(Generate(fixedShape with { Materials = [] }), "material");
++
++var cache = new RecipeCache(2);
++Recipe Cached(Preset p, ulong seed) => Good(cache.Get(p, Req(p, seed)));
++var a = Cached(tree, 1);
++var b = Cached(stone, 42);
++Check(ReferenceEquals(a, Cached(tree, 1)), "same cached resource");
++Cached(bush, 56);
++Check(ReferenceEquals(a, Cached(tree, 1)), "promoted LRU entry survives");
++Check(!ReferenceEquals(b, Cached(stone, 42)), "least recent evicted");
++Check(cache.Stats == new CacheStats(2, 2, 2, 4, 2), "bounded LRU counters");
++Check(Hash(Cached(repainted, 1)) != pinnedHash, "palette changes cannot hit stale entry");
++var before = cache.Stats;
++Bad(cache.Get(tree, Req(stone)), "unknown_id");
++Check(before == cache.Stats, "invalid request excluded from cache");
++Console.WriteLine("PASS invalid mesh, material, socket and budget mutations, bounded LRU reuse and eviction");
++
++var quiet = new DesignIntent("moss", "quiet", [new("west", "fern")]);
++var bright = new DesignIntent("clay", "bright", [new("window", "vase"), new("alcove", "basket")]);
++Result<InteriorRecipe> Plan(DesignIntent intent, Template? t = null) =>
++    Interiors.Plan(house with { Template = t ?? house.Template }, Req(house, 123, intent));
++var left = Good(Plan(quiet));
++var right = Good(Plan(bright));
++Check(left.Decorations.Single().Area == new Rect(6, 35, 7, 8) &&
++    right.Decorations[0].Area == new Rect(17, 44, 8, 8) && right.Decorations[1].Area == new Rect(45, 7, 8, 8),
++    "two layouts and stable slot order");
++Check(left.Template.Anchors.SequenceEqual(right.Template.Anchors) && left.Footprint == new Footprint(60, 60) &&
++    left.Template.Anchors[0] == new Anchor("bed", new(8, 8, 30, 17), "sleep", 23, 6.698027926132379m, 16.5m) &&
++    left.Template.Anchors[1] == new Anchor("chest", new(45, 43, 10, 10), "chest", 50, 9.568611323046257m, 48), "reference anchors");
++foreach (var p in new[] { house, catalog["shop"], catalog["restaurant"] })
++{
++    Bad(Resolve(p, Req(p)), "unsupported_generator");
++    var planned = Good(Interiors.Plan(p, Req(p, 41, bright)));
++    string snapshot = Interiors.Write(planned);
++    Check(Interiors.Write(Good(Interiors.Restore(snapshot))) == snapshot, "resolved interior replay " + p.Id);
++    Check(planned.Template.Anchors[0].Socket == (p.Id == "house" ? "sleep" : "work"), "protected role");
++}
++var t = house.Template!;
++Template Move(int index, Rect area) => t with { Slots = t.Slots.SetItem(index, t.Slots[index] with { Area = area }) };
++Bad(Plan(quiet, Move(0, new(35, 39, 5, 6))), "blocked_access");
++Bad(Plan(quiet, Move(0, new(13, 12, 8, 9))), "overlap");
++Bad(Plan(quiet, Move(0, new(46, 45, 7, 5))), "overlap");
++Bad(Plan(quiet, Move(0, new(int.MaxValue, 0, 1, 1))), "bounds");
++Bad(Plan(bright, Move(3, new(44, 5, 9, 7))), "overlap");
++Bad(Plan(quiet, t with { Anchors = t.Anchors.RemoveAt(1) }), "anchors");
++Bad(Plan(quiet, t with { Clearances = [] }), "access");
++Bad(Plan(quiet with { LayoutId = "../shop" }), "layout");
++Bad(Plan(quiet with { PaletteId = "res://custom" }), "palette");
++Bad(Plan(quiet with { Decorations = [new("west", "../fern")] }), "invalid_id");
++Bad(Plan(quiet with { Decorations = [new("window", "fern")] }), "invalid_id");
++Bad(Plan(bright with { Decorations = [.. bright.Decorations, new("corner", "fern")] }), "budget");
++Bad(Plan(quiet with { Decorations = [new("west", "vase"), new("west", "fern")] }), "overlap");
++Bad(Interiors.Restore(Interiors.Write(left with { Decorations = [new("west", "fern", new(33, 39, 3, 3))] })), "snapshot");
++Bad(Interiors.Plan(tree, Req(tree)), "not_template");
++Check(Interiors.Write(Good(Interiors.Restore(Interiors.Write(left)))) == Interiors.Write(left), "preserve accepted design");
++Console.WriteLine("PASS cosmetic arrangements, required anchors, access, overlap, allowlists, budget and unsupported generators");
++
++foreach (var p in new[] { tree, stone, bush })
++{
++    int minVertices = int.MaxValue, maxVertices = 0, triangles = 0;
++    float heightMin = 1, heightMax = 0, radiusMax = 0, footMax = 0;
++    var shapes = new HashSet<(Vector3 Min, Vector3 Max)>();
++    for (ulong seed = 0; seed < 512; seed++)
++    {
++        var result = Generate(ResolveOne(p, seed));
++        if (!result.Ok) throw new Exception($"FAIL {p.Id} seed {seed} {result.Error}");
++        var recipe = result.Value!;
++        var xyz = recipe.Surfaces.SelectMany(x => x.Positions).ToArray();
++        var lo = new Vector3(xyz.Min(v => v.X), xyz.Min(v => v.Y), xyz.Min(v => v.Z));
++        var hi = new Vector3(xyz.Max(v => v.X), xyz.Max(v => v.Y), xyz.Max(v => v.Z));
++        Check(lo.Y == 0 && xyz.Contains(Vector3.Zero) && recipe.Bounds == new Bounds(lo, hi), "independent origin and bounds");
++        Check(recipe.Vertices == xyz.Length && recipe.Vertices <= p.Budget.Vertices && recipe.Triangles <= p.Budget.Triangles &&
++            recipe.Surfaces.Length <= 3 && recipe.Descriptor.Materials.Length <= 3, "v1 corpus budgets");
++        float radius = xyz.Max(v => new Vector2(v.X, v.Z).Length());
++        float foot = xyz.Where(v => v.Y == 0).Max(v => v.Length());
++        Check(p.Id switch
++        {
++            "small-deciduous" => 2 * radius <= .30f && 2 * foot <= .045f && hi.Y <= .42f && hi.Y >= .31f,
++            "fieldstone" => radius <= .1f && hi.Y <= .11f && hi.Y >= .03f,
++            _ => radius <= .1f && hi.Y <= .16f && hi.Y >= .07f
++        }, "independent family envelope");
++        Check(recipe.Surfaces.All(surface => surface.Indices.All(i => i < surface.Positions.Length) &&
++            surface.Normals.All(n => float.IsFinite(n.Length()) && Math.Abs(n.Length() - 1) < .00001f)), "indices and normals");
++        shapes.Add((lo, hi));
++        minVertices = Math.Min(minVertices, recipe.Vertices);
++        maxVertices = Math.Max(maxVertices, recipe.Vertices);
++        triangles = Math.Max(triangles, recipe.Triangles);
++        heightMin = Math.Min(heightMin, hi.Y);
++        heightMax = Math.Max(heightMax, hi.Y);
++        radiusMax = Math.Max(radiusMax, radius);
++        footMax = Math.Max(footMax, foot);
++    }
++    Check(shapes.Count > 500, "geometry variation independent of seed metadata");
++    Console.WriteLine($"{p.Id} seeds=0..511 distinctAABBs={shapes.Count} height={heightMin:F6}..{heightMax:F6} radiusMax={radiusMax:F6} footRadiusMax={footMax:F6} vertices={minVertices}..{maxVertices} trianglesMax={triangles} attributeBytes={minVertices * 24}..{maxVertices * 24} indexBytesMax={triangles * 6}");
++    // Exercise every profile at the eight corners of the allowed scale box and both lean limits.
++    var baseline = ResolveOne(p, 1);
++    foreach (int width in new[] { 720, 1000 })
++        foreach (int height in new[] { 700, 1040 })
++            foreach (int depth in new[] { 720, 1000 })
++                foreach (int slope in new[] { -100, 100 })
++                    foreach (int profile in new[] { 0, 1, 2 })
++                    {
++                        var shape = new Shape(width, height, depth, 0, slope, profile);
++                        var r = Generate(baseline with { Choices = shape });
++                        Check(r.Ok, $"extreme {p.Id} {shape} {r.Error}");
++                    }
++}
++Console.WriteLine($"PASS {checks} assertions, 1536 seeded recipes, 144 additional corner cases");
+diff --git a/tools/prop-gallery/Tests/PropTests.csproj b/tools/prop-gallery/Tests/PropTests.csproj
+new file mode 100644
+index 0000000000000000000000000000000000000000..677c9affdf647319719f17c6155d77009b72c2b1
+--- /dev/null
++++ b/tools/prop-gallery/Tests/PropTests.csproj
+@@ -0,0 +1,12 @@
++<Project Sdk="Microsoft.NET.Sdk">
++  <PropertyGroup>
++    <OutputType>Exe</OutputType>
++    <TargetFramework>net11.0</TargetFramework>
++    <Nullable>enable</Nullable>
++    <ImplicitUsings>enable</ImplicitUsings>
++    <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
++  </PropertyGroup>
++  <ItemGroup>
++    <ProjectReference Include="../../../src/Props/Fronglet.Props.csproj" />
++  </ItemGroup>
++</Project>

@@ -1,0 +1,8 @@
+{
+  "engine": "4.7.2-stable (official)",
+  "imported": 9,
+  "passed": true,
+  "rendered": true,
+  "renderer": "forward_plus",
+  "sharedMaterials": 7
+}

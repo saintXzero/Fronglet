@@ -1,0 +1,16 @@
+{
+  "source_archive": "Fronglet-Sam-to-Vivi-lighting-finish-2026-12-13.zip",
+  "source_archive_sha256": "b37b17e4dc5379cf4a3ca8600ac69c5e84b5faccfd01d8b4ed2863e4e1fc0337",
+  "manifest_payloads": 530,
+  "manifest_failed": [],
+  "unlisted_entries": [],
+  "raw_decoded_hashes": 208,
+  "raw_hash_failures": [],
+  "raw_modes": {
+    "RGB": 208
+  },
+  "exact_nearest_pairs": 208,
+  "nearest_failures": [],
+  "final_pngs": 416,
+  "method": "Pillow RGB decoded bytes SHA256; exact RGBA nearest resize comparison; payload bytes and SHA256"
+}

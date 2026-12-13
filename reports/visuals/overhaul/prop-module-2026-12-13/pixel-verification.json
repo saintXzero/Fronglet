@@ -1,0 +1,56 @@
+{
+	"failures": [],
+	"hashes": [
+		{
+			"name": "close-approved-control",
+			"rawHash": "4fa0ff65bdba09934e0412b007eb585e5ea7a273a55421f29e29ece91578069d"
+		},
+		{
+			"name": "close-small-deciduous-1",
+			"rawHash": "7fda9f6dd7b57144a59fe795ae9ca365c3b43cecfa034e7e1f77dca896dbbe23"
+		},
+		{
+			"name": "close-small-deciduous-42",
+			"rawHash": "5a5cb114edbec0540d721496413f84055ca1960f72c212f09d115b32cd7238c7"
+		},
+		{
+			"name": "close-small-deciduous-12",
+			"rawHash": "6a01aa9e2833d0c121c280449b7e2024c94d4738547c9c48fa24b47b979d4c63"
+		},
+		{
+			"name": "close-fieldstone-1",
+			"rawHash": "553b67d029720f78ecd354ea41df16bad4af88b97f5f4ec40d72bef70b6e40b3"
+		},
+		{
+			"name": "close-fieldstone-42",
+			"rawHash": "3f4725c4eb5d51dd0e320a7c0b786da0130d3addd5ce33943ce28d9009985f93"
+		},
+		{
+			"name": "close-fieldstone-12",
+			"rawHash": "3025d05a45dc5fd0c0df9d84f1ccec3337174857ba094636ad39c146cbbd75ef"
+		},
+		{
+			"name": "close-leafy-1",
+			"rawHash": "340dbd2a99935d980254de207155deef93e915e5a728eb89d5b4bcc0a6e96566"
+		},
+		{
+			"name": "close-leafy-42",
+			"rawHash": "35701ebf5973b7b5a3be18d9721da98087ec399ee6ef8ac4f5d83e1eb36d7eac"
+		},
+		{
+			"name": "close-leafy-12",
+			"rawHash": "cacd8341a2401c90720d732b6ccee76f1b62ef54ef3e770039e8e8dcb5a2c2a4"
+		},
+		{
+			"name": "common-scale-control-and-variants",
+			"rawHash": "844e6cf28ac9e772633993b304feb0e54b185cf77eef9ccc04957153bbad7349"
+		},
+		{
+			"name": "asse-common-scale",
+			"rawHash": "5396a48d4e9407e787f86fd7a87c177a273cac7345759e4be06fd2df844c5e33"
+		}
+	],
+	"pairs": 12,
+	"pinnedRawHashes": 11,
+	"scope": "Independent saved PNG reload; exact integer-nearest output comparison. Asse common-scale image has no incoming decoded-hash pin; computed hash recorded."
+}

@@ -1,10 +1,16 @@
 # Known issues and remaining work
 
+## Prop module and scoped lighting acceptance — 2026-12-13
+
+The independent seeded generator and standard preset folders are integrated. Tree/stone/bush meshes, resolved descriptors, bounded cache, interior cosmetic validation and export/gallery tooling pass local acceptance (6,396 module assertions, 989 existing core checks, clean builds and native checks). [Evidence and usage](../reports/2026-12-13-prop-module-integration.md). New variants await Vivi; they are not connected to the playable renderer. Building meshes, live LLM design/construction, world-save descriptor integration, collision/harvesting adapters and town/shared-GPU capacity remain future work. V1 supports six fixed IDs and a documented Windows .NET 11 determinism scope.
+
+Vivi approves the isolated lighting finish for owner review, requesting no further variant. Close-up front-threshold strips/small marks remain a nonblocking caveat. The lighting source/assets stay frozen; this is not production, owner or universal shimmer acceptance. [Verdict](../reports/2026-12-13-vivi-lighting-finish-verdict.md).
+
 ## Lighting finish candidate and next prop module — 2026-12-13
 
 A separate opt-in finish candidate supplies native contact/filter and bounded window-scattering comparisons. Both resolutions, input/aperture/clear-floor checks, 416 saved PNGs and 18 unchanged default hashes pass. Closed-window positive ROI glow is about 97% lower against matched original fog; visual acceptance, remaining edge/trim artifacts, larger motion and town/shared-inference performance remain open. [Evidence](../reports/2026-12-13-hd2d-light-finish.md). Original tree/house assets and reviewed tree branch remain unchanged.
 
-The owner delegated the next seeded procedural-prop module to **Asse (asset)**, correcting the earlier Powa name. The generator/preset and future interior-design contract is prepared, not implemented. No production renderer migration, save change or release bump.
+The owner delegated the next seeded procedural-prop module to **Asse (asset)**, correcting the earlier Powa name. The bounded module is now integrated as described above; its gameplay/renderer hooks remain future work. No production renderer migration, save change or release bump.
 
 ## Asse tree prototype — 2026-12-13
 
