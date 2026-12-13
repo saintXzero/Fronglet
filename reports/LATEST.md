@@ -1,3 +1,11 @@
+# Vivi approves isolated HD2D direction; finish remains revise
+
+2026-12-13. Real opaque depth/pixel/window/shadow direction passes scoped review; haze, suspected base/trim issues, invalid actor test intersections and missing native gameplay-size framing prevent promotion. No lighting follow-up, renderer migration, merge or version bump. [Verdict and archived evidence](2026-12-13-hd2d-light-lab-verdict.md).
+
+Under the owner's separate asset-builder instruction, a bounded [single-tree Asse brief](agent-briefs/2026-12-13/asse-one-tree.md) is prepared, with immutable lab references and explicit prototype/validation limits. No asset is implemented. Gameplay backlog and the newly requested graphics-memory readout remain separate.
+
+---
+
 # Standalone HD2D lighting lab available
 
 2026-12-13. Owner-authorized small true-3D house/pixel/shadow/window-light test on `experiment/hd2d-light`. Native captures, aperture and floor-light probes, sockets, input, exact saved-pixel scaling and an end-to-end launcher run pass. A calibration mannequin provides a future 3D Frong seam; no production rig, game renderer migration or save/model work. [Report and captures](2026-12-13-hd2d-light-lab.md). No merge/version bump; visual and broad performance acceptance remain open.

@@ -1,0 +1,45 @@
+{
+  "archive": "Fronglet-Vivi-to-Sam-HD2D-Light-Lab-review-2026-12-13.zip",
+  "archiveBytes": 996735,
+  "archiveSha256": "68d3052e568d1b07d3b61558b928bb7080330758cf59b16cd3a0ef4069c21bd5",
+  "crcVerified": true,
+  "reviewedSource": "fcc18314ecb6d88e2f12e995ba82da1cf8ca8c1a",
+  "files": [
+    {
+      "path": "evidence-verification.json",
+      "bytes": 13168,
+      "sha256": "7d40fedd1ae916362c2b9e0544de13634bf32b55fbb84ba1db5693e5d54d8293"
+    },
+    {
+      "path": "HANDOVER.md",
+      "bytes": 2964,
+      "sha256": "cb1476c2e40d72b29fb1d9cc0cf5443447b63347b54d95cde41492d06f8c5a28"
+    },
+    {
+      "path": "README.md",
+      "bytes": 617,
+      "sha256": "17570253bc3aca79bcecb4681ffa6a081aa3d64e30551e888f035e2825818748"
+    },
+    {
+      "path": "VISUAL_REVIEW.md",
+      "bytes": 7318,
+      "sha256": "60bc1f41d3de4a5217373ba10e3d5e828048de202896dcee1627c6b65429fa88"
+    },
+    {
+      "path": "visuals/derived-gameplay-scale.png",
+      "bytes": 93455,
+      "sha256": "6fb9cadde9b53517615f2c9613a32bea86c1c7a8abad26961048fa06b98c6154"
+    },
+    {
+      "path": "visuals/native-1440-contact.png",
+      "bytes": 443340,
+      "sha256": "96678ae9a25869807f2e3fde4a2ec8ca2eb9947425f3c6fd416b763d65788b0d"
+    },
+    {
+      "path": "visuals/native-960-contact.png",
+      "bytes": 470471,
+      "sha256": "d4b21ef4466452bfb66fb87246eba7c596e28dcc2b0ac6ae9317b8ecb8db3791"
+    }
+  ],
+  "scope": "Local archive integrity and source/status check. Independent source-payload, PNG and CSV results remain Vivi-reported offline results, not a new Sam runtime run."
+}

@@ -1,5 +1,7 @@
 # Isolated HD2D light lab — first native test
 
+**Later Vivi verdict:** isolated 3D/pixel/depth direction approved, lighting finish remains revise. Current frames are close framing; actor-depth tests intersect the bed and do not prove valid walking/floor contact. No production promotion. [Final review and next bounded asset brief](2026-12-13-hd2d-light-lab-verdict.md). Prior measurements below remain historical.
+
 **Experiment source:** `fcc18314ecb6d88e2f12e995ba82da1cf8ca8c1a` on `experiment/hd2d-light`, baseline `511450a`. Separate checkout: `C:\Users\GPT-CODEX\.codex\worktrees\fronglet-hd2d-light\Fronglet`. The launcher described below belongs to that checkout; primary playable Fronglet remains unchanged.
 
 

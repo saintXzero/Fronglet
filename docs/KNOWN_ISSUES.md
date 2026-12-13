@@ -1,5 +1,9 @@
 # Known issues and remaining work
 
+## Vivi light-lab verdict — 2026-12-13
+
+Isolated real 3D/pixel/depth direction is approved in scope; lighting finish remains revise. Shutter-closed haze, bright base/front strips and bed/trim stipple need diagnostics without assuming cause. Actor-depth 02–06 intersect the bed; collision-free floor contact/readability is not proven. Current framing is about five times prior gameplay house size; the derived proxy is not native gameplay evidence. No lighting follow-up or production promotion is implemented. [Review](../reports/2026-12-13-hd2d-light-lab-verdict.md). One owner-authorized Asse tree prototype is separately briefed, not delivered.
+
 ## Isolated HD2D light lab — 2026-12-13
 
 An owner-authorized standalone 3D house/pixel/shadow/window-light experiment is available on `experiment/hd2d-light`, source `fcc1831`. It is separate from rejected A/B/C cutaways and does not change the playable renderer. Both viewport runs and launcher/pixel/aperture checks pass; production art/rigs, broad performance/temporal stability and visual approval remain open. [Evidence and launcher location](../reports/2026-12-13-hd2d-light-lab.md). No merge/version bump.
