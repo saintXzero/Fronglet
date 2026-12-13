@@ -1,0 +1,141 @@
+{
+  "date": "2026-12-13",
+  "source": "b8df20ea257ab0bcf68e4862fa1fbdc9e64120f7",
+  "tree": "87a6dd8aa120a039348ec9b5b008285b033526b7",
+  "baseline": "ded8d291efee1f581f13534021b32c8c11fe3af0",
+  "branch": "review/vivi-occupant-cutaway",
+  "scope": "Owner-reopened isolated, default-off C comparison; future 3D actor compatibility contract, no runtime 3D migration.",
+  "coreChecks": 998,
+  "aggregateAssertions": 867,
+  "geometryOracleCases": 95,
+  "geometryMeasuredAllocationBytes": 0,
+  "nativePixelReload": {
+    "checked": 2722,
+    "failures": [],
+    "formats": {
+      "5": 2722
+    },
+    "method": "Godot PNG reload, exact decoded pixel SHA256 versus capture manifest; RGB/RGBA format recorded."
+  },
+  "preservedOwnerFiles": 249,
+  "nativeCells": [
+    {
+      "resolution": "(960, 640)",
+      "rawNativeFrames": 1281,
+      "matchingTriplets": 385,
+      "realMotionGroups": 12,
+      "coveredOccupantColorSamples": 32095,
+      "rawCachePixelBytes": 582400,
+      "allocationOutliers": [],
+      "bodyOnlyOverlapChanges": {
+        "bed-behind-normal-unselected": true
+      },
+      "sixCFallbackControls": {
+        "occupant-c-missing": true,
+        "occupant-c-corrupt": true,
+        "occupant-c-metadata": true,
+        "occupant-c-source": true,
+        "occupant-c-export": true,
+        "occupant-c-revision": true
+      },
+      "measurements": [],
+      "sourceFolder": "C:\\Users\\GPT-CODEX\\Documents\\Fronglet\\work\\house-proof-acceptance\\work\\house-proof-91035a7a1dd0486aacfc1565594e3bee\\captures-960x640"
+    },
+    {
+      "resolution": "(1440, 900)",
+      "rawNativeFrames": 1441,
+      "matchingTriplets": 417,
+      "realMotionGroups": 12,
+      "coveredOccupantColorSamples": 48657,
+      "rawCachePixelBytes": 582400,
+      "allocationOutliers": [
+        {
+          "file": "walk-sun-chest-forward-07-2-cutaway-b.png",
+          "inclusive": 6752,
+          "collect": 0,
+          "submissionAndSweep": 6752
+        }
+      ],
+      "bodyOnlyOverlapChanges": {
+        "bed-behind-normal-unselected": true
+      },
+      "sixCFallbackControls": {
+        "occupant-c-missing": true,
+        "occupant-c-corrupt": true,
+        "occupant-c-metadata": true,
+        "occupant-c-source": true,
+        "occupant-c-export": true,
+        "occupant-c-revision": true
+      },
+      "measurements": [
+        {
+          "scene": "house-normal",
+          "warmupPerTrial": 300,
+          "samplesPerTrial": 1200,
+          "arms": {
+            "A": {
+              "medianCpuCanvasMs": 1.4771,
+              "medianP95CpuCanvasMs": 1.5818,
+              "managedDrawBytes": 15232,
+              "slices": 0
+            },
+            "B": {
+              "medianCpuCanvasMs": 1.4863,
+              "medianP95CpuCanvasMs": 1.5765,
+              "managedDrawBytes": 15232,
+              "slices": 21
+            },
+            "C": {
+              "medianCpuCanvasMs": 1.4841,
+              "medianP95CpuCanvasMs": 1.5906,
+              "managedDrawBytes": 15232,
+              "slices": 32
+            }
+          }
+        },
+        {
+          "scene": "settlement-normal",
+          "warmupPerTrial": 300,
+          "samplesPerTrial": 1200,
+          "arms": {
+            "A": {
+              "medianCpuCanvasMs": 1.4595,
+              "medianP95CpuCanvasMs": 1.5538,
+              "managedDrawBytes": 15232,
+              "slices": 0
+            },
+            "B": {
+              "medianCpuCanvasMs": 1.4675,
+              "medianP95CpuCanvasMs": 1.58,
+              "managedDrawBytes": 15232,
+              "slices": 2
+            },
+            "C": {
+              "medianCpuCanvasMs": 1.4714,
+              "medianP95CpuCanvasMs": 1.5752,
+              "managedDrawBytes": 15232,
+              "slices": 5
+            }
+          }
+        }
+      ],
+      "sourceFolder": "C:\\Users\\GPT-CODEX\\Documents\\Fronglet\\work\\house-proof-acceptance\\work\\house-proof-ef90d114e8974d3886c98c26d254b95d\\captures-1440x900"
+    }
+  ],
+  "recordedPaused1440Frames": 21600,
+  "paused1440WarmupFrames": 5400,
+  "historicalAllocationOutlier": {
+    "bytes": 6928,
+    "source": "ded8d29",
+    "frame": "walk-ground-bed-forward-04-1-cutaway-b.png",
+    "cause": "unattributed"
+  },
+  "limits": [
+    "Vivi visual/owner approval pending",
+    "Fresh B outlier narrowed only to sweep/submission, cause unknown",
+    "No whole-frame FPS, GPU time, moving-40-actor, repeated-house, inference/TTFT/VRAM claim",
+    "Only 1440x900 has fresh warmed metrics; 960x640 has fresh native captures",
+    "Body-only overlap pose is deliberately changed by C, not an unchanged control",
+    "Raw cache bytes omit object/workspace overhead and are not VRAM"
+  ]
+}

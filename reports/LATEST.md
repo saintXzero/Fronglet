@@ -1,3 +1,11 @@
+# Owner reopened house visibility: full-occupant C ready for Vivi
+
+2026-12-13. Source `b8df20e` on isolated `review/vivi-occupant-cutaway` tests complete standing silhouettes while retaining A/B controls. The owner explicitly continued after Vivi's stop verdict and requested future pixelated 3D compatibility; a rendering/registration contract keeps that future adapter separate from simulation/saves. No 3D actor/model migration, material change, merge, normal-play activation or version bump.
+
+Fresh 998 core / 867 aggregate / 95 geometry cases pass; 2,722 native PNGs reload to exact hashes, 802 matched triplets and 24 actual-motion groups retain state/picking, and 249 owner files are unchanged. Vivi's visual verdict remains pending. Warmed 1440 samples record zero cutaway bytes, but a fresh untimed B spike of 6,752 bytes narrows only to sweep/submission; the earlier 6,928-byte cause remains unknown. No performance promotion. [Candidate evidence and limitations](2026-12-13-occupant-cutaway-review.md).
+
+---
+
 # Vivi cutaway verdict: trial stopped, no promotion
 
 2026-12-13. **REVISE: visual acceptance not granted.** B preserves face color but important bed poses read as a detached head, with an abrupt body-visibility transition in supplied adjacent frames. Existing A retains its ghosting tradeoff and is not newly approved. V2 architecture/materials/shared-source geometry remain approved in scope. Preserve the isolated, default-off experiment at `ded8d29`; no variant C, implementation, merge or version bump without the owner reopening scope.

@@ -1,5 +1,9 @@
 # Known issues and remaining work
 
+## Owner-reopened occupant comparison — 2026-12-13
+
+Full-standing-silhouette C is implemented and natively tested on isolated `review/vivi-occupant-cutaway` (`b8df20e`), disabled by default. This follows the owner's explicit continuation after the stopped A/B review below. It reveals torso/feet but needs Vivi's judgment of coherent pose, floor contact, furniture shape and transitions; no visual acceptance is claimed. A new untimed B frame records 6,752 bytes in sweep/submission, collection zero; historical 6,928-byte cause remains unresolved despite zero warmed/C captured counters. Broader performance gates remain open. [Fresh evidence](../reports/2026-12-13-occupant-cutaway-review.md) and [future 3D adapter contract](../reports/agent-briefs/2026-12-13/occupant-hd2d-contract.md). No runtime 3D migration, merge or version bump.
+
 ## Head-cutaway review — 2026-12-13
 
 Vivi's final A/B review is **REVISE**: B fixes face-color blending but fails coherent standing shape in important bed poses (detached-head appearance and abrupt body visibility at the depth boundary). A's existing whole-piece45% fade remains an unapproved control with ghosting. V2 materials/architecture/shared-source geometry retain their scoped approval. The trial is stopped, isolated and disabled by default; no variant C or further implementation without owner direction. Warmed samples allocate zero cutaway bytes, but one untimed1440 motion frame has an unattributed6928-byte inclusive spike; broader moving/shared-GPU gates remain open. See [the final verdict](../reports/2026-12-13-head-cutaway-verdict.md) and [historical measurements](../reports/2026-12-13-head-cutaway-review.md). No gameplay, asset, model/backend, save-schema or version change.

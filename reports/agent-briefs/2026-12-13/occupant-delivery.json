@@ -1,0 +1,17 @@
+{
+  "path": "C:\\Users\\GPT-CODEX\\Downloads\\Fronglet-Sam-to-Vivi-occupant-cutaway-C-2026-12-13.zip",
+  "bytes": 297879657,
+  "sha256": "b8f7a9acbbbf7502edb348f3b177d8307f5fe4c00a0dd6ebc3a88091f4590d4f",
+  "payloadFiles": 1715,
+  "nativePngsIncluded": 1680,
+  "crcVerified": true,
+  "allPayloadHashesVerified": true,
+  "source": "b8df20ea257ab0bcf68e4862fa1fbdc9e64120f7",
+  "patchReplay": {
+    "baseline": "ded8d291efee1f581f13534021b32c8c11fe3af0",
+    "sourceCommit": "b8df20ea257ab0bcf68e4862fa1fbdc9e64120f7",
+    "replayedTree": "87a6dd8aa120a039348ec9b5b008285b033526b7",
+    "treeMatches": true,
+    "method": "Independent shared clone, detached baseline, git am --keep-cr; no remote writes."
+  }
+}

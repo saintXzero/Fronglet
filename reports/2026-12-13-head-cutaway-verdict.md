@@ -1,5 +1,7 @@
 # Vivi head-cutaway A/B verdict — trial stopped
 
+**Later owner direction:** “okay then continue” reopened a bounded C experiment, with future pixelated 3D Frongs requested. [New evidence](2026-12-13-occupant-cutaway-review.md) preserves this A/B rejection as historical; no visual approval or promotion is implied.
+
 2026-12-13. **REVISE: visual acceptance not granted.** The current A/B trial is stopped. No further variant or implementation is requested by this return. The reversible experiment remains on `review/vivi-head-cutaway` at `ded8d291efee1f581f13534021b32c8c11fe3af0`, disabled by default. No merge, version bump or promotion.
 
 ## Findings and disposition
