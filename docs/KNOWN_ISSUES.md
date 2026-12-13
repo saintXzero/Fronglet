@@ -2,7 +2,7 @@
 
 ## Asse tree prototype — 2026-12-13
 
-Native technical checks pass on the isolated opt-in `experiment/hd2d-tree` branch: reproducible source, shared meshes, both target resolutions, gameplay-size framing, collision-free calibration motion and saved-pixel validation. Vivi visual review, shadow/contact presentation and town/shared-GPU performance remain open. +28 KiB is Godot-tracked import/instance memory, not exact VRAM or LLM capacity. [Evidence and launcher](../reports/2026-12-13-asse-tree-native-review.md). Prior lighting-finish revise still applies; playable renderer and settings are unchanged. No promotion, merge or version bump.
+Native technical checks pass on the isolated opt-in `experiment/hd2d-tree` branch: reproducible source, shared meshes, both target resolutions, gameplay-size framing, collision-free calibration motion and saved-pixel validation. Vivi approves the exact tree as an isolated visual prototype with no geometry/material revision. The visible trunk-to-shadow gap remains an open lighting/contact diagnostic with unknown cause; town/shared-GPU performance and production approval remain open. [Vivi verdict](../reports/2026-12-13-vivi-one-tree-verdict.md). +28 KiB is Godot-tracked import/instance memory, not exact VRAM or LLM capacity. [Evidence and launcher](../reports/2026-12-13-asse-tree-native-review.md). Prior lighting-finish revise still applies; playable renderer and settings are unchanged. No promotion, merge or version bump.
 
 ## Vivi light-lab verdict — 2026-12-13
 

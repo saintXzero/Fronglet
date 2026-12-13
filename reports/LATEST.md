@@ -1,6 +1,12 @@
+# Vivi approves the isolated tree prototype
+
+2026-12-13. **APPROVE** for Asse's exact single-tree visual prototype at `66ae614`; no geometry/material revision requested. Native gameplay-scale readability and eight angles pass this scoped review. The trunk-to-shadow gap remains an open lighting/contact integration issue with unknown cause; earlier light-lab finish REVISE and broader performance gates remain. [Verdict, evidence and archived return](2026-12-13-vivi-one-tree-verdict.md). Review recorded only: experiment/source/assets/settings unchanged, no promotion, merge, version bump or new assignment.
+
+---
+
 # Asse tree prototype passes native technical checks
 
-2026-12-13. One original texture-free 3D tree is available only in the opt-in `experiment/hd2d-tree` lab. Reproducible source, shared meshes, matched close/gameplay-scale native images at both target resolutions, 308 saved-PNG checks and the unchanged default control pass. Godot tracks +28 KiB for the shared import/three instances; this is not exact VRAM or LLM headroom. Vivi's visual review and broad performance gates remain pending. [Evidence, limitations and launcher](2026-12-13-asse-tree-native-review.md). No playable-world change, lighting fix, merge or version bump.
+2026-12-13. One original texture-free 3D tree is available only in the opt-in `experiment/hd2d-tree` lab. Reproducible source, shared meshes, matched close/gameplay-scale native images at both target resolutions, 308 saved-PNG checks and the unchanged default control pass. Godot tracks +28 KiB for the shared import/three instances; this is not exact VRAM or LLM headroom. Vivi has since approved the isolated visual prototype; broad performance and production lighting gates remain open. [Evidence, limitations and launcher](2026-12-13-asse-tree-native-review.md). No playable-world change, lighting fix, merge or version bump.
 
 ---
 

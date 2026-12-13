@@ -1,0 +1,63 @@
+{
+  "archive": "Fronglet-Vivi-to-Sam-one-tree-native-review-2026-12-13.zip",
+  "archiveBytes": 769467,
+  "archiveSha256": "47a37811f89490bffabe494a089f87b05e1f262ea16f6146584cc182c71ada7b",
+  "zipCrcVerified": true,
+  "files": [
+    {
+      "path": "README.md",
+      "bytes": 377,
+      "sha256": "de974970d82f98f6320f0f0bd153be46b978438d2be0fd7b6f70951511ca268e"
+    },
+    {
+      "path": "HANDOVER.md",
+      "bytes": 1960,
+      "sha256": "7de6d48b58e771762da930bf6c224a6f6c45ade672ef6239256f5b849c51e222"
+    },
+    {
+      "path": "visuals/1440x900-angles.png",
+      "bytes": 226441,
+      "sha256": "18fc7b763dc02f2059f3d39d8d0e5aa175ca1183ad68cb6b1f61d08aa62eb0e1"
+    },
+    {
+      "path": "visuals/1440x900-native-crop.png",
+      "bytes": 14135,
+      "sha256": "4fb6ec0aa6af5257a061cef690500cd3f421f6a6a8702023cb0a4a4e30aea82e"
+    },
+    {
+      "path": "visuals/1440x900-root-shadow-crops.png",
+      "bytes": 43540,
+      "sha256": "0d8cf1eed4e78f4b93eb455f824f070f8866584780f21c1f2bafcb9a5715583f"
+    },
+    {
+      "path": "visuals/960x640-native-crop.png",
+      "bytes": 13603,
+      "sha256": "964d5bb1aa59f8ba6066d8a741cf7d4dc8c507e66f4f6fb5aa2340c498c56803"
+    },
+    {
+      "path": "visuals/1440x900-compare.png",
+      "bytes": 157225,
+      "sha256": "a334c3148c098284c9afe4487b951fbde1bc08dc90ae5ed837fc00c666e639ca"
+    },
+    {
+      "path": "visuals/960x640-angles.png",
+      "bytes": 198623,
+      "sha256": "34a16058d8b2637848c1405ff729cf250a670e41485af9ca4fadcb3633480dde"
+    },
+    {
+      "path": "visuals/960x640-compare.png",
+      "bytes": 136928,
+      "sha256": "f0e6c9cc82bcced0d03a947c13eec1166a6c5a8906ae85d064e3cf70a9abef0c"
+    },
+    {
+      "path": "VISUAL_REVIEW.md",
+      "bytes": 5873,
+      "sha256": "4ad8845c186a8e357767cdd59fbe51f949c535dfba64c45c22e605f3f14b74f9"
+    },
+    {
+      "path": "evidence-verification.json",
+      "bytes": 858,
+      "sha256": "57ef198c444f181e64f2ce9743bcae45172ea4343a5f94b806e16fc9a43fe7e7"
+    }
+  ]
+}

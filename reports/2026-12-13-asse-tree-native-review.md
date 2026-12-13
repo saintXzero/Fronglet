@@ -1,6 +1,6 @@
 # Asse single-tree native review — 2026-12-13
 
-Original tree imported and tested in the isolated HD2D lab. Technical prototype checks pass; Vivi's visual review and broader performance gates remain pending. The playable renderer, saves, models and owner settings are unchanged. No promotion or version bump.
+Original tree imported and tested in the isolated HD2D lab. Technical prototype checks pass. Vivi subsequently [approved the exact tree as an isolated visual prototype](2026-12-13-vivi-one-tree-verdict.md); the root-to-shadow gap, production lighting and broader performance gates remain open. The playable renderer, saves, models and owner settings are unchanged. No promotion or version bump.
 
 **Branch:** `experiment/hd2d-tree`, baseline `fcc18314ecb6d88e2f12e995ba82da1cf8ca8c1a`. Asset commit `865f34d2970662de99d5830789c793731e4de6fc`; fixture/launcher commit `e0434cb18aaf07546227bbbdb2f6cc89c2d33464`. Checkout: `C:\Users\GPT-CODEX\.codex\worktrees\fronglet-hd2d-tree\Fronglet`.
 
@@ -45,10 +45,10 @@ GPU trial medians vary substantially (for example 1440 close primitives 0.262–
 
 The forked trunk and clustered canopy remain distinguishable in the native views, including the small gameplay framing. Eight-angle captures retain the asset's irregular silhouette. Close references crop the rear tree just as the primitive control does; tree-only views show the complete crown. Some close views show separation at the shadow start under the unchanged lab lighting; ground-root geometry checks pass. This remains a visual-review observation, with no cause or lighting fix claimed.
 
-Vivi's prior lighting-finish revise still applies: closed-shutter haze and bright-strip/stipple diagnostics remain open. No light, fog, shader, house material or production actor redesign was included. This trial supplies native gameplay-scale and clear-floor fixtures without superseding prior rejected cutaway variants. Full-town rendering, moving-camera shimmer, sustained/shared-GPU cost, LOD/instancing strategy and final visual approval remain unproven.
+Vivi's prior lighting-finish revise still applies: closed-shutter haze and bright-strip/stipple diagnostics remain open. No light, fog, shader, house material or production actor redesign was included. This trial supplies native gameplay-scale and clear-floor fixtures without superseding prior rejected cutaway variants. Full-town rendering, moving-camera shimmer, sustained/shared-GPU cost, LOD/instancing strategy and production visual approval remain unproven.
 
 ## Run and evidence
 
 From the experiment checkout, double-click `Launch Tree Test.cmd`, or run `tools/Run-Hd2dLightLab.ps1 -TreeReview`. Add `-Capture -Resolution 960x640` or `1440x900` for evidence. T switches trees; A/D orbit, W shutter, R rays, S shadows, Esc exit retain their original routes. `Launch HD2D Test.cmd` remains the tree-free default. The shared engine installation is reused.
 
-Full native captures, receipts, input/aperture results, raw timing CSVs, saved-pixel verification, intake pins and rebuild validation: [evidence](visuals/overhaul/asse-tree-2026-12-13/summary.json). The Vivi package contains the exact runnable source subset, labeled original authoring preview, native comparisons and hashes. Stop at this one prototype while Vivi reviews it; no asset pack or new lighting work is assigned.
+Full native captures, receipts, input/aperture results, raw timing CSVs, saved-pixel verification, intake pins and rebuild validation: [evidence](visuals/overhaul/asse-tree-2026-12-13/summary.json). The Vivi package contains the exact runnable source subset, labeled original authoring preview, native comparisons and hashes. The isolated prototype review is complete; production and lighting gates remain open. No asset pack or new lighting work is assigned.

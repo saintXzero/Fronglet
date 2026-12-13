@@ -1,0 +1,26 @@
+{
+  "input_file": "Fronglet-Sam-to-Vivi-one-tree-native-review-2026-12-13.zip",
+  "input_zip_sha256": "72245f2e22b7e76601fcc8c100fe4697086037be4aef42604d58d8f0c208eff2",
+  "manifest_payloads": 380,
+  "manifest_failures": [],
+  "unlisted_entries": [
+    "manifest.json"
+  ],
+  "independent_saved_image_checks": {
+    "960x640": {
+      "pairs": 77,
+      "raw_decoded_rgb_hash_failures": [],
+      "composition_failures": [],
+      "integer_scale_failures": [],
+      "supplied_receipt_failures": []
+    },
+    "1440x900": {
+      "pairs": 77,
+      "raw_decoded_rgb_hash_failures": [],
+      "composition_failures": [],
+      "integer_scale_failures": [],
+      "supplied_receipt_failures": []
+    }
+  },
+  "limitations": "Python/Pillow file and decoded RGB checks only; no Godot execution, rebuild, live Git verification, performance or geometry retest."
+}
