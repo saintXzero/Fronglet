@@ -1,0 +1,2 @@
+# Vivi return — head cutaway A/B
+Read HANDOVER.md first. REVISE: B improves face color but the normal-view bed overlap reads as a detached head; no third variant authorized. VISUAL_REVIEW.md contains exact source frames and limitations. Evidence verification JSON records independent hashes and controls. Visuals are crops/comparisons of supplied native renders, not new runtime screenshots. No implementation or performance approval.

@@ -1,3 +1,11 @@
+# Vivi cutaway verdict: trial stopped, no promotion
+
+2026-12-13. **REVISE: visual acceptance not granted.** B preserves face color but important bed poses read as a detached head, with an abrupt body-visibility transition in supplied adjacent frames. Existing A retains its ghosting tradeoff and is not newly approved. V2 architecture/materials/shared-source geometry remain approved in scope. Preserve the isolated, default-off experiment at `ded8d29`; no variant C, implementation, merge or version bump without the owner reopening scope.
+
+[Verdict and archived return](2026-12-13-head-cutaway-verdict.md). ZIP integrity and source status checked; supplied comparison sheets inspected. No new runtime tests. The 6,928-byte untimed allocation outlier and broader performance gates remain unresolved. No additional external-agent task issued.
+
+---
+
 # Powa helper integrated: native head-cutaway A/B ready for Vivi
 
 2026-12-13. Single reversible source commit `ded8d29` on isolated `review/vivi-head-cutaway`: unchanged45% V2 control versus exact-head furniture cutaway. Materials/assets, sprites, sorting, picking, simulation rules and backend remain intact; experiment stays off by default.998 core checks,36 suites/867 assertions,95 standalone geometry cases and111 preserved copied database round-trips pass.249 recorded owner files are unchanged.

@@ -2,7 +2,7 @@
 
 ## Head-cutaway review — 2026-12-13
 
-Vivi accepts V2 materials/architecture/shared-source geometry. The localized exact-head cutaway now has isolated native A/B movement, color and rollback checks; it is not visually approved or enabled in normal play. Warmed renderer samples allocate zero cutaway bytes, but one untimed1440 motion frame reports an unattributed6928-byte inclusive allocation spike. Investigate before performance promotion; moving40-actor/shared-GPU gates also remain open. See [the review](../reports/2026-12-13-head-cutaway-review.md). No material, model/backend, save-schema or version change.
+Vivi's final A/B review is **REVISE**: B fixes face-color blending but fails coherent standing shape in important bed poses (detached-head appearance and abrupt body visibility at the depth boundary). A's existing whole-piece45% fade remains an unapproved control with ghosting. V2 materials/architecture/shared-source geometry retain their scoped approval. The trial is stopped, isolated and disabled by default; no variant C or further implementation without owner direction. Warmed samples allocate zero cutaway bytes, but one untimed1440 motion frame has an unattributed6928-byte inclusive spike; broader moving/shared-GPU gates remain open. See [the final verdict](../reports/2026-12-13-head-cutaway-verdict.md) and [historical measurements](../reports/2026-12-13-head-cutaway-review.md). No gameplay, asset, model/backend, save-schema or version change.
 
 ## Current cross-check — 2026-12-12
 

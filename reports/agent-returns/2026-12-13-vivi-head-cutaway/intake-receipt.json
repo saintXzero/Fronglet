@@ -1,0 +1,130 @@
+{
+  "archive": "Fronglet-Vivi-to-Sam-head-cutaway-AB-review-2026-12-13.zip",
+  "archiveBytes": 1346468,
+  "archiveSha256": "09485db334657e7736b2ba473da4add133bcd2c9c5e82625b5ef8ad303db37b9",
+  "crcVerified": true,
+  "sourceCommit": "ded8d291efee1f581f13534021b32c8c11fe3af0",
+  "files": [
+    {
+      "path": "evidence-verification.json",
+      "bytes": 3147,
+      "sha256": "4f2ee5c230600d82685c5f1f91e913d3dffb65b19006c1e240d7826234484c48"
+    },
+    {
+      "path": "HANDOVER.md",
+      "bytes": 2373,
+      "sha256": "74733d32d946ce2b272a03f546c7576b62038bb56d8bf4d79bdddd1e997f10a5"
+    },
+    {
+      "path": "README.md",
+      "bytes": 437,
+      "sha256": "9ea92fcb666ad6557320feb0abd4f6ea08dcfcdf59182767916afafbe8c50771"
+    },
+    {
+      "path": "VISUAL_REVIEW.md",
+      "bytes": 6725,
+      "sha256": "df6b0cbe67ba27fd97e16ad738a45dfc5a981a4e8d0cac4b89232c9594857ae2"
+    },
+    {
+      "path": "visuals/1440-ground-bed-close-forward.png",
+      "bytes": 110778,
+      "sha256": "23d2452a18f94d45882fa1bd7461bd0a81e83e31403b42044b9436fc7079c3c2"
+    },
+    {
+      "path": "visuals/1440-ground-bed-forward.png",
+      "bytes": 54867,
+      "sha256": "252433225b0ed4ed2776a47d200c688bbe16d21729d383411af28f4ed7be389b"
+    },
+    {
+      "path": "visuals/1440-sun-chest-forward.png",
+      "bytes": 52275,
+      "sha256": "1170fbc9bef55ed6fb649e7fcecf25866106f9632be205842866a2211f1a91f7"
+    },
+    {
+      "path": "visuals/1440x900-static.png",
+      "bytes": 107427,
+      "sha256": "196353d566b078e2be12c84c3d9b259a3856b460c24fe43c63c30f3fc77b0e87"
+    },
+    {
+      "path": "visuals/960-ground-bed-boundary-adjacent.png",
+      "bytes": 20916,
+      "sha256": "0f947c8f77d8bc6c41bfa3452532adb26fcba74c8509f7a6c825c1b349bd34e7"
+    },
+    {
+      "path": "visuals/960-ground-bed-close-forward.png",
+      "bytes": 81779,
+      "sha256": "19171973efb6e7989989a685ef204f5c7f9ba6c303a2d956d68ab9fc5a6b4c6a"
+    },
+    {
+      "path": "visuals/960-ground-bed-close-reverse.png",
+      "bytes": 73803,
+      "sha256": "630bf9e2fd5af52e0344210808970e5d248fad8324d50fa1b66f1f913fca1e40"
+    },
+    {
+      "path": "visuals/960-ground-bed-forward.png",
+      "bytes": 41012,
+      "sha256": "a3403b714820be3cfa747dfe9d9d2f19ce281ef47e4346bfd75f84228de63c8e"
+    },
+    {
+      "path": "visuals/960-ground-bed-reverse.png",
+      "bytes": 38290,
+      "sha256": "5650013c00448a45c32ed32294c4290cfe3eff7d37daaada97450b8d2fd10947"
+    },
+    {
+      "path": "visuals/960-ground-chest-forward.png",
+      "bytes": 36219,
+      "sha256": "b7e4c654992cefb5d82a06e7c1d297a4c247072eb6e633e639698bd0de23582a"
+    },
+    {
+      "path": "visuals/960-ground-chest-reverse.png",
+      "bytes": 21515,
+      "sha256": "2f38ee51e8069d01f44f791bf888141912e27275f7c17d6374373e9c1efb7fb9"
+    },
+    {
+      "path": "visuals/960-night-sun-bed-forward.png",
+      "bytes": 58131,
+      "sha256": "a4a39771cf9af2e2c6864c52fec71807c646299a758253a18119cc8409903698"
+    },
+    {
+      "path": "visuals/960-night-sun-bed-reverse.png",
+      "bytes": 52216,
+      "sha256": "79bebcf0262ad8b6a7074bc42f57bbd6e5cfcbad2be1d044daa5db1e6b4cb942"
+    },
+    {
+      "path": "visuals/960-sun-bed-forward.png",
+      "bytes": 59735,
+      "sha256": "0350e0833a267c32ea3cfde9fd230ff27e630405a54edc4ba8a4d130515a81b2"
+    },
+    {
+      "path": "visuals/960-sun-bed-reverse.png",
+      "bytes": 54425,
+      "sha256": "a3227d9bc4107c5cc35fbd9851f1b774cee651f3a7211fdc290d4ea2a19775c0"
+    },
+    {
+      "path": "visuals/960-sun-chest-forward.png",
+      "bytes": 52477,
+      "sha256": "7eeebc093bd82f58784cdb52b0fb502e915cd0d38f8648b5519a88a9fabe605a"
+    },
+    {
+      "path": "visuals/960-sun-chest-reverse.png",
+      "bytes": 38267,
+      "sha256": "dc0e9c9eb2d1b6ae7c352ddf0789dc3de9be77b20a1ce6843114fc6f594fca75"
+    },
+    {
+      "path": "visuals/960x640-bed-front-normal-unselected-cutaway-b.png",
+      "bytes": 190604,
+      "sha256": "d562c0a5efd0b8c5cbe3732c9c5979eb772413232b095891f43a1e795954c9c9"
+    },
+    {
+      "path": "visuals/960x640-bed-front-normal-unselected-v2.png",
+      "bytes": 191084,
+      "sha256": "63166a9fa70bafbac6eec8b0827fd159dfdd6bb598ae845cdcb5b66258135507"
+    },
+    {
+      "path": "visuals/960x640-static.png",
+      "bytes": 82165,
+      "sha256": "fa85fd2d18094348047a276b86c996b063a12bb650b248d28b114ea65e3c7ccb"
+    }
+  ],
+  "note": "Archive integrity verified locally. Evidence claims in Vivi's evidence-verification.json are external review results, not a new Sam runtime run."
+}

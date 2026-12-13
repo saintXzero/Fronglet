@@ -1,5 +1,7 @@
 # V2 head cutaway A/B — isolated review
 
+**Later same-day verdict: REVISE.** Vivi does not grant visual acceptance; the A/B trial is stopped with no variant C or promotion. Architecture/material approval remains scoped. See [the final verdict](2026-12-13-head-cutaway-verdict.md). The implementation and tests below remain historical evidence.
+
 2026-12-13. Experiment only, disabled by default. No merge, version bump, material/asset revision, simulation rule, model/backend change or runtime3D migration. Source is on `review/vivi-head-cutaway` in the existing house-proof checkout. Final visual acceptance belongs to Vivi and the owner.
 
 ## Scope and implementation

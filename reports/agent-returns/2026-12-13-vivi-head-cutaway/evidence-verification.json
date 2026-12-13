@@ -1,0 +1,109 @@
+{
+  "input": "Fronglet-Sam-to-Vivi-head-cutaway-AB-2026-12-13.zip",
+  "source": "ded8d291efee1f581f13534021b32c8c11fe3af0",
+  "payloads": {
+    "listed": 1735,
+    "verified": 1735,
+    "errors": [],
+    "unlisted": [
+      "file-manifest.json"
+    ]
+  },
+  "native_pngs": {
+    "verified": 1704,
+    "included": 1704,
+    "errors": [],
+    "method": "SHA256 decoded RGBA bytes and size vs per-resolution capture-manifest; omitted PNGs not checked"
+  },
+  "pairs": {
+    "960x640": {
+      "count": 417,
+      "identical_pixels": 180,
+      "matching_metadata_and_actors": 417,
+      "fields": [
+        "StateHash",
+        "PickSignature",
+        "World",
+        "Camera",
+        "Zoom",
+        "Time",
+        "DayPhase",
+        "SelectedActor",
+        "SelectedBuilding",
+        "ImageSize",
+        "Cutaway.Actors"
+      ]
+    },
+    "1440x900": {
+      "count": 417,
+      "identical_pixels": 180,
+      "matching_metadata_and_actors": 417,
+      "fields": [
+        "StateHash",
+        "PickSignature",
+        "World",
+        "Camera",
+        "Zoom",
+        "Time",
+        "DayPhase",
+        "SelectedActor",
+        "SelectedBuilding",
+        "ImageSize",
+        "Cutaway.Actors"
+      ]
+    }
+  },
+  "controls": {
+    "960x640": {
+      "fallbacks_equal_original": {
+        "house-normal-cutaway-b-missing.png": true,
+        "house-normal-cutaway-b-corrupt.png": true,
+        "house-normal-cutaway-b-metadata.png": true,
+        "house-normal-cutaway-b-source.png": true,
+        "house-normal-cutaway-b-export.png": true,
+        "house-normal-cutaway-b-revision.png": true
+      },
+      "restored_A_equal_A": true,
+      "unchanged_static_cases": {
+        "asleep-close": true,
+        "asleep-normal": true,
+        "empty-bed": true,
+        "town-hall-occupied": true,
+        "after-expansion": true,
+        "bed-behind-normal-unselected": true,
+        "chest-front-normal-unselected": true
+      }
+    },
+    "1440x900": {
+      "fallbacks_equal_original": {
+        "house-normal-cutaway-b-missing.png": true,
+        "house-normal-cutaway-b-corrupt.png": true,
+        "house-normal-cutaway-b-metadata.png": true,
+        "house-normal-cutaway-b-source.png": true,
+        "house-normal-cutaway-b-export.png": true,
+        "house-normal-cutaway-b-revision.png": true
+      },
+      "restored_A_equal_A": true,
+      "unchanged_static_cases": {
+        "asleep-close": true,
+        "asleep-normal": true,
+        "empty-bed": true,
+        "town-hall-occupied": true,
+        "after-expansion": true,
+        "bed-behind-normal-unselected": true,
+        "chest-front-normal-unselected": true
+      }
+    }
+  },
+  "performance_reported_not_rerun": {
+    "untimedAllocationSpikes": [
+      {
+        "resolution": "1440x900",
+        "frame": "walk-ground-bed-forward-04-1-cutaway-b.png",
+        "inclusiveDrawBytes": 6928
+      }
+    ],
+    "recordedRendererFrames": 28800
+  },
+  "review_scope": "960 all 12 movement group sampled strips; 1440 three representative group sampled strips; adjacent 960 crossing and static examples. No live playback, all-image visual inspection, or new runtime testing."
+}
