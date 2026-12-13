@@ -1,0 +1,14 @@
+{
+  "date": "2026-12-13",
+  "recipient": "Powa external chat",
+  "path": "C:\\Users\\GPT-CODEX\\Downloads\\Fronglet-Sam-to-Powa-head-cutaway-math-2026-12-13.zip",
+  "bytes": 277118,
+  "sha256": "c72a3966b693d9096b5302c0844a60fefb27eb73c33ac697341fef49d7d21f61",
+  "houseHead": "511450a8d5cef7fb1499a4b0d51ad00401ba830a",
+  "houseTree": "5d1c71a3f803672aa23d0acc45cf4db6c244ba07",
+  "files": 15,
+  "ownerFilesUnchanged": 249,
+  "runtimeChecks": false,
+  "codeChanged": false,
+  "status": "Awaiting owner-relayed external helper return before integration."
+}

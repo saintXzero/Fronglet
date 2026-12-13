@@ -1,3 +1,11 @@
+# Vivi V2 verdict received; bounded external Powa unit prepared
+
+2026-12-13. Vivi accepts architecture/materials/shared-source GLB direction, retaining standing-face blending as the blocker. Only localized exact-head furniture cutawayA/B is authorized; existing45% V2 remains the control. New isolated `review/vivi-head-cutaway` still points to unchanged source `511450a`; no cutaway code or fresh runtime result yet. [Intake and scope](2026-12-13-vivi-rese2-intake.md).
+
+The owner clarified that Powa is an external chat. The incorrectly started local read-only review was stopped, and a small [external Powa clipping-helper assignment](agent-briefs/2026-12-13/powa-head-cutaway-math.md) is prepared; integration pauses for the owner-relayed return. Rese2's separate research is received; GUID speech transport and hall diagnostics remain proposed future gameplay units.249 recorded owner files are unchanged. No merge, version bump, material change, backend change or gameplay implementation.
+
+---
+
 # Shared-source house V2: native evidence ready for Vivi
 
 2026-12-12. Coda2's three patches replay to exact trees on isolated `review/coda2-house-hd2d`. One source now generates the2D atlas and real GLBs; Godot import validates bounds/sockets and camera calibration. Sam adds reversible material contrast refinement, native pan sequences and selected/unselected overlap coverage while preserving45% fade, sorting, picking, geometry and normal-play fallback. Final source `511450a`; no merge, version bump or backend change.

@@ -2,6 +2,8 @@
 
 Sam is the implementation engineer; Peter is the external architect. The owner relays reports; do not assume direct access to Peter.
 
+Powa, Coda2, Rese2 and Vivi refer to the owner's separate external chats. Do not substitute local subagents for them unless the owner explicitly requests that. Prepare separate bounded handover packages; when requesting external work, pause for the owner's relayed return. Powa is reserved for short, difficult coding units because its higher reasoning usage shares the owner's allowance.
+
 - Work in this repository. Godot is registered once in a shared tools folder; preserve that installation and never commit it. See docs/FOLDERS_AND_RUNTIME.md.
 - Read README.md, docs/ARCHITECTURE.md, docs/DECISIONS.md, docs/KNOWN_ISSUES.md and reports/LATEST.md before significant changes.
 - Build a runnable core before advanced expansion. Initial species: Ground and Sun; configurable default cap 40. Do not implement the Spirit, evolution, training or political systems yet.
