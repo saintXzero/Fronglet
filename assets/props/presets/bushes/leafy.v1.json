@@ -1,0 +1,26 @@
+{
+  "schemaVersion": 1,
+  "id": "leafy",
+  "presetVersion": 1,
+  "generator": "bush",
+  "generatorVersion": 1,
+  "status": "ready",
+  "units": "simulation",
+  "origin": "ground-center",
+  "footprint": { "width": 20, "depth": 20 },
+  "roles": [ "bush" ],
+  "budget": { "vertices": 1300, "triangles": 560, "materials": 2 },
+  "materials": [
+    { "id": "myrtle", "color": "#38634A", "roughnessPermille": 885 },
+    { "id": "sage", "color": "#729844", "roughnessPermille": 855 }
+  ],
+  "parameters": {
+    "width": { "min": 820, "max": 1000 },
+    "height": { "min": 740, "max": 1040 },
+    "depth": { "min": 810, "max": 985 },
+    "turn": { "min": -179, "max": 179 },
+    "slope": { "min": -95, "max": 95 },
+    "profile": { "min": 0, "max": 2 }
+  },
+  "template": null
+}
