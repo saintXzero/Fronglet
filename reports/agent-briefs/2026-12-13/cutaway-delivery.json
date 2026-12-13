@@ -1,0 +1,24 @@
+{
+  "date": "2026-12-13",
+  "recipient": "Vivi external chat",
+  "sourceHead": "ded8d291efee1f581f13534021b32c8c11fe3af0",
+  "sourceTree": "7e365baaffe462f628653ebe3897591123c246e4",
+  "package": "C:\\Users\\GPT-CODEX\\Downloads\\Fronglet-Sam-to-Vivi-head-cutaway-AB-2026-12-13.zip",
+  "bytes": 328048762,
+  "sha256": "54afeeff4bc4435a72ed05d3676dfb0684192ef026c27f9ccc8c055d6bbc040b",
+  "payloadFiles": 1736,
+  "nativePNGsIncluded": 1704,
+  "nativePNGsVerified": 2151,
+  "ownerFilesUnchanged": 249,
+  "coldAllocationCaveat": [
+    {
+      "resolution": "1440x900",
+      "frame": "walk-ground-bed-forward-04-1-cutaway-b.png",
+      "inclusiveDrawBytes": 6928
+    }
+  ],
+  "sourceReplayVerified": true,
+  "agentContacted": false,
+  "defaultEnabled": false,
+  "mergeOrVersionBump": false
+}

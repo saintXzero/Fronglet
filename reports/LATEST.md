@@ -1,3 +1,11 @@
+# Powa helper integrated: native head-cutaway A/B ready for Vivi
+
+2026-12-13. Single reversible source commit `ded8d29` on isolated `review/vivi-head-cutaway`: unchanged45% V2 control versus exact-head furniture cutaway. Materials/assets, sprites, sorting, picking, simulation rules and backend remain intact; experiment stays off by default.998 core checks,36 suites/867 assertions,95 standalone geometry cases and111 preserved copied database round-trips pass.249 recorded owner files are unchanged.
+
+2151 fresh PNGs reload with exact capture hashes;24 real forward/reverse motion groups cross bed/chest depth boundaries and56192 interior covered-head color comparisons pass scoped tolerance. Warmed A/B samples add zero managed cutaway bytes, with similar paused CPU cost. **One untimed1440 motion frame records an unattributed6928-byte inclusive draw spike**; performance acceptance remains open. Visual judgment and broader moving/shared-GPU gates remain with Vivi/owner. [Full review and provenance](2026-12-13-head-cutaway-review.md). No merge, release/version bump or runtime3D migration; Rese2 gameplay work remains separate.
+
+---
+
 # Vivi V2 verdict received; bounded external Powa unit prepared
 
 2026-12-13. Vivi accepts architecture/materials/shared-source GLB direction, retaining standing-face blending as the blocker. Only localized exact-head furniture cutawayA/B is authorized; existing45% V2 remains the control. New isolated `review/vivi-head-cutaway` still points to unchanged source `511450a`; no cutaway code or fresh runtime result yet. [Intake and scope](2026-12-13-vivi-rese2-intake.md).

@@ -1,0 +1,377 @@
+{
+  "date": "2026-12-13",
+  "head": "ded8d291efee1f581f13534021b32c8c11fe3af0",
+  "branch": "review/vivi-head-cutaway",
+  "runs": [
+    {
+      "resolution": "960x640",
+      "frames": 1018,
+      "relayFrames": 852,
+      "pairs": 417,
+      "path": "C:\\Users\\GPT-CODEX\\Documents\\Fronglet\\work\\house-proof-acceptance\\work\\house-proof-e716998973614803a18a74d159b0a6e4\\captures-960x640",
+      "failures": []
+    },
+    {
+      "resolution": "1440x900",
+      "frames": 1018,
+      "relayFrames": 852,
+      "pairs": 417,
+      "path": "C:\\Users\\GPT-CODEX\\Documents\\Fronglet\\work\\house-proof-acceptance\\work\\house-proof-06ea8b54f78741b593af86eee17b4c0d\\captures-1440x900",
+      "failures": []
+    }
+  ],
+  "motion": [
+    {
+      "resolution": "960x640",
+      "label": "ground-bed",
+      "direction": "forward",
+      "samples": 34,
+      "actualPhysicsTimes": 17,
+      "minRelativeDepth": -17,
+      "maxRelativeDepth": 12.854700000000093,
+      "moving": true
+    },
+    {
+      "resolution": "960x640",
+      "label": "ground-bed",
+      "direction": "reverse",
+      "samples": 28,
+      "actualPhysicsTimes": 14,
+      "minRelativeDepth": -10.793120000000044,
+      "maxRelativeDepth": 13.473500000000058,
+      "moving": true
+    },
+    {
+      "resolution": "960x640",
+      "label": "ground-bed-close",
+      "direction": "forward",
+      "samples": 34,
+      "actualPhysicsTimes": 17,
+      "minRelativeDepth": -17,
+      "maxRelativeDepth": 12.854700000000093,
+      "moving": true
+    },
+    {
+      "resolution": "960x640",
+      "label": "ground-bed-close",
+      "direction": "reverse",
+      "samples": 28,
+      "actualPhysicsTimes": 14,
+      "minRelativeDepth": -10.793120000000044,
+      "maxRelativeDepth": 13.473500000000058,
+      "moving": true
+    },
+    {
+      "resolution": "960x640",
+      "label": "ground-chest",
+      "direction": "forward",
+      "samples": 24,
+      "actualPhysicsTimes": 12,
+      "minRelativeDepth": -16,
+      "maxRelativeDepth": 2.3272699999999986,
+      "moving": true
+    },
+    {
+      "resolution": "960x640",
+      "label": "ground-chest",
+      "direction": "reverse",
+      "samples": 18,
+      "actualPhysicsTimes": 9,
+      "minRelativeDepth": -10.012249999999995,
+      "maxRelativeDepth": 2.9223299999998744,
+      "moving": true
+    },
+    {
+      "resolution": "960x640",
+      "label": "sun-bed",
+      "direction": "forward",
+      "samples": 34,
+      "actualPhysicsTimes": 17,
+      "minRelativeDepth": -17,
+      "maxRelativeDepth": 12.854700000000093,
+      "moving": true
+    },
+    {
+      "resolution": "960x640",
+      "label": "sun-bed",
+      "direction": "reverse",
+      "samples": 28,
+      "actualPhysicsTimes": 14,
+      "minRelativeDepth": -10.793120000000044,
+      "maxRelativeDepth": 13.473500000000058,
+      "moving": true
+    },
+    {
+      "resolution": "960x640",
+      "label": "sun-chest",
+      "direction": "forward",
+      "samples": 24,
+      "actualPhysicsTimes": 12,
+      "minRelativeDepth": -16,
+      "maxRelativeDepth": 2.3272699999999986,
+      "moving": true
+    },
+    {
+      "resolution": "960x640",
+      "label": "sun-chest",
+      "direction": "reverse",
+      "samples": 18,
+      "actualPhysicsTimes": 9,
+      "minRelativeDepth": -10.012249999999995,
+      "maxRelativeDepth": 2.9223299999998744,
+      "moving": true
+    },
+    {
+      "resolution": "960x640",
+      "label": "night-sun-bed",
+      "direction": "forward",
+      "samples": 34,
+      "actualPhysicsTimes": 17,
+      "minRelativeDepth": -17,
+      "maxRelativeDepth": 12.854700000000093,
+      "moving": true
+    },
+    {
+      "resolution": "960x640",
+      "label": "night-sun-bed",
+      "direction": "reverse",
+      "samples": 28,
+      "actualPhysicsTimes": 14,
+      "minRelativeDepth": -10.793120000000044,
+      "maxRelativeDepth": 13.473500000000058,
+      "moving": true
+    },
+    {
+      "resolution": "1440x900",
+      "label": "ground-bed",
+      "direction": "forward",
+      "samples": 34,
+      "actualPhysicsTimes": 17,
+      "minRelativeDepth": -17,
+      "maxRelativeDepth": 12.854700000000093,
+      "moving": true
+    },
+    {
+      "resolution": "1440x900",
+      "label": "ground-bed",
+      "direction": "reverse",
+      "samples": 28,
+      "actualPhysicsTimes": 14,
+      "minRelativeDepth": -10.793120000000044,
+      "maxRelativeDepth": 13.473500000000058,
+      "moving": true
+    },
+    {
+      "resolution": "1440x900",
+      "label": "ground-bed-close",
+      "direction": "forward",
+      "samples": 34,
+      "actualPhysicsTimes": 17,
+      "minRelativeDepth": -17,
+      "maxRelativeDepth": 12.854700000000093,
+      "moving": true
+    },
+    {
+      "resolution": "1440x900",
+      "label": "ground-bed-close",
+      "direction": "reverse",
+      "samples": 28,
+      "actualPhysicsTimes": 14,
+      "minRelativeDepth": -10.793120000000044,
+      "maxRelativeDepth": 13.473500000000058,
+      "moving": true
+    },
+    {
+      "resolution": "1440x900",
+      "label": "ground-chest",
+      "direction": "forward",
+      "samples": 24,
+      "actualPhysicsTimes": 12,
+      "minRelativeDepth": -16,
+      "maxRelativeDepth": 2.3272699999999986,
+      "moving": true
+    },
+    {
+      "resolution": "1440x900",
+      "label": "ground-chest",
+      "direction": "reverse",
+      "samples": 18,
+      "actualPhysicsTimes": 9,
+      "minRelativeDepth": -10.012249999999995,
+      "maxRelativeDepth": 2.9223299999998744,
+      "moving": true
+    },
+    {
+      "resolution": "1440x900",
+      "label": "sun-bed",
+      "direction": "forward",
+      "samples": 34,
+      "actualPhysicsTimes": 17,
+      "minRelativeDepth": -17,
+      "maxRelativeDepth": 12.854700000000093,
+      "moving": true
+    },
+    {
+      "resolution": "1440x900",
+      "label": "sun-bed",
+      "direction": "reverse",
+      "samples": 28,
+      "actualPhysicsTimes": 14,
+      "minRelativeDepth": -10.793120000000044,
+      "maxRelativeDepth": 13.473500000000058,
+      "moving": true
+    },
+    {
+      "resolution": "1440x900",
+      "label": "sun-chest",
+      "direction": "forward",
+      "samples": 24,
+      "actualPhysicsTimes": 12,
+      "minRelativeDepth": -16,
+      "maxRelativeDepth": 2.3272699999999986,
+      "moving": true
+    },
+    {
+      "resolution": "1440x900",
+      "label": "sun-chest",
+      "direction": "reverse",
+      "samples": 18,
+      "actualPhysicsTimes": 9,
+      "minRelativeDepth": -10.012249999999995,
+      "maxRelativeDepth": 2.9223299999998744,
+      "moving": true
+    },
+    {
+      "resolution": "1440x900",
+      "label": "night-sun-bed",
+      "direction": "forward",
+      "samples": 34,
+      "actualPhysicsTimes": 17,
+      "minRelativeDepth": -17,
+      "maxRelativeDepth": 12.854700000000093,
+      "moving": true
+    },
+    {
+      "resolution": "1440x900",
+      "label": "night-sun-bed",
+      "direction": "reverse",
+      "samples": 28,
+      "actualPhysicsTimes": 14,
+      "minRelativeDepth": -10.793120000000044,
+      "maxRelativeDepth": 13.473500000000058,
+      "moving": true
+    }
+  ],
+  "rendererCells": [
+    {
+      "resolution": "960x640",
+      "scene": "house-normal",
+      "arms": {
+        "A": {
+          "cpuMedianMs": 1.5173,
+          "cpuP95Ms": 1.6228,
+          "managedDrawBytes": 15224,
+          "sliceCount": 0
+        },
+        "B": {
+          "cpuMedianMs": 1.5292,
+          "cpuP95Ms": 1.6318,
+          "managedDrawBytes": 15224,
+          "sliceCount": 21
+        }
+      }
+    },
+    {
+      "resolution": "960x640",
+      "scene": "settlement-normal",
+      "arms": {
+        "A": {
+          "cpuMedianMs": 1.5315,
+          "cpuP95Ms": 1.6303,
+          "managedDrawBytes": 15224,
+          "sliceCount": 0
+        },
+        "B": {
+          "cpuMedianMs": 1.5244,
+          "cpuP95Ms": 1.6362,
+          "managedDrawBytes": 15224,
+          "sliceCount": 2
+        }
+      }
+    },
+    {
+      "resolution": "1440x900",
+      "scene": "house-normal",
+      "arms": {
+        "A": {
+          "cpuMedianMs": 1.5037,
+          "cpuP95Ms": 1.6033,
+          "managedDrawBytes": 15224,
+          "sliceCount": 0
+        },
+        "B": {
+          "cpuMedianMs": 1.5149,
+          "cpuP95Ms": 1.6296,
+          "managedDrawBytes": 15224,
+          "sliceCount": 21
+        }
+      }
+    },
+    {
+      "resolution": "1440x900",
+      "scene": "settlement-normal",
+      "arms": {
+        "A": {
+          "cpuMedianMs": 1.4874,
+          "cpuP95Ms": 1.5827,
+          "managedDrawBytes": 15224,
+          "sliceCount": 0
+        },
+        "B": {
+          "cpuMedianMs": 1.493,
+          "cpuP95Ms": 1.5904,
+          "managedDrawBytes": 15224,
+          "sliceCount": 2
+        }
+      }
+    }
+  ],
+  "verifiedInteriorFacePixelSamples": 56192,
+  "facePixelToleranceBytes": 2,
+  "exclusions": "Building selection overlay, overlapping actors/shadows, front trim, overhead markers, near-texel boundaries and tools; no render behavior changed for verification.",
+  "timingProvenance": {
+    "960x640": "Completed blocks at9b74a98 before a later rejected capture diagnostic; renderer unchanged by final test-only exclusion.",
+    "1440x900": "Final source run."
+  },
+  "untimedAllocationSpikes": [
+    {
+      "resolution": "1440x900",
+      "frame": "walk-ground-bed-forward-04-1-cutaway-b.png",
+      "inclusiveDrawBytes": 6928
+    }
+  ],
+  "nativeFrameCount": 2151,
+  "ownerFilesUnchanged": 249,
+  "coreChecks": 998,
+  "aggregateAssertions": 867,
+  "copiedDatabases": 111,
+  "recordedRendererFrames": 28800,
+  "warmupRendererFrames": 7200,
+  "managedCachePixelBytes": 559104,
+  "gpuFrameTime": null,
+  "liveInference": null,
+  "visualAcceptance": "pending Vivi",
+  "defaultEnabled": false,
+  "materialsChanged": false,
+  "interpretation": "A is unchanged45% control. B exact head cutaway. CPU canvas recording/allocation only, same assets/cache resident; no FPS, moving40 actor, GPU/VRAM or shared inference claim.",
+  "rawPixelVerification": {
+    "checked": 2151,
+    "failures": [],
+    "formats": {
+      "5": 2151
+    },
+    "method": "Godot PNG reload, exact decoded pixel SHA256 versus capture manifest; RGB/RGBA format recorded."
+  },
+  "cleanReplayTree": "7e365baaffe462f628653ebe3897591123c246e4",
+  "singleSourceCommit": true
+}

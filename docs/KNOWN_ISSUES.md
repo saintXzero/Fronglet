@@ -1,5 +1,9 @@
 # Known issues and remaining work
 
+## Head-cutaway review — 2026-12-13
+
+Vivi accepts V2 materials/architecture/shared-source geometry. The localized exact-head cutaway now has isolated native A/B movement, color and rollback checks; it is not visually approved or enabled in normal play. Warmed renderer samples allocate zero cutaway bytes, but one untimed1440 motion frame reports an unattributed6928-byte inclusive allocation spike. Investigate before performance promotion; moving40-actor/shared-GPU gates also remain open. See [the review](../reports/2026-12-13-head-cutaway-review.md). No material, model/backend, save-schema or version change.
+
 ## Current cross-check — 2026-12-12
 
 Later same-day update: the isolated shared-source houseV2 now has native2D and actualGLB import/calibration validation. It is not merged or visually approved. Face readability still needs Vivi's verdict; temporal captures are provided, and moving-world/GPU/shared-inference gates remain open. See [the fresh review](../reports/2026-12-12-house-hd2d-native-review.md). Earlier assignment-status statements below are historical.

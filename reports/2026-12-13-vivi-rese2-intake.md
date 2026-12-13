@@ -1,5 +1,7 @@
 # Vivi / Rese2 intake and external Powa handoff
 
+Later return: Powa's helper is integrated in isolated source `ded8d29`; native A/B and actual motion evidence are recorded in [the review](2026-12-13-head-cutaway-review.md). The earlier pause below is historical. Visual approval, an unattributed untimed allocation spike and broader performance gates remain open; no production promotion.
+
 2026-12-13. Read Vivi's `HANDOVER.md` first, then her full visual review and the Rese2 compact implementation brief. No gameplay or rendering code has been changed in this intake step. The owner clarified that Powa is a separate external chat, not a local subagent. Sam stopped an incorrectly started local read-only review; no files were edited by it. Future Powa work is relayed through the owner's separate chat.
 
 ## Accepted scope
