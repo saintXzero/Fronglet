@@ -1,0 +1,102 @@
+{
+  "source": "b8df20ea257ab0bcf68e4862fa1fbdc9e64120f7",
+  "archive_entries": 1715,
+  "payloads_checked": 1714,
+  "payload_failures": [],
+  "included_pngs_checked": 1680,
+  "pixel_hash_failures": [],
+  "full_capture_frames_reported": {
+    "960x640": 1281,
+    "1440x900": 1441
+  },
+  "included_pngs": {
+    "960x640": 825,
+    "1440x900": 855
+  },
+  "included_triplets": {
+    "960x640": {
+      "included_complete_triplets": 268,
+      "mismatches": []
+    },
+    "1440x900": {
+      "included_complete_triplets": 278,
+      "mismatches": []
+    }
+  },
+  "control_triplets": [
+    {
+      "resolution": "960x640",
+      "stem": "asleep-normal",
+      "equal_pixel_hash": true,
+      "all_pngs_in_packet": true
+    },
+    {
+      "resolution": "960x640",
+      "stem": "asleep-close",
+      "equal_pixel_hash": true,
+      "all_pngs_in_packet": true
+    },
+    {
+      "resolution": "960x640",
+      "stem": "empty-bed",
+      "equal_pixel_hash": true,
+      "all_pngs_in_packet": true
+    },
+    {
+      "resolution": "960x640",
+      "stem": "chest-front-normal-unselected",
+      "equal_pixel_hash": true,
+      "all_pngs_in_packet": true
+    },
+    {
+      "resolution": "960x640",
+      "stem": "after-expansion",
+      "equal_pixel_hash": true,
+      "all_pngs_in_packet": true
+    },
+    {
+      "resolution": "960x640",
+      "stem": "town-hall-occupied",
+      "equal_pixel_hash": true,
+      "all_pngs_in_packet": true
+    },
+    {
+      "resolution": "1440x900",
+      "stem": "asleep-normal",
+      "equal_pixel_hash": true,
+      "all_pngs_in_packet": true
+    },
+    {
+      "resolution": "1440x900",
+      "stem": "asleep-close",
+      "equal_pixel_hash": true,
+      "all_pngs_in_packet": true
+    },
+    {
+      "resolution": "1440x900",
+      "stem": "empty-bed",
+      "equal_pixel_hash": true,
+      "all_pngs_in_packet": true
+    },
+    {
+      "resolution": "1440x900",
+      "stem": "chest-front-normal-unselected",
+      "equal_pixel_hash": true,
+      "all_pngs_in_packet": true
+    },
+    {
+      "resolution": "1440x900",
+      "stem": "after-expansion",
+      "equal_pixel_hash": true,
+      "all_pngs_in_packet": true
+    },
+    {
+      "resolution": "1440x900",
+      "stem": "town-hall-occupied",
+      "equal_pixel_hash": true,
+      "all_pngs_in_packet": true
+    }
+  ],
+  "method": "ZIP file-manifest size/SHA-256; PIL decoded native RGBA byte SHA-256 vs capture-manifest; matching recorded fields; no Godot executed",
+  "scope": "Omitted frames not independently checked. No independent live Git or runtime verification."
+}

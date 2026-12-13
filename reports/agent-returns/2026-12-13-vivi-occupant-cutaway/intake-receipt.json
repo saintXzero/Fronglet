@@ -1,0 +1,125 @@
+{
+  "archive": "Fronglet-Vivi-to-Sam-occupant-cutaway-C-review-2026-12-13.zip",
+  "archiveBytes": 1093548,
+  "archiveSha256": "aedea2cbbba89fc1f695494dae3902ed1d257bd7a667cef82f58b803a001ac31",
+  "crcVerified": true,
+  "sourceCommit": "b8df20ea257ab0bcf68e4862fa1fbdc9e64120f7",
+  "files": [
+    {
+      "path": "evidence-verification.json",
+      "bytes": 2560,
+      "sha256": "88bfaee6783580f746f95ca6cc23431e2c6a11618b94d9bf36c8fecedb66f459"
+    },
+    {
+      "path": "HANDOVER.md",
+      "bytes": 2906,
+      "sha256": "d53a6b6452084ab1e8d5eb6cfe4a00d2d3899e220c060a251214af4a642ff925"
+    },
+    {
+      "path": "README.md",
+      "bytes": 343,
+      "sha256": "247632beda0d880a59c47f55f2625c0fe51292e8acb6bb09b1ba935ea341c6dc"
+    },
+    {
+      "path": "VISUAL_REVIEW.md",
+      "bytes": 8232,
+      "sha256": "1778696cd6892f06d18aeed9d43ed474d2f9203b9e2f6b57aaa379e472d6d6b6"
+    },
+    {
+      "path": "visuals/01-native-normal-full.png",
+      "bytes": 237165,
+      "sha256": "4c53186f2cbbdb7ce3699ecaf61da9d17d799eaf60a6a21b5ffcbb5ea34d39fd"
+    },
+    {
+      "path": "visuals/02-normal-native-crops.png",
+      "bytes": 51126,
+      "sha256": "ab9142c56062c0a6e006b86ed3f652134f6d08a31a723414555084c6f6d1dcb6"
+    },
+    {
+      "path": "visuals/03-1440-normal-native-crops.png",
+      "bytes": 54035,
+      "sha256": "ca60a06690f97e3ea5358884a573d1cd7aba418f43b910f3f019a2917a24202f"
+    },
+    {
+      "path": "visuals/04-close-depth-conflict.png",
+      "bytes": 54096,
+      "sha256": "1793a769544b1efe1c9d5c82279aedcd91412adeb0b8fe4dfa11f413e045953d"
+    },
+    {
+      "path": "visuals/05-ground-close-forward.png",
+      "bytes": 76636,
+      "sha256": "472b3dc1e5345f4a7285475b63ed42196f2ee2d4c9b3586df4d7644abf08fc55"
+    },
+    {
+      "path": "visuals/06-ground-close-reverse.png",
+      "bytes": 59889,
+      "sha256": "1979f40b95d432bbaded228e59fe902536c4db60d149bf04a5d0bf6ef7e3a386"
+    },
+    {
+      "path": "visuals/07-ground-normal-forward.png",
+      "bytes": 99092,
+      "sha256": "2bcf98b50ca5e7c54d3421241f0566562c4f5f017d7a364d7ce5a5c71ff4c86f"
+    },
+    {
+      "path": "visuals/08-ground-normal-reverse.png",
+      "bytes": 78622,
+      "sha256": "b36530b2733e3732ab935f177333b09148ea973d3e2feac735cfe36b7e97c075"
+    },
+    {
+      "path": "visuals/09-eight-directions.png",
+      "bytes": 50636,
+      "sha256": "938eff359c1ca13159e97cdf8b54007a39d8174b990b6c57f7c123737ed83e13"
+    },
+    {
+      "path": "visuals/10-walk-ground-chest-forward.png",
+      "bytes": 39149,
+      "sha256": "d3706638d82863972f3332989cfc952837f64504baa9689ecf8a8e8ce04a745b"
+    },
+    {
+      "path": "visuals/11-walk-ground-chest-reverse.png",
+      "bytes": 36928,
+      "sha256": "db70045b952c3553fd706b2dc24bed40b8c65e51e99c20eb021054ec52b1f912"
+    },
+    {
+      "path": "visuals/12-walk-sun-chest-forward.png",
+      "bytes": 53308,
+      "sha256": "ea34d6c78921c7fb3392d6181e05fe1758b1c71bc3188875c40c36eaf35bd49d"
+    },
+    {
+      "path": "visuals/13-walk-sun-chest-reverse.png",
+      "bytes": 47627,
+      "sha256": "7895725cb6e8372af52487d0cb7e25d0a2e929907be973766c4abf306d019ba9"
+    },
+    {
+      "path": "visuals/14-walk-sun-bed-forward.png",
+      "bytes": 62767,
+      "sha256": "d236aaab7919c415f33cb98f507689d6a9b4fd4501b7e2acb9a07dc159b79922"
+    },
+    {
+      "path": "visuals/15-walk-sun-bed-reverse.png",
+      "bytes": 54745,
+      "sha256": "8da90777e7cf4fdbddddc7e09b8306caee70d33df45b60a4f3ffb3ad67c44e39"
+    },
+    {
+      "path": "visuals/16-walk-night-sun-bed-forward.png",
+      "bytes": 63162,
+      "sha256": "2add5300e76102df6a304a8492b0b3c66641148c81f9503bcc2cb7ef0c8e2081"
+    },
+    {
+      "path": "visuals/17-walk-night-sun-bed-reverse.png",
+      "bytes": 54360,
+      "sha256": "b957eae3d3b69da30eabf99db9bfa3c1a81389df2416e4f3ee481200e64267fe"
+    },
+    {
+      "path": "visuals/18-1440-close-depth-conflict.png",
+      "bytes": 52478,
+      "sha256": "4c5a4296365d04e07f7c49511907b2b9f190e446680e404c21b83f8199d27da9"
+    },
+    {
+      "path": "visuals/19-union-normal.png",
+      "bytes": 9500,
+      "sha256": "75fd884cb02187d002c45180cafcdf470561a4cf13f49a8c7a3cad975e4d93a2"
+    }
+  ],
+  "scope": "Local archive-integrity check. Independent pixel/hash results in evidence-verification.json are Vivi-reported, not new Sam runtime tests."
+}

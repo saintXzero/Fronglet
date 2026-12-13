@@ -1,5 +1,11 @@
 # Known issues and remaining work
 
+## Final occupant C verdict and owner direction — 2026-12-13
+
+Vivi **rejects C** for final presentation: full-body readability improves, but behind-bed/chest feet appear on the mattress/lid, misleading physical depth/action. A/B/C remain isolated, disabled by default and preserved; the experiment stops with no D, merge or version bump. V2 architecture/material approval and the useful HD2D registration contract remain. Historical 6,928-byte and fresh 6,752-byte B allocation causes and wider performance gates remain unresolved. [Verdict and evidence](../reports/2026-12-13-occupant-cutaway-verdict.md).
+
+The owner reinforced the final target: a lightly pixelated, convincingly 3D world with house shadows and sunlight shafts over buildings/through windows; Frongs eventually must be real 3D models rendered with a pixelated filter. Earlier optional-3D wording is historical. No runtime 3D migration or new visual variant is delivered in this review intake.
+
 ## Owner-reopened occupant comparison — 2026-12-13
 
 Full-standing-silhouette C is implemented and natively tested on isolated `review/vivi-occupant-cutaway` (`b8df20e`), disabled by default. This follows the owner's explicit continuation after the stopped A/B review below. It reveals torso/feet but needs Vivi's judgment of coherent pose, floor contact, furniture shape and transitions; no visual acceptance is claimed. A new untimed B frame records 6,752 bytes in sweep/submission, collection zero; historical 6,928-byte cause remains unresolved despite zero warmed/C captured counters. Broader performance gates remain open. [Fresh evidence](../reports/2026-12-13-occupant-cutaway-review.md) and [future 3D adapter contract](../reports/agent-briefs/2026-12-13/occupant-hd2d-contract.md). No runtime 3D migration, merge or version bump.

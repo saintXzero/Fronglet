@@ -1,5 +1,7 @@
 # Full-occupant cutaway C — isolated native comparison
 
+**Later same-day final verdict: REJECT C.** Full-body visibility fixes the detached head but misrepresents behind-bed/chest floor contact. The trial is stopped without a new variant or promotion. [Final verdict and reinforced owner HD2D direction](2026-12-13-occupant-cutaway-verdict.md). Results below remain historical validation, not visual acceptance.
+
 2026-12-13. The owner reopened the stopped A/B review with “okay then continue” and added possible future pixelated 3D Frongs. C is a bounded new rendering experiment. Source `b8df20e` on `review/vivi-occupant-cutaway`; original A/B branch remains at `ded8d29`. No merge, normal-play activation, version bump, sprite/material/asset revision, simulation/save/backend change or runtime 3D migration.
 
 ## Result and remaining judgment

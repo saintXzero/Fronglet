@@ -1,3 +1,11 @@
+# Vivi rejects occupant C; HD2D destination clarified
+
+2026-12-13. **REJECT C as the accepted house presentation.** C resolves B's detached head, but makes behind-furniture Frongs appear to stand on the bed/chest. Stop the experiment; retain isolated default-off A/B/C and do not start D, merge, bump or promote. V2 architecture/materials/shared-source geometry remain approved in scope. Both B allocation outliers and broader performance gates remain unresolved.
+
+The owner reinforced a lightly pixelated world with 3D depth, house shadows, sunlight shafts over buildings/through windows, and eventual **3D Frongs rendered with a pixelated filter**. This supersedes optional-3D wording; it is a target, not a delivered renderer. [Verdict, archived review and direction](2026-12-13-occupant-cutaway-verdict.md). Documentation-only intake; no fresh runtime test, game/settings/save change or new agent assignment.
+
+---
+
 # Owner reopened house visibility: full-occupant C ready for Vivi
 
 2026-12-13. Source `b8df20e` on isolated `review/vivi-occupant-cutaway` tests complete standing silhouettes while retaining A/B controls. The owner explicitly continued after Vivi's stop verdict and requested future pixelated 3D compatibility; a rendering/registration contract keeps that future adapter separate from simulation/saves. No 3D actor/model migration, material change, merge, normal-play activation or version bump.

@@ -1,5 +1,7 @@
 # Occupant visibility and future HD2D
 
+**Latest owner direction and verdict — 2026-12-13:** eventual Frongs are required to be real 3D models rendered with a pixelated filter. The world targets convincing 3D depth, restrained pixel textures, house shadows and sunlight shafts over buildings/through windows. Vivi rejects C for false apparent floor contact; preserve the representation/registration contract below, not C as a visual target. Current sprite masks are not future model coverage. [Final verdict](../../2026-12-13-occupant-cutaway-verdict.md). Earlier experiment-scope text below is historical.
+
 ## Scope
 
 2026-12-13: the owner reopened the stopped A/B review with “okay then continue” and added that future Frongs may be pixelated 3D models. This authorizes a bounded new occupant-silhouette experiment, not promotion, a version bump or runtime 3D migration. Preserve the A/B evidence at `ded8d29`. Current C is gated behind `--review-house-occupant` plus all existing explicit V2 mock-house flags. Normal play is unchanged.

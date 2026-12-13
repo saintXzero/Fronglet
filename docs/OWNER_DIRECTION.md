@@ -1,5 +1,13 @@
 # Owner direction — 2026-11-28
 
+## Final visual destination — 2026-12-13
+
+The owner reinforced a lightly pixelated world with convincing 3D depth: shadows around/over houses, sunlight shafts across buildings and rays entering through window openings, in the HD2D direction. Keep textures restrained; geometry, lighting and depth should carry the scene.
+
+Frongs must eventually be actual 3D characters rendered with a pixelated filter. This supersedes earlier wording that 3D Frongs were merely optional. Preserve recognizable Ground/Sun anatomy and expressive movement while keeping simulation, saves, world coordinates, interaction/picking and sockets independent of render representation. Calibrate actors, houses and camera together; use actual posed depth/coverage for future models.
+
+Vivi's rejection of the full-occupant cutaway remains: it improves readability but can make a creature behind furniture appear to stand on top. A/B/C remain disabled review experiments. The destination above does not approve C, commission another cutaway variant or itself deliver a runtime 3D migration. See [the final review](../reports/2026-12-13-occupant-cutaway-verdict.md).
+
 ## Release direction — 2026-11-30
 
 The owner requested final game testing and release of v0.03. Bionic stays in v0.03;
