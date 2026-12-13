@@ -1,0 +1,87 @@
+[
+  {
+    "path": "reference/game/Fronglet.csproj",
+    "baseline": "7e67e86a7c7b5474b7394959c1e0561b2208e892",
+    "sha256": "84a56d42184aeb69913a060b52ad6e3116530cc112b1cd3e7c235d3803dfa241"
+  },
+  {
+    "path": "reference/game/src/Simulation/Fronglet.Core.csproj",
+    "baseline": "7e67e86a7c7b5474b7394959c1e0561b2208e892",
+    "sha256": "d8bde6a221c05b93cfc49c3131c0019928aca84674da4304dfd7e321ec5c1a79"
+  },
+  {
+    "path": "reference/game/tests/Fronglet.Tests.csproj",
+    "baseline": "7e67e86a7c7b5474b7394959c1e0561b2208e892",
+    "sha256": "ba516465c8249f0fca852725a5c03ad71c2e7ddf902950c11da82e8a588c5fd0"
+  },
+  {
+    "path": "reference/game/src/Simulation/PlotTerrain.cs",
+    "baseline": "7e67e86a7c7b5474b7394959c1e0561b2208e892",
+    "sha256": "9f201b17a6aad55b78e398ee608acf1674b337b72b6823fc28acaadfa140bf0a"
+  },
+  {
+    "path": "reference/game/src/Simulation/GameplaySystems.cs",
+    "baseline": "7e67e86a7c7b5474b7394959c1e0561b2208e892",
+    "sha256": "699c454fa52c1d5340c308c17b29b5f199ce7bb6b80cd3d8c5bf80b7f2a4bcf8"
+  },
+  {
+    "path": "reference/game/src/Simulation/Settlements.cs",
+    "baseline": "7e67e86a7c7b5474b7394959c1e0561b2208e892",
+    "sha256": "0946e9e9f9f08208c82251a4d58d0c4092c0004dae23d3cedfa5b2e68af65243"
+  },
+  {
+    "path": "reference/game/src/Simulation/WorldSave.cs",
+    "baseline": "7e67e86a7c7b5474b7394959c1e0561b2208e892",
+    "sha256": "097697697688b81f0aec8ca9946cb22182019467438ad7adc7a39db1c5ab1c7f"
+  },
+  {
+    "path": "reference/game/src/World/PixelArt.cs",
+    "baseline": "7e67e86a7c7b5474b7394959c1e0561b2208e892",
+    "sha256": "7ed7107c865281a18c7885fc6a064ff086120fdf398be33607210425ded615aa"
+  },
+  {
+    "path": "reference/game/src/World/PixelWorld.cs",
+    "baseline": "7e67e86a7c7b5474b7394959c1e0561b2208e892",
+    "sha256": "b0c174eac19e505d71fee1c654360219b7dded1a8d73831c03d37052d4ec3c83"
+  },
+  {
+    "path": "reference/game/src/World/WorldAtmosphere.cs",
+    "baseline": "7e67e86a7c7b5474b7394959c1e0561b2208e892",
+    "sha256": "974f51c1f69a016fb28586621d7cc0e74c36669137aa7e9a613e74bcc113a7dd"
+  },
+  {
+    "path": "reference/game/docs/OWNER_DIRECTION.md",
+    "baseline": "7e67e86a7c7b5474b7394959c1e0561b2208e892",
+    "sha256": "810170f6ae2ef899c9058adbf962e60fa06a52560956829124d7dc2a0eab5f1c"
+  },
+  {
+    "path": "reference/hd2d/art-src/tree-small/delivery/tree-small.glb",
+    "baseline": "66ae614ec5a51ec1523ddc27643f56552db3c7ac",
+    "sha256": "8a641386477f0a4f644565f7edfd1d830476dc5c5f704b22f763d2827f34e379"
+  },
+  {
+    "path": "reference/hd2d/art-src/tree-small/delivery/asset-metadata.json",
+    "baseline": "66ae614ec5a51ec1523ddc27643f56552db3c7ac",
+    "sha256": "c2dae7dca7c2c1e7463d9ce6e4b80e763372dfc6709611949a2f4273eecd9ac5"
+  },
+  {
+    "path": "reference/hd2d/art-src/tree-small/source/build_tree.py",
+    "baseline": "66ae614ec5a51ec1523ddc27643f56552db3c7ac",
+    "sha256": "f7043d75a6183ab409f9d2214a268e84c0028be8a6a270aaeda66e24b1860ff3"
+  },
+  {
+    "path": "reference/hd2d/art-src/tree-small/source/inspect_tree.py",
+    "baseline": "66ae614ec5a51ec1523ddc27643f56552db3c7ac",
+    "sha256": "21ae1edec0bc3e302308cb5faf96e090cbd78e3011a1edf8ff7f39d4a2fb98a8"
+  },
+  {
+    "path": "reference/hd2d/assets/house-hd2d/house-source.json",
+    "baseline": "66ae614ec5a51ec1523ddc27643f56552db3c7ac",
+    "sha256": "d773476d684e64c878250f751016bcf786401412241908e5296c5ff0965c1741"
+  },
+  {
+    "path": "reference/hd2d/assets/house-hd2d/house-assigned.glb",
+    "baseline": "66ae614ec5a51ec1523ddc27643f56552db3c7ac",
+    "sha256": "64eabda3c506498c7228fe92fbce37b9e79ddd9e6b6c59af7b2d62b40721b06a"
+  }
+]

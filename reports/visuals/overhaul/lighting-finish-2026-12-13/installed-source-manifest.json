@@ -1,0 +1,22 @@
+[
+  {
+    "path": "Launch Lighting Review.cmd",
+    "sha256": "c802758f7be1dec6ab2bfb97e084008db69e2a7cc72e7286d51428202fc8b6fb"
+  },
+  {
+    "path": "tools/hd2d-light-lab/lab.gd",
+    "sha256": "1aa2a0d6d543ee12f168de11f05ccf8cfa366704706444ddf852646eb98629a0"
+  },
+  {
+    "path": "tools/hd2d-light-lab/lighting_review.gd",
+    "sha256": "cdcfd1780a10e7b689bf33b09fe48823b2016ab257449ec564b422d7c92104e2"
+  },
+  {
+    "path": "tools/hd2d-light-lab/README.md",
+    "sha256": "5a7b623f529cf99a4a5e4f76f1c068aa26f31ea6d449e29f1c0e714e93e4ccb9"
+  },
+  {
+    "path": "tools/Run-Hd2dLightLab.ps1",
+    "sha256": "8b62a52f7a561ae4bd41907e3a30f665b330d46bd922cb912fde9bfb2c3ac4eb"
+  }
+]

@@ -1,0 +1,259 @@
+{
+	"captures": [
+		{
+			"actor": "(0.44, 0.0, 0.32)",
+			"fog": false,
+			"internal": "(480, 300)",
+			"name": "close-off-open",
+			"output": "(1440, 900)",
+			"pixelScale": 3,
+			"rawPixelHash": "efa5a00344d07be0a065bd3a94b8fe6b3e626037da1034fc7d4d4648b16fb20a",
+			"shadows": true,
+			"shutterClosed": false,
+			"sunDirection": "(0.916391, -0.384884, 0.109967)"
+		},
+		{
+			"actor": "(0.44, 0.0, 0.32)",
+			"fog": false,
+			"internal": "(480, 300)",
+			"name": "close-off-closed",
+			"output": "(1440, 900)",
+			"pixelScale": 3,
+			"rawPixelHash": "3458ba75571104df5abb9fb4af58f8de39b23a23681ff5dd7e97de041ba925b6",
+			"shadows": true,
+			"shutterClosed": true,
+			"sunDirection": "(0.916391, -0.384884, 0.109967)"
+		},
+		{
+			"actor": "(0.44, 0.0, 0.32)",
+			"fog": true,
+			"internal": "(480, 300)",
+			"name": "close-legacy-open",
+			"output": "(1440, 900)",
+			"pixelScale": 3,
+			"rawPixelHash": "21431f1691b4337727605d6099b87e84ba725c4a16edb10d5e5b4382b73f840d",
+			"shadows": true,
+			"shutterClosed": false,
+			"sunDirection": "(0.916391, -0.384884, 0.109967)"
+		},
+		{
+			"actor": "(0.44, 0.0, 0.32)",
+			"fog": true,
+			"internal": "(480, 300)",
+			"name": "close-legacy-closed",
+			"output": "(1440, 900)",
+			"pixelScale": 3,
+			"rawPixelHash": "e3fd2bfff0664be86afa830ecf90b37dd3c7801c4b60fd537dcd8e830d6c6450",
+			"shadows": true,
+			"shutterClosed": true,
+			"sunDirection": "(0.916391, -0.384884, 0.109967)"
+		},
+		{
+			"actor": "(0.44, 0.0, 0.32)",
+			"fog": true,
+			"internal": "(480, 300)",
+			"name": "close-candidate-open",
+			"output": "(1440, 900)",
+			"pixelScale": 3,
+			"rawPixelHash": "2fca6cd32dbcaef97573c3ff571cea24db967e62ac25b73490fa1f801477e0f5",
+			"shadows": true,
+			"shutterClosed": false,
+			"sunDirection": "(0.916391, -0.384884, 0.109967)"
+		},
+		{
+			"actor": "(0.44, 0.0, 0.32)",
+			"fog": true,
+			"internal": "(480, 300)",
+			"name": "close-candidate-closed",
+			"output": "(1440, 900)",
+			"pixelScale": 3,
+			"rawPixelHash": "35a33ca8a1b680c344d419da4dcec9951a59904474326099befc7e0dc4385025",
+			"shadows": true,
+			"shutterClosed": true,
+			"sunDirection": "(0.916391, -0.384884, 0.109967)"
+		},
+		{
+			"actor": "(0.44, 0.0, 0.32)",
+			"fog": false,
+			"internal": "(480, 300)",
+			"name": "gameplay-off-open",
+			"output": "(1440, 900)",
+			"pixelScale": 3,
+			"rawPixelHash": "c4e1d7308aaba2b06edd24e0ee69e0a904acb6b4335590412f67f273a4bf0a25",
+			"shadows": true,
+			"shutterClosed": false,
+			"sunDirection": "(0.916391, -0.384884, 0.109967)"
+		},
+		{
+			"actor": "(0.44, 0.0, 0.32)",
+			"fog": false,
+			"internal": "(480, 300)",
+			"name": "gameplay-off-closed",
+			"output": "(1440, 900)",
+			"pixelScale": 3,
+			"rawPixelHash": "647edfb8aa1b44275e11c92dcd5cdbf1086dccd4b97129649449d65e685c0bf3",
+			"shadows": true,
+			"shutterClosed": true,
+			"sunDirection": "(0.916391, -0.384884, 0.109967)"
+		},
+		{
+			"actor": "(0.44, 0.0, 0.32)",
+			"fog": true,
+			"internal": "(480, 300)",
+			"name": "gameplay-legacy-open",
+			"output": "(1440, 900)",
+			"pixelScale": 3,
+			"rawPixelHash": "f66fc8783ca0bfb63201aaf38943f84cd01107dfe70e24fdc2196e20450b460e",
+			"shadows": true,
+			"shutterClosed": false,
+			"sunDirection": "(0.916391, -0.384884, 0.109967)"
+		},
+		{
+			"actor": "(0.44, 0.0, 0.32)",
+			"fog": true,
+			"internal": "(480, 300)",
+			"name": "gameplay-legacy-closed",
+			"output": "(1440, 900)",
+			"pixelScale": 3,
+			"rawPixelHash": "58a10ea5b89f9b66ba268a47dcb5f9ed4cf38e9dabcfa03ce39cbd416b05c15f",
+			"shadows": true,
+			"shutterClosed": true,
+			"sunDirection": "(0.916391, -0.384884, 0.109967)"
+		},
+		{
+			"actor": "(0.44, 0.0, 0.32)",
+			"fog": true,
+			"internal": "(480, 300)",
+			"name": "gameplay-candidate-open",
+			"output": "(1440, 900)",
+			"pixelScale": 3,
+			"rawPixelHash": "2a8852200eeb77caf43f967ca48474bfbb5dd63eab2b6b61051e608763a41a2f",
+			"shadows": true,
+			"shutterClosed": false,
+			"sunDirection": "(0.916391, -0.384884, 0.109967)"
+		},
+		{
+			"actor": "(0.44, 0.0, 0.32)",
+			"fog": true,
+			"internal": "(480, 300)",
+			"name": "gameplay-candidate-closed",
+			"output": "(1440, 900)",
+			"pixelScale": 3,
+			"rawPixelHash": "ee7b378095e7fe60e99fa1c953b079abc4a74691a561d263303a6f9af2b80e76",
+			"shadows": true,
+			"shutterClosed": true,
+			"sunDirection": "(0.916391, -0.384884, 0.109967)"
+		}
+	],
+	"failures": [],
+	"snapshots": [
+		{
+			"density": 0.449999988079071,
+			"floorLuma": 0.668195311743021,
+			"fogSize": "(0.55, 0.18, 0.3)",
+			"fogTransform": "[X: (1.0, 0.0, 0.0), Y: (0.0, 1.0, 0.0), Z: (0.0, 0.0, 1.0), O: (0.25, 0.085, 0.425)]",
+			"name": "close-off-open",
+			"shutter": false,
+			"volumetricLightEnergy": 3.0
+		},
+		{
+			"density": 0.449999988079071,
+			"floorLuma": 0.268507463702559,
+			"fogSize": "(0.55, 0.18, 0.3)",
+			"fogTransform": "[X: (1.0, 0.0, 0.0), Y: (0.0, 1.0, 0.0), Z: (0.0, 0.0, 1.0), O: (0.25, 0.085, 0.425)]",
+			"name": "close-off-closed",
+			"shutter": true,
+			"volumetricLightEnergy": 3.0
+		},
+		{
+			"density": 0.449999988079071,
+			"floorLuma": 0.689836530496677,
+			"fogSize": "(0.55, 0.18, 0.3)",
+			"fogTransform": "[X: (1.0, 0.0, 0.0), Y: (0.0, 1.0, 0.0), Z: (0.0, 0.0, 1.0), O: (0.25, 0.085, 0.425)]",
+			"name": "close-legacy-open",
+			"shutter": false,
+			"volumetricLightEnergy": 3.0
+		},
+		{
+			"density": 0.449999988079071,
+			"floorLuma": 0.360490203318,
+			"fogSize": "(0.55, 0.18, 0.3)",
+			"fogTransform": "[X: (1.0, 0.0, 0.0), Y: (0.0, 1.0, 0.0), Z: (0.0, 0.0, 1.0), O: (0.25, 0.085, 0.425)]",
+			"name": "close-legacy-closed",
+			"shutter": true,
+			"volumetricLightEnergy": 3.0
+		},
+		{
+			"density": 0.349999994039536,
+			"floorLuma": 0.668851259416342,
+			"fogSize": "(0.15, 0.09, 0.33)",
+			"fogTransform": "[X: (-0.119145, 0.0, 0.992877), Y: (0.382142, 0.922965, 0.045857), Z: (-0.91639, 0.384884, -0.109967), O: (0.16, 0.065, 0.4)]",
+			"name": "close-candidate-open",
+			"shutter": false,
+			"volumetricLightEnergy": 2.0
+		},
+		{
+			"density": 0.349999994039536,
+			"floorLuma": 0.268507463702559,
+			"fogSize": "(0.15, 0.09, 0.33)",
+			"fogTransform": "[X: (-0.119145, 0.0, 0.992877), Y: (0.382142, 0.922965, 0.045857), Z: (-0.91639, 0.384884, -0.109967), O: (0.16, 0.065, 0.4)]",
+			"name": "close-candidate-closed",
+			"shutter": true,
+			"volumetricLightEnergy": 2.0
+		},
+		{
+			"density": 0.449999988079071,
+			"floorLuma": 0.560560712576244,
+			"fogSize": "(0.55, 0.18, 0.3)",
+			"fogTransform": "[X: (1.0, 0.0, 0.0), Y: (0.0, 1.0, 0.0), Z: (0.0, 0.0, 1.0), O: (0.25, 0.085, 0.425)]",
+			"name": "gameplay-off-open",
+			"shutter": false,
+			"volumetricLightEnergy": 3.0
+		},
+		{
+			"density": 0.449999988079071,
+			"floorLuma": 0.28173543688986,
+			"fogSize": "(0.55, 0.18, 0.3)",
+			"fogTransform": "[X: (1.0, 0.0, 0.0), Y: (0.0, 1.0, 0.0), Z: (0.0, 0.0, 1.0), O: (0.25, 0.085, 0.425)]",
+			"name": "gameplay-off-closed",
+			"shutter": true,
+			"volumetricLightEnergy": 3.0
+		},
+		{
+			"density": 0.449999988079071,
+			"floorLuma": 0.599794438919756,
+			"fogSize": "(0.55, 0.18, 0.3)",
+			"fogTransform": "[X: (1.0, 0.0, 0.0), Y: (0.0, 1.0, 0.0), Z: (0.0, 0.0, 1.0), O: (0.25, 0.085, 0.425)]",
+			"name": "gameplay-legacy-open",
+			"shutter": false,
+			"volumetricLightEnergy": 3.0
+		},
+		{
+			"density": 0.449999988079071,
+			"floorLuma": 0.376958089285758,
+			"fogSize": "(0.55, 0.18, 0.3)",
+			"fogTransform": "[X: (1.0, 0.0, 0.0), Y: (0.0, 1.0, 0.0), Z: (0.0, 0.0, 1.0), O: (0.25, 0.085, 0.425)]",
+			"name": "gameplay-legacy-closed",
+			"shutter": true,
+			"volumetricLightEnergy": 3.0
+		},
+		{
+			"density": 0.349999994039536,
+			"floorLuma": 0.560964982704653,
+			"fogSize": "(0.15, 0.09, 0.33)",
+			"fogTransform": "[X: (-0.119145, 0.0, 0.992877), Y: (0.382142, 0.922965, 0.045857), Z: (-0.91639, 0.384884, -0.109967), O: (0.16, 0.065, 0.4)]",
+			"name": "gameplay-candidate-open",
+			"shutter": false,
+			"volumetricLightEnergy": 2.0
+		},
+		{
+			"density": 0.349999994039536,
+			"floorLuma": 0.28173543688986,
+			"fogSize": "(0.15, 0.09, 0.33)",
+			"fogTransform": "[X: (-0.119145, 0.0, 0.992877), Y: (0.382142, 0.922965, 0.045857), Z: (-0.91639, 0.384884, -0.109967), O: (0.16, 0.065, 0.4)]",
+			"name": "gameplay-candidate-closed",
+			"shutter": true,
+			"volumetricLightEnergy": 2.0
+		}
+	]
+}

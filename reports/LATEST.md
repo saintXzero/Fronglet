@@ -1,3 +1,11 @@
+# Lighting follow-up implemented; Asse prop module brief prepared
+
+2026-12-13. Opt-in `experiment/hd2d-light-finish` addresses contact/filter noise and bounds real window scattering. Both native resolutions, 416 saved-PNG checks, input/aperture/clear-floor checks and unchanged 18 default hashes pass. Closed-window ROI glow is about 97% lower against matched original fog; this image metric is not a zero-leakage or performance claim. **Vivi visual review remains pending.** [Candidate, measurements and limits](2026-12-13-hd2d-light-finish.md).
+
+The owner corrected the procedural prop-module recipient to **Asse (asset)**. [Bounded module handover](agent-briefs/2026-12-13/asse-prop-module.md): reusable generator, standard tree/stone/bush presets and a future validated building-interior extension. It is prepared for external implementation; no module or new building gameplay is claimed. No main-game renderer change, promotion, merge or version bump.
+
+---
+
 # Vivi approves the isolated tree prototype
 
 2026-12-13. **APPROVE** for Asse's exact single-tree visual prototype at `66ae614`; no geometry/material revision requested. Native gameplay-scale readability and eight angles pass this scoped review. The trunk-to-shadow gap remains an open lighting/contact integration issue with unknown cause; earlier light-lab finish REVISE and broader performance gates remain. [Verdict, evidence and archived return](2026-12-13-vivi-one-tree-verdict.md). Review recorded only: experiment/source/assets/settings unchanged, no promotion, merge, version bump or new assignment.

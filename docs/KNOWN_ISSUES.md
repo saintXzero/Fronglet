@@ -1,5 +1,11 @@
 # Known issues and remaining work
 
+## Lighting finish candidate and next prop module — 2026-12-13
+
+A separate opt-in finish candidate supplies native contact/filter and bounded window-scattering comparisons. Both resolutions, input/aperture/clear-floor checks, 416 saved PNGs and 18 unchanged default hashes pass. Closed-window positive ROI glow is about 97% lower against matched original fog; visual acceptance, remaining edge/trim artifacts, larger motion and town/shared-inference performance remain open. [Evidence](../reports/2026-12-13-hd2d-light-finish.md). Original tree/house assets and reviewed tree branch remain unchanged.
+
+The owner delegated the next seeded procedural-prop module to **Asse (asset)**, correcting the earlier Powa name. The generator/preset and future interior-design contract is prepared, not implemented. No production renderer migration, save change or release bump.
+
 ## Asse tree prototype — 2026-12-13
 
 Native technical checks pass on the isolated opt-in `experiment/hd2d-tree` branch: reproducible source, shared meshes, both target resolutions, gameplay-size framing, collision-free calibration motion and saved-pixel validation. Vivi approves the exact tree as an isolated visual prototype with no geometry/material revision. The visible trunk-to-shadow gap remains an open lighting/contact diagnostic with unknown cause; town/shared-GPU performance and production approval remain open. [Vivi verdict](../reports/2026-12-13-vivi-one-tree-verdict.md). +28 KiB is Godot-tracked import/instance memory, not exact VRAM or LLM capacity. [Evidence and launcher](../reports/2026-12-13-asse-tree-native-review.md). Prior lighting-finish revise still applies; playable renderer and settings are unchanged. No promotion, merge or version bump.

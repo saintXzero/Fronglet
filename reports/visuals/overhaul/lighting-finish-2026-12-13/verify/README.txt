@@ -1,0 +1,1 @@
+Run python make-plan.py, then Godot --headless --path <this-directory> --script verify.gd. The archived result covers all 208 final raw/composed pairs (416 PNGs). Supplemental diagnostic examples are not included in that final-pair count.

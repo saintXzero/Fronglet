@@ -1,0 +1,478 @@
+{
+  "1440x900": {
+    "captures": 104,
+    "floorChecks": 43,
+    "motionFrames": 72,
+    "glow": [
+      {
+        "candidate": {
+          "method": "Mean positive sRGB-luma difference against identical shadows-only ROI; image metric, not physical luminance or proof of all light transport.",
+          "pixels": 13843,
+          "positiveMaximum": 0.0699905947208405,
+          "positiveMean": 0.0066302667734386,
+          "roi": "[P: (136, 79), S: (127, 109)]"
+        },
+        "closed": false,
+        "floorLuma": {
+          "candidate-closed": 0.268507463702559,
+          "candidate-open": 0.668851259416342,
+          "contact-legacy-fog-closed": 0.360490203318,
+          "contact-legacy-fog-open": 0.689836530496677,
+          "legacy-closed": 0.360490203318,
+          "legacy-open": 0.689836530496677,
+          "shadows-closed": 0.268507463702559,
+          "shadows-open": 0.668195311743021
+        },
+        "originalFogWithMatchedShadows": {
+          "method": "Mean positive sRGB-luma difference against identical shadows-only ROI; image metric, not physical luminance or proof of all light transport.",
+          "pixels": 13843,
+          "positiveMaximum": 0.315770983345807,
+          "positiveMean": 0.0819533656717045,
+          "roi": "[P: (136, 79), S: (127, 109)]"
+        },
+        "scale": "close"
+      },
+      {
+        "candidate": {
+          "method": "Mean positive sRGB-luma difference against identical shadows-only ROI; image metric, not physical luminance or proof of all light transport.",
+          "pixels": 13843,
+          "positiveMaximum": 0.0425552915811539,
+          "positiveMean": 0.0021933611632159,
+          "roi": "[P: (136, 79), S: (127, 109)]"
+        },
+        "closed": true,
+        "floorLuma": {
+          "candidate-closed": 0.268507463702559,
+          "candidate-open": 0.668851259416342,
+          "contact-legacy-fog-closed": 0.360490203318,
+          "contact-legacy-fog-open": 0.689836530496677,
+          "legacy-closed": 0.360490203318,
+          "legacy-open": 0.689836530496677,
+          "shadows-closed": 0.268507463702559,
+          "shadows-open": 0.668195311743021
+        },
+        "originalFogWithMatchedShadows": {
+          "method": "Mean positive sRGB-luma difference against identical shadows-only ROI; image metric, not physical luminance or proof of all light transport.",
+          "pixels": 13843,
+          "positiveMaximum": 0.315770983345807,
+          "positiveMean": 0.0814829572345048,
+          "roi": "[P: (136, 79), S: (127, 109)]"
+        },
+        "scale": "close"
+      },
+      {
+        "candidate": {
+          "method": "Mean positive sRGB-luma difference against identical shadows-only ROI; image metric, not physical luminance or proof of all light transport.",
+          "pixels": 572,
+          "positiveMaximum": 0.0279858806848526,
+          "positiveMean": 0.00491539804525933,
+          "roi": "[P: (219, 136), S: (26, 22)]"
+        },
+        "closed": false,
+        "floorLuma": {
+          "candidate-closed": 0.28173543688986,
+          "candidate-open": 0.560964982704653,
+          "contact-legacy-fog-closed": 0.376958089285758,
+          "contact-legacy-fog-open": 0.599794438919756,
+          "legacy-closed": 0.376958089285758,
+          "legacy-open": 0.613537534150812,
+          "shadows-closed": 0.28173543688986,
+          "shadows-open": 0.560560712576244
+        },
+        "originalFogWithMatchedShadows": {
+          "method": "Mean positive sRGB-luma difference against identical shadows-only ROI; image metric, not physical luminance or proof of all light transport.",
+          "pixels": 572,
+          "positiveMaximum": 0.23009411829561,
+          "positiveMean": 0.0682910226651787,
+          "roi": "[P: (219, 136), S: (26, 22)]"
+        },
+        "scale": "gameplay"
+      },
+      {
+        "candidate": {
+          "method": "Mean positive sRGB-luma difference against identical shadows-only ROI; image metric, not physical luminance or proof of all light transport.",
+          "pixels": 572,
+          "positiveMaximum": 0.00839372498989105,
+          "positiveMean": 0.00155961734842171,
+          "roi": "[P: (219, 136), S: (26, 22)]"
+        },
+        "closed": true,
+        "floorLuma": {
+          "candidate-closed": 0.28173543688986,
+          "candidate-open": 0.560964982704653,
+          "contact-legacy-fog-closed": 0.376958089285758,
+          "contact-legacy-fog-open": 0.599794438919756,
+          "legacy-closed": 0.376958089285758,
+          "legacy-open": 0.613537534150812,
+          "shadows-closed": 0.28173543688986,
+          "shadows-open": 0.560560712576244
+        },
+        "originalFogWithMatchedShadows": {
+          "method": "Mean positive sRGB-luma difference against identical shadows-only ROI; image metric, not physical luminance or proof of all light transport.",
+          "pixels": 572,
+          "positiveMaximum": 0.211052550803125,
+          "positiveMean": 0.0677467783790317,
+          "roi": "[P: (219, 136), S: (26, 22)]"
+        },
+        "scale": "gameplay"
+      }
+    ],
+    "memorySamples": [
+      {
+        "arm": "legacy",
+        "repetition": 0,
+        "tracked": {
+          "buffersBytes": 8322180,
+          "engineTrackedBytes": 117429568,
+          "texturesBytes": 96452608
+        }
+      },
+      {
+        "arm": "shadows",
+        "repetition": 0,
+        "tracked": {
+          "buffersBytes": 8322180,
+          "engineTrackedBytes": 117429568,
+          "texturesBytes": 96452608
+        }
+      },
+      {
+        "arm": "candidate",
+        "repetition": 0,
+        "tracked": {
+          "buffersBytes": 8322180,
+          "engineTrackedBytes": 117429568,
+          "texturesBytes": 96452608
+        }
+      },
+      {
+        "arm": "candidate",
+        "repetition": 1,
+        "tracked": {
+          "buffersBytes": 8322180,
+          "engineTrackedBytes": 117429568,
+          "texturesBytes": 96452608
+        }
+      },
+      {
+        "arm": "shadows",
+        "repetition": 1,
+        "tracked": {
+          "buffersBytes": 8322180,
+          "engineTrackedBytes": 117429568,
+          "texturesBytes": 96452608
+        }
+      },
+      {
+        "arm": "legacy",
+        "repetition": 1,
+        "tracked": {
+          "buffersBytes": 8322180,
+          "engineTrackedBytes": 117429568,
+          "texturesBytes": 96452608
+        }
+      },
+      {
+        "arm": "legacy",
+        "repetition": 2,
+        "tracked": {
+          "buffersBytes": 8322180,
+          "engineTrackedBytes": 117429568,
+          "texturesBytes": 96452608
+        }
+      },
+      {
+        "arm": "shadows",
+        "repetition": 2,
+        "tracked": {
+          "buffersBytes": 8322180,
+          "engineTrackedBytes": 117429568,
+          "texturesBytes": 96452608
+        }
+      },
+      {
+        "arm": "candidate",
+        "repetition": 2,
+        "tracked": {
+          "buffersBytes": 8322180,
+          "engineTrackedBytes": 117429568,
+          "texturesBytes": 96452608
+        }
+      }
+    ],
+    "metrics": [
+      {
+        "arm": "legacy",
+        "cpuMedianOfTrialMedians": 0.214000001549721,
+        "gpuMedianOfTrialMedians": 1.08000004291534,
+        "gpuTrialMedians": [
+          1.00100004673004,
+          1.08000004291534,
+          1.15699994564056
+        ]
+      },
+      {
+        "arm": "shadows",
+        "cpuMedianOfTrialMedians": 0.203999996185303,
+        "gpuMedianOfTrialMedians": 0.980000019073486,
+        "gpuTrialMedians": [
+          0.980000019073486,
+          0.984000027179718,
+          0.958999991416931
+        ]
+      },
+      {
+        "arm": "candidate",
+        "cpuMedianOfTrialMedians": 0.216000005602837,
+        "gpuMedianOfTrialMedians": 1.07700002193451,
+        "gpuTrialMedians": [
+          1.07700002193451,
+          1.15600001811981,
+          1.07000005245209
+        ]
+      }
+    ],
+    "sourceFilesSha256": {
+      "lab.gd": "1aa2a0d6d543ee12f168de11f05ccf8cfa366704706444ddf852646eb98629a0",
+      "lighting_review.gd": "cdcfd1780a10e7b689bf33b09fe48823b2016ab257449ec564b422d7c92104e2"
+    }
+  },
+  "960x640": {
+    "captures": 104,
+    "floorChecks": 43,
+    "motionFrames": 72,
+    "glow": [
+      {
+        "candidate": {
+          "method": "Mean positive sRGB-luma difference against identical shadows-only ROI; image metric, not physical luminance or proof of all light transport.",
+          "pixels": 15776,
+          "positiveMaximum": 0.0699905947208405,
+          "positiveMean": 0.0064963005462447,
+          "roi": "[P: (129, 84), S: (136, 116)]"
+        },
+        "closed": false,
+        "floorLuma": {
+          "candidate-closed": 0.268507463702559,
+          "candidate-open": 0.668352610208591,
+          "contact-legacy-fog-closed": 0.35772375468115,
+          "contact-legacy-fog-open": 0.688093611210585,
+          "legacy-closed": 0.35772375468115,
+          "legacy-open": 0.688093611210585,
+          "shadows-closed": 0.268507463702559,
+          "shadows-open": 0.668195311743021
+        },
+        "originalFogWithMatchedShadows": {
+          "method": "Mean positive sRGB-luma difference against identical shadows-only ROI; image metric, not physical luminance or proof of all light transport.",
+          "pixels": 15776,
+          "positiveMaximum": 0.315770983345807,
+          "positiveMean": 0.0813219610925425,
+          "roi": "[P: (129, 84), S: (136, 116)]"
+        },
+        "scale": "close"
+      },
+      {
+        "candidate": {
+          "method": "Mean positive sRGB-luma difference against identical shadows-only ROI; image metric, not physical luminance or proof of all light transport.",
+          "pixels": 15776,
+          "positiveMaximum": 0.0425552915811539,
+          "positiveMean": 0.00219301691180275,
+          "roi": "[P: (129, 84), S: (136, 116)]"
+        },
+        "closed": true,
+        "floorLuma": {
+          "candidate-closed": 0.268507463702559,
+          "candidate-open": 0.668352610208591,
+          "contact-legacy-fog-closed": 0.35772375468115,
+          "contact-legacy-fog-open": 0.688093611210585,
+          "legacy-closed": 0.35772375468115,
+          "legacy-open": 0.688093611210585,
+          "shadows-closed": 0.268507463702559,
+          "shadows-open": 0.668195311743021
+        },
+        "originalFogWithMatchedShadows": {
+          "method": "Mean positive sRGB-luma difference against identical shadows-only ROI; image metric, not physical luminance or proof of all light transport.",
+          "pixels": 15776,
+          "positiveMaximum": 0.315770983345807,
+          "positiveMean": 0.0810637923792343,
+          "roi": "[P: (129, 84), S: (136, 116)]"
+        },
+        "scale": "close"
+      },
+      {
+        "candidate": {
+          "method": "Mean positive sRGB-luma difference against identical shadows-only ROI; image metric, not physical luminance or proof of all light transport.",
+          "pixels": 572,
+          "positiveMaximum": 0.024347449529171,
+          "positiveMean": 0.0045857339924032,
+          "roi": "[P: (219, 146), S: (26, 22)]"
+        },
+        "closed": false,
+        "floorLuma": {
+          "candidate-closed": 0.28173543688986,
+          "candidate-open": 0.563764633953902,
+          "contact-legacy-fog-closed": 0.376052904154526,
+          "contact-legacy-fog-open": 0.603560451063183,
+          "legacy-closed": 0.376052904154526,
+          "legacy-open": 0.611830083272192,
+          "shadows-closed": 0.28173543688986,
+          "shadows-open": 0.563547901940677
+        },
+        "originalFogWithMatchedShadows": {
+          "method": "Mean positive sRGB-luma difference against identical shadows-only ROI; image metric, not physical luminance or proof of all light transport.",
+          "pixels": 572,
+          "positiveMaximum": 0.222534118746221,
+          "positiveMean": 0.0665088205049063,
+          "roi": "[P: (219, 146), S: (26, 22)]"
+        },
+        "scale": "gameplay"
+      },
+      {
+        "candidate": {
+          "method": "Mean positive sRGB-luma difference against identical shadows-only ROI; image metric, not physical luminance or proof of all light transport.",
+          "pixels": 572,
+          "positiveMaximum": 0.00839372498989105,
+          "positiveMean": 0.00146484154164792,
+          "roi": "[P: (219, 146), S: (26, 22)]"
+        },
+        "closed": true,
+        "floorLuma": {
+          "candidate-closed": 0.28173543688986,
+          "candidate-open": 0.563764633953902,
+          "contact-legacy-fog-closed": 0.376052904154526,
+          "contact-legacy-fog-open": 0.603560451063183,
+          "legacy-closed": 0.376052904154526,
+          "legacy-open": 0.611830083272192,
+          "shadows-closed": 0.28173543688986,
+          "shadows-open": 0.563547901940677
+        },
+        "originalFogWithMatchedShadows": {
+          "method": "Mean positive sRGB-luma difference against identical shadows-only ROI; image metric, not physical luminance or proof of all light transport.",
+          "pixels": 572,
+          "positiveMaximum": 0.205463531528413,
+          "positiveMean": 0.0658695098394932,
+          "roi": "[P: (219, 146), S: (26, 22)]"
+        },
+        "scale": "gameplay"
+      }
+    ],
+    "memorySamples": [
+      {
+        "arm": "legacy",
+        "repetition": 0,
+        "tracked": {
+          "buffersBytes": 8322180,
+          "engineTrackedBytes": 119625024,
+          "texturesBytes": 98910208
+        }
+      },
+      {
+        "arm": "shadows",
+        "repetition": 0,
+        "tracked": {
+          "buffersBytes": 8322180,
+          "engineTrackedBytes": 119625024,
+          "texturesBytes": 98910208
+        }
+      },
+      {
+        "arm": "candidate",
+        "repetition": 0,
+        "tracked": {
+          "buffersBytes": 8322180,
+          "engineTrackedBytes": 119625024,
+          "texturesBytes": 98910208
+        }
+      },
+      {
+        "arm": "candidate",
+        "repetition": 1,
+        "tracked": {
+          "buffersBytes": 8322180,
+          "engineTrackedBytes": 119625024,
+          "texturesBytes": 98910208
+        }
+      },
+      {
+        "arm": "shadows",
+        "repetition": 1,
+        "tracked": {
+          "buffersBytes": 8322180,
+          "engineTrackedBytes": 119625024,
+          "texturesBytes": 98910208
+        }
+      },
+      {
+        "arm": "legacy",
+        "repetition": 1,
+        "tracked": {
+          "buffersBytes": 8322180,
+          "engineTrackedBytes": 119625024,
+          "texturesBytes": 98910208
+        }
+      },
+      {
+        "arm": "legacy",
+        "repetition": 2,
+        "tracked": {
+          "buffersBytes": 8322180,
+          "engineTrackedBytes": 119625024,
+          "texturesBytes": 98910208
+        }
+      },
+      {
+        "arm": "shadows",
+        "repetition": 2,
+        "tracked": {
+          "buffersBytes": 8322180,
+          "engineTrackedBytes": 119625024,
+          "texturesBytes": 98910208
+        }
+      },
+      {
+        "arm": "candidate",
+        "repetition": 2,
+        "tracked": {
+          "buffersBytes": 8322180,
+          "engineTrackedBytes": 119625024,
+          "texturesBytes": 98910208
+        }
+      }
+    ],
+    "metrics": [
+      {
+        "arm": "legacy",
+        "cpuMedianOfTrialMedians": 0.208000004291534,
+        "gpuMedianOfTrialMedians": 1.22099995613098,
+        "gpuTrialMedians": [
+          1.14400005340576,
+          1.22099995613098,
+          1.36300003528595
+        ]
+      },
+      {
+        "arm": "shadows",
+        "cpuMedianOfTrialMedians": 0.20100000500679,
+        "gpuMedianOfTrialMedians": 1.17200005054474,
+        "gpuTrialMedians": [
+          1.17200005054474,
+          1.17999994754791,
+          1.16199994087219
+        ]
+      },
+      {
+        "arm": "candidate",
+        "cpuMedianOfTrialMedians": 0.207000002264977,
+        "gpuMedianOfTrialMedians": 1.27600002288818,
+        "gpuTrialMedians": [
+          1.25,
+          1.27600002288818,
+          1.32400000095367
+        ]
+      }
+    ],
+    "sourceFilesSha256": {
+      "lab.gd": "1aa2a0d6d543ee12f168de11f05ccf8cfa366704706444ddf852646eb98629a0",
+      "lighting_review.gd": "cdcfd1780a10e7b689bf33b09fe48823b2016ab257449ec564b422d7c92104e2"
+    }
+  }
+}
