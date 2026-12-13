@@ -1,0 +1,13 @@
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+Vulkan 1.4.351 - Forward+ - Using Device #0: NVIDIA - NVIDIA GeForce RTX 4070
+
+IMPORTED small-deciduous-1.glb  1737 vertices  1228 triangles
+IMPORTED small-deciduous-42.glb  1732 vertices  1228 triangles
+IMPORTED small-deciduous-12.glb  1738 vertices  1228 triangles
+IMPORTED fieldstone-1.glb  203 vertices  112 triangles
+IMPORTED fieldstone-42.glb  194 vertices  112 triangles
+IMPORTED fieldstone-12.glb  202 vertices  112 triangles
+IMPORTED leafy-1.glb  684 vertices  480 triangles
+IMPORTED leafy-42.glb  676 vertices  480 triangles
+IMPORTED leafy-12.glb  678 vertices  480 triangles
+PROP_GALLERY {"engine":"4.7.2-stable (official)","imported":9,"passed":true,"rendered":true,"renderer":"forward_plus","sharedMaterials":7}
