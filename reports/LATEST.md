@@ -1,3 +1,9 @@
+# In-game graphics memory is measurable
+
+2026-12-13. Added an optional per-world graphics readout under Settings → Graphics & interface: current/peak tracked total plus textures/buffers, MiB, once per second while visible. Label states Godot estimate/external LLM excluded; it is not exact device/process VRAM or free model headroom. Two native resolution/settings/real-texture allocation-and-release checks, 989 core checks and 867 aggregate assertions pass; build has zero warnings/errors. [Feature and evidence](2026-12-13-graphics-memory-stat.md). No model/backend or renderer switch, owner-config overwrite or release bump. Vivi/Asse work below remains separate.
+
+---
+
 # Vivi approves isolated HD2D direction; finish remains revise
 
 2026-12-13. Real opaque depth/pixel/window/shadow direction passes scoped review; haze, suspected base/trim issues, invalid actor test intersections and missing native gameplay-size framing prevent promotion. No lighting follow-up, renderer migration, merge or version bump. [Verdict and archived evidence](2026-12-13-hd2d-light-lab-verdict.md).

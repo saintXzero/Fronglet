@@ -1,0 +1,58 @@
+{
+  "date": "2026-12-13",
+  "implementationCommit": "9e8a5c28898c70e3557db35e122bfe915691f2c8",
+  "testCommit": "c175dcc46cdfc847e83fea40f931d39a4f023a10",
+  "reviewIntakeCommit": "26a36c74ab6756e690dc590a1f3a7faf1e61bd01",
+  "coreChecks": 989,
+  "aggregateAssertions": 867,
+  "buildWarnings": 0,
+  "buildErrors": 0,
+  "nativeReadings": {
+    "1440x900": {
+      "Renderer": "gl_compatibility",
+      "Baseline": {
+        "Available": true,
+        "TotalBytes": 36103514,
+        "TextureBytes": 28778770,
+        "BufferBytes": 7324744,
+        "Renderer": "gl_compatibility"
+      },
+      "Released": {
+        "Available": true,
+        "TotalBytes": 36103514,
+        "TextureBytes": 28778770,
+        "BufferBytes": 7324744,
+        "Renderer": "gl_compatibility"
+      },
+      "Peak": 42828250,
+      "SettingsRoundTrip": true,
+      "HiddenDoesNotSample": true,
+      "ActualTextureAllocationBytes": 4194304,
+      "Source": "Godot engine rendering counters; not device-wide or process residency; external LLM not included"
+    },
+    "960x640": {
+      "Renderer": "gl_compatibility",
+      "Baseline": {
+        "Available": true,
+        "TotalBytes": 30473880,
+        "TextureBytes": 23281520,
+        "BufferBytes": 7192360,
+        "Renderer": "gl_compatibility"
+      },
+      "Released": {
+        "Available": true,
+        "TotalBytes": 30473880,
+        "TextureBytes": 23281520,
+        "BufferBytes": 7192360,
+        "Renderer": "gl_compatibility"
+      },
+      "Peak": 36066284,
+      "SettingsRoundTrip": true,
+      "HiddenDoesNotSample": true,
+      "ActualTextureAllocationBytes": 4194304,
+      "Source": "Godot engine rendering counters; not device-wide or process residency; external LLM not included"
+    }
+  },
+  "cleanedTestCheckoutGeneratedSidecars": 0,
+  "scope": "Godot tracked renderer allocations, not device/process residency or free VRAM; external LLM excluded"
+}

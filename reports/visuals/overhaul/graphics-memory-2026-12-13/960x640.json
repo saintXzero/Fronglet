@@ -1,0 +1,22 @@
+{
+  "Renderer": "gl_compatibility",
+  "Baseline": {
+    "Available": true,
+    "TotalBytes": 30473880,
+    "TextureBytes": 23281520,
+    "BufferBytes": 7192360,
+    "Renderer": "gl_compatibility"
+  },
+  "Released": {
+    "Available": true,
+    "TotalBytes": 30473880,
+    "TextureBytes": 23281520,
+    "BufferBytes": 7192360,
+    "Renderer": "gl_compatibility"
+  },
+  "Peak": 36066284,
+  "SettingsRoundTrip": true,
+  "HiddenDoesNotSample": true,
+  "ActualTextureAllocationBytes": 4194304,
+  "Source": "Godot engine rendering counters; not device-wide or process residency; external LLM not included"
+}
