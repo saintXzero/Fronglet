@@ -4,7 +4,7 @@ namespace Fronglet.Inference;
 
 public sealed partial class LocalInferenceProvider
 {
-    private static object[] SpeechMessages(DecisionContext c,ModelProfile profile,string prompt,bool retry,bool baseline)
+    private static object[] SpeechMessages(DecisionContext c,ModelProfile profile,string prompt,bool retry,bool baseline,TypedSpeechView? typed=null)
     {
         string instruction=ModelRequestPolicy.SystemInstruction(profile,"Reply complete JSON with speech, leave and to fields.");
         string repair=retry?"\nThe previous reply was invalid. Your name is "+c.Name+". Give a fresh, complete JSON reply in your own words. Frongs have fur, paws and ears, no shell or wings. Do not recite this note or copy another speaker.":"";
@@ -12,6 +12,7 @@ public sealed partial class LocalInferenceProvider
         // Stable owner guidance precedes changing state. History and the latest
         // utterance appear once, rather than also being quoted as prohibitions.
         instruction+="\n"+profile.SocialPrompt+"\nSpeak directly to the others as yourself: use I for yourself and you for the listener. This is dialogue, not narration or analysis of their statement. History names identify different individuals; never copy their words or recite these instructions.";
+        if(typed!=null)return TypedSpeechMessages(c,profile,instruction,prompt,repair,typed);
         var messages=new List<object>{new{role="system",content=instruction+"\n"+prompt}};
         var (speaker,heard)=LatestSpeech(c);
         // Capture supplies delivered, audible history only. Preserve identities:

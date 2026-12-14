@@ -54,17 +54,20 @@ public sealed partial class LocalInferenceProvider
             text+=(text.Length>0?" ":"")+first[(colon+2)..];
         return text;
     }
-    private static string[] EvidenceLines(DecisionContext c)
+    private static string[] EvidenceLines(DecisionContext c,TypedSpeechView? typed=null)
     {
-        var (_,heard)=LatestSpeech(c);
-        var own=c.RecentOwnSpeech.Split(" | ",StringSplitOptions.RemoveEmptyEntries);
+        var heard=typed==null?LatestSpeech(c).Speech:typed.Heard;
+        var own=typed==null?c.RecentOwnSpeech.Split(" | ",StringSplitOptions.RemoveEmptyEntries):typed.Packet.Window.Concat(new[]{typed.Packet.LastOwn}.OfType<TypedSpeechLine>()).Where(l=>l.SpeakerId==c.CreatureId).Select(l=>l.Text).ToArray();
         var result=new List<string>();
         foreach(string raw in c.SocialMemory.Split('\n',StringSplitOptions.RemoveEmptyEntries))
         {
             string line=raw.TrimEnd('\r');int colon=line.IndexOf(": ",StringComparison.Ordinal);
             if(colon<2||line[0]!='m'||!line[1..colon].All(char.IsDigit))continue;
             string value=line[(colon+2)..];
-            if(SimulationWorld.ContainsSpeechCopy(value,heard)||own.Any(s=>SimulationWorld.ContainsSpeechCopy(value,s))||PromptTurnFacts(c).Any(f=>SimulationWorld.ContainsSpeechCopy(value,f.Text))||c.Concern!=null&&SimulationWorld.ContainsSpeechCopy(value,c.Concern.Description))continue;
+            // RetrievedMemory is an opaque existing memory row, not a delivered
+            // message ID (OtherId is not necessarily its speaker). Preserve the
+            // memory copy filter; only the speech inputs to it are typed.
+            if(SimulationWorld.ContainsSpeechCopy(value,heard)||own.Any(s=>SimulationWorld.ContainsSpeechCopy(value,s))||(typed?.Facts??PromptTurnFacts(c)).Any(f=>SimulationWorld.ContainsSpeechCopy(value,f.Text))||c.Concern!=null&&SimulationWorld.ContainsSpeechCopy(value,c.Concern.Description))continue;
             if(c.Nearby!=null&&value.TrimEnd('.').Equals("Observed: "+c.Nearby.Name+" is nearby",StringComparison.OrdinalIgnoreCase))continue;
             if(result.Any(old=>old[(old.IndexOf(": ",StringComparison.Ordinal)+2)..]==value))continue;
             result.Add(line);if(result.Count==3)break;
@@ -78,13 +81,15 @@ public sealed partial class LocalInferenceProvider
     private static string QuoteSpeech(string value)=>"\""+FlattenEvidence(value).Replace("\"","'")+"\"";
     private static readonly Dictionary<string,string> StyleActions=new(StringComparer.OrdinalIgnoreCase){["curious"]="explore new ideas",["reserved"]="keep to familiar interests",["sociable"]="enjoy company",["solitary"]="prefer quiet",["empathetic"]="notice their feelings",["detached"]="be matter-of-fact",["trusting"]="give them the benefit of doubt",["cautious"]="take time to trust",["ambitious"]="look for a next step",["content"]="enjoy simple things",["possessive"]="value your belongings",["generous"]="be willing to share",["easily frightened"]="be wary of danger"};
     private static string BehavioralStyle(string traits)=>string.Join("; ",traits.Split(',',StringSplitOptions.TrimEntries|StringSplitOptions.RemoveEmptyEntries).Where(StyleActions.ContainsKey).Take(2).Select(t=>StyleActions[t]));
-    private static string CompactSpeechPrompt(DecisionContext c,ModelProfile profile,PerceivedFrong[] people,SocialPlan? plan,int evidenceCount,bool includeExtras)
+    private static string CompactSpeechPrompt(DecisionContext c,ModelProfile profile,PerceivedFrong[] people,SocialPlan? plan,int evidenceCount,bool includeExtras,TypedSpeechView? typed=null)
     {
-        var intent=c.SocialIntent;var (_,heard)=LatestSpeech(c);
-        var text=new StringBuilder($"Your name is {c.Name}. You are a {c.Species} Frong, talking with "+string.Join(", ",people.Select(p=>p.Name))+".\n");
-        if(people.Length>1)text.AppendLine("Recipient codes: "+string.Join(", ",people.Select((p,i)=>"p"+i+"="+p.Name))+"; all=everyone.");
+        var intent=c.SocialIntent;var heard=typed==null?LatestSpeech(c).Speech:typed.Heard;
+        string Name(PerceivedFrong p)=>typed?.Alias(p.Id)??p.Name;
+        var text=new StringBuilder($"Your name is {c.Name}. You are a {c.Species} Frong, talking with "+string.Join(", ",people.Select(Name))+".\n");
+        if(typed!=null&&typed.Alias(c.CreatureId)!=c.Name)text.AppendLine("Your conversation label: "+typed.Alias(c.CreatureId)+".");
+        if(people.Length>1)text.AppendLine("Recipient codes: "+string.Join(", ",people.Select((p,i)=>"p"+i+"="+Name(p)))+"; all=everyone.");
         if(c.PreviewMode)text.AppendLine("First meeting; no earlier shared history or world observations.");
-        bool alreadySpoke=(c.ConversationMessage??"").Split(" | ",StringSplitOptions.RemoveEmptyEntries).Any(l=>l.StartsWith(c.Name+": ",StringComparison.Ordinal));
+        bool alreadySpoke=typed?.AlreadySpoke??(c.ConversationMessage??"").Split(" | ",StringSplitOptions.RemoveEmptyEntries).Any(l=>l.StartsWith(c.Name+": ",StringComparison.Ordinal));
         string style=includeExtras&&!alreadySpoke&&!SimulationWorld.IsQuestion(heard)?BehavioralStyle(intent?.Traits??""):"";if(style.Length>0)text.AppendLine("Act naturally: "+style+". These are instructions, not your reply.");
         if(c.TurnState==null&&intent is{Goal.Length:>0}&&!SimulationWorld.IsQuestion(heard))text.AppendLine(intent.Goal.Split(". ",2,StringSplitOptions.None)[0].TrimEnd('.')+".");
         string relationship=RelationshipContext(c);if(relationship.Length>0&&relationship is not("You have heard them speak." or "You have heard them before." or "No earlier conversation heard."))text.AppendLine(relationship);
@@ -96,8 +101,8 @@ public sealed partial class LocalInferenceProvider
         if(c.ActionOutcome.Length>0)text.AppendLine("Actually done: "+c.ActionOutcome);
         if(c.CanGatherFood&&Regex.IsMatch(heard,@"\b(food|hungry|eat|berries)\b",RegexOptions.IgnoreCase|RegexOptions.CultureInvariant))text.AppendLine("You could gather and share food. A promise is not a completed action.");
         if(c.Concern is{} concern)text.AppendLine((concern.Direct?"Observed: ":"Unverified report: ")+FlattenEvidence(concern.Description));
-        foreach(var fact in PromptTurnFacts(c))text.AppendLine((fact.SpeakerId==c.CreatureId?"Earlier you said: ":"They earlier said: ")+QuoteSpeech(fact.Text));
-        var lines=EvidenceLines(c).OrderByDescending(l=>plan?.Memory==EvidenceKey(l)).Take(evidenceCount).ToArray();
+        foreach(var fact in typed?.Facts??PromptTurnFacts(c))text.AppendLine(typed==null?(fact.SpeakerId==c.CreatureId?"Earlier you said: ":"They earlier said: ")+QuoteSpeech(fact.Text):(fact.SpeakerId==c.CreatureId?"Earlier you said: ":typed.Alias(fact.SpeakerId)+" earlier said (self-report): ")+TypedSpeechView.Quote(fact.Text));
+        var lines=EvidenceLines(c,typed).OrderByDescending(l=>plan?.Memory==EvidenceKey(l)).Take(evidenceCount).ToArray();
         foreach(string evidence in lines)text.AppendLine(EvidenceText(evidence));
         if(includeExtras&&lines.Length==0&&intent is{RelevantObservation.Length:>0}&&(heard.Length==0||!SimulationWorld.IsQuestion(heard))&&(c.Concern==null||!SimulationWorld.ContainsSpeechCopy(intent.RelevantObservation,c.Concern.Description)))text.AppendLine(intent.RelevantObservation);
         if(plan!=null&&(plan.Memory=="none"||lines.Any(l=>EvidenceKey(l)==plan.Memory))&&!SimulationWorld.IsQuestion(heard))text.AppendLine("Optional approach: "+(plan.Goal switch{"answer"=>"answer them directly","ask"=>"ask one related question","share"=>"share your own view","clarify"=>"clarify what they meant",_=>"offer appropriate help"})+".");

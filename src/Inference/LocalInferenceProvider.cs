@@ -239,16 +239,17 @@ public sealed partial class LocalInferenceProvider : IInferenceProvider,IInferen
         profile=profile with{MaxOutputTokens=Math.Min(profile.MaxOutputTokens,SpeechLimits.OutputTokens)};
         _requestStages[c.RequestId]="generating";
         var people=(c.GroupMembers??new[]{c.Nearby!}).Where(p=>p!=null&&p.Id!=c.CreatureId).ToArray();string[] recipients=new[]{"all"}.Concat(people.Select((p,i)=>"p"+i)).ToArray();
+        var typed=SelectTypedSpeech(c,people);
         string prompt=LegacyPromptsForEvaluation?"You are "+c.Name+", a "+c.Species+" Frong, speaking to "+c.Nearby!.Name+".\n"+(c.ConversationMessage is {} heard?"Recent audible turns (speaker names label each turn): "+heard+"\nReply to the most recent other speaker. Answer their question before asking one of your own. Do not repeat the greeting or your earlier sentence.\n":"Start a friendly conversation.\n")+
             (c.RecentMemory is {} memory?"Your memory: "+memory+"\n":"")+(c.Awareness.Length==0?"":"What you know: "+c.Awareness+"\n")+c.Personality+"\n"+
             "Recipients: all = whole group; "+string.Join(", ",people.Select((p,i)=>"p"+i+" = "+p.Name))+".\n"+(c.ConversationMode&&c.CanLeaveConversation?"You may leave if uninterested, hungry, tired or afraid: leave true with empty speech. Otherwise leave false.\n":"This exchange is beginning. Give one brief response and set leave false.\n")+
             "Personal relationship and retrieved evidence:\n"+c.SocialMemory+"\nMy recent sentences (do not repeat): "+c.RecentOwnSpeech+"\n"+c.SocialNovelty+"\n"+RenderLegacyPlan(plan,c)+"\n"+profile.SocialPrompt+"\nBody: small furry biped with paws and ears. Base factual claims on supplied evidence; do not invent physical abilities.\n"+$"Hunger {(int)c.Hunger}, energy {(int)c.Energy}. One short natural sentence, no more than 12 words and 100 characters.":SpeechPrompt(V034SpeechForEvaluation?3:2,true);
-        string SpeechPrompt(int count,bool extras)=>V035SpeechForEvaluation?V035SpeechPrompt(c,profile,people,plan,count,extras):V034SpeechForEvaluation?V034SpeechPrompt(c,profile,people,plan,count,extras):PreviousSpeechForEvaluation?PreviousSpeechPrompt(c,profile,people,plan,count,extras):CompactSpeechPrompt(c,profile,people,plan,count,extras);
+        string SpeechPrompt(int count,bool extras)=>V035SpeechForEvaluation?V035SpeechPrompt(c,profile,people,plan,count,extras):V034SpeechForEvaluation?V034SpeechPrompt(c,profile,people,plan,count,extras):PreviousSpeechForEvaluation?PreviousSpeechPrompt(c,profile,people,plan,count,extras):CompactSpeechPrompt(c,profile,people,plan,count,extras,typed);
         int speechLimit=Math.Clamp(c.SpeechCharacterLimit,100,SpeechLimits.OutputTokens*8);
         int initial=profile.EnableThinking||speechLimit>100?profile.MaxOutputTokens:Math.Min(96,profile.MaxOutputTokens);
         object Body(int budget,bool retry)=>new
         {
-            model=profile.ApiModelId,messages=V035SpeechForEvaluation?V035SpeechMessages(c,profile,prompt,retry,false):V034SpeechForEvaluation?V034SpeechMessages(c,profile,prompt,retry,false):SpeechMessages(c,profile,prompt,retry,LegacyPromptsForEvaluation||PreviousSpeechForEvaluation),
+            model=profile.ApiModelId,messages=V035SpeechForEvaluation?V035SpeechMessages(c,profile,prompt,retry,false):V034SpeechForEvaluation?V034SpeechMessages(c,profile,prompt,retry,false):SpeechMessages(c,profile,prompt,retry,LegacyPromptsForEvaluation||PreviousSpeechForEvaluation,typed),
             temperature=retry?0:profile.Temperature,top_p=profile.TopP,presence_penalty=profile.PresencePenalty,max_tokens=budget,stream=false,reasoning_effort=profile.EnableThinking?"low":"none",enable_thinking=profile.EnableThinking,chat_template_kwargs=new{enable_thinking=profile.EnableThinking},
             response_format=new{type="json_schema",json_schema=new{name="frong_speech",strict=true,schema=new{type="object",properties=new{speech=new{type="string",minLength=c.ConversationMode&&c.CanLeaveConversation?0:1,maxLength=speechLimit},leave=new{type="boolean",@enum=c.ConversationMode&&c.CanLeaveConversation?new[]{false,true}:new[]{false}},to=new{type="string",@enum=recipients}},required=new[]{"speech","leave","to"},additionalProperties=false}}}
         };
@@ -260,7 +261,7 @@ public sealed partial class LocalInferenceProvider : IInferenceProvider,IInferen
             // the existing policy to report a context-limited generation allowance.
             int desired=initial+(profile.EnableThinking?profile.ReasoningTokenBudget:0);
             int Estimate()=>ModelRequestPolicy.EstimatePromptTokens(ModelRequestPolicy.PromptText(ModelRequestPolicy.PrepareRequest(profile,Body(initial,true))));
-            for(int count=EvidenceLines(c).Length-1;count>=0&&Estimate()+desired>context;count--)prompt=SpeechPrompt(count,true);
+            for(int count=EvidenceLines(c,typed).Length-1;count>=0&&Estimate()+desired>context;count--)prompt=SpeechPrompt(count,true);
             if(Estimate()+desired>context)prompt=SpeechPrompt(0,false);
         }
         return await RequestStructuredAsync(profile,"speech",initial,Body,content=>
