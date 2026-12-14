@@ -1,0 +1,45 @@
+{
+  "implementation_baseline": "51514f7528098fe98bbc3ca147d64d1606c22f6b",
+  "packages": [
+    {
+      "recipient": "Coda",
+      "bytes": 7572748,
+      "sha256": "b4369d46ba1256347c88e0ecee2f5e2cc1f8edc3279642ccbad25c3f02032b6e",
+      "payload_files": 468,
+      "source_files": 285,
+      "omitted_baseline_report_blobs": 1720,
+      "manifest_and_crc_verified": true,
+      "exact_sparse_git_tree_bootstrap_verified": true,
+      "isolated_test_commit_and_patch_generation_verified": true,
+      "filename": "Fronglet-Sam-to-Coda-hall-diagnostics-2026-12-14.zip"
+    },
+    {
+      "recipient": "Coda2",
+      "bytes": 7573325,
+      "sha256": "6dba391bfbf3b41a740d0f35ba09929e83e490cfa4fb50f39af90ada33ef758a",
+      "payload_files": 468,
+      "source_files": 285,
+      "omitted_baseline_report_blobs": 1720,
+      "manifest_and_crc_verified": true,
+      "exact_sparse_git_tree_bootstrap_verified": true,
+      "isolated_test_commit_and_patch_generation_verified": true,
+      "filename": "Fronglet-Sam-to-Coda2-typed-speech-2026-12-14.zip"
+    },
+    {
+      "recipient": "Asse",
+      "bytes": 8083455,
+      "sha256": "87ae47a2c61637cea433f63badcfea8e9a64a3a733120f5eb62e21aadcc2da22",
+      "payload_files": 510,
+      "source_files": 293,
+      "omitted_baseline_report_blobs": 1712,
+      "manifest_and_crc_verified": true,
+      "exact_sparse_git_tree_bootstrap_verified": true,
+      "isolated_test_commit_and_patch_generation_verified": true,
+      "filename": "Fronglet-Sam-to-Asse-all-current-props-2026-12-14.zip"
+    }
+  ],
+  "protected_config_bytes_unchanged": true,
+  "remote_writes": false,
+  "game_or_model_runtime_tests_run": false,
+  "qa_scope": "Archive/source/Git workflow only; no implementation or game-performance claim."
+}

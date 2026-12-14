@@ -1,0 +1,30 @@
+{
+  "baseline": "1d6b8ed92d45f4f5b8b3b8200eaec8ab824682f3",
+  "files": [
+    {
+      "path": "01-backlog-audit.md",
+      "bytes": 12746,
+      "sha256": "664e08984ee1fd3cfe3c5b77aa598927e6eb76dbba461cdd63440d2879350449"
+    },
+    {
+      "path": "02-priority-plan.md",
+      "bytes": 9329,
+      "sha256": "a39e43209a9faf57c1b41494bf8b5f229c92903dbe189d1c64e7e653dd0e148a"
+    },
+    {
+      "path": "03-light-work-candidates.md",
+      "bytes": 15262,
+      "sha256": "105a1a6712f5de40da4625aaf6e30f8e3a81cc363354b4695b246193b951b1da"
+    },
+    {
+      "path": "04-cross-agent-dependencies.md",
+      "bytes": 8757,
+      "sha256": "b7a6e275a6317cf86e6b54514063477f55eaa9556acb9ebada872b9d608934db"
+    },
+    {
+      "path": "README.md",
+      "bytes": 3877,
+      "sha256": "3e88793bcceb3b409bb52e9dcf41b92f7c9189b12d7e9d33407796113f659338"
+    }
+  ]
+}

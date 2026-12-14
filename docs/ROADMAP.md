@@ -4,7 +4,7 @@
 
 Use the [v0.03.6 backlog and prop-research audit](../reports/2026-12-14-backlog-and-prop-research-audit.md) for current implementation and acceptance status. Natural dialogue, voluntary shared-hall use, sustainable autonomous town progression, live prop integration and sustained capacity remain open. The independent tree/stone/bush generator and isolated reviewed 3D lighting lab now exist; the game still uses its existing 2D renderer. Egg care/growth, finite hall/house construction and current-setup capacity tools also exist. Older milestone statements below are historical. Direct llama.cpp remains reserved for v0.04.
 
-Current sequence: separate research returns from Rese (backlog) and Rese 2 (all-prop catalogue/procedural HD2D pipeline); review both; only then issue independent lighter Coda/Coda 2 tasks and a staged broader Asse generator assignment. No implementation agents are dispatched by the research briefs.
+Current sequence: both research returns are verified and reconciled. Separate owner-relayed handovers now assign passive hall diagnostics to Coda, a transient GUID-speech routing experiment to Coda 2, and staged all-current P0 prop generation to Asse. [Scope and acceptance](../reports/2026-12-14-research-reconciliation-and-assignments.md). Wait for implementation returns before integration or promotion; no new gameplay or renderer is activated by these briefs.
 
 ## Historical milestone list
 

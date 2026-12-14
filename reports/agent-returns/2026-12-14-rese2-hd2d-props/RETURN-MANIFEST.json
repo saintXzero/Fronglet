@@ -1,0 +1,46 @@
+{
+  "source_archive_sha256": "1b64c18813bbbaafb49da66aff067f1b2daabdc6275588d0e7a5509788ad5933",
+  "input_verification": {
+    "payloads": 118,
+    "git_blobs": 115,
+    "mismatches": 0,
+    "unlisted": 0
+  },
+  "output_files": [
+    {
+      "path": "01-catalogue-notes.md",
+      "bytes": 2655,
+      "sha256": "cbff54313017693bb7fa6bd35e0869348c48a8858ea12e59ff02943c7ce60384"
+    },
+    {
+      "path": "01-needed-props.csv",
+      "bytes": 19970,
+      "sha256": "e04c63b90f49978454f76daa461f261a19e36542ddebab9d679956c139fc0e92"
+    },
+    {
+      "path": "02-techniques-and-evidence.md",
+      "bytes": 6991,
+      "sha256": "0417476bbedaca20651001f77f210e42ed74af42cb28b94af6c4f470638c1b1b"
+    },
+    {
+      "path": "03-original-pipeline-and-contracts.md",
+      "bytes": 13438,
+      "sha256": "0ab8e54cc899f0b42d9562f362c732399bac4beacf67e715ced81ec2c57cc672"
+    },
+    {
+      "path": "04-performance-and-visual-validation.md",
+      "bytes": 12133,
+      "sha256": "bd7df0e40fa9a55ec39bd0f3d58c7ecc7d4151ebfa7c7ef25fcad33f7d56af2b"
+    },
+    {
+      "path": "05-staged-asse-plan.md",
+      "bytes": 4774,
+      "sha256": "ea2e0a1afbe67905e5ba55f28a729df5ec4005ecfaf9b541ffcd63ae9f35ed74"
+    },
+    {
+      "path": "README.md",
+      "bytes": 3208,
+      "sha256": "f27800f43b9246a84cde88e404e3f3be98ece17b8afe9e4f86e8f4b3d9ab8b75"
+    }
+  ]
+}

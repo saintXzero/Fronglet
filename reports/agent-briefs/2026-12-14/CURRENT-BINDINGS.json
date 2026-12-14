@@ -1,0 +1,319 @@
+{
+  "contract": "Sam current-catalogue scope freeze 2026-12-14; not a save-schema or new public API.",
+  "implementation_baseline": "51514f7528098fe98bbc3ca147d64d1606c22f6b",
+  "source_room_blob": "53a3ad8aaa414fee26905e8c05a4d579a71f02bd",
+  "catalogue_counts": {
+    "P0": 34,
+    "P1": 9,
+    "P2": 4
+  },
+  "approved_implementation_tier": "P0 only; shared subkits, not 34 distinct generators.",
+  "woodland_mapping": {
+    "tree": "small-deciduous",
+    "rock": "fieldstone",
+    "bush": "leafy"
+  },
+  "item_ids": [
+    "apple",
+    "berries",
+    "mushroom",
+    "bread",
+    "raw_fish",
+    "cooked_fish",
+    "stew",
+    "timber",
+    "stone",
+    "axe",
+    "knife",
+    "weapon",
+    "fishing_rod"
+  ],
+  "runtime_buildings": {
+    "house": {
+      "footprint_logical_xz": [
+        60,
+        60
+      ],
+      "origin": "BuildingState.Position minus (10,10) in logical X/Y; export uses X/Z.",
+      "furniture": [
+        {
+          "index": 0,
+          "binding": "furniture.bed.house",
+          "source_detail": "bed",
+          "logical_rect_xz": [
+            8.0,
+            8.0,
+            30.0,
+            17.0
+          ],
+          "projected_rise_pixels": 7.0,
+          "source_color_srgb": "#8d704b",
+          "visual_top_center_xz": [
+            23.0,
+            16.5
+          ],
+          "physical_action_approach": null
+        },
+        {
+          "index": 1,
+          "binding": "furniture.chest.house",
+          "source_detail": "crate",
+          "logical_rect_xz": [
+            45.0,
+            43.0,
+            10.0,
+            10.0
+          ],
+          "projected_rise_pixels": 10.0,
+          "source_color_srgb": "#a78050",
+          "visual_top_center_xz": [
+            50.0,
+            48.0
+          ],
+          "physical_action_approach": null
+        }
+      ]
+    },
+    "town_hall": {
+      "footprint_logical_xz": [
+        60,
+        60
+      ],
+      "origin": "BuildingState.Position minus (10,10) in logical X/Y; export uses X/Z.",
+      "furniture": [
+        {
+          "index": 0,
+          "binding": "furniture.bed.hall",
+          "source_detail": "bed0",
+          "logical_rect_xz": [
+            4.0,
+            4.0,
+            25.0,
+            14.0
+          ],
+          "projected_rise_pixels": 5.0,
+          "source_color_srgb": "#9b7952",
+          "visual_top_center_xz": [
+            16.5,
+            11.0
+          ],
+          "physical_action_approach": null
+        },
+        {
+          "index": 1,
+          "binding": "furniture.bed.hall",
+          "source_detail": "bed1",
+          "logical_rect_xz": [
+            4.0,
+            22.0,
+            25.0,
+            14.0
+          ],
+          "projected_rise_pixels": 5.0,
+          "source_color_srgb": "#9b7952",
+          "visual_top_center_xz": [
+            16.5,
+            29.0
+          ],
+          "physical_action_approach": null
+        },
+        {
+          "index": 2,
+          "binding": "furniture.bed.hall",
+          "source_detail": "bed2",
+          "logical_rect_xz": [
+            4.0,
+            40.0,
+            25.0,
+            14.0
+          ],
+          "projected_rise_pixels": 5.0,
+          "source_color_srgb": "#9b7952",
+          "visual_top_center_xz": [
+            16.5,
+            47.0
+          ],
+          "physical_action_approach": null
+        },
+        {
+          "index": 3,
+          "binding": "furniture.crate.hall",
+          "source_detail": "crate",
+          "logical_rect_xz": [
+            37.0,
+            8.0,
+            17.0,
+            14.0
+          ],
+          "projected_rise_pixels": 10.0,
+          "source_color_srgb": "#987049",
+          "visual_top_center_xz": [
+            45.5,
+            15.0
+          ],
+          "physical_action_approach": null
+        },
+        {
+          "index": 4,
+          "binding": "furniture.table.hall",
+          "source_detail": "meal",
+          "logical_rect_xz": [
+            34.0,
+            33.0,
+            20.0,
+            15.0
+          ],
+          "projected_rise_pixels": 8.0,
+          "source_color_srgb": "#bc9760",
+          "visual_top_center_xz": [
+            44.0,
+            40.5
+          ],
+          "physical_action_approach": null
+        }
+      ]
+    },
+    "workshop": {
+      "footprint_logical_xz": [
+        60,
+        60
+      ],
+      "origin": "BuildingState.Position minus (10,10) in logical X/Y; export uses X/Z.",
+      "furniture": [
+        {
+          "index": 0,
+          "binding": "furniture.bench.workshop",
+          "source_detail": "tools",
+          "logical_rect_xz": [
+            7.0,
+            9.0,
+            46.0,
+            13.0
+          ],
+          "projected_rise_pixels": 11.0,
+          "source_color_srgb": "#8d6843",
+          "visual_top_center_xz": [
+            30.0,
+            15.5
+          ],
+          "physical_action_approach": null
+        },
+        {
+          "index": 1,
+          "binding": "furniture.anvil.workshop",
+          "source_detail": "anvil",
+          "logical_rect_xz": [
+            33.0,
+            31.0,
+            12.0,
+            10.0
+          ],
+          "projected_rise_pixels": 8.0,
+          "source_color_srgb": "#626b60",
+          "visual_top_center_xz": [
+            39.0,
+            36.0
+          ],
+          "physical_action_approach": null
+        },
+        {
+          "index": 2,
+          "binding": "furniture.crate.workshop",
+          "source_detail": "crate",
+          "logical_rect_xz": [
+            8.0,
+            42.0,
+            12.0,
+            11.0
+          ],
+          "projected_rise_pixels": 7.0,
+          "source_color_srgb": "#9b794c",
+          "visual_top_center_xz": [
+            14.0,
+            47.5
+          ],
+          "physical_action_approach": null
+        }
+      ]
+    },
+    "restaurant": {
+      "footprint_logical_xz": [
+        60,
+        60
+      ],
+      "origin": "BuildingState.Position minus (10,10) in logical X/Y; export uses X/Z.",
+      "furniture": [
+        {
+          "index": 0,
+          "binding": "furniture.stove.restaurant",
+          "source_detail": "stove",
+          "logical_rect_xz": [
+            7.0,
+            8.0,
+            24.0,
+            13.0
+          ],
+          "projected_rise_pixels": 13.0,
+          "source_color_srgb": "#7e8370",
+          "visual_top_center_xz": [
+            19.0,
+            14.5
+          ],
+          "physical_action_approach": null
+        },
+        {
+          "index": 1,
+          "binding": "furniture.table.restaurant",
+          "source_detail": "meal",
+          "logical_rect_xz": [
+            31.0,
+            35.0,
+            20.0,
+            17.0
+          ],
+          "projected_rise_pixels": 8.0,
+          "source_color_srgb": "#ae8655",
+          "visual_top_center_xz": [
+            41.0,
+            43.5
+          ],
+          "physical_action_approach": null
+        },
+        {
+          "index": 2,
+          "binding": "furniture.crate.restaurant",
+          "source_detail": "crate",
+          "logical_rect_xz": [
+            46.0,
+            9.0,
+            8.0,
+            9.0
+          ],
+          "projected_rise_pixels": 7.0,
+          "source_color_srgb": "#947146",
+          "visual_top_center_xz": [
+            50.0,
+            13.5
+          ],
+          "physical_action_approach": null
+        }
+      ]
+    }
+  },
+  "coordinates": {
+    "plot_size_logical": 20,
+    "export_scale": 0.01,
+    "export_up": "+Y",
+    "export_ground": "X/Z",
+    "house_projection_H": 1.045083728703112,
+    "projected_rise_is_not_physical_Y": true,
+    "lab_floor_offset_is_instance_calibration_not_generator_origin": true
+  },
+  "reserved_legacy_templates": {
+    "house": "Keep v1 unchanged.",
+    "shop": "Legacy cosmetic template, not runtime workshop or a new shop mechanic.",
+    "restaurant": "Keep v1 provisional template unchanged; actual room binding is stove/meal/crate."
+  },
+  "authority": "Simulation owns footprints, capacity, actors, routes, inventory and state. These are visual bindings only.",
+  "physical_action_approach_null_means": "Not established by visual furniture metadata; do not invent a gameplay approach."
+}

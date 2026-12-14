@@ -1,0 +1,29 @@
+# Sam → Coda 2: transient GUID-based speech routing
+
+2026-12-14. Implement the **routing/mechanical** experiment only, with an explicit evaluation opt-in; preserve the current default control. Read IMPLEMENTATION-CONTRACT.md and Rese's `03-light-work-candidates.md` section B. Both research returns are reconciled. This is not another cognition/memory/planner rewrite.
+
+## Goal and ownership
+
+Current Capture has delivered speaker/message GUIDs but flattens them into `Name: Text | ...`; speech helpers parse names/delimiters and assign history roles by display name. Repair that deterministic representation weakness without claiming it explains all semantic failures or adding a model call.
+
+Allowed: `src/Inference/Cognition.cs` (append optional transient data only), `src/Simulation/Simulation.cs::Capture` (speech projection only), `src/Inference/ConversationMessages.cs`, **speech-only** helpers in `TaskPrompts.cs`, `ConversationPreview.cs` (accepted-turn projection), and new `TypedSpeech*.cs` helper/test files in those already appropriate source trees. A narrow `LocalInferenceProvider` partial/init property may select the evaluation route if required. New tests live under `tests`; shared Program registration must be separate.
+
+Do not edit scheduler/admission, action prompts, Coda's files/StateHallEvaluation, SocialMemory/retrieval ranking, ConversationTurnState derivation, saved schemas, output/repair policy, backend, UI or props. If common helpers also feed planning or historic controls, isolate the new speech path instead of changing them globally.
+
+## Implementation
+
+1. Add an immutable optional packet at the end of DecisionContext. Carry message identity, speaker/recipient GUID, literal text, local order and actually observed delivery provenance; copy values, never retain mutable audience lists. Preserve the current latest-other selection and exact questioner/question reference. Project the existing heard window plus already-selected latest addressed record if necessary; no pending/interrupted/unheard/prejoin knowledge or inference of identity from wording. A null packet means explicit legacy fixture fallback; an empty packet means no delivered evidence, not permission to read stale legacy strings.
+2. Preview supplies the same packet from accepted chat turns, using a local packet ordinal where no message ID exists. No invented saved identity or SimulationWorld. Preserve recipient semantics, first-meeting constraints and the existing explicit summaries path.
+3. Typed history roles depend on speaker GUID equaling actor GUID. Stable per-request aliases distinguish duplicate names; keep exact pN→recipient GUID validation. Delimiter-like literal text never splits records. Deduplicate by delivered message ID or packet-scoped ordinal, never equal text from different speakers. Attribute nonself fact renderings to their actual subject/source while keeping the existing fact cap/eligibility and treating statements as self-reports, not authoritative world truth. Keep open addressed question distinct from unrelated latest group speech.
+4. Preserve current history/character/context limits, whole-record eviction, guidance, JSON schema, speech length/token cap and three-sentence goal, Thinking/Planning, sampling and retry policy. Keep legacy strings available for original controls/logs/planner input. No extra inference, judge, regeneration or memory writes.
+5. Add an **internal evaluation-only explicit opt-in, default off** for typed speech routing. The default current builder must retain original serialized behavior; historical V035/V034 controls remain unchanged. Candidate and fresh control both use the current builder, differing only in routing. No new saved setting/UI toggle. Document the concrete test/evaluation switch; do not claim the old state-dialogue runner already provides this A/B.
+
+## Acceptance and return
+
+First implement mechanical transport plus focused tests; Sam owns live semantic promotion. Use real delivered ConversationLine fixtures and loopback HTTP assertions of actual messages, roles, recipient mapping and schema. Cover duplicate self/peer and peer/peer names; literal pipes/colons/quotes; same text from distinct IDs; duplicate message IDs/local ordinals; earlier addressed question versus later unrelated speaker; no addressed latest; third-party facts; late join, pending/interrupted/unheard, departed speaker; preview pair/group; tight context; null versus empty packet; original string fixtures; guidance/Thinking parity; default-off/historic control equality; save/reload delivered window. Never fake TurnState/local hearing to make a case pass.
+
+Verify no new call or repair, one active request/turn and no saved fields. Supply `TYPED-EVALUATION.md` with the exact control/candidate switch and fixture inputs for Sam's fresh matched tests. You may add a small isolated helper/fixture projection, but do not build a broad evaluator or edit Coda's shared runner. If runtime is unavailable, supply executable test registration and mark tests unexecuted.
+
+Sam will later compare fresh canonical versus typed-only at unchanged models/settings, fixed cases and free pair/group conversations, AB/BA order, actual recipient/privacy, semantic relevance/grounding/repetition and total attempts/tokens per accepted response. Historical admissions are not the current control. A mechanical pass does not establish natural dialogue or efficiency. No promotion without that review; a mechanically useful repair can be considered separately with limits explicit.
+
+Return independently reviewable transport/preview and mechanical-test commits plus separate shared registration, exact replay/tree/changed-file evidence and tests/blockers. Do not broaden to attribution-memory redesign if this routing unit fails. Stop after this unit.

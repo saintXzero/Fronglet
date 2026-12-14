@@ -1,3 +1,9 @@
+# Research reconciled; three separate implementation packages
+
+2026-12-14. Both Rese/Rese 2 returns verified and reconciled. [Review, frozen scope and package evidence](2026-12-14-research-reconciliation-and-assignments.md). Coda gets passive hall-opportunity diagnostics; Coda 2 gets a transient GUID-speech routing experiment/mechanical tests; Asse gets staged all-current P0 procedural props and an isolated catalogue proof. Source-derived bindings preserve 13 items, four building kinds and 13 room pieces. Exact source/Git bootstrap and package checks pass; implementation/game/model acceptance awaits returns. Owner settings, v0.03.6, Bionic and current 2D renderer are unchanged; no remote writes or runtime feature activation.
+
+---
+
 # Backlog audited; separate Rese / Rese 2 research packages
 
 2026-12-14. [Fresh source/evidence backlog audit](2026-12-14-backlog-and-prop-research-audit.md) distinguishes unfinished behavior, missing integration, accepted scoped visuals and historical roadmap statements. Separate briefs request [Rese's priority/light-work review](agent-briefs/2026-12-14/rese-backlog.md) and [Rese 2's complete prop catalogue / procedural HD2D pipeline research](agent-briefs/2026-12-14/rese2-hd2d-props.md). Exact selected snapshots and prior evidence accompany each owner-relayed package. Wait for both returns before assigning Coda, Coda 2 and Asse. Documentation/research preparation only: no code/assets, model/save/settings changes, renderer activation, new runtime test or version bump.
