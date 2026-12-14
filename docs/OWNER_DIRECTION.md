@@ -74,3 +74,8 @@ intact. Subsequent visual reviews continue through owner-supplied screenshots.
 ## Procedural prop module — 2026-12-13
 
 After finishing the current visual pass, delegate a separate reusable prop-generation module to the owner's external **Asse (asset)** chat (the owner corrected Powa). Standard editable presets start with stones, bushes and trees. Extend the recipe/design contract for future houses, shops and restaurants with slight interior variation influenced by the builder Frong's validated preferences. Keep generation deterministic and independent of simulation RNG; preserve saved/resolved choices, footprints, functional anchors, capacities and finite resources. Geometry, rendering/lighting and cognition remain separate. The first handover implements the prop module and basic presets in an isolated gallery; broader building art, live model-driven construction and production migration follow separate acceptance. No direct external messaging or local substitute agent.
+
+
+## Camera-aware building visibility — 2026-12-14
+
+Future HD2D houses should have clear doors; roofs disappear smoothly on close inspection, and only camera-facing/near-side obstructing wall bodies hide as the view rotates, leaving short base strips and readable door/window positions. Preserve physical geometry, occupants and shadows/light contracts. This requires a future roof/complete-shell variant, not changes to the current roofless P0 return. See [the planned feature and acceptance](BUILDING_VISIBILITY_PLAN.md). No implementation or production activation is claimed.

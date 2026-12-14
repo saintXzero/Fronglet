@@ -1,3 +1,9 @@
+# Three implementation returns under validation; future building visibility recorded
+
+2026-12-14. Coda, Coda 2 and Asse returns pass archive/declared-hash intake and exact independent Git tree replay. Runtime/mechanical/native acceptance is in progress on isolated review branches; no game promotion yet. The owner's future [camera-aware roofs/walls and clear doors](../docs/BUILDING_VISIBILITY_PLAN.md) are now recorded separately. It does not expand the current roofless prop return or activate a new renderer.
+
+---
+
 # Research reconciled; three separate implementation packages
 
 2026-12-14. Both Rese/Rese 2 returns verified and reconciled. [Review, frozen scope and package evidence](2026-12-14-research-reconciliation-and-assignments.md). Coda gets passive hall-opportunity diagnostics; Coda 2 gets a transient GUID-speech routing experiment/mechanical tests; Asse gets staged all-current P0 procedural props and an isolated catalogue proof. Source-derived bindings preserve 13 items, four building kinds and 13 room pieces. Exact source/Git bootstrap and package checks pass; implementation/game/model acceptance awaits returns. Owner settings, v0.03.6, Bionic and current 2D renderer are unchanged; no remote writes or runtime feature activation.
