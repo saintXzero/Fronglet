@@ -282,10 +282,10 @@ internal static class HallOpportunityReport
             var qs=queued[pair.Item1].Where(q=>q.Offers?.Any(o=>o.Action=="eat_hall"&&o.TargetId==pair.Item2)==true).ToArray();
             var requestEvidence=qs.Select(q=>
             {
-                int index=q.Offers!.ToList().FindIndex(o=>o.Action=="eat_hall"&&o.TargetId==pair.Item2);
+                var offered=q.Offers!;int index=offered.ToList().FindIndex(o=>o.Action=="eat_hall"&&o.TargetId==pair.Item2);
                 var evidence=byRequest[q.RequestId].Where(a=>a.Stage=="action").Select(a=>
                 {
-                    var exposure=Exposure(a,index,q.Offers[index].Label);
+                    var exposure=Exposure(a,index,offered[index].Label);
                     return new{a.Attempt,a.WasDispatched,a.Outcome,labelPresent=exposure.Label,enumPresent=exposure.Enum};
                 }).ToArray();
                 var r=results[q.RequestId].LastOrDefault();

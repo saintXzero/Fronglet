@@ -105,7 +105,7 @@ internal static class TypedSpeechRoutingChecks
 
         var report=Line(Peer,"I prefer berries.",0,Self);var ask=Line(Peer,"Do you remember my favorite food?",1,Self);var thirdReport=Line(Third,report.Text,2,Self);
         var attributed=Fixture([report,ask,thirdReport]);var attribution=await Send(server,http,attributed,true);
-        check(attributed.TurnState?.QuestionId==ask.Id&&attributed.TurnState.Facts.Single().MessageId==report.Id&&attributed.SpeechPacket!.OpenQuestion?.MessageId==ask.Id&&attributed.SpeechPacket.LatestOther?.MessageId==thirdReport.Id,"question and third-party fact derive from real delivered line identities, independently of the latest speaker");
+        check(attributed.TurnState is {} turnState&&turnState.QuestionId==ask.Id&&turnState.Facts.Single().MessageId==report.Id&&attributed.SpeechPacket!.OpenQuestion?.MessageId==ask.Id&&attributed.SpeechPacket.LatestOther?.MessageId==thirdReport.Id,"question and third-party fact derive from real delivered line identities, independently of the latest speaker");
         check(attribution.System.Contains("Moss (p0) earlier said (self-report): \"I prefer berries.\"")&&attribution.Current.Contains("Moss (p1) just said to you \"I prefer berries.\"")&&attribution.Current.Contains("Earlier question from Moss (p0): \"Do you remember my favorite food?\"")&&Count(attribution.All,report.Text)==2&&Count(attribution.All,ask.Text)==1,"fact from questioner and equal text from latest third speaker remain attributed; open question is rendered once");
         var question2=Line(Third,"What is your name?",3,Self);
         var competing=Fixture([report,ask,question2]) with{PlanSocialTurn=true,PlanningKey="typed-check-competing"};
