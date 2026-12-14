@@ -7,6 +7,8 @@ using Fronglet.Audio;
 
 if(args.Length==4&&args[0]=="--state-dialogue-eval"){await StateHallEvaluation.DialogueAsync(args[1],args[2],int.Parse(args[3]));return;}
 if(args.Length==5&&args[0]=="--living-hall-live"){await StateHallEvaluation.HallAsync(args[1],args[2],int.Parse(args[3]),int.Parse(args[4]));return;}
+if((args.Length is 6 or 7)&&args[0]=="--living-hall-live"&&args[5]=="--trace-opportunities"){await StateHallEvaluation.HallAsync(args[1],args[2],int.Parse(args[3]),int.Parse(args[4]),true,args.Length==7?int.Parse(args[6]):65536);return;}
+if(args.Length==1&&args[0]=="--hall-opportunity-checks"){int count=0;await HallOpportunityTraceChecks.RunAsync((ok,label)=>{if(!ok)throw new Exception("FAIL "+label);count++;Console.WriteLine("PASS "+label);});Console.WriteLine("HALL OPPORTUNITY CHECKS PASSED "+count);return;}
 
 if(args.Length==5&&args[0]=="--dialogue-efficiency-free"){await P2ConversationRun.RunAsync(args[1],args[2],"off",true,true,int.Parse(args[3]),args[4],true);return;}
 if(args.Length==3&&args[0]=="--dialogue-efficiency"){await DialogueEfficiencyRun.RunAsync(args[1],args[2]);return;}
@@ -48,6 +50,7 @@ await PersonalPlanChecks.RunAsync(Check);
 PromiseOutcomeChecks.Run(Check);
 EconomyRepairChecks.Run(Check);
 await HallProvisioningChecks.RunAsync(Check);
+await HallOpportunityTraceChecks.RunAsync(Check);
 VocalLanguageChecks.Run(Check);
 FriendVisitChecks.Run(Check);
 await P4Checks.RunAsync(Check);
