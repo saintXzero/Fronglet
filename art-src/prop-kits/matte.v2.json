@@ -1,0 +1,32 @@
+{
+  "schemaVersion": 2,
+  "revision": 1,
+  "materials": [
+    { "id": "pine", "color": "#386449", "roughnessPermille": 860 },
+    { "id": "sage", "color": "#79A256", "roughnessPermille": 860 },
+    { "id": "teal", "color": "#487B78", "roughnessPermille": 860 },
+    { "id": "faded", "color": "#798B71", "roughnessPermille": 860 },
+    { "id": "cream", "color": "#F2E6B9", "roughnessPermille": 860 },
+    { "id": "oat", "color": "#DFBD7D", "roughnessPermille": 860 },
+    { "id": "clay", "color": "#BD5440", "roughnessPermille": 860 },
+    { "id": "wine", "color": "#943E56", "roughnessPermille": 860 },
+    { "id": "berry", "color": "#753C70", "roughnessPermille": 860 },
+    { "id": "crust", "color": "#C7803E", "roughnessPermille": 860 },
+    { "id": "soup", "color": "#D26A37", "roughnessPermille": 860 },
+    { "id": "bark", "color": "#745038", "roughnessPermille": 860 },
+    { "id": "oak", "color": "#987049", "roughnessPermille": 860 },
+    { "id": "endgrain", "color": "#BC9561", "roughnessPermille": 860 },
+    { "id": "board", "color": "#B68D61", "roughnessPermille": 860 },
+    { "id": "honey", "color": "#C9A476", "roughnessPermille": 860 },
+    { "id": "walnut", "color": "#704E36", "roughnessPermille": 860 },
+    { "id": "plaster", "color": "#D0BF9B", "roughnessPermille": 860 },
+    { "id": "foundation", "color": "#827D69", "roughnessPermille": 860 },
+    { "id": "iron", "color": "#485B56", "roughnessPermille": 860 },
+    { "id": "steel", "color": "#A4B5AF", "roughnessPermille": 860 },
+    { "id": "stone", "color": "#838677", "roughnessPermille": 860 },
+    { "id": "ceramic", "color": "#40847A", "roughnessPermille": 860 },
+    { "id": "fish", "color": "#70A5A1", "roughnessPermille": 860 },
+    { "id": "char", "color": "#33423F", "roughnessPermille": 860 },
+    { "id": "brass", "color": "#D4AC62", "roughnessPermille": 860 }
+  ]
+}
