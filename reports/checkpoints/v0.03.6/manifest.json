@@ -1,0 +1,31 @@
+{
+  "display_version": "v0.03.6",
+  "date": "2026-12-14",
+  "primary_tag": "v0.03.6",
+  "implementation_head_before_checkpoint": "41c968f5806d2ea9ec27439bd261b487685749c2",
+  "previous_release_tag": "v0.03.5",
+  "previous_release_commit": "2576ddf927d4240fa61ae9d818d8b06969fcb441",
+  "backend": "Bionic (unchanged)",
+  "playable_renderer": "Godot Compatibility 2D (unchanged)",
+  "companion_checkpoints": [
+    {
+      "tag": "checkpoint/v0.03.6/hd2d-light-finish",
+      "branch": "experiment/hd2d-light-finish",
+      "commit": "e0449dc34be7c120158310510d551ce248e37a0f",
+      "scope": "Isolated opt-in house/tree/lighting lab, approved in bounded scope for owner review; no production renderer migration."
+    },
+    {
+      "tag": "checkpoint/v0.03.6/house-visual-proof",
+      "branch": "review/vivi-occupant-cutaway",
+      "commit": "b8df20ea257ab0bcf68e4862fa1fbdc9e64120f7",
+      "scope": "Historical isolated house/cutaway proof. Rejected cutaway variants remain rejected and disabled."
+    },
+    {
+      "tag": "checkpoint/v0.03.6/asse-prop-source",
+      "branch": "review/asse-prop-module",
+      "commit": "55fcadcf5f54ca6ab0b9aa73c1ef6177e4f0bc17",
+      "scope": "Exact original Asse module replay; the integrated module and follow-up validation are in the primary checkpoint."
+    }
+  ],
+  "scope": "Source checkpoint; no packaged binary or GitHub release is created by this commit."
+}

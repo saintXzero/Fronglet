@@ -1,3 +1,9 @@
+# v0.03.6 — accumulated progress checkpoint
+
+2026-12-14. Versioned source checkpoint, with matching menu/window version and annotated tag. Includes the independent prop module, optional graphics-memory readout and accumulated gameplay/acceptance work. Companion tags preserve the isolated visual proofs without merging or enabling them. Fresh build and native lazy-menu/version check pass; owner configuration remains unchanged. [Checkpoint, evidence and remaining limits](2026-12-14-v0036-progress-checkpoint.md). Bionic remains current; v0.04 is reserved for llama.cpp. No binary package or GitHub release created.
+
+---
+
 # Vivi approves nine generated prop samples
 
 2026-12-13. **APPROVE** for tree, fieldstone and leafy-bush seeds 1/42/12 as isolated gallery artwork. No revision or new assignment requested. [Verdict, exact approval set and archived return](2026-12-13-vivi-prop-module-verdict.md). The module is technically validated and these nine visuals pass the bounded review; live-world/save/physics integration, building meshes, unseen seeds, owner acceptance and town/shared-GPU gates remain separate. Documentation-only intake: no generator/preset change, production activation or version bump.

@@ -12,7 +12,7 @@ A local artificial-life sandbox about small creatures, shared memories, and the 
 
 [Get started](#get-started) · [Explore](#a-world-with-a-memory) · [Player guide](docs/PLAY_GUIDE.md) · [Contribute](CONTRIBUTING.md)
 
-**v0.03.5 maintenance prototype** &nbsp; / &nbsp; Windows &nbsp; / &nbsp; Godot .NET &nbsp; / &nbsp; Local models
+**v0.03.6 maintenance prototype** &nbsp; / &nbsp; Windows &nbsp; / &nbsp; Godot .NET &nbsp; / &nbsp; Local models
 
 </div>
 
@@ -93,11 +93,11 @@ The save menu opens before a world or model context is initialized. Existing wor
 <details>
 <summary><strong>Validation and practical limits</strong></summary>
 
-The current maintenance checks passed **858 core checks**, **29 aggregate suites / 742 assertions**, native Godot integration, and compatibility checks on **90 copied world/backup databases**. Exact-profile pair/group runs checked delivery and owned-instance cleanup.
+Prior subsystem acceptance records **989 core checks**, **36 aggregate suites / 867 assertions**, native Godot checks, and **6,396 procedural-prop assertions**. The v0.03.6 checkpoint also passes a fresh game build and lazy-menu startup. See the release report for exact scope and evidence; the independent prop gallery and HD2D labs are not active gameplay rendering.
 
 Tiny models can still fail readiness when they echo prompt scaffolding; invalid speech is rejected. These checks do not certify dialogue quality, a safe population on every PC, simultaneous GPU predictions, or long-term autonomous town completion. Use the capacity laboratory with your selected models; a Quick sample is not sustained-load evidence.
 
-Read the [release report](reports/2026-12-02-v0032-conversation-lab.md), [known issues](docs/KNOWN_ISSUES.md), and [latest development evidence](reports/LATEST.md).
+Read the [release report](reports/2026-12-14-v0036-progress-checkpoint.md), [known issues](docs/KNOWN_ISSUES.md), and [latest development evidence](reports/LATEST.md).
 
 </details>
 

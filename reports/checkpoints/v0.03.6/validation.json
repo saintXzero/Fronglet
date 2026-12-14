@@ -1,0 +1,30 @@
+{
+  "display_version": "v0.03.6",
+  "date": "2026-12-14",
+  "fresh_checks": {
+    "build": {
+      "exit_code": 0,
+      "warnings": 0,
+      "errors": 0,
+      "evidence": "build.txt"
+    },
+    "native_hub": {
+      "exit_code": 0,
+      "world_loaded": false,
+      "model_initialization": false,
+      "resolution": [
+        1280,
+        800
+      ],
+      "version_label_visually_verified": "v0.03.6",
+      "unexpected_stderr": "",
+      "evidence": "hub-stdout.txt"
+    }
+  },
+  "protected_config_files": 7,
+  "protected_config_bytes_unchanged": true,
+  "preexisting_owner_edit_preserved_uncommitted": "config/world.json",
+  "screenshot_sha256": "f72212f93445467594db37ea3196f57f37fc9981b1339d72513103b1631e9d27",
+  "historical_regressions_rerun_for_metadata_checkpoint": false,
+  "live_inference_or_capacity_benchmark_run_for_checkpoint": false
+}
