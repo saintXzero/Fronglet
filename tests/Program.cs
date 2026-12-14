@@ -5,6 +5,8 @@ using Fronglet.Simulation;
 using Fronglet.Persistence;
 using Fronglet.Audio;
 
+if(args.Length==1&&args[0]=="--typed-speech-checks"){int count=0;await TypedSpeechRoutingChecks.RunAsync((ok,label)=>{if(!ok)throw new Exception("FAIL "+label);count++;Console.WriteLine("PASS "+label);});Console.WriteLine("TYPED SPEECH CHECKS PASSED "+count);return;}
+
 if(args.Length==4&&args[0]=="--state-dialogue-eval"){await StateHallEvaluation.DialogueAsync(args[1],args[2],int.Parse(args[3]));return;}
 if(args.Length==5&&args[0]=="--living-hall-live"){await StateHallEvaluation.HallAsync(args[1],args[2],int.Parse(args[3]),int.Parse(args[4]));return;}
 if((args.Length is 6 or 7)&&args[0]=="--living-hall-live"&&args[5]=="--trace-opportunities"){await StateHallEvaluation.HallAsync(args[1],args[2],int.Parse(args[3]),int.Parse(args[4]),true,args.Length==7?int.Parse(args[6]):65536);return;}
@@ -45,6 +47,7 @@ int checks = 0;
 void Check(bool condition, string label) { if (!condition) throw new Exception("FAIL " + label); checks++; Console.WriteLine("PASS " + label); }
 await DialogueEfficiencyChecks.RunAsync(Check);
 await ConversationStateChecks.RunAsync(Check);
+await TypedSpeechRoutingChecks.RunAsync(Check);
 await CreationPreviewChecks.RunAsync(Check);
 await PersonalPlanChecks.RunAsync(Check);
 PromiseOutcomeChecks.Run(Check);
