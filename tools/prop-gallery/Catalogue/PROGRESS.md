@@ -15,3 +15,9 @@ Added shared solid profiles and 13 grounded miniatures. The two fish and the two
 ## C · Fixed rooms and site
 
 Added the five shared building layers, four fixed layouts, two open window lights and cumulative posts, frame and planks. The suite passed 298 checks including all eight hall bed masks, source top centers, shell targets, geometry probes through both apertures and solid trim. A 3 by 3 logical proxy reaches a free edge of every piece in a fixture flood. Physical approaches remain unknown and engine-owned.
+
+## D · Export and native review
+
+Exported 50 GLBs from frozen descriptors. The independent audit matched their binary geometry, registration and reference table. Godot 4.7.2 Forward+ loaded all 50, pooled 51 complete renders and 32 paints and produced 17 views. Verified both calibrated resolutions, all four nearest expansions, aperture rays, shutter response and 14 floor or bed contact cases. Adjusted the guide framing and the lying mannequin for two pillow lengths.
+
+The 298 catalogue checks, 6,396 v1 assertions, 19 unchanged export controls, Debug game build and 989 offline core checks passed. The core suite used a short fixture path for SQLite and a loopback mock server. No game activation or live inference. See README.md for commands and the return ZIP for evidence.

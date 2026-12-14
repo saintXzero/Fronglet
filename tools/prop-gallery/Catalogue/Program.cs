@@ -15,8 +15,14 @@ switch (args)
     case ["map"]:
         Console.WriteLine(Registry.Map());
         break;
+    case ["export",var dest]:
+        Export.Write(library,dest);
+        break;
+    case ["time",var path]:
+        Export.Time(library,path);
+        break;
     default:
-        Console.Error.WriteLine("Use test or map.");
+        Console.Error.WriteLine("Use test, map, export DIRECTORY or time FILE.");
         return 2;
 }
 return 0;

@@ -1,0 +1,16 @@
+config_version=5
+[application]
+config/name="Fronglet P0 | Asse review"
+[display]
+window/size/viewport_width=480
+window/size/viewport_height=300
+window/vsync/vsync_mode=0
+[debug]
+file_logging/enable_file_logging=false
+[rendering]
+renderer/rendering_method="forward_plus"
+renderer/rendering_method.mobile="forward_plus"
+environment/volumetric_fog/volume_size=128
+environment/volumetric_fog/volume_depth=128
+lights_and_shadows/directional_shadow/size=2048
+lights_and_shadows/directional_shadow/16_bits=true
