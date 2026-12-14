@@ -1,0 +1,10 @@
+# Initial primary sources — checked 2026-12-14
+
+These are a small starting bibliography for Rese 2, not Sam's completed research recommendation. Rese should add primary references only where they materially change backlog decisions.
+
+- [Godot procedural geometry](https://docs.godotengine.org/en/stable/tutorials/3d/procedural_geometry/index.html): available mesh-building routes and CPU generation. Compare against Fronglet's neutral mesh library rather than assuming engine APIs must own the generator.
+- [Using ArrayMesh](https://docs.godotengine.org/en/stable/tutorials/3d/procedural_geometry/arraymesh.html): prospective adapter/resource construction reference. Research installed-engine thread/resource constraints separately.
+- [MultiMesh reference](https://docs.godotengine.org/en/stable/classes/class_multimesh.html) and [optimization using MultiMeshes](https://docs.godotengine.org/en/stable/tutorials/performance/using_multimesh.html): instancing benefits and whole-batch visibility tradeoffs. The latter page currently warns it may be outdated relative to 4.8; Fronglet uses 4.7.2, so confirm features before selecting them.
+- [Procedural Modeling of Buildings — ETH publication record](https://www.research-collection.ethz.ch/items/6c6b0884-3dce-408c-af17-48a1e699b588), Müller et al., 2006; [author-hosted paper](https://www.peterwonka.net/Publications/pdfs/2006.SG.Mueller.ProceduralModelingOfBuildings.final.pdf): hierarchical shape-grammar research for shells/detail. Its scale/detail examples are not a Fronglet runtime performance guarantee, and its exterior grammar does not establish safe interior circulation or gameplay sockets.
+
+Investigate plant/rock generation, constraint-based furnishing, pixel-art 3D temporal stability, task/job ownership and resource measurement using additional primary papers/official documentation. Record publication dates, engine/project revisions, license where implementation is inspected, demonstrated limits and transfer assumptions. No third-party implementation is being copied or licensed by this bibliography.

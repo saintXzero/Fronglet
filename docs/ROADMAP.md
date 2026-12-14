@@ -1,8 +1,10 @@
 # Roadmap
 
-## Current status — 2026-12-12
+## Current status — 2026-12-14
 
-Use the [current unfinished-work audit](../reports/2026-12-12-status-and-house-handover.md) for implementation and acceptance status. The milestone list below is historical: egg care/hatching/growth, observation, SQLite v3, current-setup benchmarking and finite autonomous hall/house construction now exist. Natural dialogue, voluntary shared-hall adoption, longer capacity trials and wider autonomous town progression remain open. Shared-source houseV2 now has isolated native2D/GLB validation; visual approval and broader performance gates remain open, and the game stays2D. Direct llama.cpp remains assigned to v0.04.
+Use the [v0.03.6 backlog and prop-research audit](../reports/2026-12-14-backlog-and-prop-research-audit.md) for current implementation and acceptance status. Natural dialogue, voluntary shared-hall use, sustainable autonomous town progression, live prop integration and sustained capacity remain open. The independent tree/stone/bush generator and isolated reviewed 3D lighting lab now exist; the game still uses its existing 2D renderer. Egg care/growth, finite hall/house construction and current-setup capacity tools also exist. Older milestone statements below are historical. Direct llama.cpp remains reserved for v0.04.
+
+Current sequence: separate research returns from Rese (backlog) and Rese 2 (all-prop catalogue/procedural HD2D pipeline); review both; only then issue independent lighter Coda/Coda 2 tasks and a staged broader Asse generator assignment. No implementation agents are dispatched by the research briefs.
 
 ## Historical milestone list
 

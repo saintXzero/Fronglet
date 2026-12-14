@@ -1,3 +1,9 @@
+# Backlog audited; separate Rese / Rese 2 research packages
+
+2026-12-14. [Fresh source/evidence backlog audit](2026-12-14-backlog-and-prop-research-audit.md) distinguishes unfinished behavior, missing integration, accepted scoped visuals and historical roadmap statements. Separate briefs request [Rese's priority/light-work review](agent-briefs/2026-12-14/rese-backlog.md) and [Rese 2's complete prop catalogue / procedural HD2D pipeline research](agent-briefs/2026-12-14/rese2-hd2d-props.md). Exact selected snapshots and prior evidence accompany each owner-relayed package. Wait for both returns before assigning Coda, Coda 2 and Asse. Documentation/research preparation only: no code/assets, model/save/settings changes, renderer activation, new runtime test or version bump.
+
+---
+
 # v0.03.6 — accumulated progress checkpoint
 
 2026-12-14. Versioned source checkpoint, with matching menu/window version and annotated tag. Includes the independent prop module, optional graphics-memory readout and accumulated gameplay/acceptance work. Companion tags preserve the isolated visual proofs without merging or enabling them. Fresh build and native lazy-menu/version check pass; owner configuration remains unchanged. [Checkpoint, evidence and remaining limits](2026-12-14-v0036-progress-checkpoint.md). Bionic remains current; v0.04 is reserved for llama.cpp. No binary package or GitHub release created.
