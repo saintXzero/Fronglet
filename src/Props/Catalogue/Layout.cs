@@ -55,7 +55,6 @@ internal sealed partial class Layout
         };
         Sockets.Add(new(socket,"visual-" + p.Detail,placed ? p.Top : Registry.Local(p.Rect.Width/2d,p.Rise,p.Rect.Depth/2d)));
     }
-    partial void Assembly(Selection request, Binding b);
 }
 
 public sealed partial class Library
@@ -70,12 +69,11 @@ public sealed partial class Library
             var batch = new Solids(spec);
             if (spec.Piece != null) Furniture(batch, spec.Piece, selection.State.Stock);
             else if (b.Family == "item") Item(batch, b.Source);
-            else Architecture(batch, spec, selection);
+            else Architecture(batch, spec);
             parts.Add(batch.Finish(paint));
         }
         value = new(selection,b,Validate.Measure(parts),[.. layout.Sockets],parts.ToImmutable(),null);
     }
-    static partial void Architecture(Solids batch, Spec spec, Selection request);
 }
 
 internal static partial class Validate
@@ -113,5 +111,4 @@ internal static partial class Validate
         }
         supported = true;
     }
-    static partial void Shell(Kit kit, Part p, Bounds bounds);
 }

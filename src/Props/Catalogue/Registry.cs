@@ -31,7 +31,7 @@ public static class Registry
         authority = "visual only", bindings = All, rooms = Rooms, pool = Seeds
     });
     public static Vector3 Local(double x, double rise, double z) => new((float)(x / 100), (float)(rise / H / 100), (float)(z / 100));
-    public static Vector3 BuildingOrigin(Vector2 position) => Space.FromPlot(position.X - 10, position.Y - 10);
+    public static Vector3 BuildingOrigin(Vector2 position) => Local(position.X - 10, 0, position.Y - 10);
     public static readonly ImmutableArray<ulong> Seeds = [1, 42, 12];
     public static readonly ImmutableArray<Room> Rooms = [
         new("house", [

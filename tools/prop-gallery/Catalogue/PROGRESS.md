@@ -11,3 +11,7 @@ Before expansion the existing tests passed 6,396 assertions and all 19 control e
 ## B · Loose items and furniture
 
 Added shared solid profiles and 13 grounded miniatures. The two fish and the two blade variants share shape data within each pair. The 11 furniture bindings use independent role meshes, visual sockets and fixture controls. The 143 checks passed after reducing the berry bunch to three fruits and one leaf to keep the 128-triangle target. Included reversed generation order, palette edits, byte eviction, index, normal, winding and envelope checks.
+
+## C · Fixed rooms and site
+
+Added the five shared building layers, four fixed layouts, two open window lights and cumulative posts, frame and planks. The suite passed 298 checks including all eight hall bed masks, source top centers, shell targets, geometry probes through both apertures and solid trim. A 3 by 3 logical proxy reaches a free edge of every piece in a fixture flood. Physical approaches remain unknown and engine-owned.
