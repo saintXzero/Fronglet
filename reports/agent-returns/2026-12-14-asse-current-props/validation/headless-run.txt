@@ -1,0 +1,3 @@
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+IMPORTED 50   MESHES 51   PAINTS 32   CAPTURES 0   ISSUES 0

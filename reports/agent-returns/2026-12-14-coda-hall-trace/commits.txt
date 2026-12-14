@@ -1,0 +1,9 @@
+d87862ea7b3eef495be8655879c5c50c48636fff 1a02e17d54d5aa86a58696f703b60e1be7cac98f Coda (AI) <coda-ai@fronglet.invalid> Observe hall opportunity gates and finite meal events without changing decisions
+028b3e02e70f4978e9eb49caf278964a72c64466 0480da1add41dcd58253bb80cf137b38a3a7ed57 Coda (AI) <coda-ai@fronglet.invalid> Add opt-in hall funnel evaluator and frozen parity/failure fixtures
+6c2eb20644ddeb60a2dd2d6094d39e73d524d07b b39227ce927feaa65f34b6fe52e00318572a55e5 Coda (AI) <coda-ai@fronglet.invalid> Register hall opportunity checks and opt-in CLI separately
+ src/Simulation/FoodAccountingDiagnostics.cs | 147 +++++++++++++++++++
+ src/Simulation/Settlements.cs               |  78 ++++++++--
+ tests/HallOpportunityTraceChecks.cs         | 214 ++++++++++++++++++++++++++++
+ tests/Program.cs                            |   3 +
+ tests/StateHallEvaluation.cs                | 170 ++++++++++++++++++++--
+ 5 files changed, 585 insertions(+), 27 deletions(-)

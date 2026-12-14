@@ -1,0 +1,303 @@
+{
+  "branch": "task/asse-current-props",
+  "author": "Asse (AI) <asse-ai@fronglet.invalid>",
+  "package": "Fronglet-Sam-to-Asse-all-current-props-2026-12-14.zip",
+  "packetSHA256": "87ae47a2c61637cea433f63badcfea8e9a64a3a733120f5eb62e21aadcc2da22",
+  "verifiedPayloads": 509,
+  "materialized": 293,
+  "missingHistoricalReports": 1712,
+  "baseCommit": "51514f7528098fe98bbc3ca147d64d1606c22f6b",
+  "baseTree": "bc8417f3f76a39625a3b6ce3d701a52eda285774",
+  "finalCommit": "15b875886f5fe8730ac67c654201fbc8554e08ef",
+  "finalTree": "aa26e53fa770b38af2238e5efeec8a8343c33063",
+  "history": [
+    {
+      "commit": "f47869226be58afba6f1459a6b486763de692eb7",
+      "tree": "6feca06720769e4ec924de1d3775bd01df593816",
+      "subject": "A - Register P0 visual bindings and freeze versioned kits alongside v1",
+      "patch": "0001-A-Register-P0-visual-bindings-and-freeze-vers.patch"
+    },
+    {
+      "commit": "6cd5b22a93db0add055dba151877a6c88fdc4932",
+      "tree": "517aed38bb6b268e2769743d2b26ee4b1629f233",
+      "subject": "B - Author grounded item miniatures and reusable furniture roles",
+      "patch": "0002-B-Author-grounded-item-miniatures-and-reusabl.patch"
+    },
+    {
+      "commit": "96f26f38cff333ca48d7343751c6878ef10f67ec",
+      "tree": "bfe40550b7921a37b4325d3119c98dca1fabc3d6",
+      "subject": "C - Assemble calibrated timber rooms, open windows and construction phases",
+      "patch": "0003-C-Assemble-calibrated-timber-rooms-open-windo.patch"
+    },
+    {
+      "commit": "15b875886f5fe8730ac67c654201fbc8554e08ef",
+      "tree": "aa26e53fa770b38af2238e5efeec8a8343c33063",
+      "subject": "D - Export frozen GLBs and verify the complete catalogue in isolated Godot",
+      "patch": "0004-D-Export-frozen-GLBs-and-verify-the-complete-.patch"
+    }
+  ],
+  "bindingReferenceSHA256": "5b133d68c3ddeb1e46c65c002b05646838caed0b10f14d20a294203bacfb96dd",
+  "houseCalibrationSHA256": "d773476d684e64c878250f751016bcf786401412241908e5296c5ff0965c1741",
+  "source": [
+    {
+      "path": "art-src/prop-kits/.gdignore",
+      "sha256": "e73119a1058e83ef52aab2241297d808432cd5493f2559659108b5615049d9fd",
+      "bytes": 29,
+      "gitBlob": "8590b4956423bbe20c5449976b74555ccfc667b4"
+    },
+    {
+      "path": "art-src/prop-kits/current.v2.json",
+      "sha256": "c3e7495ff3068955f0e9493ce53a37edbb7106b4eef34608eac9ef292db595bc",
+      "bytes": 15851,
+      "gitBlob": "a19e2b71d3b22fdbf1f7e4853ae2f0ca5f7e9e98"
+    },
+    {
+      "path": "art-src/prop-kits/matte.v2.json",
+      "sha256": "d45763485287cf4400fde0513121eac20a89e8917b25ac44b989a6eb4b7d881f",
+      "bytes": 1856,
+      "gitBlob": "58de556727370b2e5f06b362c69e3fc34e00e7d6"
+    },
+    {
+      "path": "src/Props/Catalogue/Architecture.cs",
+      "sha256": "288b7cea3c290eb34bdff43c7beee980b33c0114233ff2a171bbd1e79ed1a056",
+      "bytes": 5843,
+      "gitBlob": "683b0ae075b57004a15287dc570ca07fb2c3de28"
+    },
+    {
+      "path": "src/Props/Catalogue/Frozen.cs",
+      "sha256": "ec1f18f54b1b349505f92ac581c7199ddcc40003eee7f290461c5928d969e938",
+      "bytes": 9207,
+      "gitBlob": "116fc443dc135f4df39c4958dbebbe89eddff3d6"
+    },
+    {
+      "path": "src/Props/Catalogue/Furniture.cs",
+      "sha256": "a671030e61c3eee3081756b91f149f98100a803a5439b2acfa21252306714cd6",
+      "bytes": 4645,
+      "gitBlob": "e1b2c56260eb98ff1f9224c85df53eb88b3bb93f"
+    },
+    {
+      "path": "src/Props/Catalogue/Items.cs",
+      "sha256": "ff6bb91c625c2b203007f7da33563cbecd2ea43d1c87f9d9041b321ffb607f58",
+      "bytes": 3375,
+      "gitBlob": "1147847c474f8dcbce2dd0275bba9bc39142f5f2"
+    },
+    {
+      "path": "src/Props/Catalogue/Layout.cs",
+      "sha256": "dfc4918d77b46da3ff87307b3dd2b95c5dc9c24226b3a802bde6f0a410f48e38",
+      "bytes": 5318,
+      "gitBlob": "baef91764bd3cf48b72a931aadfff489d227e37f"
+    },
+    {
+      "path": "src/Props/Catalogue/Library.cs",
+      "sha256": "e4c37e96cd20c06666ca0e32e2c61f27c53295cce5fb0f91437fed0ad3825d87",
+      "bytes": 4082,
+      "gitBlob": "ef2c62753cabd4563411a80907c96923a95e4338"
+    },
+    {
+      "path": "src/Props/Catalogue/Registry.cs",
+      "sha256": "60ed91cf805c0d4a4a89c4c62a3d2a0567d33ef41a597d17343a431239c3d81b",
+      "bytes": 5960,
+      "gitBlob": "a99fea2a04765c87f23449679a9f004e708a1e1c"
+    },
+    {
+      "path": "src/Props/Catalogue/Solids.cs",
+      "sha256": "8ec440a91fcb2f40a8f0834e8c9f823012ba70d1accc04f99d93e3bd57047295",
+      "bytes": 3221,
+      "gitBlob": "687a29b7e16e09e4ee1f0bd14c8a3143dd85a0d7"
+    },
+    {
+      "path": "tools/prop-gallery/Catalogue/Catalogue.csproj",
+      "sha256": "19ae077433f9a30d64c08eba0a7083c6c8ea9135656a59653be62336f3dceed3",
+      "bytes": 391,
+      "gitBlob": "44cc1494b9fb9d19c758de3328f2bcd926b80232"
+    },
+    {
+      "path": "tools/prop-gallery/Catalogue/Export.cs",
+      "sha256": "354be6fa08b80522ddda97f4438901620256c818f6910f8fe4032434da9b9296",
+      "bytes": 6194,
+      "gitBlob": "4a038d13c62335f223d79e85562e03b5943a569b"
+    },
+    {
+      "path": "tools/prop-gallery/Catalogue/KitGlb.cs",
+      "sha256": "ea94c75f62106afa16ff4484a02466bac5ae36f7d49e2b8809e7c579a6e76b68",
+      "bytes": 4809,
+      "gitBlob": "362f9c4a010daa79189c83d33d8060bd686dd895"
+    },
+    {
+      "path": "tools/prop-gallery/Catalogue/PROGRESS.md",
+      "sha256": "b07d0330e3a2ad0af486681dec92b4cb0892bb3e477bd5e1cf57c5e6a254e9e0",
+      "bytes": 2518,
+      "gitBlob": "d31f8dfdb01201bffef0ecbddc1734b57b401398"
+    },
+    {
+      "path": "tools/prop-gallery/Catalogue/Program.cs",
+      "sha256": "e0ff76125af3cae0853fc70e9b86610ba411b7c004b58c18122beadc79262d08",
+      "bytes": 941,
+      "gitBlob": "1d026642ad312d46186d50da5aa41feba8a8fbdd"
+    },
+    {
+      "path": "tools/prop-gallery/Catalogue/README.md",
+      "sha256": "558a138d6e3cd274c5dbcf57e32e7e2625dfcdfc06dfb890e17a8d6e72f4ef0f",
+      "bytes": 4922,
+      "gitBlob": "391aae73b0173dc73de0823c7e197faec9668434"
+    },
+    {
+      "path": "tools/prop-gallery/Catalogue/Review.cs",
+      "sha256": "9a0906a06fdcc7d197832374bf26f7c8eb3500774a847cabbeb1e67b22074cbd",
+      "bytes": 3857,
+      "gitBlob": "31eb6959d5aac5088df6efc8c5879c911ceff7f3"
+    },
+    {
+      "path": "tools/prop-gallery/Catalogue/ReviewParts.cs",
+      "sha256": "f1350f763c227de0a0914a36b47764b385d191fe45766cf6fab6fa431461702d",
+      "bytes": 4058,
+      "gitBlob": "4ee05f4a53b60ec3a7807af8f2be075d70f02996"
+    },
+    {
+      "path": "tools/prop-gallery/Catalogue/ReviewRooms.cs",
+      "sha256": "7ed9fad3c02754d0db1923b100c45af2d4a05dc0fa422272d5b9456744cf24ec",
+      "bytes": 6769,
+      "gitBlob": "476b8e1366bf547a2536c9692925cbecfda89d83"
+    },
+    {
+      "path": "tools/prop-gallery/Catalogue/audit.py",
+      "sha256": "ae0f4efedbaa998951f9193c9f494c8f6138cd698bc8b904de19a5b64c997951",
+      "bytes": 7184,
+      "gitBlob": "24ba5bd1637982b72b3c0cf250139e5e6e582b08"
+    },
+    {
+      "path": "tools/prop-gallery/Catalogue/native/.gdignore",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "bytes": 0,
+      "gitBlob": "e69de29bb2d1d6434b8b29ae775ad8c2e48c5391"
+    },
+    {
+      "path": "tools/prop-gallery/Catalogue/native/catalogue.gd",
+      "sha256": "1d5af872c4e463b3da674afe52ec9295fd0cd529ee8e8b3aa389568fdf4b9002",
+      "bytes": 27946,
+      "gitBlob": "5fbe5acad1b528ae8496311c6adb50f0491a8e2b"
+    },
+    {
+      "path": "tools/prop-gallery/Catalogue/native/project.godot",
+      "sha256": "e17b8292c82e421b4a6d779933d805c88cbbb441a56aaffae75059bfbd90bc6d",
+      "bytes": 504,
+      "gitBlob": "c1a8273430ecd77831eecfb572de0a1e50502906"
+    }
+  ],
+  "controls": [
+    {
+      "path": "assets/props/presets/buildings/house.v1.json",
+      "sha256": "45b549437b27bd125617287d905264f7edf01a5cccf711ec0456142f58ddd7df",
+      "bytes": 1852,
+      "gitBlob": "d6f95c1965e9f033b4916da511bf5e517c5cb871"
+    },
+    {
+      "path": "assets/props/presets/buildings/restaurant.v1.json",
+      "sha256": "285cc6b5d0213e399adfa42a91ce3104cb51cb73a39e460bb8db76c7f272dd62",
+      "bytes": 1832,
+      "gitBlob": "f74a13739e379cf4374444ecf08901aab8df7832"
+    },
+    {
+      "path": "assets/props/presets/buildings/shop.v1.json",
+      "sha256": "9a3fde38e6406db0efd319f58a416398ed2607364addaa7e1f50a233ed11f0db",
+      "bytes": 1825,
+      "gitBlob": "c3bb0753830ba65be0421c879b4079cf704c0993"
+    },
+    {
+      "path": "assets/props/presets/bushes/leafy.v1.json",
+      "sha256": "d7b608a86808872367fd7501ae2403c4d21d52933f841dcf9a69e657f2b18731",
+      "bytes": 770,
+      "gitBlob": "4a071d4bdef11d065c951b1463d1c559cccfa06a"
+    },
+    {
+      "path": "assets/props/presets/stones/fieldstone.v1.json",
+      "sha256": "50eca1f8ea8cec1d40e722031785a6cc72c8636bd9ce8eae530f17869ef74cd1",
+      "bytes": 779,
+      "gitBlob": "6dbcc387d873680169cd94a30e7eeda01f889835"
+    },
+    {
+      "path": "assets/props/presets/trees/small-deciduous.v1.json",
+      "sha256": "1106400b412f0aeecc1d4a82378f9ce11f53e769843df3954062944cd415d618",
+      "bytes": 859,
+      "gitBlob": "c75e032e223c125ebf65e78a74a55497bf494823"
+    },
+    {
+      "path": "src/Props/Contracts.cs",
+      "sha256": "d09d83982a01313ec3dc1d644e772307239b2d995fad2cd1614dcd4cbc4bc809",
+      "bytes": 4877,
+      "gitBlob": "65cabca15607ebcbf40e58103a2e3f7aa87e7662"
+    },
+    {
+      "path": "src/Props/Fronglet.Props.csproj",
+      "sha256": "e61eea9f2e7696584742e854280dc9e16b88456b78c3aa9946d5279368445f48",
+      "bytes": 261,
+      "gitBlob": "61bb3f81fd0f645c89e5485dac29c32d20203ad5"
+    },
+    {
+      "path": "src/Props/Generation.cs",
+      "sha256": "a1414ea238518f2fb15a3f8903b12b2d70317c508b7df72ecc0b7c6d05f1063e",
+      "bytes": 6767,
+      "gitBlob": "f46cbd141fe75e24cafe51db1af7154c96b90c14"
+    },
+    {
+      "path": "src/Props/Geometry.cs",
+      "sha256": "dc29370c0b4e4d99b16617670a46b56c966c1ff125f6e892ce0126242454f3a4",
+      "bytes": 8653,
+      "gitBlob": "cf7ab479933dd475f440f9ed6f48889540d384ce"
+    },
+    {
+      "path": "src/Props/Interiors.cs",
+      "sha256": "d1951bde231d3da73e1430f793e75f3630cc55609e742ab237eeac5959783629",
+      "bytes": 5936,
+      "gitBlob": "587e628e645c407f1846d10186dac8e7095e0541"
+    },
+    {
+      "path": "src/Props/Presets.cs",
+      "sha256": "f784044ecb93b58db7d5a9de7040dcb465fabd0540c06994242ddf6ea84158a7",
+      "bytes": 7188,
+      "gitBlob": "9c524f214c31d6ce3361119e8baecc2b15474bf9"
+    },
+    {
+      "path": "src/Props/Woodland.cs",
+      "sha256": "d36d34193f3c4bec8e91a65860a2919cca47323a4109839d8dc0c3cf92066a8c",
+      "bytes": 12341,
+      "gitBlob": "51fef687e6e59401799303553cd2360e5dadc3a5"
+    },
+    {
+      "path": "tools/prop-gallery/.gdignore",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "bytes": 0,
+      "gitBlob": "e69de29bb2d1d6434b8b29ae775ad8c2e48c5391"
+    },
+    {
+      "path": "tools/prop-gallery/Export/Glb.cs",
+      "sha256": "5c62f2336fe17a2aeed4dc7925e3d2d1aabe036eb26fd472c6828c5e37f259fa",
+      "bytes": 4367,
+      "gitBlob": "1c7991099e2f66cc3c01f8f665e9c2099682bdb1"
+    },
+    {
+      "path": "tools/prop-gallery/Export/Program.cs",
+      "sha256": "3dc72d96c7f82e522953909c513cb8ae5e5d18a746597aa4166b07bd4d7aeb2d",
+      "bytes": 3042,
+      "gitBlob": "4aa489c486b7c795affb37a98b3eb98bb4906132"
+    },
+    {
+      "path": "tools/prop-gallery/Export/PropExport.csproj",
+      "sha256": "135982df233547343a9cf711611dc3ed51cbd68188bcf51e7bce17954c74e2ec",
+      "bytes": 399,
+      "gitBlob": "677c9affdf647319719f17c6155d77009b72c2b1"
+    },
+    {
+      "path": "tools/prop-gallery/Tests/Program.cs",
+      "sha256": "07bd6c0680fdd71e34dbf4d152a40b404123ef2464d95526ed73d2739531d5ab",
+      "bytes": 14022,
+      "gitBlob": "21b18bbae0087e46a6804fe2b358ec033eae4616"
+    },
+    {
+      "path": "tools/prop-gallery/Tests/PropTests.csproj",
+      "sha256": "135982df233547343a9cf711611dc3ed51cbd68188bcf51e7bce17954c74e2ec",
+      "bytes": 399,
+      "gitBlob": "677c9affdf647319719f17c6155d77009b72c2b1"
+    }
+  ]
+}

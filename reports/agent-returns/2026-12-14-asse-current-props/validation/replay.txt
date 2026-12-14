@@ -1,0 +1,12 @@
+Applying: A - Register P0 visual bindings and freeze versioned kits alongside v1
+PASS f47869226be58afba6f1459a6b486763de692eb7 6feca06720769e4ec924de1d3775bd01df593816
+Applying: B - Author grounded item miniatures and reusable furniture roles
+PASS 6cd5b22a93db0add055dba151877a6c88fdc4932 517aed38bb6b268e2769743d2b26ee4b1629f233
+Applying: C - Assemble calibrated timber rooms, open windows and construction phases
+PASS 96f26f38cff333ca48d7343751c6878ef10f67ec bfe40550b7921a37b4325d3119c98dca1fabc3d6
+Applying: D - Export frozen GLBs and verify the complete catalogue in isolated Godot
+PASS 15b875886f5fe8730ac67c654201fbc8554e08ef aa26e53fa770b38af2238e5efeec8a8343c33063
+PASS exact commits and trees, git am --whitespace=error-all, diff --check and both workspaces clean.
+PASS all 101 sample files matched byte for byte after patch replay.
+PASS all 19 v1 control files match the original handback and pre-change export.
+PASS post-test status clean.

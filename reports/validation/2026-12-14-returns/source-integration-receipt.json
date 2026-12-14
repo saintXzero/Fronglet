@@ -1,0 +1,12 @@
+{
+  "main_before": "b60e227b899822e5b0f9ff91e761d862dfa24a84",
+  "main_after": "41780f13d491820510839b386b70e83658dff3dd",
+  "review_head": "61bbcac0e9ad7029165386e520ca0a2f0a5ead45",
+  "integrated_commits": 11,
+  "implementation_matches_tested_review": true,
+  "owner_config_bytes_unchanged": true,
+  "version": "v0.03.6",
+  "typed_speech_default": "off; explicit internal evaluation only",
+  "props": "independent library/export/native gallery; no playable-world renderer adapter",
+  "remote_writes": false
+}

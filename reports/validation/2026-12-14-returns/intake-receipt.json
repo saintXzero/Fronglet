@@ -1,0 +1,35 @@
+{
+  "main_head_before": "3ed956917c36f785675e910062a16c64d079863d",
+  "implementation_baseline": "51514f7528098fe98bbc3ca147d64d1606c22f6b",
+  "packages": [
+    {
+      "agent": "asse",
+      "filename": "Fronglet-Asse-to-Sam-all-current-props-2026-12-14.zip",
+      "bytes": 2536417,
+      "sha256": "098cf801f8b216ff9b8e73e0e0dd4ac81e29b0940fe086f05c273ce4c318e7f1",
+      "files": 213,
+      "manifest_payloads_verified": 212,
+      "crc_ok": true
+    },
+    {
+      "agent": "coda2",
+      "filename": "Fronglet-Coda2-typed-speech-return-2026-12-14.zip",
+      "bytes": 218912,
+      "sha256": "d968187984a3c85ec1162285b23cc2418aa099572a0f395a8954dba50f7cff7c",
+      "files": 21,
+      "manifest_payloads_verified": 13,
+      "crc_ok": true
+    },
+    {
+      "agent": "coda",
+      "filename": "Fronglet-Coda-hall-opportunity-diagnostics-2026-12-14.zip",
+      "bytes": 63256,
+      "sha256": "5b9b6adb327cd057e68eeee5a7586b6982373a1ebf3df5c95b11f9c3f245af2a",
+      "files": 14,
+      "manifest_payloads_verified": 8,
+      "crc_ok": true
+    }
+  ],
+  "protected_config_files": 7,
+  "protected_config_bytes_unchanged": true
+}

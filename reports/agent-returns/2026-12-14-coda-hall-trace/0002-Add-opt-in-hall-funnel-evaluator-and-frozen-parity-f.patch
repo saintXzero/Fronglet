@@ -1,0 +1,454 @@
+From 028b3e02e70f4978e9eb49caf278964a72c64466 Mon Sep 17 00:00:00 2001
+From: "Coda (AI)" <coda-ai@fronglet.invalid>
+Date: Mon, 14 Dec 2026 21:38:07 +0000
+Subject: [PATCH 2/3] Add opt-in hall funnel evaluator and frozen
+ parity/failure fixtures
+
+---
+ tests/HallOpportunityTraceChecks.cs | 214 ++++++++++++++++++++++++++++
+ tests/StateHallEvaluation.cs        | 170 ++++++++++++++++++++--
+ 2 files changed, 371 insertions(+), 13 deletions(-)
+ create mode 100644 tests/HallOpportunityTraceChecks.cs
+
+diff --git a/tests/HallOpportunityTraceChecks.cs b/tests/HallOpportunityTraceChecks.cs
+new file mode 100644
+index 0000000000000000000000000000000000000000..96c46ab737565629a2c8eda5446d22be3edf69e1
+--- /dev/null
++++ b/tests/HallOpportunityTraceChecks.cs
+@@ -0,0 +1,214 @@
++using System.Diagnostics;
++using System.Net;
++using System.Numerics;
++using System.Text;
++using System.Text.Json;
++using System.Text.RegularExpressions;
++using Fronglet.Inference;
++using Fronglet.Simulation;
++
++internal static class HallOpportunityTraceChecks
++{
++    private static SimulationWorld Fixture()=>HallProvisioningChecks.Fixture();
++    private static void At(Frong f,Vector2 point,Vector2 facing)
++    {f.Position=f.PreviousPosition=f.Target=point;f.FacingDirection=facing;f.FaceTarget=null;f.Velocity=Vector2.Zero;f.Route.Clear();f.Action="wait";}
++    private static void Due(SimulationWorld w,Frong? only=null)
++    {foreach(var f in w.Creatures){f.NextDecision=only==null||f==only?w.Time:w.Time+1000;f.NextMeditation=w.Time+1000;f.NextSocialTime=w.Time+1000;}}
++    private static HallOpportunityTrace Enable(SimulationWorld w,int capacity=65536)=>w.HallOpportunityDiagnostics=new(capacity);
++    private static HallOfferObservation Observe(SimulationWorld w,Frong f)
++    {w.GetSettlementOffers(f);return w.HallOpportunityDiagnostics!.Rows.Select(r=>r.Data).OfType<HallOfferObservation>().Last();}
++    private static HallGateObservation Gate(HallOfferObservation c,BuildingState hall)=>c.Halls.Single(h=>h.HallId==hall.Id);
++    private static bool Meal(HallOfferObservation c,Guid hall)=>c.Offers.Any(o=>o.Action=="eat_hall"&&o.TargetId==hall);
++    private static void Pass(SimulationWorld w,CognitionScheduler s)
++    {
++        var trace=w.HallOpportunityDiagnostics;
++        if(trace==null){w.QueueDecisions(s);return;}
++        trace.BeginPass();try{w.SampleHallOpportunityWindow();w.QueueDecisions(s);}finally{trace.EndPass();}
++    }
++    private static void GateChecks(Action<bool,string> check)
++    {
++        var w=Fixture();var hall=w.Buildings.Single();var actor=w.Creatures[1];Enable(w);hall.Stock["apple"]=2;At(actor,hall.Center,Vector2.UnitX);
++        actor.Hunger=35;var c=Observe(w,actor);check(c.Hungry==false&&Gate(c,hall).StockTest==null&&!Meal(c,hall.Id),"Hall trace hunger exactly 35 stops before stock predicate");
++        actor.Hunger=35.01f;c=Observe(w,actor);check(c.Hungry==true&&Gate(c,hall).Visible==true&&Gate(c,hall).Reachable==true&&Gate(c,hall).RetainedRank==1&&Gate(c,hall).StockTest==true&&Meal(c,hall.Id),"Hall trace hunger >35 observes real visible reachable stocked meal offer");
++        actor.Held=true;c=Observe(w,actor);check(c.BlockedBy=="held"&&c.Halls.Count==0&&c.Hungry==null&&!Meal(c,hall.Id),"Hall trace unvisited early gates remain unknown");actor.Held=false;
++        var donor=w.Creatures[0];donor.Hunger=50;donor.FaceTarget=null;donor.FacingDirection=Vector2.Normalize(donor.Position-hall.Center);c=Observe(w,donor);
++        check(Gate(c,hall).Visible==false&&Gate(c,hall).Reachable==null&&Gate(c,hall).StockTest==null&&!Meal(c,hall.Id),"Hall trace invisible hall does not evaluate route or stock");
++        // Remove the destination plot in this isolated, unsaved gate fixture.
++        w.Terrain.Plots.Remove(PlotTerrain.At(hall.Center));c=Observe(w,actor);
++        check(Gate(c,hall).Visible==true&&Gate(c,hall).Reachable==false&&Gate(c,hall).RetainedRank==null&&Gate(c,hall).StockTest==null&&!Meal(c,hall.Id),"Hall trace real route failure is distinct from invisibility");
++
++        w=SettlementFixture.Create(new(){Mode="mock",Seed=4317,InitialPopulation=2,StartingHunger=50,StartingEnergy=100,DayLengthSeconds=3600});
++        w.Props.Clear();w.Buildings.Clear();actor=w.Creatures[0];At(actor,actor.Position,Vector2.UnitY);actor.Hunger=50;Enable(w);
++        // Four nonoverlapping dry footprints in the fixture's wide clearing.
++        foreach(var offset in new[]{new Vector2(0,20),new Vector2(-60,80),new Vector2(0,80),new Vector2(60,80)})
++        {var b=new BuildingState(Guid.NewGuid(),"town_hall",actor.Position+offset-new Vector2(20,20));b.Stock["apple"]=1;w.Buildings.Add(b);}
++        c=Observe(w,actor);var selected=c.Offers.Single(o=>o.Action=="eat_hall");
++        check(c.Halls.Count==4&&c.Halls.All(g=>g.Visible==true&&g.Reachable==true)&&c.Halls.Count(g=>g.RetainedRank==null)==1&&c.Halls.Count(g=>g.StockTest==true)==1&&c.Halls.Single(g=>g.HallId==selected.TargetId).RetainedRank==1,"Hall trace observes top-three exclusion and first-stocked short circuit without ranking again");
++
++        w=Fixture();hall=w.Buildings.Single();actor=w.Creatures[0];At(actor,hall.Center,Vector2.UnitX);hall.Stock["apple"]=1;Enable(w);
++        check(w.StartFoodPlan(actor.Id,w.Creatures[1].Id,hall.Center.X,hall.Center.Y),"Hall trace commitment fixture starts real personal plan");
++        actor.Hunger=84.99f;c=Observe(w,actor);check(c.Commitment=="personal_plan"&&c.Urgent==false&&c.BlockedBy=="commitment"&&Gate(c,hall).StockTest==true&&!Meal(c,hall.Id),"Hall trace observes committed actor meal suppression below 85");
++        actor.Hunger=85;c=Observe(w,actor);check(c.Commitment=="personal_plan"&&c.Urgent==true&&Meal(c,hall.Id),"Hall trace observes urgent commitment override at 85");
++    }
++    private sealed class NeverAdmission:IInferenceProvider,IModelAdmission
++    {
++        public string Label=>"No admission fixture";
++        public int Calls;
++        public bool ModelAvailable(DecisionContext c)=>false;
++        public IDisposable? TryReserveModel(DecisionContext c)=>null;
++        public Task<Decision> DecideReservedAsync(DecisionContext c,CancellationToken t)=>DecideAsync(c,t);
++        public Task<Decision> DecideAsync(DecisionContext c,CancellationToken t){Interlocked.Increment(ref Calls);throw new InvalidOperationException("Blocked provider must not run.");}
++    }
++    private static async Task QueueChecks(Action<bool,string> check)
++    {
++        var w=Fixture();var hall=w.Buildings.Single();hall.Stock["apple"]=2;foreach(var f in w.Creatures){At(f,hall.Center,Vector2.UnitX);f.Hunger=50;}Due(w);
++        var trace=Enable(w);var provider=new NeverAdmission();
++        await using(var scheduler=new CognitionScheduler(provider,1,1,5){DecisionQueued=c=>trace.Queued(w.Time,c)})
++        {
++            Pass(w,scheduler);var queued=trace.Rows.Select(r=>r.Data).OfType<HallQueued>().Single();
++            var captures=trace.Rows.Select(r=>r.Data).OfType<HallOfferObservation>().ToArray();
++            check(captures.Length==3&&captures.All(c=>Meal(c,hall.Id))&&queued.CaptureId!=null&&w.Creatures.Count(f=>f.PendingRequest!=null)==1&&provider.Calls==0,"Hall trace real full queue leaves captured offers without successful admission, never model refusals");
++            Pass(w,scheduler);var samples=trace.Rows.Select(r=>r.Data).OfType<HallActorSample>().Where(s=>s.Pass==2&&s.ActorId==queued.ActorId).ToArray();
++            check(samples.Single().PendingRequest==queued.RequestId&&!trace.Rows.Select(r=>r.Data).OfType<HallOfferObservation>().Any(c=>c.Pass==2&&c.ActorId==queued.ActorId),"Hall trace pending actor has stocked sample but no settlement capture on next queue pass");
++            using var report=JsonDocument.Parse(JsonSerializer.Serialize(HallOpportunityReport.Build(trace.Rows,w.Time)));
++            var funnels=report.RootElement.GetProperty("funnels").EnumerateArray().ToArray();
++            check(funnels.Sum(f=>f.GetProperty("offerQueueUnknownOrRejected").GetInt32())>=2&&funnels.Sum(f=>f.GetProperty("pendingWithoutObservedSettlementCapture").GetInt32())==1,"Hall trace report keeps missing queue admissions and pending/no-capture stages separate");
++        }
++        w=Fixture();trace=Enable(w);var a=w.Creatures[1];provider=new NeverAdmission();
++        await using(var scheduler=new CognitionScheduler(provider,1,2,5){DecisionQueued=c=>trace.Queued(w.Time,c)})
++        {
++            trace.BeginPass();var first=w.Capture(a);check(scheduler.TryEnqueue(first),"Hall trace ambiguity fixture queues one actual request");w.Capture(a);trace.EndPass();
++            var row=trace.Rows.Select(r=>r.Data).OfType<HallQueued>().Single();check(row.CaptureId==null&&row.Correlation=="ambiguous","Hall trace refuses ambiguous same-pass actor/revision join even when duplicate capture follows queue callback");
++        }
++    }
++    private sealed class Transport(string choice,bool fail):HttpMessageHandler
++    {
++        public int Calls;
++        protected override async Task<HttpResponseMessage> SendAsync(HttpRequestMessage request,CancellationToken token)
++        {
++            Interlocked.Increment(ref Calls);if(fail)throw new HttpRequestException("isolated scripted dispatch failure");
++            using var body=JsonDocument.Parse(await request.Content!.ReadAsStringAsync(token));var root=body.RootElement;
++            string action=choice;
++            if(choice=="meal")
++            {
++                string prompt=string.Join("\n",root.GetProperty("messages").EnumerateArray().Select(m=>m.GetProperty("content").GetString()));
++                var match=Regex.Match(prompt,@"(?m)^settle\d+(?=: Eat from the nearby hall's finite food store\r?$)");
++                if(!match.Success)throw new InvalidOperationException("Actual dispatched meal label missing.");action=match.Value;
++            }
++            return new(HttpStatusCode.OK){Content=new StringContent(JsonSerializer.Serialize(new{model=root.GetProperty("model").GetString(),choices=new[]{new{finish_reason="stop",message=new{content=JsonSerializer.Serialize(new{action})}}}}),Encoding.UTF8,"application/json")};
++        }
++    }
++    private static async Task<HallResult> OneAsync(SimulationWorld w,Frong actor,string choice,bool fail=false,bool stale=false)
++    {
++        Due(w,actor);var trace=w.HallOpportunityDiagnostics!;
++        using var transport=new Transport(choice,fail);using var http=new HttpClient(transport);
++        ModelProfile[] profiles=[new(){RegistryId="ground-default",ApiModelId="hall-ground",Endpoint="http://127.0.0.1:9999/v1",ContextLength=4096,MaxOutputTokens=120,RequestTimeoutSeconds=2,ConcurrencyLimit=1,ResponseMode="schema"},new(){RegistryId="sun-default",ApiModelId="hall-sun",Endpoint="http://127.0.0.1:9999/v1",ContextLength=4096,MaxOutputTokens=120,RequestTimeoutSeconds=2,ConcurrencyLimit=1,ResponseMode="schema"}];
++        var provider=new LocalInferenceProvider(profiles,http){EvaluationTrace=a=>trace.Record("http_attempt",a)};
++        await using var scheduler=new CognitionScheduler(provider,2,8,5){DecisionQueued=c=>trace.Queued(w.Time,c)};
++        Pass(w,scheduler);DecisionResult? result=null;var clock=Stopwatch.StartNew();while(!scheduler.TryTake(out result)&&clock.Elapsed.TotalSeconds<5)await Task.Delay(2);
++        if(result==null||result.Context.CreatureId!=actor.Id)throw new InvalidOperationException("Single-actor hall fixture did not produce the expected result.");
++        if(stale)actor.Revision++;
++        bool applied=w.Apply(result);trace.Result(w,result,applied);
++        return trace.Rows.Select(r=>r.Data).OfType<HallResult>().Last();
++    }
++    private static void UntilReleased(SimulationWorld w,Frong actor)
++    {for(int i=0;i<4000&&w.SettlementGoals.Any(g=>g.ActorId==actor.Id);i++)w.Step(.05f);}
++    private static async Task OutcomeChecks(Action<bool,string> check)
++    {
++        var w=Fixture();var hall=w.Buildings.Single();var actor=w.Creatures[1];At(actor,hall.Center,Vector2.UnitX);actor.Hunger=50;hall.Stock["apple"]=1;var trace=Enable(w);
++        var r=await OneAsync(w,actor,"wait",fail:true);check(r.Error=="ConnectionFailed"&&!r.Applied&&trace.Rows.Select(x=>x.Data).OfType<PromptAttempt>().Any(a=>a.RequestId==r.RequestId&&a.WasDispatched&&a.Outcome=="ConnectionFailed"),"Hall trace records actual dispatch failure without attributing a choice");
++        r=await OneAsync(w,actor,"wait");var q=trace.Rows.Select(x=>x.Data).OfType<HallQueued>().Single(q=>q.RequestId==r.RequestId);var attempt=trace.Rows.Select(x=>x.Data).OfType<PromptAttempt>().Single(a=>a.RequestId==r.RequestId);int index=q.Offers!.ToList().FindIndex(o=>o.Action=="eat_hall");
++        check(index>=0&&HallOpportunityReport.Exposure(attempt,index,q.Offers[index].Label)==(true,true)&&attempt.Outcome=="validated"&&r.Action=="wait"&&r.Applied&&r.Selected==null,"Hall trace verifies real prompt label and schema enum, distinguishes valid alternative action from refusal");
++        r=await OneAsync(w,actor,"meal",stale:true);check(r.Selected?.Action=="eat_hall"&&!r.Applied&&r.CognitionOutcome=="stale_actor_revision"&&hall.Stock["apple"]==1,"Hall trace stale applied revision rejects a validated meal choice without debit");
++        using(var report=JsonDocument.Parse(JsonSerializer.Serialize(HallOpportunityReport.Build(trace.Rows,w.Time))))
++        {
++            var f=report.RootElement.GetProperty("funnels").EnumerateArray().Single(f=>f.GetProperty("actorId").GetGuid()==actor.Id);var outcomes=f.GetProperty("resultOutcomes");
++            check(outcomes.GetProperty("request_failed_after_dispatch").GetInt32()==1&&outcomes.GetProperty("validated_alternative_applied").GetInt32()==1&&outcomes.GetProperty("stale_application").GetInt32()==1,"Hall trace report separates failed, alternative and stale outcomes");
++            check(report.RootElement.GetProperty("inputTokens").GetProperty("reportedSubtotal").ValueKind==JsonValueKind.Null,"Hall trace missing token telemetry stays unknown");
++        }
++        // The travelling actor has a real offer and goal; another resident removes
++        // the one portion through the normal transfer API before arrival.
++        w=Fixture();hall=w.Buildings.Single();actor=w.Creatures[0];actor.Hunger=50;actor.FacingDirection=Vector2.Normalize(hall.Center-actor.Position);actor.FaceTarget=null;hall.Stock["apple"]=1;trace=Enable(w);
++        r=await OneAsync(w,actor,"meal");check(r.Applied&&r.Selected?.Action=="eat_hall","Hall trace depleted-arrival fixture starts actual meal goal");
++        check(w.TakeStoredItem(w.Creatures[1].Id,hall.Id,"apple"),"Hall trace competing resident physically withdraws remaining portion");UntilReleased(w,actor);
++        var physical=trace.Rows.Select(x=>x.Data).OfType<HallPhysical>().Where(p=>p.RequestId==r.RequestId).ToArray();
++        check(physical.Any(p=>p.Stage=="travel")&&physical.Any(p=>p.Stage=="arrived")&&physical.Any(p=>p.Stage=="arrived_depleted")&&physical.Any(p=>p.Stage=="goal_released")&&!physical.Any(p=>p.Stage=="hall_meal"),"Hall trace actual travel and depleted arrival are not rejected decisions or meal debits");
++
++        w=Fixture();hall=w.Buildings.Single();var donor=w.Creatures[0];actor=w.Creatures[1];trace=Enable(w);double initial=w.FoodSupplyForDiagnostics();
++        At(donor,w.Foods.Single().Position,Vector2.UnitX);check(w.TakeFood(donor.Id,w.Foods.Single().Id,2),"Hall trace finite donor collects two existing portions");At(donor,hall.Center,Vector2.UnitX);
++        check(w.DepositItem(donor.Id,hall.Id,"mushroom",2),"Hall trace observes real finite hall deposit");At(actor,hall.Center,Vector2.UnitX);actor.Hunger=50;
++        var beneficiary=await OneAsync(w,actor,"meal");UntilReleased(w,actor);donor.Hunger=50;var self=await OneAsync(w,donor,"meal");UntilReleased(w,donor);
++        physical=trace.Rows.Select(x=>x.Data).OfType<HallPhysical>().ToArray();
++        check(beneficiary.Applied&&self.Applied&&physical.Count(p=>p.Stage=="hall_meal"&&p.RequestId==beneficiary.RequestId)==1&&physical.Count(p=>p.Stage=="hall_meal"&&p.RequestId==self.RequestId)==1&&hall.Stock.GetValueOrDefault("mushroom")==0&&Math.Abs(initial+w.FoodProducedForDiagnostics-w.FoodConsumedForDiagnostics-w.FoodSupplyForDiagnostics())<.001,"Hall trace joins two real request-linked meal debits and conserves food");
++        using(var report=JsonDocument.Parse(JsonSerializer.Serialize(HallOpportunityReport.Build(trace.Rows,w.Time))))
++            check(report.RootElement.GetProperty("strictNoncontributorBeneficiaries").EnumerateArray().Select(v=>v.GetGuid()).SequenceEqual(new[]{actor.Id}),"Hall trace excludes contributor's own meal from strict noncontributor beneficiaries");
++        using(var partial=JsonDocument.Parse(JsonSerializer.Serialize(HallOpportunityReport.Build(trace.Rows,w.Time,false))))
++            check(partial.RootElement.GetProperty("strictNoncontributorBeneficiaries").ValueKind==JsonValueKind.Null,"Hall trace incomplete evidence cannot classify beneficiaries");
++    }
++    private sealed class Script(Guid donor,Guid beneficiary):IInferenceProvider
++    {
++        public string Label=>"Frozen hall parity script";public int Calls;
++        public Task<Decision> DecideAsync(DecisionContext c,CancellationToken t)
++        {
++            Interlocked.Increment(ref Calls);string kind=c.CreatureId==donor?"provision_hall":c.CreatureId==beneficiary?"eat_hall":"";
++            int index=c.SettlementOffers?.ToList().FindIndex(o=>o.Action==kind)??-1;
++            return Task.FromResult(new Decision(index<0?"wait":"settle"+index,c.Position,"Frozen hall parity script"));
++        }
++    }
++    private sealed record ParityResult(string Contexts,string Results,string Events,string State,int Calls,int Queued,int Captures,ulong RandomState,long Routes,double Supply,double Consumed,double Produced,int Meals,bool TraceComplete);
++    // World and actor/hall identities from the frozen snapshot are never masked.
++    // New GUIDs from actual domain operations (plan/event IDs) are canonicalized
++    // by first occurrence while preserving all cross-references and other bytes.
++    private static string Canonical(string json,HashSet<string> frozen)
++    {
++        var map=new Dictionary<string,string>(StringComparer.OrdinalIgnoreCase);
++        return Regex.Replace(json,@"(?i)\b[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}\b",m=>
++        {if(frozen.Contains(m.Value))return m.Value;if(!map.TryGetValue(m.Value,out var id))map[m.Value]=id="new-guid-"+map.Count;return id;});
++    }
++    private static async Task<ParityResult> ParityArm(WorldSave frozen,HashSet<string> ids,bool enabled)
++    {
++        var w=WorldSnapshots.Restore(frozen);foreach(var f in w.Creatures){f.NextDecision=w.Time;f.NextMeditation=w.Time+1000;f.NextSocialTime=w.Time+1000;}
++        var trace=enabled?Enable(w):null;var provider=new Script(w.Creatures[0].Id,w.Creatures[1].Id);var contexts=new List<DecisionContext>();var chosen=new List<object>();var passContexts=new List<DecisionContext>();
++        await using(var scheduler=new CognitionScheduler(provider,2,8,5){DecisionQueued=c=>{contexts.Add(c);passContexts.Add(c);trace?.Queued(w.Time,c);}})
++        {
++            for(int i=0;i<1800&&w.SettlementEventCounts.GetValueOrDefault("hall_meal")==0;i++)
++            {
++                passContexts.Clear();Pass(w,scheduler);var results=new Dictionary<Guid,DecisionResult>();var watch=Stopwatch.StartNew();
++                while(results.Count<passContexts.Count&&watch.Elapsed.TotalSeconds<5)
++                {while(scheduler.TryTake(out var result))results.Add(result!.Context.RequestId,result);if(results.Count<passContexts.Count)await Task.Delay(2);}
++                if(results.Count!=passContexts.Count)throw new InvalidOperationException("Frozen parity request did not complete.");
++                // Freeze application order, not provider thread completion order.
++                foreach(var c in passContexts)
++                {
++                    var d=results[c.RequestId];bool applied=w.Apply(d);trace?.Result(w,d,applied);chosen.Add(new{c.CreatureId,c.Revision,action=d.Decision.Action,d.Decision.Target.X,d.Decision.Target.Y,applied,d.Error});
++                }
++                w.Step(.05f);
++            }
++        }
++        string state=Canonical(JsonSerializer.Serialize(WorldSnapshots.Capture(w)),ids);
++        return new(JsonSerializer.Serialize(contexts.Select(c=>new{c.CreatureId,c.Revision,c.SettlementOffers,exploreX=c.ExploreTarget.X,exploreY=c.ExploreTarget.Y,c.Hunger,c.Energy,c.ConversationMode,c.SummaryMode,c.MeditationMode})),JsonSerializer.Serialize(chosen),JsonSerializer.Serialize(w.RecentSettlementEvents),state,provider.Calls,contexts.Count,trace?.Rows.Count(r=>r.Data is HallOfferObservation)??0,w.RandomState,w.WorkRouteSearches,w.FoodSupplyForDiagnostics(),w.FoodConsumedForDiagnostics,w.FoodProducedForDiagnostics,(int)w.SettlementEventCounts.GetValueOrDefault("hall_meal"),trace?.Complete??true);
++    }
++    private static async Task ParityChecks(Action<bool,string> check)
++    {
++        var frozen=WorldSnapshots.Capture(Fixture());var ids=Regex.Matches(JsonSerializer.Serialize(frozen),@"(?i)\b[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}\b").Select(m=>m.Value).ToHashSet(StringComparer.OrdinalIgnoreCase);
++        var off=await ParityArm(frozen,ids,false);var on=await ParityArm(frozen,ids,true);
++        check(off.Meals>0&&on.Meals==off.Meals&&off.Contexts==on.Contexts&&off.Results==on.Results&&off.Events==on.Events,"Hall trace off/on frozen script preserves actual offered/chosen order, targets, apply outcomes and settlement event sequence");
++        check(off.State==on.State&&off.RandomState==on.RandomState&&off.Routes==on.Routes&&off.Supply==on.Supply&&off.Consumed==on.Consumed&&off.Produced==on.Produced,"Hall trace off/on frozen script preserves normalized full save, RNG, route work and food balance");
++        check(off.Calls==off.Queued&&on.Calls==on.Queued&&off.Calls==on.Calls&&off.Captures==0&&on.Captures==on.Queued&&on.TraceComplete,"Hall trace off/on frozen script has no extra Capture/requests and complete trace");
++        check(!on.State.Contains("HallOpportunityDiagnostics",StringComparison.Ordinal)&&WorldSnapshots.Restore(frozen).HallOpportunityDiagnostics==null,"Hall trace is transient and absent from world saves/reload");
++    }
++    private static void BoundsChecks(Action<bool,string> check)
++    {
++        var w=Fixture();var f=w.Creatures[0];f.Held=true;var before=JsonSerializer.Serialize(WorldSnapshots.Capture(w));
++        for(int i=0;i<20;i++)w.GetSettlementOffers(f);long start=GC.GetAllocatedBytesForCurrentThread();for(int i=0;i<1000;i++)w.GetSettlementOffers(f);long off=GC.GetAllocatedBytesForCurrentThread()-start;
++        check(w.HallOpportunityDiagnostics==null&&JsonSerializer.Serialize(WorldSnapshots.Capture(w))==before,"Hall trace disabled path does not allocate diagnostic records or modify held fixture state");
++        var trace=Enable(w,2);start=GC.GetAllocatedBytesForCurrentThread();for(int i=0;i<1000;i++)w.GetSettlementOffers(f);long on=GC.GetAllocatedBytesForCurrentThread()-start;
++        check(off<on&&trace.Rows.Count==2&&trace.Attempted==1000&&trace.Dropped==998&&!trace.Complete&&trace.Rows.Select(r=>r.Sequence).SequenceEqual(new long[]{1,2}),"Hall trace disabled allocation probe and bounded overflow are explicit (not an FPS benchmark)");
++        bool failed=false;try{HallOpportunityReport.WriteRows(trace.Rows,_=>throw new IOException("fixture sink failure"));}catch(IOException){failed=true;}
++        check(failed,"Hall trace sink failure propagates from private writer, not a gameplay fallback");
++        w=Fixture();double total=w.FoodSupplyForDiagnostics();w.Inventory["apple"]=3;var restaurant=new BuildingState(Guid.NewGuid(),"restaurant",w.Buildings.Single().Position);restaurant.Stock["apple"]=3;w.Buildings.Add(restaurant);
++        check(Math.Abs(w.FoodSupplyForDiagnostics()-total-3)<.001,"Hall trace accounting does not double-count nonhall stock already in shared aggregate inventory");
++    }
++    public static async Task RunAsync(Action<bool,string> check)
++    {GateChecks(check);await QueueChecks(check);await OutcomeChecks(check);await ParityChecks(check);BoundsChecks(check);}
++}
+diff --git a/tests/StateHallEvaluation.cs b/tests/StateHallEvaluation.cs
+index 5ea6f95611761aa6581cfdf96baee45fa404780e..138309de97e62507b969ed10a513a9ebf10e6aeb 100644
+--- a/tests/StateHallEvaluation.cs
++++ b/tests/StateHallEvaluation.cs
+@@ -18,8 +18,8 @@ internal static class StateHallEvaluation
+         {
+             await scheduler.DisposeAsync();SafeToRelease=true;
+         }
+-        public LocalInferenceProvider Provider(string run,bool baseline=false,int? seed=null)=>new(Setup.Profiles)
+-        {V035SpeechForEvaluation=baseline,EvaluationSeed=seed,CaptureRejectedSpeechForEvaluation=true,RequireFullAllowance=true,EvaluationTrace=attempt=>Row(new{kind="http_attempt",run,attempt})};
++        public LocalInferenceProvider Provider(string run,bool baseline=false,int? seed=null,Action<PromptAttempt>? attemptTrace=null)=>new(Setup.Profiles)
++        {V035SpeechForEvaluation=baseline,EvaluationSeed=seed,CaptureRejectedSpeechForEvaluation=true,RequireFullAllowance=true,EvaluationTrace=attemptTrace??(attempt=>Row(new{kind="http_attempt",run,attempt}))};
+     }
+     private static async Task PrivateRun(string config,string output,string experiment,TimeSpan limit,Func<RunContext,Task> run)
+     {
+@@ -53,10 +53,11 @@ internal static class StateHallEvaluation
+         }
+         Console.WriteLine("Private evaluation: "+path);
+     }
+-    public static Task HallAsync(string config,string output,int seconds,int simulatedSeconds)
++    public static Task HallAsync(string config,string output,int seconds,int simulatedSeconds,bool traceOpportunities=false,int traceCapacity=65536)
+     {
+         if(seconds is <30 or >300||simulatedSeconds is <15 or >300)throw new ArgumentOutOfRangeException(nameof(seconds),"Use 30–300 wall seconds and 15–300 simulated seconds.");
+-        return PrivateRun(config,output,"living-hall-adoption-v1",TimeSpan.FromMinutes(8),async rc=>
++        if(traceCapacity is <1 or >65536)throw new ArgumentOutOfRangeException(nameof(traceCapacity));
++        return PrivateRun(config,output,traceOpportunities?"living-hall-opportunity-trace-v1":"living-hall-adoption-v1",TimeSpan.FromMinutes(8),async rc=>
+     {
+         var snap=WorldSnapshots.Capture(HallProvisioningChecks.Fixture());
+         var world=WorldSnapshots.Restore(snap with{Settings=rc.Setup.CopyInto(snap.Settings with{Mode="real"})});
+@@ -64,33 +65,70 @@ internal static class StateHallEvaluation
+         double initial=world.FoodSupplyForDiagnostics(),start=world.Time;int offered=0,selected=0,accepted=0,results=0;
+         var hall=world.Buildings.Single(b=>b.Kind=="town_hall");
+         rc.Row(new{kind="staged_fixture",generosityBiased=true,mechanicalFixture="HallProvisioningChecks (separate scripted test)",hall.Id,hall.ConsumedTimber,hall.Stock,initialFood=initial,actors=world.Creatures.Select(f=>new{f.Id,f.Name,f.Species,f.Personality,f.Hunger,f.Energy}),world.Time});
+-        var provider=rc.Provider("hall");await provider.ValidateAsync(rc.Stop);rc.Row(new{kind="effective_backend",models=provider.ObserveBindings()});
+-        var scheduler=rc.Scheduler(provider,c=>{var choices=c.SettlementOffers?.Where(o=>o.Action=="provision_hall").ToArray()??[];offered+=choices.Length;rc.Row(new{kind="decision_queued",c.RequestId,c.CreatureId,c.ModelProfile,provisionOffers=choices,summary=c.SummaryMode,meditation=c.MeditationMode});});
+-        rc.SafeToRelease=false;var clock=Stopwatch.StartNew();double trialWall=0;
++        var trace=traceOpportunities?new HallOpportunityTrace(traceCapacity):null;
++        world.HallOpportunityDiagnostics=trace;
++        var provider=rc.Provider("hall",attemptTrace:trace==null?null:attempt=>trace.Record("http_attempt",attempt));await provider.ValidateAsync(rc.Stop);rc.Row(new{kind="effective_backend",models=provider.ObserveBindings()});
++        var scheduler=rc.Scheduler(provider,c=>
++        {
++            var choices=c.SettlementOffers?.Where(o=>o.Action=="provision_hall").ToArray()??[];offered+=choices.Length;
++            if(trace!=null)trace.Queued(world.Time,c);
++            else rc.Row(new{kind="decision_queued",c.RequestId,c.CreatureId,c.ModelProfile,provisionOffers=choices,summary=c.SummaryMode,meditation=c.MeditationMode});
++        });
++        rc.SafeToRelease=false;var clock=Stopwatch.StartNew();double trialWall=0;string ended="interrupted_or_error";
+         try
+         {
+             while(clock.Elapsed.TotalSeconds<seconds&&world.Time-start<simulatedSeconds)
+             {
+-                rc.Stop.ThrowIfCancellationRequested();world.QueueDecisions(scheduler);
++                rc.Stop.ThrowIfCancellationRequested();
++                if(trace==null)world.QueueDecisions(scheduler);
++                else
++                {
++                    trace.BeginPass();
++                    try{world.SampleHallOpportunityWindow();world.QueueDecisions(scheduler);}
++                    finally{trace.EndPass();}
++                }
+                 while(scheduler.TryTake(out var result))
+                 {
+                     var d=result!;results++;string action=d.Decision.Action;
+                     bool chose=action.StartsWith("settle",StringComparison.Ordinal)&&int.TryParse(action[6..],out int index)&&index>=0&&d.Context.SettlementOffers is{} offers&&index<offers.Count&&offers[index].Action=="provision_hall";
+                     if(chose)selected++;bool applied=world.Apply(d);if(chose&&applied)accepted++;
+-                    rc.Row(new{kind="decision_result",d.Context.RequestId,d.Context.CreatureId,action,chose,applied,d.Error,d.ErrorDetail,d.Timing});
++                    if(trace!=null)trace.Result(world,d,applied);
++                    else rc.Row(new{kind="decision_result",d.Context.RequestId,d.Context.CreatureId,action,chose,applied,d.Error,d.ErrorDetail,d.Timing});
+                 }
+                 world.Step(.05f);await Task.Delay(50,rc.Stop);
+             }
++            ended=clock.Elapsed.TotalSeconds>=seconds&&world.Time-start>=simulatedSeconds?"both_caps":clock.Elapsed.TotalSeconds>=seconds?"wall_cap":"sim_cap";
+         }
+         finally
+         {
+-            trialWall=clock.Elapsed.TotalSeconds;world.CancelCognition();await rc.Drain(scheduler);
+-            while(scheduler.TryTake(out var discarded))rc.Row(new{kind="post_trial_discard",discarded!.Context.RequestId,discarded.Error,discarded.Timing});
+-            var events=world.RecentSettlementEvents;var deposits=events.Where(e=>e.Kind=="hall_food_deposited").ToArray();var meals=events.Where(e=>e.Kind=="hall_meal").ToArray();
++            trialWall=clock.Elapsed.TotalSeconds;world.CancelCognition();
++            bool drained=false;
++            try
++            {
++                await rc.Drain(scheduler);drained=true;
++                while(scheduler.TryTake(out var discarded))
++                {
++                    if(trace!=null)trace.Result(world,discarded!,false,true);
++                    else rc.Row(new{kind="post_trial_discard",discarded!.Context.RequestId,discarded.Error,discarded.Timing});
++                }
++            }
++            finally
++            {
++                if(trace!=null)
++                {
++                    // No evaluation writer runs inside provider/simulation callbacks.
++                    // Failure to write propagates as a failed private run, not a model error.
++                    world.HallOpportunityDiagnostics=null;
++                    var rows=trace.Rows;
++                    HallOpportunityReport.WriteRows(rows,rc.Row);
++                    rc.Row(new{kind="hall_trace_summary",traceComplete=trace.Complete&&drained,trace.Dropped,trace.Attempted,trace.CorrelationTruncated,trace.AttemptTextLimitExceeded,retained=rows.Count,drained,ended,wallCapSeconds=seconds,simCapSeconds=simulatedSeconds,trialWallSeconds=trialWall,simulatedSeconds=world.Time-start,report=HallOpportunityReport.Build(rows,world.Time,trace.Complete&&drained),worldSeed=world.Settings.Seed,modelSeedRequested=(int?)null,finalHallStocks=world.Buildings.Where(b=>b.Kind=="town_hall").Select(b=>new{b.Id,food=b.Stock.Where(kv=>ItemCatalog.IsFood(kv.Key)).ToDictionary(kv=>kv.Key,kv=>kv.Value)}),usage=Usage(provider),note="Observed diagnostic only. Sampled stock-window durations, no refusal, adoption or efficiency inference. Writer/diagnostic overhead not a performance result."});
++                }
++            }
++            var events=trace==null?world.RecentSettlementEvents:trace.Rows.Select(r=>r.Data).OfType<SettlementEvent>().ToArray();var deposits=events.Where(e=>e.Kind=="hall_food_deposited").ToArray();var meals=events.Where(e=>e.Kind=="hall_meal").ToArray();
+             var contributors=deposits.Select(d=>d.ActorId).Distinct().ToHashSet();
+             var beneficiaries=meals.Where(m=>!contributors.Contains(m.ActorId)&&deposits.Any(d=>d.TargetId==m.TargetId&&d.Resource==m.Resource&&d.Time<=m.Time)).Select(m=>m.ActorId).Distinct().ToArray();
+             double final=world.FoodSupplyForDiagnostics(),delta=initial+world.FoodProducedForDiagnostics-world.FoodConsumedForDiagnostics-final;
+-            rc.Row(new{kind="hall_result",trialWallSeconds=trialWall,cleanupInclusiveWallSeconds=clock.Elapsed.TotalSeconds,simulatedSeconds=world.Time-start,offered,selected,accepted,results,events=world.SettlementEventCounts,recentEvents=events,eventBufferComplete=world.SettlementEventCounts.Values.Sum()<=events.Count,plans=world.CaptureHallProvisions(),deposits,meals,beneficiaries,adoption=world.SettlementEventCounts.GetValueOrDefault("hall_provision_completed")>0&&beneficiaries.Length>0,initial,final,consumed=world.FoodConsumedForDiagnostics,produced=world.FoodProducedForDiagnostics,unexplainedFoodDelta=delta,conserved=Math.Abs(delta)<.001,usage=Usage(provider),scheduler.PeakPermits,scheduler.PeakPending});
++            rc.Row(new{kind="hall_result",trialWallSeconds=trialWall,cleanupInclusiveWallSeconds=clock.Elapsed.TotalSeconds,simulatedSeconds=world.Time-start,offered,selected,accepted,results,events=world.SettlementEventCounts,recentEvents=events,eventBufferComplete=world.SettlementEventCounts.Values.Sum()<=events.Count,plans=world.CaptureHallProvisions(),deposits,meals,beneficiaries=trace!=null?null:beneficiaries,adoption=trace==null?(bool?)(world.SettlementEventCounts.GetValueOrDefault("hall_provision_completed")>0&&beneficiaries.Length>0):null,initial,final,consumed=world.FoodConsumedForDiagnostics,produced=world.FoodProducedForDiagnostics,unexplainedFoodDelta=delta,conserved=Math.Abs(delta)<.001,usage=Usage(provider),scheduler.PeakPermits,scheduler.PeakPending});
+             if(Math.Abs(delta)>=.001)throw new InvalidOperationException("Food conservation failed; inspect private evidence.");
+         }
+     });
+@@ -170,3 +208,109 @@ internal static class StateHallEvaluation
+         }
+     }
+ }
++
++// Only the opt-in evaluator reads this report. All joins derive from recorded
++// IDs/booleans, not a second copy of the world's eligibility/scheduler rules.
++internal static class HallOpportunityReport
++{
++    internal static void WriteRows(IReadOnlyList<HallTraceRow> rows,Action<object> write)
++    {foreach(var row in rows)write(new{kind="hall_trace",row.Sequence,stage=row.Kind,row.Data});}
++    internal static (bool? Label,bool? Enum) Exposure(PromptAttempt attempt,int index,string label)
++    {
++        string key="settle"+index;
++        bool? hasLabel=attempt.Prompt==null?null:attempt.Prompt.Split('\n').Any(line=>line.TrimEnd('\r')==key+": "+label);
++        string? schema=attempt.Schema;bool inline=false;
++        if(schema==null&&attempt.Prompt is {} prompt)
++        {
++            const string prefix="Conform exactly to this schema: ";
++            int start=prompt.IndexOf(prefix,StringComparison.Ordinal);
++            if(start>=0){int from=start+prefix.Length,end=prompt.IndexOf('\n',from);schema=(end<0?prompt[from..]:prompt[from..end]).TrimEnd('.','\r');inline=true;}
++        }
++        if(schema==null)return(hasLabel,null);
++        try
++        {
++            using var doc=JsonDocument.Parse(schema);var root=doc.RootElement;
++            if(!inline)root=root.GetProperty("json_schema").GetProperty("schema");
++            return(hasLabel,root.GetProperty("properties").GetProperty("action").GetProperty("enum").EnumerateArray().Any(v=>v.GetString()==key));
++        }
++        catch(Exception e) when(e is JsonException or InvalidOperationException or KeyNotFoundException){return(hasLabel,null);}
++    }
++    private static string GateOutcome(HallOfferObservation c,Guid hall)
++    {
++        if(c.Offers.Any(o=>o.Action=="eat_hall"&&o.TargetId==hall))return "offered";
++        if(c.BlockedBy!=null&&c.BlockedBy!="commitment")return c.BlockedBy;
++        var gate=c.Halls.Find(g=>g.HallId==hall);
++        if(gate==null)return "hall_gate_not_observed";
++        if(gate.Visible==false)return "not_visible";
++        if(gate.Reachable==false)return "not_reachable";
++        if(gate.Visible==true&&gate.Reachable==true&&gate.RetainedRank==null)return "outside_top_three";
++        if(c.Hungry==false)return "hunger_gate";
++        if(gate.StockTest==false)return "no_stock_at_gate";
++        if(gate.StockTest==null)return "stock_not_evaluated";
++        if(c.BlockedBy=="commitment")return "commitment_below_urgent";
++        return "no_final_offer_unknown";
++    }
++    private static object TokenTotals(IEnumerable<long?> values)
++    {
++        var a=values.ToArray();int observed=a.Count(v=>v.HasValue);
++        return new{reportedSubtotal=observed==0?(long?)null:a.Sum(v=>v??0),observed,missing=a.Length-observed};
++    }
++    internal static object Build(IReadOnlyList<HallTraceRow> rows,double endTime,bool complete=true)
++    {
++        var samples=rows.Select(r=>r.Data).OfType<HallActorSample>().ToArray();
++        var captures=rows.Select(r=>r.Data).OfType<HallOfferObservation>().ToLookup(c=>c.ActorId);
++        var queued=rows.Select(r=>r.Data).OfType<HallQueued>().ToLookup(q=>q.ActorId);
++        var attempts=rows.Select(r=>r.Data).OfType<PromptAttempt>().ToArray();var byRequest=attempts.ToLookup(a=>a.RequestId);
++        var results=rows.Select(r=>r.Data).OfType<HallResult>().ToLookup(r=>r.RequestId);
++        var physical=rows.Select(r=>r.Data).OfType<HallPhysical>().ToArray();
++        var ledger=rows.Where(r=>r.Data is SettlementEvent).Select(r=>(r.Sequence,Event:(SettlementEvent)r.Data)).ToArray();
++        var deposits=ledger.Where(r=>r.Event.Kind=="hall_food_deposited").ToArray();var meals=ledger.Where(r=>r.Event.Kind=="hall_meal").ToArray();
++        var contributors=deposits.Select(r=>r.Event.ActorId).OfType<Guid>().Distinct().ToHashSet();
++        var beneficiaries=meals.Where(m=>m.Event.ActorId is {} actor&&!contributors.Contains(actor)&&deposits.Any(d=>d.Sequence<m.Sequence&&d.Event.TargetId==m.Event.TargetId&&d.Event.Resource==m.Event.Resource)).Select(m=>m.Event.ActorId!.Value).Distinct().ToArray();
++        var pairs=samples.Select(s=>(s.ActorId,s.HallId)).Concat(physical.Where(p=>p.ActorId!=null).Select(p=>(p.ActorId!.Value,p.HallId))).Distinct().ToArray();
++        var funnels=pairs.Select(pair=>
++        {
++            var series=samples.Where(s=>s.ActorId==pair.Item1&&s.HallId==pair.Item2).OrderBy(s=>s.Pass).ToArray();
++            var stocked=series.Where(s=>s.Stock>0).ToArray();var passes=stocked.Select(s=>s.Pass).ToHashSet();
++            double duration=0;int windows=0;for(int i=0;i<series.Length;i++)if(series[i].Stock>0)
++            {
++                if(i==0||series[i-1].Stock<=0||series[i-1].Pass+1!=series[i].Pass)windows++;
++                if(i+1<series.Length&&series[i+1].Pass==series[i].Pass+1)duration+=Math.Max(0,series[i+1].Time-series[i].Time);
++                else if(i+1==series.Length&&complete)duration+=Math.Max(0,endTime-series[i].Time);
++            }
++            var cs=captures[pair.Item1].Where(c=>passes.Contains(c.Pass)).ToArray();var observedPasses=cs.Select(c=>c.Pass).ToHashSet();
++            var qs=queued[pair.Item1].Where(q=>q.Offers?.Any(o=>o.Action=="eat_hall"&&o.TargetId==pair.Item2)==true).ToArray();
++            var requestEvidence=qs.Select(q=>
++            {
++                int index=q.Offers!.ToList().FindIndex(o=>o.Action=="eat_hall"&&o.TargetId==pair.Item2);
++                var evidence=byRequest[q.RequestId].Where(a=>a.Stage=="action").Select(a=>
++                {
++                    var exposure=Exposure(a,index,q.Offers[index].Label);
++                    return new{a.Attempt,a.WasDispatched,a.Outcome,labelPresent=exposure.Label,enumPresent=exposure.Enum};
++                }).ToArray();
++                var r=results[q.RequestId].LastOrDefault();
++                bool dispatched=evidence.Any(a=>a.WasDispatched),verified=evidence.Any(a=>a.WasDispatched&&a.labelPresent==true&&a.enumPresent==true);
++                bool validated=evidence.Any(a=>a.WasDispatched&&a.labelPresent==true&&a.enumPresent==true&&a.Outcome=="validated");
++                string outcome=r==null||r.Censored?"censored":r.CognitionOutcome?.StartsWith("stale_",StringComparison.Ordinal)==true?"stale_application":r.Error!=null?dispatched?"request_failed_after_dispatch":"failed_without_observed_dispatch":!validated?"delivery_or_validation_unknown":r.Selected?.Action=="eat_hall"&&r.Selected.TargetId==pair.Item2?r.Applied?"meal_goal_applied":"meal_goal_rejected":r.Applied?"validated_alternative_applied":"validated_alternative_rejected";
++                return new{q.RequestId,q.CaptureId,q.Correlation,index,evidence,dispatched,verified,validated,outcome,result=r};
++            }).ToArray();
++            var ph=physical.Where(p=>p.ActorId==pair.Item1&&p.HallId==pair.Item2).ToArray();
++            var linked=ph.Where(p=>p.RequestId!=null).ToArray();
++            return new{actorId=pair.Item1,hallId=pair.Item2,stockedWindows=windows,stockedSampledSeconds=duration,stockedSamples=stocked.Length,
++                noObservedSettlementCapture=stocked.Count(s=>!observedPasses.Contains(s.Pass)),pendingWithoutObservedSettlementCapture=stocked.Count(s=>s.PendingRequest!=null&&!observedPasses.Contains(s.Pass)),
++                queuedNonSettlementInStockedWindow=queued[pair.Item1].Count(q=>passes.Contains(q.Pass)&&q.Offers==null),
++                captures=cs.Length,retainedVisibleReachable=cs.Count(c=>c.Halls.Any(g=>g.HallId==pair.Item2&&g.RetainedRank!=null)),
++                gateOutcomes=cs.GroupBy(c=>GateOutcome(c,pair.Item2)).ToDictionary(g=>g.Key,g=>g.Count()),
++                offered=cs.Count(c=>GateOutcome(c,pair.Item2)=="offered"),offerQueueUnknownOrRejected=cs.Count(c=>GateOutcome(c,pair.Item2)=="offered"&&!qs.Any(q=>q.CaptureId==c.Id)),
++                queued=qs.Length,unknownCaptureJoins=qs.Count(q=>q.CaptureId==null),dispatchObserved=requestEvidence.Count(r=>r.dispatched),verifiedExposure=requestEvidence.Count(r=>r.verified),validatedExposure=requestEvidence.Count(r=>r.validated),
++                resultOutcomes=requestEvidence.GroupBy(r=>r.outcome).ToDictionary(g=>g.Key,g=>g.Count()),selected=requestEvidence.Count(r=>r.result is {Error:null,Censored:false,Selected:{Action:"eat_hall"} meal}&&meal.TargetId==pair.Item2),
++                applied=linked.Count(p=>p.Stage=="goal_accepted"),travel=linked.Count(p=>p.Stage=="travel"),arrived=linked.Count(p=>p.Stage=="arrived"),mealDebits=ph.Where(p=>p.Stage=="hall_meal").Sum(p=>p.Quantity),unlinkedMealDebits=ph.Where(p=>p.Stage=="hall_meal"&&p.RequestId==null).Sum(p=>p.Quantity),
++                releasedBeforeObservedArrival=linked.Count(p=>p.Stage=="goal_released"&&p.ArrivalObserved==false),outstandingTrips=linked.Where(p=>p.Stage=="goal_accepted").Count(p=>!linked.Any(e=>e.RequestId==p.RequestId&&e.Stage=="goal_released")),physicalStages=ph.GroupBy(p=>p.Stage).ToDictionary(g=>g.Key,g=>g.Count()),requestEvidence};
++        }).ToArray();
++        var hallBalance=samples.GroupBy(s=>s.HallId).Select(g=>new{hallId=g.Key,firstSampleStock=g.First().Stock,lastSampleStock=g.Last().Stock,deposited=deposits.Where(d=>d.Event.TargetId==g.Key).Sum(d=>d.Event.Quantity),mealDebits=meals.Where(m=>m.Event.TargetId==g.Key).Sum(m=>m.Event.Quantity)}).ToArray();
++        return new{complete,funnels,hallBalance,contributors,strictNoncontributorBeneficiaries=complete?beneficiaries:null,deposited=deposits.Sum(d=>d.Event.Quantity),mealDebits=meals.Sum(m=>m.Event.Quantity),
++            attempts=attempts.Length,dispatchedAttempts=attempts.Count(a=>a.WasDispatched),retryAttempts=attempts.Count(a=>a.Attempt>1),actionAttempts=attempts.Count(a=>a.Stage=="action"),retryPredecessorOutcomes=attempts.Where(a=>a.Attempt>1).GroupBy(a=>byRequest[a.RequestId].FirstOrDefault(p=>p.Stage==a.Stage&&p.Attempt==a.Attempt-1)?.Outcome??"unknown").ToDictionary(g=>g.Key,g=>g.Count()),
++            inputTokens=TokenTotals(attempts.Select(a=>a.InputTokens)),outputTokens=TokenTotals(attempts.Select(a=>a.OutputTokens)),reasoningTokens=TokenTotals(attempts.Select(a=>a.ReasoningTokens)),cachedTokens=TokenTotals(attempts.Select(a=>a.CachedInputTokens)),
++            unknown="No settlement capture observed is not a queue refusal. Unmatched pre-request capture means admission unknown/rejected; no scheduler skip predicate was duplicated. Schema/label unknown is not exposure. Deposits precede beneficiary meals by sequence; contributor meals excluded. Stock-window time is sampled, not exact. Other hall withdrawals are not traced at the settlement-event boundary; global food accounting remains authoritative. If complete=false, all counts are observed partial records, not negative evidence."};
++    }
++}
+-- 
+2.47.3
+

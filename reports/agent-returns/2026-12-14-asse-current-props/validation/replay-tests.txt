@@ -1,0 +1,2 @@
+PASS 298 catalogue checks
+PASS 6396 assertions, 1536 seeded recipes, 144 additional corner cases

@@ -1,0 +1,26 @@
+{
+  "schemaVersion": 1,
+  "id": "fieldstone",
+  "presetVersion": 1,
+  "generator": "stone",
+  "generatorVersion": 1,
+  "status": "ready",
+  "units": "simulation",
+  "origin": "ground-center",
+  "footprint": { "width": 20, "depth": 20 },
+  "roles": [ "stone" ],
+  "budget": { "vertices": 320, "triangles": 112, "materials": 2 },
+  "materials": [
+    { "id": "slate", "color": "#827E77", "roughnessPermille": 940 },
+    { "id": "flint", "color": "#A29B88", "roughnessPermille": 925 }
+  ],
+  "parameters": {
+    "width": { "min": 780, "max": 1000 },
+    "height": { "min": 702, "max": 1035 },
+    "depth": { "min": 730, "max": 1000 },
+    "turn": { "min": -180, "max": 179 },
+    "slope": { "min": -100, "max": 100 },
+    "profile": { "min": 0, "max": 2 }
+  },
+  "template": null
+}

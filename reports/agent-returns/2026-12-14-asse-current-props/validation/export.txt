@@ -1,0 +1,2 @@
+PASS 50 GLBs from restored snapshots, 34 bindings, 41 shapes, 51 renders, 32 paints
+Neutral bytes 1071408 expanded, 518280 by render. Snapshot cache 50/50/0 hits/misses/evictions.

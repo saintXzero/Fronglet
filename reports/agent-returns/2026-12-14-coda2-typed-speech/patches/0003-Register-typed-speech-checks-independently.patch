@@ -1,0 +1,33 @@
+From 34ac6bd7332885154afc079270480149e37d1791 Mon Sep 17 00:00:00 2001
+From: "Coda 2 (AI)" <coda2-ai@fronglet.invalid>
+Date: Mon, 14 Dec 2026 21:36:10 +0000
+Subject: [PATCH 3/3] Register typed speech checks independently
+
+---
+ tests/Program.cs | 3 +++
+ 1 file changed, 3 insertions(+)
+
+diff --git a/tests/Program.cs b/tests/Program.cs
+index 170d351f1aeb2488d8a410a57ee8bc902f0b6a8b..405ff7ecccb490d6d7509d152556d649ef0073b9 100644
+--- a/tests/Program.cs
++++ b/tests/Program.cs
+@@ -5,6 +5,8 @@ using Fronglet.Simulation;
+ using Fronglet.Persistence;
+ using Fronglet.Audio;
+ 
++if(args.Length==1&&args[0]=="--typed-speech-checks"){int count=0;await TypedSpeechRoutingChecks.RunAsync((ok,label)=>{if(!ok)throw new Exception("FAIL "+label);count++;Console.WriteLine("PASS "+label);});Console.WriteLine("TYPED SPEECH CHECKS PASSED "+count);return;}
++
+ if(args.Length==4&&args[0]=="--state-dialogue-eval"){await StateHallEvaluation.DialogueAsync(args[1],args[2],int.Parse(args[3]));return;}
+ if(args.Length==5&&args[0]=="--living-hall-live"){await StateHallEvaluation.HallAsync(args[1],args[2],int.Parse(args[3]),int.Parse(args[4]));return;}
+ 
+@@ -43,6 +45,7 @@ int checks = 0;
+ void Check(bool condition, string label) { if (!condition) throw new Exception("FAIL " + label); checks++; Console.WriteLine("PASS " + label); }
+ await DialogueEfficiencyChecks.RunAsync(Check);
+ await ConversationStateChecks.RunAsync(Check);
++await TypedSpeechRoutingChecks.RunAsync(Check);
+ await CreationPreviewChecks.RunAsync(Check);
+ await PersonalPlanChecks.RunAsync(Check);
+ PromiseOutcomeChecks.Run(Check);
+-- 
+2.47.3
+

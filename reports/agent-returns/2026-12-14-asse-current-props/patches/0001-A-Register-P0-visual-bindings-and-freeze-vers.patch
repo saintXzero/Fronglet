@@ -1,0 +1,1391 @@
+From f47869226be58afba6f1459a6b486763de692eb7 Mon Sep 17 00:00:00 2001
+From: "Asse (AI)" <asse-ai@fronglet.invalid>
+Date: Mon, 14 Dec 2026 22:37:05 +0100
+Subject: [PATCH 1/4] A - Register P0 visual bindings and freeze versioned kits
+ alongside v1
+
+---
+ art-src/prop-kits/.gdignore                   |   1 +
+ art-src/prop-kits/current.v2.json             | 786 ++++++++++++++++++
+ art-src/prop-kits/matte.v2.json               |  32 +
+ src/Props/Catalogue/Frozen.cs                 | 180 ++++
+ src/Props/Catalogue/Library.cs                | 101 +++
+ src/Props/Catalogue/Registry.cs               |  97 +++
+ tools/prop-gallery/Catalogue/Catalogue.csproj |  10 +
+ tools/prop-gallery/Catalogue/PROGRESS.md      |   9 +
+ tools/prop-gallery/Catalogue/Program.cs       |  22 +
+ tools/prop-gallery/Catalogue/Review.cs        |  64 ++
+ 10 files changed, 1302 insertions(+)
+ create mode 100644 art-src/prop-kits/.gdignore
+ create mode 100644 art-src/prop-kits/current.v2.json
+ create mode 100644 art-src/prop-kits/matte.v2.json
+ create mode 100644 src/Props/Catalogue/Frozen.cs
+ create mode 100644 src/Props/Catalogue/Library.cs
+ create mode 100644 src/Props/Catalogue/Registry.cs
+ create mode 100644 tools/prop-gallery/Catalogue/Catalogue.csproj
+ create mode 100644 tools/prop-gallery/Catalogue/PROGRESS.md
+ create mode 100644 tools/prop-gallery/Catalogue/Program.cs
+ create mode 100644 tools/prop-gallery/Catalogue/Review.cs
+
+diff --git a/art-src/prop-kits/.gdignore b/art-src/prop-kits/.gdignore
+new file mode 100644
+index 0000000000000000000000000000000000000000..8590b4956423bbe20c5449976b74555ccfc667b4
+--- /dev/null
++++ b/art-src/prop-kits/.gdignore
+@@ -0,0 +1 @@
++# Offline kit profiles only.
+diff --git a/art-src/prop-kits/current.v2.json b/art-src/prop-kits/current.v2.json
+new file mode 100644
+index 0000000000000000000000000000000000000000..a19e2b71d3b22fdbf1f7e4853ae2f0ca5f7e9e98
+--- /dev/null
++++ b/art-src/prop-kits/current.v2.json
+@@ -0,0 +1,786 @@
++{
++  "schemaVersion": 2,
++  "units": {
++    "plot": 20,
++    "scale": 0.01,
++    "ground": "X/Z",
++    "up": "+Y",
++    "projectedRiseDivisor": 1.045083728703112
++  },
++  "buildingOriginOffsetXZ": [
++    -10,
++    -10
++  ],
++  "physicalActionApproach": null,
++  "authority": "visual only",
++  "bindings": [
++    {
++      "id": "small-deciduous",
++      "family": "woodland",
++      "source": "tree",
++      "origin": "ground-center",
++      "width": 20,
++      "depth": 20,
++      "target": {
++        "vertices": 3600,
++        "triangles": 1500,
++        "materials": 3
++      }
++    },
++    {
++      "id": "fieldstone",
++      "family": "woodland",
++      "source": "rock",
++      "origin": "ground-center",
++      "width": 20,
++      "depth": 20,
++      "target": {
++        "vertices": 384,
++        "triangles": 128,
++        "materials": 2
++      }
++    },
++    {
++      "id": "leafy",
++      "family": "woodland",
++      "source": "bush",
++      "origin": "ground-center",
++      "width": 20,
++      "depth": 20,
++      "target": {
++        "vertices": 1500,
++        "triangles": 600,
++        "materials": 2
++      }
++    },
++    {
++      "id": "item.apple",
++      "family": "item",
++      "source": "apple",
++      "origin": "ground-center",
++      "width": 12,
++      "depth": 10,
++      "target": {
++        "vertices": 256,
++        "triangles": 128,
++        "materials": 2
++      }
++    },
++    {
++      "id": "item.berries",
++      "family": "item",
++      "source": "berries",
++      "origin": "ground-center",
++      "width": 12,
++      "depth": 10,
++      "target": {
++        "vertices": 256,
++        "triangles": 128,
++        "materials": 2
++      }
++    },
++    {
++      "id": "item.mushroom",
++      "family": "item",
++      "source": "mushroom",
++      "origin": "ground-center",
++      "width": 12,
++      "depth": 10,
++      "target": {
++        "vertices": 256,
++        "triangles": 128,
++        "materials": 2
++      }
++    },
++    {
++      "id": "item.bread",
++      "family": "item",
++      "source": "bread",
++      "origin": "ground-center",
++      "width": 12,
++      "depth": 10,
++      "target": {
++        "vertices": 256,
++        "triangles": 128,
++        "materials": 2
++      }
++    },
++    {
++      "id": "item.raw_fish",
++      "family": "item",
++      "source": "raw_fish",
++      "origin": "ground-center",
++      "width": 12,
++      "depth": 10,
++      "target": {
++        "vertices": 256,
++        "triangles": 128,
++        "materials": 2
++      }
++    },
++    {
++      "id": "item.cooked_fish",
++      "family": "item",
++      "source": "cooked_fish",
++      "origin": "ground-center",
++      "width": 12,
++      "depth": 10,
++      "target": {
++        "vertices": 256,
++        "triangles": 128,
++        "materials": 2
++      }
++    },
++    {
++      "id": "item.stew",
++      "family": "item",
++      "source": "stew",
++      "origin": "ground-center",
++      "width": 12,
++      "depth": 10,
++      "target": {
++        "vertices": 256,
++        "triangles": 128,
++        "materials": 2
++      }
++    },
++    {
++      "id": "item.timber",
++      "family": "item",
++      "source": "timber",
++      "origin": "ground-center",
++      "width": 12,
++      "depth": 10,
++      "target": {
++        "vertices": 256,
++        "triangles": 128,
++        "materials": 2
++      }
++    },
++    {
++      "id": "item.stone",
++      "family": "item",
++      "source": "stone",
++      "origin": "ground-center",
++      "width": 12,
++      "depth": 10,
++      "target": {
++        "vertices": 256,
++        "triangles": 128,
++        "materials": 2
++      }
++    },
++    {
++      "id": "item.axe",
++      "family": "item",
++      "source": "axe",
++      "origin": "ground-center",
++      "width": 12,
++      "depth": 10,
++      "target": {
++        "vertices": 256,
++        "triangles": 128,
++        "materials": 2
++      }
++    },
++    {
++      "id": "item.knife",
++      "family": "item",
++      "source": "knife",
++      "origin": "ground-center",
++      "width": 12,
++      "depth": 10,
++      "target": {
++        "vertices": 256,
++        "triangles": 128,
++        "materials": 2
++      }
++    },
++    {
++      "id": "item.weapon",
++      "family": "item",
++      "source": "weapon",
++      "origin": "ground-center",
++      "width": 12,
++      "depth": 10,
++      "target": {
++        "vertices": 256,
++        "triangles": 128,
++        "materials": 2
++      }
++    },
++    {
++      "id": "item.fishing_rod",
++      "family": "item",
++      "source": "fishing_rod",
++      "origin": "ground-center",
++      "width": 12,
++      "depth": 10,
++      "target": {
++        "vertices": 256,
++        "triangles": 128,
++        "materials": 2
++      }
++    },
++    {
++      "id": "furniture.bed.house",
++      "family": "furniture",
++      "source": "bed",
++      "origin": "floor-corner",
++      "width": 30,
++      "depth": 17,
++      "target": {
++        "vertices": 1024,
++        "triangles": 512,
++        "materials": 3
++      }
++    },
++    {
++      "id": "furniture.chest.house",
++      "family": "furniture",
++      "source": "crate",
++      "origin": "floor-corner",
++      "width": 10,
++      "depth": 10,
++      "target": {
++        "vertices": 1024,
++        "triangles": 512,
++        "materials": 3
++      }
++    },
++    {
++      "id": "furniture.bed.hall",
++      "family": "furniture",
++      "source": "bed0",
++      "origin": "floor-corner",
++      "width": 25,
++      "depth": 14,
++      "target": {
++        "vertices": 1024,
++        "triangles": 512,
++        "materials": 3
++      }
++    },
++    {
++      "id": "furniture.crate.hall",
++      "family": "furniture",
++      "source": "crate",
++      "origin": "floor-corner",
++      "width": 17,
++      "depth": 14,
++      "target": {
++        "vertices": 1024,
++        "triangles": 512,
++        "materials": 3
++      }
++    },
++    {
++      "id": "furniture.table.hall",
++      "family": "furniture",
++      "source": "meal",
++      "origin": "floor-corner",
++      "width": 20,
++      "depth": 15,
++      "target": {
++        "vertices": 1024,
++        "triangles": 512,
++        "materials": 3
++      }
++    },
++    {
++      "id": "furniture.bench.workshop",
++      "family": "furniture",
++      "source": "tools",
++      "origin": "floor-corner",
++      "width": 46,
++      "depth": 13,
++      "target": {
++        "vertices": 1024,
++        "triangles": 512,
++        "materials": 3
++      }
++    },
++    {
++      "id": "furniture.anvil.workshop",
++      "family": "furniture",
++      "source": "anvil",
++      "origin": "floor-corner",
++      "width": 12,
++      "depth": 10,
++      "target": {
++        "vertices": 1024,
++        "triangles": 512,
++        "materials": 3
++      }
++    },
++    {
++      "id": "furniture.crate.workshop",
++      "family": "furniture",
++      "source": "crate",
++      "origin": "floor-corner",
++      "width": 12,
++      "depth": 11,
++      "target": {
++        "vertices": 1024,
++        "triangles": 512,
++        "materials": 3
++      }
++    },
++    {
++      "id": "furniture.stove.restaurant",
++      "family": "furniture",
++      "source": "stove",
++      "origin": "floor-corner",
++      "width": 24,
++      "depth": 13,
++      "target": {
++        "vertices": 1024,
++        "triangles": 512,
++        "materials": 3
++      }
++    },
++    {
++      "id": "furniture.table.restaurant",
++      "family": "furniture",
++      "source": "meal",
++      "origin": "floor-corner",
++      "width": 20,
++      "depth": 17,
++      "target": {
++        "vertices": 1024,
++        "triangles": 512,
++        "materials": 3
++      }
++    },
++    {
++      "id": "furniture.crate.restaurant",
++      "family": "furniture",
++      "source": "crate",
++      "origin": "floor-corner",
++      "width": 8,
++      "depth": 9,
++      "target": {
++        "vertices": 1024,
++        "triangles": 512,
++        "materials": 3
++      }
++    },
++    {
++      "id": "building.house",
++      "family": "room",
++      "source": "house",
++      "origin": "floor-corner",
++      "width": 60,
++      "depth": 60,
++      "target": {
++        "vertices": 9216,
++        "triangles": 8000,
++        "materials": 23
++      }
++    },
++    {
++      "id": "building.town_hall",
++      "family": "room",
++      "source": "town_hall",
++      "origin": "floor-corner",
++      "width": 60,
++      "depth": 60,
++      "target": {
++        "vertices": 9216,
++        "triangles": 8000,
++        "materials": 23
++      }
++    },
++    {
++      "id": "building.workshop",
++      "family": "room",
++      "source": "workshop",
++      "origin": "floor-corner",
++      "width": 60,
++      "depth": 60,
++      "target": {
++        "vertices": 9216,
++        "triangles": 8000,
++        "materials": 23
++      }
++    },
++    {
++      "id": "building.restaurant",
++      "family": "room",
++      "source": "restaurant",
++      "origin": "floor-corner",
++      "width": 60,
++      "depth": 60,
++      "target": {
++        "vertices": 9216,
++        "triangles": 8000,
++        "materials": 23
++      }
++    },
++    {
++      "id": "building.foundation",
++      "family": "subkit",
++      "source": "foundation",
++      "origin": "floor-corner",
++      "width": 60,
++      "depth": 60,
++      "target": {
++        "vertices": 4096,
++        "triangles": 2048,
++        "materials": 8
++      }
++    },
++    {
++      "id": "building.wall-opening",
++      "family": "subkit",
++      "source": "aperture",
++      "origin": "floor-corner",
++      "width": 60,
++      "depth": 60,
++      "target": {
++        "vertices": 4096,
++        "triangles": 2048,
++        "materials": 8
++      }
++    },
++    {
++      "id": "construction.site",
++      "family": "site",
++      "source": "construction",
++      "origin": "floor-corner",
++      "width": 60,
++      "depth": 60,
++      "target": {
++        "vertices": 4096,
++        "triangles": 2048,
++        "materials": 8
++      }
++    }
++  ],
++  "rooms": [
++    {
++      "kind": "house",
++      "pieces": [
++        {
++          "index": 0,
++          "id": "furniture.bed.house",
++          "detail": "bed",
++          "rect": {
++            "x": 8,
++            "z": 8,
++            "width": 30,
++            "depth": 17
++          },
++          "rise": 7,
++          "sourceColor": "#8d704b",
++          "offset": [
++            0.08,
++            0,
++            0.08
++          ],
++          "top": [
++            0.23,
++            0.06698028,
++            0.165
++          ]
++        },
++        {
++          "index": 1,
++          "id": "furniture.chest.house",
++          "detail": "crate",
++          "rect": {
++            "x": 45,
++            "z": 43,
++            "width": 10,
++            "depth": 10
++          },
++          "rise": 10,
++          "sourceColor": "#a78050",
++          "offset": [
++            0.45,
++            0,
++            0.43
++          ],
++          "top": [
++            0.5,
++            0.095686115,
++            0.48
++          ]
++        }
++      ]
++    },
++    {
++      "kind": "town_hall",
++      "pieces": [
++        {
++          "index": 0,
++          "id": "furniture.bed.hall",
++          "detail": "bed0",
++          "rect": {
++            "x": 4,
++            "z": 4,
++            "width": 25,
++            "depth": 14
++          },
++          "rise": 5,
++          "sourceColor": "#9b7952",
++          "offset": [
++            0.04,
++            0,
++            0.04
++          ],
++          "top": [
++            0.165,
++            0.047843058,
++            0.11
++          ]
++        },
++        {
++          "index": 1,
++          "id": "furniture.bed.hall",
++          "detail": "bed1",
++          "rect": {
++            "x": 4,
++            "z": 22,
++            "width": 25,
++            "depth": 14
++          },
++          "rise": 5,
++          "sourceColor": "#9b7952",
++          "offset": [
++            0.04,
++            0,
++            0.22
++          ],
++          "top": [
++            0.165,
++            0.047843058,
++            0.29
++          ]
++        },
++        {
++          "index": 2,
++          "id": "furniture.bed.hall",
++          "detail": "bed2",
++          "rect": {
++            "x": 4,
++            "z": 40,
++            "width": 25,
++            "depth": 14
++          },
++          "rise": 5,
++          "sourceColor": "#9b7952",
++          "offset": [
++            0.04,
++            0,
++            0.4
++          ],
++          "top": [
++            0.165,
++            0.047843058,
++            0.47
++          ]
++        },
++        {
++          "index": 3,
++          "id": "furniture.crate.hall",
++          "detail": "crate",
++          "rect": {
++            "x": 37,
++            "z": 8,
++            "width": 17,
++            "depth": 14
++          },
++          "rise": 10,
++          "sourceColor": "#987049",
++          "offset": [
++            0.37,
++            0,
++            0.08
++          ],
++          "top": [
++            0.455,
++            0.095686115,
++            0.15
++          ]
++        },
++        {
++          "index": 4,
++          "id": "furniture.table.hall",
++          "detail": "meal",
++          "rect": {
++            "x": 34,
++            "z": 33,
++            "width": 20,
++            "depth": 15
++          },
++          "rise": 8,
++          "sourceColor": "#bc9760",
++          "offset": [
++            0.34,
++            0,
++            0.33
++          ],
++          "top": [
++            0.44,
++            0.07654889,
++            0.405
++          ]
++        }
++      ]
++    },
++    {
++      "kind": "workshop",
++      "pieces": [
++        {
++          "index": 0,
++          "id": "furniture.bench.workshop",
++          "detail": "tools",
++          "rect": {
++            "x": 7,
++            "z": 9,
++            "width": 46,
++            "depth": 13
++          },
++          "rise": 11,
++          "sourceColor": "#8d6843",
++          "offset": [
++            0.07,
++            0,
++            0.09
++          ],
++          "top": [
++            0.3,
++            0.105254725,
++            0.155
++          ]
++        },
++        {
++          "index": 1,
++          "id": "furniture.anvil.workshop",
++          "detail": "anvil",
++          "rect": {
++            "x": 33,
++            "z": 31,
++            "width": 12,
++            "depth": 10
++          },
++          "rise": 8,
++          "sourceColor": "#626b60",
++          "offset": [
++            0.33,
++            0,
++            0.31
++          ],
++          "top": [
++            0.39,
++            0.07654889,
++            0.36
++          ]
++        },
++        {
++          "index": 2,
++          "id": "furniture.crate.workshop",
++          "detail": "crate",
++          "rect": {
++            "x": 8,
++            "z": 42,
++            "width": 12,
++            "depth": 11
++          },
++          "rise": 7,
++          "sourceColor": "#9b794c",
++          "offset": [
++            0.08,
++            0,
++            0.42
++          ],
++          "top": [
++            0.14,
++            0.06698028,
++            0.475
++          ]
++        }
++      ]
++    },
++    {
++      "kind": "restaurant",
++      "pieces": [
++        {
++          "index": 0,
++          "id": "furniture.stove.restaurant",
++          "detail": "stove",
++          "rect": {
++            "x": 7,
++            "z": 8,
++            "width": 24,
++            "depth": 13
++          },
++          "rise": 13,
++          "sourceColor": "#7e8370",
++          "offset": [
++            0.07,
++            0,
++            0.08
++          ],
++          "top": [
++            0.19,
++            0.12439195,
++            0.145
++          ]
++        },
++        {
++          "index": 1,
++          "id": "furniture.table.restaurant",
++          "detail": "meal",
++          "rect": {
++            "x": 31,
++            "z": 35,
++            "width": 20,
++            "depth": 17
++          },
++          "rise": 8,
++          "sourceColor": "#ae8655",
++          "offset": [
++            0.31,
++            0,
++            0.35
++          ],
++          "top": [
++            0.41,
++            0.07654889,
++            0.435
++          ]
++        },
++        {
++          "index": 2,
++          "id": "furniture.crate.restaurant",
++          "detail": "crate",
++          "rect": {
++            "x": 46,
++            "z": 9,
++            "width": 8,
++            "depth": 9
++          },
++          "rise": 7,
++          "sourceColor": "#947146",
++          "offset": [
++            0.46,
++            0,
++            0.09
++          ],
++          "top": [
++            0.5,
++            0.06698028,
++            0.135
++          ]
++        }
++      ]
++    }
++  ],
++  "pool": [
++    1,
++    42,
++    12
++  ]
++}
+diff --git a/art-src/prop-kits/matte.v2.json b/art-src/prop-kits/matte.v2.json
+new file mode 100644
+index 0000000000000000000000000000000000000000..58de556727370b2e5f06b362c69e3fc34e00e7d6
+--- /dev/null
++++ b/art-src/prop-kits/matte.v2.json
+@@ -0,0 +1,32 @@
++{
++  "schemaVersion": 2,
++  "revision": 1,
++  "materials": [
++    { "id": "pine", "color": "#386449", "roughnessPermille": 860 },
++    { "id": "sage", "color": "#79A256", "roughnessPermille": 860 },
++    { "id": "teal", "color": "#487B78", "roughnessPermille": 860 },
++    { "id": "faded", "color": "#798B71", "roughnessPermille": 860 },
++    { "id": "cream", "color": "#F2E6B9", "roughnessPermille": 860 },
++    { "id": "oat", "color": "#DFBD7D", "roughnessPermille": 860 },
++    { "id": "clay", "color": "#BD5440", "roughnessPermille": 860 },
++    { "id": "wine", "color": "#943E56", "roughnessPermille": 860 },
++    { "id": "berry", "color": "#753C70", "roughnessPermille": 860 },
++    { "id": "crust", "color": "#C7803E", "roughnessPermille": 860 },
++    { "id": "soup", "color": "#D26A37", "roughnessPermille": 860 },
++    { "id": "bark", "color": "#745038", "roughnessPermille": 860 },
++    { "id": "oak", "color": "#987049", "roughnessPermille": 860 },
++    { "id": "endgrain", "color": "#BC9561", "roughnessPermille": 860 },
++    { "id": "board", "color": "#B68D61", "roughnessPermille": 860 },
++    { "id": "honey", "color": "#C9A476", "roughnessPermille": 860 },
++    { "id": "walnut", "color": "#704E36", "roughnessPermille": 860 },
++    { "id": "plaster", "color": "#D0BF9B", "roughnessPermille": 860 },
++    { "id": "foundation", "color": "#827D69", "roughnessPermille": 860 },
++    { "id": "iron", "color": "#485B56", "roughnessPermille": 860 },
++    { "id": "steel", "color": "#A4B5AF", "roughnessPermille": 860 },
++    { "id": "stone", "color": "#838677", "roughnessPermille": 860 },
++    { "id": "ceramic", "color": "#40847A", "roughnessPermille": 860 },
++    { "id": "fish", "color": "#70A5A1", "roughnessPermille": 860 },
++    { "id": "char", "color": "#33423F", "roughnessPermille": 860 },
++    { "id": "brass", "color": "#D4AC62", "roughnessPermille": 860 }
++  ]
++}
+diff --git a/src/Props/Catalogue/Frozen.cs b/src/Props/Catalogue/Frozen.cs
+new file mode 100644
+index 0000000000000000000000000000000000000000..116fc443dc135f4df39c4958dbebbe89eddff3d6
+--- /dev/null
++++ b/src/Props/Catalogue/Frozen.cs
+@@ -0,0 +1,180 @@
++using System.Collections.Immutable;
++using System.Numerics;
++using System.Security.Cryptography;
++using System.Text.Json;
++using System.Text.Json.Serialization;
++using static Fronglet.Props.Invalid;
++
++namespace Fronglet.Props.Catalogue;
++
++public sealed record Swatches(int SchemaVersion, int Revision, ImmutableArray<Material> Materials);
++public sealed record Part(string Name, string Id, int? Index, Vector3 Offset, ImmutableArray<Material> Materials,
++    ImmutableArray<Surface> Surfaces);
++public sealed record Kit(Selection Selection, Binding Binding, Bounds Bounds, ImmutableArray<Socket> Sockets,
++    ImmutableArray<Part> Parts, Descriptor? Woodland);
++public sealed record Frozen(string Sha256, Kit Kit);
++public readonly record struct Cost(int Vertices, int Triangles, int Surfaces, int Materials, int Bytes);
++
++public static class Codec
++{
++    private sealed class Triple : JsonConverter<Vector3>
++    {
++        public override Vector3 Read(ref Utf8JsonReader r, Type type, JsonSerializerOptions options)
++        {
++            if (r.TokenType != JsonTokenType.StartArray) throw new JsonException();
++            static float Float(ref Utf8JsonReader reader)
++            {
++                if (!reader.Read() || reader.TokenType != JsonTokenType.Number || !reader.TryGetSingle(out var n)
++                    || !float.IsFinite(n)) throw new JsonException();
++                return n;
++            }
++            Vector3 p = new(Float(ref r), Float(ref r), Float(ref r));
++            if (!r.Read() || r.TokenType != JsonTokenType.EndArray) throw new JsonException();
++            return p;
++        }
++        public override void Write(Utf8JsonWriter w, Vector3 p, JsonSerializerOptions options)
++        {
++            w.WriteStartArray(); w.WriteNumberValue(p.X); w.WriteNumberValue(p.Y); w.WriteNumberValue(p.Z); w.WriteEndArray();
++        }
++    }
++
++    private static readonly JsonSerializerOptions Options = new(Presets.Json)
++    {
++        Converters = { new Triple() }
++    };
++    public static string Json<T>(T value) => JsonSerializer.Serialize(value, Options);
++    public static string Key<T>(T value) => Convert.ToHexStringLower(SHA256.HashData(JsonSerializer.SerializeToUtf8Bytes(value, Options)));
++    public static string PaintKey(Material m) => Key(new { m.Color, m.RoughnessPermille, model = "srgb-pbr-opaque-single-sided-metal0-noEmission-noMaps-v1" });
++    public static string ShapeKey(Part p) => Key(p.Surfaces.Select(s => new { s.Positions, s.Normals, s.Indices }));
++    public static string RenderKey(Part p) => Key(new
++    {
++        format = "p3f-n3f-u16-v1", geometry = ShapeKey(p),
++        shading = p.Surfaces.Select(s => PaintKey(p.Materials[s.Material]))
++    });
++    public static Cost Measure(IEnumerable<Part> source)
++    {
++        var surfaces = source.SelectMany(x => x.Surfaces).ToArray();
++        int v = surfaces.Sum(x => x.Positions.Length), t = surfaces.Sum(x => x.Indices.Length / 3);
++        return new(v, t, surfaces.Length, source.SelectMany(x => x.Materials).Distinct().Count(), 24 * v + 6 * t);
++    }
++    internal static T Read<T>(string text, int limit) where T : class
++    {
++        Require(text != null && text.Length > 0 && text.Length <= limit, "length","json","Missing or oversized payload.");
++        try { return JsonSerializer.Deserialize<T>(text, Options) ?? throw new JsonException(); }
++        catch (JsonException ex) { throw new Invalid(new("malformed", ex.Path ?? "$", "Invalid typed data or unsupported fields.")); }
++    }
++    public static Result<Swatches> Palette(string json) => Try(() =>
++    {
++        var p = Read<Swatches>(json, 8192);
++        Require(p.SchemaVersion == 2 && p.Revision == 1, "version","swatches","Unsupported palette revision.");
++        Require(!p.Materials.IsDefault && p.Materials.Length == Registry.PaintIds.Length, "palette","materials","Wrong palette size.");
++        for (int i = 0; i < p.Materials.Length; i++)
++        {
++            var m = p.Materials[i];
++            Validate.Paint(m);
++            Require(m.Id == Registry.PaintIds[i], "palette","materials","Unexpected swatch or order.");
++        }
++        return p;
++    });
++    public static Result<Kit> Restore(string json) => Try(() =>
++    {
++        var f = Read<Frozen>(json, 1_500_000);
++        Validate.Check(f.Kit);
++        Require(Key(f.Kit) == f.Sha256, "digest","sha256","Frozen content changed.");
++        return f.Kit;
++    });
++    public static Result<Frozen> Freeze(Kit kit) => Try(() =>
++    {
++        Validate.Check(kit);
++        return new Frozen(Key(kit), kit);
++    });
++}
++
++internal static partial class Validate
++{
++    private static bool Finite(Vector3 v) => float.IsFinite(v.X) && float.IsFinite(v.Y) && float.IsFinite(v.Z);
++    internal static void Paint(Material m) => Require(m != null && m.Color is { Length: 7 } &&
++        m.Color[0] == '#' && m.Color.Skip(1).All(char.IsAsciiHexDigit) && m.RoughnessPermille is >= 750 and <= 1000,
++        "material","paint","Expected matte #RRGGBB.");
++    internal static Bounds Measure(IEnumerable<Part> parts)
++    {
++        var lo = new Vector3(float.PositiveInfinity);
++        var hi = new Vector3(float.NegativeInfinity);
++        foreach (var p in parts)
++        foreach (var s in p.Surfaces)
++        foreach (var v in s.Positions)
++        {
++            lo = Vector3.Min(lo, v + p.Offset);
++            hi = Vector3.Max(hi, v + p.Offset);
++        }
++        return new(lo, hi);
++    }
++
++    private static void Mesh(Surface s, int material)
++    {
++        Require(s != null && s.Material == material && !string.IsNullOrEmpty(s.Role) && !s.Positions.IsDefaultOrEmpty &&
++            s.Positions.Length <= 8192 && !s.Normals.IsDefault && s.Positions.Length == s.Normals.Length &&
++            !s.Indices.IsDefaultOrEmpty && s.Indices.Length <= 24000 && s.Indices.Length % 3 == 0,
++            "surface","mesh","Bad surface reference or counts.");
++        var used = new bool[s.Positions.Length];
++        for (int i = 0; i < s.Positions.Length; i++)
++        {
++            var n = s.Normals[i];
++            Require(Finite(s.Positions[i]) && s.Positions[i].LengthSquared() <= 2 && Finite(n) &&
++                Math.Abs(n.LengthSquared() - 1) < .00002f, "attribute","mesh","Invalid position or normal.");
++        }
++        for (int i = 0; i < s.Indices.Length; i += 3)
++        {
++            int a = s.Indices[i], b = s.Indices[i+1], c = s.Indices[i+2];
++            Require(Math.Max(a, Math.Max(b, c)) < used.Length, "index","mesh","Index out of range.");
++            used[a] = used[b] = used[c] = true;
++            var face = Vector3.Cross(s.Positions[b] - s.Positions[a], s.Positions[c] - s.Positions[a]);
++            Require(face.LengthSquared() > 1e-20f && Vector3.Dot(face, s.Normals[a]) > 0 &&
++                Vector3.Dot(face, s.Normals[b]) > 0 && Vector3.Dot(face, s.Normals[c]) > 0,
++                "winding","mesh","Degenerate or inverted face.");
++        }
++        Require(used.All(x => x), "index","mesh","Orphaned vertex.");
++    }
++
++    internal static void Check(Kit k)
++    {
++        Require(k != null, "kit","snapshot","Missing kit.");
++        var b = Registry.Check(k.Selection);
++        Require(b == k.Binding, "binding","snapshot","Binding or target changed.");
++        Require(!k.Parts.IsDefault && k.Parts.Length is > 0 and <= 16 && !k.Sockets.IsDefault &&
++            k.Sockets.Length is > 0 and <= 20, "count","snapshot","Wrong part or socket count.");
++        var names = new HashSet<string>();
++        foreach (var p in k.Parts)
++        {
++            Require(p != null && !string.IsNullOrEmpty(p.Name) && names.Add(p.Name) && Finite(p.Offset) &&
++                !p.Materials.IsDefaultOrEmpty && p.Materials.Length <= 8 && !p.Surfaces.IsDefault &&
++                p.Surfaces.Length == p.Materials.Length, "part","snapshot","Bad name, transform or surface count.");
++            for (int i = 0; i < p.Materials.Length; i++)
++            {
++                Paint(p.Materials[i]);
++                Mesh(p.Surfaces[i], i);
++            }
++        }
++        Require(Measure(k.Parts) == k.Bounds && k.Sockets.All(x => Finite(x.Position)) &&
++            k.Sockets.Select(x => x.Name).Distinct().Count() == k.Sockets.Length, "bounds","snapshot","Bounds or registration invalid.");
++        if (b.Family == "woodland")
++        {
++            var part = k.Parts[0];
++            Require(k.Woodland != null && k.Woodland.PresetId == b.Id && k.Woodland.Seed == k.Selection.Seed &&
++                k.Parts.Length == 1 && part.Id == b.Id && part.Name == "natural" && part.Offset == Vector3.Zero &&
++                part.Index == null && part.Materials.SequenceEqual(k.Woodland.Materials),
++                "woodland","descriptor","Wrong woodland control.");
++            Presets.CheckDescriptor(k.Woodland);
++            Geometry.Check(new(k.Woodland, k.Bounds, k.Sockets, part.Surfaces));
++        }
++        else
++        {
++            Require(k.Woodland == null && k.Parts.SelectMany(p => p.Materials).All(m => Registry.PaintIds.Contains(m.Id)),
++                "palette","kit","Unrecognized paint.");
++            bool supported = false;
++            Authored(k, ref supported);
++            Require(supported, "unsupported","kit","No generator registered.");
++        }
++    }
++    static partial void Authored(Kit kit, ref bool supported);
++}
+diff --git a/src/Props/Catalogue/Library.cs b/src/Props/Catalogue/Library.cs
+new file mode 100644
+index 0000000000000000000000000000000000000000..ef2c62753cabd4563411a80907c96923a95e4338
+--- /dev/null
++++ b/src/Props/Catalogue/Library.cs
+@@ -0,0 +1,101 @@
++using System.Collections.Immutable;
++using System.Numerics;
++using static Fronglet.Props.Invalid;
++
++namespace Fronglet.Props.Catalogue;
++
++// An immutable palette plus the three existing preset values. No engine or filesystem.
++public sealed partial class Library
++{
++    private readonly ImmutableDictionary<string, Material> paint;
++    private readonly ImmutableDictionary<string, Preset> nature;
++    public string RevisionKey { get; }
++
++    private Library(Swatches palette, Preset[] v1)
++    {
++        paint = palette.Materials.ToImmutableDictionary(m => m.Id);
++        nature = v1.ToImmutableDictionary(p => p.Id);
++        RevisionKey = Codec.Key(new { palette, controls = v1.OrderBy(x => x.Id, StringComparer.Ordinal) });
++    }
++
++    public static Result<Library> Open(string paletteJson, params Preset[] presets) => Try(() =>
++    {
++        var palette = Codec.Palette(paletteJson);
++        if (!palette.Ok) throw new Invalid(palette.Error!);
++        Require(presets is { Length: 3 } && presets.All(p => p != null) &&
++            Registry.All.Take(3).All(b => presets.Any(p => p.Id == b.Id)), "controls","woodland","Three v1 presets required.");
++        foreach (var p in presets) Presets.Check(p);
++        return new Library(palette.Value!, presets);
++    });
++
++    public Result<Kit> Resolve(Selection selection, DesignIntent? intent = null) => Try(() =>
++    {
++        Binding b = Registry.Check(selection);
++        Require(intent == null, "intent","design","Fixed layouts only.");
++        Kit? value = null;
++        if (b.Family == "woodland")
++        {
++            var resolved = PropGenerator.Resolve(nature[b.Id], new(b.Id, 1, 1, selection.Seed));
++            if (!resolved.Ok) throw new Invalid(resolved.Error!);
++            var generated = PropGenerator.Generate(resolved.Value!);
++            if (!generated.Ok) throw new Invalid(generated.Error!);
++            var r = generated.Value!;
++            value = new(selection, b, r.Bounds, r.Sockets,
++                [new("natural", b.Id, null, Vector3.Zero, r.Descriptor.Materials, r.Surfaces)], r.Descriptor);
++        }
++        else Build(selection, b, ref value);
++        Require(value != null, "unsupported","generator","Binding is mapped but not generated.");
++        Validate.Check(value);
++        return value;
++    });
++    partial void Build(Selection selection, Binding b, ref Kit? value);
++}
++
++// One queue owns this cache. Account for neutral arrays, not GPU or managed overhead.
++public sealed class KitCache
++{
++    private readonly Dictionary<(string, Selection), (Kit Kit, int Size, LinkedListNode<(string, Selection)> Node)> entries = [];
++    private readonly LinkedList<(string, Selection)> order = [];
++    public int Capacity { get; }
++    public int ByteLimit { get; }
++    public int Bytes { get; private set; }
++    public int Count => entries.Count;
++    public long Hits { get; private set; }
++    public long Misses { get; private set; }
++    public long Evictions { get; private set; }
++
++    public KitCache(int capacity = 64, int byteLimit = 16 * 1024 * 1024)
++    {
++        if (capacity is < 1 or > 128 || byteLimit is < 1 or > 16777216) throw new ArgumentOutOfRangeException();
++        Capacity = capacity;
++        ByteLimit = byteLimit;
++    }
++
++    public Result<Kit> Get(Library library, Selection s)
++    {
++        var key = (library.RevisionKey, s);
++        if (entries.TryGetValue(key, out var item))
++        {
++            Hits++;
++            order.Remove(item.Node);
++            order.AddFirst(item.Node);
++            return new(item.Kit);
++        }
++        Misses++;
++        var result = library.Resolve(s);
++        if (!result.Ok) return result;
++        int n = Codec.Measure(result.Value!.Parts).Bytes;
++        if (n > ByteLimit) return result;
++        while (Bytes + n > ByteLimit || Count == Capacity)
++        {
++            var last = order.Last!.Value;
++            Bytes -= entries[last].Size;
++            entries.Remove(last);
++            order.RemoveLast();
++            Evictions++;
++        }
++        entries.Add(key, (result.Value, n, order.AddFirst(key)));
++        Bytes += n;
++        return result;
++    }
++}
+diff --git a/src/Props/Catalogue/Registry.cs b/src/Props/Catalogue/Registry.cs
+new file mode 100644
+index 0000000000000000000000000000000000000000..4749afee98c61e33f362fb70deb0a7d3abb97215
+--- /dev/null
++++ b/src/Props/Catalogue/Registry.cs
+@@ -0,0 +1,97 @@
++using System.Collections.Immutable;
++using System.Numerics;
++using static Fronglet.Props.Invalid;
++
++namespace Fronglet.Props.Catalogue;
++
++// All lengths in this table are logical units, except Rise which is projected pixels.
++public sealed record Piece(int Index, string Id, string Detail, Rect Rect, int Rise, string SourceColor)
++{
++    public Vector3 Offset => Registry.Local(Rect.X, 0, Rect.Z);
++    public Vector3 Top => Registry.Local(Rect.X + Rect.Width / 2d, Rise, Rect.Z + Rect.Depth / 2d);
++}
++public sealed record Room(string Kind, ImmutableArray<Piece> Pieces);
++public sealed record Binding(string Id, string Family, string Source, string Origin, int Width, int Depth, Budget Target);
++public sealed record Fixture(int BedMask, bool Stock, string Phase)
++{
++    public static readonly Fixture Empty = new(0, false, "none");
++}
++public sealed record Selection(string Id, int SchemaVersion, int PresetVersion, int GeneratorVersion, ulong Seed, Fixture State)
++{
++    public static Selection For(string id, ulong seed = 0, Fixture? state = null) => new(id, 2, 1, 1, seed, state ?? Fixture.Empty);
++}
++
++public static class Registry
++{
++    public const double H = 1.045083728703112;
++    public static string Map() => Codec.Json(new
++    {
++        schemaVersion = 2, units = new { plot = 20, scale = .01, ground = "X/Z", up = "+Y", projectedRiseDivisor = H },
++        buildingOriginOffsetXZ = new[] { -10, -10 }, physicalActionApproach = (string?)null,
++        authority = "visual only", bindings = All, rooms = Rooms, pool = Seeds
++    });
++    public static Vector3 Local(double x, double rise, double z) => new((float)(x / 100), (float)(rise / H / 100), (float)(z / 100));
++    public static Vector3 BuildingOrigin(Vector2 position) => Space.FromPlot(position.X - 10, position.Y - 10);
++    public static readonly ImmutableArray<ulong> Seeds = [1, 42, 12];
++    public static readonly ImmutableArray<Room> Rooms = [
++        new("house", [
++            new(0,"furniture.bed.house","bed",new(8,8,30,17),7,"#8d704b"),
++            new(1,"furniture.chest.house","crate",new(45,43,10,10),10,"#a78050")]),
++        new("town_hall", [
++            new(0,"furniture.bed.hall","bed0",new(4,4,25,14),5,"#9b7952"),
++            new(1,"furniture.bed.hall","bed1",new(4,22,25,14),5,"#9b7952"),
++            new(2,"furniture.bed.hall","bed2",new(4,40,25,14),5,"#9b7952"),
++            new(3,"furniture.crate.hall","crate",new(37,8,17,14),10,"#987049"),
++            new(4,"furniture.table.hall","meal",new(34,33,20,15),8,"#bc9760")]),
++        new("workshop", [
++            new(0,"furniture.bench.workshop","tools",new(7,9,46,13),11,"#8d6843"),
++            new(1,"furniture.anvil.workshop","anvil",new(33,31,12,10),8,"#626b60"),
++            new(2,"furniture.crate.workshop","crate",new(8,42,12,11),7,"#9b794c")]),
++        new("restaurant", [
++            new(0,"furniture.stove.restaurant","stove",new(7,8,24,13),13,"#7e8370"),
++            new(1,"furniture.table.restaurant","meal",new(31,35,20,17),8,"#ae8655"),
++            new(2,"furniture.crate.restaurant","crate",new(46,9,8,9),7,"#947146")])
++    ];
++    public static readonly ImmutableArray<Binding> All = [.. Define()];
++    public static readonly ImmutableArray<string> PaintIds =
++        ["pine","sage","teal","faded","cream","oat","clay","wine","berry","crust","soup","bark","oak",
++         "endgrain","board","honey","walnut","plaster","foundation","iron","steel","stone","ceramic","fish","char","brass"];
++
++    private static IEnumerable<Binding> Define()
++    {
++        yield return new("small-deciduous","woodland","tree","ground-center",20,20,new(3600,1500,3));
++        yield return new("fieldstone","woodland","rock","ground-center",20,20,new(384,128,2));
++        yield return new("leafy","woodland","bush","ground-center",20,20,new(1500,600,2));
++        foreach (var id in new[] {"apple","berries","mushroom","bread","raw_fish","cooked_fish","stew",
++                                   "timber","stone","axe","knife","weapon","fishing_rod"})
++            yield return new("item." + id,"item",id,"ground-center",12,10,new(256,128,2));
++        foreach (var p in Rooms.SelectMany(r => r.Pieces).DistinctBy(p => p.Id))
++            yield return new(p.Id,"furniture",p.Detail,"floor-corner",p.Rect.Width,p.Rect.Depth,new(1024,512,3));
++        foreach (var r in Rooms)
++            yield return new("building." + r.Kind,"room",r.Kind,"floor-corner",60,60,new(9216,8000,23));
++        yield return new("building.foundation","subkit","foundation","floor-corner",60,60,new(4096,2048,8));
++        yield return new("building.wall-opening","subkit","aperture","floor-corner",60,60,new(4096,2048,8));
++        yield return new("construction.site","site","construction","floor-corner",60,60,new(4096,2048,8));
++    }
++
++    internal static Binding Check(Selection s)
++    {
++        Require(s != null && s.State != null, "missing","selection","Selection and fixture required.");
++        Require(s.SchemaVersion == 2 && s.PresetVersion == 1 && s.GeneratorVersion == 1,
++            "version","selection","Unsupported schema, preset or generator revision.");
++        var b = All.FirstOrDefault(b => b.Id == s.Id);
++        Require(b != null, "unknown_id","id","Unknown current binding.");
++        Require(b.Family == "woodland" ? Seeds.Contains(s.Seed) : s.Seed == 0, "seed","seed","Use the frozen v1 pool or zero for fixed kits.");
++        int maxMask = b.Id switch
++        {
++            "building.town_hall" => 7,
++            "building.house" or "furniture.bed.hall" or "furniture.bed.house" => 1,
++            _ => 0
++        };
++        bool table = b.Id is "building.town_hall" or "building.restaurant" or "furniture.table.hall" or "furniture.table.restaurant";
++        Require(s.State.BedMask >= 0 && s.State.BedMask <= maxMask && (!s.State.Stock || table) &&
++            (b.Family == "site" ? s.State.Phase is "posts" or "frame" or "planks" : s.State.Phase == "none"),
++            "fixture","state","Fixture incompatible with this binding.");
++        return b;
++    }
++}
+diff --git a/tools/prop-gallery/Catalogue/Catalogue.csproj b/tools/prop-gallery/Catalogue/Catalogue.csproj
+new file mode 100644
+index 0000000000000000000000000000000000000000..44cc1494b9fb9d19c758de3328f2bcd926b80232
+--- /dev/null
++++ b/tools/prop-gallery/Catalogue/Catalogue.csproj
+@@ -0,0 +1,10 @@
++<Project Sdk="Microsoft.NET.Sdk">
++  <PropertyGroup>
++    <TargetFramework>net11.0</TargetFramework>
++    <OutputType>Exe</OutputType>
++    <Nullable>enable</Nullable>
++    <ImplicitUsings>enable</ImplicitUsings>
++    <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
++  </PropertyGroup>
++  <ItemGroup><ProjectReference Include="../../../src/Props/Fronglet.Props.csproj" /></ItemGroup>
++</Project>
+diff --git a/tools/prop-gallery/Catalogue/PROGRESS.md b/tools/prop-gallery/Catalogue/PROGRESS.md
+new file mode 100644
+index 0000000000000000000000000000000000000000..50cc96a0144f7c172680f7a747016cb5fe9ecc5a
+--- /dev/null
++++ b/tools/prop-gallery/Catalogue/PROGRESS.md
+@@ -0,0 +1,9 @@
++# Asse · P0 review log
++
++Working from Sam's isolated 51514f7528098fe98bbc3ca147d64d1606c22f6b. All entries concern the independent library and proof project. Sam owns integration and Vivi owns visual review.
++
++## A · Catalogue boundary
++
++Mapped the 34 P0 keys and checked all 13 registrations against the supplied source table. Added versioned selections, a matte swatch file, validated immutable geometry snapshots, content keys and a bounded single-owner cache. Kept the three existing woodland generators and seeds 1, 42, 12. The map is a readable mirror of Registry.Map().
++
++Before expansion the existing tests passed 6,396 assertions and all 19 control export files matched the previous handback. The new suite passed 28 checks including palette separation, snapshot integrity, v1 output identity and eviction.
+diff --git a/tools/prop-gallery/Catalogue/Program.cs b/tools/prop-gallery/Catalogue/Program.cs
+new file mode 100644
+index 0000000000000000000000000000000000000000..c256400846a9c89a59017e77a32ef292cc811988
+--- /dev/null
++++ b/tools/prop-gallery/Catalogue/Program.cs
+@@ -0,0 +1,22 @@
++using System.Globalization;
++using Fronglet.Props;
++using Fronglet.Props.Catalogue;
++
++CultureInfo.CurrentCulture = CultureInfo.InvariantCulture;
++var files = new[] { "trees/small-deciduous.v1.json", "stones/fieldstone.v1.json", "bushes/leafy.v1.json" };
++var controls = files.Select(name => Review.Good(Presets.Load("assets/props/presets/" + name))).ToArray();
++var palette = File.ReadAllText("art-src/prop-kits/matte.v2.json");
++var library = Review.Good(Library.Open(palette, controls));
++switch (args)
++{
++    case ["test"]:
++        Review.Run(library, palette, controls);
++        break;
++    case ["map"]:
++        Console.WriteLine(Registry.Map());
++        break;
++    default:
++        Console.Error.WriteLine("Use test or map.");
++        return 2;
++}
++return 0;
+diff --git a/tools/prop-gallery/Catalogue/Review.cs b/tools/prop-gallery/Catalogue/Review.cs
+new file mode 100644
+index 0000000000000000000000000000000000000000..31eb6959d5aac5088df6efc8c5879c911ceff7f3
+--- /dev/null
++++ b/tools/prop-gallery/Catalogue/Review.cs
+@@ -0,0 +1,64 @@
++using Fronglet.Props;
++using Fronglet.Props.Catalogue;
++using System.Numerics;
++
++internal static partial class Review
++{
++    private static int passed;
++    public static T Good<T>(Result<T> result) where T : class => result.Value ?? throw new Exception(result.Error!.ToString());
++    static void Check(bool success, string label)
++    {
++        if (!success) throw new Exception("FAIL " + label);
++        passed++;
++    }
++    static void Refuse<T>(Result<T> result, string code) where T : class =>
++        Check(result.Value == null && result.Error?.Code == code, $"want {code}, received {result.Error}");
++    static string Freeze(Kit k) => Codec.Json(Good(Codec.Freeze(k)));
++    public static void Run(Library lib, string palette, Preset[] presets)
++    {
++        Check(System.Text.Json.Nodes.JsonNode.DeepEquals(System.Text.Json.Nodes.JsonNode.Parse(Registry.Map()),
++            System.Text.Json.Nodes.JsonNode.Parse(File.ReadAllText("art-src/prop-kits/current.v2.json"))), "published binding map");
++        Check(Registry.All.Select(b => b.Id).Distinct().Count() == 34 && Registry.Rooms.Sum(r => r.Pieces.Length) == 13, "P0 inventory");
++        var first = Selection.For("small-deciduous", 1);
++        Refuse(lib.Resolve(first with { Id = "building.shop" }), "unknown_id");
++        Refuse(lib.Resolve(first with { Id = "../food" }), "unknown_id");
++        Refuse(lib.Resolve(first with { Seed = 0 }), "seed");
++        Refuse(lib.Resolve(first with { GeneratorVersion = 2 }), "version");
++        Refuse(lib.Resolve(first with { PresetVersion = -1 }), "version");
++        Refuse(lib.Resolve(first with { SchemaVersion = 1 }), "version");
++        Refuse(lib.Resolve(first, new("clay", "bright", [])), "intent");
++        Refuse(Codec.Restore("{}"), "malformed");
++        Refuse(Codec.Restore(new string(' ', 1500001)), "length");
++        Refuse(Codec.Palette(palette.Replace("#386449","res://x")), "material");
++        foreach (var p in presets)
++        foreach (var seed in Registry.Seeds)
++        {
++            var legacy = Good(PropGenerator.Generate(Good(PropGenerator.Resolve(p, new(p.Id, 1, 1, seed)))));
++            var kit = Good(lib.Resolve(Selection.For(p.Id, seed)));
++            var restored = Good(Codec.Restore(Freeze(kit)));
++            Check(PropGenerator.Hash(legacy) == PropGenerator.Hash(new(restored.Woodland!, restored.Bounds, restored.Sockets,
++                restored.Parts.Single().Surfaces)), "v1 recipe hash " + p.Id);
++        }
++        var wood = Good(lib.Resolve(first));
++        var part = wood.Parts.Single();
++        var m = part.Materials[0];
++        var tint = part with { Materials = part.Materials.SetItem(0, m with { Color = "#308254" }) };
++        Check(Codec.ShapeKey(part) == Codec.ShapeKey(tint) && Codec.RenderKey(part) != Codec.RenderKey(tint), "palette identity");
++        Check(Codec.PaintKey(m) != Codec.PaintKey(m with { RoughnessPermille = 799 }), "matte roughness");
++        var other = Good(lib.Resolve(first with { Seed = 42 }));
++        Check(Codec.ShapeKey(part) != Codec.ShapeKey(other.Parts[0]), "seeded geometry");
++        var cache = new KitCache(2);
++        var a = Good(cache.Get(lib, first));
++        var b = Good(cache.Get(lib, first with { Seed = 42 }));
++        Check(ReferenceEquals(a, Good(cache.Get(lib, first))), "reuse");
++        Good(cache.Get(lib, first with { Seed = 12 }));
++        Check(cache.Hits == 1 && cache.Count == 2 && cache.Evictions == 1, "LRU");
++        Check(!ReferenceEquals(b, Good(cache.Get(lib, first with { Seed = 42 }))), "eviction");
++        var tiny = new KitCache(2, 1);
++        Good(tiny.Get(lib, first));
++        Check(tiny.Count == 0 && tiny.Bytes == 0, "oversize bypass");
++        Additional(lib, palette, presets);
++        Console.WriteLine($"PASS {passed} catalogue checks");
++    }
++    static partial void Additional(Library lib, string palette, Preset[] presets);
++}

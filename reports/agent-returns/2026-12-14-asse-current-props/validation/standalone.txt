@@ -1,0 +1,6 @@
+PASS 298 catalogue checks
+PASS 50 GLBs from restored snapshots, 34 bindings, 41 shapes, 51 renders, 32 paints
+Neutral bytes 1071408 expanded, 518280 by render. Snapshot cache 50/50/0 hits/misses/evictions.
+PASS 50 GLBs including aligned payloads, exact frozen attributes, indices, materials, nodes and sharing
+PASS all 50 selections shown, 34 bindings at each scale and fixture, native contacts, aperture probes and PNG sizes
+PASS all 101 sample files byte-identical with only source/ + controls/.

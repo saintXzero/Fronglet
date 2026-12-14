@@ -1,0 +1,341 @@
+From ad0e4203e7e2718205e3b016dce98fab903137dc Mon Sep 17 00:00:00 2001
+From: "Coda 2 (AI)" <coda2-ai@fronglet.invalid>
+Date: Mon, 14 Dec 2026 21:32:36 +0000
+Subject: [PATCH 1/3] Add opt-in transient GUID speech routing and preview
+ projection
+
+---
+ src/Inference/Cognition.cs              |  2 +-
+ src/Inference/ConversationMessages.cs   |  3 +-
+ src/Inference/ConversationPreview.cs    |  3 +-
+ src/Inference/LocalInferenceProvider.cs |  7 +-
+ src/Inference/TaskPrompts.cs            | 27 +++++---
+ src/Inference/TypedSpeechPacket.cs      | 53 ++++++++++++++
+ src/Inference/TypedSpeechRouting.cs     | 92 +++++++++++++++++++++++++
+ src/Simulation/Simulation.cs            |  2 +-
+ 8 files changed, 171 insertions(+), 18 deletions(-)
+ create mode 100644 src/Inference/TypedSpeechPacket.cs
+ create mode 100644 src/Inference/TypedSpeechRouting.cs
+
+diff --git a/src/Inference/Cognition.cs b/src/Inference/Cognition.cs
+index 80129cb541daa4dc401519ebdaaf352940975d34..4f7c57e8d41441b7efec5b35af50f60ca2e11f49 100644
+--- a/src/Inference/Cognition.cs
++++ b/src/Inference/Cognition.cs
+@@ -6,7 +6,7 @@ using Fronglet.Simulation;
+ namespace Fronglet.Inference;
+ 
+ public sealed record PerceivedFrong(Guid Id, string Name, string Species);
+-public sealed record DecisionContext(Guid CreatureId, Guid RequestId, int Revision, float Hunger, float Energy, Vector2 Position, Vector2? NearestFood, Vector2 ExploreTarget, PerceivedFrong? Nearby = null, bool SocialOpportunity = false, string? RecentMemory = null, string ModelProfile = "ground-default", string Name = "Frong", string Species = "ground", bool ConversationMode = false, string? ConversationMessage = null, bool WorkOpportunity = false, bool Night = false,string Awareness="",string Personality="",IReadOnlyList<EconomyOption>? Economy=null,string Possessions="",Guid? NearbyConversationId=null,Guid? ConversationSessionId=null,IReadOnlyList<PerceivedFrong>? GroupMembers=null,bool Listening=false,PerceptionEvent? Concern=null,string SocialMemory="",string RecentOwnSpeech="",string SocialNovelty="",IReadOnlyList<RetrievedMemory>? Evidence=null,bool PlanSocialTurn=false,string PlanningKey="",bool MeditationMode=false,string ReviewContext="",IReadOnlyList<string>? ReviewGoals=null,bool CanLeaveConversation=true,int ConversationRevision=0,SocialTurnIntent? SocialIntent=null,IReadOnlyList<SettlementOffer>? SettlementOffers=null,FriendVisitOffer? FriendToVisit=null,int SpeechCharacterLimit=SpeechLimits.GameplayCharacters,bool SummaryMode=false,bool CanGatherFood=false,string ActionOutcome="",bool PreviewMode=false,ConversationTurnState? TurnState=null);
++public sealed record DecisionContext(Guid CreatureId, Guid RequestId, int Revision, float Hunger, float Energy, Vector2 Position, Vector2? NearestFood, Vector2 ExploreTarget, PerceivedFrong? Nearby = null, bool SocialOpportunity = false, string? RecentMemory = null, string ModelProfile = "ground-default", string Name = "Frong", string Species = "ground", bool ConversationMode = false, string? ConversationMessage = null, bool WorkOpportunity = false, bool Night = false,string Awareness="",string Personality="",IReadOnlyList<EconomyOption>? Economy=null,string Possessions="",Guid? NearbyConversationId=null,Guid? ConversationSessionId=null,IReadOnlyList<PerceivedFrong>? GroupMembers=null,bool Listening=false,PerceptionEvent? Concern=null,string SocialMemory="",string RecentOwnSpeech="",string SocialNovelty="",IReadOnlyList<RetrievedMemory>? Evidence=null,bool PlanSocialTurn=false,string PlanningKey="",bool MeditationMode=false,string ReviewContext="",IReadOnlyList<string>? ReviewGoals=null,bool CanLeaveConversation=true,int ConversationRevision=0,SocialTurnIntent? SocialIntent=null,IReadOnlyList<SettlementOffer>? SettlementOffers=null,FriendVisitOffer? FriendToVisit=null,int SpeechCharacterLimit=SpeechLimits.GameplayCharacters,bool SummaryMode=false,bool CanGatherFood=false,string ActionOutcome="",bool PreviewMode=false,ConversationTurnState? TurnState=null,TypedSpeechPacket? SpeechPacket=null);
+ public sealed record Decision(string Action, Vector2 Target, string Intent, Guid? RecipientId = null, string? Message = null,string? ReflectionSummary=null,string? ReflectionGoal=null);
+ // Admission waits are sampled by the dispatcher; provider time includes all sequential HTTP attempts and parsing, not GPU latency.
+ public sealed record DecisionTiming(double QueueMilliseconds,double? PermitWaitMilliseconds,double? ProviderMilliseconds,double? ModelWaitMilliseconds=null);
+diff --git a/src/Inference/ConversationMessages.cs b/src/Inference/ConversationMessages.cs
+index 1fb037489305b610dffbf3783b8d98cd8eceece4..99dc5c4569cc12f7b1ccb85b6129402af9a68e3d 100644
+--- a/src/Inference/ConversationMessages.cs
++++ b/src/Inference/ConversationMessages.cs
+@@ -4,7 +4,7 @@ namespace Fronglet.Inference;
+ 
+ public sealed partial class LocalInferenceProvider
+ {
+-    private static object[] SpeechMessages(DecisionContext c,ModelProfile profile,string prompt,bool retry,bool baseline)
++    private static object[] SpeechMessages(DecisionContext c,ModelProfile profile,string prompt,bool retry,bool baseline,TypedSpeechView? typed=null)
+     {
+         string instruction=ModelRequestPolicy.SystemInstruction(profile,"Reply complete JSON with speech, leave and to fields.");
+         string repair=retry?"\nThe previous reply was invalid. Your name is "+c.Name+". Give a fresh, complete JSON reply in your own words. Frongs have fur, paws and ears, no shell or wings. Do not recite this note or copy another speaker.":"";
+@@ -12,6 +12,7 @@ public sealed partial class LocalInferenceProvider
+         // Stable owner guidance precedes changing state. History and the latest
+         // utterance appear once, rather than also being quoted as prohibitions.
+         instruction+="\n"+profile.SocialPrompt+"\nSpeak directly to the others as yourself: use I for yourself and you for the listener. This is dialogue, not narration or analysis of their statement. History names identify different individuals; never copy their words or recite these instructions.";
++        if(typed!=null)return TypedSpeechMessages(c,profile,instruction,prompt,repair,typed);
+         var messages=new List<object>{new{role="system",content=instruction+"\n"+prompt}};
+         var (speaker,heard)=LatestSpeech(c);
+         // Capture supplies delivered, audible history only. Preserve identities:
+diff --git a/src/Inference/ConversationPreview.cs b/src/Inference/ConversationPreview.cs
+index ed0782b26a0b34521abbd60563e161f56b4657bc..6014f5575775a5449720fe28a2deea4f4e1f827f 100644
+--- a/src/Inference/ConversationPreview.cs
++++ b/src/Inference/ConversationPreview.cs
+@@ -90,6 +90,7 @@ public sealed class ConversationPreviewSession
+                 int historyBudget=Math.Max(400,(profile.ContextLength-profile.MaxOutputTokens-(profile.EnableThinking?profile.ReasoningTokenBudget:0)-800)*2);
+                 var recent=new List<(ChatPreviewParticipant Who,string Text)>();int used=0;
+                 foreach(var line in history.AsEnumerable().Reverse().Take(6)){if(recent.Count>0&&used+line.Text.Length>historyBudget)break;recent.Insert(0,line);used+=line.Text.Length+line.Who.Name.Length+4;}
++                var turnState=SimulationWorld.BuildPreviewTurnState(session,actor.Id,other.Id,acceptedChat);
+                 var context=new DecisionContext(actor.Id,Guid.NewGuid(),0,needs.Hunger,needs.Energy,default,null,default,
+                     Nearby:new(other.Id,other.Name,other.Species),ModelProfile:actor.Profile,Name:actor.Name,Species:actor.Species,ConversationMode:true,
+                     ConversationMessage:history.Count==0?null:string.Join(" | ",recent.Select(l=>l.Who.Name+": "+l.Text)),
+@@ -97,7 +98,7 @@ public sealed class ConversationPreviewSession
+                     RecentOwnSpeech:string.Join(" | ",history.Where(l=>l.Who.Id==actor.Id).TakeLast(3).Select(l=>l.Text)),
+                     PlanSocialTurn:settings.Minds.Planning=="social"&&lastTurn[actor.Id]<0,PlanningKey:session+":"+actor.Id,
+                     CanLeaveConversation:turn>=speakers.Length||needs.Hunger>80||needs.Energy<20,
+-                    SocialIntent:new(latest.Who==null?"Ask about one of their interests, feelings or plans.":"Answer or react to the latest message before asking a related follow-up.",latest.Who==null?"":latest.Who.Name+": "+latest.Text,Traits(actor.Personality),"","",needs.Hunger>70?"You are hungry.":needs.Energy<25?"You are tired.":""),PreviewMode:true,TurnState:SimulationWorld.BuildPreviewTurnState(session,actor.Id,other.Id,acceptedChat),SpeechCharacterLimit:Math.Clamp(Math.Min(profile.MaxOutputTokens,SpeechLimits.OutputTokens)*8,100,SpeechLimits.OutputTokens*8));
++                    SocialIntent:new(latest.Who==null?"Ask about one of their interests, feelings or plans.":"Answer or react to the latest message before asking a related follow-up.",latest.Who==null?"":latest.Who.Name+": "+latest.Text,Traits(actor.Personality),"","",needs.Hunger>70?"You are hungry.":needs.Energy<25?"You are tired.":""),PreviewMode:true,TurnState:turnState,SpeechPacket:TypedSpeechPacket.ProjectPreview(actor.Id,acceptedChat,turnState,id=>speakers.FirstOrDefault(p=>p.Id==id)?.Name,recent.Count),SpeechCharacterLimit:Math.Clamp(Math.Min(profile.MaxOutputTokens,SpeechLimits.OutputTokens)*8,100,SpeechLimits.OutputTokens*8));
+                 progress?.Report(new("Conversation",profiles.First(p=>p.RegistryId==actor.Profile).ApiModelId,actor.Name+" is preparing a reply…"));
+                 if(!_scheduler.TryEnqueue(context))throw new InvalidOperationException("Preview admission is unavailable.");
+                 DecisionResult? result;while(!_scheduler.TryTake(out result))await Task.Delay(20,token).ConfigureAwait(false);
+diff --git a/src/Inference/LocalInferenceProvider.cs b/src/Inference/LocalInferenceProvider.cs
+index de595326f280a4b32a5aedde8e1c3541a38ec486..6a690d5efa0ee72a0698cf8a7101d0c69ed44f5b 100644
+--- a/src/Inference/LocalInferenceProvider.cs
++++ b/src/Inference/LocalInferenceProvider.cs
+@@ -239,16 +239,17 @@ public sealed partial class LocalInferenceProvider : IInferenceProvider,IInferen
+         profile=profile with{MaxOutputTokens=Math.Min(profile.MaxOutputTokens,SpeechLimits.OutputTokens)};
+         _requestStages[c.RequestId]="generating";
+         var people=(c.GroupMembers??new[]{c.Nearby!}).Where(p=>p!=null&&p.Id!=c.CreatureId).ToArray();string[] recipients=new[]{"all"}.Concat(people.Select((p,i)=>"p"+i)).ToArray();
++        var typed=SelectTypedSpeech(c,people);
+         string prompt=LegacyPromptsForEvaluation?"You are "+c.Name+", a "+c.Species+" Frong, speaking to "+c.Nearby!.Name+".\n"+(c.ConversationMessage is {} heard?"Recent audible turns (speaker names label each turn): "+heard+"\nReply to the most recent other speaker. Answer their question before asking one of your own. Do not repeat the greeting or your earlier sentence.\n":"Start a friendly conversation.\n")+
+             (c.RecentMemory is {} memory?"Your memory: "+memory+"\n":"")+(c.Awareness.Length==0?"":"What you know: "+c.Awareness+"\n")+c.Personality+"\n"+
+             "Recipients: all = whole group; "+string.Join(", ",people.Select((p,i)=>"p"+i+" = "+p.Name))+".\n"+(c.ConversationMode&&c.CanLeaveConversation?"You may leave if uninterested, hungry, tired or afraid: leave true with empty speech. Otherwise leave false.\n":"This exchange is beginning. Give one brief response and set leave false.\n")+
+             "Personal relationship and retrieved evidence:\n"+c.SocialMemory+"\nMy recent sentences (do not repeat): "+c.RecentOwnSpeech+"\n"+c.SocialNovelty+"\n"+RenderLegacyPlan(plan,c)+"\n"+profile.SocialPrompt+"\nBody: small furry biped with paws and ears. Base factual claims on supplied evidence; do not invent physical abilities.\n"+$"Hunger {(int)c.Hunger}, energy {(int)c.Energy}. One short natural sentence, no more than 12 words and 100 characters.":SpeechPrompt(V034SpeechForEvaluation?3:2,true);
+-        string SpeechPrompt(int count,bool extras)=>V035SpeechForEvaluation?V035SpeechPrompt(c,profile,people,plan,count,extras):V034SpeechForEvaluation?V034SpeechPrompt(c,profile,people,plan,count,extras):PreviousSpeechForEvaluation?PreviousSpeechPrompt(c,profile,people,plan,count,extras):CompactSpeechPrompt(c,profile,people,plan,count,extras);
++        string SpeechPrompt(int count,bool extras)=>V035SpeechForEvaluation?V035SpeechPrompt(c,profile,people,plan,count,extras):V034SpeechForEvaluation?V034SpeechPrompt(c,profile,people,plan,count,extras):PreviousSpeechForEvaluation?PreviousSpeechPrompt(c,profile,people,plan,count,extras):CompactSpeechPrompt(c,profile,people,plan,count,extras,typed);
+         int speechLimit=Math.Clamp(c.SpeechCharacterLimit,100,SpeechLimits.OutputTokens*8);
+         int initial=profile.EnableThinking||speechLimit>100?profile.MaxOutputTokens:Math.Min(96,profile.MaxOutputTokens);
+         object Body(int budget,bool retry)=>new
+         {
+-            model=profile.ApiModelId,messages=V035SpeechForEvaluation?V035SpeechMessages(c,profile,prompt,retry,false):V034SpeechForEvaluation?V034SpeechMessages(c,profile,prompt,retry,false):SpeechMessages(c,profile,prompt,retry,LegacyPromptsForEvaluation||PreviousSpeechForEvaluation),
++            model=profile.ApiModelId,messages=V035SpeechForEvaluation?V035SpeechMessages(c,profile,prompt,retry,false):V034SpeechForEvaluation?V034SpeechMessages(c,profile,prompt,retry,false):SpeechMessages(c,profile,prompt,retry,LegacyPromptsForEvaluation||PreviousSpeechForEvaluation,typed),
+             temperature=retry?0:profile.Temperature,top_p=profile.TopP,presence_penalty=profile.PresencePenalty,max_tokens=budget,stream=false,reasoning_effort=profile.EnableThinking?"low":"none",enable_thinking=profile.EnableThinking,chat_template_kwargs=new{enable_thinking=profile.EnableThinking},
+             response_format=new{type="json_schema",json_schema=new{name="frong_speech",strict=true,schema=new{type="object",properties=new{speech=new{type="string",minLength=c.ConversationMode&&c.CanLeaveConversation?0:1,maxLength=speechLimit},leave=new{type="boolean",@enum=c.ConversationMode&&c.CanLeaveConversation?new[]{false,true}:new[]{false}},to=new{type="string",@enum=recipients}},required=new[]{"speech","leave","to"},additionalProperties=false}}}
+         };
+@@ -260,7 +261,7 @@ public sealed partial class LocalInferenceProvider : IInferenceProvider,IInferen
+             // the existing policy to report a context-limited generation allowance.
+             int desired=initial+(profile.EnableThinking?profile.ReasoningTokenBudget:0);
+             int Estimate()=>ModelRequestPolicy.EstimatePromptTokens(ModelRequestPolicy.PromptText(ModelRequestPolicy.PrepareRequest(profile,Body(initial,true))));
+-            for(int count=EvidenceLines(c).Length-1;count>=0&&Estimate()+desired>context;count--)prompt=SpeechPrompt(count,true);
++            for(int count=EvidenceLines(c,typed).Length-1;count>=0&&Estimate()+desired>context;count--)prompt=SpeechPrompt(count,true);
+             if(Estimate()+desired>context)prompt=SpeechPrompt(0,false);
+         }
+         return await RequestStructuredAsync(profile,"speech",initial,Body,content=>
+diff --git a/src/Inference/TaskPrompts.cs b/src/Inference/TaskPrompts.cs
+index be73745e1e838a05161ad59213a872f3acfd13d9..a8b69f6a2cb3871dad2eb92f03dc227b57add318 100644
+--- a/src/Inference/TaskPrompts.cs
++++ b/src/Inference/TaskPrompts.cs
+@@ -54,17 +54,20 @@ public sealed partial class LocalInferenceProvider
+             text+=(text.Length>0?" ":"")+first[(colon+2)..];
+         return text;
+     }
+-    private static string[] EvidenceLines(DecisionContext c)
++    private static string[] EvidenceLines(DecisionContext c,TypedSpeechView? typed=null)
+     {
+-        var (_,heard)=LatestSpeech(c);
+-        var own=c.RecentOwnSpeech.Split(" | ",StringSplitOptions.RemoveEmptyEntries);
++        var heard=typed==null?LatestSpeech(c).Speech:typed.Heard;
++        var own=typed==null?c.RecentOwnSpeech.Split(" | ",StringSplitOptions.RemoveEmptyEntries):typed.Packet.Window.Concat(new[]{typed.Packet.LastOwn}.OfType<TypedSpeechLine>()).Where(l=>l.SpeakerId==c.CreatureId).Select(l=>l.Text).ToArray();
+         var result=new List<string>();
+         foreach(string raw in c.SocialMemory.Split('\n',StringSplitOptions.RemoveEmptyEntries))
+         {
+             string line=raw.TrimEnd('\r');int colon=line.IndexOf(": ",StringComparison.Ordinal);
+             if(colon<2||line[0]!='m'||!line[1..colon].All(char.IsDigit))continue;
+             string value=line[(colon+2)..];
+-            if(SimulationWorld.ContainsSpeechCopy(value,heard)||own.Any(s=>SimulationWorld.ContainsSpeechCopy(value,s))||PromptTurnFacts(c).Any(f=>SimulationWorld.ContainsSpeechCopy(value,f.Text))||c.Concern!=null&&SimulationWorld.ContainsSpeechCopy(value,c.Concern.Description))continue;
++            // RetrievedMemory is an opaque existing memory row, not a delivered
++            // message ID (OtherId is not necessarily its speaker). Preserve the
++            // memory copy filter; only the speech inputs to it are typed.
++            if(SimulationWorld.ContainsSpeechCopy(value,heard)||own.Any(s=>SimulationWorld.ContainsSpeechCopy(value,s))||(typed?.Facts??PromptTurnFacts(c)).Any(f=>SimulationWorld.ContainsSpeechCopy(value,f.Text))||c.Concern!=null&&SimulationWorld.ContainsSpeechCopy(value,c.Concern.Description))continue;
+             if(c.Nearby!=null&&value.TrimEnd('.').Equals("Observed: "+c.Nearby.Name+" is nearby",StringComparison.OrdinalIgnoreCase))continue;
+             if(result.Any(old=>old[(old.IndexOf(": ",StringComparison.Ordinal)+2)..]==value))continue;
+             result.Add(line);if(result.Count==3)break;
+@@ -78,13 +81,15 @@ public sealed partial class LocalInferenceProvider
+     private static string QuoteSpeech(string value)=>"\""+FlattenEvidence(value).Replace("\"","'")+"\"";
+     private static readonly Dictionary<string,string> StyleActions=new(StringComparer.OrdinalIgnoreCase){["curious"]="explore new ideas",["reserved"]="keep to familiar interests",["sociable"]="enjoy company",["solitary"]="prefer quiet",["empathetic"]="notice their feelings",["detached"]="be matter-of-fact",["trusting"]="give them the benefit of doubt",["cautious"]="take time to trust",["ambitious"]="look for a next step",["content"]="enjoy simple things",["possessive"]="value your belongings",["generous"]="be willing to share",["easily frightened"]="be wary of danger"};
+     private static string BehavioralStyle(string traits)=>string.Join("; ",traits.Split(',',StringSplitOptions.TrimEntries|StringSplitOptions.RemoveEmptyEntries).Where(StyleActions.ContainsKey).Take(2).Select(t=>StyleActions[t]));
+-    private static string CompactSpeechPrompt(DecisionContext c,ModelProfile profile,PerceivedFrong[] people,SocialPlan? plan,int evidenceCount,bool includeExtras)
++    private static string CompactSpeechPrompt(DecisionContext c,ModelProfile profile,PerceivedFrong[] people,SocialPlan? plan,int evidenceCount,bool includeExtras,TypedSpeechView? typed=null)
+     {
+-        var intent=c.SocialIntent;var (_,heard)=LatestSpeech(c);
+-        var text=new StringBuilder($"Your name is {c.Name}. You are a {c.Species} Frong, talking with "+string.Join(", ",people.Select(p=>p.Name))+".\n");
+-        if(people.Length>1)text.AppendLine("Recipient codes: "+string.Join(", ",people.Select((p,i)=>"p"+i+"="+p.Name))+"; all=everyone.");
++        var intent=c.SocialIntent;var heard=typed==null?LatestSpeech(c).Speech:typed.Heard;
++        string Name(PerceivedFrong p)=>typed?.Alias(p.Id)??p.Name;
++        var text=new StringBuilder($"Your name is {c.Name}. You are a {c.Species} Frong, talking with "+string.Join(", ",people.Select(Name))+".\n");
++        if(typed!=null&&typed.Alias(c.CreatureId)!=c.Name)text.AppendLine("Your conversation label: "+typed.Alias(c.CreatureId)+".");
++        if(people.Length>1)text.AppendLine("Recipient codes: "+string.Join(", ",people.Select((p,i)=>"p"+i+"="+Name(p)))+"; all=everyone.");
+         if(c.PreviewMode)text.AppendLine("First meeting; no earlier shared history or world observations.");
+-        bool alreadySpoke=(c.ConversationMessage??"").Split(" | ",StringSplitOptions.RemoveEmptyEntries).Any(l=>l.StartsWith(c.Name+": ",StringComparison.Ordinal));
++        bool alreadySpoke=typed?.AlreadySpoke??(c.ConversationMessage??"").Split(" | ",StringSplitOptions.RemoveEmptyEntries).Any(l=>l.StartsWith(c.Name+": ",StringComparison.Ordinal));
+         string style=includeExtras&&!alreadySpoke&&!SimulationWorld.IsQuestion(heard)?BehavioralStyle(intent?.Traits??""):"";if(style.Length>0)text.AppendLine("Act naturally: "+style+". These are instructions, not your reply.");
+         if(c.TurnState==null&&intent is{Goal.Length:>0}&&!SimulationWorld.IsQuestion(heard))text.AppendLine(intent.Goal.Split(". ",2,StringSplitOptions.None)[0].TrimEnd('.')+".");
+         string relationship=RelationshipContext(c);if(relationship.Length>0&&relationship is not("You have heard them speak." or "You have heard them before." or "No earlier conversation heard."))text.AppendLine(relationship);
+@@ -96,8 +101,8 @@ public sealed partial class LocalInferenceProvider
+         if(c.ActionOutcome.Length>0)text.AppendLine("Actually done: "+c.ActionOutcome);
+         if(c.CanGatherFood&&Regex.IsMatch(heard,@"\b(food|hungry|eat|berries)\b",RegexOptions.IgnoreCase|RegexOptions.CultureInvariant))text.AppendLine("You could gather and share food. A promise is not a completed action.");
+         if(c.Concern is{} concern)text.AppendLine((concern.Direct?"Observed: ":"Unverified report: ")+FlattenEvidence(concern.Description));
+-        foreach(var fact in PromptTurnFacts(c))text.AppendLine((fact.SpeakerId==c.CreatureId?"Earlier you said: ":"They earlier said: ")+QuoteSpeech(fact.Text));
+-        var lines=EvidenceLines(c).OrderByDescending(l=>plan?.Memory==EvidenceKey(l)).Take(evidenceCount).ToArray();
++        foreach(var fact in typed?.Facts??PromptTurnFacts(c))text.AppendLine(typed==null?(fact.SpeakerId==c.CreatureId?"Earlier you said: ":"They earlier said: ")+QuoteSpeech(fact.Text):(fact.SpeakerId==c.CreatureId?"Earlier you said: ":typed.Alias(fact.SpeakerId)+" earlier said (self-report): ")+TypedSpeechView.Quote(fact.Text));
++        var lines=EvidenceLines(c,typed).OrderByDescending(l=>plan?.Memory==EvidenceKey(l)).Take(evidenceCount).ToArray();
+         foreach(string evidence in lines)text.AppendLine(EvidenceText(evidence));
+         if(includeExtras&&lines.Length==0&&intent is{RelevantObservation.Length:>0}&&(heard.Length==0||!SimulationWorld.IsQuestion(heard))&&(c.Concern==null||!SimulationWorld.ContainsSpeechCopy(intent.RelevantObservation,c.Concern.Description)))text.AppendLine(intent.RelevantObservation);
+         if(plan!=null&&(plan.Memory=="none"||lines.Any(l=>EvidenceKey(l)==plan.Memory))&&!SimulationWorld.IsQuestion(heard))text.AppendLine("Optional approach: "+(plan.Goal switch{"answer"=>"answer them directly","ask"=>"ask one related question","share"=>"share your own view","clarify"=>"clarify what they meant",_=>"offer appropriate help"})+".");
+diff --git a/src/Inference/TypedSpeechPacket.cs b/src/Inference/TypedSpeechPacket.cs
+new file mode 100644
+index 0000000000000000000000000000000000000000..916cfbf7e749b6181a5436d3d7855157618d7c78
+--- /dev/null
++++ b/src/Inference/TypedSpeechPacket.cs
+@@ -0,0 +1,53 @@
++using Fronglet.Simulation;
++
++namespace Fronglet.Inference;
++
++// Request-local transport only. No audience list or persistent identity is
++// synthesized. Ordinal is scoped to the filtered hearing window of this packet.
++public sealed record TypedSpeechLine(Guid? MessageId,Guid SpeakerId,Guid? RecipientId,
++    string SpeakerName,string Text,int Ordinal,string Delivery,bool ExplicitAudience)
++{
++    internal bool SameRecord(TypedSpeechLine other)=>MessageId is {} id
++        ? other.MessageId==id : other.MessageId==null&&Ordinal==other.Ordinal;
++}
++
++public sealed class TypedSpeechPacket
++{
++    public IReadOnlyList<TypedSpeechLine> Window {get;}
++    public TypedSpeechLine? LatestOther {get;}
++    public TypedSpeechLine? OpenQuestion {get;}
++    public TypedSpeechLine? LastOwn {get;}
++
++    private TypedSpeechPacket(TypedSpeechLine[] window,TypedSpeechLine? latest,TypedSpeechLine? question,TypedSpeechLine? own)
++    {Window=Array.AsReadOnly(window);LatestOther=latest;OpenQuestion=question;LastOwn=own;}
++
++    // Callers supply their existing hearing window (including join cutoff), not
++    // the whole session. Recheck delivery/audience here for defensive isolation.
++    internal static TypedSpeechPacket Project(Guid actor,IReadOnlyList<ConversationLine> heard,
++        ConversationLine? latest,ConversationTurnState? state,Func<Guid,string?> name,int windowSize=6)
++    {
++        var eligible=heard.Select((line,index)=>(line,index)).Where(x=>x.line.WasHeardBy(actor)).ToArray();
++        TypedSpeechLine Copy(ConversationLine line,int index)=>new(line.Id,line.SpeakerId,line.RecipientId,
++            name(line.SpeakerId)??"",line.Text,index,line.Delivery,line.HeardBy!=null);
++        TypedSpeechLine? Find(Func<ConversationLine,bool> predicate)
++        {
++            for(int i=eligible.Length-1;i>=0;i--)
++                if(predicate(eligible[i].line))return Copy(eligible[i].line,eligible[i].index);
++            return null;
++        }
++        var latestRecord=latest==null?null:Find(l=>ReferenceEquals(l,latest)&&l.SpeakerId!=actor&&(l.RecipientId==null||l.RecipientId==actor));
++        var question=state is{QuestionId:not null,QuestionerId:not null,ResponseAttempted:false}&&state.ActorId==actor
++            ?Find(l=>l.Id==state.QuestionId&&l.SpeakerId==state.QuestionerId&&(l.RecipientId==null||l.RecipientId==actor)):null;
++        return new(eligible.TakeLast(Math.Clamp(windowSize,0,6)).Select(x=>Copy(x.line,x.index)).ToArray(),
++            latestRecord,question,Find(l=>l.SpeakerId==actor));
++    }
++
++    // Preview's accepted turns already have a transient GUID in the current
++    // implementation. Older/fixture null IDs use the same local ordinal scheme.
++    internal static TypedSpeechPacket ProjectPreview(Guid actor,IReadOnlyList<ConversationLine> accepted,
++        ConversationTurnState state,Func<Guid,string?> name,int windowSize)
++    {
++        var latest=accepted.LastOrDefault(l=>l.WasHeardBy(actor)&&l.SpeakerId!=actor&&(l.RecipientId==null||l.RecipientId==actor));
++        return Project(actor,accepted,latest,state,name,windowSize);
++    }
++}
+diff --git a/src/Inference/TypedSpeechRouting.cs b/src/Inference/TypedSpeechRouting.cs
+new file mode 100644
+index 0000000000000000000000000000000000000000..f1db92dd97b18989e08efec2e9a2c23acd9742e2
+--- /dev/null
++++ b/src/Inference/TypedSpeechRouting.cs
+@@ -0,0 +1,92 @@
++using System.Text;
++using System.Text.Encodings.Web;
++using System.Text.Json;
++using Fronglet.Simulation;
++
++namespace Fronglet.Inference;
++
++// One view per request. Current recipient ordering is supplied unchanged by
++// RequestSpeechAsync; aliases are presentation labels, never new identities.
++internal sealed class TypedSpeechView
++{
++    private readonly Dictionary<Guid,(string Name,string Code)> _labels=new();
++    internal TypedSpeechPacket Packet {get;}
++    internal string Heard=>Packet.LatestOther?.Text??"";
++    internal bool AlreadySpoke=>Packet.Window.Any(l=>l.SpeakerId==Actor);
++    internal Guid Actor {get;}
++    private readonly bool _disambiguate;
++    private static readonly JsonSerializerOptions QuoteOptions=new(){Encoder=JavaScriptEncoder.UnsafeRelaxedJsonEscaping};
++    internal AttributedTurnFact[] Facts {get;}
++    internal TypedSpeechView(DecisionContext c,PerceivedFrong[] people)
++    {
++        Packet=c.SpeechPacket!;Actor=c.CreatureId;
++        _labels.Add(Actor,(c.Name,"self"));
++        foreach(var (peer,index) in people.Select((p,i)=>(p,i)))_labels.TryAdd(peer.Id,(peer.Name,"p"+index));
++        void Past(Guid id,string name)
++        {if(!_labels.ContainsKey(id))_labels.Add(id,(name,"past"+_labels.Count));}
++        var observed=Packet.Window.Concat(new[]{Packet.LatestOther,Packet.OpenQuestion,Packet.LastOwn}.OfType<TypedSpeechLine>()).ToArray();
++        foreach(var line in observed)Past(line.SpeakerId,line.SpeakerName);
++        foreach(var line in observed)if(line.RecipientId is {} recipient)Past(recipient,"");
++        // Same cap and kind/length eligibility. A selected quotation appears
++        // once: current addressed speech/question wins; otherwise the attributed
++        // fact wins over the same history record (which may be budget-evicted).
++        Facts=(c.TurnState?.Facts??[]).Where(f=>f.MessageId!=Guid.Empty&&f.Text.Length<=180&&f.Kind!="feelings"&&
++            !new[]{Packet.LatestOther,Packet.OpenQuestion}.OfType<TypedSpeechLine>().Any(l=>l.MessageId==f.MessageId&&l.SpeakerId==f.SpeakerId)).Take(1).ToArray();
++        foreach(var fact in Facts)Past(fact.SpeakerId,"");
++        _disambiguate=_labels.Values.Where(l=>l.Name.Length>0).GroupBy(l=>l.Name,StringComparer.OrdinalIgnoreCase).Any(g=>g.Count()>1);
++    }
++    internal string Alias(Guid id)
++    {
++        var label=_labels[id];
++        if(label.Name.Length==0)return "Earlier speaker ("+label.Code+")";
++        return _disambiguate?label.Name+" ("+label.Code+")":label.Name;
++    }
++    internal string Code(Guid? id)=>id is {} value?_labels[value].Code:"all";
++    internal string Address(TypedSpeechLine line)=>line.RecipientId==null?" to everyone":line.RecipientId==Actor?" to you":" to "+Alias(line.RecipientId.Value);
++    internal static string Quote(string text)=>JsonSerializer.Serialize(text,QuoteOptions);
++    internal List<TypedSpeechLine> History()
++    {
++        var history=new List<TypedSpeechLine>();
++        bool IsCurrent(TypedSpeechLine line)=>Packet.LatestOther?.SameRecord(line)==true||Packet.OpenQuestion?.SameRecord(line)==true||Facts.Any(f=>f.MessageId==line.MessageId&&f.SpeakerId==line.SpeakerId);
++        // Deduplicate exact delivery identities before retaining the last four;
++        // never compare equal text or display names. Keep newest occurrence.
++        var unique=new List<TypedSpeechLine>();
++        foreach(var line in Packet.Window.Reverse())if(!unique.Any(old=>old.SameRecord(line)))unique.Insert(0,line);
++        foreach(var line in unique.TakeLast(4))if(!IsCurrent(line))history.Add(line);
++        if(!history.Any(l=>l.SpeakerId==Actor)&&Packet.LastOwn is {} own&&!IsCurrent(own)&&!history.Any(l=>l.SameRecord(own)))history.Insert(0,own);
++        return history;
++    }
++}
++
++public sealed partial class LocalInferenceProvider
++{
++    // Deliberately internal, opt-in and not persisted. Historical builder flags
++    // take precedence and null packet retains explicit string-fixture behavior.
++    internal bool TypedSpeechForEvaluation {get;init;}
++    private TypedSpeechView? SelectTypedSpeech(DecisionContext c,PerceivedFrong[] people)=>
++        TypedSpeechForEvaluation&&!LegacyPromptsForEvaluation&&!V035SpeechForEvaluation&&!V034SpeechForEvaluation&&!PreviousSpeechForEvaluation&&c.SpeechPacket!=null
++            ?new(c,people):null;
++
++    private static object[] TypedSpeechMessages(DecisionContext c,ModelProfile profile,string instruction,string prompt,string repair,TypedSpeechView typed)
++    {
++        var messages=new List<object>{new{role="system",content=instruction+"\n"+prompt}};
++        var latest=typed.Packet.LatestOther;var question=typed.Packet.OpenQuestion;
++        string earlier=question!=null&&(latest==null||!question.SameRecord(latest))?"\nEarlier question from "+typed.Alias(question.SpeakerId)+": "+TypedSpeechView.Quote(question.Text):"";
++        string current=(latest!=null?typed.Alias(latest.SpeakerId)+" just said"+typed.Address(latest)+" "+TypedSpeechView.Quote(latest.Text):"Begin the conversation.")+earlier+"\nReply as "+typed.Alias(c.CreatureId)+" now."+NextTurnTask(c,typed.Heard)+repair;
++        // Count actual rendered text, including an independently retained open
++        // question. Keep the existing 512-byte history ceiling and suffix
++        // eviction; the existing outer request budget is still authoritative.
++        int available=profile.ContextLength-Math.Min(profile.MaxOutputTokens,SpeechLimits.OutputTokens)-(profile.EnableThinking?profile.ReasoningTokenBudget:0)-ModelRequestPolicy.EstimatePromptTokens(instruction+prompt+current)-64;
++        int characters=Math.Clamp(available*2,0,512),used=0;
++        var retained=new List<(string Role,string Content)>();
++        foreach(var line in typed.History().AsEnumerable().Reverse())
++        {
++            string role=line.SpeakerId==c.CreatureId?"assistant":"user";
++            string content=role=="assistant"?JsonSerializer.Serialize(new{speech=line.Text,leave=false,to=typed.Code(line.RecipientId)}):typed.Alias(line.SpeakerId)+" said"+typed.Address(line)+" "+TypedSpeechView.Quote(line.Text);
++            int cost=Encoding.UTF8.GetByteCount(content)+40;if(used+cost>characters)break;
++            retained.Insert(0,(role,content));used+=cost;
++        }
++        foreach(var line in retained)messages.Add(new{role=line.Role,content=line.Content});
++        messages.Add(new{role="user",content=current});return messages.ToArray();
++    }
++}
+diff --git a/src/Simulation/Simulation.cs b/src/Simulation/Simulation.cs
+index 050b6c1f6605fc78836292e5255eaebd4a0449b5..4da14401ee237c7f670362db6cdba8aa96ff3e4f 100644
+--- a/src/Simulation/Simulation.cs
++++ b/src/Simulation/Simulation.cs
+@@ -248,7 +248,7 @@ public sealed partial class SimulationWorld
+         var concern=creature.Perceptions.LastOrDefault(p=>p.Direct&&p.Severity>=.5f&&Time-p.Time<90);
+         return new(creature.Id, Guid.NewGuid(), creature.Revision, creature.Hunger, creature.Energy, creature.Position, food?.Position, target,
+             nearby == null ? null : new PerceivedFrong(nearby.Id, nearby.Name, nearby.Species), Time >= creature.NextSocialTime, nearby==null?creature.Memories.LastOrDefault()?.Text:creature.Memories.LastOrDefault(m=>m.OtherId==nearby.Id)?.Text, creature.ModelProfile, creature.Name, creature.Species,
+-            session?.Phase=="talk", session==null?null:string.Join(" | ",heardLines.TakeLast(6).Select(l=>(Creatures.Find(f=>f.Id==l.SpeakerId)?.Name??"Someone")+": "+l.Text)), WorkAvailable(creature), IsNight,AwarenessSummary(creature,session?.Phase=="talk"),$"Greed {creature.Personality.Greed:0.0}; sociability {creature.Personality.Sociability:0.0}; curiosity {creature.Personality.Curiosity:0.0}; empathy {creature.Personality.Empathy:0.0}; trust {creature.Personality.Trust:0.0}; mood {creature.Mood:0}; fear {creature.Fear:0}; sadness {creature.Sadness:0}",GetEconomyOptions(creature).Take(6).ToArray(),EconomySummary(creature),nearbyGroup?.Id,ConversationFor(creature.Id)?.Id,session?.Participants.Where(id=>!session.Joining.Contains(id)).Select(id=>Creatures.First(f=>f.Id==id)).Select(f=>new PerceivedFrong(f.Id,f.Name,f.Species)).ToArray(),listening,concern,dossier,string.Join(" | ",session==null?creature.RecentOwnSpeech.TakeLast(3):heardLines.Where(l=>l.SpeakerId==creature.Id).TakeLast(3).Select(l=>l.Text)),SocialNovelty(creature,nearby?.Id),creature.RetrievedMemories.ToArray(),nearby!=null&&(Settings.Minds.Planning=="important"&&concern!=null||Settings.Minds.Planning=="social"&&(concern!=null||latestOther!=null&&PersonalNoteKind(latestOther.Text)=="feelings"&&heardLines.Count(l=>PersonalNoteKind(l.Text)=="feelings")<=1||session!=null&&session.Lines.Count<=1)), $"{creature.Id}:{session?.Id}:{nearby?.Id}:{concern?.Id}:{(latestOther!=null&&PersonalNoteKind(latestOther.Text)=="feelings"?"feeling":"exchange")}",CanLeaveConversation:MayLeaveConversation(creature,nearby,session,latestOther),ConversationRevision:session?.TurnRevision??0,SocialIntent:socialIntent,SettlementOffers:session==null?GetSettlementOffers(creature):null,FriendToVisit:session==null?ChooseFriendVisit(creature):null,CanGatherFood:food?.Portions>=2,ActionOutcome:_plans.TryGetValue(creature.Id,out var plan)&&plan.Status=="completed"&&Time-plan.Created<240?plan.Note:"",TurnState:turnState);
++            session?.Phase=="talk", session==null?null:string.Join(" | ",heardLines.TakeLast(6).Select(l=>(Creatures.Find(f=>f.Id==l.SpeakerId)?.Name??"Someone")+": "+l.Text)), WorkAvailable(creature), IsNight,AwarenessSummary(creature,session?.Phase=="talk"),$"Greed {creature.Personality.Greed:0.0}; sociability {creature.Personality.Sociability:0.0}; curiosity {creature.Personality.Curiosity:0.0}; empathy {creature.Personality.Empathy:0.0}; trust {creature.Personality.Trust:0.0}; mood {creature.Mood:0}; fear {creature.Fear:0}; sadness {creature.Sadness:0}",GetEconomyOptions(creature).Take(6).ToArray(),EconomySummary(creature),nearbyGroup?.Id,ConversationFor(creature.Id)?.Id,session?.Participants.Where(id=>!session.Joining.Contains(id)).Select(id=>Creatures.First(f=>f.Id==id)).Select(f=>new PerceivedFrong(f.Id,f.Name,f.Species)).ToArray(),listening,concern,dossier,string.Join(" | ",session==null?creature.RecentOwnSpeech.TakeLast(3):heardLines.Where(l=>l.SpeakerId==creature.Id).TakeLast(3).Select(l=>l.Text)),SocialNovelty(creature,nearby?.Id),creature.RetrievedMemories.ToArray(),nearby!=null&&(Settings.Minds.Planning=="important"&&concern!=null||Settings.Minds.Planning=="social"&&(concern!=null||latestOther!=null&&PersonalNoteKind(latestOther.Text)=="feelings"&&heardLines.Count(l=>PersonalNoteKind(l.Text)=="feelings")<=1||session!=null&&session.Lines.Count<=1)), $"{creature.Id}:{session?.Id}:{nearby?.Id}:{concern?.Id}:{(latestOther!=null&&PersonalNoteKind(latestOther.Text)=="feelings"?"feeling":"exchange")}",CanLeaveConversation:MayLeaveConversation(creature,nearby,session,latestOther),ConversationRevision:session?.TurnRevision??0,SocialIntent:socialIntent,SettlementOffers:session==null?GetSettlementOffers(creature):null,FriendToVisit:session==null?ChooseFriendVisit(creature):null,CanGatherFood:food?.Portions>=2,ActionOutcome:_plans.TryGetValue(creature.Id,out var plan)&&plan.Status=="completed"&&Time-plan.Created<240?plan.Note:"",TurnState:turnState,SpeechPacket:TypedSpeechPacket.Project(creature.Id,heardLines,latestOther,turnState,id=>Creatures.Find(f=>f.Id==id)?.Name));
+     }
+     public sealed record CognitionDiagnostic(Guid ActorId,Guid RequestId,string Profile,string Outcome,DecisionTiming? Timing);
+     private readonly Queue<CognitionDiagnostic> _cognitionDiagnostics=new();
+-- 
+2.47.3
+

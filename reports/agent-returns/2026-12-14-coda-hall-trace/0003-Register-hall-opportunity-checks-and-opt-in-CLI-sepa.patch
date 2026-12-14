@@ -1,0 +1,34 @@
+From 6c2eb20644ddeb60a2dd2d6094d39e73d524d07b Mon Sep 17 00:00:00 2001
+From: "Coda (AI)" <coda-ai@fronglet.invalid>
+Date: Mon, 14 Dec 2026 21:40:01 +0000
+Subject: [PATCH 3/3] Register hall opportunity checks and opt-in CLI
+ separately
+
+---
+ tests/Program.cs | 3 +++
+ 1 file changed, 3 insertions(+)
+
+diff --git a/tests/Program.cs b/tests/Program.cs
+index 170d351f1aeb2488d8a410a57ee8bc902f0b6a8b..4c15222dce490f3673e582e7ac9289fb0c082d19 100644
+--- a/tests/Program.cs
++++ b/tests/Program.cs
+@@ -7,6 +7,8 @@ using Fronglet.Audio;
+ 
+ if(args.Length==4&&args[0]=="--state-dialogue-eval"){await StateHallEvaluation.DialogueAsync(args[1],args[2],int.Parse(args[3]));return;}
+ if(args.Length==5&&args[0]=="--living-hall-live"){await StateHallEvaluation.HallAsync(args[1],args[2],int.Parse(args[3]),int.Parse(args[4]));return;}
++if((args.Length is 6 or 7)&&args[0]=="--living-hall-live"&&args[5]=="--trace-opportunities"){await StateHallEvaluation.HallAsync(args[1],args[2],int.Parse(args[3]),int.Parse(args[4]),true,args.Length==7?int.Parse(args[6]):65536);return;}
++if(args.Length==1&&args[0]=="--hall-opportunity-checks"){int count=0;await HallOpportunityTraceChecks.RunAsync((ok,label)=>{if(!ok)throw new Exception("FAIL "+label);count++;Console.WriteLine("PASS "+label);});Console.WriteLine("HALL OPPORTUNITY CHECKS PASSED "+count);return;}
+ 
+ if(args.Length==5&&args[0]=="--dialogue-efficiency-free"){await P2ConversationRun.RunAsync(args[1],args[2],"off",true,true,int.Parse(args[3]),args[4],true);return;}
+ if(args.Length==3&&args[0]=="--dialogue-efficiency"){await DialogueEfficiencyRun.RunAsync(args[1],args[2]);return;}
+@@ -48,6 +50,7 @@ await PersonalPlanChecks.RunAsync(Check);
+ PromiseOutcomeChecks.Run(Check);
+ EconomyRepairChecks.Run(Check);
+ await HallProvisioningChecks.RunAsync(Check);
++await HallOpportunityTraceChecks.RunAsync(Check);
+ VocalLanguageChecks.Run(Check);
+ FriendVisitChecks.Run(Check);
+ await P4Checks.RunAsync(Check);
+-- 
+2.47.3
+

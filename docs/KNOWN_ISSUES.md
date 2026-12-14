@@ -1,5 +1,11 @@
 # Known issues and remaining work
 
+## Current catalogue and return acceptance — 2026-12-14
+
+The independent module now covers all 34 current visual bindings, including actual house/hall/workshop/restaurant room geometry and separate furniture. The older “building templates only” notes below are historical for v1. [Current acceptance and fresh native evidence](../reports/2026-12-14-returns-acceptance.md). Current props remain gallery-only, with no playable-world/save/navigation/harvest adapter or LLM builder. New visuals await Vivi/owner review; moving-world/shared-GPU capacity is unproven.
+
+Coda's passive hall diagnostic and Coda 2's typed-speech candidate pass mechanical/regression checks. The latter remains explicit internal evaluation-only/default-off. Live hall opportunity causes, semantic dialogue quality and total inference efficiency remain open. [Future close-inspection roofs / camera-facing walls / clear doors](BUILDING_VISIBILITY_PLAN.md) require a separate versioned complete-shell variant and presentation controller, not the current roofless control.
+
 ## Prop module and scoped lighting acceptance — 2026-12-13
 
 The independent seeded generator and standard preset folders are integrated. Tree/stone/bush meshes, resolved descriptors, bounded cache, interior cosmetic validation and export/gallery tooling pass local acceptance (6,396 module assertions, 989 existing core checks, clean builds and native checks). [Evidence and usage](../reports/2026-12-13-prop-module-integration.md). Vivi approves the nine sampled gallery variants (three families, seeds 1/42/12), with no revision requested. [Exact verdict](../reports/2026-12-13-vivi-prop-module-verdict.md). Other seeds, real-terrain contrast, motion and owner acceptance remain unverified; the module is not connected to the playable renderer. Building meshes, live LLM design/construction, world-save descriptor integration, collision/harvesting adapters and town/shared-GPU capacity remain future work. V1 supports six fixed IDs and a documented Windows .NET 11 determinism scope.

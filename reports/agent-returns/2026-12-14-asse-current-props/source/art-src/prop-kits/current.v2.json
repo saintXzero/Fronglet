@@ -1,0 +1,786 @@
+{
+  "schemaVersion": 2,
+  "units": {
+    "plot": 20,
+    "scale": 0.01,
+    "ground": "X/Z",
+    "up": "+Y",
+    "projectedRiseDivisor": 1.045083728703112
+  },
+  "buildingOriginOffsetXZ": [
+    -10,
+    -10
+  ],
+  "physicalActionApproach": null,
+  "authority": "visual only",
+  "bindings": [
+    {
+      "id": "small-deciduous",
+      "family": "woodland",
+      "source": "tree",
+      "origin": "ground-center",
+      "width": 20,
+      "depth": 20,
+      "target": {
+        "vertices": 3600,
+        "triangles": 1500,
+        "materials": 3
+      }
+    },
+    {
+      "id": "fieldstone",
+      "family": "woodland",
+      "source": "rock",
+      "origin": "ground-center",
+      "width": 20,
+      "depth": 20,
+      "target": {
+        "vertices": 384,
+        "triangles": 128,
+        "materials": 2
+      }
+    },
+    {
+      "id": "leafy",
+      "family": "woodland",
+      "source": "bush",
+      "origin": "ground-center",
+      "width": 20,
+      "depth": 20,
+      "target": {
+        "vertices": 1500,
+        "triangles": 600,
+        "materials": 2
+      }
+    },
+    {
+      "id": "item.apple",
+      "family": "item",
+      "source": "apple",
+      "origin": "ground-center",
+      "width": 12,
+      "depth": 10,
+      "target": {
+        "vertices": 256,
+        "triangles": 128,
+        "materials": 2
+      }
+    },
+    {
+      "id": "item.berries",
+      "family": "item",
+      "source": "berries",
+      "origin": "ground-center",
+      "width": 12,
+      "depth": 10,
+      "target": {
+        "vertices": 256,
+        "triangles": 128,
+        "materials": 2
+      }
+    },
+    {
+      "id": "item.mushroom",
+      "family": "item",
+      "source": "mushroom",
+      "origin": "ground-center",
+      "width": 12,
+      "depth": 10,
+      "target": {
+        "vertices": 256,
+        "triangles": 128,
+        "materials": 2
+      }
+    },
+    {
+      "id": "item.bread",
+      "family": "item",
+      "source": "bread",
+      "origin": "ground-center",
+      "width": 12,
+      "depth": 10,
+      "target": {
+        "vertices": 256,
+        "triangles": 128,
+        "materials": 2
+      }
+    },
+    {
+      "id": "item.raw_fish",
+      "family": "item",
+      "source": "raw_fish",
+      "origin": "ground-center",
+      "width": 12,
+      "depth": 10,
+      "target": {
+        "vertices": 256,
+        "triangles": 128,
+        "materials": 2
+      }
+    },
+    {
+      "id": "item.cooked_fish",
+      "family": "item",
+      "source": "cooked_fish",
+      "origin": "ground-center",
+      "width": 12,
+      "depth": 10,
+      "target": {
+        "vertices": 256,
+        "triangles": 128,
+        "materials": 2
+      }
+    },
+    {
+      "id": "item.stew",
+      "family": "item",
+      "source": "stew",
+      "origin": "ground-center",
+      "width": 12,
+      "depth": 10,
+      "target": {
+        "vertices": 256,
+        "triangles": 128,
+        "materials": 2
+      }
+    },
+    {
+      "id": "item.timber",
+      "family": "item",
+      "source": "timber",
+      "origin": "ground-center",
+      "width": 12,
+      "depth": 10,
+      "target": {
+        "vertices": 256,
+        "triangles": 128,
+        "materials": 2
+      }
+    },
+    {
+      "id": "item.stone",
+      "family": "item",
+      "source": "stone",
+      "origin": "ground-center",
+      "width": 12,
+      "depth": 10,
+      "target": {
+        "vertices": 256,
+        "triangles": 128,
+        "materials": 2
+      }
+    },
+    {
+      "id": "item.axe",
+      "family": "item",
+      "source": "axe",
+      "origin": "ground-center",
+      "width": 12,
+      "depth": 10,
+      "target": {
+        "vertices": 256,
+        "triangles": 128,
+        "materials": 2
+      }
+    },
+    {
+      "id": "item.knife",
+      "family": "item",
+      "source": "knife",
+      "origin": "ground-center",
+      "width": 12,
+      "depth": 10,
+      "target": {
+        "vertices": 256,
+        "triangles": 128,
+        "materials": 2
+      }
+    },
+    {
+      "id": "item.weapon",
+      "family": "item",
+      "source": "weapon",
+      "origin": "ground-center",
+      "width": 12,
+      "depth": 10,
+      "target": {
+        "vertices": 256,
+        "triangles": 128,
+        "materials": 2
+      }
+    },
+    {
+      "id": "item.fishing_rod",
+      "family": "item",
+      "source": "fishing_rod",
+      "origin": "ground-center",
+      "width": 12,
+      "depth": 10,
+      "target": {
+        "vertices": 256,
+        "triangles": 128,
+        "materials": 2
+      }
+    },
+    {
+      "id": "furniture.bed.house",
+      "family": "furniture",
+      "source": "bed",
+      "origin": "floor-corner",
+      "width": 30,
+      "depth": 17,
+      "target": {
+        "vertices": 1024,
+        "triangles": 512,
+        "materials": 3
+      }
+    },
+    {
+      "id": "furniture.chest.house",
+      "family": "furniture",
+      "source": "crate",
+      "origin": "floor-corner",
+      "width": 10,
+      "depth": 10,
+      "target": {
+        "vertices": 1024,
+        "triangles": 512,
+        "materials": 3
+      }
+    },
+    {
+      "id": "furniture.bed.hall",
+      "family": "furniture",
+      "source": "bed0",
+      "origin": "floor-corner",
+      "width": 25,
+      "depth": 14,
+      "target": {
+        "vertices": 1024,
+        "triangles": 512,
+        "materials": 3
+      }
+    },
+    {
+      "id": "furniture.crate.hall",
+      "family": "furniture",
+      "source": "crate",
+      "origin": "floor-corner",
+      "width": 17,
+      "depth": 14,
+      "target": {
+        "vertices": 1024,
+        "triangles": 512,
+        "materials": 3
+      }
+    },
+    {
+      "id": "furniture.table.hall",
+      "family": "furniture",
+      "source": "meal",
+      "origin": "floor-corner",
+      "width": 20,
+      "depth": 15,
+      "target": {
+        "vertices": 1024,
+        "triangles": 512,
+        "materials": 3
+      }
+    },
+    {
+      "id": "furniture.bench.workshop",
+      "family": "furniture",
+      "source": "tools",
+      "origin": "floor-corner",
+      "width": 46,
+      "depth": 13,
+      "target": {
+        "vertices": 1024,
+        "triangles": 512,
+        "materials": 3
+      }
+    },
+    {
+      "id": "furniture.anvil.workshop",
+      "family": "furniture",
+      "source": "anvil",
+      "origin": "floor-corner",
+      "width": 12,
+      "depth": 10,
+      "target": {
+        "vertices": 1024,
+        "triangles": 512,
+        "materials": 3
+      }
+    },
+    {
+      "id": "furniture.crate.workshop",
+      "family": "furniture",
+      "source": "crate",
+      "origin": "floor-corner",
+      "width": 12,
+      "depth": 11,
+      "target": {
+        "vertices": 1024,
+        "triangles": 512,
+        "materials": 3
+      }
+    },
+    {
+      "id": "furniture.stove.restaurant",
+      "family": "furniture",
+      "source": "stove",
+      "origin": "floor-corner",
+      "width": 24,
+      "depth": 13,
+      "target": {
+        "vertices": 1024,
+        "triangles": 512,
+        "materials": 3
+      }
+    },
+    {
+      "id": "furniture.table.restaurant",
+      "family": "furniture",
+      "source": "meal",
+      "origin": "floor-corner",
+      "width": 20,
+      "depth": 17,
+      "target": {
+        "vertices": 1024,
+        "triangles": 512,
+        "materials": 3
+      }
+    },
+    {
+      "id": "furniture.crate.restaurant",
+      "family": "furniture",
+      "source": "crate",
+      "origin": "floor-corner",
+      "width": 8,
+      "depth": 9,
+      "target": {
+        "vertices": 1024,
+        "triangles": 512,
+        "materials": 3
+      }
+    },
+    {
+      "id": "building.house",
+      "family": "room",
+      "source": "house",
+      "origin": "floor-corner",
+      "width": 60,
+      "depth": 60,
+      "target": {
+        "vertices": 9216,
+        "triangles": 8000,
+        "materials": 23
+      }
+    },
+    {
+      "id": "building.town_hall",
+      "family": "room",
+      "source": "town_hall",
+      "origin": "floor-corner",
+      "width": 60,
+      "depth": 60,
+      "target": {
+        "vertices": 9216,
+        "triangles": 8000,
+        "materials": 23
+      }
+    },
+    {
+      "id": "building.workshop",
+      "family": "room",
+      "source": "workshop",
+      "origin": "floor-corner",
+      "width": 60,
+      "depth": 60,
+      "target": {
+        "vertices": 9216,
+        "triangles": 8000,
+        "materials": 23
+      }
+    },
+    {
+      "id": "building.restaurant",
+      "family": "room",
+      "source": "restaurant",
+      "origin": "floor-corner",
+      "width": 60,
+      "depth": 60,
+      "target": {
+        "vertices": 9216,
+        "triangles": 8000,
+        "materials": 23
+      }
+    },
+    {
+      "id": "building.foundation",
+      "family": "subkit",
+      "source": "foundation",
+      "origin": "floor-corner",
+      "width": 60,
+      "depth": 60,
+      "target": {
+        "vertices": 4096,
+        "triangles": 2048,
+        "materials": 8
+      }
+    },
+    {
+      "id": "building.wall-opening",
+      "family": "subkit",
+      "source": "aperture",
+      "origin": "floor-corner",
+      "width": 60,
+      "depth": 60,
+      "target": {
+        "vertices": 4096,
+        "triangles": 2048,
+        "materials": 8
+      }
+    },
+    {
+      "id": "construction.site",
+      "family": "site",
+      "source": "construction",
+      "origin": "floor-corner",
+      "width": 60,
+      "depth": 60,
+      "target": {
+        "vertices": 4096,
+        "triangles": 2048,
+        "materials": 8
+      }
+    }
+  ],
+  "rooms": [
+    {
+      "kind": "house",
+      "pieces": [
+        {
+          "index": 0,
+          "id": "furniture.bed.house",
+          "detail": "bed",
+          "rect": {
+            "x": 8,
+            "z": 8,
+            "width": 30,
+            "depth": 17
+          },
+          "rise": 7,
+          "sourceColor": "#8d704b",
+          "offset": [
+            0.08,
+            0,
+            0.08
+          ],
+          "top": [
+            0.23,
+            0.06698028,
+            0.165
+          ]
+        },
+        {
+          "index": 1,
+          "id": "furniture.chest.house",
+          "detail": "crate",
+          "rect": {
+            "x": 45,
+            "z": 43,
+            "width": 10,
+            "depth": 10
+          },
+          "rise": 10,
+          "sourceColor": "#a78050",
+          "offset": [
+            0.45,
+            0,
+            0.43
+          ],
+          "top": [
+            0.5,
+            0.095686115,
+            0.48
+          ]
+        }
+      ]
+    },
+    {
+      "kind": "town_hall",
+      "pieces": [
+        {
+          "index": 0,
+          "id": "furniture.bed.hall",
+          "detail": "bed0",
+          "rect": {
+            "x": 4,
+            "z": 4,
+            "width": 25,
+            "depth": 14
+          },
+          "rise": 5,
+          "sourceColor": "#9b7952",
+          "offset": [
+            0.04,
+            0,
+            0.04
+          ],
+          "top": [
+            0.165,
+            0.047843058,
+            0.11
+          ]
+        },
+        {
+          "index": 1,
+          "id": "furniture.bed.hall",
+          "detail": "bed1",
+          "rect": {
+            "x": 4,
+            "z": 22,
+            "width": 25,
+            "depth": 14
+          },
+          "rise": 5,
+          "sourceColor": "#9b7952",
+          "offset": [
+            0.04,
+            0,
+            0.22
+          ],
+          "top": [
+            0.165,
+            0.047843058,
+            0.29
+          ]
+        },
+        {
+          "index": 2,
+          "id": "furniture.bed.hall",
+          "detail": "bed2",
+          "rect": {
+            "x": 4,
+            "z": 40,
+            "width": 25,
+            "depth": 14
+          },
+          "rise": 5,
+          "sourceColor": "#9b7952",
+          "offset": [
+            0.04,
+            0,
+            0.4
+          ],
+          "top": [
+            0.165,
+            0.047843058,
+            0.47
+          ]
+        },
+        {
+          "index": 3,
+          "id": "furniture.crate.hall",
+          "detail": "crate",
+          "rect": {
+            "x": 37,
+            "z": 8,
+            "width": 17,
+            "depth": 14
+          },
+          "rise": 10,
+          "sourceColor": "#987049",
+          "offset": [
+            0.37,
+            0,
+            0.08
+          ],
+          "top": [
+            0.455,
+            0.095686115,
+            0.15
+          ]
+        },
+        {
+          "index": 4,
+          "id": "furniture.table.hall",
+          "detail": "meal",
+          "rect": {
+            "x": 34,
+            "z": 33,
+            "width": 20,
+            "depth": 15
+          },
+          "rise": 8,
+          "sourceColor": "#bc9760",
+          "offset": [
+            0.34,
+            0,
+            0.33
+          ],
+          "top": [
+            0.44,
+            0.07654889,
+            0.405
+          ]
+        }
+      ]
+    },
+    {
+      "kind": "workshop",
+      "pieces": [
+        {
+          "index": 0,
+          "id": "furniture.bench.workshop",
+          "detail": "tools",
+          "rect": {
+            "x": 7,
+            "z": 9,
+            "width": 46,
+            "depth": 13
+          },
+          "rise": 11,
+          "sourceColor": "#8d6843",
+          "offset": [
+            0.07,
+            0,
+            0.09
+          ],
+          "top": [
+            0.3,
+            0.105254725,
+            0.155
+          ]
+        },
+        {
+          "index": 1,
+          "id": "furniture.anvil.workshop",
+          "detail": "anvil",
+          "rect": {
+            "x": 33,
+            "z": 31,
+            "width": 12,
+            "depth": 10
+          },
+          "rise": 8,
+          "sourceColor": "#626b60",
+          "offset": [
+            0.33,
+            0,
+            0.31
+          ],
+          "top": [
+            0.39,
+            0.07654889,
+            0.36
+          ]
+        },
+        {
+          "index": 2,
+          "id": "furniture.crate.workshop",
+          "detail": "crate",
+          "rect": {
+            "x": 8,
+            "z": 42,
+            "width": 12,
+            "depth": 11
+          },
+          "rise": 7,
+          "sourceColor": "#9b794c",
+          "offset": [
+            0.08,
+            0,
+            0.42
+          ],
+          "top": [
+            0.14,
+            0.06698028,
+            0.475
+          ]
+        }
+      ]
+    },
+    {
+      "kind": "restaurant",
+      "pieces": [
+        {
+          "index": 0,
+          "id": "furniture.stove.restaurant",
+          "detail": "stove",
+          "rect": {
+            "x": 7,
+            "z": 8,
+            "width": 24,
+            "depth": 13
+          },
+          "rise": 13,
+          "sourceColor": "#7e8370",
+          "offset": [
+            0.07,
+            0,
+            0.08
+          ],
+          "top": [
+            0.19,
+            0.12439195,
+            0.145
+          ]
+        },
+        {
+          "index": 1,
+          "id": "furniture.table.restaurant",
+          "detail": "meal",
+          "rect": {
+            "x": 31,
+            "z": 35,
+            "width": 20,
+            "depth": 17
+          },
+          "rise": 8,
+          "sourceColor": "#ae8655",
+          "offset": [
+            0.31,
+            0,
+            0.35
+          ],
+          "top": [
+            0.41,
+            0.07654889,
+            0.435
+          ]
+        },
+        {
+          "index": 2,
+          "id": "furniture.crate.restaurant",
+          "detail": "crate",
+          "rect": {
+            "x": 46,
+            "z": 9,
+            "width": 8,
+            "depth": 9
+          },
+          "rise": 7,
+          "sourceColor": "#947146",
+          "offset": [
+            0.46,
+            0,
+            0.09
+          ],
+          "top": [
+            0.5,
+            0.06698028,
+            0.135
+          ]
+        }
+      ]
+    }
+  ],
+  "pool": [
+    1,
+    42,
+    12
+  ]
+}

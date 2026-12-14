@@ -1,0 +1,52 @@
+{
+  "baseline": "51514f7528098fe98bbc3ca147d64d1606c22f6b",
+  "baselineTree": "bc8417f3f76a39625a3b6ce3d701a52eda285774",
+  "head": "6c2eb20644ddeb60a2dd2d6094d39e73d524d07b",
+  "headTree": "b39227ce927feaa65f34b6fe52e00318572a55e5",
+  "files": [
+    {
+      "path": "src/Simulation/FoodAccountingDiagnostics.cs",
+      "sha256": "32ce7c94e33933891e6a1cc499552d8e1156d0a7fc423e10217f16c8b32d834b",
+      "gitBlob": "486b49c624b33abc3b37850c5b6a8815ce44c8a7",
+      "mode": "100644"
+    },
+    {
+      "path": "src/Simulation/Settlements.cs",
+      "sha256": "a8622d4d16e0bd4e38617efd12a5d7466b99bb7bdfa0c5b7b695d4617f27aebf",
+      "gitBlob": "a05ed9130ee1bc98a323564df406a39d2fa6f8e8",
+      "mode": "100644"
+    },
+    {
+      "path": "tests/HallOpportunityTraceChecks.cs",
+      "sha256": "4fe6adff0c55263ac4af63f5667241c27ab9d1ddb77c55629d572b93e1979c84",
+      "gitBlob": "96c46ab737565629a2c8eda5446d22be3edf69e1",
+      "mode": "100644"
+    },
+    {
+      "path": "tests/Program.cs",
+      "sha256": "49ba4a97febd9494f909a4be34fb6ce41b8b21896cdd474bbb02dc5832bb2c78",
+      "gitBlob": "4c15222dce490f3673e582e7ac9289fb0c082d19",
+      "mode": "100644"
+    },
+    {
+      "path": "tests/StateHallEvaluation.cs",
+      "sha256": "309a77345a0d69c29464ba8ffd4d112b4f17dff14a8788685abd408ca944d521",
+      "gitBlob": "138309de97e62507b969ed10a513a9ebf10e6aeb",
+      "mode": "100644"
+    }
+  ],
+  "patches": [
+    {
+      "path": "0001-Observe-hall-opportunity-gates-and-finite-meal-event.patch",
+      "sha256": "54113f8fc7c321f77a86fd963b2396b501bc290bdad669faa05b0dcac01d3c4a"
+    },
+    {
+      "path": "0002-Add-opt-in-hall-funnel-evaluator-and-frozen-parity-f.patch",
+      "sha256": "2d4cec587e86cb08d420bae9c2ea9344afff86ba409727999e6db2c9cfde37d7"
+    },
+    {
+      "path": "0003-Register-hall-opportunity-checks-and-opt-in-CLI-sepa.patch",
+      "sha256": "683e321fb727aa57347afab86256308bf7eefb7b81afd12f10d465586965e680"
+    }
+  ]
+}

@@ -1,0 +1,124 @@
+{
+  "baseline_commit": "51514f7528098fe98bbc3ca147d64d1606c22f6b",
+  "baseline_tree": "bc8417f3f76a39625a3b6ce3d701a52eda285774",
+  "final_commit": "34ac6bd7332885154afc079270480149e37d1791",
+  "final_tree": "6ded239abb3ae1c449057b46c914871fb3a8296b",
+  "commits": [
+    {
+      "commit": "ad0e4203e7e2718205e3b016dce98fab903137dc",
+      "tree": "fb4b461cec48a50997a3bab277bd2b08185ccfda",
+      "subject": "Add opt-in transient GUID speech routing and preview projection"
+    },
+    {
+      "commit": "66939044a1b3c1b75cf9744cd150026f86f59649",
+      "tree": "2c82e0d8ef2e3462aba49c519f1b585025f3c0ea",
+      "subject": "Cover typed speech transport with delivered fixtures and loopback HTTP"
+    },
+    {
+      "commit": "34ac6bd7332885154afc079270480149e37d1791",
+      "tree": "6ded239abb3ae1c449057b46c914871fb3a8296b",
+      "subject": "Register typed speech checks independently"
+    }
+  ],
+  "replay_final_commit": "ac48722dc650048327ef3945a7591f534ff4c6f0",
+  "replay_tree": "6ded239abb3ae1c449057b46c914871fb3a8296b",
+  "changed_files": [
+    {
+      "path": "src/Inference/Cognition.cs",
+      "bytes": 14521,
+      "sha256": "437008b92bd81261c315d4ba30cd758d3e25b8f73a3bd1cb033a63eb14ec8e53",
+      "baseline_sha256": "03fc3bdb0f5b1ea7bd28a1db910c6d67696e0be162cbdb27a9cf79a44ae7bb64",
+      "baseline_blob": "80129cb541daa4dc401519ebdaaf352940975d34",
+      "final_blob": "4f7c57e8d41441b7efec5b35af50f60ca2e11f49"
+    },
+    {
+      "path": "src/Inference/ConversationMessages.cs",
+      "bytes": 4031,
+      "sha256": "aa14e41dc4faf5e9eeccbab9e58dce392145c35858e6f4b091ed1b9ed4825a08",
+      "baseline_sha256": "2223346e8e159eb9b08f83785d4a6e8044f5452e880e9f85697bc3fbf7ee1069",
+      "baseline_blob": "1fb037489305b610dffbf3783b8d98cd8eceece4",
+      "final_blob": "99dc5c4569cc12f7b1ccb85b6129402af9a68e3d"
+    },
+    {
+      "path": "src/Inference/ConversationPreview.cs",
+      "bytes": 13707,
+      "sha256": "f703a65912d0529a3eba320b8f10f02a178dfcae6476ac8b7203c2fde063369a",
+      "baseline_sha256": "f3dcff72ed2685269b08f84e8ea1fe3fb68122009477653be12ac03a999b097d",
+      "baseline_blob": "ed0782b26a0b34521abbd60563e161f56b4657bc",
+      "final_blob": "6014f5575775a5449720fe28a2deea4f4e1f827f"
+    },
+    {
+      "path": "src/Inference/LocalInferenceProvider.cs",
+      "bytes": 39465,
+      "sha256": "0ecbcf459464e3c179a3baa1f49e685e8c451de36e8410ce37f9505f69ec5b60",
+      "baseline_sha256": "e01e7382a2a251d6d1a26922e737dc489ad442d9ab33cd465d1c8daac13f48e8",
+      "baseline_blob": "de595326f280a4b32a5aedde8e1c3541a38ec486",
+      "final_blob": "6a690d5efa0ee72a0698cf8a7101d0c69ed44f5b"
+    },
+    {
+      "path": "src/Inference/TaskPrompts.cs",
+      "bytes": 13111,
+      "sha256": "b46c12d127ea6a4ee3fbb8b92d692d8801802820036ab1f6925bb3b0cccbc8a4",
+      "baseline_sha256": "7dfb4c92599f040788231e5da927618e3d37fcb6e430c7479ed9fc7de54a928e",
+      "baseline_blob": "be73745e1e838a05161ad59213a872f3acfd13d9",
+      "final_blob": "a8b69f6a2cb3871dad2eb92f03dc227b57add318"
+    },
+    {
+      "path": "src/Inference/TypedSpeechPacket.cs",
+      "bytes": 3059,
+      "sha256": "a1c4f6d300fe6eb1ba661757101762487b37eae26198fac0ce01671bf5836d94",
+      "baseline_sha256": null,
+      "baseline_blob": null,
+      "final_blob": "916cfbf7e749b6181a5436d3d7855157618d7c78"
+    },
+    {
+      "path": "src/Inference/TypedSpeechRouting.cs",
+      "bytes": 6383,
+      "sha256": "d440e1ea734a77075c438441b5f06ba764e1cb53537a1278d46f38bee7ad597a",
+      "baseline_sha256": null,
+      "baseline_blob": null,
+      "final_blob": "f1db92dd97b18989e08efec2e9a2c23acd9742e2"
+    },
+    {
+      "path": "src/Simulation/Simulation.cs",
+      "bytes": 35108,
+      "sha256": "68cbe6c821a0ce36f4a070ba46687bbc77165d7f01dd6d33a90886fec91acc6c",
+      "baseline_sha256": "1b1f563d9971d29bb3790244759e7bba54b2ae3bb9a1d1e8a924dd680082ad66",
+      "baseline_blob": "050b6c1f6605fc78836292e5255eaebd4a0449b5",
+      "final_blob": "4da14401ee237c7f670362db6cdba8aa96ff3e4f"
+    },
+    {
+      "path": "tests/Program.cs",
+      "bytes": 24441,
+      "sha256": "519a230fb98e64e43d3af8ee5d9fd6a3fee07b1f5f7033ab837f6c653124c054",
+      "baseline_sha256": "762b48cb37eacc4e81e6859eb2bb81eb84b8549de064ea360f6df0a557046052",
+      "baseline_blob": "170d351f1aeb2488d8a410a57ee8bc902f0b6a8b",
+      "final_blob": "405ff7ecccb490d6d7509d152556d649ef0073b9"
+    },
+    {
+      "path": "tests/TypedSpeechRoutingChecks.cs",
+      "bytes": 28256,
+      "sha256": "4dc91837797fc5394d68387e9fb3cd811b18c1c86fbc49c46ae9c32ac16cee42",
+      "baseline_sha256": null,
+      "baseline_blob": null,
+      "final_blob": "a198582fde85dd1496630966e7f9505b094934a5"
+    }
+  ],
+  "patches": [
+    {
+      "name": "0001-Add-opt-in-transient-GUID-speech-routing-and-preview.patch",
+      "sha256": "c8006f32550385a7ab749aae16a3f6569b12dcf1607500b21ab97940e89de09e",
+      "bytes": 38381
+    },
+    {
+      "name": "0002-Cover-typed-speech-transport-with-delivered-fixtures.patch",
+      "sha256": "785a2e3427f6d40d81770f9ae07987fc247cc47a018b738da9eba936ae09325e",
+      "bytes": 29209
+    },
+    {
+      "name": "0003-Register-typed-speech-checks-independently.patch",
+      "sha256": "cf248fd77fcfc90ce0ba36fab9e6a0c1ee3bffc013c58b536a899d0190e3b70d",
+      "bytes": 1598
+    }
+  ]
+}

@@ -1,0 +1,3 @@
+PASS supplied P0 table, woodland, 13 items, four rooms and all 13 placements including fixture variants
+PASS 50 GLBs including aligned payloads, exact frozen attributes, indices, materials, nodes and sharing
+PASS all 50 selections shown, 34 bindings at each scale and fixture, native contacts, aperture probes and PNG sizes

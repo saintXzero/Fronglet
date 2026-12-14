@@ -1,3 +1,9 @@
+# Three returns technically accepted; current prop catalogue integrated
+
+2026-12-14. Coda hall diagnostics, Coda 2's default-off typed-speech candidate and Asse's all-current prop library/export/gallery are integrated with original authors. [Acceptance, source pins, fresh native images and limits](2026-12-14-returns-acceptance.md). 1,076 core checks, full mock/native game suite, 6,396 legacy prop assertions, 298 catalogue checks, 101 identical new exports and 19 unchanged controls pass. Fresh native catalogue imports 50 selections; 17 saved-pixel pairs pass independent nearest checks. No live semantic/adoption or town-capacity claim. New art awaits Vivi/owner review, and the playable renderer stays 2D. [Future camera-aware roof/wall visibility](../docs/BUILDING_VISIBILITY_PLAN.md) is recorded, not implemented. v0.03.6/owner settings/Bionic retained.
+
+---
+
 # Three implementation returns under validation; future building visibility recorded
 
 2026-12-14. Coda, Coda 2 and Asse returns pass archive/declared-hash intake and exact independent Git tree replay. Runtime/mechanical/native acceptance is in progress on isolated review branches; no game promotion yet. The owner's future [camera-aware roofs/walls and clear doors](../docs/BUILDING_VISIBILITY_PLAN.md) are now recorded separately. It does not expand the current roofless prop return or activate a new renderer.

@@ -1,0 +1,8 @@
+PASS presets, units, schema, version and malformed input checks
+PASS pinned stream and recipe fixtures, order independence, frozen replay after edits
+PASS invalid mesh, material, socket and budget mutations, bounded LRU reuse and eviction
+PASS cosmetic arrangements, required anchors, access, overlap, allowlists, budget and unsupported generators
+small-deciduous seeds=0..511 distinctAABBs=512 height=0.329532..0.399787 radiusMax=0.145905 footRadiusMax=0.022000 vertices=1712..1758 trianglesMax=1228 attributeBytes=41088..42192 indexBytesMax=7368
+fieldstone seeds=0..511 distinctAABBs=512 height=0.040029..0.089540 radiusMax=0.083733 footRadiusMax=0.076823 vertices=192..204 trianglesMax=112 attributeBytes=4608..4896 indexBytesMax=672
+leafy seeds=0..511 distinctAABBs=512 height=0.095431..0.136062 radiusMax=0.083365 footRadiusMax=0.036850 vertices=656..696 trianglesMax=480 attributeBytes=15744..16704 indexBytesMax=2880
+PASS 6396 assertions, 1536 seeded recipes, 144 additional corner cases

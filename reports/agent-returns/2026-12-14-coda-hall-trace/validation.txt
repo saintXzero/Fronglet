@@ -1,0 +1,12 @@
++ dotnet build tests/Fronglet.Tests.csproj
+bash: line 1: dotnet: command not found
+exit=127
++ dotnet run --project tests/Fronglet.Tests.csproj -- --hall-opportunity-checks
+bash: line 1: dotnet: command not found
+exit=127
++ dotnet run --project tests/Fronglet.Tests.csproj
+bash: line 1: dotnet: command not found
+exit=127
++ pwsh -File tools/Test-Fronglet.ps1
+bash: line 1: pwsh: command not found
+exit=127

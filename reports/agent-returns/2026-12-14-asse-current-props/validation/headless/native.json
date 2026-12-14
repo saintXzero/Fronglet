@@ -1,0 +1,418 @@
+{
+  "adapter": "",
+  "captures": [],
+  "differences": {},
+  "driver": "vulkan",
+  "engine": "4.7.2-stable (official)",
+  "failures": [],
+  "gpuRun": false,
+  "imported": [
+    {
+      "glbParseAndGenerateUs": 1255,
+      "name": "small-deciduous-1",
+      "surfaces": 3,
+      "triangles": 1228,
+      "vertices": 1737,
+      "withHashAndChecksUs": 2098
+    },
+    {
+      "glbParseAndGenerateUs": 675,
+      "name": "small-deciduous-42",
+      "surfaces": 3,
+      "triangles": 1228,
+      "vertices": 1732,
+      "withHashAndChecksUs": 1476
+    },
+    {
+      "glbParseAndGenerateUs": 653,
+      "name": "small-deciduous-12",
+      "surfaces": 3,
+      "triangles": 1228,
+      "vertices": 1738,
+      "withHashAndChecksUs": 1424
+    },
+    {
+      "glbParseAndGenerateUs": 331,
+      "name": "fieldstone-1",
+      "surfaces": 2,
+      "triangles": 112,
+      "vertices": 203,
+      "withHashAndChecksUs": 614
+    },
+    {
+      "glbParseAndGenerateUs": 314,
+      "name": "fieldstone-42",
+      "surfaces": 2,
+      "triangles": 112,
+      "vertices": 194,
+      "withHashAndChecksUs": 550
+    },
+    {
+      "glbParseAndGenerateUs": 296,
+      "name": "fieldstone-12",
+      "surfaces": 2,
+      "triangles": 112,
+      "vertices": 202,
+      "withHashAndChecksUs": 530
+    },
+    {
+      "glbParseAndGenerateUs": 389,
+      "name": "leafy-1",
+      "surfaces": 2,
+      "triangles": 480,
+      "vertices": 684,
+      "withHashAndChecksUs": 790
+    },
+    {
+      "glbParseAndGenerateUs": 380,
+      "name": "leafy-42",
+      "surfaces": 2,
+      "triangles": 480,
+      "vertices": 676,
+      "withHashAndChecksUs": 771
+    },
+    {
+      "glbParseAndGenerateUs": 393,
+      "name": "leafy-12",
+      "surfaces": 2,
+      "triangles": 480,
+      "vertices": 678,
+      "withHashAndChecksUs": 800
+    },
+    {
+      "glbParseAndGenerateUs": 297,
+      "name": "item.apple",
+      "surfaces": 2,
+      "triangles": 104,
+      "vertices": 134,
+      "withHashAndChecksUs": 518
+    },
+    {
+      "glbParseAndGenerateUs": 306,
+      "name": "item.berries",
+      "surfaces": 2,
+      "triangles": 128,
+      "vertices": 218,
+      "withHashAndChecksUs": 580
+    },
+    {
+      "glbParseAndGenerateUs": 288,
+      "name": "item.mushroom",
+      "surfaces": 2,
+      "triangles": 128,
+      "vertices": 166,
+      "withHashAndChecksUs": 520
+    },
+    {
+      "glbParseAndGenerateUs": 307,
+      "name": "item.bread",
+      "surfaces": 2,
+      "triangles": 112,
+      "vertices": 146,
+      "withHashAndChecksUs": 541
+    },
+    {
+      "glbParseAndGenerateUs": 314,
+      "name": "item.raw_fish",
+      "surfaces": 2,
+      "triangles": 84,
+      "vertices": 116,
+      "withHashAndChecksUs": 579
+    },
+    {
+      "glbParseAndGenerateUs": 334,
+      "name": "item.cooked_fish",
+      "surfaces": 2,
+      "triangles": 84,
+      "vertices": 116,
+      "withHashAndChecksUs": 573
+    },
+    {
+      "glbParseAndGenerateUs": 339,
+      "name": "item.stew",
+      "surfaces": 2,
+      "triangles": 112,
+      "vertices": 168,
+      "withHashAndChecksUs": 569
+    },
+    {
+      "glbParseAndGenerateUs": 295,
+      "name": "item.timber",
+      "surfaces": 2,
+      "triangles": 84,
+      "vertices": 132,
+      "withHashAndChecksUs": 507
+    },
+    {
+      "glbParseAndGenerateUs": 248,
+      "name": "item.stone",
+      "surfaces": 1,
+      "triangles": 56,
+      "vertices": 65,
+      "withHashAndChecksUs": 452
+    },
+    {
+      "glbParseAndGenerateUs": 278,
+      "name": "item.axe",
+      "surfaces": 2,
+      "triangles": 48,
+      "vertices": 78,
+      "withHashAndChecksUs": 476
+    },
+    {
+      "glbParseAndGenerateUs": 289,
+      "name": "item.knife",
+      "surfaces": 2,
+      "triangles": 52,
+      "vertices": 84,
+      "withHashAndChecksUs": 499
+    },
+    {
+      "glbParseAndGenerateUs": 294,
+      "name": "item.weapon",
+      "surfaces": 2,
+      "triangles": 52,
+      "vertices": 84,
+      "withHashAndChecksUs": 496
+    },
+    {
+      "glbParseAndGenerateUs": 310,
+      "name": "item.fishing_rod",
+      "surfaces": 2,
+      "triangles": 84,
+      "vertices": 140,
+      "withHashAndChecksUs": 549
+    },
+    {
+      "glbParseAndGenerateUs": 375,
+      "name": "furniture.bed.house",
+      "surfaces": 3,
+      "triangles": 192,
+      "vertices": 312,
+      "withHashAndChecksUs": 655
+    },
+    {
+      "glbParseAndGenerateUs": 352,
+      "name": "furniture.chest.house",
+      "surfaces": 3,
+      "triangles": 96,
+      "vertices": 156,
+      "withHashAndChecksUs": 598
+    },
+    {
+      "glbParseAndGenerateUs": 375,
+      "name": "furniture.bed.hall",
+      "surfaces": 3,
+      "triangles": 192,
+      "vertices": 312,
+      "withHashAndChecksUs": 655
+    },
+    {
+      "glbParseAndGenerateUs": 347,
+      "name": "furniture.crate.hall",
+      "surfaces": 3,
+      "triangles": 176,
+      "vertices": 286,
+      "withHashAndChecksUs": 633
+    },
+    {
+      "glbParseAndGenerateUs": 337,
+      "name": "furniture.table.hall",
+      "surfaces": 3,
+      "triangles": 160,
+      "vertices": 258,
+      "withHashAndChecksUs": 601
+    },
+    {
+      "glbParseAndGenerateUs": 418,
+      "name": "furniture.bench.workshop",
+      "surfaces": 3,
+      "triangles": 256,
+      "vertices": 416,
+      "withHashAndChecksUs": 735
+    },
+    {
+      "glbParseAndGenerateUs": 335,
+      "name": "furniture.anvil.workshop",
+      "surfaces": 3,
+      "triangles": 116,
+      "vertices": 186,
+      "withHashAndChecksUs": 577
+    },
+    {
+      "glbParseAndGenerateUs": 353,
+      "name": "furniture.crate.workshop",
+      "surfaces": 3,
+      "triangles": 176,
+      "vertices": 286,
+      "withHashAndChecksUs": 656
+    },
+    {
+      "glbParseAndGenerateUs": 355,
+      "name": "furniture.stove.restaurant",
+      "surfaces": 3,
+      "triangles": 192,
+      "vertices": 306,
+      "withHashAndChecksUs": 630
+    },
+    {
+      "glbParseAndGenerateUs": 347,
+      "name": "furniture.table.restaurant",
+      "surfaces": 3,
+      "triangles": 160,
+      "vertices": 258,
+      "withHashAndChecksUs": 637
+    },
+    {
+      "glbParseAndGenerateUs": 355,
+      "name": "furniture.crate.restaurant",
+      "surfaces": 3,
+      "triangles": 176,
+      "vertices": 286,
+      "withHashAndChecksUs": 621
+    },
+    {
+      "glbParseAndGenerateUs": 1152,
+      "name": "building.house",
+      "surfaces": 14,
+      "triangles": 1328,
+      "vertices": 2158,
+      "withHashAndChecksUs": 2052
+    },
+    {
+      "glbParseAndGenerateUs": 1219,
+      "name": "building.town_hall",
+      "surfaces": 23,
+      "triangles": 1952,
+      "vertices": 3170,
+      "withHashAndChecksUs": 2428
+    },
+    {
+      "glbParseAndGenerateUs": 1269,
+      "name": "building.workshop",
+      "surfaces": 17,
+      "triangles": 1588,
+      "vertices": 2578,
+      "withHashAndChecksUs": 2324
+    },
+    {
+      "glbParseAndGenerateUs": 1225,
+      "name": "building.restaurant",
+      "surfaces": 17,
+      "triangles": 1568,
+      "vertices": 2540,
+      "withHashAndChecksUs": 2283
+    },
+    {
+      "glbParseAndGenerateUs": 507,
+      "name": "building.foundation",
+      "surfaces": 4,
+      "triangles": 576,
+      "vertices": 936,
+      "withHashAndChecksUs": 998
+    },
+    {
+      "glbParseAndGenerateUs": 471,
+      "name": "building.wall-opening",
+      "surfaces": 4,
+      "triangles": 464,
+      "vertices": 754,
+      "withHashAndChecksUs": 907
+    },
+    {
+      "glbParseAndGenerateUs": 281,
+      "name": "construction.site-posts",
+      "surfaces": 1,
+      "triangles": 128,
+      "vertices": 208,
+      "withHashAndChecksUs": 528
+    },
+    {
+      "glbParseAndGenerateUs": 346,
+      "name": "construction.site-frame",
+      "surfaces": 2,
+      "triangles": 208,
+      "vertices": 338,
+      "withHashAndChecksUs": 622
+    },
+    {
+      "glbParseAndGenerateUs": 486,
+      "name": "construction.site-planks",
+      "surfaces": 4,
+      "triangles": 448,
+      "vertices": 728,
+      "withHashAndChecksUs": 901
+    },
+    {
+      "glbParseAndGenerateUs": 355,
+      "name": "furniture.bed.house-assigned",
+      "surfaces": 3,
+      "triangles": 192,
+      "vertices": 312,
+      "withHashAndChecksUs": 635
+    },
+    {
+      "glbParseAndGenerateUs": 363,
+      "name": "furniture.bed.hall-assigned",
+      "surfaces": 3,
+      "triangles": 192,
+      "vertices": 312,
+      "withHashAndChecksUs": 666
+    },
+    {
+      "glbParseAndGenerateUs": 1054,
+      "name": "building.house-assigned",
+      "surfaces": 14,
+      "triangles": 1328,
+      "vertices": 2158,
+      "withHashAndChecksUs": 1960
+    },
+    {
+      "glbParseAndGenerateUs": 380,
+      "name": "furniture.table.hall-stock",
+      "surfaces": 3,
+      "triangles": 208,
+      "vertices": 334,
+      "withHashAndChecksUs": 686
+    },
+    {
+      "glbParseAndGenerateUs": 369,
+      "name": "furniture.table.restaurant-stock",
+      "surfaces": 3,
+      "triangles": 208,
+      "vertices": 334,
+      "withHashAndChecksUs": 660
+    },
+    {
+      "glbParseAndGenerateUs": 1318,
+      "name": "building.restaurant-stock",
+      "surfaces": 17,
+      "triangles": 1616,
+      "vertices": 2616,
+      "withHashAndChecksUs": 2382
+    },
+    {
+      "glbParseAndGenerateUs": 1404,
+      "name": "building.town_hall-mixed",
+      "surfaces": 23,
+      "triangles": 2000,
+      "vertices": 3246,
+      "withHashAndChecksUs": 2658
+    },
+    {
+      "glbParseAndGenerateUs": 1304,
+      "name": "building.town_hall-full",
+      "surfaces": 23,
+      "triangles": 2000,
+      "vertices": 3246,
+      "withHashAndChecksUs": 2535
+    }
+  ],
+  "materialPool": 32,
+  "meshPool": 51,
+  "probes": [],
+  "proxies": [],
+  "renderer": "forward_plus",
+  "scope": "Native isolated visual fixtures. Positive Y up. Physical approach, motion, game, inference and owner data excluded.",
+  "timing": {}
+}

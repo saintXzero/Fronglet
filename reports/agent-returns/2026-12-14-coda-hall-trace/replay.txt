@@ -1,0 +1,16 @@
+EXACT_SOURCE_BASELINE_OK 51514f7528098fe98bbc3ca147d64d1606c22f6b
+SHALLOW_SPARSE_TREE_OK bc8417f3f76a39625a3b6ce3d701a52eda285774
+Materialized files: 285
+Omitted historical/report blobs: 1720 (skip-worktree; not a full archival clone)
+No remote configured or contacted. Work only on HANDOVER.md allowed paths.
+Applying: Observe hall opportunity gates and finite meal events without changing decisions
+Applying: Add opt-in hall funnel evaluator and frozen parity/failure fixtures
+Applying: Register hall opportunity checks and opt-in CLI separately
+Replay tree: b39227ce927feaa65f34b6fe52e00318572a55e5
+Replay HEAD: 9af1be7744bfd440cedbc447e6f39139920f3734
+Byte-exact: src/Simulation/FoodAccountingDiagnostics.cs
+Byte-exact: src/Simulation/Settlements.cs
+Byte-exact: tests/HallOpportunityTraceChecks.cs
+Byte-exact: tests/Program.cs
+Byte-exact: tests/StateHallEvaluation.cs
+Whitespace check passed; working tree clean.

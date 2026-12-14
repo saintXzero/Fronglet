@@ -1,0 +1,1123 @@
+From 15b875886f5fe8730ac67c654201fbc8554e08ef Mon Sep 17 00:00:00 2001
+From: "Asse (AI)" <asse-ai@fronglet.invalid>
+Date: Mon, 14 Dec 2026 22:54:36 +0100
+Subject: [PATCH 4/4] D - Export frozen GLBs and verify the complete catalogue
+ in isolated Godot
+
+---
+ tools/prop-gallery/Catalogue/Export.cs        | 115 ++++
+ tools/prop-gallery/Catalogue/KitGlb.cs        | 113 ++++
+ tools/prop-gallery/Catalogue/PROGRESS.md      |   6 +
+ tools/prop-gallery/Catalogue/Program.cs       |   8 +-
+ tools/prop-gallery/Catalogue/README.md        |  39 ++
+ tools/prop-gallery/Catalogue/audit.py         | 137 ++++
+ tools/prop-gallery/Catalogue/native/.gdignore |   0
+ .../Catalogue/native/catalogue.gd             | 605 ++++++++++++++++++
+ .../Catalogue/native/project.godot            |  16 +
+ 9 files changed, 1038 insertions(+), 1 deletion(-)
+ create mode 100644 tools/prop-gallery/Catalogue/Export.cs
+ create mode 100644 tools/prop-gallery/Catalogue/KitGlb.cs
+ create mode 100644 tools/prop-gallery/Catalogue/README.md
+ create mode 100644 tools/prop-gallery/Catalogue/audit.py
+ create mode 100644 tools/prop-gallery/Catalogue/native/.gdignore
+ create mode 100644 tools/prop-gallery/Catalogue/native/catalogue.gd
+ create mode 100644 tools/prop-gallery/Catalogue/native/project.godot
+
+diff --git a/tools/prop-gallery/Catalogue/Export.cs b/tools/prop-gallery/Catalogue/Export.cs
+new file mode 100644
+index 0000000000000000000000000000000000000000..4a038d13c62335f223d79e85562e03b5943a569b
+--- /dev/null
++++ b/tools/prop-gallery/Catalogue/Export.cs
+@@ -0,0 +1,115 @@
++using System.Diagnostics;
++using System.Security.Cryptography;
++using Fronglet.Props;
++using Fronglet.Props.Catalogue;
++using static Review;
++
++internal static class Export
++{
++    internal static IEnumerable<(string Name, Selection Request)> Samples()
++    {
++        foreach (var b in Registry.All)
++        {
++            if (b.Family == "woodland")
++                foreach (var seed in Registry.Seeds) yield return (b.Id+"-"+seed,Selection.For(b.Id,seed));
++            else if (b.Family == "site")
++                foreach (var phase in new[] {"posts","frame","planks"})
++                    yield return (b.Id+"-"+phase, Selection.For(b.Id,0,new(0,false,phase)));
++            else yield return (b.Id,Selection.For(b.Id));
++        }
++        foreach (var id in new[] {"furniture.bed.house","furniture.bed.hall","building.house"})
++            yield return (id+"-assigned",Selection.For(id,0,new(1,false,"none")));
++        foreach (var id in new[] {"furniture.table.hall","furniture.table.restaurant","building.restaurant"})
++            yield return (id+"-stock",Selection.For(id,0,new(0,true,"none")));
++        yield return ("building.town_hall-mixed",Selection.For("building.town_hall",0,new(5,true,"none")));
++        yield return ("building.town_hall-full",Selection.For("building.town_hall",0,new(7,true,"none")));
++    }
++
++    private static object Layer(Part p) => new
++    {
++        p.Name, p.Id, p.Index, p.Offset, p.Materials, cost = Codec.Measure([p]),
++        shape = Codec.ShapeKey(p), render = Codec.RenderKey(p),
++        paint = p.Surfaces.Select(s => Codec.PaintKey(p.Materials[s.Material]))
++    };
++
++    internal static void Write(Library lib, string dest)
++    {
++        Directory.CreateDirectory(dest);
++        var rows = new List<object>();
++        var all = new List<Part>();
++        var cache = new KitCache();
++        foreach (var (name,request) in Samples())
++        {
++            var generated = Good(cache.Get(lib,request));
++            string descriptor = name + ".kit.json";
++            var frozen = Good(Codec.Freeze(generated));
++            string snapshot = Codec.Json(frozen);
++            File.WriteAllText(Path.Combine(dest,descriptor),snapshot);
++            // The exporter uses the saved snapshot. No second procedural resolve.
++            var kit = Good(Codec.Restore(File.ReadAllText(Path.Combine(dest,descriptor))));
++            string file = name + ".glb";
++            byte[] binary = KitGlb.Encode(kit);
++            File.WriteAllBytes(Path.Combine(dest,file),binary);
++            all.AddRange(kit.Parts);
++            rows.Add(new
++            {
++                name, file, descriptor, kit.Binding, kit.Selection, kit.Bounds, kit.Sockets,
++                contentSha256 = frozen.Sha256, glbSha256 = Convert.ToHexStringLower(SHA256.HashData(binary)),
++                glbBytes = binary.Length, cost = Codec.Measure(kit.Parts),
++                shell = kit.Binding.Family == "room" ? (Cost?)Codec.Measure(kit.Parts.Where(p => p.Index == null)) : null,
++                parts = kit.Parts.Select(Layer).ToArray()
++            });
++        }
++        foreach (var (_,request) in Samples()) Good(cache.Get(lib,request));
++        var report = new
++        {
++            schemaVersion = 2, library = lib.RevisionKey, source = "Asse / original P0 visual kits",
++            units = "0.01 XZ ground +Y up", projectedRiseDivisor = Registry.H, physicalActionApproach = (string?)null,
++            cache = new {cache.Capacity,cache.ByteLimit,cache.Count,cache.Bytes,cache.Hits,cache.Misses,cache.Evictions},
++            parts = all.Count, shapes = all.Select(Codec.ShapeKey).Distinct().Count(),
++            renders = all.Select(Codec.RenderKey).Distinct().Count(), paints = all.SelectMany(p => p.Materials).Select(Codec.PaintKey).Distinct().Count(),
++            expanded = Codec.Measure(all), perRender = Codec.Measure(all.DistinctBy(Codec.RenderKey)),
++            perShape = Codec.Measure(all.DistinctBy(Codec.ShapeKey)), rows
++        };
++        File.WriteAllText(Path.Combine(dest,"catalogue.json"),Codec.Json(report));
++        Console.WriteLine($"PASS {rows.Count} GLBs from restored snapshots, {Registry.All.Length} bindings, {report.shapes} shapes, {report.renders} renders, {report.paints} paints");
++        Console.WriteLine($"Neutral bytes {report.expanded.Bytes} expanded, {report.perRender.Bytes} by render. Snapshot cache {cache.Hits}/{cache.Misses}/{cache.Evictions} hits/misses/evictions.");
++    }
++
++    internal static void Time(Library lib, string path)
++    {
++        var requests = Samples().Select(x => x.Request).ToList();
++        var rows = new List<object>();
++        foreach (var request in requests)
++        {
++            var cache = new KitCache();
++            var kit = Good(cache.Get(lib,request));
++            var frozen = Codec.Json(Good(Codec.Freeze(kit)));
++            object Measure(Func<object> action)
++            {
++                const int warm = 4, runs = 32;
++                for (int i = 0; i < warm; i++) GC.KeepAlive(action());
++                var times = new double[runs];
++                long start = GC.GetAllocatedBytesForCurrentThread();
++                for (int i = 0; i < runs; i++)
++                {
++                    long ticks = Stopwatch.GetTimestamp();
++                    var result = action();
++                    times[i] = Stopwatch.GetElapsedTime(ticks).TotalMilliseconds;
++                    GC.KeepAlive(result);
++                }
++                long bytes = GC.GetAllocatedBytesForCurrentThread()-start;
++                Array.Sort(times);
++                return new { warm, runs, p50Ms = times[15], p95Ms = times[30], maxMs = times[^1], meanAllocatedBytes = bytes / runs };
++            }
++            rows.Add(new
++            {
++                request, resolve = Measure(() => Good(lib.Resolve(request))),
++                restore = Measure(() => Good(Codec.Restore(frozen))),
++                hit = Measure(() => Good(cache.Get(lib,request))), glb = Measure(() => KitGlb.Encode(kit))
++            });
++        }
++        File.WriteAllText(path,Codec.Json(new { runtime = Environment.Version.ToString(), unit = "single thread, in memory, no upload or IO", rows }));
++        Console.WriteLine($"PASS timing of {rows.Count} selections");
++    }
++}
+diff --git a/tools/prop-gallery/Catalogue/KitGlb.cs b/tools/prop-gallery/Catalogue/KitGlb.cs
+new file mode 100644
+index 0000000000000000000000000000000000000000..362f9c4a010daa79189c83d33d8060bd686dd895
+--- /dev/null
++++ b/tools/prop-gallery/Catalogue/KitGlb.cs
+@@ -0,0 +1,113 @@
++using System.Text;
++using System.Text.Json;
++using Fronglet.Props;
++using Fronglet.Props.Catalogue;
++
++// Only translates already validated neutral surfaces to glTF. No authored geometry here.
++// Buffer layout follows Asse's original v1 gallery writer. Separate entry point.
++internal static class KitGlb
++{
++    internal static byte[] Encode(Kit kit)
++    {
++        using var buffer = new MemoryStream();
++        using var bin = new BinaryWriter(buffer, Encoding.UTF8, true);
++        var views = new List<object>();
++        var accessors = new List<object>();
++
++        int Store(Surface s, string field)
++        {
++            while (buffer.Position % 4 != 0) bin.Write((byte)0);
++            long start = buffer.Position;
++            bool indices = field == "indices";
++            var values = field == "POSITION" ? s.Positions : s.Normals;
++            if (indices)
++            {
++                foreach (ushort index in s.Indices) bin.Write(index);
++            }
++            else
++            {
++                foreach (var v in values) { bin.Write(v.X); bin.Write(v.Y); bin.Write(v.Z); }
++            }
++            int id = views.Count;
++            views.Add(new { buffer = 0, byteOffset = start, byteLength = buffer.Position - start, target = indices ? 34963 : 34962 });
++            if (indices)
++                accessors.Add(new { bufferView = id, componentType = 5123, count = s.Indices.Length, type = "SCALAR" });
++            else
++                accessors.Add(new
++                {
++                    bufferView = id,
++                    componentType = 5126,
++                    count = values.Length,
++                    type = "VEC3",
++                    min = new[] { values.Min(p => p.X), values.Min(p => p.Y), values.Min(p => p.Z) },
++                    max = new[] { values.Max(p => p.X), values.Max(p => p.Y), values.Max(p => p.Z) }
++                });
++            return id;
++        }
++
++        static double[] Linear(string hex)
++        {
++            double LinearChannel(int i)
++            {
++                double c = Convert.ToInt32(hex.Substring(i, 2), 16) / 255.0;
++                return c <= .04045 ? c / 12.92 : Math.Pow((c + .055) / 1.055, 2.4);
++            }
++            return [LinearChannel(1), LinearChannel(3), LinearChannel(5), 1];
++        }
++        var paints = kit.Parts.SelectMany(p => p.Materials).Distinct().ToList();
++        var nodes = new List<object> { new { name = "PropRoot", children = Enumerable.Range(1, kit.Parts.Length).ToArray() } };
++        var meshes = new List<object>();
++        var index = new Dictionary<string,int>();
++        foreach (var part in kit.Parts)
++        {
++            string key = Codec.RenderKey(part);
++            if (!index.TryGetValue(key,out int mesh))
++            {
++                mesh = meshes.Count;
++                index.Add(key,mesh);
++                var primitives = part.Surfaces.Select(s => new
++                {
++                    attributes = new { POSITION = Store(s,"POSITION"), NORMAL = Store(s,"NORMAL") },
++                    indices = Store(s,"indices"), material = paints.IndexOf(part.Materials[s.Material]), mode = 4
++                }).ToArray();
++                meshes.Add(new { name = "kit_" + key[..16], primitives });
++            }
++            nodes.Add(new { name = part.Name, mesh, translation = new[] { part.Offset.X, part.Offset.Y, part.Offset.Z } });
++        }
++        var materials = paints.Select(m => new
++        {
++            name = m.Id,
++            alphaMode = "OPAQUE",
++            doubleSided = false,
++            pbrMetallicRoughness = new { baseColorFactor = Linear(m.Color), metallicFactor = 0, roughnessFactor = m.RoughnessPermille / 1000.0 }
++        });
++        var json = JsonSerializer.SerializeToUtf8Bytes(new
++        {
++            asset = new { version = "2.0", generator = "Fronglet.Props.Catalogue / Asse v2" },
++            extensionsUsed = new[] { "GODOT_single_root" },
++            scene = 0,
++            scenes = new[] { new { nodes = new[] { 0 } } },
++            nodes,
++            meshes,
++            materials,
++            accessors,
++            bufferViews = views,
++            buffers = new[] { new { byteLength = buffer.Length } }
++        });
++        using var output = new MemoryStream();
++        using var w = new BinaryWriter(output);
++        int Aligned(int n) => (n + 3) & ~3;
++        w.Write(0x46546C67);
++        w.Write(2);
++        w.Write(28 + Aligned(json.Length) + Aligned((int)buffer.Length));
++        w.Write(Aligned(json.Length));
++        w.Write(0x4E4F534A);
++        w.Write(json);
++        while (output.Position % 4 != 0) w.Write((byte)32);
++        w.Write(Aligned((int)buffer.Length));
++        w.Write(0x004E4942);
++        w.Write(buffer.GetBuffer(), 0, (int)buffer.Length);
++        while (output.Position % 4 != 0) w.Write((byte)0);
++        return output.ToArray();
++    }
++}
+diff --git a/tools/prop-gallery/Catalogue/PROGRESS.md b/tools/prop-gallery/Catalogue/PROGRESS.md
+index 8bbc7637deb4b0a56387f1fe9ae95783d6568f89..d31f8dfdb01201bffef0ecbddc1734b57b401398 100644
+--- a/tools/prop-gallery/Catalogue/PROGRESS.md
++++ b/tools/prop-gallery/Catalogue/PROGRESS.md
+@@ -15,3 +15,9 @@ Added shared solid profiles and 13 grounded miniatures. The two fish and the two
+ ## C · Fixed rooms and site
+ 
+ Added the five shared building layers, four fixed layouts, two open window lights and cumulative posts, frame and planks. The suite passed 298 checks including all eight hall bed masks, source top centers, shell targets, geometry probes through both apertures and solid trim. A 3 by 3 logical proxy reaches a free edge of every piece in a fixture flood. Physical approaches remain unknown and engine-owned.
++
++## D · Export and native review
++
++Exported 50 GLBs from frozen descriptors. The independent audit matched their binary geometry, registration and reference table. Godot 4.7.2 Forward+ loaded all 50, pooled 51 complete renders and 32 paints and produced 17 views. Verified both calibrated resolutions, all four nearest expansions, aperture rays, shutter response and 14 floor or bed contact cases. Adjusted the guide framing and the lying mannequin for two pillow lengths.
++
++The 298 catalogue checks, 6,396 v1 assertions, 19 unchanged export controls, Debug game build and 989 offline core checks passed. The core suite used a short fixture path for SQLite and a loopback mock server. No game activation or live inference. See README.md for commands and the return ZIP for evidence.
+diff --git a/tools/prop-gallery/Catalogue/Program.cs b/tools/prop-gallery/Catalogue/Program.cs
+index c256400846a9c89a59017e77a32ef292cc811988..1d026642ad312d46186d50da5aa41feba8a8fbdd 100644
+--- a/tools/prop-gallery/Catalogue/Program.cs
++++ b/tools/prop-gallery/Catalogue/Program.cs
+@@ -15,8 +15,14 @@ switch (args)
+     case ["map"]:
+         Console.WriteLine(Registry.Map());
+         break;
++    case ["export",var dest]:
++        Export.Write(library,dest);
++        break;
++    case ["time",var path]:
++        Export.Time(library,path);
++        break;
+     default:
+-        Console.Error.WriteLine("Use test or map.");
++        Console.Error.WriteLine("Use test, map, export DIRECTORY or time FILE.");
+         return 2;
+ }
+ return 0;
+diff --git a/tools/prop-gallery/Catalogue/README.md b/tools/prop-gallery/Catalogue/README.md
+new file mode 100644
+index 0000000000000000000000000000000000000000..391aae73b0173dc73de0823c7e197faec9668434
+--- /dev/null
++++ b/tools/prop-gallery/Catalogue/README.md
+@@ -0,0 +1,39 @@
++# Current prop catalogue
++
++This is Asse's isolated P0 review tool for Sam and Vivi. The game has no adapter for these assets. All 34 catalogue IDs are visual and the 2D game remains unchanged.
++
++## Reproduce from the source root
++
++Use .NET 11, Python 3.10+ and Godot 4.7.2 console with Forward+ and Vulkan for the captures. Use a fresh output directory. In PowerShell, set `$godot` to the Godot console executable. Launching the native script with two absolute paths loads only these generated samples and writes a receipt in the second directory. The headless run covers import and pooling only.
++
++```powershell
++$tool = "tools/prop-gallery/Catalogue"
++$dir = Join-Path (Get-Location) "work/p0"
++$samples = Join-Path $dir "samples"
++$views = Join-Path $dir "captures"
++dotnet run --project tools/prop-gallery/Tests -c Release
++dotnet run --project tools/prop-gallery/Export -c Release -- "$dir/v1" 1 42 12
++dotnet run --project $tool -c Release -- test
++dotnet run --project $tool -c Release -- export $samples
++dotnet run --project $tool -c Release -- time "$dir/timing.json"
++& $godot --headless --path "$tool/native" --script res://catalogue.gd -- $samples "$dir/headless"
++& $godot --resolution 480x300 --audio-driver Dummy --rendering-method forward_plus --rendering-driver vulkan --quit-after 1500 --path "$tool/native" --script res://catalogue.gd -- $samples $views
++python -B "$tool/audit.py" $samples --captures $views
++```
++
++Pass `--brief PATH` to the audit when Sam's unpacked package is available. The optional check compares the CSV and CURRENT-BINDINGS.json to the map and all room variants. Check each command's exit code and the fresh native.json receipt. Both the shared 3D viewport and the separate 2D guide sheet run offscreen. The small host window has no game UI.
++
++## Editing and use
++
++- Edit the matte sRGB colors and roughness values in `art-src/prop-kits/matte.v2.json`. IDs, order and versions are checked. Shape profiles and placements are in `src/Props/Catalogue`. The current.v2.json mirror is checked by tests. The `map` command prints it in compact form.
++- Pass the palette text and three existing v1 presets to `Library.Open`. Use `Selection.For` with a registered ID and seed zero for fixed kits, or seeds 1, 42, 12 for woodland. Site phases require an explicit fixture. The three hall bed bits follow source indices 0, 1, 2. Stock only colors and dresses a table. Fixtures are external visual inputs.
++- `Resolve` and `Codec.Freeze` return structured results. Store the full `Codec.Json(frozen)` value. `Codec.Restore` checks the version, bindings, mesh and content digest without reading presets or rolling a seed. SHA-256 detects changes, it does not authenticate the author. Selection schema 2 uses preset and generator revisions 1. No version changed in v1.
++- `KitCache` is bounded by neutral mesh payload and entry count, with one synchronous owner. No workers or asynchronous uploads are introduced. A shape key covers indexed geometry. Render keys include the ordered material keys. The native harness shares only fully matching renders and paints.
++- X/Z are the ground axes and +Y is up. One logical unit exports as 0.01. Buildings use Position minus (10,10) at the floor corner. Source rises divide by 1.045083728703112 before scaling. The foundation extends below local zero. The gallery lifts room instances by 0.045. Ground and floor origins, current piece rectangles and render bounds have different purposes. A socket is a named reference point in kit coordinates. The foot socket marks the floor datum. Physical approaches stay unknown.
++- The GLB preserves an identity root, mesh children with translation only and opaque matte materials. The catalogue sidecar names each child, indexed role, swatch, content key, socket, bound and neutral cost. All visual pieces are original procedural geometry registered to Sam's shared house source and current table. No imported art, textures, animation, physics, baked light or resource side effects are included.
++
++## Reviewing the evidence
++
++Start with `scale-1440-guide.png` and `scale-960-guide.png`. Both share a calibrated 49.3 internal-pixel house diagonal. The output sizes use integer 3× and 2× nearest scaling. The darker fixtures show occupancy, table variants and proxies. Files ending in `-raw.png` are the original 3D scene readbacks. Unsuffixed PNGs are the nearest expansions. Labeled guides add only a separate 2D overlay. Other pages are enlarged. The contact proxies are plain blocks.
++
++The four window passes show the open aperture, a physical shutter, local mist disabled and then shadows disabled with mist still off. The gallery follows the supplied hard-shadow lighting controls with an increased shadow range for wider views. Local fog is limited to the room detail and aperture tests. Timing data is diagnostic. The gallery cannot establish live motion, navigation, world performance, GPU headroom or shared inference capacity.
+diff --git a/tools/prop-gallery/Catalogue/audit.py b/tools/prop-gallery/Catalogue/audit.py
+new file mode 100644
+index 0000000000000000000000000000000000000000..24ba5bd1637982b72b3c0cf250139e5e6e582b08
+--- /dev/null
++++ b/tools/prop-gallery/Catalogue/audit.py
+@@ -0,0 +1,137 @@
++"""Independent byte and registration checks. Python 3.10+ standard library."""
++import argparse
++import csv
++import hashlib
++import json
++from pathlib import Path
++import struct
++
++
++def read(path):
++    return json.loads(path.read_bytes())
++
++
++def check_binding_table(root, brief, rows):
++    published = read(root / "art-src/prop-kits/current.v2.json")
++    ids = {x["id"] for x in published["bindings"]}
++    assert ids == {x["binding"]["id"] for x in rows} and len(ids) == 34
++    assert len({x["name"] for x in rows}) == len(rows) == 50
++    if not brief:
++        return
++    contract = read(brief / "CURRENT-BINDINGS.json")
++    with (brief / "research/rese2/01-needed-props.csv").open(encoding="utf-8-sig", newline="") as stream:
++        assert ids == {r["proposed_id"] for r in csv.DictReader(stream) if r["priority"] == "P0"}
++    assert contract["item_ids"] == [x["source"] for x in published["bindings"] if x["family"] == "item"]
++    assert contract["woodland_mapping"] == {x["source"]: x["id"] for x in published["bindings"] if x["family"] == "woodland"}
++    rooms = contract["runtime_buildings"]
++    assert set(rooms) == {x["kind"] for x in published["rooms"]}
++    for room in published["rooms"]:
++        b = rooms[room["kind"]]
++        assert b["footprint_logical_xz"] == [60, 60]
++        for x, y in zip(room["pieces"], b["furniture"], strict=True):
++            rect = x["rect"]
++            assert [rect[k] for k in ("x", "z", "width", "depth")] == y["logical_rect_xz"]
++            assert (x["id"], x["index"], x["detail"]) == (y["binding"], y["index"], y["source_detail"])
++            assert x["sourceColor"] == y["source_color_srgb"] and x["rise"] == y["projected_rise_pixels"]
++            assert y["physical_action_approach"] is None
++            assert [round(x["top"][i] * 100, 6) for i in [0, 2]] == y["visual_top_center_xz"]
++            assert abs(x["top"][1]*100*contract["coordinates"]["house_projection_H"] - x["rise"]) < 1e-5
++            for row in rows:
++                if row["binding"]["id"] != "building." + room["kind"]:
++                    continue
++                actual, = [a for a in row["parts"] if a["index"] == x["index"]]
++                assert actual["offset"] == x["offset"] and actual["id"] == x["id"]
++                assert sum(s["position"] == x["top"] for s in row["sockets"]) == 1
++    print("PASS supplied P0 table, woodland, 13 items, four rooms and all 13 placements including fixture variants")
++
++
++def check_glb(folder, row):
++    body = (folder / row["file"]).read_bytes()
++    assert hashlib.sha256(body).hexdigest() == row["glbSha256"]
++    assert struct.unpack_from("<4sII", body) == (b"glTF", 2, len(body))
++    size, name = struct.unpack_from("<I4s", body, 12)
++    assert name == b"JSON" and size % 4 == 0
++    data = json.loads(body[20:20+size])
++    binary = body[28+size:]
++    assert struct.unpack_from("<I4s", body, 20+size) == (len(binary), b"BIN\0")
++    assert len(binary) % 4 == 0 and 0 <= len(binary) - data["buffers"][0]["byteLength"] < 4
++    assert not any(key in data for key in ["images", "textures", "cameras", "animations", "skins"])
++    frozen = read(folder / row["descriptor"])
++    kit = frozen["kit"]
++    assert frozen["sha256"] == row["contentSha256"]
++    for field in ("selection", "binding", "sockets", "bounds"):
++        assert kit[field] == row[field]
++    assert data["nodes"][0] == {"name": "PropRoot", "children": list(range(1, len(kit["parts"])+1))}
++    assert len(data["meshes"]) == len({x["render"] for x in row["parts"]})
++
++    def match(index, array, indices=False):
++        a = data["accessors"][index]
++        view = data["bufferViews"][a["bufferView"]]
++        start, length = view["byteOffset"], view["byteLength"]
++        assert start % 4 == 0 and start + length <= len(binary) and a["count"] == len(array)
++        if indices:
++            assert a["type"] == "SCALAR" and a["componentType"] == 5123
++            expected = struct.pack(f"<{len(array)}H", *array)
++        else:
++            assert a["type"] == "VEC3" and a["componentType"] == 5126
++            expected = b"".join(struct.pack("<fff", *v) for v in array)
++        assert binary[start:start+length] == expected
++
++    for p, node, summary in zip(kit["parts"], data["nodes"][1:], row["parts"], strict=True):
++        assert node["translation"] == p["offset"] == summary["offset"]
++        assert node["name"] == p["name"] == summary["name"]
++        assert not {"matrix", "scale", "rotation"} & node.keys()
++        mesh = data["meshes"][node["mesh"]]
++        for s, prim in zip(p["surfaces"], mesh["primitives"], strict=True):
++            assert prim["mode"] == 4
++            match(prim["attributes"]["POSITION"], s["positions"])
++            match(prim["attributes"]["NORMAL"], s["normals"])
++            match(prim["indices"], s["indices"], True)
++            assert all(i < len(s["positions"]) for i in s["indices"])
++            m = data["materials"][prim["material"]]
++            assert m["alphaMode"] == "OPAQUE" and not m["doubleSided"]
++            assert m["name"] == p["materials"][s["material"]]["id"]
++
++
++def check_native(path, rows):
++    info = read(path / "native.json")
++    assert not info["failures"] and len(info["imported"]) == len(rows)
++    assert len(info["proxies"]) == 14 and all(x["pass"] for x in info["proxies"])
++    assert [x["blockedWithoutShutter"] for x in info["probes"]] == [False, False, True]
++    assert all(x["blockedByShutter"] for x in info["probes"])
++    for cap in info["captures"]:
++        for suffix, key in [("-raw", "raw"), ("", "output")]:
++            png = (path / (cap["file"] + suffix + ".png")).read_bytes()
++            assert png[:8] == b"\x89PNG\r\n\x1a\n" and list(struct.unpack_from(">II", png, 16)) == cap[key]
++    assert {p["name"] for c in info["captures"] for p in c["placements"]} == {x["name"] for x in rows}
++    for width, height in [(960, 640), (1440, 900)]:
++        for style in ["scale-", "fixtures-"]:
++            cap, = [c for c in info["captures"] if c["file"] == style + str(width)]
++            assert cap["output"] == [width, height] and cap["zoom"] == 1.45
++            assert cap["readbackPixelMismatches"] == 0
++            assert abs(cap["houseFootprintPx"] - 147.9*width/1440) < .1
++            by_name = {r["name"]: r["binding"]["id"] for r in rows}
++            assert len({by_name[x["name"]] for x in cap["placements"]}) == 34
++    print("PASS all 50 selections shown, 34 bindings at each scale and fixture, native contacts, aperture probes and PNG sizes")
++
++
++def main():
++    parser = argparse.ArgumentParser(description=__doc__)
++    parser.add_argument("samples", type=Path)
++    parser.add_argument("--brief", type=Path)
++    parser.add_argument("--captures", type=Path)
++    args = parser.parse_args()
++    if not __debug__:
++        raise RuntimeError("Run without -O so assertions are enabled")
++    manifest = read(args.samples / "catalogue.json")
++    rows = manifest["rows"]
++    check_binding_table(Path.cwd(), args.brief, rows)
++    for row in rows:
++        check_glb(args.samples, row)
++    print("PASS 50 GLBs including aligned payloads, exact frozen attributes, indices, materials, nodes and sharing")
++    if args.captures:
++        check_native(args.captures, rows)
++
++
++if __name__ == "__main__":
++    main()
+diff --git a/tools/prop-gallery/Catalogue/native/.gdignore b/tools/prop-gallery/Catalogue/native/.gdignore
+new file mode 100644
+index 0000000000000000000000000000000000000000..e69de29bb2d1d6434b8b29ae775ad8c2e48c5391
+diff --git a/tools/prop-gallery/Catalogue/native/catalogue.gd b/tools/prop-gallery/Catalogue/native/catalogue.gd
+new file mode 100644
+index 0000000000000000000000000000000000000000..5fbe5acad1b528ae8496311c6adb50f0491a8e2b
+--- /dev/null
++++ b/tools/prop-gallery/Catalogue/native/catalogue.gd
+@@ -0,0 +1,605 @@
++extends SceneTree
++# Standalone import proof. One shared 3D viewport and one reusable 2D sheet.
++# All transforms below belong to review fixtures. No game project is loaded.
++
++const H := 1.045083728703112
++const SUN := Vector3(1,-0.42,0.12)
++const DIAGONAL := 102.0 * 1.45 / 3.0
++const SIDE := Vector3(1,0,-1)
++const ALONG := Vector3(1,0,1)
++const EYE := Vector3(H/2,0.42,H/2)
++const ROOM := ["building.house", "building.town_hall", "building.workshop", "building.restaurant"]
++const OCCUPIED := ["building.house-assigned", "building.town_hall-mixed", "building.workshop", "building.restaurant-stock"]
++const ROOM_NAMES := ["House", "Town hall", "Workshop", "Restaurant"]
++const LAYERS := ["building.foundation", "building.wall-opening", "construction.site-posts", "construction.site-frame", "construction.site-planks"]
++const LAYER_NAMES := ["Foundation", "Aperture", "Posts", "Frame", "Planks"]
++const SHORT := ["Bed", "Chest", "Bed", "Crate", "Table", "Bench", "Anvil", "Crate", "Stove", "Table", "Crate"]
++const OWNERS := ["House","House","Hall","Hall","Hall","Workshop","Workshop","Workshop","Restaurant","Restaurant","Restaurant"]
++const FOOD := ["Apple","Berries","Mushroom","Bread","Raw fish","Cooked fish","Stew","Timber","Stone","Axe","Knife","Weapon","Fishing rod"]
++var folder: String
++var out: String
++var problems := []
++var stage: SubViewport
++var sheet: SubViewport
++var world: Node3D
++var camera: Camera3D
++var sun: DirectionalLight3D
++var props := {}
++var rows := {}
++var meshes := {}
++var paints := {}
++var fixtures := {}
++var furniture := []
++var items := []
++var captures := []
++var imported := []
++var seat_checks := []
++var placements := []
++var shown := {}
++var marks := []
++var magnification := DIAGONAL
++var metrics := {}
++var deltas := {}
++var probes := []
++
++func _init() -> void:
++    call_deferred("run")
++
++func check(ok: bool, message: String) -> void:
++    if not ok and problems.size() < 30:
++        push_error(message)
++        problems.append(message)
++
++func point(v: Array) -> Vector3:
++    return Vector3(v[0],v[1],v[2])
++
++func import_kit(row: Dictionary) -> void:
++    var start := Time.get_ticks_usec()
++    var file := str(row.file)
++    if file != file.get_file() or file != str(row.name) + ".glb":
++        check(false,"invalid file")
++        return
++    var path := folder.path_join(file)
++    if FileAccess.get_sha256(path) != row.glbSha256:
++        check(false,file + " digest")
++        return
++    var doc := GLTFDocument.new()
++    var state := GLTFState.new()
++    var t := Time.get_ticks_usec()
++    if doc.append_from_file(path,state) != OK:
++        check(false,file + " load")
++        return
++    var prop := doc.generate_scene(state) as Node3D
++    var elapsed := Time.get_ticks_usec() - t
++    if prop == null or prop.get_child_count() != row.parts.size():
++        check(false,file + " node count")
++        if prop: prop.free()
++        return
++    check(prop.name == &"PropRoot" and prop.transform == Transform3D.IDENTITY,file + " root")
++    var bounds: AABB
++    var vertices := 0
++    var triangles := 0
++    var surfaces := 0
++    for i in prop.get_child_count():
++        var node := prop.get_child(i) as MeshInstance3D
++        var info: Dictionary = row.parts[i]
++        check(node != null and node.name == StringName(info.name),file + " node " + str(i))
++        if not node: continue
++        check(node.basis == Basis.IDENTITY and node.position.distance_to(point(info.offset)) < 0.000002,file + " transform")
++        var mesh := node.mesh
++        var box3 := node.transform * mesh.get_aabb()
++        bounds = box3 if i == 0 else bounds.merge(box3)
++        check(mesh.get_surface_count() == info.materials.size(),file + " materials")
++        for s in mesh.get_surface_count():
++            var a := mesh.surface_get_arrays(s)
++            var v: PackedVector3Array = a[Mesh.ARRAY_VERTEX]
++            var n: PackedVector3Array = a[Mesh.ARRAY_NORMAL]
++            var idx: PackedInt32Array = a[Mesh.ARRAY_INDEX]
++            vertices += v.size()
++            triangles += idx.size() / 3
++            surfaces += 1
++            check(n.size() == v.size(),file + " normals")
++            for j in range(0,idx.size(),3):
++                var p := idx[j]
++                var q := idx[j+1]
++                var r := idx[j+2]
++                var face := (v[r]-v[p]).cross(v[q]-v[p])
++                check(face.dot(n[p]+n[q]+n[r]) > 0,file + " winding")
++            var mat := mesh.surface_get_material(s) as StandardMaterial3D
++            var expected: Dictionary = info.materials[s]
++            check(mat.albedo_color.to_html(false) == expected.color.substr(1).to_lower(),file + " albedo")
++            check(mat.albedo_texture == null and mat.transparency == BaseMaterial3D.TRANSPARENCY_DISABLED and not mat.emission_enabled,file + " opaque")
++            check(is_equal_approx(mat.roughness,expected.roughnessPermille/1000.0) and mat.metallic == 0,file + " matte")
++            var key: String = info.paint[s]
++            if not paints.has(key): paints[key] = mat
++            mesh.surface_set_material(s,paints[key])
++        if not meshes.has(info.render): meshes[info.render] = mesh
++        node.mesh = meshes[info.render]
++    check(vertices == int(row.cost.vertices) and triangles == int(row.cost.triangles) and surfaces == int(row.cost.surfaces),file + " topology")
++    check(bounds.position.distance_to(point(row.bounds.min)) < 0.00001 and bounds.end.distance_to(point(row.bounds.max)) < 0.00001,file + " AABB")
++    props[row.name] = prop
++    rows[row.name] = row
++    if row.name == row.binding.id:
++        if row.binding.family == "item": items.append(row.name)
++        if row.binding.family == "furniture": furniture.append(row.name)
++    imported.append({"name":row.name,"vertices":vertices,"triangles":triangles,"surfaces":surfaces,
++        "glbParseAndGenerateUs":elapsed,"withHashAndChecksUs":Time.get_ticks_usec()-start})
++
++func run() -> void:
++    var args := OS.get_cmdline_user_args()
++    if args.size() != 2:
++        quit(2)
++        return
++    folder = args[0]
++    out = args[1]
++    DirAccess.make_dir_recursive_absolute(out)
++    var data: Variant = JSON.parse_string(FileAccess.get_file_as_string(folder.path_join("catalogue.json")))
++    if not data is Dictionary or data.get("schemaVersion") != 2:
++        quit(2)
++        return
++    for row in data.rows: import_kit(row)
++    check(props.size() == 50 and items.size() == 13 and furniture.size() == 11,"complete inventory")
++    check(meshes.size() == int(data.renders) and paints.size() == int(data.paints),"resource pooling")
++    var gpu := DisplayServer.get_name() != "headless"
++    if problems.is_empty() and gpu:
++        await render_all()
++    var receipt := {"engine":Engine.get_version_info()["string"],"gpuRun":gpu,"driver":RenderingServer.get_current_rendering_driver_name(),
++        "adapter":RenderingServer.get_video_adapter_name(),"renderer":RenderingServer.get_current_rendering_method(),
++        "imported":imported,"meshPool":meshes.size(),"materialPool":paints.size(),"proxies":seat_checks,
++        "captures":captures,"timing":metrics,"differences":deltas,"probes":probes,"failures":problems,
++        "scope":"Native isolated visual fixtures. Positive Y up. Physical approach, motion, game, inference and owner data excluded."}
++    var log_file := FileAccess.open(out.path_join("native.json"),FileAccess.WRITE)
++    log_file.store_string(JSON.stringify(receipt,"  ",true,true))
++    log_file.close()
++    print("IMPORTED ",props.size(),"   MESHES ",meshes.size(),"   PAINTS ",paints.size(),"   CAPTURES ",captures.size(),"   ISSUES ",problems.size())
++    for prop in props.values(): prop.free()
++    if stage: stage.free()
++    if sheet: sheet.free()
++    quit(0 if problems.is_empty() else 1)
++
++func setup() -> void:
++    check(RenderingServer.get_current_rendering_method() == "forward_plus","Forward+ required")
++    stage = SubViewport.new()
++    stage.own_world_3d = true
++    stage.size = Vector2i(480,300)
++    stage.render_target_update_mode = SubViewport.UPDATE_ALWAYS
++    stage.msaa_3d = Viewport.MSAA_DISABLED
++    stage.use_taa = false
++    stage.use_debanding = false
++    root.add_child(stage)
++    sheet = SubViewport.new()
++    sheet.disable_3d = true
++    sheet.render_target_update_mode = SubViewport.UPDATE_DISABLED
++    root.add_child(sheet)
++    var env := Environment.new()
++    env.background_mode = Environment.BG_COLOR
++    env.background_color = Color("#adc8ae")
++    env.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR
++    env.ambient_light_color = Color("#a8b8c5")
++    env.ambient_light_energy = 0.32
++    env.tonemap_mode = Environment.TONE_MAPPER_FILMIC
++    env.ssao_enabled = false
++    env.volumetric_fog_enabled = true
++    env.volumetric_fog_density = 0.0
++    env.volumetric_fog_length = 2.4
++    env.volumetric_fog_temporal_reprojection_enabled = false
++    env.volumetric_fog_ambient_inject = 0.0
++    env.volumetric_fog_sky_affect = 0
++    var ambience := WorldEnvironment.new()
++    ambience.environment = env
++    stage.add_child(ambience)
++    sun = DirectionalLight3D.new()
++    stage.add_child(sun)
++    sun.look_at(SUN,Vector3.UP)
++    sun.light_color = Color("#ffe4b2")
++    sun.light_energy = 2.1
++    sun.light_volumetric_fog_energy = 2
++    sun.shadow_enabled = true
++    sun.shadow_bias = 0.02
++    sun.shadow_normal_bias = 2.0
++    sun.shadow_reverse_cull_face = false
++    sun.directional_shadow_mode = DirectionalLight3D.SHADOW_ORTHOGONAL
++    sun.light_angular_distance = 0.0
++    RenderingServer.directional_soft_shadow_filter_set_quality(RenderingServer.SHADOW_QUALITY_HARD)
++    camera = Camera3D.new()
++    stage.add_child(camera)
++    camera.projection = Camera3D.PROJECTION_ORTHOGONAL
++    camera.near = 0.01
++    camera.far = 30
++    camera.current = true
++    world = Node3D.new()
++    stage.add_child(world)
++    RenderingServer.viewport_set_measure_render_time(stage.get_viewport_rid(),true)
++
++func box(parent: Node3D, at: Vector3, size: Vector3, color: String) -> MeshInstance3D:
++    if not fixtures.has(color):
++        var mat := StandardMaterial3D.new()
++        mat.albedo_color = Color(color)
++        mat.roughness = 0.9
++        fixtures[color] = mat
++    var cube := BoxMesh.new()
++    cube.size = size
++    cube.material = fixtures[color]
++    var obj := MeshInstance3D.new()
++    obj.mesh = cube
++    obj.position = at
++    parent.add_child(obj)
++    return obj
++
++func begin(diag: float, ground: String, height := 300) -> void:
++    for child in world.get_children(): child.free()
++    marks = []
++    placements = []
++    magnification = diag
++    stage.size = Vector2i(480,height)
++    var distance := maxf(1.9,10.5 * DIAGONAL/diag)
++    camera.size = height*0.6*sqrt(2.0)/diag
++    camera.position = EYE.normalized() * distance
++    camera.look_at(Vector3.ZERO,Vector3.UP)
++    sun.directional_shadow_max_distance = maxf(2.45,distance*1.72)
++    box(world,Vector3(0,-0.05,0),Vector3(32,0.10,32),ground)
++
++func ground_at(x: float, y: float) -> Vector3:
++    var px := 0.6 * sqrt(2.0) / magnification
++    return SIDE.normalized() * (x-240) * px + ALONG.normalized() * (y-150) * px / EYE.normalized().y
++
++func place(id: String, x: float, y: float, lift := 0.0) -> Node3D:
++    var prop: Node3D = props[id].duplicate()
++    var binding: Dictionary = rows[id].binding
++    var center := Vector3.ZERO
++    if binding.origin == "floor-corner":
++        center = Vector3(binding.width,0,binding.depth)*0.005
++    if binding.family == "room" or id == "building.foundation": lift = 0.045
++    prop.position = ground_at(x,y) + Vector3.UP*lift - center
++    world.add_child(prop)
++    placements.append({"name":id,"root":[prop.position.x,prop.position.y,prop.position.z],"grid":[x,y]})
++    shown[id] = true
++    return prop
++
++func mist(room: Node3D) -> FogVolume:
++    var fog := FogVolume.new()
++    fog.shape = RenderingServer.FOG_VOLUME_SHAPE_ELLIPSOID
++    fog.size = Vector3(0.15,0.09,0.33)
++    fog.position = Vector3(0.16,0.065,0.40)
++    var medium := FogMaterial.new()
++    medium.albedo = Color("#f0e2bf")
++    medium.density = 0.35
++    fog.material = medium
++    room.add_child(fog)
++    fog.look_at(fog.global_position + SUN,Vector3.UP)
++    return fog
++
++func ray(mesh_node: MeshInstance3D, start: Vector3, direction: Vector3, length: float) -> bool:
++    # Work in the parent frame of the imported mesh. No gameplay physics shapes.
++    var vertices := mesh_node.mesh.get_faces()
++    var t := mesh_node.transform
++    for i in range(0,vertices.size(),3):
++        var q: Variant = Geometry3D.ray_intersects_triangle(start,direction,t*vertices[i],t*vertices[i+1],t*vertices[i+2])
++        if q != null and start.distance_to(q) <= length: return true
++    return false
++
++func contact(node: MeshInstance3D, position: Vector3) -> bool:
++    return ray(node,position + Vector3.UP*0.00005,Vector3.DOWN,0.0001)
++
++func proxy(room: Node3D, id: String, at: Vector3, pose: String, slot := -1) -> void:
++    # Plain calibration blocks. A lying proxy rests on a bed. Both standing poses
++    # keep their feet on the floor, including the work sample next to the bench.
++    var sleeper := pose == "sleep"
++    var puppet := Node3D.new()
++    room.add_child(puppet)
++    puppet.position = at
++    if sleeper:
++        # The socket is the bed center. The mannequin's local origin is at its feet.
++        # Align the head to the pillow of the shorter hall bed or the long house bed.
++        var head_x := .057 if "town_hall" in id else .062
++        var half_length := .125 if "town_hall" in id else .15
++        puppet.position += Vector3(head_x+.165-half_length,.041,0)
++        puppet.basis = Basis(Vector3.FORWARD,Vector3.LEFT,Vector3.UP)
++    elif pose == "work":
++        puppet.rotation.y = PI
++    var shade := "#336b6a" if pose != "work" else "#bd6244"
++    for side in [-1,1]:
++        box(puppet,Vector3(0.024*side,0.014,0.005),Vector3(0.032,0.028,0.043),"#4c4434")
++    box(puppet,Vector3(0,0.074,0),Vector3(0.086,0.098,0.063),shade)
++    box(puppet,Vector3(0,0.165,0),Vector3(0.096,0.084,0.082),"#e6cc93")
++    for side in [-1,1]:
++        box(puppet,Vector3(0.053*side,0.087,0.017),Vector3(0.019,0.064,0.031),shade)
++    var valid := true
++    var occupied := AABB()
++    for i in puppet.get_child_count():
++        var c := puppet.get_child(i) as MeshInstance3D
++        var bounds := (puppet.transform*c.transform)*c.mesh.get_aabb()
++        occupied = bounds if i == 0 else occupied.merge(bounds)
++    if sleeper:
++        var bed := room.get_node("slot-%d-bed" % slot) as MeshInstance3D
++        var b := bed.transform*bed.mesh.get_aabb()
++        valid = absf(b.end.y-occupied.position.y) < 0.000002 and occupied.position.x >= b.position.x and occupied.end.x <= b.end.x and occupied.position.z >= b.position.z and occupied.end.z <= b.end.z
++        var head_contact := puppet.transform*Vector3(0,.165,-.041)
++        valid = valid and contact(bed,at) and contact(bed,head_contact)
++    else:
++        valid = absf(occupied.position.y) < 0.000002
++        for side in [-1,1]:
++            var sole := puppet.transform*Vector3(.024*side,0,.005)
++            valid = valid and contact(room.get_node("floor"),sole)
++        for p in rows[id].parts:
++            if p.index == null: continue
++            var piece := room.get_node(p.name) as MeshInstance3D
++            if (piece.transform*piece.mesh.get_aabb()).intersects(occupied): valid = false
++    check(valid,id + " " + pose + " contact")
++    seat_checks.append({"room":id,"mode":pose,"slot":slot,"anchor":str(at),"occupied":str(occupied),"pass":valid})
++
++func socket(id: String, key: String) -> Vector3:
++    for s in rows[id].sockets:
++        if s.name == key: return point(s.position)
++    check(false,"missing " + key)
++    return Vector3.ZERO
++
++func wait_pixels(view: SubViewport, frames := 5) -> Image:
++    for i in frames: await RenderingServer.frame_post_draw
++    var img := view.get_texture().get_image()
++    check(img != null and img.get_size() == view.size,"native readback")
++    return img
++
++func mark(x: float, y: float, text: String, note := "") -> void:
++    marks.append([x,y,text,note])
++
++func bar(at: Vector2, size: Vector2, color: String) -> void:
++    var rect := ColorRect.new()
++    rect.position = at
++    rect.size = size
++    rect.color = Color(color)
++    sheet.add_child(rect)
++
++func label_at(text: String, at: Vector2, size: int, color: String, align := 0) -> void:
++    var caption := Label.new()
++    caption.text = text
++    caption.add_theme_color_override("font_color",Color(color))
++    caption.add_theme_font_size_override("font_size",size)
++    sheet.add_child(caption)
++    var dim := caption.get_minimum_size()
++    caption.position = (at - Vector2(dim.x * align / 2.0,dim.y*0.5)).round()
++
++func plate(img: Image, scale: int, title: String, caption: String, file: String) -> void:
++    for child in sheet.get_children(): child.free()
++    sheet.size = img.get_size()*scale
++    var w := float(sheet.size.x)
++    var h := float(sheet.size.y)
++    var pic := TextureRect.new()
++    pic.texture = ImageTexture.create_from_image(img)
++    pic.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
++    pic.size = Vector2(sheet.size)
++    sheet.add_child(pic)
++    var pine := "#193b32"
++    var mint := "#cfddbb"
++    var paper := "#ffefd1"
++    bar(Vector2.ZERO,Vector2(w,25*scale),pine)
++    bar(Vector2(10,9)*scale,Vector2(2,7)*scale,"#deb66e")
++    label_at(title,Vector2(18,12.5)*scale,10*scale,paper)
++    label_at("FRONGLET     /     ASSE     +     GODOT  3D",Vector2(469,12.5)*scale,5*scale,mint,2)
++    bar(Vector2(0,h-15*scale),Vector2(w,15*scale),pine)
++    label_at(caption,Vector2(11*scale,h-7.5*scale),5*scale,paper)
++    label_at("ISOLATED   /   P0",Vector2(w-11*scale,h-7.5*scale),5*scale,mint,2)
++    for m in marks:
++        var loc := Vector2(m[0]*scale,m[1]*scale+(h-300*scale)*0.5)
++        label_at(m[2],loc,6*scale,"#18332a",1)
++        if m[3] != "": label_at(m[3],loc+Vector2(0,7.5*scale),5*scale,"#345143",1)
++    sheet.render_target_update_mode = SubViewport.UPDATE_ALWAYS
++    var final := await wait_pixels(sheet,3)
++    sheet.render_target_update_mode = SubViewport.UPDATE_DISABLED
++    check(final.save_png(out.path_join(file+"-guide.png")) == OK,"save plate")
++
++func capture(file: String, scale: int, title := "", caption := "") -> Image:
++    var img := await wait_pixels(stage,7)
++    var size := img.get_size()
++    var span := absf(camera.unproject_position(Vector3(.6,0,0)).x-camera.unproject_position(Vector3(0,0,.6)).x)*scale
++    check(absf(span-magnification*scale) < 0.1,"calibration " + file)
++    var native_scale := absf(magnification-DIAGONAL) < 0.001
++    if native_scale: check(absf(span-147.9*size.x*scale/1440.0) < .1,"zoom 1.45")
++    check(img.save_png(out.path_join(file+"-raw.png")) == OK,"save native pixels")
++    var expanded := img.duplicate() as Image
++    expanded.resize(size.x*scale,size.y*scale,Image.INTERPOLATE_NEAREST)
++    check(expanded.save_png(out.path_join(file+".png")) == OK,"save nearest")
++    var mismatch := 0
++    if native_scale:
++        var saved := Image.load_from_file(out.path_join(file+".png"))
++        var raw := Image.load_from_file(out.path_join(file+"-raw.png"))
++        for y in size.y:
++            for x in size.x:
++                var sample := raw.get_pixel(x,y)
++                for yy in scale:
++                    for xx in scale:
++                        if saved.get_pixel(x*scale+xx,y*scale+yy) != sample: mismatch += 1
++        check(mismatch == 0,"nearest expansion " + file)
++    captures.append({"file":file,"output":[size.x*scale,size.y*scale],"raw":[size.x,size.y],
++        "readbackPixelMismatches":mismatch if native_scale else null,
++        "nearest":scale,"zoom":1.45 if native_scale else null,"houseFootprintPx":span,
++        "orthoSize":camera.size,"camera":str(camera.transform),"sun":str(-sun.global_basis.z),
++        "shadowDistance":sun.directional_shadow_max_distance,"shadows":sun.shadow_enabled,
++        "placements":placements,"guide":title,"caption":caption})
++    if title != "": await plate(img,scale,title,caption,file)
++    return img
++
++func compare(a: Image, b: Image, key: String) -> void:
++    var n := 0
++    var delta := 0.0
++    var lit := 0
++    for y in a.get_height():
++        for x in a.get_width():
++            var diff := a.get_pixel(x,y).get_luminance()-b.get_pixel(x,y).get_luminance()
++            if absf(diff) > 0.01:
++                n += 1
++                delta += diff
++                if diff > 0.01: lit += 1
++    deltas[key] = {"threshold":0.01,"changed":n,"brighterInFirst":lit,"sumLumaDelta":delta}
++    check(n > 0,key + " has a visible change")
++
++func measure() -> void:
++    var rid := stage.get_viewport_rid()
++    var cpu := []
++    var gpu := []
++    var wall := []
++    for i in 12: await RenderingServer.frame_post_draw
++    var start := Time.get_ticks_usec()
++    for i in 60:
++        await RenderingServer.frame_post_draw
++        var now := Time.get_ticks_usec()
++        wall.append((now-start)/1000.0)
++        start = now
++        cpu.append(RenderingServer.viewport_get_measured_render_time_cpu(rid))
++        gpu.append(RenderingServer.viewport_get_measured_render_time_gpu(rid))
++    metrics = {"case":"1440 scale, 480x300 shared 3D viewport only, no readback during sample","warm":12,
++        "cpuMs":cpu,"gpuMs":gpu,"frameIntervalMs":wall,
++        "visibleDraws":stage.get_render_info(Viewport.RENDER_INFO_TYPE_VISIBLE,Viewport.RENDER_INFO_DRAW_CALLS_IN_FRAME),
++        "visiblePrimitives":stage.get_render_info(Viewport.RENDER_INFO_TYPE_VISIBLE,Viewport.RENDER_INFO_PRIMITIVES_IN_FRAME),
++        "shadowDraws":stage.get_render_info(Viewport.RENDER_INFO_TYPE_SHADOW,Viewport.RENDER_INFO_DRAW_CALLS_IN_FRAME),
++        "engineVideoBytes":RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_VIDEO_MEM_USED),
++        "engineTextureBytes":RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_TEXTURE_MEM_USED),
++        "engineBufferBytes":RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_BUFFER_MEM_USED)}
++
++func overview(scale: int, occupied: bool, dark: bool) -> void:
++    begin(DIAGONAL,"#557358" if dark else "#b1bf92",320 if scale == 2 else 300)
++    var names := OCCUPIED if occupied else ROOM
++    for i in 4:
++        var x := 60+i*120
++        var house := place(names[i],x,61)
++        mark(x,84,ROOM_NAMES[i])
++        if occupied:
++            if i == 0:
++                proxy(house,names[i],socket(names[i],"sleep"),"sleep",0)
++                proxy(house,names[i],Vector3(.205,0,.395),"standing")
++            if i == 1: proxy(house,names[i],socket(names[i],"sleep.2"),"sleep",2)
++            if i == 2: proxy(house,names[i],Vector3(.192,0,.307),"work")
++    for i in 5:
++        place(LAYERS[i],40+70*i,127)
++        mark(40+70*i,150,LAYER_NAMES[i])
++    for i in 3:
++        var x := 370+34*i
++        var suffix := "-"+str([1,42,12][i])
++        place("small-deciduous"+suffix,x-4,120)
++        place("leafy"+suffix,x+5,130)
++        place("fieldstone"+suffix,x-5,133)
++        mark(x,150,"Seed "+suffix.substr(1))
++    for i in furniture.size():
++        var x: float = 25.0+i*43
++        var key: String = furniture[i]
++        if occupied and ".bed." in key: key += "-assigned"
++        if occupied and ".table." in key: key += "-stock"
++        place(key,x,192)
++        mark(x,208,SHORT[i],OWNERS[i])
++    for i in items.size():
++        var x: float = 24.0+i*36
++        place(items[i],x,248)
++        mark(x,263,FOOD[i])
++    var width := 480*scale
++    var file := ("fixtures-" if occupied else "scale-")+str(width)
++    var caption := "%d × %d     /     Zoom 1.45     /     House %.1f px     /     %d× nearest" % [width,stage.size.y*scale,DIAGONAL*scale,scale]
++    await capture(file,scale,"" if dark else "Current props",caption)
++    if not occupied and scale == 3: await measure()
++
++func close_catalogue() -> void:
++    begin(413,"#d4c398")
++    for i in items.size():
++        var row := int(i >= 7)
++        var x := 39+67*i if row == 0 else 72+67*(i-7)
++        var y := 96 if row == 0 else 215
++        place(items[i],x,y)
++        mark(x,y+32,FOOD[i])
++    await capture("items",3,"Food, materials and tools","13 inventory IDs     /     Shared physical scale     /     Enlarged detail")
++    begin(212,"#b5c29a")
++    var order := [0,2,1,3,5,6,8,4,9,7,10]
++    for i in order.size():
++        var j: int = order[i]
++        var x := [64,189,304,412,109,263,386,64,179,294,407][i] as int
++        var y := [71,155,239][0 if i < 4 else (1 if i < 7 else 2)] as int
++        var key: String = furniture[j]
++        if j == 0: key += "-assigned"
++        if j == 9: key += "-stock"
++        place(key,x,y)
++        mark(x,y+26,SHORT[j],OWNERS[j])
++    await capture("furniture",3,"Room pieces","11 reusable bindings     /     13 registered placements     /     Enlarged detail")
++    begin(122,"#aec294")
++    for i in 5:
++        var x := 151+i*178 if i < 2 else 81+(i-2)*159
++        var y := 88 if i < 2 else 218
++        place(LAYERS[i],x,y)
++        mark(x,y+46,LAYER_NAMES[i])
++    await capture("layers",3,"Shell and construction","Two shared subkits     /     Three externally selected site phases     /     Enlarged detail")
++
++func grove(x: float, y: float, seed: String) -> void:
++    place("small-deciduous-"+seed,x,y)
++    place("leafy-"+seed,x-14,y+11)
++    place("fieldstone-"+seed,x+18,y+12)
++
++func rooms() -> void:
++    begin(139,"#93ae77")
++    for i in 4:
++        var x := 121 if i%2 == 0 else 359
++        var y := 102 if i < 2 else 229
++        var building := place(OCCUPIED[i],x,y)
++        mark(x,y+46,ROOM_NAMES[i])
++        mist(building)
++    grove(231,92,"42")
++    grove(30,148,"1")
++    grove(444,161,"12")
++    grove(231,237,"1")
++    place("leafy-12",65,132)
++    place("fieldstone-1",404,255)
++    await capture("rooms",3,"Timber rooms","Four fixed layouts     /     Assigned beds and meal markers     /     Enlarged detail")
++    for i in 4:
++        begin(354,"#9db583")
++        var building := place(OCCUPIED[i],240,184)
++        mist(building)
++        await capture("room-"+str(i+1),3)
++    begin(139,"#acbc8e")
++    for i in 3:
++        var id: String = OCCUPIED[i] if i != 1 else "building.town_hall-full"
++        var x := 119+242*i if i < 2 else 240
++        var y := 102 if i < 2 else 229
++        var building := place(id,x,y)
++        if i == 0:
++            proxy(building,id,socket(id,"sleep"),"sleep",0)
++            proxy(building,id,Vector3(.205,0,.395),"standing")
++            mark(x,y+45,"Standing and resting")
++        elif i == 1:
++            for j in 3: proxy(building,id,socket(id,"sleep."+str(j)),"sleep",j)
++            mark(x,y+45,"Three sleep sockets")
++        else:
++            proxy(building,id,Vector3(.192,0,.307),"work")
++            mark(x,y+45,"Work beside the bench")
++    await capture("contact",3,"Contact checks","Calibration blocks only     /     Floor and bed contact     /     Enlarged detail")
++
++func window_pair() -> void:
++    begin(358,"#9db583")
++    var building := place(ROOM[0],240,184)
++    var fog := mist(building)
++    var shutter := box(building,Vector3(.005,.12,.38),Vector3(.008,.11,.16),"#987049")
++    for z in [.34,.415,.375]:
++        var start := Vector3(-.08,.14,z)
++        var direction := SUN.normalized()
++        var stop := ray(building.get_node("wall"),start,direction,.22) or ray(building.get_node("opening"),start,direction,.22)
++        var closed := ray(shutter,start,direction,.22)
++        check(stop == (z == .375) and closed,"beam through window")
++        probes.append({"start":str(start),"sun":str(direction),"length":.22,"blockedWithoutShutter":stop,"blockedByShutter":closed})
++    shutter.visible = false
++    var a := await capture("window-open",3)
++    shutter.visible = true
++    var b := await capture("window-closed",3)
++    shutter.visible = false
++    fog.visible = false
++    var c := await capture("window-no-mist",3)
++    sun.shadow_enabled = false
++    var d := await capture("window-no-shadows",3)
++    sun.shadow_enabled = true
++    compare(a,b,"open_minus_closed")
++    compare(a,c,"open_minus_mist_off")
++    compare(c,d,"shadows_minus_unshadowed")
++
++func render_all() -> void:
++    setup()
++    for scale in [3,2]:
++        await overview(scale,false,false)
++        await overview(scale,true,true)
++    await close_catalogue()
++    await rooms()
++    await window_pair()
++    check(shown.size() == props.size(),"all variations shown")
+diff --git a/tools/prop-gallery/Catalogue/native/project.godot b/tools/prop-gallery/Catalogue/native/project.godot
+new file mode 100644
+index 0000000000000000000000000000000000000000..c1a8273430ecd77831eecfb572de0a1e50502906
+--- /dev/null
++++ b/tools/prop-gallery/Catalogue/native/project.godot
+@@ -0,0 +1,16 @@
++config_version=5
++[application]
++config/name="Fronglet P0 | Asse review"
++[display]
++window/size/viewport_width=480
++window/size/viewport_height=300
++window/vsync/vsync_mode=0
++[debug]
++file_logging/enable_file_logging=false
++[rendering]
++renderer/rendering_method="forward_plus"
++renderer/rendering_method.mobile="forward_plus"
++environment/volumetric_fog/volume_size=128
++environment/volumetric_fog/volume_depth=128
++lights_and_shadows/directional_shadow/size=2048
++lights_and_shadows/directional_shadow/16_bits=true

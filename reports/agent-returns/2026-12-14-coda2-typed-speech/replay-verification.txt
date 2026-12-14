@@ -1,0 +1,23 @@
+EXACT_SOURCE_BASELINE_OK 51514f7528098fe98bbc3ca147d64d1606c22f6b
+SHALLOW_SPARSE_TREE_OK bc8417f3f76a39625a3b6ce3d701a52eda285774
+Materialized files: 285
+Omitted historical/report blobs: 1720 (skip-worktree; not a full archival clone)
+No remote configured or contacted. Work only on HANDOVER.md allowed paths.
+Applying 0001-Add-opt-in-transient-GUID-speech-routing-and-preview.patch
+warning: quoted CRLF detected
+Applying: Add opt-in transient GUID speech routing and preview projection
+3aa7903ff9bec03847957288496735551a55a045
+fb4b461cec48a50997a3bab277bd2b08185ccfda
+Applying 0002-Cover-typed-speech-transport-with-delivered-fixtures.patch
+Applying: Cover typed speech transport with delivered fixtures and loopback HTTP
+8fdfb58ab0d733d9cf1474bff7e5f655f054530e
+2c82e0d8ef2e3462aba49c519f1b585025f3c0ea
+Applying 0003-Register-typed-speech-checks-independently.patch
+Applying: Register typed speech checks independently
+ac48722dc650048327ef3945a7591f534ff4c6f0
+6ded239abb3ae1c449057b46c914871fb3a8296b
+REPLAY_TREE_EQUAL 6ded239abb3ae1c449057b46c914871fb3a8296b
+CHANGED_FILE_BYTE_MATCH 10/10
+DIFF_CHECK_OK both source and replay
+SOURCE_AND_REPLAY_STATUS_CLEAN
+Original ZIP manifest verified: 467 entries; CRC passed.

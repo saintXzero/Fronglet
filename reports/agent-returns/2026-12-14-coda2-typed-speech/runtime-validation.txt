@@ -1,0 +1,6 @@
+Command: dotnet run --project tests/Fronglet.Tests.csproj -- --typed-speech-checks
+Observed: bash: dotnet: command not found
+Exit: 127
+Godot/godot/godot4: not found on PATH
+Bionic/bionic: not found on PATH; no model profiles/instances supplied beyond committed defaults; not contacted
+C# compilation, loopback HTTP assertions, gameplay regression, native checks and live semantic/cost measurements: UNEXECUTED
