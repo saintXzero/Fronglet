@@ -37,7 +37,8 @@ public sealed partial class SimulationWorld
     private void TraceSettlement(string kind,Guid? actor,Guid target,string resource,int quantity)
     {
         _settlementEventCounts[kind]=_settlementEventCounts.GetValueOrDefault(kind)+1;
-        if(_settlementEvents.Count>=256)_settlementEvents.Dequeue();_settlementEvents.Enqueue(new(Time,kind,actor,target,resource,quantity));
+        if(_settlementEvents.Count>=256)_settlementEvents.Dequeue();var entry=new SettlementEvent(Time,kind,actor,target,resource,quantity);_settlementEvents.Enqueue(entry);
+        var trace=HallOpportunityDiagnostics;if(trace!=null){trace.Record("settlement_event",entry);if(kind is "hall_meal" or "hall_food_deposited")trace.Physical(Time,actor,target,kind,resource,quantity);}
     }
     public SettlementTotals TimberTotals()=>new(Creatures.Sum(f=>(long)f.PersonalInventory.Count("timber")),Inventory.GetValueOrDefault("timber"),DroppedItems.Where(i=>i.Kind=="timber").Sum(i=>(long)i.Quantity),_constructionSites.Sum(s=>(long)s.Delivered),Buildings.Sum(b=>(long)b.ConsumedTimber),_harvestedTimber,_workshopTimber);
     private float HallSeparation=>Settings.SettlementSpacing;
@@ -122,16 +123,51 @@ public sealed partial class SimulationWorld
         return preference+affinity*2+hall.SleepingSlots.Count(id=>id==null)*.12f-danger*.8f
             +Math.Min(.4f,hall.Stock.Where(kv=>ItemCatalog.IsFood(kv.Key)).Sum(kv=>kv.Value)*.04f)-Vector2.Distance(f.Position,hall.Center)/VisionRadius*.5f;
     }
+    private IReadOnlyList<SettlementOffer> EndHallOffer(HallOfferObservation? observation,IReadOnlyList<SettlementOffer> offers,string? blocked=null)
+    {
+        if(observation!=null){observation.BlockedBy=blocked;HallOpportunityDiagnostics!.EndOffer(observation,offers);}return offers;
+    }
+    private BuildingState[] ObservedRankedHalls(Frong f,HallOfferObservation observation)
+    {
+        // Same predicate, same short circuit and stable sort as the ordinary path.
+        var halls=Buildings.Where(b=>
+        {
+            if(b.Kind!="town_hall")return false;
+            var gate=observation.AddHall(b.Id);
+            bool visible=CanSee(f,b.Center);if(gate!=null)gate.Visible=visible;if(!visible)return false;
+            bool reachable=Reachable(f.Position,b.Center);if(gate!=null)gate.Reachable=reachable;return reachable;
+        }).OrderByDescending(b=>SettlementUtility(f,b)).Take(3).ToArray();
+        for(int i=0;i<halls.Length;i++)if(observation.Halls.Find(g=>g.HallId==halls[i].Id) is {} gate)gate.RetainedRank=i+1;
+        return halls;
+    }
+    private static BuildingState? FirstObservedMeal(BuildingState[] halls,HallOfferObservation observation)=>halls.FirstOrDefault(b=>ObservedMealStock(b,observation));
+    private static bool ObservedMealStock(BuildingState hall,HallOfferObservation observation)
+    {
+        bool stocked=hall.Stock.Any(kv=>ItemCatalog.IsFood(kv.Key)&&kv.Value>0);
+        if(observation.Halls.Find(g=>g.HallId==hall.Id) is {} gate)gate.StockTest=stocked;return stocked;
+    }
     public IReadOnlyList<SettlementOffer> GetSettlementOffers(Frong f)
     {
-        if(f.IsDead||f.Held||f.ConversationPartnerId!=null||f.DeathResponse!=null||f.LifeStage!="adult"||_settlementGoals.ContainsKey(f.Id))return [];
+        var observation=HallOpportunityDiagnostics?.BeginOffer(Time,f);
+        if(f.IsDead)return EndHallOffer(observation,[],"dead");
+        if(f.Held)return EndHallOffer(observation,[],"held");
+        if(f.ConversationPartnerId!=null)return EndHallOffer(observation,[],"conversation");
+        if(f.DeathResponse!=null)return EndHallOffer(observation,[],"death_response");
+        if(f.LifeStage!="adult")return EndHallOffer(observation,[],"not_adult");
+        if(_settlementGoals.ContainsKey(f.Id))return EndHallOffer(observation,[],"settlement_goal");
         var offers=new List<SettlementOffer>();
-        var halls=Buildings.Where(b=>b.Kind=="town_hall"&&CanSee(f,b.Center)&&Reachable(f.Position,b.Center)).OrderByDescending(b=>SettlementUtility(f,b)).Take(3).ToArray();
-        if(f.Hunger>35&&halls.FirstOrDefault(b=>b.Stock.Any(kv=>ItemCatalog.IsFood(kv.Key)&&kv.Value>0)) is {} meal)
+        var halls=observation==null?Buildings.Where(b=>b.Kind=="town_hall"&&CanSee(f,b.Center)&&Reachable(f.Position,b.Center)).OrderByDescending(b=>SettlementUtility(f,b)).Take(3).ToArray():ObservedRankedHalls(f,observation);
+        bool hungry=f.Hunger>35;if(observation!=null)observation.Hungry=hungry;
+        if(hungry&&(observation==null?halls.FirstOrDefault(b=>b.Stock.Any(kv=>ItemCatalog.IsFood(kv.Key)&&kv.Value>0)):FirstObservedMeal(halls,observation)) is {} meal)
             offers.Add(new("eat_hall",meal.Id,0,0,"Eat from the nearby hall's finite food store"));
-        if(HasActivePlan(f.Id)||HasActiveHallProvision(f.Id)||_friendVisits.ContainsKey(f.Id))return f.Hunger>=85?offers:[];
+        string? commitment=HasActivePlan(f.Id)?"personal_plan":HasActiveHallProvision(f.Id)?"hall_provision":_friendVisits.ContainsKey(f.Id)?"friend_visit":null;
+        if(commitment!=null)
+        {
+            bool urgent=f.Hunger>=85;if(observation!=null){observation.Commitment=commitment;observation.Urgent=urgent;}
+            return EndHallOffer(observation,urgent?offers:[],urgent?null:"commitment");
+        }
         if(HallProvisionOffer(f,halls) is {} provisioning)offers.Add(provisioning);
-        if(!HealthyForConstruction(f))return offers;
+        if(!HealthyForConstruction(f))return EndHallOffer(observation,offers);
         if(f.HomeId==null&&halls.FirstOrDefault(b=>b.SleepingSlots.Any(id=>id==null)) is {} home)
             offers.Add(new("join_hall",home.Id,0,0,"Seek a free bed in the nearby town hall"));
         if(f.HomeId==null&&Buildings.FirstOrDefault(b=>b.Kind=="house"&&b.SettlementId!=null&&b.ResidentId==null&&CanSee(f,b.Center)&&Reachable(f.Position,b.Center)) is {} house)
@@ -145,7 +181,7 @@ public sealed partial class SimulationWorld
             offers.Add(new("found_house",anchor.Id,housing.Anchor.X,housing.Anchor.Y,"Build a house near the occupied town hall (8 timber)"));
         if(materialSource&&f.HomeId==null&&CanFound(f.Position)&&FindSite(f,null) is {} founding)
             offers.Add(new("found_hall",Guid.Empty,founding.Anchor.X,founding.Anchor.Y,"Found a communal town hall (20 timber, three beds)"));
-        return offers.Take(5).ToArray();
+        return EndHallOffer(observation,offers.Take(5).ToArray());
     }
     internal bool AcceptSettlementOffer(Frong f,SettlementOffer offer)
     {
@@ -186,7 +222,8 @@ public sealed partial class SimulationWorld
     }
     private void ReleaseSettlementGoal(Frong f,bool finish=true)
     {
-        if(!_settlementGoals.Remove(f.Id))return;
+        if(!_settlementGoals.Remove(f.Id,out var goal))return;
+        if(goal.Action=="eat_hall")HallOpportunityDiagnostics?.Physical(Time,f.Id,goal.TargetId,"goal_released");
         if(finish&&f.Action=="settle")Finish(f);SaveRevision++;
     }
     public bool CancelConstruction(Guid siteId)
@@ -218,13 +255,24 @@ public sealed partial class SimulationWorld
     private bool StepSettlement(Frong f,float dt)
     {
         if(!_settlementGoals.TryGetValue(f.Id,out var goal)){if(f.Action=="settle"){Finish(f);return true;}return false;}
-        if(f.Action!="settle"||f.Held||f.IsDead||f.DeathResponse!=null||f.ConversationPartnerId!=null||Time>=goal.Expires||goal.Action!="eat_hall"&&!HealthyForConstruction(f))
-        {ReleaseSettlementGoal(f);return false;}
+        string? stop=f.Action!="settle"?"action_interrupted":f.Held?"held":f.IsDead?"dead":f.DeathResponse!=null?"death_response":f.ConversationPartnerId!=null?"conversation":Time>=goal.Expires?"expired":goal.Action!="eat_hall"&&!HealthyForConstruction(f)?"construction_health":null;
+        if(stop!=null)
+        {if(goal.Action=="eat_hall")HallOpportunityDiagnostics?.Physical(Time,f.Id,goal.TargetId,stop);ReleaseSettlementGoal(f);return false;}
         if(goal.Action is "join_hall" or "join_house" or "eat_hall")
         {
-            var building=Buildings.Find(b=>b.Id==goal.TargetId);if(building==null){ReleaseSettlementGoal(f);return true;}
-            if(!MoveTo(f,building.Center,dt))return true;
-            if(goal.Action=="eat_hall"&&building.Kind=="town_hall")EatHallFood(f,building);
+            var building=Buildings.Find(b=>b.Id==goal.TargetId);if(building==null){if(goal.Action=="eat_hall")HallOpportunityDiagnostics?.Physical(Time,f.Id,goal.TargetId,"target_missing");ReleaseSettlementGoal(f);return true;}
+            // MoveTo is exactly MoveForTask(...) == Arrived. Observe the actual
+            // result once when tracing a meal, rather than recalculating a route.
+            if(goal.Action=="eat_hall"&&HallOpportunityDiagnostics is {} trace)
+            {
+                var movement=MoveForTask(f,building.Center,dt);
+                if(movement!=WorkMoveResult.Arrived){trace.Physical(Time,f.Id,goal.TargetId,movement==WorkMoveResult.Blocked?"route_blocked":"travel");return true;}
+            }
+            else if(!MoveTo(f,building.Center,dt))return true;
+            if(goal.Action=="eat_hall"&&building.Kind=="town_hall")
+            {
+                HallOpportunityDiagnostics?.Physical(Time,f.Id,goal.TargetId,"arrived");EatHallFood(f,building);
+            }
             else if(f.HomeId==null&&(building.Kind=="town_hall"||building.Kind=="house"&&building.ResidentId==null))AssignHouse(building.Id,f.Id);
             ReleaseSettlementGoal(f);return true;
         }
@@ -275,7 +323,9 @@ public sealed partial class SimulationWorld
     private bool EatHallFood(Frong f,BuildingState hall)
     {
         var food=hall.Stock.FirstOrDefault(kv=>ItemCatalog.IsFood(kv.Key)&&kv.Value>0);
-        if(food.Key==null||f.Hunger<=0||!At(f.Position,hall.Center))return false;
+        if(food.Key==null){HallOpportunityDiagnostics?.Physical(Time,f.Id,hall.Id,"arrived_depleted");return false;}
+        if(f.Hunger<=0){HallOpportunityDiagnostics?.Physical(Time,f.Id,hall.Id,"arrived_no_hunger");return false;}
+        if(!At(f.Position,hall.Center)){HallOpportunityDiagnostics?.Physical(Time,f.Id,hall.Id,"arrival_out_of_range");return false;}
         hall.Stock[food.Key]--;FoodConsumedForDiagnostics++;TraceSettlement("hall_meal",f.Id,hall.Id,food.Key,1);f.Hunger=Math.Max(0,f.Hunger-FoodNutrition(food.Key));SaveRevision++;return true;
     }
     public SettlementSnapshot CaptureSettlements()=>new(1,_constructionSites.ToList(),_settlementGoals.Values.OrderBy(g=>g.ActorId).ToList(),_knownTimber.OrderBy(kv=>kv.Key).Select(kv=>new SettlementKnowledge(kv.Key,kv.Value.ToList())).ToList(),_harvestedTimber,_workshopTimber);
