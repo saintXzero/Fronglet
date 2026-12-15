@@ -35,10 +35,21 @@ internal sealed class TypedSpeechView
         foreach(var fact in Facts)Past(fact.SpeakerId,"");
         _disambiguate=_labels.Values.Where(l=>l.Name.Length>0).GroupBy(l=>l.Name,StringComparer.OrdinalIgnoreCase).Any(g=>g.Count()>1);
     }
+    // A display name is data, not a record delimiter or a recipient code.
+    // Preserve ordinary labels; frame ambiguous names with the same JSON
+    // quoting used for speech and the existing per-request identity code.
+    private static bool NeedsFraming(string name)
+    {
+        if(name.Any(c=>char.IsControl(c)||":|\"\\(),=".Contains(c)||char.GetUnicodeCategory(c) is
+            System.Globalization.UnicodeCategory.Format or System.Globalization.UnicodeCategory.LineSeparator or System.Globalization.UnicodeCategory.ParagraphSeparator))return true;
+        bool CodeLike(string prefix)=>name.StartsWith(prefix,StringComparison.OrdinalIgnoreCase)&&name.Length>prefix.Length&&name[prefix.Length..].All(char.IsDigit);
+        return name.Equals("self",StringComparison.OrdinalIgnoreCase)||name.Equals("all",StringComparison.OrdinalIgnoreCase)||CodeLike("p")||CodeLike("past");
+    }
     internal string Alias(Guid id)
     {
         var label=_labels[id];
         if(label.Name.Length==0)return "Earlier speaker ("+label.Code+")";
+        if(NeedsFraming(label.Name))return Quote(label.Name)+" ("+label.Code+")";
         return _disambiguate?label.Name+" ("+label.Code+")":label.Name;
     }
     internal string Code(Guid? id)=>id is {} value?_labels[value].Code:"all";

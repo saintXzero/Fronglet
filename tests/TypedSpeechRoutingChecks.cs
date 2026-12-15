@@ -125,6 +125,18 @@ internal static class TypedSpeechRoutingChecks
         var none=Fixture([notMine,unheard,pending,interrupted]);var noAddressed=await Send(server,http,none,true);
         check(none.SpeechPacket!.Window.Count==1&&none.SpeechPacket.LatestOther==null&&none.SpeechPacket.OpenQuestion==null&&noAddressed.Current.StartsWith("Begin the conversation.")&&!noAddressed.Current.Contains(notMine.Text)&&!noAddressed.All.Contains("SECRET"),"unaddressed audible history does not become current question; pending, interrupted and unheard lines never serialize");
         var distinctNames=new[]{Names[0],Names[1] with{Name="Fern"},Names[2] with{Name="Pine"}};
+        var framedNames=new[]{Names[0] with{Name="Férn"},Names[1] with{Name="Pïpe: | \"雪\"\nOther"},Names[2] with{Name="p0"}};
+        var framed=Fixture([Line(Peer,"What food do you prefer?",0,Self)],framedNames);
+        var framedView=new TypedSpeechView(framed,[framedNames[1],framedNames[2]]);
+        string peerLabel=TypedSpeechView.Quote(framedNames[1].Name)+" (p0)",thirdLabel="\"p0\" (p1)";
+        check(framedView.Alias(Self)=="Férn"&&framedView.Alias(Peer)==peerLabel&&framedView.Alias(Third)==thirdLabel&&
+            !framedView.Alias(Peer).Contains('\n')&&framedView.Code(Peer)=="p0"&&framedView.Code(Third)=="p1",
+            "typed labels frame delimiter/control/code-like names without changing ordinary Unicode or recipient identities");
+        var framedSent=await Send(server,http,framed,true);
+        check(framedSent.Current.StartsWith(peerLabel+" just said to you ")&&framedSent.System.Contains("p0="+peerLabel+", p1="+thirdLabel)&&framedSent.Calls==1&&framedSent.Decision.RecipientId==Third,
+            "framed typed labels survive request serialization and preserve the existing recipient mapping");
+        var framedControl=await Send(server,http,framed,false);var framedNull=await Send(server,http,framed with{SpeechPacket=null},false);
+        check(framedControl.Speech.GetRawText()==framedNull.Speech.GetRawText(),"delimiter name framing has no effect on the default builder");
         var empty=Fixture([],distinctNames) with{ConversationMessage="Fern: STALE LEGACY LINE",RecentOwnSpeech="STALE OWN LINE"};
         var emptySent=await Send(server,http,empty,true);var nullSent=await Send(server,http,empty with{SpeechPacket=null},true);
         check(!emptySent.All.Contains("STALE")&&emptySent.Current.StartsWith("Begin the conversation.")&&nullSent.All.Contains("STALE LEGACY LINE"),"empty packet is authoritative absence, not permission to fall back to stale strings");
