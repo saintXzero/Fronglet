@@ -1,0 +1,100 @@
+From 10f5185f38127b1bd58a5fa510ebe1358659ab45 Mon Sep 17 00:00:00 2001
+From: "Coda 3 (AI)" <coda3-ai@fronglet.invalid>
+Date: Tue, 15 Dec 2026 20:29:43 +0000
+Subject: [PATCH 7/8] Require exact identity and fixture parity on checkpoint
+ reload
+
+---
+ src/PropWorld/Resolve.cs          | 27 ++++++++++++++++++++++++++-
+ tools/prop-world-checks/Checks.cs |  8 +++++---
+ 2 files changed, 31 insertions(+), 4 deletions(-)
+
+diff --git a/src/PropWorld/Resolve.cs b/src/PropWorld/Resolve.cs
+index cbec6181385e9fd445a0fe1f8abc7863b3d6a986..ec05e1bb379c361fc1ae860d5a0077a07576a5fc 100644
+--- a/src/PropWorld/Resolve.cs
++++ b/src/PropWorld/Resolve.cs
+@@ -100,11 +100,36 @@ public sealed partial class WorldBridge
+             ReadPrior(prior, stamp, expectedPrior, oldEntries, resolved, byHash);
+         if (globalError == null && prior != null && (save.Version < 3 || save.Props == null)) globalError = "incomplete_legacy_snapshot";
+         if (save.Version < 3) issues.Add("legacy_snapshot: restore through Core and recapture v3 before freezing");
++        // Build the authoritative identity set once. Same-checkpoint reload is stricter than
++        // forward reconciliation: a missing/new identity or changed fixture cannot be a silent update.
++        var groups = Inputs(save, stamp, issues).GroupBy(x => x.Identity)
++            .OrderBy(g => g.Key.Domain, StringComparer.Ordinal).ThenBy(g => g.Key.Id, StringComparer.Ordinal).ToArray();
++        if (globalError == null && prior != null && stamp == expectedPrior)
++        {
++            if (groups.Length != oldEntries.Count || groups.Any(g => !oldEntries.ContainsKey(g.Key)))
++                globalError = "manifest_checkpoint_identity_set_mismatch";
++            else foreach (var group in groups)
++            {
++                var input = group.First();
++                var previous = oldEntries[group.Key];
++                string kind = group.Count() != 1 ? "ambiguous" : string.IsNullOrEmpty(input.Kind) ? "invalid-kind" : input.Kind;
++                string stage = group.Count() != 1 ? "ambiguous" : input.Stage;
++                if (previous.Kind != kind || previous.Stage != stage || previous.Incarnation != incarnations?.GetValueOrDefault(group.Key))
++                { globalError = "manifest_checkpoint_identity_mismatch"; break; }
++                if (previous.RecipeHash != null)
++                {
++                    var old = byHash[previous.RecipeHash].Kit!.Selection;
++                    if (input.Error != null || input.Selection == null || !float.IsFinite(input.X) || !float.IsFinite(input.Y) ||
++                        old.Id != input.Selection.Id || old.Seed != input.Selection.Seed || old.State != input.Selection.State)
++                    { globalError = "manifest_checkpoint_fixture_mismatch"; break; }
++                }
++            }
++        }
+         if (globalError != null) issues.Add(globalError);
+         var instances = ImmutableArray.CreateBuilder<Instance>();
+         var manifestEntries = ImmutableArray.CreateBuilder<ManifestEntry>();
+         var manifestRecipes = new Dictionary<string, ManifestRecipe>(StringComparer.Ordinal);
+-        foreach (var group in Inputs(save, stamp, issues).GroupBy(x => x.Identity).OrderBy(g => g.Key.Domain, StringComparer.Ordinal).ThenBy(g => g.Key.Id, StringComparer.Ordinal))
++        foreach (var group in groups)
+         {
+             var input = group.First();
+             string? error = globalError ?? input.Error;
+diff --git a/tools/prop-world-checks/Checks.cs b/tools/prop-world-checks/Checks.cs
+index 421c99289c9eb57e129f862c51825c4979f19e9c..d7cd868ef5c419c8327f3b454c41ba7eb5110363 100644
+--- a/tools/prop-world-checks/Checks.cs
++++ b/tools/prop-world-checks/Checks.cs
+@@ -127,6 +127,7 @@ internal static class Checks
+         Check(mc.Recipes.Length == mc.Entries.Where(e => e.RecipeHash != null).Select(e => e.RecipeHash).Distinct().Count(), "No unreferenced frozen kits");
+         Check(RecipeMap(bridge.Reload(save, stamp, ma).Projection) == RecipeMap(a), "Rollback uses matching old checkpoint and restores deleted instances");
+         Check(bridge.Reload(save, stamp, mc).Manifest == null, "Wrong rollback sidecar fails closed");
++        Check(bridge.Reload(changed, stamp, ma).Manifest == null, "Same checkpoint with different authoritative identity set rejected");
+         Check(bridge.Reconcile(save, stamp, ma, new(stamp.WorldKey, "wrong")).Projection.Instances.All(x => !x.Supported), "Wrong prior fingerprint fallback");
+         Check(bridge.Reload(save, stamp, ma with { SchemaVersion = 2 }).Manifest == null, "Unknown manifest schema fallback");
+         Check(bridge.Reload(save, stamp, ma with { LibraryRevision = "wrong" }).Manifest == null, "Library revision fallback");
+@@ -155,7 +156,7 @@ internal static class Checks
+         LegacyMushroom(library, bridge, save, stamp, ma);
+         RoomParts(a);
+         var hall = Hall(library, bridge);
+-        var allBindings = a.Instances.Concat(hall.Result.Projection.Instances).SelectMany(i => i.Parts.Select(p => p.Geometry.Id).Append(i.Kit!.Selection.Id)).Append("construction.site").Distinct().Order().ToArray();
++        var allBindings = a.Instances.Concat(hall.Result.Projection.Instances).SelectMany(i => i.Parts.Select(p => p.Geometry.Id).Append(i.Kit!.Selection.Id)).Append(hall.SiteBinding).Distinct().Order().ToArray();
+         Check(allBindings.SequenceEqual(Registry.All.Select(x => x.Id).Order()), "Every current P0 binding represented by instance or existing assembly part");
+         if (dest != null)
+         {
+@@ -218,7 +219,7 @@ internal static class Checks
+             }
+         }
+     }
+-    private static (WorldSave Save, Reconciliation Result) Hall(Library library, WorldBridge bridge)
++    private static (WorldSave Save, Reconciliation Result, string SiteBinding) Hall(Library library, WorldBridge bridge)
+     {
+         var world = SettlementFixture.CreateLivingHall();
+         var hall = world.Buildings.Single(b => b.Kind == "town_hall");
+@@ -270,11 +271,12 @@ internal static class Checks
+         var changed = bridge.Reconcile(vacated, HStamp(vacated), Manifest(completed), stamp);
+         var next = Find(changed.Projection, "building", hall.Id);
+         Check(next.Kit!.Selection.State.BedMask == 2 && next.Kit.Selection.State.Stock, "Bed and food stock variant");
++        Check(bridge.Reload(vacated, stamp, Manifest(completed)).Manifest == null, "Same checkpoint with changed fixture state rejected");
+         Check(next.Parts.Select(v => v.Identity).SequenceEqual(full.Parts.Select(v => v.Identity)), "Slot identities stable across state changes");
+         Check(next.Parts.Single(v => v.Geometry.Index == 0).AssignedSleeper == null && next.Parts.Single(v => v.Geometry.Index == 0).Geometry.Materials.Any(m => m.Id == "faded"), "Unassigned bed variant");
+         Check(next.Parts.Single(v => v.Geometry.Index == 4).Geometry.Materials.Any(m => m.Id == "soup"), "Meal stock variant");
+         Check(before.SequenceEqual(Cli.Bytes(WorldSnapshots.Capture(world))), "Hall world snapshot unchanged");
+         DirectParity(completed.Projection, library);
+-        return (save, completed);
++        return (save, completed, Find(p.Projection, "building", hall.Id).Kit!.Selection.Id);
+     }
+ }
+-- 
+2.47.3
+

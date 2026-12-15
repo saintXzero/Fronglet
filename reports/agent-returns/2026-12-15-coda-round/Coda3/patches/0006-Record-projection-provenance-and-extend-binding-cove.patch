@@ -1,0 +1,168 @@
+From 862677e6428c747b41a1afa0fd407c3a3361ee00 Mon Sep 17 00:00:00 2001
+From: "Coda 3 (AI)" <coda3-ai@fronglet.invalid>
+Date: Tue, 15 Dec 2026 20:29:09 +0000
+Subject: [PATCH 6/8] Record projection provenance and extend binding coverage
+ with legacy import guard
+
+---
+ src/PropWorld/Projection.cs        |  4 ++--
+ src/PropWorld/Resolve.cs           | 14 ++++++++------
+ src/PropWorld/Rooms.cs             |  2 +-
+ tools/prop-world-checks/Checks.cs  |  5 +++++
+ tools/prop-world-checks/Program.cs |  6 +++---
+ 5 files changed, 19 insertions(+), 12 deletions(-)
+
+diff --git a/src/PropWorld/Projection.cs b/src/PropWorld/Projection.cs
+index 5a4df77f946169523d723e8acee15f7724c37632..6dac9ba070d61ab8e9d58a57f1e462161f382bc1 100644
+--- a/src/PropWorld/Projection.cs
++++ b/src/PropWorld/Projection.cs
+@@ -39,7 +39,7 @@ public sealed record Instance(SourceIdentity Identity, string Kind, string Stage
+     public bool HasRegisteredWindowOpenings => Supported && Stage == "room";
+ }
+ public sealed record Projection(WorldStamp Stamp, ImmutableArray<Instance> Instances,
+-    ImmutableArray<string> Issues, int UniqueKits);
++    ImmutableArray<string> Issues, int UniqueKits, string LibraryRevision, string ContractRevision);
+ 
+ internal sealed record Input(SourceIdentity Identity, string Kind, string Stage, float X, float Y,
+     int? Width, int? Depth, VisualState State, Selection? Selection, string? Error = null);
+@@ -89,7 +89,7 @@ public sealed partial class WorldBridge
+                 new(Portions: f.Portions), ItemCatalog.IsFood(f.Kind) ? Item(f.Kind) : null,
+                 f.Id < 0 || !float.IsFinite(f.Portions) || f.Portions < 0 || f.Portions > 100 ? "invalid_food" : null);
+         }
+-        foreach (var d in save.Economy?.DroppedItems ?? [])
++        foreach (var d in (save.Version >= 3 ? save.Economy?.DroppedItems : null) ?? [])
+         {
+             if (d.Quantity == 0) continue;
+             yield return new(Identity(stamp, "drop", d.Id), d.Kind, "drop", d.X, d.Y, null, null,
+diff --git a/src/PropWorld/Resolve.cs b/src/PropWorld/Resolve.cs
+index 18ae2e85838afa75c9499f5d4dc14afa09af6c47..cbec6181385e9fd445a0fe1f8abc7863b3d6a986 100644
+--- a/src/PropWorld/Resolve.cs
++++ b/src/PropWorld/Resolve.cs
+@@ -84,13 +84,13 @@ public sealed partial class WorldBridge
+         if (string.IsNullOrWhiteSpace(stamp.WorldKey) || string.IsNullOrWhiteSpace(stamp.Fingerprint))
+             throw new ArgumentException("World identity and fingerprint required.", nameof(stamp));
+         var issues = new List<string>();
+-        if (save.Version is not (1 or 2 or 3)) return new(new(stamp, [], ["unsupported_world_version"], 0), null);
++        if (save.Version is not (1 or 2 or 3)) return new(new(stamp, [], ["unsupported_world_version"], 0, library.RevisionKey, ManifestCodec.ContractRevision), null);
+         if (save.Gameplay is { Version: not 1 } || save.Economy is { Version: not 1 } || save.Settlements is { Version: not 1 })
+-            return new(new(stamp, [], ["unsupported_subsnapshot_version"], 0), null);
++            return new(new(stamp, [], ["unsupported_subsnapshot_version"], 0, library.RevisionKey, ManifestCodec.ContractRevision), null);
+         if (save.Foods == null || save.Foods.Any(f => f == null) || save.Props?.Any(p => p == null) == true ||
+             (save.Gameplay != null && (save.Gameplay.Buildings == null || save.Gameplay.Buildings.Any(b => b == null))) || (save.Economy != null && (save.Economy.DroppedItems == null || save.Economy.DroppedItems.Any(d => d == null))) ||
+             (save.Settlements != null && (save.Settlements.Sites == null || save.Settlements.Sites.Any(s => s == null))))
+-            return new(new(stamp, [], ["invalid_snapshot_entities"], 0), null);
++            return new(new(stamp, [], ["invalid_snapshot_entities"], 0, library.RevisionKey, ManifestCodec.ContractRevision), null);
+ 
+         var oldEntries = new Dictionary<SourceIdentity, ManifestEntry>();
+         // Temporary deduplication for this result only, not a second persistent cache.
+@@ -98,7 +98,8 @@ public sealed partial class WorldBridge
+         var byHash = new Dictionary<string, Resolved>(StringComparer.Ordinal);
+         string? globalError = prior == null ? (expectedPrior == null ? null : "manifest_required") :
+             ReadPrior(prior, stamp, expectedPrior, oldEntries, resolved, byHash);
+-        if (globalError == null && prior != null && save.Props == null) globalError = "incomplete_legacy_snapshot";
++        if (globalError == null && prior != null && (save.Version < 3 || save.Props == null)) globalError = "incomplete_legacy_snapshot";
++        if (save.Version < 3) issues.Add("legacy_snapshot: restore through Core and recapture v3 before freezing");
+         if (globalError != null) issues.Add(globalError);
+         var instances = ImmutableArray.CreateBuilder<Instance>();
+         var manifestEntries = ImmutableArray.CreateBuilder<ManifestEntry>();
+@@ -114,6 +115,7 @@ public sealed partial class WorldBridge
+                 error ??= "duplicate_identity";
+             }
+             if (!float.IsFinite(input.X) || !float.IsFinite(input.Y)) error ??= "invalid_position";
++            if (string.IsNullOrEmpty(input.Kind)) { input = input with { Kind = "invalid-kind" }; error ??= "invalid_kind"; }
+             if (input.Selection == null) error ??= "unmapped_kind";
+             string? incarnation = incarnations?.GetValueOrDefault(input.Identity);
+             oldEntries.TryGetValue(input.Identity, out var previous);
+@@ -163,8 +165,8 @@ public sealed partial class WorldBridge
+                 if (instance.Supported) manifestRecipes.TryAdd(item!.Hash!, new(item.Hash!, item.FrozenJson!));
+             }
+         }
+-        var result = new Projection(stamp, instances.ToImmutable(), [.. issues], instances.Where(x => x.Supported).Select(x => x.RecipeHash).Distinct().Count());
+-        PresentationManifest? manifest = emitManifest && globalError == null && save.Props != null ? new(ManifestCodec.Schema, ManifestCodec.ContractRevision,
++        var result = new Projection(stamp, instances.ToImmutable(), [.. issues], instances.Where(x => x.Supported).Select(x => x.RecipeHash).Distinct().Count(), library.RevisionKey, ManifestCodec.ContractRevision);
++        PresentationManifest? manifest = emitManifest && globalError == null && save.Version == 3 && save.Props != null ? new(ManifestCodec.Schema, ManifestCodec.ContractRevision,
+             library.RevisionKey, stamp, manifestEntries.ToImmutable(), [.. manifestRecipes.Values.OrderBy(x => x.Hash, StringComparer.Ordinal)]) : null;
+         return new(result, manifest);
+     }
+diff --git a/src/PropWorld/Rooms.cs b/src/PropWorld/Rooms.cs
+index 5e61e8ac07ccc549c21d7fe88128483865975277..878d86f93c5c3632c524c3ad9a2f28b4b92b4e8e 100644
+--- a/src/PropWorld/Rooms.cs
++++ b/src/PropWorld/Rooms.cs
+@@ -24,7 +24,7 @@ public sealed partial class WorldBridge
+                 room == null ? null : Selection.For("building." + b.Kind, state: new(mask,
+                     stock && b.Kind is ("town_hall" or "restaurant"), "none")), error);
+         }
+-        foreach (var s in save.Settlements?.Sites ?? [])
++        foreach (var s in (save.Version >= 3 ? save.Settlements?.Sites : null) ?? [])
+         {
+             // Completed/canceled entries are history. The completed room has the same source ID.
+             if (s.Status is "completed" or "canceled") continue;
+diff --git a/tools/prop-world-checks/Checks.cs b/tools/prop-world-checks/Checks.cs
+index 8c9be506eac0d32eeeaff01db6e1c4e4ab277b52..421c99289c9eb57e129f862c51825c4979f19e9c 100644
+--- a/tools/prop-world-checks/Checks.cs
++++ b/tools/prop-world-checks/Checks.cs
+@@ -47,6 +47,7 @@ internal static class Checks
+     internal static void Run(Library library, string? dest)
+     {
+         var bridge = new WorldBridge(library, capacity: 2);
++        Check(WorldBridge.WoodlandSeed(new("sample-world", "prop", "12345678123412341234123456789abc"), "fieldstone") == 1UL, "Independent ASCII hash/pool golden");
+         var w = new SimulationWorld(new() { Seed = 4317, Mode = "mock", InitialPopulation = 2, AutosaveEnabled = false });
+         // Real source entities and stock; no game/model activation. These are disposable fixtures.
+         foreach (string kind in SimulationWorld.BuildingKinds)
+@@ -57,6 +58,7 @@ internal static class Checks
+             if (kind == "restaurant") room.Stock["bread"] = 2;
+             if (kind == "workshop") room.Stock["timber"] = 2;
+         }
++        foreach (var foodKind in SimulationWorld.FoodTypes) Check(w.PlaceFood(w.Creatures[0].Position, foodKind), "Fixture food " + foodKind);
+         foreach (var item in ItemCatalog.Kinds) Check(w.SpawnWorldItem(item, 1, w.Creatures[0].Position) != null, "Fixture loose item " + item);
+         var save = WorldSnapshots.Capture(w);
+         var stamp = Cli.Stamp(save);
+@@ -69,6 +71,7 @@ internal static class Checks
+         AllSupported(a);
+         Check(a.Instances.Length == save.Props!.Count + save.Foods.Count(f => f.Portions > 0) + save.Economy!.DroppedItems.Count + save.Gameplay!.Buildings.Count, "Exactly one per live source, room parts not extra instances");
+         Check(a.Instances.Where(x => x.Identity.Domain == "drop").Select(x => x.Kind).Order().SequenceEqual(ItemCatalog.Kinds.Order()), "All 13 dropped-item bindings");
++        Check(a.Instances.Where(x => x.Identity.Domain == "food").Select(x => x.Kind).Distinct().Order().SequenceEqual(SimulationWorld.FoodTypes.Order()), "All seven food bindings");
+         Check(a.Instances.Where(x => x.Kind == "mushroom").All(x => x.Kit!.Selection.GeneratorVersion == 2), "Owner-approved mushroom v2 on fresh import");
+         Check(a.Instances.Where(x => x.Identity.Domain == "prop").All(x => Registry.Seeds.Contains(x.Kit!.Selection.Seed)), "Woodland seed pool only");
+         Check(a.Instances.Where(x => x.Identity.Domain is "food" or "drop").All(x => x.Kit!.Selection.Seed == 0), "Fixed kit seed zero");
+@@ -152,6 +155,8 @@ internal static class Checks
+         LegacyMushroom(library, bridge, save, stamp, ma);
+         RoomParts(a);
+         var hall = Hall(library, bridge);
++        var allBindings = a.Instances.Concat(hall.Result.Projection.Instances).SelectMany(i => i.Parts.Select(p => p.Geometry.Id).Append(i.Kit!.Selection.Id)).Append("construction.site").Distinct().Order().ToArray();
++        Check(allBindings.SequenceEqual(Registry.All.Select(x => x.Id).Order()), "Every current P0 binding represented by instance or existing assembly part");
+         if (dest != null)
+         {
+             Cli.WriteOutput(Path.Combine(dest, "world"), first, bridge);
+diff --git a/tools/prop-world-checks/Program.cs b/tools/prop-world-checks/Program.cs
+index c7a0b2a8a5a8427a60f31e4d92eb272d550bd71f..c365731b6080b717ebb457127643d3a180a1c520 100644
+--- a/tools/prop-world-checks/Program.cs
++++ b/tools/prop-world-checks/Program.cs
+@@ -76,13 +76,13 @@ internal static class Cli
+         Directory.CreateDirectory(dest);
+         // Do not leave a stale prior manifest in an output directory after a failed projection.
+         string path = Path.Combine(dest, "manifest.json");
+-        if (File.Exists(path)) throw new IOException("Choose a fresh output directory; manifest.json already exists.");
++        if (Directory.EnumerateFileSystemEntries(dest).Any()) throw new IOException("Choose a fresh empty output directory.");
+         if (result.Manifest != null) File.WriteAllText(path, ManifestCodec.Write(result.Manifest));
+         var projection = result.Projection;
+         var stats = bridge.CacheStats;
+         File.WriteAllText(Path.Combine(dest, "instances.json"), Codec.Json(new
+         {
+-            projection.Stamp, projection.Issues, instanceCount = projection.Instances.Length, projection.UniqueKits,
++            projection.Stamp, projection.Issues, projection.LibraryRevision, projection.ContractRevision, instanceCount = projection.Instances.Length, projection.UniqueKits,
+             cache = new { stats.Count, stats.Capacity, stats.Bytes, stats.ByteLimit, stats.Hits, stats.Misses, stats.Evictions },
+             instances = projection.Instances.Select(x => new
+             {
+@@ -113,7 +113,7 @@ internal static class Cli
+             return new(phase, n, ms, bytes, result.Instances.Length, result.UniqueKits, s.Count, s.Capacity, s.Bytes,
+                 s.ByteLimit, s.Hits, s.Misses, s.Evictions);
+         }
+-        return [Run("cold_snapshot_projection", 1, () => queue.Project(save, stamp)),
++        return [Run("cold_cache_snapshot_projection", 1, () => queue.Project(save, stamp)),
+             Run("warm_snapshot_projection", 5, () => queue.Project(save, stamp)),
+             Run("frozen_manifest_reload", 3, () => queue.Reload(save, stamp, manifest).Projection)];
+     }
+-- 
+2.47.3
+

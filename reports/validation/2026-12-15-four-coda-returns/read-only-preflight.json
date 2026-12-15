@@ -1,0 +1,8 @@
+{
+  "timestampUtc": "2026-12-15T21:13:34.2335301Z",
+  "gpuCsvFields": "name,totalMiB,usedMiB,freeMiB,utilizationPercent",
+  "gpuCsv": "NVIDIA GeForce RTX 4070, 12282, 11243, 770, 94",
+  "operations": "Read-only; no inference/load/unload/reconfiguration.",
+  "unrelatedResidentInstances": 2,
+  "inferenceLoadUnloadCalls": 0
+}

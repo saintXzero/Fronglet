@@ -1,0 +1,127 @@
+{
+  "baseline_commit": "83c8407b60e052c44be5c4066763b44d70488a16",
+  "baseline_tree": "4705e9d5b84193d16e75b1b5d80ae0eb653374d8",
+  "final_commit": "d6e266db92820a8509f84e92341303c82d9c2813",
+  "final_tree": "da41dbf7f104082f059f2f0b71b68d8d6bb4f2ee",
+  "version": "v0.03.6",
+  "commits": [
+    {
+      "commit": "64dcdafef493294bd9a72adae086e7ecefd34221",
+      "tree": "33c9be54d0f7c34aa568124436f4ffae7d582a1c",
+      "subject": "Observe passive gameplay soak provider activity and cache counts"
+    },
+    {
+      "commit": "9741a621a47e23142b25dff39b8f52df43c6633a",
+      "tree": "d0ac4fa9e7fd36ab8ab2b46939752756e06523ba",
+      "subject": "Add isolated moving-world gameplay endurance runner and synthetic lifecycle checks"
+    },
+    {
+      "commit": "d6e266db92820a8509f84e92341303c82d9c2813",
+      "tree": "da41dbf7f104082f059f2f0b71b68d8d6bb4f2ee",
+      "subject": "Document gameplay soak validation and outstanding acceptance gates"
+    }
+  ],
+  "files": [
+    {
+      "path": "reports/coda4-gameplay-soak/HANDOVER.md",
+      "status": "A",
+      "sha256": "21a8954abd6f8df5b8f198c2054fe48a85c618cac8b72c6164beccf6c0d48858",
+      "bytes": 5126,
+      "git_blob": "5b10193e3eaf3e3c87a9bee00563b093cf37e71f"
+    },
+    {
+      "path": "src/Inference/GameplaySoakTelemetry.cs",
+      "status": "A",
+      "sha256": "ea0cb06dd68b7dcd14dfc354450e4a43a8b80b8a8b6bbe872dbc62c3f66ab08e",
+      "bytes": 928,
+      "git_blob": "f892c1d2a396f15a56179a0d0c87d2d00073527c"
+    },
+    {
+      "path": "tools/gameplay-soak/FixtureTransport.cs",
+      "status": "A",
+      "sha256": "75b5306a38b7bcbc0d4db700ab6fa7c4ef5d3afad6f4445157bdd91d8b752d08",
+      "bytes": 2594,
+      "git_blob": "bc111705888e406e167b85dc6fc1cc6e1b9ae719"
+    },
+    {
+      "path": "tools/gameplay-soak/GameplaySoak.csproj",
+      "status": "A",
+      "sha256": "c80dea7c97c00bb0615a07f327a7098389b52f7b2c02ccadbc2f93d8b01c5f7d",
+      "bytes": 356,
+      "git_blob": "99a1e57f61139580b6c0e5bcbb860d810a5b25f3"
+    },
+    {
+      "path": "tools/gameplay-soak/ProcessObservation.cs",
+      "status": "A",
+      "sha256": "08e3d1431aaa53e2c4c9250b352f519d6129ea3be3de6dd6a0c6a21a8469db4f",
+      "bytes": 3102,
+      "git_blob": "1ec19f0610459b0375d85d5ef4c684e9238181f6"
+    },
+    {
+      "path": "tools/gameplay-soak/Program.cs",
+      "status": "A",
+      "sha256": "f406cc11977ccad1178e941e6e5a61bba1e2e058e108ec3d48ef71bc7fa56a1d",
+      "bytes": 15991,
+      "git_blob": "030d8a2b6ae34ff4d2bd6a66c09d7e0f74464a5f"
+    },
+    {
+      "path": "tools/gameplay-soak/README.md",
+      "status": "A",
+      "sha256": "881a0dbc9770d4c944e6907b92c3a735d37ec6544433d41de7fc40385f94e1e1",
+      "bytes": 8236,
+      "git_blob": "f4c1c1e0e408db503cb853938d873bc8fae16014"
+    },
+    {
+      "path": "tools/gameplay-soak/SelfTests.cs",
+      "status": "A",
+      "sha256": "e97762b55f39bd4df9b06cc9a13bfad83978cd0e550439ec2c546a444bb42ea3",
+      "bytes": 12372,
+      "git_blob": "56850743e0eeed1594fa998f9e32e22a9ffbeffe"
+    },
+    {
+      "path": "tools/gameplay-soak/Window.cs",
+      "status": "A",
+      "sha256": "606d86c22855ff5753914d8cf950b64a3585f973cd9d71374c40641613601179",
+      "bytes": 16097,
+      "git_blob": "f4f3e7dc758a2ce57fdc7f51a4e0ae83fbf1c4e7"
+    },
+    {
+      "path": "tools/gameplay-soak/sample-report.jsonl",
+      "status": "A",
+      "sha256": "e58355d33fb885956d082d8f069e29175b7ad68e7c3b0e38ceb9dbce510829de",
+      "bytes": 529,
+      "git_blob": "0a8d5f22fa31f6cb936e1e266949690163ee4b29"
+    },
+    {
+      "path": "tools/gameplay-soak/schema-v1.json",
+      "status": "A",
+      "sha256": "708a593f67caf10ab9a2bf6678c432eda87e378e0f8fa4577b30f3be8080bd9b",
+      "bytes": 3710,
+      "git_blob": "23fd82d1472a4e13742a299d2f12b664a53c4f7b"
+    }
+  ],
+  "patches": [
+    {
+      "path": "patches/0001-Observe-passive-gameplay-soak-provider-activity-and-.patch",
+      "sha256": "bb76d51a3dc893f513e311a37a51d8f8e3cfc6c105b122152f7e863f4f32f02d",
+      "bytes": 1648
+    },
+    {
+      "path": "patches/0002-Add-isolated-moving-world-gameplay-endurance-runner-.patch",
+      "sha256": "617af87f2a9933293d5cebc24ca3ad45be1e7fac03182d72563714f39f637840",
+      "bytes": 67391
+    },
+    {
+      "path": "patches/0003-Document-gameplay-soak-validation-and-outstanding-ac.patch",
+      "sha256": "9708f0455642c2c8b54b4a76d5439aa68af05255895c218e401b4f81665ea39a",
+      "bytes": 5880
+    }
+  ],
+  "replay": {
+    "method": "git apply --index --whitespace=error-all; sparse-safe write-tree --missing-ok; commit-tree; exact tree comparison",
+    "tree": "da41dbf7f104082f059f2f0b71b68d8d6bb4f2ee",
+    "clean": true,
+    "all_intermediate_trees_match": true
+  },
+  "runtime_status": "BLOCKED: .NET 11 unavailable; candidate uncompiled"
+}

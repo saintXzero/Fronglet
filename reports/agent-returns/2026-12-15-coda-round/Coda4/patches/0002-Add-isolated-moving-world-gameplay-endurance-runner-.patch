@@ -1,0 +1,726 @@
+From 9741a621a47e23142b25dff39b8f52df43c6633a Mon Sep 17 00:00:00 2001
+From: "Coda 4 (AI)" <coda4-ai@fronglet.invalid>
+Date: Tue, 15 Dec 2026 20:30:55 +0000
+Subject: [PATCH 2/3] Add isolated moving-world gameplay endurance runner and
+ synthetic lifecycle checks
+
+---
+ tools/gameplay-soak/FixtureTransport.cs   |  32 ++++
+ tools/gameplay-soak/GameplaySoak.csproj   |   4 +
+ tools/gameplay-soak/ProcessObservation.cs |  43 +++++
+ tools/gameplay-soak/Program.cs            | 201 ++++++++++++++++++++++
+ tools/gameplay-soak/README.md             |  40 +++++
+ tools/gameplay-soak/SelfTests.cs          | 136 +++++++++++++++
+ tools/gameplay-soak/Window.cs             | 153 ++++++++++++++++
+ tools/gameplay-soak/sample-report.jsonl   |   2 +
+ tools/gameplay-soak/schema-v1.json        |  31 ++++
+ 9 files changed, 642 insertions(+)
+ create mode 100644 tools/gameplay-soak/FixtureTransport.cs
+ create mode 100644 tools/gameplay-soak/GameplaySoak.csproj
+ create mode 100644 tools/gameplay-soak/ProcessObservation.cs
+ create mode 100644 tools/gameplay-soak/Program.cs
+ create mode 100644 tools/gameplay-soak/README.md
+ create mode 100644 tools/gameplay-soak/SelfTests.cs
+ create mode 100644 tools/gameplay-soak/Window.cs
+ create mode 100644 tools/gameplay-soak/sample-report.jsonl
+ create mode 100644 tools/gameplay-soak/schema-v1.json
+
+diff --git a/tools/gameplay-soak/FixtureTransport.cs b/tools/gameplay-soak/FixtureTransport.cs
+new file mode 100644
+index 0000000000000000000000000000000000000000..bc111705888e406e167b85dc6fc1cc6e1b9ae719
+--- /dev/null
++++ b/tools/gameplay-soak/FixtureTransport.cs
+@@ -0,0 +1,32 @@
++using System.Net;
++using System.Text.Json;
++using Fronglet.Inference;
++
++namespace Fronglet.GameplaySoak;
++
++// In-process HTTP handler: no socket, owner endpoint, weights or real model. The real
++// LocalInferenceProvider still builds, validates, parses, retries and schedules requests.
++internal sealed class FixtureTransport : HttpMessageHandler
++{
++    private int _turn;
++    private static readonly string[] Lines=["What do you like about this clearing?","I enjoy the shade near trees.","Would you rather explore or rest?","I prefer wandering in the morning.","What makes you feel comfortable?","Quiet places are pleasant to me.","Do you enjoy meeting new companions?","I am curious about unfamiliar paths."];
++    protected override async Task<HttpResponseMessage> SendAsync(HttpRequestMessage request,CancellationToken token)
++    {
++        if(request.Method==HttpMethod.Get)return Reply(new{data=new[]{new{id="fixture-ground"},new{id="fixture-sun"}}});
++        await Task.Delay(25,token);
++        using var doc=JsonDocument.Parse(await request.Content!.ReadAsStringAsync(token));var root=doc.RootElement;
++        var schema=root.GetProperty("response_format").GetProperty("json_schema");var props=schema.GetProperty("schema").GetProperty("properties");
++        string Pick(string field,params string[] preferred){var values=props.GetProperty(field).GetProperty("enum").EnumerateArray().Select(e=>e.GetString()!).ToArray();return preferred.FirstOrDefault(values.Contains)??values[0];}
++        int turn=Interlocked.Increment(ref _turn);
++        object visible=schema.GetProperty("name").GetString() switch
++        {
++            "frong_action"=>new{action=turn%5==0?Pick("action","explore"):turn%3==0?Pick("action","join","eat","explore"):Pick("action","speak","eat","explore")},
++            "frong_speech"=>new{speech=Lines[turn%Lines.Length],leave=false,to=Pick("to","all")},
++            "social_focus"=>new{goal=Pick("goal","answer"),memory=Pick("memory","none")},
++            "self_review"=>new{goal=Pick("goal","remember","explore","wait"),summary="I want to learn about my surroundings."},
++            _=>throw new InvalidDataException("Unexpected fixture schema.")
++        };
++        return Reply(new{model=root.GetProperty("model").GetString(),choices=new[]{new{finish_reason="stop",message=new{content=JsonSerializer.Serialize(visible)}}},usage=new{prompt_tokens=100,completion_tokens=20,completion_tokens_details=new{reasoning_tokens=0}}});
++    }
++    private static HttpResponseMessage Reply(object data)=>new(HttpStatusCode.OK){Content=new StringContent(JsonSerializer.Serialize(data))};
++}
+diff --git a/tools/gameplay-soak/GameplaySoak.csproj b/tools/gameplay-soak/GameplaySoak.csproj
+new file mode 100644
+index 0000000000000000000000000000000000000000..99a1e57f61139580b6c0e5bcbb860d810a5b25f3
+--- /dev/null
++++ b/tools/gameplay-soak/GameplaySoak.csproj
+@@ -0,0 +1,4 @@
++<Project Sdk="Microsoft.NET.Sdk">
++  <PropertyGroup><OutputType>Exe</OutputType><TargetFramework>net11.0</TargetFramework><Nullable>enable</Nullable><ImplicitUsings>enable</ImplicitUsings><AssemblyName>Fronglet.Tests</AssemblyName></PropertyGroup>
++  <ItemGroup><ProjectReference Include="../../src/Simulation/Fronglet.Core.csproj" /></ItemGroup>
++</Project>
+diff --git a/tools/gameplay-soak/ProcessObservation.cs b/tools/gameplay-soak/ProcessObservation.cs
+new file mode 100644
+index 0000000000000000000000000000000000000000..1ec19f0610459b0375d85d5ef4c684e9238181f6
+--- /dev/null
++++ b/tools/gameplay-soak/ProcessObservation.cs
+@@ -0,0 +1,43 @@
++using System.Collections.Concurrent;
++using System.Diagnostics;
++using System.Globalization;
++using Fronglet.Inference;
++
++namespace Fronglet.GameplaySoak;
++internal static class ProcessObservation
++{
++    private static long? Try(Func<long> read){try{return read();}catch(Exception){return null;}}
++    internal static object Capture()
++    {
++        using var p=Process.GetCurrentProcess();var gc=GC.GetGCMemoryInfo();
++        return new{managedBytes=GC.GetTotalMemory(false),heapBytesAtLastGc=gc.HeapSizeBytes,fragmentedBytesAtLastGc=gc.FragmentedBytes,allocatedBytes=GC.GetTotalAllocatedBytes(false),gen0=GC.CollectionCount(0),gen1=GC.CollectionCount(1),gen2=GC.CollectionCount(2),workingSetBytes=Try(()=>p.WorkingSet64),privateBytes=Try(()=>p.PrivateMemorySize64)};
++    }
++    // One read-only query at a time, no kill even on timeout. On failure stop
++    // sampling rather than accumulating children or fabricating a zero sample.
++    internal static async Task GpuAsync(Stopwatch timer,ConcurrentBag<GpuSample> rows,ConcurrentBag<string> errors,CancellationToken token)
++    {
++        while(!token.IsCancellationRequested)
++        {
++            using var query=new Process{StartInfo=new(){FileName="nvidia-smi",UseShellExecute=false,CreateNoWindow=true,RedirectStandardOutput=true,RedirectStandardError=true}};
++            query.StartInfo.ArgumentList.Add("--query-gpu=index,name,utilization.gpu,memory.used,memory.total");query.StartInfo.ArgumentList.Add("--format=csv,noheader,nounits");
++            try
++            {
++                using var limit=CancellationTokenSource.CreateLinkedTokenSource(token);limit.CancelAfter(TimeSpan.FromSeconds(2));query.Start();
++                var stdout=query.StandardOutput.ReadToEndAsync(limit.Token);var stderr=query.StandardError.ReadToEndAsync(limit.Token);
++                await query.WaitForExitAsync(limit.Token);string text=await stdout;await stderr;
++                if(query.ExitCode!=0){errors.Add("nvidia-smi exited nonzero");return;}
++                int count=0;
++                foreach(var line in text.Split('\n',StringSplitOptions.RemoveEmptyEntries|StringSplitOptions.TrimEntries).Take(64))
++                {
++                    var f=line.Split(',',StringSplitOptions.TrimEntries);if(f.Length!=5||!int.TryParse(f[0],out int index))continue;
++                    rows.Add(new(timer.Elapsed.TotalSeconds,index,f[1],Number(f[2]),Number(f[3]),Number(f[4])));count++;
++                }
++                if(count==0){errors.Add("GPU query yielded no parsed rows; unknown");return;}
++            }
++            catch(OperationCanceledException){errors.Add(token.IsCancellationRequested?"GPU query canceled; no further query":"GPU query timed out; no further query; child not killed");return;}
++            catch(Exception e){errors.Add("GPU query unavailable: "+e.GetType().Name);return;}
++            try{await Task.Delay(5000,token);}catch(OperationCanceledException){return;}
++        }
++    }
++    private static double? Number(string value)=>double.TryParse(value,NumberStyles.Float,CultureInfo.InvariantCulture,out double n)&&double.IsFinite(n)&&n>=0?n:null;
++}
+diff --git a/tools/gameplay-soak/Program.cs b/tools/gameplay-soak/Program.cs
+new file mode 100644
+index 0000000000000000000000000000000000000000..030d8a2b6ae34ff4d2bd6a66c09d7e0f74464a5f
+--- /dev/null
++++ b/tools/gameplay-soak/Program.cs
+@@ -0,0 +1,201 @@
++using System.Collections.Concurrent;
++using System.Diagnostics;
++using System.Globalization;
++using System.Numerics;
++using System.Security.Cryptography;
++using System.Text.Json;
++using Fronglet.Inference;
++using Fronglet.Persistence;
++using Fronglet.Simulation;
++
++namespace Fronglet.GameplaySoak;
++
++internal sealed record Options(string Mode,string Output,int Ground,int Sun,int Seconds,int Warmup,int Cycles,int Seed,string? SetupPath=null,string? WorldPath=null)
++{
++    public int Population=>Ground+Sun;
++    public static Options Parse(string[] a)
++    {
++        if(a.Length is not (8 or 10))throw new ArgumentException("mock|loopback|live OUTPUT.jsonl GROUND SUN SECONDS WARMUP_SECONDS CYCLES SEED [SETUP_EXPORT WORLD_SETTINGS.json|WORLD.sqlite]");
++        int N(int i)=>int.Parse(a[i],CultureInfo.InvariantCulture);
++        var o=new Options(a[0],Path.GetFullPath(a[1]),N(2),N(3),N(4),N(5),N(6),N(7),a.Length==10?a[8]:null,a.Length==10?a[9]:null);
++        if(o.Mode is not ("mock" or "loopback" or "live")||(o.Mode=="live")!=(a.Length==10)||o.Ground<0||o.Sun<0||o.Ground>40||o.Sun>40||o.Population is <1 or >40||!(o.Seconds is >=5 and <=180 or >=1800 and <=7200)||o.Warmup is <0 or >120||o.Cycles is <1 or >3||o.Seed<0)throw new ArgumentException("Invalid workload: smoke 5–180 s or soak 1800–7200 s, warmup 0–120 s, cycles 1–3, population 1–40.");
++        return o;
++    }
++}
++internal sealed class Report : IDisposable
++{
++    internal static readonly JsonSerializerOptions Json=new(){PropertyNamingPolicy=JsonNamingPolicy.CamelCase,PropertyNameCaseInsensitive=true};
++    private readonly StreamWriter _writer;
++    private long _sequence;
++    public Report(string path){Directory.CreateDirectory(Path.GetDirectoryName(Path.GetFullPath(path))!);_writer=new(new FileStream(path,FileMode.CreateNew,FileAccess.Write,FileShare.Read));}
++    public void Row(string kind,object data){_writer.WriteLine(JsonSerializer.Serialize(new{schemaVersion=1,sequence=++_sequence,utc=DateTimeOffset.UtcNow,kind,data},Json));_writer.Flush();}
++    public void Dispose()=>_writer.Dispose();
++}
++internal static class Program
++{
++    public static async Task<int> Main(string[] args)
++    {
++        using var stop=new CancellationTokenSource();ConsoleCancelEventHandler handler=(_,e)=>{e.Cancel=true;stop.Cancel();};Console.CancelKeyPress+=handler;
++        try
++        {
++            if(args.Length==0||args is ["self-test"])return await SelfTests.Run();
++            var o=Options.Parse(args);using var report=new Report(o.Output);
++            var runner=new Runner(o,report);return await runner.Run(stop.Token)?0:1;
++        }
++        catch(Exception ex){Console.Error.WriteLine(ex.GetType().Name+": "+ex.Message);return 1;}
++        finally{Console.CancelKeyPress-=handler;}
++    }
++}
++internal sealed class Runner(Options o,Report report)
++{
++    private FileStream? _lock;
++    private CognitionScheduler? _scheduler;
++    private NamedModelSetup? _selectedSetup;
++    private int _cycle;
++    private bool _releaseAttempted,_prepareAttempted;
++    private readonly Dictionary<string,ModelInstanceEvidence[]?> _beforeInventory=new(StringComparer.Ordinal);
++    private readonly Dictionary<string,ModelAdmissionCooldown> _cooldowns=new(StringComparer.Ordinal);
++    private static readonly HttpClient InventoryHttp=new(){Timeout=Timeout.InfiniteTimeSpan};
++    internal static NamedModelSetup FixtureSetup()=>new NamedModelSetup(Guid.NewGuid(),"synthetic",0,[new(){RegistryId="ground-default",ApiModelId="fixture-ground",Endpoint="http://fixture.invalid/v1",ContextLength=8192,ConcurrencyLimit=2,BackendParallelPredictions=2,ResponseMode="schema"},new(){RegistryId="sun-default",ApiModelId="fixture-sun",Endpoint="http://fixture.invalid/v1",ContextLength=8192,ConcurrencyLimit=2,BackendParallelPredictions=2,ResponseMode="schema"}],new(){InferencePermits=4,Planning="social",MeditationInterval=30}).Validated();
++    private (NamedModelSetup Setup,WorldSave Initial) Inputs()
++    {
++        var setup=o.Mode=="live"?NamedSetupStore.ReadExport(o.SetupPath!):FixtureSetup();
++        if(o.Ground>setup.Profiles[0].MaxFrongs||o.Sun>setup.Profiles[1].MaxFrongs)throw new InvalidDataException("Selected population exceeds profile cap.");
++        WorldSave initial;
++        if(o.WorldPath!=null)
++        {
++            bool saved=Path.GetExtension(o.WorldPath).Equals(".sqlite",StringComparison.OrdinalIgnoreCase);
++            if(saved)initial=SqliteWorldStore.Load(o.WorldPath);
++            else
++            {
++                using var input=JsonDocument.Parse(File.ReadAllText(o.WorldPath));
++                saved=input.RootElement.EnumerateObject().Any(p=>p.Name.Equals("settings",StringComparison.OrdinalIgnoreCase));
++                initial=saved?input.RootElement.Deserialize<WorldSave>(Report.Json)??throw new InvalidDataException("Missing snapshot."):WorldSnapshots.Capture(new SimulationWorld(WorldSettings.Load(o.WorldPath)));
++            }
++            if(saved&&(initial.ModelProfiles==null||!ModelConfigurationStore.NormalizeAndValidate(initial.ModelProfiles).SequenceEqual(setup.Profiles)))throw new InvalidDataException("Snapshot profile mismatch or absent saved profiles.");
++            var s=initial.Settings;
++            if(s.Mode!="real"||s.Seed!=o.Seed||s.Minds!=setup.Minds||s.DecisionIntervalSeconds!=setup.DecisionIntervalSeconds||s.MaxConversationParticipants!=setup.MaxConversationParticipants||s.PopulationCap>40||s.GroundPopulationCap>setup.Profiles[0].MaxFrongs||s.SunPopulationCap>setup.Profiles[1].MaxFrongs)throw new InvalidDataException("World settings differ from selected live setup/seed/caps. Use an explicit matching disposable input.");
++        }
++        else
++        {
++            var stage=new LabStage("gameplay fixture",setup,o.Ground,o.Sun,o.Seconds);
++            var world=CapacityLabSession.CreateWorld(stage,o.Seed);
++            initial=WorldSnapshots.Capture(world);
++        }
++        var restored=WorldSnapshots.Restore(initial);
++        if(restored.Creatures.Count>40||restored.Creatures.Count(f=>!f.IsDead&&f.Species=="ground")!=o.Ground||restored.Creatures.Count(f=>!f.IsDead&&f.Species=="sun")!=o.Sun)throw new InvalidDataException("Actual initial living population differs from selected mix, or total actors exceed 40.");
++        if(restored.Settings.FixedStepSeconds!=.05f)throw new InvalidDataException("Expected canonical 0.05-second fixed step.");
++        return(setup,initial);
++    }
++    public async Task<bool> Run(CancellationToken token)
++    {
++        bool success=false;string? error=null;int completed=0;string cleanup="not acquired";
++        report.Row("header",new{mode=o.Mode,synthetic=o.Mode!="live",o.Ground,o.Sun,o.Seconds,o.Warmup,o.Cycles,o.Seed,headless=true,interpretation="Device-wide GPU only; no rendering, simultaneous GPU predictions, safe population or leak proof."});
++        try
++        {
++            var (setup,initial)=Inputs();_selectedSetup=setup;
++            report.Row("input",new{fingerprint=SetupFingerprint.Compute(setup.Profiles,setup.Minds),requested=setup.Profiles.Select(RequestedModelSettings.From),initial.Settings,initial.Time,initial.RandomState,snapshotSha256=Convert.ToHexString(SHA256.HashData(JsonSerializer.SerializeToUtf8Bytes(initial))),actors=initial.Creatures.Select(f=>new{f.Id,f.Species,f.ModelProfile,f.X,f.Y,f.Hunger,f.Energy,f.Health}),food=initial.Foods.Count});
++            for(int i=1;i<=o.Cycles;i++)
++            {
++                token.ThrowIfCancellationRequested();_cycle=i;
++                cleanup="not acquired";_releaseAttempted=false;_prepareAttempted=false;_beforeInventory.Clear();
++                report.Row("process_state",new{cycle=i,stage="before_prepare",memory=ProcessObservation.Capture()});
++                if(o.Mode=="live")
++                {
++                    _lock=BackendWorkloadLock.Acquire();cleanup="held";
++                    await Inventory(setup,"before",i);
++                    if(setup.Profiles.Where(p=>LocalModelSetup.UsesManagedEndpoint(p.Endpoint)).Any(p=>_beforeInventory.GetValueOrDefault(p.Endpoint)==null))throw new IOException("Managed before-inventory unavailable; preparation refused.");
++                    token.ThrowIfCancellationRequested();_prepareAttempted=true;
++                    var preflight=await ModelPreflight.RunAsync(setup,null,token);report.Row("preflight",new{cycle=i,preflight.Passed,preflight.Stage,preflight.Error,preflight.WallSeconds,preflight.Requested,preflight.Observed});
++                    if(!preflight.Passed||CapacityLabPolicy.PreflightCapacityFailure(preflight)!=null)throw new InvalidOperationException("Preflight failed: "+(preflight.Error??CapacityLabPolicy.PreflightCapacityFailure(preflight)));
++                }
++                using var transport=o.Mode=="loopback"?new FixtureTransport():null;
++                // Do not dispose a live transport underneath a non-cooperative provider. The live provider uses shared HTTP.
++                using var http=transport==null?null:new HttpClient(transport);
++                var warm=new LabMetrics(false);var measured=new LabMetrics(false);var after=new LabMetrics(false);
++                int phase=0;
++                LocalInferenceProvider? local=o.Mode=="mock"?null:new LocalInferenceProvider(setup.Profiles,http,LocalModelSetup.BindingFor,_cooldowns,o.Mode=="loopback"?(static _=>false):null){RequireFullAllowance=true,EvaluationTrace=a=>{int p=Volatile.Read(ref phase);(p==0?warm:p==1?measured:after).Attempt(a with{FinishReason=a.FinishReason is "stop" or "length" or "content_filter" or "tool_calls" ? a.FinishReason : null});}};
++                IInferenceProvider provider=local is null?new MockInferenceProvider():local;
++                if(local!=null)
++                {
++                    await local.ValidateAsync(token);var bindings=local.ObserveBindings();report.Row("bindings",new{cycle=i,bindings});
++                    foreach(var b in bindings){var p=setup.Profiles.Single(p=>p.RegistryId==b.RegistryId);if(b.ContextLength is int c&&c<p.ContextLength||b.BackendSlots is int n&&n!=p.RequestedBackendParallel)throw new InvalidDataException("Observed backend configuration mismatch: "+b.RegistryId);}
++                    while(_cooldowns.Values.Any(c=>c.Remaining>0))await Task.Delay(250,token);
++                }
++                var world=WorldSnapshots.Restore(initial);
++                var tracker=new RequestTracker();
++                _scheduler=new CognitionScheduler(provider,setup.Minds.InferencePermits,Math.Max(1,world.Settings.PopulationCap),setup.Profiles.Max(p=>p.RequestTimeoutSeconds)*(setup.Minds.Planning=="off"?4:6)+15){DecisionQueued=tracker.Enqueue};
++                var window=new Window(world,_scheduler,local,report,i,warm,measured,after,tracker,o.Mode=="live");
++                try
++                {
++                    // Warmup is a separate moving-world window, not a reset or synthetic prompt pass.
++                    if(o.Warmup>0)await window.Measure(o.Warmup,"warmup",token);
++                    Volatile.Write(ref phase,1);await window.Measure(o.Seconds,"measurement",token);
++                }
++                finally
++                {
++                    Volatile.Write(ref phase,2);
++                    window.Censor();world.CancelCognition();
++                    try{await _scheduler.DrainAsync(TimeSpan.FromSeconds(10));}
++                    catch{window.Unresolved();throw;}
++                    window.Consume(true);_scheduler=null;
++                    window.Finish();
++                }
++                if(o.Mode=="live"){cleanup=await Release(setup,i);if(!cleanup.StartsWith("released",StringComparison.Ordinal))throw new IOException("Unresolved cleanup: "+cleanup);}
++                completed++;if(o.Mode!="live")cleanup="synthetic scheduler drained; no backend ownership";
++                report.Row("process_state",new{cycle=i,stage="after_drain_release",memory=ProcessObservation.Capture(),note="Provider/world references may still be alive; no forced GC."});
++            }
++            token.ThrowIfCancellationRequested();success=true;
++        }
++        catch(Exception ex){error=ex.GetType().Name+": "+ModelPreflight.Bounded(ex.Message);}
++        finally
++        {
++            // No retry after an unsuccessful drain or release. A held lock remains held until process exit.
++            if(_lock!=null&&_scheduler==null&&cleanup=="held"&&!_releaseAttempted)
++            {
++                try{if(_prepareAttempted)cleanup=await Release(_selectedSetup!,_cycle);else{_lock.Dispose();_lock=null;cleanup="no preparation attempted; lock released";}}catch(Exception ex){cleanup="unresolved: "+ex.GetType().Name;}
++            }
++            else if(_scheduler!=null)cleanup="undrained; no release attempted; workload lock retained until process exit";
++            report.Row("footer",new{completedCycles=completed,success=success&&_scheduler==null&&_lock==null,canceled=token.IsCancellationRequested,error,cleanup,complete=true});
++        }
++        return success&&_scheduler==null&&_lock==null;
++    }
++    private async Task<bool?> Inventory(NamedModelSetup setup,string stage,int cycle)
++    {
++        bool? parity=true;
++        foreach(string endpoint in setup.Profiles.Select(p=>p.Endpoint).Distinct())
++        {
++            bool managed=LocalModelSetup.UsesManagedEndpoint(endpoint);
++            try
++            {
++                var rows=(await LocalModelSetup.ReadInventoryAsync(endpoint,InventoryHttp,CancellationToken.None)).OrderBy(x=>x.InstanceId,StringComparer.Ordinal).ToArray();
++                if(stage=="before")_beforeInventory[endpoint]=rows;
++                bool? same=stage=="after"&&_beforeInventory.TryGetValue(endpoint,out var before)&&before!=null?before.SequenceEqual(rows):null;
++                if(stage=="after"&&managed)parity=same==false||parity==false?false:same==null||parity==null?null:true;
++                // Unmanaged inventory remains observational only; no effect on managed lease parity.
++                report.Row("inventory",new{cycle,stage,endpoint,managed,instances=rows,owned=LocalModelSetup.OwnedModelIds,sameAsBefore=same});
++            }
++            catch(Exception e)
++            {
++                if(stage=="before")_beforeInventory[endpoint]=null;
++                if(stage=="after"&&managed&&parity!=false)parity=null;
++                report.Row("inventory",new{cycle,stage,endpoint,managed,instances=(object?)null,error=e.GetType().Name,sameAsBefore=(bool?)null});
++            }
++        }
++        return parity;
++    }
++    private async Task<string> Release(NamedModelSetup setup,int cycle)
++    {
++        if(_scheduler!=null)throw new InvalidOperationException("Cannot release before drain.");
++        _releaseAttempted=true;
++        string? failure=null;IReadOnlyList<string>? released=null;var ownedBefore=LocalModelSetup.OwnedModelIds.ToArray();
++        try{using var timeout=new CancellationTokenSource(TimeSpan.FromSeconds(45));released=await LocalModelSetup.ReleaseOwnedAsync(timeout.Token);if(LocalModelSetup.HasPendingCleanup)failure="pending lease ledger";}
++        catch(Exception e){failure=ModelPreflight.Bounded(e.Message);}
++        bool? parity=await Inventory(setup,"after",cycle);
++        if(parity==false)failure=(failure==null?"":failure+" | ")+"managed inventory differs from baseline; external changes possible";
++        if(parity==null&&setup.Profiles.Any(p=>LocalModelSetup.UsesManagedEndpoint(p.Endpoint)))failure=(failure==null?"":failure+" | ")+"managed inventory parity unknown";
++        report.Row("cleanup",new{cycle,ownedBefore,released,failure,managedInventoryParity=setup.Profiles.Any(p=>LocalModelSetup.UsesManagedEndpoint(p.Endpoint))?parity:null,externalOwnershipUnverified=setup.Profiles.Any(p=>!LocalModelSetup.UsesManagedEndpoint(p.Endpoint)),pending=LocalModelSetup.HasPendingCleanup,recoveryWarnings=LocalModelSetup.RecoveryWarnings});
++        if(failure!=null)return "unresolved: "+failure;
++        _lock!.Dispose();_lock=null;return setup.Profiles.Any(p=>!LocalModelSetup.UsesManagedEndpoint(p.Endpoint))?"released; external ownership unverified":"released";
++    }
++}
+diff --git a/tools/gameplay-soak/README.md b/tools/gameplay-soak/README.md
+new file mode 100644
+index 0000000000000000000000000000000000000000..f4c1c1e0e408db503cb853938d873bc8fae16014
+--- /dev/null
++++ b/tools/gameplay-soak/README.md
+@@ -0,0 +1,40 @@
++# Gameplay soak — schema v1 (candidate)
++
++Standalone .NET 11 executable referencing the exact engine-independent game core. It does not replace the capacity lab, renderer, game launcher, model settings, or backend policy. Running without arguments runs synthetic self-tests; no model host is contacted unless `live` is explicitly selected. `loopback` uses an in-process HTTP handler (not a socket) and the real LocalInferenceProvider; `mock` uses the real MockInferenceProvider. Neither is LLM performance evidence.
++
++From the repository root:
++
++```powershell
++dotnet build tools/gameplay-soak/GameplaySoak.csproj -c Release
++dotnet run --project tools/gameplay-soak/GameplaySoak.csproj -c Release -- self-test
++dotnet run --project tools/gameplay-soak/GameplaySoak.csproj -c Release -- mock work/soak-mock.jsonl 2 2 30 5 2 4317
++dotnet run --project tools/gameplay-soak/GameplaySoak.csproj -c Release -- loopback work/soak-loopback.jsonl 3 3 60 10 2 4317
++```
++
++Explicit live commands (Sam/owner only, after ensuring no active Fronglet session; use a **private disposable** export and matching world settings or copied v3 snapshot):
++
++```powershell
++dotnet run --project tools/gameplay-soak/GameplaySoak.csproj -c Release -- live work/private/smoke.jsonl 2 2 60 30 1 4317 work/private/setup.json work/private/world.json
++dotnet run --project tools/gameplay-soak/GameplaySoak.csproj -c Release -- live work/private/soak30.jsonl 2 2 1800 60 1 4317 work/private/setup.json work/private/world.json
++dotnet run --project tools/gameplay-soak/GameplaySoak.csproj -c Release -- live work/private/soak120.jsonl 20 20 7200 120 1 4317 work/private/setup.json work/private/world40.sqlite
++```
++
++Arguments are `MODE NEW_REPORT_PATH GROUND SUN MEASUREMENT_SECONDS WARMUP_SECONDS CYCLES SEED [SETUP_EXPORT WORLD_INPUT]`. Valid durations: 5–180 s smoke, 1800–7200 s soak; warmup 0–120 s; cycles 1–3; explicitly selected total 1–40. Ctrl+C requests cancellation; choose a fresh report filename on each invocation. For cancellation acceptance, run a live smoke (only on owner-authorized hardware) or a loopback smoke, press Ctrl+C while active, inspect `measurement_boundary`, `cycle_summary` or `undrained`, `cleanup` and `footer`. Exit 1 indicates cancellation, error, unresolved cleanup or incomplete run. Never retry cleanup automatically. The CLI must be run as a separate process, not loaded into an active game process.
++
++Live settings must use Mode `real`, the supplied seed, 0.05 s fixed step, exact named Minds/decision interval/max conversation participants, world cap <=40, species caps not above profile caps and actual selected living mix. Snapshot input (`.sqlite` or a JSON WorldSave with a settings field) additionally requires exact saved model profiles after the canonical normalizer. JSON settings instantiate the configured finite world. No profiles, Thinking, limits or models are substituted. The runner refuses known backend context below the requested length, unequal observed backend slots and capacity-reduced task allowances; unknown observations remain unknown. Context rounding upward is allowed by the existing loader. Ordinary game task-specific limits still apply. Readiness is a separate disposable probe; no readiness work is counted as gameplay throughput. No changes to the input file, owner world, assets, configuration or save schema. Use a disposable input with enough food and appropriate initial population; all-dead runs end early, not silently replenished. The 40-actor command is a command shape, not a population recommendation.
++
++## Report semantics
++
++JSON Lines, one flushed record per event/sample; `schema-v1.json` documents the envelope and required fields. `sample-report.jsonl` is **illustrative, not measured**. Reports are private: they contain settings, model/endpoint identities, actor IDs/positions, inventory identities and usage; no raw prompts, transcripts, or guidance text is emitted. Setup fingerprint hashes exact normalized profiles; input records seed, snapshot hash, initial actor conditions and settings. The engine creates random actor GUIDs in new worlds, so a seed alone is not a bit-identical replay guarantee; cycles restore the same initial in-memory snapshot. Save reload semantics apply (e.g. pending audio is interrupted, transient routes/caches rebuilt). Selected memory/resource content parity is checked once after drain in memory, not SQLite durability or byte-exact full-world equivalence.
++
++Real `QueueDecisions` / `Apply` / `Step(.05,false)` with independent virtual conversation presentation at wall time; no live interventions. Sample actual routes, positions, population, pair/group occupancy, delivered lines, memory and food/timber. Delivery count is a lower bound observed on active sessions, not an exact lifetime transcript count; conversation/group/summary/planning evidence may be absent, and absence is not success. Synthetic staged pair/group tests separately exercise actual approach, provider replies, delivery and summary application. Mock/loopback content is scripted fixture behavior, never a live semantic result.
++
++Warmup runs the same moving world before the measurement window. Rows use monotonic wall time and simulated delta; discard >250 ms wall catch-up gaps rather than fake elapsed physics, and record discarded time and residual accumulator. Time dilation is observed, not assumed. Latency and usage are grouped by **completion phase** (warmup, measurement, drain); crossing counts and boundary pending IDs/ages make censoring visible. Queue and provider durations come from scheduler timings; reaction latency includes result collection/Apply. Drain results are counted but not applied. The scheduler preserves weighted permits, model admission, cooldown and one outstanding request per actor. Reused LabMetrics records per-profile outcome/attempt/retry/repair outcomes, token coverage and latencies. Unknown token fields stay unknown; missing = dispatched minus covered. The underlying trace records completed attempts, so active attempts at a boundary are censored. End-window hard capacity failures invalidate the run. Percentiles use the existing bounded 100,000-value buffers; on overflow percentiles are unavailable, not biased extrapolations. Stage budget samples cap at 2048 per metric row; no raw examples retained. Periodic samples every five wall seconds plus boundaries; report records measured tick, sample/flush and checkpoint costs separately. No forced GC. Managed heap is approximate; heap-at-last-GC and process private/working bytes have different meanings. Retained-state observations may include unreachable allocations and live references; use repeated windows and collection counts, not a fabricated leak threshold.
++
++GPU queries are optional read-only `nvidia-smi` observations, device-wide with UTC/elapsed timestamps. No query for synthetic modes. A query timeout stops that sampling window without killing processes. Headless results have no rendering cost, cannot identify game graphics VRAM or simultaneous GPU prediction execution. Native rendering+inference acceptance is separate.
++
++Live cycles acquire BackendWorkloadLock, inspect managed inventory, invoke existing preflight/lease preparation, validate exact bindings, run, cancel/drain, then release proven owned instances with the existing lease manager. Before/after inventory parity is separate from lease receipts; other host activity may change inventory. Unmanaged server ownership is explicitly unverified. On blocked drain no model release is attempted; on release failure no automatic retry. The process-level workload lock remains held until exit in unresolved cases; durable lease intents/receipts are preserved by the existing API. Client drain does not prove server-side cancellation. Do not start another live run until Sam has reviewed unresolved cleanup. No host model process is killed by this tool.
++
++## Gates
++
++Build/self-tests, native owner live smoke/30–120-minute endurance, real 40-actor and graphics-plus-inference runs are pending until executed on the appropriate environment. A successful footer means the requested windows and mechanical checks completed, not proof of natural conversation, safe capacity, no leak, or a recommendation.
+diff --git a/tools/gameplay-soak/SelfTests.cs b/tools/gameplay-soak/SelfTests.cs
+new file mode 100644
+index 0000000000000000000000000000000000000000..56850743e0eeed1594fa998f9e32e22a9ffbeffe
+--- /dev/null
++++ b/tools/gameplay-soak/SelfTests.cs
+@@ -0,0 +1,136 @@
++using System.Diagnostics;
++using System.Numerics;
++using System.Text.Json;
++using Fronglet.Inference;
++using Fronglet.Simulation;
++
++namespace Fronglet.GameplaySoak;
++internal static class SelfTests
++{
++    private static int _checks;
++    private static void Check(bool ok,string name){if(!ok)throw new InvalidOperationException("FAIL: "+name);_checks++;Console.WriteLine("PASS: "+name);}
++    private static async Task Until(Func<bool> condition){var timer=Stopwatch.StartNew();while(!condition()){if(timer.Elapsed.TotalSeconds>5)throw new TimeoutException("Fixture deadline");await Task.Delay(10);}}
++    private static DecisionContext Context(bool meditate=false)=>new(Guid.NewGuid(),Guid.NewGuid(),0,10,90,Vector2.Zero,null,Vector2.One,MeditationMode:meditate);
++    internal static async Task<int> Run()
++    {
++        string scratch=Path.Combine(Path.GetTempPath(),"fronglet-gameplay-soak-"+Guid.NewGuid().ToString("N"));Directory.CreateDirectory(scratch);
++        try
++        {
++            await SchedulerChecks();await LeaseChecks(scratch);await StagedConversationChecks();
++            foreach(string mode in new[]{"mock","loopback"})
++            {
++                string file=Path.Combine(scratch,mode+".jsonl");var o=new Options(mode,file,2,2,8,2,2,4317);
++                using(var report=new Report(file))Check(await new Runner(o,report).Run(default),mode+" repeated moving-world runner");
++                VerifyReport(file,2,false,mode);
++            }
++            string cancelFile=Path.Combine(scratch,"cancel.jsonl");using(var cancel=new CancellationTokenSource(TimeSpan.FromMilliseconds(900)))using(var report=new Report(cancelFile))Check(!await new Runner(new("loopback",cancelFile,2,2,15,0,1,4317),report).Run(cancel.Token),"canceled runner returns failure");
++            VerifyReport(cancelFile,0,true,"loopback");
++            // Fixed-size latency and budget buffers: test actual reused metrics overflow.
++            var metrics=new LabMetrics(false);var c=Context();var r=new DecisionResult(c,new("wait",Vector2.Zero,"fixture"),Timing:new(1,0,2));
++            for(int i=0;i<100001;i++)metrics.Decision(r,true,"received",3);
++            var row=metrics.Snapshot().Single(m=>m.Profile=="overall");Check(row.DecisionsReceived==100001&&row.Reaction.Samples==100001&&row.Reaction.P95==null,"latency overflow preserves totals and suppresses incomplete percentiles");
++            Console.WriteLine($"GAMEPLAY_SOAK_SELF_TEST_OK {_checks}");return 0;
++        }
++        finally{Directory.Delete(scratch,true);}
++    }
++    private static void VerifyReport(string path,int completed,bool canceled,string mode)
++    {
++        var docs=File.ReadLines(path).Select(line=>JsonDocument.Parse(line)).ToArray();
++        try
++        {
++            var rows=docs.Select(d=>d.RootElement).ToArray();string Kind(JsonElement r)=>r.GetProperty("kind").GetString()!;
++            Check(Kind(rows[0])=="header"&&Kind(rows[^1])=="footer"&&rows.Select((r,i)=>r.GetProperty("sequence").GetInt64()==i+1).All(b=>b),"stream envelope/order/footer");
++            var footer=rows[^1].GetProperty("data");Check(footer.GetProperty("completedCycles").GetInt32()==completed&&footer.GetProperty("canceled").GetBoolean()==canceled,"completion/cancellation accounting");
++            if(!canceled)
++            {
++                var summaries=rows.Where(r=>Kind(r)=="cycle_summary").Select(r=>r.GetProperty("data")).ToArray();Check(summaries.Length==completed&&summaries.All(s=>s.GetProperty("accounting").GetBoolean()&&s.GetProperty("roundTripSelectedFields").GetBoolean()&&s.GetProperty("queued").GetInt64()==s.GetProperty("taken").GetInt64()),"drained result and state/resource parity");
++                Check(summaries.All(s=>s.GetProperty("steps").GetInt64()>0&&s.GetProperty("queued").GetInt64()>0),"actual world stepped and scheduled");
++                Check(rows.Where(r=>Kind(r)=="sample").Select(r=>r.GetProperty("data").GetProperty("scheduler")).All(s=>s.GetProperty("activePermits").GetInt32()<=s.GetProperty("permitLimit").GetInt32()&&s.GetProperty("outstanding").GetInt32()<=4),"periodic actor and permit bounds");
++                if(mode=="loopback")Check(summaries.All(s=>s.GetProperty("provider").GetProperty("trackedRequests").GetInt32()==0&&s.GetProperty("provider").GetProperty("socialPlanCacheEntries").GetInt32()<=512),"passive provider snapshot after drain");
++            }
++        }
++        finally{foreach(var d in docs)d.Dispose();}
++    }
++    // Explicit synthetic opening/group setup only. After staging, every turn
++    // uses the actual scheduler/provider/Apply and virtual delivery pipeline.
++    private static async Task StagedConversationChecks()
++    {
++        var setup=Runner.FixtureSetup();
++        foreach(int size in new[]{2,3})
++        {
++            var world=new SimulationWorld(new(){Mode="real",InitialPopulation=size,PopulationCap=size,Minds=setup.Minds});world.Props.Clear();
++            for(int i=0;i<size;i++){var f=world.Creatures[i];f.Position=f.PreviousPosition=f.Target=world.FindLand(new(760+i*24,490));f.Hunger=0;f.Energy=90;f.NextDecision=1000;f.NextMeditation=1000;f.Personality=new(.4f,.7f,.8f,.6f,.5f,.8f,.8f);}
++            var first=world.Creatures[0];var second=world.Creatures[1];first.FaceTarget=second.Position;
++            var opening=world.Capture(first);first.PendingRequest=opening.RequestId;
++            Check(world.Apply(new(opening,new("speak",first.Position,"synthetic opening",second.Id,"Hello friend, what do you enjoy?"))),"staged opening accepted");
++            // Some openings queue an invitation; allow the real admission step.
++            for(int i=0;i<240&&world.Conversations.Count==0;i++)world.Step(.05f);
++            var session=world.Conversations.Single();for(int i=0;i<240&&session.Phase=="approach";i++)world.Step(.05f);
++            Check(session.Phase=="talk","real rendezvous completed");
++            if(size==3)Check(world.JoinConversation(world.Creatures[2].Id,session.Id),"synthetic nearby third participant admitted");
++            using var transport=new FixtureTransport();using var http=new HttpClient(transport);
++            var provider=new LocalInferenceProvider(setup.Profiles,http,LocalModelSetup.BindingFor,owns:_=>false){RequireFullAllowance=true};await provider.ValidateAsync(default);
++            await using var scheduler=new CognitionScheduler(provider,4,size,30);
++            int acceptedTurns=0,acceptedSummaries=0;var timer=Stopwatch.StartNew();
++            while(timer.Elapsed.TotalSeconds<15&&session.Lines.Count(l=>l.Delivery=="delivered")<2&&world.Conversations.Contains(session))
++            {
++                while(scheduler.TryTake(out var result)&&result!=null)if(world.Apply(result)&&result.Context.ConversationMode)acceptedTurns++;
++                for(int i=0;i<5;i++)world.Step(.05f);world.QueueDecisions(scheduler);await Task.Delay(20);
++            }
++            Check(acceptedTurns>0&&session.Lines.Count(l=>l.Delivery=="delivered")>=2&&session.Participants.Count==size,$"{size}-actor actual scheduled reply and delivered speech");
++            // Synthetic lifecycle event after the measured conversation, not a
++            // policy or live decision: close the exchange to expose reflections.
++            foreach(var id in session.Participants.ToArray())world.LeaveConversation(id,"fixture conversation completed");
++            timer.Restart();while(timer.Elapsed.TotalSeconds<8&&acceptedSummaries==0)
++            {
++                while(scheduler.TryTake(out var result)&&result!=null)if(world.Apply(result)&&result.Context.SummaryMode)acceptedSummaries++;
++                world.Step(.05f);world.QueueDecisions(scheduler);await Task.Delay(20);
++            }
++            Check(acceptedSummaries>0&&world.Creatures.Any(f=>f.Memories.Any(m=>m.Text.StartsWith("After our conversation, I remembered:",StringComparison.Ordinal))),"actual scheduled conversation summary retained");
++            world.CancelCognition();await scheduler.DrainAsync(TimeSpan.FromSeconds(5));while(scheduler.TryTake(out _)){}
++        }
++    }
++    private static async Task SchedulerChecks()
++    {
++        var held=new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);var entered=new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
++        var provider=new BlockedProvider(entered,held);var scheduler=new CognitionScheduler(provider,2,4,10);
++        var a=Context(true);var b=Context();Check(scheduler.TryEnqueue(a),"weighted work accepted");await entered.Task.WaitAsync(TimeSpan.FromSeconds(5));
++        Check(!scheduler.TryEnqueue(a with{RequestId=Guid.NewGuid()})&&scheduler.TryEnqueue(b)&&scheduler.ActivePermits==2,"one outstanding per actor, weighted permit hold");
++        scheduler.CancelObsolete(new HashSet<Guid>());bool blocked=false;
++        try{await scheduler.DrainAsync(TimeSpan.FromMilliseconds(80));}catch(TimeoutException){blocked=true;}
++        Check(blocked&&scheduler.ActivePermits==2,"non-cooperative drain blocks release authorization");held.SetResult();await scheduler.DrainAsync(TimeSpan.FromSeconds(5));
++        var results=new List<DecisionResult>();while(scheduler.TryTake(out var r))results.Add(r!);
++        Check(results.Count==2&&results.All(r=>r.Error=="Cancelled")&&scheduler.ActivePermits==0&&scheduler.Pending==0,"obsolete cancellation race yields exactly two canceled results");
++    }
++    private sealed class BlockedProvider(TaskCompletionSource entered,TaskCompletionSource held):IInferenceProvider
++    {
++        public string Label=>"noncooperative fixture";
++        public async Task<Decision> DecideAsync(DecisionContext c,CancellationToken token){entered.TrySetResult();await held.Task;return new("wait",c.Position,"late");}
++    }
++    private static async Task LeaseChecks(string scratch)
++    {
++        using var gate=BackendWorkloadLock.AcquireAt(scratch);bool excluded=false;try{using var other=BackendWorkloadLock.AcquireAt(scratch);}catch(IOException){excluded=true;}Check(excluded,"exclusive workload lock");
++        var setup=Runner.FixtureSetup();var profiles=setup.Profiles.Select(p=>p with{Endpoint="http://127.0.0.1:1244/v1"}).ToArray();
++        var control=new FakeControl();var borrowed=new ModelInstanceEvidence("borrowed-ground",profiles[0].ApiModelId,8192,2);control.Rows.Add(borrowed);
++        using(var lease=new ModelLeaseManager(control,Path.Combine(scratch,"leases")))
++        {
++            await lease.EnsureLoadedAsync(profiles,default);Check(lease.BindingFor(profiles[0]).InstanceId==borrowed.InstanceId&&lease.OwnedModelIds.Count==1,"borrowed identity preserved with one owned model");
++            await lease.ReleaseOwnedAsync(default);Check(!lease.HasPendingCleanup&&control.Rows.SequenceEqual(new[]{borrowed})&&control.Unloaded.Count==1&&!control.Unloaded.Contains(borrowed.InstanceId),"only verified owned model released");
++        }
++        var fail=new FakeControl{FailResource=profiles[1].ApiModelId};
++        using(var lease=new ModelLeaseManager(fail,Path.Combine(scratch,"partial")))
++        {
++            bool failed=false;try{await lease.EnsureLoadedAsync(profiles,default);}catch(IOException){failed=true;}
++            Check(failed&&lease.OwnedModelIds.Count==1&&lease.HasPendingCleanup,"partial preparation has durable intent and owned receipt");
++            bool unresolved=false;try{await lease.ReleaseOwnedAsync(default);}catch(IOException){unresolved=true;}
++            Check(unresolved&&lease.HasPendingCleanup&&fail.Unloaded.Count==1,"partial cleanup releases proven receipt, preserves ambiguous intent");
++        }
++    }
++    private sealed class FakeControl:IModelControl
++    {
++        internal readonly List<ModelInstanceEvidence> Rows=[];internal readonly List<string> Unloaded=[];internal string? FailResource;
++        public Task<IReadOnlyList<ModelInstanceEvidence>> InventoryAsync(CancellationToken t)=>Task.FromResult<IReadOnlyList<ModelInstanceEvidence>>(Rows.ToArray());
++        public Task LoadAsync(ModelProfile profile,string identifier,CancellationToken t,IProgress<string>? output=null){if(profile.ApiModelId==FailResource)throw new IOException("fixture partial load");Rows.Add(new(identifier,profile.ApiModelId,profile.ContextLength,profile.RequestedBackendParallel));return Task.CompletedTask;}
++        public Task UnloadAsync(string identifier,CancellationToken t){Unloaded.Add(identifier);Rows.RemoveAll(r=>r.InstanceId==identifier);return Task.CompletedTask;}
++    }
++}
+diff --git a/tools/gameplay-soak/Window.cs b/tools/gameplay-soak/Window.cs
+new file mode 100644
+index 0000000000000000000000000000000000000000..f4f3e7dc758a2ce57fdc7f51a4e0ae83fbf1c4e7
+--- /dev/null
++++ b/tools/gameplay-soak/Window.cs
+@@ -0,0 +1,153 @@
++using System.Collections.Concurrent;
++using System.Diagnostics;
++using System.Numerics;
++using Fronglet.Inference;
++using Fronglet.Simulation;
++
++namespace Fronglet.GameplaySoak;
++
++// Only the simulation thread calls Enqueue/Taken. No historical request-ID list.
++internal sealed class RequestTracker
++{
++    internal sealed record Entry(Guid Actor,string Profile,long Timestamp,string Phase,bool Summary,bool Meditation,bool Conversation,bool Planning);
++    internal readonly Dictionary<Guid,Entry> Outstanding=[];
++    internal string Phase="warmup";
++    internal long Queued,Taken;
++    internal readonly Dictionary<string,long> QueuedByProfile=[];
++    internal int Peak;
++    internal void Enqueue(DecisionContext c)
++    {
++        if(Outstanding.Values.Any(e=>e.Actor==c.CreatureId)||!Outstanding.TryAdd(c.RequestId,new(c.CreatureId,c.ModelProfile,Stopwatch.GetTimestamp(),Phase,c.SummaryMode,c.MeditationMode,c.ConversationMode,c.PlanSocialTurn)))throw new InvalidOperationException("Duplicate outstanding actor/request.");
++        Queued++;QueuedByProfile[c.ModelProfile]=QueuedByProfile.GetValueOrDefault(c.ModelProfile)+1;Peak=Math.Max(Peak,Outstanding.Count);
++        if(Outstanding.Count>40)throw new InvalidOperationException("Outstanding actor bound exceeded.");
++    }
++    internal Entry Take(DecisionResult r)
++    {
++        if(!Outstanding.Remove(r.Context.RequestId,out var e)||e.Actor!=r.Context.CreatureId||e.Profile!=r.Context.ModelProfile)throw new InvalidOperationException("Unmatched result.");
++        Taken++;return e;
++    }
++}
++internal sealed class Window(SimulationWorld world,CognitionScheduler scheduler,LocalInferenceProvider? provider,Report report,int cycle,LabMetrics warm,LabMetrics measured,LabMetrics after,RequestTracker tracker,bool live)
++{
++    private readonly Stopwatch _wall=Stopwatch.StartNew();
++    private readonly Dictionary<string,long> _outcomes=[];
++    private readonly ConcurrentBag<GpuSample> _gpu=[];
++    private readonly ConcurrentBag<string> _gpuErrors=[];
++    private string _phase="warmup";
++    private double _distance,_discardedWall,_physicsMs,_sampleMs,_tickMaxMs;
++    private long _steps,_applied,_crossed,_summaryApplied,_conversationApplied,_meditationApplied;
++    private int _maxGroup,_maxTalkers,_maxRoute;
++    private bool _measurementEnded;
++    private readonly Dictionary<Guid,int> _deliveredByActiveSession=[];
++    private long _observedDelivered,_observedGroupDelivered,_observedPairDelivered;
++    private double _simStart=world.Time;
++    private long _startAllocated=GC.GetTotalAllocatedBytes(false);
++    private int _sampleCount;
++    internal void Consume(bool afterWindow=false)
++    {
++        while(scheduler.TryTake(out var result)&&result!=null)
++        {
++            var e=tracker.Take(result);
++            string phase=afterWindow?"drain":_phase;
++            if(e.Phase!=phase)_crossed++;
++            bool applied=!afterWindow&&world.Apply(result);
++            string outcome=afterWindow?"not_applied_after_window":world.CognitionDiagnostics.LastOrDefault()?.Outcome??"unknown";
++            if(!afterWindow&&applied){_applied++;if(e.Summary)_summaryApplied++;if(e.Meditation)_meditationApplied++;if(e.Conversation)_conversationApplied++;}
++            string key=phase+":"+(afterWindow?result.Error??"completed_not_applied":applied?"applied":outcome.StartsWith("stale",StringComparison.Ordinal)?outcome:result.Error??"engine_rejected");
++            _outcomes[key]=_outcomes.GetValueOrDefault(key)+1;
++            (afterWindow?after:_phase=="warmup"?warm:measured).Decision(result,applied,outcome,Stopwatch.GetElapsedTime(e.Timestamp).TotalMilliseconds);
++        }
++    }
++    internal async Task Measure(int seconds,string phase,CancellationToken token)
++    {
++        _phase=phase;tracker.Phase=phase;
++        if(_steps==0)foreach(var c in world.Conversations)_deliveredByActiveSession[c.Id]=c.Lines.Count(l=>l.Delivery=="delivered");
++        double start=_wall.Elapsed.TotalSeconds,initialSim=world.Time,last=start,nextSample=start,accumulator=0,stepsBefore=_steps,discardedBefore=_discardedWall;
++        using var gpuStop=new CancellationTokenSource(TimeSpan.FromSeconds(seconds+10));
++        Task? gpuTask=live?ProcessObservation.GpuAsync(_wall,_gpu,_gpuErrors,gpuStop.Token):null;
++        report.Row("window_start",new{cycle,phase,wallSeconds=start,simSeconds=initialSim,crossingOutstanding=tracker.Outstanding.Count,requestedSeconds=seconds});
++        try
++        {
++            while(_wall.Elapsed.TotalSeconds-start<seconds)
++            {
++                token.ThrowIfCancellationRequested();var tick=Stopwatch.StartNew();double now=_wall.Elapsed.TotalSeconds,delta=Math.Max(0,now-last);last=now;
++                double usable=Math.Min(delta,.25);_discardedWall+=delta-usable;
++                Consume();
++                // Physical simulation continues while inference is in flight. Presentation uses wall time.
++                world.AdvanceConversationPresentation(usable);
++                // Observe actual delivery markers while sessions are present, never infer speech from model responses.
++                foreach(var session in world.Conversations)
++                {
++                    int n=session.Lines.Count(l=>l.Delivery=="delivered");int previous=_deliveredByActiveSession.GetValueOrDefault(session.Id);
++                    if(n>previous){_observedDelivered+=n-previous;if(session.Participants.Count>2)_observedGroupDelivered+=n-previous;else if(session.Participants.Count==2)_observedPairDelivered+=n-previous;}
++                    _deliveredByActiveSession[session.Id]=n;
++                }
++                foreach(var id in _deliveredByActiveSession.Keys.Where(id=>!world.Conversations.Any(c=>c.Id==id)).ToArray())_deliveredByActiveSession.Remove(id);
++                accumulator+=usable*world.Settings.SimulationSpeed;
++                while(accumulator>=.05)
++                {
++                    world.Step(.05f,false);_steps++;accumulator-=.05;
++                    foreach(var f in world.Creatures)if(!f.IsDead)_distance+=Vector2.Distance(f.Position,f.PreviousPosition);
++                }
++                world.QueueDecisions(scheduler);
++                if(scheduler.PeakPermits>scheduler.PermitLimit||tracker.Outstanding.Count>40||world.Creatures.Count>40||world.ActiveTalkers>world.Settings.Minds.ActiveTalkers)throw new InvalidOperationException("Simulation/permit/actor cap exceeded.");
++                if(world.Creatures.Any(f=>f.ModelProfile!=f.Species+"-default"||!float.IsFinite(f.Health)||!float.IsFinite(f.Position.X)||!float.IsFinite(f.Position.Y)||!f.IsDead&&!world.CanWalk(f.Position)||f.SocialEpisodes.Count>128||f.EventJournal.Count>160||f.RecentOwnSpeech.Count>24||f.Perceptions.Count>24||f.MemoryTermIndex.Count>512))throw new InvalidDataException("Invalid physical, species or bounded memory state.");
++                _maxGroup=Math.Max(_maxGroup,world.Conversations.Select(c=>c.Participants.Count).DefaultIfEmpty().Max());_maxTalkers=Math.Max(_maxTalkers,world.ActiveTalkers);_maxRoute=Math.Max(_maxRoute,world.Creatures.Select(f=>f.Route.Count).DefaultIfEmpty().Max());
++                tick.Stop();_physicsMs+=tick.Elapsed.TotalMilliseconds;_tickMaxMs=Math.Max(_tickMaxMs,tick.Elapsed.TotalMilliseconds);
++                if(now>=nextSample){Sample("periodic");nextSample=now+5;}
++                if(world.Creatures.All(f=>f.IsDead))throw new InvalidOperationException("All actors dead: endurance window ended early.");
++                if(measured.HardCapacityFailure!=null||warm.HardCapacityFailure!=null)throw new InvalidOperationException("Observed hard capacity failure.");
++                await Task.Delay(20,token);
++            }
++            Consume();if(phase=="measurement")_measurementEnded=true;
++        }
++        finally
++        {
++            gpuStop.Cancel();if(gpuTask!=null)try{await gpuTask;}catch(Exception e){_gpuErrors.Add(e.GetType().Name);}
++            Sample("window_end");
++            double elapsed=_wall.Elapsed.TotalSeconds-start;
++            report.Row("window_end",new{cycle,phase,wallSeconds=elapsed,simulatedSeconds=world.Time-initialSim,timeDilation=(world.Time-initialSim)/elapsed,steps=_steps-stepsBefore,discardedWallSeconds=_discardedWall-discardedBefore,remainingAccumulatorSeconds=accumulator,pendingAtBoundary=tracker.Outstanding.Count});
++        }
++    }
++    private void Sample(string stage)
++    {
++        var overhead=Stopwatch.StartNew();
++        var observation=provider?.ObserveGameplaySoakTelemetry();
++        if(observation!=null&&observation.SocialPlanCacheEntries>512)throw new InvalidOperationException("Social plan cache cap exceeded.");
++        report.Row("sample",new{cycle,phase=_phase,stage,wallSeconds=_wall.Elapsed.TotalSeconds,simSeconds=world.Time-_simStart,
++            scheduler=new{scheduler.Pending,scheduler.Active,scheduler.ActivePermits,scheduler.PermitLimit,scheduler.PeakPermits,scheduler.PeakPending,outstanding=tracker.Outstanding.Count,tracker.Queued,tracker.Taken,queuedByProfile=tracker.QueuedByProfile,outstandingByProfile=tracker.Outstanding.Values.GroupBy(e=>e.Profile).ToDictionary(g=>g.Key,g=>g.Count()),worldPending=world.Creatures.Count(f=>f.PendingRequest.HasValue)},provider=observation,
++            http=provider==null?null:new{provider.HttpRequests,provider.DiscoveryRequests,provider.Completed,provider.Failed,provider.Retries,provider.SocialPlanRequests,provider.InputTokens,provider.TotalOutputTokens,provider.ReasoningTokens,provider.VisibleOutputTokens},
++            memory=ProcessObservation.Capture(),allocatedBytesSinceCycleStart=GC.GetTotalAllocatedBytes(false)-_startAllocated,
++            world=new{population=world.Creatures.Count,living=world.Creatures.Count(f=>!f.IsDead),ground=world.Creatures.Count(f=>!f.IsDead&&f.Species=="ground"),sun=world.Creatures.Count(f=>!f.IsDead&&f.Species=="sun"),world.ActiveTalkers,pairs=world.Conversations.Count(c=>c.Participants.Count==2),groups=world.Conversations.Count(c=>c.Participants.Count>2),talking=world.Conversations.Count(c=>c.Phase=="talk"),observedDeliveredLowerBound=_observedDelivered,observedPairDeliveredLowerBound=_observedPairDelivered,observedGroupDeliveredLowerBound=_observedGroupDelivered,deliveredLinesRetained=world.Conversations.Sum(c=>c.Lines.Count(l=>l.Delivery=="delivered")),routes=world.Creatures.Count(f=>f.Route.Count>0),routePoints=world.Creatures.Sum(f=>f.Route.Count),distance=_distance,foodSupply=world.FoodSupplyForDiagnostics(),foodConsumed=world.FoodConsumedForDiagnostics,foodProduced=world.FoodProducedForDiagnostics,world.RejectedActions,actors=world.Creatures.Select(f=>new{f.Id,f.Species,f.ModelProfile,x=f.Position.X,y=f.Position.Y,f.Hunger,f.Energy,f.Health,f.Action,f.IsDead,route=f.Route.Count,memories=f.Memories.Count,episodes=f.SocialEpisodes.Count,journal=f.EventJournal.Count,perceptions=f.Perceptions.Count,ownSpeech=f.RecentOwnSpeech.Count,termCache=f.MemoryTermIndex.Count,f.MeditationCount}),timber=world.TimberTotals()},
++            totalApplied=_applied,summaryApplied=_summaryApplied,conversationApplied=_conversationApplied,meditationApplied=_meditationApplied,steps=_steps,discardedWallSeconds=_discardedWall});
++        while(_gpu.TryTake(out var gpu))report.Row("gpu",new{cycle,phase=_phase,sample=gpu,sampleUtc=DateTimeOffset.UtcNow-TimeSpan.FromSeconds(Math.Max(0,_wall.Elapsed.TotalSeconds-gpu.ElapsedSeconds)),scope="device-wide, not per-game or simultaneous prediction evidence"});
++        while(_gpuErrors.TryTake(out var error))report.Row("gpu_status",new{cycle,phase=_phase,error});
++        overhead.Stop();_sampleMs+=overhead.Elapsed.TotalMilliseconds;_sampleCount++;
++    }
++    internal void Censor()
++    {
++        report.Row("measurement_boundary",new{cycle,measurementCompleted=_measurementEnded,censored=tracker.Outstanding.Select(p=>new{requestId=p.Key,p.Value.Actor,p.Value.Profile,p.Value.Phase,ageMs=Stopwatch.GetElapsedTime(p.Value.Timestamp).TotalMilliseconds,stage=scheduler.RequestStage(p.Key)}),scheduler.Pending,scheduler.Active,scheduler.ActivePermits});
++    }
++    internal void Unresolved()
++    {
++        report.Row("undrained",new{cycle,scheduler.Pending,scheduler.Active,scheduler.ActivePermits,outstanding=tracker.Outstanding.Count,provider=provider?.ObserveGameplaySoakTelemetry(),releaseAuthorized=false});
++    }
++    internal void Finish()
++    {
++        _phase="drain";Sample("drained_retained_state");
++        bool accounting=tracker.Queued==tracker.Taken&&tracker.Outstanding.Count==0&&scheduler.Pending==0&&scheduler.Active==0&&scheduler.ActivePermits==0;
++        // One explicit in-memory v3 round-trip after drain, not per frame and not an owner save write.
++        var checkpointWatch=Stopwatch.StartNew();var before=WorldSnapshots.Capture(world);var restore=WorldSnapshots.Restore(before);var post=WorldSnapshots.Capture(restore);checkpointWatch.Stop();
++        bool parity=before.Time==post.Time&&before.RandomState==post.RandomState&&before.Creatures.Select(f=>new{f.Id,f.Species,f.ModelProfile,f.Hunger,f.Energy,f.Health}).SequenceEqual(post.Creatures.Select(f=>new{f.Id,f.Species,f.ModelProfile,f.Hunger,f.Energy,f.Health}))&&before.Foods.SequenceEqual(post.Foods)&&world.TimberTotals()==restore.TimberTotals()&&Math.Abs(world.FoodSupplyForDiagnostics()-restore.FoodSupplyForDiagnostics())<.001&&world.Creatures.Select(f=>(f.Id,f.Memories.Count,f.SocialEpisodes.Count,f.EventJournal.Count,f.MeditationCount)).SequenceEqual(restore.Creatures.Select(f=>(f.Id,f.Memories.Count,f.SocialEpisodes.Count,f.EventJournal.Count,f.MeditationCount)));
++        parity=parity&&world.Inventory.OrderBy(p=>p.Key).SequenceEqual(restore.Inventory.OrderBy(p=>p.Key))
++            &&world.DroppedItems.Select(x=>new{x.Id,x.Kind,x.Quantity,x.Position}).SequenceEqual(restore.DroppedItems.Select(x=>new{x.Id,x.Kind,x.Quantity,x.Position}))
++            &&world.Buildings.Count==restore.Buildings.Count&&world.Buildings.Zip(restore.Buildings).All(p=>p.First.Id==p.Second.Id&&p.First.Stock.OrderBy(x=>x.Key).SequenceEqual(p.Second.Stock.OrderBy(x=>x.Key)))
++            &&world.Creatures.Zip(restore.Creatures).All(p=>p.First.Position==p.Second.Position&&p.First.IsDead==p.Second.IsDead&&p.First.Memories.SequenceEqual(p.Second.Memories)&&p.First.SocialEpisodes.SequenceEqual(p.Second.SocialEpisodes)&&p.First.EventJournal.SequenceEqual(p.Second.EventJournal)&&p.First.RecentOwnSpeech.SequenceEqual(p.Second.RecentOwnSpeech)&&p.First.PersonalInventory.Items.SequenceEqual(p.Second.PersonalInventory.Items));
++        var local=provider?.ObserveGameplaySoakTelemetry();
++        var warmRows=warm.Snapshot();var measuredRows=measured.Snapshot();var afterRows=after.Snapshot();
++        var hardFailure=CapacityLabPolicy.CapacityFailure(warmRows.Concat(measuredRows).Concat(afterRows));
++        report.Row("cycle_summary",new{cycle,measurementCompleted=_measurementEnded,accounting,roundTripSelectedFields=parity,tracker.Queued,tracker.Taken,tracker.Peak,queuedByProfile=tracker.QueuedByProfile,crossedPhaseResults=_crossed,outcomes=_outcomes,maxGroup=_maxGroup,maxTalkers=_maxTalkers,maxRoute=_maxRoute,distance=_distance,observedDeliveredLowerBound=_observedDelivered,observedPairDeliveredLowerBound=_observedPairDelivered,observedGroupDeliveredLowerBound=_observedGroupDelivered,checkpointMs=checkpointWatch.Elapsed.TotalMilliseconds,hardFailure,steps=_steps,physicsAndQueueMs=_physicsMs,maxTickMs=_tickMaxMs,sampleAndFlushMs=_sampleMs,samples=_sampleCount,provider=local,metricsAtCompletionPhase=new{warmup=warmRows,measurement=measuredRows,drain=afterRows},tokenInterpretation="Known subtotals and covered/dispatched attempts; missing = dispatched minus covered. Attempts attributed by completion phase, not start; drain results never applied. Percentiles null when sample cap exceeded.",gpuStatus=live?"see timestamped gpu/gpu_status rows; absent is unknown":"synthetic: not measured"});
++        if(hardFailure!=null)throw new InvalidDataException("Observed hard capacity failure: "+hardFailure);
++        if(!accounting||!parity||local is {TrackedRequests:>0}||local?.Http.Any(h=>h.Active!=0)==true)throw new InvalidDataException("Drain/result or selected snapshot parity failure.");
++    }
++}
+diff --git a/tools/gameplay-soak/sample-report.jsonl b/tools/gameplay-soak/sample-report.jsonl
+new file mode 100644
+index 0000000000000000000000000000000000000000..0a8d5f22fa31f6cb936e1e266949690163ee4b29
+--- /dev/null
++++ b/tools/gameplay-soak/sample-report.jsonl
+@@ -0,0 +1,2 @@
++{"schemaVersion":1,"sequence":1,"utc":"2000-01-01T00:00:00Z","kind":"header","data":{"mode":"loopback","synthetic":true,"ground":2,"sun":2,"seconds":30,"warmup":5,"cycles":1,"seed":4317,"headless":true,"interpretation":"ILLUSTRATIVE ONLY; not executed. No measured values."}}
++{"schemaVersion":1,"sequence":2,"utc":"2000-01-01T00:00:00Z","kind":"footer","data":{"completedCycles":0,"success":false,"canceled":false,"error":"Illustrative pre-run failure envelope; no measurement exists.","cleanup":"not acquired","complete":true}}
+diff --git a/tools/gameplay-soak/schema-v1.json b/tools/gameplay-soak/schema-v1.json
+new file mode 100644
+index 0000000000000000000000000000000000000000..23fd82d1472a4e13742a299d2f12b664a53c4f7b
+--- /dev/null
++++ b/tools/gameplay-soak/schema-v1.json
+@@ -0,0 +1,31 @@
++{
++  "$schema": "https://json-schema.org/draft/2020-12/schema",
++  "title": "Fronglet gameplay soak JSONL row, v1",
++  "type": "object",
++  "required": ["schemaVersion", "sequence", "utc", "kind", "data"],
++  "properties": {
++    "schemaVersion": {"const": 1},
++    "sequence": {"type": "integer", "minimum": 1},
++    "utc": {"type": "string", "format": "date-time"},
++    "kind": {"enum": ["header", "input", "process_state", "inventory", "preflight", "bindings", "window_start", "sample", "gpu", "gpu_status", "window_end", "measurement_boundary", "undrained", "cycle_summary", "cleanup", "footer"]},
++    "data": {"type": "object"}
++  },
++  "allOf": [
++    {"if":{"properties":{"kind":{"const":"header"}}},"then":{"properties":{"data":{"required":["mode","synthetic","ground","sun","seconds","warmup","cycles","seed","headless","interpretation"]}}}},
++    {"if":{"properties":{"kind":{"const":"input"}}},"then":{"properties":{"data":{"required":["fingerprint","requested","settings","time","randomState","snapshotSha256","actors","food"]}}}},
++    {"if":{"properties":{"kind":{"const":"process_state"}}},"then":{"properties":{"data":{"required":["cycle","stage","memory"]}}}},
++    {"if":{"properties":{"kind":{"const":"inventory"}}},"then":{"properties":{"data":{"required":["cycle","stage","endpoint","managed","instances","sameAsBefore"]}}}},
++    {"if":{"properties":{"kind":{"const":"preflight"}}},"then":{"properties":{"data":{"required":["cycle","passed","stage","error","wallSeconds","requested","observed"]}}}},
++    {"if":{"properties":{"kind":{"const":"bindings"}}},"then":{"properties":{"data":{"required":["cycle","bindings"]}}}},
++    {"if":{"properties":{"kind":{"const":"window_start"}}},"then":{"properties":{"data":{"required":["cycle","phase","wallSeconds","simSeconds","crossingOutstanding","requestedSeconds"]}}}},
++    {"if":{"properties":{"kind":{"const":"sample"}}},"then":{"properties":{"data":{"required":["cycle","phase","stage","wallSeconds","simSeconds","scheduler","provider","http","memory","world","totalApplied","steps","discardedWallSeconds"]}}}},
++    {"if":{"properties":{"kind":{"const":"gpu"}}},"then":{"properties":{"data":{"required":["cycle","phase","sample","sampleUtc","scope"]}}}},
++    {"if":{"properties":{"kind":{"const":"gpu_status"}}},"then":{"properties":{"data":{"required":["cycle","phase","error"]}}}},
++    {"if":{"properties":{"kind":{"const":"window_end"}}},"then":{"properties":{"data":{"required":["cycle","phase","wallSeconds","simulatedSeconds","timeDilation","steps","discardedWallSeconds","remainingAccumulatorSeconds","pendingAtBoundary"]}}}},
++    {"if":{"properties":{"kind":{"const":"measurement_boundary"}}},"then":{"properties":{"data":{"required":["cycle","measurementCompleted","censored","pending","active","activePermits"]}}}},
++    {"if":{"properties":{"kind":{"const":"undrained"}}},"then":{"properties":{"data":{"required":["cycle","pending","active","activePermits","outstanding","provider","releaseAuthorized"]}}}},
++    {"if":{"properties":{"kind":{"const":"cycle_summary"}}},"then":{"properties":{"data":{"required":["cycle","measurementCompleted","accounting","roundTripSelectedFields","queued","taken","peak","crossedPhaseResults","outcomes","steps","checkpointMs","physicsAndQueueMs","sampleAndFlushMs","metricsAtCompletionPhase","gpuStatus"]}}}},
++    {"if":{"properties":{"kind":{"const":"cleanup"}}},"then":{"properties":{"data":{"required":["cycle","ownedBefore","released","failure","managedInventoryParity","externalOwnershipUnverified","pending","recoveryWarnings"]}}}},
++    {"if":{"properties":{"kind":{"const":"footer"}}},"then":{"properties":{"data":{"required":["completedCycles","success","canceled","error","cleanup","complete"]}}}}
++  ]
++}
+-- 
+2.47.3
+

@@ -1,0 +1,133 @@
+From c53bf61578c8786f7b977f3853fa4c9afb0f1a34 Mon Sep 17 00:00:00 2001
+From: "Coda 3 (AI)" <coda3-ai@fronglet.invalid>
+Date: Tue, 15 Dec 2026 20:25:36 +0000
+Subject: [PATCH 4/8] Expose explicit part picking and capabilities and harden
+ checkpoint fallback
+
+---
+ src/PropWorld/Projection.cs | 27 +++++++++++++++++++--------
+ src/PropWorld/Resolve.cs    | 12 ++++++++++--
+ 2 files changed, 29 insertions(+), 10 deletions(-)
+
+diff --git a/src/PropWorld/Projection.cs b/src/PropWorld/Projection.cs
+index 108ac29c6b349dbe681eb0f301358e4c5615df00..5a4df77f946169523d723e8acee15f7724c37632 100644
+--- a/src/PropWorld/Projection.cs
++++ b/src/PropWorld/Projection.cs
+@@ -16,9 +16,16 @@ public sealed record SourceIdentity(string WorldKey, string Domain, string Id);
+ public sealed record WorldStamp(string WorldKey, string Fingerprint);
+ public sealed record VisualState(float? Portions = null, int? Quantity = null,
+     int? Delivered = null, int? Required = null, float? Work = null, float? RequiredWork = null,
+-    Guid? Resident = null, ImmutableArray<Guid?> SleepingSlots = default, bool FoodStock = false);
+-public sealed record PartView(string Key, Part Geometry, Vector3 Origin, float? Depth,
+-    Vector3? VisualTop, Rect? LogicalRect, Guid? AssignedSleeper);
++    Guid? Resident = null, ImmutableArray<Guid?> SleepingSlots = default, bool FoodStock = false)
++{
++    public ImmutableArray<Guid?> SleepingSlots { get; init; } = SleepingSlots.IsDefault ? [] : SleepingSlots;
++}
++public sealed record PartIdentity(SourceIdentity Parent, string Key);
++public sealed record PartView(PartIdentity Identity, Part Geometry, Vector3 Origin, float? Depth,
++    Vector3? VisualTop, Rect? LogicalRect, Guid? AssignedSleeper)
++{
++    public float? AssignedSleeperDepth => AssignedSleeper != null && Depth is float d ? d + .1f : null;
++}
+ public sealed record Instance(SourceIdentity Identity, string Kind, string Stage, string? Incarnation,
+     Vector3 Origin, float LogicalX, float LogicalY, int? LogicalWidth, int? LogicalDepth,
+     VisualState State, Kit? Kit, string? RecipeHash, ImmutableArray<PartView> Parts, string? Fallback)
+@@ -26,6 +33,10 @@ public sealed record Instance(SourceIdentity Identity, string Kind, string Stage
+     public bool Supported => Kit != null && Fallback == null;
+     // Existing room kits are roofless, with registered partial walls/openings only.
+     public bool CompleteShell => false;
++    public bool HasRoof => false;
++    public bool HasDoor => false;
++    public bool SupportsWallFade => false;
++    public bool HasRegisteredWindowOpenings => Supported && Stage == "room";
+ }
+ public sealed record Projection(WorldStamp Stamp, ImmutableArray<Instance> Instances,
+     ImmutableArray<string> Issues, int UniqueKits);
+@@ -52,7 +63,7 @@ public sealed partial class WorldBridge
+         new(stamp.WorldKey, domain, id.ToString(CultureInfo.InvariantCulture));
+     public static ulong WoodlandSeed(SourceIdentity identity, string binding)
+     {
+-        // Length-prefixed fields; no randomized GetHashCode, positions or simulation RNG.
++        // JSON array frames each field; no randomized GetHashCode, positions or simulation RNG.
+         var digest = SHA256.HashData(Encoding.UTF8.GetBytes(Codec.Json(new[] {
+             "Fronglet.PropWorld/woodland/v1", identity.WorldKey, identity.Domain, identity.Id, binding })));
+         return Registry.Seeds[(int)(BinaryPrimitives.ReadUInt64LittleEndian(digest) % (ulong)Registry.Seeds.Length)];
+@@ -82,7 +93,7 @@ public sealed partial class WorldBridge
+         {
+             if (d.Quantity == 0) continue;
+             yield return new(Identity(stamp, "drop", d.Id), d.Kind, "drop", d.X, d.Y, null, null,
+-                new(Quantity: d.Quantity), Item(d.Kind), d.Id == Guid.Empty || d.Quantity < 0 ? "invalid_drop" : null);
++                new(Quantity: d.Quantity), Item(d.Kind), d.Id == Guid.Empty || d.Quantity < 0 || (Item(d.Kind) != null && d.Quantity > ItemCatalog.StackLimit(d.Kind)) ? "invalid_drop" : null);
+         }
+         foreach (var room in Rooms(save, stamp)) yield return room;
+     }
+@@ -103,10 +114,10 @@ public sealed partial class WorldBridge
+                 if (piece.Detail == "bed") sleeper = input.State.Resident;
+                 else if (piece.Detail.StartsWith("bed", StringComparison.Ordinal)) sleeper = input.State.SleepingSlots[piece.Index];
+             }
+-            else if (input.Stage == "room") depth = baseDepth - 1;
++            else if (input.Stage == "room") depth = part.Name == "trim" ? baseDepth + 120 + .1f : baseDepth - 1;
+             else if (input.Stage == "prop") depth = input.X + input.Y;
+             // Part.Offset is included here exactly once. Draw only these views, never the whole kit again.
+-            result.Add(new(part.Index is int i ? "slot/" + i.ToString(CultureInfo.InvariantCulture) : "part/" + part.Name,
++            result.Add(new(new(input.Identity, part.Index is int i ? "slot/" + i.ToString(CultureInfo.InvariantCulture) : "part/" + part.Name),
+                 part, origin + part.Offset, depth, piece == null ? null : origin + piece.Top, piece?.Rect, sleeper));
+         }
+         return result.ToImmutable();
+@@ -116,7 +127,7 @@ public sealed partial class WorldBridge
+         Registry.BuildingOrigin(new(input.X, input.Y)) : Registry.Local(input.X, 0, input.Y);
+     private static Instance Build(Input input, string? incarnation, Kit? kit, string? hash, string? error)
+     {
+-        var origin = Origin(input);
++        var origin = float.IsFinite(input.X) && float.IsFinite(input.Y) ? Origin(input) : Vector3.Zero;
+         return new(input.Identity, input.Kind, input.Stage, incarnation, origin, input.X, input.Y,
+             input.Width, input.Depth, input.State, kit, hash, kit == null ? [] : Views(input, kit, origin), error);
+     }
+diff --git a/src/PropWorld/Resolve.cs b/src/PropWorld/Resolve.cs
+index c5e68bf3a191e40939587cce79847df8ede8932f..18ae2e85838afa75c9499f5d4dc14afa09af6c47 100644
+--- a/src/PropWorld/Resolve.cs
++++ b/src/PropWorld/Resolve.cs
+@@ -12,6 +12,10 @@ public sealed partial class WorldBridge
+         WorldStamp? expectedPrior = null, IReadOnlyDictionary<SourceIdentity, string>? incarnations = null)
+         => ProjectInternal(save, stamp, prior, expectedPrior, incarnations, true);
+ 
++    public Reconciliation Reload(WorldSave save, WorldStamp checkpoint, PresentationManifest manifest,
++        IReadOnlyDictionary<SourceIdentity, string>? incarnations = null)
++        => Reconcile(save, checkpoint, manifest, checkpoint, incarnations);
++
+     private sealed record Resolved(Kit? Kit, string? Hash, string? Error, string? FrozenJson);
+ 
+     private string? ReadPrior(PresentationManifest manifest, WorldStamp target, WorldStamp? expected,
+@@ -28,7 +32,10 @@ public sealed partial class WorldBridge
+         {
+             if (recipe == null || string.IsNullOrEmpty(recipe.FrozenJson) || string.IsNullOrEmpty(recipe.Hash) || byHash.ContainsKey(recipe.Hash))
+                 return "manifest_recipe_reference";
+-            var restored = Codec.Restore(recipe.FrozenJson);
++            Fronglet.Props.Result<Kit> restored;
++            try { restored = Codec.Restore(recipe.FrozenJson); }
++            catch (Exception ex) when (ex is ArgumentException or InvalidOperationException or NullReferenceException or IndexOutOfRangeException or OverflowException or System.Text.Json.JsonException)
++            { return "manifest_recipe_invalid"; }
+             if (!restored.Ok || Codec.Key(restored.Value!) != recipe.Hash) return "manifest_recipe_invalid";
+             var resolved = new Resolved(restored.Value, recipe.Hash, null, recipe.FrozenJson);
+             if (!recipes.TryAdd(restored.Value!.Selection, resolved)) return "manifest_ambiguous_selection";
+@@ -91,6 +98,7 @@ public sealed partial class WorldBridge
+         var byHash = new Dictionary<string, Resolved>(StringComparer.Ordinal);
+         string? globalError = prior == null ? (expectedPrior == null ? null : "manifest_required") :
+             ReadPrior(prior, stamp, expectedPrior, oldEntries, resolved, byHash);
++        if (globalError == null && prior != null && save.Props == null) globalError = "incomplete_legacy_snapshot";
+         if (globalError != null) issues.Add(globalError);
+         var instances = ImmutableArray.CreateBuilder<Instance>();
+         var manifestEntries = ImmutableArray.CreateBuilder<ManifestEntry>();
+@@ -156,7 +164,7 @@ public sealed partial class WorldBridge
+             }
+         }
+         var result = new Projection(stamp, instances.ToImmutable(), [.. issues], instances.Where(x => x.Supported).Select(x => x.RecipeHash).Distinct().Count());
+-        PresentationManifest? manifest = emitManifest && globalError == null ? new(ManifestCodec.Schema, ManifestCodec.ContractRevision,
++        PresentationManifest? manifest = emitManifest && globalError == null && save.Props != null ? new(ManifestCodec.Schema, ManifestCodec.ContractRevision,
+             library.RevisionKey, stamp, manifestEntries.ToImmutable(), [.. manifestRecipes.Values.OrderBy(x => x.Hash, StringComparer.Ordinal)]) : null;
+         return new(result, manifest);
+     }
+-- 
+2.47.3
+

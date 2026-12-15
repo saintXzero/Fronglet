@@ -1,0 +1,36 @@
+PASS: weighted work accepted
+PASS: one outstanding per actor, weighted permit hold
+PASS: non-cooperative drain blocks release authorization
+PASS: obsolete cancellation race yields exactly two canceled results
+PASS: exclusive workload lock
+PASS: borrowed identity preserved with one owned model
+PASS: only verified owned model released
+PASS: partial preparation has durable intent and owned receipt
+PASS: partial cleanup releases proven receipt, preserves ambiguous intent
+PASS: staged opening accepted
+PASS: real rendezvous completed
+PASS: 2-actor actual scheduled reply and delivered speech
+PASS: actual scheduled conversation summary retained
+PASS: staged opening accepted
+PASS: real rendezvous completed
+PASS: synthetic nearby third participant admitted
+PASS: 3-actor actual scheduled reply and delivered speech
+PASS: actual scheduled conversation summary retained
+PASS: mock repeated moving-world runner
+PASS: stream envelope/order/footer
+PASS: completion/cancellation accounting
+PASS: drained result and state/resource parity
+PASS: actual world stepped and scheduled
+PASS: periodic actor and permit bounds
+PASS: loopback repeated moving-world runner
+PASS: stream envelope/order/footer
+PASS: completion/cancellation accounting
+PASS: drained result and state/resource parity
+PASS: actual world stepped and scheduled
+PASS: periodic actor and permit bounds
+PASS: passive provider snapshot after drain
+PASS: canceled runner returns failure
+PASS: stream envelope/order/footer
+PASS: completion/cancellation accounting
+PASS: latency overflow preserves totals and suppresses incomplete percentiles
+GAMEPLAY_SOAK_SELF_TEST_OK 35

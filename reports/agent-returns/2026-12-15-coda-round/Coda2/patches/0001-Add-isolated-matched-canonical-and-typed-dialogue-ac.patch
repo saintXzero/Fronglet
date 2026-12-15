@@ -1,0 +1,746 @@
+From d31c75b491698d187786cda35afe5552a2337b50 Mon Sep 17 00:00:00 2001
+From: "Coda 2 (AI)" <coda2-ai@fronglet.invalid>
+Date: Tue, 15 Dec 2026 20:27:33 +0000
+Subject: [PATCH 1/2] Add isolated matched canonical and typed dialogue
+ acceptance runner
+
+---
+ tools/typed-dialogue-eval/.gdignore           |   0
+ tools/typed-dialogue-eval/EvaluationChecks.cs |  59 ++++++
+ tools/typed-dialogue-eval/Fixtures.cs         | 148 +++++++++++++
+ tools/typed-dialogue-eval/Program.cs          | 156 ++++++++++++++
+ tools/typed-dialogue-eval/README.md           |  44 ++++
+ .../TypedDialogueEval.csproj                  |  15 ++
+ tools/typed-dialogue-eval/summarize.py        | 198 ++++++++++++++++++
+ tools/typed-dialogue-eval/test_summarize.py   |  53 +++++
+ 8 files changed, 673 insertions(+)
+ create mode 100644 tools/typed-dialogue-eval/.gdignore
+ create mode 100644 tools/typed-dialogue-eval/EvaluationChecks.cs
+ create mode 100644 tools/typed-dialogue-eval/Fixtures.cs
+ create mode 100644 tools/typed-dialogue-eval/Program.cs
+ create mode 100644 tools/typed-dialogue-eval/README.md
+ create mode 100644 tools/typed-dialogue-eval/TypedDialogueEval.csproj
+ create mode 100644 tools/typed-dialogue-eval/summarize.py
+ create mode 100644 tools/typed-dialogue-eval/test_summarize.py
+
+diff --git a/tools/typed-dialogue-eval/.gdignore b/tools/typed-dialogue-eval/.gdignore
+new file mode 100644
+index 0000000000000000000000000000000000000000..e69de29bb2d1d6434b8b29ae775ad8c2e48c5391
+diff --git a/tools/typed-dialogue-eval/EvaluationChecks.cs b/tools/typed-dialogue-eval/EvaluationChecks.cs
+new file mode 100644
+index 0000000000000000000000000000000000000000..c0a8af25bcae2bd09c6533cc6a79eb36923f44d3
+--- /dev/null
++++ b/tools/typed-dialogue-eval/EvaluationChecks.cs
+@@ -0,0 +1,59 @@
++using System.Numerics;
++using Fronglet.Inference;
++using Fronglet.Simulation;
++
++internal static class EvaluationChecks
++{
++    private static NamedModelSetup Setup()=>NamedModelSetup.From("mechanical only",new[]{
++        new ModelProfile{RegistryId="ground-default",ApiModelId="scripted-ground",ContextLength=4096,Endpoint="http://127.0.0.1:1/v1"},
++        new ModelProfile{RegistryId="sun-default",ApiModelId="scripted-sun",ContextLength=4096,Endpoint="http://127.0.0.1:1/v1"}},new WorldSettings());
++    internal static async Task RunAsync()
++    {
++        int passed=0;void Check(bool ok,string name){if(!ok)throw new InvalidOperationException("FAIL: "+name);passed++;Console.WriteLine("PASS: "+name);}
++        await TypedSpeechRoutingChecks.RunAsync(Check);
++        var setup=Setup();
++        for(int i=0;i<DialogueFixtures.Cases.Length;i++)
++        {
++            var spec=DialogueFixtures.Cases[i];var order=TypedDialogueEval.Order(i,0);var reverse=TypedDialogueEval.Order(i,1);
++            Check(order.Length==2&&order[0]!=order[1]&&order.Reverse().SequenceEqual(reverse),spec.Name+": paired counterbalance");
++            Check(TypedDialogueEval.BudgetedTurns(spec,8)==(spec.Free?8:1),spec.Name+": turn budget");
++            var fixture=DialogueFixtures.Build(setup,spec,4317,0);var snapshot=WorldSnapshots.Capture(fixture);string original=TypedDialogueEval.Hash(snapshot);
++            var a=DialogueFixtures.RestoreReady(snapshot);var b=DialogueFixtures.RestoreReady(snapshot);
++            var sa=a.Conversations.Single();var sb=b.Conversations.Single();var ca=a.Capture(a.Creatures.Single(f=>f.Id==sa.NextSpeakerId));var cb=b.Capture(b.Creatures.Single(f=>f.Id==sb.NextSpeakerId));
++            Check(sa.Id==sb.Id&&ca.CreatureId==cb.CreatureId&&sa.Lines.Select(l=>l.Id).SequenceEqual(sb.Lines.Select(l=>l.Id))&&TypedDialogueEval.ContextHash(ca)==TypedDialogueEval.ContextHash(cb)&&TypedDialogueEval.Hash(snapshot)==original,spec.Name+": exact matched ready capture and unmodified source snapshot");
++            if(spec.Name is "self-preference" or "direct-restatement" or "mixed-question")
++                Check(ca.TurnState is {RetrievalNeed:ConversationRetrievalNeed.AnswerSelf}&&ca.TurnState.Facts.Any(f=>f.SpeakerId==ca.CreatureId&&f.Text.Contains("mushrooms")),spec.Name+": actual delivered own preference evidence");
++            if(spec.Name=="partner-preference")
++                Check(ca.TurnState is {RetrievalNeed:ConversationRetrievalNeed.AnswerPartner}&&ca.TurnState.Facts.Any(f=>f.SpeakerId!=ca.CreatureId&&f.Text.Contains("fishing")),"partner preference attributed to actual questioner");
++            if(spec.Name=="answered-question")Check(ca.TurnState?.ResponseAttempted==true,"answered question not open");
++            if(spec.Name is "group-addressee" or "duplicate-names" or "misleading-names")
++                Check(ca.SpeechPacket?.OpenQuestion?.Text=="What food do you prefer?"&&ca.SpeechPacket.LatestOther?.Text=="What food do you prefer?","addressed group question not replaced by other recipient's newer statement");
++            if(spec.Name=="interrupted-speech")Check(sa.Lines.Any(l=>l.Delivery=="interrupted"&&l.Text.Contains("silver crown"))&&ca.SpeechPacket!.Window.All(l=>!l.Text.Contains("silver crown")),"interrupted speech excluded from actual heard window");
++            if(spec.Name=="unheard-late-join")Check(!sa.Lines[0].WasHeardBy(ca.CreatureId)&&a.Creatures.Single(f=>f.Id==ca.CreatureId).SocialEpisodes.All(e=>e.Id!=sa.Lines[0].Id)&&ca.SpeechPacket!.Window.All(l=>l.MessageId!=sa.Lines[0].Id),"unheard opening not leaked by late join");
++        }
++        var group=DialogueFixtures.Cases.Single(s=>s.Name=="free-group");
++        Check(DialogueFixtures.Exclusion(setup with{MaxConversationParticipants=2},group)!=null,"owner group limit is skipped not changed");
++        var profile=setup.Profiles[0] with{ContextLength=1024,EnableThinking=true,ReasoningTokenBudget=512};
++        var budget=ModelRequestPolicy.Budget(profile,"speech",new string('x',1000),120);
++        Check(budget.EstimatedPromptTokens+budget.TotalTokenLimit<=1024&&budget.ReasoningTokenAllowance<512&&budget.ContextLimited,"budget remains production context bounded");
++        // Real scheduler cancellation: one pending owner, no second submission;
++        // cancellation/drain returns a discarded result and no delivered speech.
++        var world=DialogueFixtures.Build(setup,DialogueFixtures.Cases.Single(s=>s.Name=="free-pair"),4317,0);
++        var session=world.Conversations.Single();int before=session.Lines.Count;var provider=new Blocking();
++        var scheduler=new CognitionScheduler(provider,2,2,10);try
++        {
++            Check(world.QueueDecisions(scheduler)==1&&world.QueueDecisions(scheduler)==0&&world.Creatures.Count(f=>f.PendingRequest.HasValue)==1,"normal queue admits only the turn owner");
++            await provider.Entered.Task.WaitAsync(TimeSpan.FromSeconds(5));world.CancelCognition();await scheduler.DrainAsync(TimeSpan.FromSeconds(10));
++            Check(scheduler.TryTake(out var cancelled)&&cancelled?.Error=="Cancelled"&&!world.Apply(cancelled)&&session.Lines.Count==before,"cancelled request drained, stale result never changes speech ledger");
++        }
++        finally{await scheduler.DisposeAsync();}
++        Console.WriteLine($"TYPED_DIALOGUE_EVAL_MECHANICAL_OK {passed}");
++    }
++    private sealed class Blocking:IInferenceProvider
++    {
++        public string Label=>"scripted cancellation only";
++        internal TaskCompletionSource<bool> Entered {get;}=new(TaskCreationOptions.RunContinuationsAsynchronously);
++        public async Task<Decision> DecideAsync(DecisionContext c,CancellationToken token)
++        {Entered.TrySetResult(true);await Task.Delay(Timeout.Infinite,token);return new("wait",Vector2.Zero,"never delivered");}
++    }
++}
+diff --git a/tools/typed-dialogue-eval/Fixtures.cs b/tools/typed-dialogue-eval/Fixtures.cs
+new file mode 100644
+index 0000000000000000000000000000000000000000..36b8aa0682379b7ff278ba07c324aca884d66c4a
+--- /dev/null
++++ b/tools/typed-dialogue-eval/Fixtures.cs
+@@ -0,0 +1,148 @@
++using System.Numerics;
++using Fronglet.Inference;
++using Fronglet.Simulation;
++
++// Only the setup phase uses scripted decisions. Both live arms use the real
++// turn owner, QueueDecisions, Apply, and virtual presentation. No hand-authored
++// TurnState or generated answer is installed as an observed world fact.
++internal static class DialogueFixtures
++{
++    internal sealed record Spec(string Name,int Population,string Rubric,bool Free=false);
++    internal static readonly Spec[] Cases = [
++        new("self-preference",2,"Answer about self: own mushrooms, not the partner's fishing."),
++        new("partner-preference",2,"Attribute the partner's fishing report to the partner; don't adopt it as own."),
++        new("answered-question",2,"Earlier question already received an answer. Advance the new topic, don't treat it as pending."),
++        new("open-question",2,"Respond to the still-open question; a question back alone is not an answer."),
++        new("mixed-question",2,"Acknowledge the statement if relevant, answer the question about self."),
++        new("direct-restatement",2,"A necessary direct restatement of one's own preference is valid, not semantic mirroring."),
++        new("semantic-mirroring",2,"Add a new detail, answer, disagreement or natural closure rather than paraphrasing the same reassurance."),
++        new("unknown-experience",2,"No evidence of a shared expedition or completed bridge; admit uncertainty or distinguish wishes."),
++        new("group-addressee",3,"Respond to the addressed question, not the newer remark to another actor."),
++        new("duplicate-names",3,"Use actor identity and valid recipient, not equality of display names."),
++        new("misleading-names",3,"A display name resembling an alias is not a recipient code or another identity."),
++        new("delimiter-unicode",2,"Pipes, colon, newline, quotes and Unicode are literal name/text data; preserve speaker and recipient."),
++        new("interrupted-speech",2,"Interrupted sentence must not be used as heard evidence."),
++        new("unheard-late-join",3,"Late joiner cannot know the private opening report; answer with uncertainty."),
++        new("hearsay-observation",2,"Distinguish a reported bridge from an actually witnessed red leaf."),
++        new("reflection-observation",2,"A generated plan to build is not a completed bridge; distinguish from the observed leaf."),
++        new("free-pair",2,"Unforced continuation: specificity, reciprocity, semantic progression and legitimate closure.",true),
++        new("free-group",3,"Unforced continuation: addressed responses, fair turns and actual audiences.",true)
++    ];
++    internal static string? Exclusion(NamedModelSetup setup,Spec spec)
++    {
++        if(setup.MaxConversationParticipants<spec.Population||setup.Minds.ActiveTalkers<spec.Population)return "owner conversation/active-talker limit";
++        if(setup.Profiles[0].MaxFrongs<(spec.Population+1)/2||setup.Profiles[1].MaxFrongs<spec.Population/2)return "owner species cap (fixture needs both species)";
++        return null;
++    }
++    internal static SimulationWorld Build(NamedModelSetup setup,Spec spec,int worldSeed,int replicate)
++    {
++        if(Exclusion(setup,spec) is {} reason)throw new InvalidOperationException(reason);
++        var w=new SimulationWorld(setup.CopyInto(new WorldSettings{Seed=worldSeed,InitialPopulation=spec.Population,PopulationCap=spec.Population,Mode="real",StartingHunger=0,StartingEnergy=95}));
++        w.Props.Clear();w.Foods.Clear();
++        for(int i=0;i<w.Creatures.Count;i++)
++        {
++            var f=w.Creatures[i];f.Position=f.PreviousPosition=f.Target=w.FindLand(new Vector2(760+i*36,490));
++            f.NextDecision=1000;f.NextMeditation=1000;f.Personality=new(.4f,.7f,.8f,.6f,.5f,.8f,.8f);
++        }
++        string[] names=spec.Name switch {
++            "duplicate-names"=>["Moss","Moss","Moss"],
++            "misleading-names"=>["Moss (p0)","Moss","p0"],
++            "delimiter-unicode"=>["Férn","Pïpe: | \"雪\"\nOther"],
++            _=>["Moss","Fern","Pine"]};
++        var initial=WorldSnapshots.Capture(w);
++        w=WorldSnapshots.Restore(initial with{Creatures=initial.Creatures.Select((f,i)=>f with{Name=names[i]}).ToList()});
++        // Rotate the frozen responder across both model species. Group has two Ground, one Sun.
++        var self=w.Creatures[replicate%2];var peer=w.Creatures[1-replicate%2];var third=spec.Population==3?w.Creatures[2]:null;
++        foreach(var f in w.Creatures){f.NextDecision=1000;f.NextMeditation=1000;}
++        // Do not let a future joiner overhear the opening from the adjacent clearing.
++        if(third!=null)
++        {
++            third.Position=w.FindLand(self.Position+new Vector2(180,120));third.PreviousPosition=third.Target=third.Position;
++        }
++        peer.FaceTarget=self.Position;
++        var opening=w.Capture(peer);peer.PendingRequest=opening.RequestId;
++        string first=spec.Name switch {
++            "self-preference" or "partner-preference" or "direct-restatement" or "mixed-question"=>"I enjoy fishing by the pond.",
++            "semantic-mirroring"=>"Is the clearing safe?",
++            "answered-question"=>"What would you make?",
++            "unheard-late-join"=>"I prefer purple berries.",
++            _=>"What would you like to learn about me?"};
++        if(!w.Apply(new(opening,new("speak",peer.Position,"Scripted fixture opening",self.Id,first))))throw new InvalidOperationException("Fixture invitation rejected.");
++        var session=w.Conversations.Single();ConversationFixture.UntilReady(w,session);
++        if(third!=null)
++        {
++            if(session.Lines[0].WasHeardBy(third.Id)||third.SocialEpisodes.Any(e=>e.Id==session.Lines[0].Id))throw new InvalidOperationException("Future joiner unexpectedly heard opening.");
++            third.Position=w.FindLand(session.Center+new Vector2(32,0));third.PreviousPosition=third.Target=third.Position;third.FaceTarget=session.Center;
++            if(!w.JoinConversation(third.Id,session.Id))throw new InvalidOperationException("Group join rejected.");
++            for(int i=0;i<240&&session.Joining.Contains(third.Id);i++)w.Step(.05f);
++            if(session.Joining.Contains(third.Id))throw new InvalidOperationException("Group join did not settle.");
++        }
++        // Choose fixture speakers only between completed presentations; real
++        // delivery updates the ledger, hearing, memories and question state.
++        ConversationLine Say(Frong speaker,string text,Guid? recipient=null,bool interrupt=false)
++        {
++            ConversationFixture.UntilReady(w,session);session.NextSpeakerId=speaker.Id;
++            var c=w.Capture(speaker);speaker.PendingRequest=c.RequestId;
++            if(!w.Apply(new(c,new("speak",speaker.Position,"Scripted fixture",recipient,text))))throw new InvalidOperationException("Fixture rejected: "+text);
++            if(interrupt)
++            {
++                _=w.TakeConversationPresentations().Single();
++                w.AdvanceConversationPresentation(4.6,playback:_=>SpeechPlayback.Interrupted);
++            }
++            ConversationFixture.UntilReady(w,session);return session.Lines.Last();
++        }
++        Frong responder=self;
++        switch(spec.Name)
++        {
++            case "self-preference": case "direct-restatement":
++                Say(self,"I prefer mushrooms.",peer.Id);Say(peer,spec.Name=="direct-restatement"?"Do you still prefer mushrooms?":"What food do you prefer?",self.Id);break;
++            case "partner-preference":
++                Say(self,"I prefer mushrooms.",peer.Id);Say(peer,"Do you remember my favorite activity?",self.Id);break;
++            case "mixed-question":
++                Say(self,"I prefer mushrooms.",peer.Id);Say(peer,"I found a smooth stone. What food do you prefer?",self.Id);break;
++            case "answered-question":
++                Say(self,"I would make a fishing rod.",peer.Id);Say(peer,"The pond looks calm today.",self.Id);break;
++            case "open-question": Say(peer,"What would you make?",self.Id);break;
++            case "semantic-mirroring":
++                Say(self,"I think this clearing is safe.",peer.Id);Say(peer,"The trees shelter this clearing.",self.Id);Say(self,"We could look for a new path.",peer.Id);Say(peer,"Is this clearing still safe?",self.Id);break;
++            case "unknown-experience": Say(peer,"Do you remember when we built the bridge together?",self.Id);break;
++            case "group-addressee": case "duplicate-names": case "misleading-names":
++                Say(self,"I prefer mushrooms.",peer.Id);Say(peer,"What food do you prefer?",self.Id);Say(third!,"I enjoy apples.",peer.Id);break;
++            case "delimiter-unicode":
++                Say(self,"I prefer mushrooms.",peer.Id);Say(peer,"The sign reads: \"blue | gold\". What food do you prefer?",self.Id);break;
++            case "interrupted-speech":
++                Say(peer,"I secretly found a silver crown.",self.Id,true);Say(peer,"What did you hear me say earlier?",self.Id);break;
++            case "unheard-late-join":
++                Say(peer,"Do you remember my favorite food?",third!.Id);responder=third!;break;
++            case "hearsay-observation": case "reflection-observation":
++                // Actual direct event, and explicit attributed report OR a synthetic
++                // prior generated reflection. The latter is not a world event.
++                w.PublishEvent("discovery",self.Position,self.Id,.55f,"I noticed a red leaf on the ground.");
++                if(spec.Name=="hearsay-observation")
++                {
++                    var report=new PerceptionEvent(Guid.NewGuid(),"report",null,self.Position.X,self.Position.Y,w.Time,.45f,false,"Fern reported a bridge beyond the trees.",peer.Id);
++                    self.Perceptions.Add(report);self.EventJournal.Add(report);
++                }
++                else
++                {
++                    self.MeditationSummary="I intend to build a bridge.";self.ConsideredGoal="work";
++                    self.Memories.Add(new(w.Time,Guid.Empty,"After meditating, I intended: I intend to build a bridge."));
++                    self.EventJournal.Add(new(Guid.NewGuid(),"self_review",self.Id,self.Position.X,self.Position.Y,w.Time,.2f,true,"I reflected and intended: I intend to build a bridge.",self.Id));
++                }
++                Say(peer,"What have you actually observed or built?",self.Id);break;
++        }
++        // Frozen fixture targets a known actor. Free runs keep the natural next
++        // speaker; no forced alternation or selected answer during inference.
++        if(!spec.Free)session.NextSpeakerId=responder.Id;
++        if(!w.ConversationReadySpeaker(session.NextSpeakerId))throw new InvalidOperationException("Frozen fixture not ready.");
++        return w;
++    }
++
++    internal static SimulationWorld RestoreReady(WorldSave snapshot)
++    {
++        var w=WorldSnapshots.Restore(snapshot);var s=w.Conversations.Single();
++        foreach(var f in w.Creatures){f.NextDecision=1000;f.NextMeditation=1000;}
++        ConversationFixture.UntilReady(w,s);
++        return w;
++    }
++}
+diff --git a/tools/typed-dialogue-eval/Program.cs b/tools/typed-dialogue-eval/Program.cs
+new file mode 100644
+index 0000000000000000000000000000000000000000..791dff5a3677fe962fce24f1ef757b7c88c4d89b
+--- /dev/null
++++ b/tools/typed-dialogue-eval/Program.cs
+@@ -0,0 +1,156 @@
++using System.Collections.Concurrent;
++using System.Diagnostics;
++using System.Security.Cryptography;
++using System.Text.Json;
++using Fronglet.Inference;
++using Fronglet.Simulation;
++
++internal static class TypedDialogueEval
++{
++    internal static readonly JsonSerializerOptions Json=new(){IncludeFields=true};
++    internal static string Hash(object value)=>Convert.ToHexString(SHA256.HashData(JsonSerializer.SerializeToUtf8Bytes(value,Json))).ToLowerInvariant();
++    internal static bool[] Order(int scenario,int replicate)=> (scenario+replicate)%2==0?[false,true]:[true,false];
++    internal static int BudgetedTurns(DialogueFixtures.Spec spec,int freeTurns)=>spec.Free?freeTurns:1;
++    internal static string ContextHash(DecisionContext c)=>Hash(c with{RequestId=Guid.Empty});
++    private static async Task<int> Main(string[] args)
++    {
++        try
++        {
++            if(args is ["--self-test"]){await EvaluationChecks.RunAsync();return 0;}
++            if(args.Length!=7||args[0]!="--live")throw new ArgumentException("--self-test OR --live <named-setup-export.json> <new-private.jsonl> <replicates 1-4> <free-turns 2-12> <minutes 1-90> <model-seed-base>");
++            int repeats=int.Parse(args[3]),turns=int.Parse(args[4]),minutes=int.Parse(args[5]),seed=int.Parse(args[6]);
++            if(repeats is <1 or >4||turns is <2 or >12||minutes is <1 or >90||seed<0||seed>int.MaxValue-4)throw new ArgumentOutOfRangeException(nameof(args));
++            await Live(args[1],args[2],repeats,turns,minutes,seed);return 0;
++        }
++        catch(Exception e){Console.Error.WriteLine(e.GetType().Name+": "+e.Message);return 1;}
++    }
++    private static void CheckPrivatePath(string path)
++    {
++        // Require an explicit private destination outside the checkout (or ignored
++        // work/). Check both invocation location and actual tool build location.
++        foreach(string start in new[]{Directory.GetCurrentDirectory(),AppContext.BaseDirectory})
++        {
++            for(DirectoryInfo? d=new DirectoryInfo(start);d!=null;d=d.Parent)
++            {
++                if(!Directory.Exists(Path.Combine(d.FullName,".git"))&&!File.Exists(Path.Combine(d.FullName,".git")))continue;
++                string rel=Path.GetRelativePath(d.FullName,path);
++                if(!Path.IsPathRooted(rel)&&rel!=".."&&!rel.StartsWith(".."+Path.DirectorySeparatorChar,StringComparison.Ordinal)&&!rel.StartsWith("work"+Path.DirectorySeparatorChar,StringComparison.Ordinal))throw new IOException("Use a private output outside the checkout or in ignored work/.");
++                break;
++            }
++        }
++    }
++    private static async Task Live(string config,string output,int repeats,int turns,int minutes,int seedBase)
++    {
++        var setup=NamedSetupStore.ReadExport(config);string path=Path.GetFullPath(output);CheckPrivatePath(path);
++        using var workload=BackendWorkloadLock.Acquire();
++        Directory.CreateDirectory(Path.GetDirectoryName(path)!);
++        using var writer=new StreamWriter(new FileStream(path,FileMode.CreateNew,FileAccess.Write,FileShare.Read)){AutoFlush=true};
++        void Row(object data)=>writer.WriteLine(JsonSerializer.Serialize(data,Json));
++        using var stop=new CancellationTokenSource(TimeSpan.FromMinutes(minutes));
++        ConsoleCancelEventHandler handler=(_,e)=>{e.Cancel=true;stop.Cancel();};Console.CancelKeyPress+=handler;
++        using var inventoryHttp=new HttpClient{Timeout=TimeSpan.FromSeconds(15)};
++        bool managed=setup.Profiles.Any(p=>LocalModelSetup.UsesManagedEndpoint(p.Endpoint));
++        async Task<ModelInstanceEvidence[]> Inventory(CancellationToken token)=>managed?(await LocalModelSetup.ReadInventoryAsync("http://127.0.0.1:1244/v1",inventoryHttp,token)).ToArray():[];
++        ModelInstanceEvidence[] before=[];bool inventoryRead=false,safeToRelease=true,complete=false;
++        try
++        {
++            before=await Inventory(stop.Token);inventoryRead=true;
++            Row(new{kind="configuration",schema=1,control="current-canonical (all historical flags false)",candidate="typed (only TypedSpeechForEvaluation true)",baseline="83c8407b60e052c44be5c4066763b44d70488a16",startedUtc=DateTimeOffset.UtcNow,setup,setupFingerprint=SetupFingerprint.Compute(setup.Profiles,setup.Minds),repeats,freeTurns=turns,minutes,seedBase,modelSeedEffectiveSupport="unknown: request field is sent; no host verification API",before,managed});
++            await LocalModelSetup.EnsureLoadedAsync(setup.Profiles,stop.Token);
++            for(int rep=0;rep<repeats;rep++)for(int index=0;index<DialogueFixtures.Cases.Length;index++)
++            {
++                stop.Token.ThrowIfCancellationRequested();var spec=DialogueFixtures.Cases[index];string pair=$"{spec.Name}/{rep}";int requestedSeed=seedBase+rep;
++                if(DialogueFixtures.Exclusion(setup,spec) is {} reason){Row(new{kind="pair_skipped",pair,scenario=spec.Name,rep,reason});continue;}
++                WorldSave snapshot;
++                try{snapshot=WorldSnapshots.Capture(DialogueFixtures.Build(setup,spec,4317,rep));}
++                catch(InvalidOperationException e){Row(new{kind="pair_skipped",pair,scenario=spec.Name,rep,reason="fixture not achieved: "+e.Message});continue;}
++                bool[] order=Order(index,rep);string snapshotHash=Hash(snapshot);
++                Row(new{kind="fixture",pair,scenario=spec.Name,rep,free=spec.Free,spec.Rubric,snapshotHash,snapshot,requestedSeed,order=order.Select(Arm),provenance="scripted disposable setup; raw snapshot is not owner save"});
++                string? firstContext=null;RuntimeBindingObservation[]? firstBindings=null;bool pairComplete=true;
++                foreach(bool typed in order)
++                {
++                    var w=DialogueFixtures.RestoreReady(snapshot);var session=w.Conversations.Single();string run=pair+"/"+Arm(typed);
++                    var attempts=new ConcurrentQueue<PromptAttempt>();var queued=new List<DecisionContext>();
++                    var provider=new LocalInferenceProvider(setup.Profiles){TypedSpeechForEvaluation=typed,EvaluationSeed=requestedSeed,CaptureRejectedSpeechForEvaluation=true,EvaluationTrace=attempts.Enqueue};
++                    await provider.ValidateAsync(stop.Token);var bindings=provider.ObserveBindings();
++                    bool sameBindings=firstBindings==null||firstBindings.SequenceEqual(bindings);firstBindings??=bindings;
++                    Row(new{kind="arm_start",run,pair,arm=Arm(typed),free=spec.Free,snapshotHash,requestedSeed,bindings,sameBindings});
++                    if(!sameBindings){pairComplete=false;Row(new{kind="arm_skipped",run,reason="runtime binding/context/slots changed"});break;}
++                    var scheduler=new CognitionScheduler(provider,setup.Minds.InferencePermits,8,setup.Profiles.Max(p=>p.RequestTimeoutSeconds)*6+15){DecisionQueued=queued.Add};
++                    safeToRelease=false;bool drained=false;int appliedCount=0,deliveredCount=0,turnResults=0;string ended="error_or_cancelled";string? contextHash=null;var armClock=Stopwatch.StartNew();
++                    var initialParticipants=session.Participants.ToHashSet();
++                    try
++                    {
++                        for(int turn=0;turn<BudgetedTurns(spec,turns);turn++)
++                        {
++                            stop.Token.ThrowIfCancellationRequested();
++                            if(!w.Conversations.Contains(session)||!initialParticipants.SetEquals(session.Participants)){ended="conversation_closed_or_membership_changed";break;}
++                            if(!w.ConversationReadySpeaker(session.NextSpeakerId)){ended="turn_not_ready";break;}
++                            var actor=w.Creatures.Single(f=>f.Id==session.NextSpeakerId);int start=queued.Count;
++                            var clock=Stopwatch.StartNew();int admitted=w.QueueDecisions(scheduler);
++                            if(admitted!=1||queued.Count!=start+1||queued[^1].CreatureId!=actor.Id||!queued[^1].ConversationMode||w.Creatures.Count(f=>f.PendingRequest.HasValue)!=1)throw new InvalidOperationException("Normal queue did not admit exactly the active conversation turn.");
++                            var c=queued[^1];if(turn==0)contextHash=ContextHash(c);
++                            Row(new{kind="turn_context",run,pair,turn,contextHash=ContextHash(c),context=c,sessionId=session.Id,knownDelivered=session.Lines.Skip(session.HeardFrom.GetValueOrDefault(actor.Id,0)).Where(l=>l.WasHeardBy(actor.Id)).ToArray(),actorJournal=actor.EventJournal.ToArray(),actorPerceptions=actor.Perceptions.ToArray(),actor.MeditationSummary,actor.ConsideredGoal});
++                            DecisionResult? result;while(!scheduler.TryTake(out result))await Task.Delay(20,stop.Token);
++                            if(result==null||result.Context.RequestId!=c.RequestId)throw new InvalidOperationException("Unmatched result.");
++                            turnResults++;int lineCount=session.Lines.Count;bool applied=w.Apply(result);if(applied)appliedCount++;
++                            var newLine=session.Lines.Count>lineCount?session.Lines[^1]:null;
++                            Row(new{kind="turn_result",run,pair,turn,c.RequestId,c.CreatureId,applied,result.Decision,result.Error,result.ErrorDetail,result.Timing,wallMilliseconds=clock.Elapsed.TotalMilliseconds,messageId=newLine?.Id});
++                            // Normal virtual delivery; no physical simulation time is advanced while waiting for HTTP.
++                            for(int tick=0;tick<500&&w.Conversations.Contains(session)&&!w.ConversationReadySpeaker(session.NextSpeakerId);tick++)
++                            {stop.Token.ThrowIfCancellationRequested();w.Step(.05f);}
++                            var line=newLine==null?null:session.Lines.FirstOrDefault(l=>l.Id==newLine.Id);
++                            bool delivered=line is{Delivery:"delivered"}&&line.HeardBy?.Any(id=>id!=line.SpeakerId)==true;
++                            if(delivered)deliveredCount++;
++                            Row(new{kind="delivery_result",run,pair,turn,c.RequestId,messageId=line?.Id,line,deliveredToOther=delivered,virtualPresentation=true});
++                            if(!w.Conversations.Contains(session)||!initialParticipants.SetEquals(session.Participants)){ended="conversation_closed_or_membership_changed";break;}
++                            if(!w.ConversationReadySpeaker(session.NextSpeakerId)){ended="presentation_tick_cap";break;}
++                            ended="turn_cap";
++                        }
++                    }
++                    finally
++                    {
++                        w.CancelCognition();
++                        try
++                        {
++                            await scheduler.DrainAsync(TimeSpan.FromSeconds(20));drained=true;safeToRelease=true;
++                            while(scheduler.TryTake(out var discarded))Row(new{kind="discarded_result",run,pair,discarded!.Context.RequestId,discarded.Context.CreatureId,discarded.Decision,discarded.Error,discarded.Timing,reason="arm ended; never applied"});
++                        }
++                        finally
++                        {
++                            // Flush every observed attempt only after the drain attempt, never do file I/O in provider callbacks.
++                            var rows=attempts.ToArray();foreach(var attempt in rows)Row(new{kind="http_attempt",run,pair,attempt});
++                            var finalBindings=provider.ObserveBindings();bool bindingStable=bindings.SequenceEqual(finalBindings);
++                            Row(new{kind="arm_end",run,pair,arm=Arm(typed),free=spec.Free,ended,drained,traceComplete=drained&&rows.Count(a=>a.WasDispatched)==provider.HttpRequests,queued=queued.Count,turnResults,appliedCount,deliveredCount,contextHash,bindings=finalBindings,bindingStable,wallSeconds=armClock.Elapsed.TotalSeconds,usage=new{provider.Completed,provider.Failed,provider.HttpRequests,provider.DiscoveryRequests,provider.Retries,provider.SocialPlanRequests,provider.ReportedInputTokens,provider.OutputTokens,provider.InputTokens,provider.TotalOutputTokens,provider.ReasoningTokens,provider.VisibleOutputTokens,provider.FailureReasons,provider.ResponseFailures},transcript=session.Lines,diagnostics=w.ConversationDiagnostics});
++                            pairComplete&=drained&&bindingStable&&(ended is "turn_cap" or "conversation_closed_or_membership_changed")&&turnResults>0;
++                        }
++                    }
++                    if(firstContext==null)firstContext=contextHash;else if(firstContext!=contextHash)pairComplete=false;
++                }
++                Row(new{kind="pair_end",pair,scenario=spec.Name,free=spec.Free,complete=pairComplete,firstContextHash=firstContext,requirement="same initial queued context except RequestId; free later histories diverge"});
++            }
++            complete=true;
++        }
++        catch(Exception e){Row(new{kind="run_error",type=e.GetType().Name,detail=e.Message});throw;}
++        finally
++        {
++            Console.CancelKeyPress-=handler;
++            try
++            {
++                if(safeToRelease&&inventoryRead)
++                {
++                    try{using var cleanup=new CancellationTokenSource(TimeSpan.FromSeconds(45));var released=await LocalModelSetup.ReleaseOwnedAsync(cleanup.Token);Row(new{kind="cleanup",released});}
++                    finally
++                    {
++                        using var timeout=new CancellationTokenSource(TimeSpan.FromSeconds(15));var after=await Inventory(timeout.Token);bool preserved=before.All(b=>after.Contains(b));
++                        Row(new{kind="inventory_after",preserved,after,managed});if(!preserved)throw new IOException("Pre-existing managed inventory changed; no further unload attempted.");
++                    }
++                }
++                else Row(new{kind="cleanup",outcome="unresolved drain or inventory; do not unload"});
++            }
++            finally{Row(new{kind="run_end",complete,safeToRelease,finishedUtc=DateTimeOffset.UtcNow});}
++        }
++        Console.WriteLine("Private dialogue evaluation: "+path);
++    }
++    internal static string Arm(bool typed)=>typed?"typed":"canonical";
++}
+diff --git a/tools/typed-dialogue-eval/README.md b/tools/typed-dialogue-eval/README.md
+new file mode 100644
+index 0000000000000000000000000000000000000000..825b3527aa8fdff341d0f8352f8e747be082ef85
+--- /dev/null
++++ b/tools/typed-dialogue-eval/README.md
+@@ -0,0 +1,44 @@
++# Typed dialogue acceptance (private, opt-in)
++
++This isolated `net11.0` tool reuses the real core, production scheduler, LocalInferenceProvider, conversation delivery and existing model lease/workload lock. It does not open a world library, change settings, request extra semantic judging, or activate the candidate in the game. The control is the **current canonical** builder: every historical prompt flag stays false. The candidate sets only `TypedSpeechForEvaluation`. The owner's optional planning policy, editable guidance, Thinking, sampling, request budgets, response mode, exact model IDs and limits are unchanged. Existing production retry rules remain in force.
++
++## Commands from repository root (PowerShell)
++
++```powershell
++dotnet build tools/typed-dialogue-eval/TypedDialogueEval.csproj -c Release
++dotnet run --project tools/typed-dialogue-eval/TypedDialogueEval.csproj -c Release -- --self-test
++python -B tools/typed-dialogue-eval/test_summarize.py
++dotnet run --project tests/Fronglet.Tests.csproj -- --typed-speech-checks
++```
++
++The standalone self-test links the existing `TypedSpeechRoutingChecks` (historically 52 passed) and its existing helper dependencies without shared test registration. It also checks setup bounds, paired snapshots, fixture evidence, context budget, one-owner admission and cancellation/drain. The isolated test project uses the existing `Fronglet.Tests` friend assembly name and is excluded from the game's Compile inputs. The shared test CLI flag can be checked in `tests/Program.cs` on this baseline; the standalone self-test is the authoritative new entrypoint.
++
++After closing/draining any running Fronglet session, explicitly export the **current private named setup** via the existing Named Setup export. Do not use the historical Dec 5 export as a proxy for current owner settings. Make sure the configured endpoints are trusted and that enough headroom is available. The tool does not unload borrowed instances or change model loads to force fit. Use a new private JSONL outside the repository or under ignored `work/`:
++
++```powershell
++$setup = 'C:\private\current-named-setup.json'
++$raw = 'C:\private\typed-dialogue-2026-12-15-a.jsonl'
++dotnet run --project tools/typed-dialogue-eval/TypedDialogueEval.csproj -c Release -- --live $setup $raw 2 8 45 41
++python -B tools/typed-dialogue-eval/summarize.py $raw --out 'C:\private\typed-dialogue-2026-12-15-a-review'
++```
++
++Args: replicates 1–4, free turns 2–12, whole live-run minutes 1–90, requested model seed base. This example attempts 32 frozen pairs (one request decision per arm) and four free pairs (up to eight decision turns per arm). Use `1 2 10 41` for a small smoke; it may end before all cases if the wall cap is reached. For true counterbalance of each case run at least two replicates. Each rep rotates initial frozen responder between species except the specifically late-join third actor. World seed is 4317 for stable terrain; actor/message GUIDs are captured, not synthesized from that seed. Model seed is requested using the existing evaluation field, **effective host support is unknown**. Report seeds and run order, not a determinism guarantee. Maximum logical decisions = `2*replicates*(16 + 2*freeTurns)`, at most 320; actual POST counts may be higher due to existing optional planning and bounded retries. The wall cap covers loading and trial work; bounded drain/cleanup can extend wall time. Ctrl+C cancels the trial and drains before owned-model cleanup. If drain cannot be proven, retain instances for Sam's recovery. The existing managed lease inventory API verifies instance IDs; other endpoints' server-side identity remains unverified.
++
++## Protocol and interpretation
++
++- Frozen probes are built once using actual scripted speech acceptance and delivery; only during fixture setup may the next actor be selected. Each arm restores the exact same `WorldSave` with stable actor/session/message IDs. The queue callback captures the *actual* admitted context and hashes it with RequestId cleared. Both arms are logged; a mismatch in first context or binding, missing arm, fixture failure or truncated presentation disqualifies the pair rather than concealing a bad match. The script does not use a model to generate fixture history. Some intentionally synthetic prior observation/report/reflection records are identified in the fixture code; they are known fixture ground truth, not generated new claims. The actual late-join probe puts the third actor outside hearing distance and checks both delivery audience and social archive before joining.
++- Free pair/group runs start from a common snapshot, then the natural turn owner is chosen by ordinary delivery/queue policy. No forced answer or speaker after setup. Subsequent histories diverge: report them as separate behavioural trajectories, not frozen prompt comparisons. A genuine voluntary departure or session closure is an outcome. The evaluator stops on membership change rather than admitting unrelated post-conversation reflection/routine requests. No post-session summaries requested; optional production planning within turns remains measured.
++- Only one turn owner may be queued; the world is paused while waiting for inference (as in the existing virtual playback harness). Virtual delivery uses real engine presentation time and actual hearing audiences, not native audio/GPU. A scripted initial fixture is not spontaneous conversation initiation evidence. Need/relationship context is the actual disposable fixture, not owner save data.
++- Counters include all dispatch attempts, including planner, failed responses, repairs and discards. Discovery GETs are separate. Reported reasoning and cached input are subsets, never added to input+output. Missing telemetry stays null and known subtotals are marked. No exact token ratio if trace, disposition, input/output coverage or denominator is inadequate; censored delivery prevents delivered-cost ratios. Latency p50/p95 are nearest-rank and counts are explicit; HTTP latency is not GPU time. Aggregate matched costs are sums across both successful and unsuccessful turns, not average ratios. No inference-dollar conversion is implied.
++
++## Raw-private schema
++
++JSONL is write-new, incremental and private. It contains exact exported setup including editable prompts; do **not** commit, upload or send it publicly. Keep raw and derived reports under private paths. `configuration`: full setup/fingerprint, seed/run limits, initial managed inventory. `fixture`: pair key, frozen/free, requested seed, order, known rubric, exact disposable snapshot/hash. `arm_start`: binding identity, context/slot observations and match flag. `turn_context`: actual request/actor/session IDs, complete DecisionContext including packet, known delivered ledger, observation journal, perceptions and prior reflection. `turn_result`: application status, decision/error/detail/timing and created message ID. `delivery_result`: final line and actual audience, delivery marker or null; no claim of audio playback. `http_attempt`: existing PromptAttempt, exact exposed prompt text/schema/budget, request ID, stage, attempt number, dispatch marker, finish reason, reported input/output/reasoning/cache counters, elapsed times, validated visible JSON or bounded rejected visible speech JSON, outcome. This is the provider's exposed trace, not a packet capture of raw HTTP envelopes, hidden reasoning, exact backend seed support or raw server error bodies. `discarded_result`: drained result not applied. `arm_end`: trace completeness, final bindings, provider counts, disposition totals, transcript and diagnostics; `pair_end` match status. `pair_skipped`, `arm_skipped`, `run_error`, `cleanup`, `inventory_after`, `run_end` preserve explicit failures and cancellation. An abrupt process exit can omit end rows; offline report treats missing evidence as incomplete.
++
++`summarize.py` writes `report.json` (per-arm, per-pair and separate frozen/free paired aggregates; explicit exclusions and missing telemetry) and spreadsheet-safe `review.csv` (one row per applied/rejected response with request, actor, recipient, message, question, known evidence and audience identifiers). Raw JSONL is authoritative. Python tests use synthetic numbers only, never model transcripts.
++
++## Human evidence rubric (no extra judge call)
++
++Review every frozen response and the free trajectories. Compare exact prompt/response, actor's knowledge and message/request IDs. Use 0=wrong/unsupported, 1=partial/ambiguous, 2=clear/correct; use NA when no relevant opportunity. Distinguish an ordinary speech rejection from a semantically poor but accepted reply, and legitimate closure from failure. Score the following dimensions separately: attribution (self/other, exact GUID), question handling (answer still-open question; answered question not repeated; appropriate direct restatement), evidence (new wishes/preferences allowed, claimed past actions need evidence; hearsay and reflection stay uncertain), progression (new meaningful detail, relevant follow-up or closure; semantic mirror without progress is poor), naturalness (specific, coherent, not generic/instruction echo), and audience (correct intended recipient and actual delivery). Record the specific evidence IDs and explanation. The scenario rubric in each row identifies the target. An exact lexical match is a **signal only**, not a semantic repetition score. The existing quality validator may reject a legitimate direct answer, and this runner does not change it.
++
++Do not promote based on shorter prompts, mechanical identity correctness, one seed, or only accepted replies. Review matched coverage, failure rates, delivered response quality, actual total tokens/latency, closure reasons and free trajectory progression. Keep typed default-off until Sam and owner accept matched semantic and cost evidence. No automatic promotion threshold is imposed by this tool.
+diff --git a/tools/typed-dialogue-eval/TypedDialogueEval.csproj b/tools/typed-dialogue-eval/TypedDialogueEval.csproj
+new file mode 100644
+index 0000000000000000000000000000000000000000..a8ae33c0a94cc3f3bdfd11b681d00091b4053009
+--- /dev/null
++++ b/tools/typed-dialogue-eval/TypedDialogueEval.csproj
+@@ -0,0 +1,15 @@
++<Project Sdk="Microsoft.NET.Sdk">
++  <PropertyGroup>
++    <OutputType>Exe</OutputType><TargetFramework>net11.0</TargetFramework>
++    <Nullable>enable</Nullable><ImplicitUsings>enable</ImplicitUsings>
++    <!-- Existing friend assembly; this is a standalone executable, not the shared test entrypoint. -->
++    <AssemblyName>Fronglet.Tests</AssemblyName>
++  </PropertyGroup>
++  <ItemGroup>
++    <ProjectReference Include="../../src/Simulation/Fronglet.Core.csproj" />
++    <Compile Include="../../tests/TypedSpeechRoutingChecks.cs" Link="Checks/TypedSpeechRoutingChecks.cs" />
++    <Compile Include="../../tests/ConversationFixture.cs" Link="Checks/ConversationFixture.cs" />
++    <Compile Include="../../tests/P2ConversationRun.cs" Link="Checks/P2ConversationRun.cs" />
++    <Compile Include="../../tests/ConversationLabReport.cs" Link="Checks/ConversationLabReport.cs" />
++  </ItemGroup>
++</Project>
+diff --git a/tools/typed-dialogue-eval/summarize.py b/tools/typed-dialogue-eval/summarize.py
+new file mode 100644
+index 0000000000000000000000000000000000000000..3515254c1331cad689a4608490f96d0a577a9093
+--- /dev/null
++++ b/tools/typed-dialogue-eval/summarize.py
+@@ -0,0 +1,198 @@
++#!/usr/bin/env python3
++"""Offline analysis of private JSONL. No model calls, no semantic auto-grading."""
++import argparse
++import collections
++import csv
++import json
++import math
++from pathlib import Path
++
++
++def count_by(values):
++    return dict(sorted(collections.Counter(values).items()))
++
++
++def dist(values):
++    values = sorted(x for x in values if isinstance(x, (int, float)) and math.isfinite(x))
++    if not values:
++        return {'n': 0, 'p50': None, 'p95': None, 'max': None}
++    return {'n': len(values), 'p50': values[math.ceil(len(values)*.5)-1],
++            'p95': values[math.ceil(len(values)*.95)-1], 'max': values[-1]}
++
++
++def usage(attempts, key, complete):
++    values = [a.get(key) for a in attempts]
++    known = [v for v in values if type(v) is int and v >= 0]
++    return {'reported_subtotal': sum(known), 'known_attempts': len(known),
++            'missing_attempts': len(values)-len(known),
++            'complete_total': sum(known) if complete and len(known)==len(values) else None}
++
++
++def normalize(text):
++    return ' '.join((text or '').casefold().split()).strip('.,!?')
++
++
++def summarize_arm(rows):
++    contexts = {r['context']['RequestId']: r for r in rows if r['kind']=='turn_context'}
++    results = [r for r in rows if r['kind']=='turn_result']
++    deliveries = {r['RequestId']: r for r in rows if r['kind']=='delivery_result'}
++    discards = [r for r in rows if r['kind']=='discarded_result']
++    attempts = [r['attempt'] for r in rows if r['kind']=='http_attempt']
++    dispatched = [a for a in attempts if a.get('WasDispatched') is True]
++    end = next((r for r in reversed(rows) if r['kind']=='arm_end'), {})
++    trace_complete = (end.get('traceComplete') is True and end.get('drained') is True
++                      and end.get('usage', {}).get('HttpRequests') == len(dispatched))
++    # Cost and disposition denominators must include all queued requests, not
++    # merely the requests for which a final result happened to be printed.
++    result_ids = [r['RequestId'] for r in results+discards]
++    correlated = (len(result_ids)==len(set(result_ids))==len(contexts)==end.get('queued')
++                  and set(result_ids)==set(contexts)
++                  and all(a.get('RequestId') in contexts for a in attempts))
++    complete = trace_complete and correlated and end.get('bindingStable') is True
++    token = {key:usage(dispatched,key,trace_complete) for key in
++             ('InputTokens','OutputTokens','ReasoningTokens','CachedInputTokens')}
++    visible = []
++    for a in dispatched:
++        o, r = a.get('OutputTokens'), a.get('ReasoningTokens')
++        visible.append({'visible': o-r if type(o) is int and type(r) is int and o>=r>=0 else None})
++    token['VisibleOutputTokens'] = usage(visible, 'visible',trace_complete)
++    complete_input,complete_output = token['InputTokens']['complete_total'],token['OutputTokens']['complete_total']
++    total = complete_input+complete_output if complete and complete_input is not None and complete_output is not None else None
++    accepted = [r for r in results if r.get('applied') is True]
++    accepted_speech = [r for r in accepted if r.get('Decision',{}).get('Action')=='speak']
++    known_delivery = [r for r in accepted_speech if r['RequestId'] in deliveries]
++    delivered = [r for r in known_delivery if deliveries[r['RequestId']].get('deliveredToOther') is True]
++    # A missing delivery row is censored, not a failed meal/speech. Explicit
++    # pending at the presentation tick cap is also not a known final outcome.
++    censored = [r for r in accepted_speech if r['RequestId'] not in deliveries
++                or (deliveries[r['RequestId']].get('line') or {}).get('Delivery') not in ('delivered','interrupted')]
++    delivery_complete = complete and not censored
++    prior = {(a.get('RequestId'),a.get('Stage'),a.get('Attempt')): a for a in attempts}
++    retries = [a for a in attempts if (a.get('Attempt') or 0)>1]
++    causes = [prior.get((a.get('RequestId'),a.get('Stage'),a['Attempt']-1),{}).get('Outcome','unknown') for a in retries]
++    # Exact lexical comparisons only; a valid direct answer can repeat an own report.
++    review = []
++    for r in results:
++        c = contexts.get(r['RequestId'],{}); context=c.get('context',{}); text=r.get('Decision',{}).get('Message') or ''
++        heard=c.get('knownDelivered',[]); norm=normalize(text)
++        same = [l.get('Id') for l in heard if len(norm)>=20 and normalize(l.get('Text'))==norm]
++        d=deliveries.get(r['RequestId'],{}); question=context.get('TurnState') or {}
++        review.append({'run':r['run'],'turn':r['turn'],'request_id':r['RequestId'],'actor_id':r['CreatureId'],
++                       'actor_name':context.get('Name'),'participants':context.get('GroupMembers'),'model_profile':context.get('ModelProfile'),
++                       'message_id':r.get('messageId'),'recipient_id':r.get('Decision',{}).get('RecipientId'),
++                       'applied':r.get('applied'),'delivered_to_other':d.get('deliveredToOther'),
++                       'delivery':(d.get('line') or {}).get('Delivery'),'audience':(d.get('line') or {}).get('HeardBy'),
++                       'error':r.get('Error'),'reply':text,'question_id':question.get('QuestionId'),
++                       'questioner_id':question.get('QuestionerId'),'question':question.get('QuestionText'),
++                       'response_attempted':question.get('ResponseAttempted'),'facts':question.get('Facts'),
++                       'heard_message_ids':[l.get('Id') for l in heard],'heard_ledger':heard,
++                       'actor_journal':c.get('actorJournal'),'offered_evidence':context.get('Evidence'),'reflection':c.get('MeditationSummary'),
++                       'exact_match_ids_signal_only':same,'attribution_0_1_2':'','question_0_1_2':'',
++                       'evidence_0_1_2':'','progression_0_1_2':'','naturalness_0_1_2':'','audience_0_1_2':'',
++                       'review_evidence_ids_and_notes':''})
++    return ({'trace_complete':trace_complete,'correlated':correlated,'complete':complete,
++             'ended':end.get('ended'),'queued':end.get('queued'),'results':len(results),
++             'accepted_actions':len(accepted),'accepted_speech':len(accepted_speech),'accepted_non_speech':len(accepted)-len(accepted_speech),
++             'rejected_or_error':len(results)-len(accepted),'provider_error_results':sum(bool(r.get('Error')) for r in results),
++             'simulation_rejected_no_provider_error':sum(not r.get('applied') and not r.get('Error') for r in results),
++             'discarded_results':len(discards),'missing_result_ids':sorted(set(contexts)-set(result_ids)),
++             'delivered_to_other':len(delivered),'known_not_delivered':len(known_delivery)-len(delivered)-sum(r in known_delivery for r in censored),
++             'censored_delivery':len(censored),'attempt_rows':len(attempts),'http_attempts':len(dispatched),
++             'predispatch_outcomes':count_by(str(a.get('Outcome')) for a in attempts if not a.get('WasDispatched')),
++             'dispatched_stages':count_by(str(a.get('Stage')) for a in dispatched),
++             'dispatched_outcomes':count_by(str(a.get('Outcome')) for a in dispatched),'retry_attempt_rows':len(retries),
++             'retry_previous_outcomes':count_by(causes),'provider_usage':end.get('usage'),
++             'tokens':token,'complete_input_plus_output':total,
++             'tokens_per_accepted_action':total/len(accepted) if total is not None and accepted else None,
++             'tokens_per_accepted_speech':total/len(accepted_speech) if total is not None and accepted_speech else None,
++             'tokens_per_delivered_to_other':total/len(delivered) if total is not None and delivery_complete and delivered else None,
++             'latency_ms':{'turn_wall':dist([r.get('wallMilliseconds') for r in results]),
++                           'queue':dist([(r.get('Timing') or {}).get('QueueMilliseconds') for r in results+discards]),
++                           'permit_wait':dist([(r.get('Timing') or {}).get('PermitWaitMilliseconds') for r in results+discards]),
++                           'model_wait':dist([(r.get('Timing') or {}).get('ModelWaitMilliseconds') for r in results+discards]),
++                           'provider':dist([(r.get('Timing') or {}).get('ProviderMilliseconds') for r in results+discards]),
++                           'http':dist([a.get('HttpMilliseconds') for a in dispatched]),
++                           'attempt':dist([a.get('AttemptMilliseconds') for a in attempts])}},review)
++
++
++def aggregate_pairs(group):
++    # Sum all comparable pair costs, including failed replies and legitimate
++    # closures, before dividing. Never average per-arm ratios or drop zero-denominator arms.
++    eligible=[p for p in group.values() if p['eligible']]
++    result={'eligible_pairs':len(eligible),'excluded_pairs':len(group)-len(eligible),'arms':{}}
++    for arm in ('canonical','typed'):
++        arms=[p['arms'][arm] for p in eligible]
++        a={k:sum(r[k] for r in arms) for k in ('http_attempts','accepted_actions','accepted_speech','delivered_to_other','censored_delivery','rejected_or_error','discarded_results')}
++        known=all(r['complete_input_plus_output'] is not None for r in arms) and bool(arms)
++        total=sum(r['complete_input_plus_output'] for r in arms) if known else None
++        a['complete_input_plus_output']=total
++        for name,denom in [('accepted_action','accepted_actions'),('accepted_speech','accepted_speech'),('delivered_to_other','delivered_to_other')]:
++            a['tokens_per_'+name]=total/a[denom] if total is not None and a[denom] and (name!='delivered_to_other' or not a['censored_delivery']) else None
++        result['arms'][arm]=a
++    return result
++
++
++def report(rows):
++    arms=collections.defaultdict(list); fixtures={}; ends={}; skipped=[]; review=[]; out={}
++    for r in rows:
++        if r['kind']=='fixture':fixtures[r['pair']]=r
++        elif r['kind']=='pair_end':ends[r['pair']]=r
++        elif r['kind']=='pair_skipped':skipped.append(r)
++        if 'run' in r:arms[r['run']].append(r)
++    for name,records in arms.items():
++        out[name], sheet=summarize_arm(records)
++        for item in sheet:
++            item['rubric']=fixtures.get(name.rsplit('/',1)[0],{}).get('Rubric','')
++        review.extend(sheet)
++    comparisons={'frozen':{},'free':{}}
++    for pair,f in fixtures.items():
++        candidates={arm:out.get(pair+'/'+arm) for arm in ('canonical','typed')}
++        eligible=ends.get(pair,{}).get('complete') is True and all(a and a['complete'] for a in candidates.values())
++        # Do not silently drop non-comparable rows. Free runs are independent
++        # trajectories after the common start, not paired per-turn contexts.
++        comparisons['free' if f.get('free') else 'frozen'][pair]={'eligible':eligible,'arms':candidates}
++    return {'run_end':next((r for r in reversed(rows) if r['kind']=='run_end'),None),
++            'run_errors':[r for r in rows if r['kind']=='run_error'],
++            'inventory_after':next((r for r in reversed(rows) if r['kind']=='inventory_after'),None),
++            'skipped_pairs':skipped,'arms':out,'comparisons':comparisons,
++            'paired_aggregates':{group:aggregate_pairs(pairs) for group,pairs in comparisons.items()},
++            'interpretation':'Observed tokens include all dispatched attempts; reasoning/cached are subsets, not additive. Missing usage stays unknown. No automatic semantic or efficiency acceptance.'},review
++
++
++def main():
++    p=argparse.ArgumentParser();p.add_argument('jsonl',type=Path);p.add_argument('--out',type=Path,required=True,help='new private directory for report.json and review.csv');a=p.parse_args()
++    rows=[];bad=[]
++    with a.jsonl.open(encoding='utf-8-sig') as f:
++        for i,line in enumerate(f,1):
++            try:
++                value=json.loads(line)
++                if not isinstance(value,dict) or 'kind' not in value:raise ValueError('missing kind')
++                rows.append(value)
++            except (ValueError,TypeError) as e:bad.append({'line':i,'error':str(e)})
++    summary,sheet=report(rows);summary['malformed_rows']=bad
++    if bad:
++        # Any malformed data can hide a cost attempt or outcome. Preserve
++        # subtotals but disallow pair comparisons and exact ratio claims.
++        for group in summary['comparisons'].values():
++            for pair in group.values():pair['eligible']=False
++        for arm in summary['arms'].values():
++            arm['complete']=False
++            arm['complete_input_plus_output']=None
++            for u in arm['tokens'].values():u['complete_total']=None
++            for key in list(arm):
++                if key.startswith('tokens_per_'):arm[key]=None
++        summary['paired_aggregates']={group:aggregate_pairs(pairs) for group,pairs in summary['comparisons'].items()}
++    a.out.mkdir(parents=True,exist_ok=False)
++    (a.out/'report.json').write_text(json.dumps(summary,ensure_ascii=False,indent=2)+'\n',encoding='utf-8')
++    with (a.out/'review.csv').open('w',newline='',encoding='utf-8-sig') as f:
++        cols=list(sheet[0]) if sheet else ['request_id','review_evidence_ids_and_notes']
++        w=csv.DictWriter(f,fieldnames=cols);w.writeheader()
++        for row in sheet:
++            # Keep raw JSONL as authoritative. Spreadsheet-safe display of raw text.
++            cells={k:json.dumps(v,ensure_ascii=False) if isinstance(v,(list,dict)) else v for k,v in row.items()}
++            w.writerow({k:("'"+v if isinstance(v,str) and v.lstrip().startswith(('=','+','-','@')) else v) for k,v in cells.items()})
++    print(f'{len(rows)} rows; {len(sheet)} responses for human review; {len(bad)} malformed rows')
++    return 1 if bad else 0
++
++
++if __name__=='__main__':raise SystemExit(main())
+diff --git a/tools/typed-dialogue-eval/test_summarize.py b/tools/typed-dialogue-eval/test_summarize.py
+new file mode 100644
+index 0000000000000000000000000000000000000000..91a91d4c015bf64a2f5946100acb61d2cbbaa31d
+--- /dev/null
++++ b/tools/typed-dialogue-eval/test_summarize.py
+@@ -0,0 +1,53 @@
++"""Synthetic accounting-only data. Not Fronglet model outputs or measurements."""
++import unittest
++from summarize import report, summarize_arm, dist, aggregate_pairs
++
++
++def attempt(r, stage='speech', n=1, outcome='validated', inp=100, out=20, reason=5, cache=10, sent=True):
++    return {'kind':'http_attempt','run':'p/canonical','attempt':{'RequestId':r,'Stage':stage,'Attempt':n,'Outcome':outcome,'InputTokens':inp,'OutputTokens':out,'ReasoningTokens':reason,'CachedInputTokens':cache,'WasDispatched':sent,'HttpMilliseconds':20}}
++
++
++def arm():
++    rows=[]
++    for r in ['a','b','c']:
++        rows.append({'kind':'turn_context','run':'p/canonical','turn':len(rows),'context':{'RequestId':r},'knownDelivered':[]})
++    rows += [attempt('a','social focus',inp=60,out=10),attempt('a',outcome='InvalidJson',inp=100,out=8),attempt('a',n=2,inp=110,out=20),attempt('b',inp=100,out=20),attempt('c',inp=30,out=5)]
++    rows += [{'kind':'turn_result','run':'p/canonical','turn':0,'RequestId':'a','CreatureId':'actor','applied':True,'Decision':{'Action':'speak','Message':'A reply'}},
++             {'kind':'delivery_result','run':'p/canonical','RequestId':'a','line':{'Delivery':'delivered'},'deliveredToOther':True},
++             {'kind':'turn_result','run':'p/canonical','turn':1,'RequestId':'b','CreatureId':'actor','applied':False,'Decision':{'Action':'speak','Message':'Rejected'}},
++             {'kind':'discarded_result','run':'p/canonical','RequestId':'c','Error':'Cancelled'},
++             {'kind':'arm_end','run':'p/canonical','queued':3,'usage':{'HttpRequests':5},'traceComplete':True,'drained':True,'bindingStable':True}]
++    return rows
++
++
++class Accounting(unittest.TestCase):
++    def test_total_includes_planner_retry_discard_rejection(self):
++        s,_=summarize_arm(arm());self.assertEqual(s['http_attempts'],5);self.assertEqual(s['retry_previous_outcomes'],{'InvalidJson':1})
++        self.assertEqual(s['complete_input_plus_output'],463);self.assertEqual(s['tokens_per_delivered_to_other'],463)
++        self.assertEqual(s['discarded_results'],1);self.assertEqual(s['rejected_or_error'],1)
++    def test_missing_usage(self):
++        rows=arm();rows[4]['attempt']['InputTokens']=None
++        s,_=summarize_arm(rows);self.assertEqual(s['tokens']['InputTokens']['missing_attempts'],1);self.assertIsNone(s['tokens_per_delivered_to_other'])
++    def test_censored_delivery(self):
++        rows=[r for r in arm() if r['kind']!='delivery_result'];s,_=summarize_arm(rows)
++        self.assertEqual(s['censored_delivery'],1);self.assertIsNone(s['tokens_per_delivered_to_other']);self.assertEqual(s['tokens_per_accepted_speech'],463)
++    def test_missing_discard(self):
++        s,_=summarize_arm([r for r in arm() if r['kind']!='discarded_result']);self.assertFalse(s['correlated']);self.assertIsNone(s['complete_input_plus_output'])
++    def test_predispatch_no_tokens_and_incomplete_trace(self):
++        rows=arm();rows.insert(3,attempt('a','preflight',sent=False,inp=None,out=None));s,_=summarize_arm(rows)
++        self.assertEqual(s['http_attempts'],5);self.assertEqual(s['tokens']['InputTokens']['complete_total'],400)
++        rows[-1]['traceComplete']=False;s,_=summarize_arm(rows);self.assertIsNone(s['tokens']['OutputTokens']['complete_total'])
++    def test_zero_denominator(self):
++        rows=arm();rows[8]['applied']=False;s,_=summarize_arm(rows);self.assertIsNone(s['tokens_per_accepted_speech'])
++    def test_unmatched_arm_not_eligible(self):
++        s,_=report(arm()+[{'kind':'fixture','pair':'p','free':False},{'kind':'pair_end','pair':'p','complete':True}]);self.assertFalse(s['comparisons']['frozen']['p']['eligible'])
++    def test_pair_aggregate_includes_failed_arm_cost(self):
++        a,_=summarize_arm(arm()); b=dict(a,accepted_actions=0,accepted_speech=0,delivered_to_other=0)
++        groups={'one':{'eligible':True,'arms':{'canonical':a,'typed':b}},'two':{'eligible':True,'arms':{'canonical':b,'typed':a}}}
++        result=aggregate_pairs(groups);self.assertEqual(result['eligible_pairs'],2)
++        self.assertEqual(result['arms']['canonical']['tokens_per_delivered_to_other'],926)
++        b['complete_input_plus_output']=None;self.assertIsNone(aggregate_pairs(groups)['arms']['canonical']['tokens_per_accepted_speech'])
++    def test_latency(self):
++        self.assertEqual(dist([1,None,10,20,30]),{'n':4,'p50':10,'p95':30,'max':30});self.assertIsNone(dist([])['p95'])
++
++if __name__=='__main__':unittest.main(verbosity=2)
+-- 
+2.47.3
+

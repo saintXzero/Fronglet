@@ -1,3 +1,9 @@
+# Four Coda returns technically accepted and integrated
+
+2026-12-15. All four source returns replay exactly and pass local compilation/runtime gates; 15 contributor commits and all 40 file blobs are preserved. [Acceptance, source, detailed checks and limits](2026-12-15-four-coda-returns-acceptance.md). Hall matrix 111 checks, dialogue evaluator 123 + nine Python checks, neutral prop bridge 559, endurance self-tests 35; all 1,100 core checks/full Godot regression and 6,396/298 prop controls pass. Canonical rebuild has zero warnings/errors; 58 game Compile inputs. Short synthetic loopback/accounting and actual cancellation pass, with no GPU model calls. Owner asked to skip further actor tests while using GPU; one-on-one checks permitted. Live quality/hall/long capacity remain pending; typed candidate default-off, prop bridge isolated. Owner config/v0.03.6/Bionic/2D retained; no remote/release.
+
+---
+
 # Four separate Coda implementation packages prepared
 
 2026-12-15. Owner-requested Sol 6.2 / High round: Coda gets seeded hall acceptance, Coda 2 canonical/typed dialogue evaluation, new Coda 3 the neutral world/prop bridge, and new Coda 4 moving-world inference/memory endurance. [Tasks, onboarding, disjoint ownership, exact baseline and package checks](2026-12-15-four-coda-assignments.md). Four independent ZIPs include source/bootstrap and targeted read maps; Coda 3/4 have project onboarding. All payload/CRC/Git bootstrap/commit-patch checks pass. Sam's standalone-source exclusions preserve exactly 58 game Compile inputs; clean canonical build. Await owner-relayed returns; no candidate implementation, activation, model run, remote write or version bump. Owner config and v0.03.6 retained.

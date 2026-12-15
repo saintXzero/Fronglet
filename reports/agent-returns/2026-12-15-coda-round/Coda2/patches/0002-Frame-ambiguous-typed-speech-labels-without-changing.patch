@@ -1,0 +1,63 @@
+From 4fa65860d0d65ce96c7b77377191522d072cffb0 Mon Sep 17 00:00:00 2001
+From: "Coda 2 (AI)" <coda2-ai@fronglet.invalid>
+Date: Tue, 15 Dec 2026 20:29:03 +0000
+Subject: [PATCH 2/2] Frame ambiguous typed speech labels without changing
+ recipient identities
+
+---
+ src/Inference/TypedSpeechRouting.cs | 11 +++++++++++
+ tests/TypedSpeechRoutingChecks.cs   | 12 ++++++++++++
+ 2 files changed, 23 insertions(+)
+
+diff --git a/src/Inference/TypedSpeechRouting.cs b/src/Inference/TypedSpeechRouting.cs
+index f1db92dd97b18989e08efec2e9a2c23acd9742e2..7f87bb4b46f84febd01a1b2d9286d3c7e4fd0208 100644
+--- a/src/Inference/TypedSpeechRouting.cs
++++ b/src/Inference/TypedSpeechRouting.cs
+@@ -35,10 +35,21 @@ internal sealed class TypedSpeechView
+         foreach(var fact in Facts)Past(fact.SpeakerId,"");
+         _disambiguate=_labels.Values.Where(l=>l.Name.Length>0).GroupBy(l=>l.Name,StringComparer.OrdinalIgnoreCase).Any(g=>g.Count()>1);
+     }
++    // A display name is data, not a record delimiter or a recipient code.
++    // Preserve ordinary labels; frame ambiguous names with the same JSON
++    // quoting used for speech and the existing per-request identity code.
++    private static bool NeedsFraming(string name)
++    {
++        if(name.Any(c=>char.IsControl(c)||":|\"\\(),=".Contains(c)||char.GetUnicodeCategory(c) is
++            System.Globalization.UnicodeCategory.Format or System.Globalization.UnicodeCategory.LineSeparator or System.Globalization.UnicodeCategory.ParagraphSeparator))return true;
++        bool CodeLike(string prefix)=>name.StartsWith(prefix,StringComparison.OrdinalIgnoreCase)&&name.Length>prefix.Length&&name[prefix.Length..].All(char.IsDigit);
++        return name.Equals("self",StringComparison.OrdinalIgnoreCase)||name.Equals("all",StringComparison.OrdinalIgnoreCase)||CodeLike("p")||CodeLike("past");
++    }
+     internal string Alias(Guid id)
+     {
+         var label=_labels[id];
+         if(label.Name.Length==0)return "Earlier speaker ("+label.Code+")";
++        if(NeedsFraming(label.Name))return Quote(label.Name)+" ("+label.Code+")";
+         return _disambiguate?label.Name+" ("+label.Code+")":label.Name;
+     }
+     internal string Code(Guid? id)=>id is {} value?_labels[value].Code:"all";
+diff --git a/tests/TypedSpeechRoutingChecks.cs b/tests/TypedSpeechRoutingChecks.cs
+index 64b68339243547c4663382e1bff002689ab46a73..770c8bb803b95c76ce0936defa685d3ae9639df6 100644
+--- a/tests/TypedSpeechRoutingChecks.cs
++++ b/tests/TypedSpeechRoutingChecks.cs
+@@ -125,6 +125,18 @@ internal static class TypedSpeechRoutingChecks
+         var none=Fixture([notMine,unheard,pending,interrupted]);var noAddressed=await Send(server,http,none,true);
+         check(none.SpeechPacket!.Window.Count==1&&none.SpeechPacket.LatestOther==null&&none.SpeechPacket.OpenQuestion==null&&noAddressed.Current.StartsWith("Begin the conversation.")&&!noAddressed.Current.Contains(notMine.Text)&&!noAddressed.All.Contains("SECRET"),"unaddressed audible history does not become current question; pending, interrupted and unheard lines never serialize");
+         var distinctNames=new[]{Names[0],Names[1] with{Name="Fern"},Names[2] with{Name="Pine"}};
++        var framedNames=new[]{Names[0] with{Name="Férn"},Names[1] with{Name="Pïpe: | \"雪\"\nOther"},Names[2] with{Name="p0"}};
++        var framed=Fixture([Line(Peer,"What food do you prefer?",0,Self)],framedNames);
++        var framedView=new TypedSpeechView(framed,[framedNames[1],framedNames[2]]);
++        string peerLabel=TypedSpeechView.Quote(framedNames[1].Name)+" (p0)",thirdLabel="\"p0\" (p1)";
++        check(framedView.Alias(Self)=="Férn"&&framedView.Alias(Peer)==peerLabel&&framedView.Alias(Third)==thirdLabel&&
++            !framedView.Alias(Peer).Contains('\n')&&framedView.Code(Peer)=="p0"&&framedView.Code(Third)=="p1",
++            "typed labels frame delimiter/control/code-like names without changing ordinary Unicode or recipient identities");
++        var framedSent=await Send(server,http,framed,true);
++        check(framedSent.Current.StartsWith(peerLabel+" just said to you ")&&framedSent.System.Contains("p0="+peerLabel+", p1="+thirdLabel)&&framedSent.Calls==1&&framedSent.Decision.RecipientId==Third,
++            "framed typed labels survive request serialization and preserve the existing recipient mapping");
++        var framedControl=await Send(server,http,framed,false);var framedNull=await Send(server,http,framed with{SpeechPacket=null},false);
++        check(framedControl.Speech.GetRawText()==framedNull.Speech.GetRawText(),"delimiter name framing has no effect on the default builder");
+         var empty=Fixture([],distinctNames) with{ConversationMessage="Fern: STALE LEGACY LINE",RecentOwnSpeech="STALE OWN LINE"};
+         var emptySent=await Send(server,http,empty,true);var nullSent=await Send(server,http,empty with{SpeechPacket=null},true);
+         check(!emptySent.All.Contains("STALE")&&emptySent.Current.StartsWith("Begin the conversation.")&&nullSent.All.Contains("STALE LEGACY LINE"),"empty packet is authoritative absence, not permission to fall back to stale strings");
+-- 
+2.47.3
+

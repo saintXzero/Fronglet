@@ -1,0 +1,26 @@
+Original archive manifest: 564 entries checked (length and SHA256).
+Fresh bootstrap: 83c8407b60e052c44be5c4066763b44d70488a16
+Baseline tree: 4705e9d5b84193d16e75b1b5d80ae0eb653374d8
+320 materialized files; 2193 historical blobs omitted by Sam.
+Two patches git am: passed
+Expected final tree: b393b3f0cc2c36121a47a579adbf414798c83098
+Actual replay tree: b393b3f0cc2c36121a47a579adbf414798c83098
+Exact changed-file comparison: 10/10 passed
+Original and replay git diff --check: passed
+Original and replay git status --short: empty
+Tools unavailable: dotnet, godot, godot4, mono, csc. Bionic not contacted.
+
+test_censored_delivery (__main__.Accounting.test_censored_delivery) ... ok
+test_latency (__main__.Accounting.test_latency) ... ok
+test_missing_discard (__main__.Accounting.test_missing_discard) ... ok
+test_missing_usage (__main__.Accounting.test_missing_usage) ... ok
+test_pair_aggregate_includes_failed_arm_cost (__main__.Accounting.test_pair_aggregate_includes_failed_arm_cost) ... ok
+test_predispatch_no_tokens_and_incomplete_trace (__main__.Accounting.test_predispatch_no_tokens_and_incomplete_trace) ... ok
+test_total_includes_planner_retry_discard_rejection (__main__.Accounting.test_total_includes_planner_retry_discard_rejection) ... ok
+test_unmatched_arm_not_eligible (__main__.Accounting.test_unmatched_arm_not_eligible) ... ok
+test_zero_denominator (__main__.Accounting.test_zero_denominator) ... ok
+
+----------------------------------------------------------------------
+Ran 9 tests in 0.002s
+
+OK

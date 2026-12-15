@@ -1,0 +1,85 @@
+From 6d9b08dfb557a77cd40149ac615b03d739d39099 Mon Sep 17 00:00:00 2001
+From: "Coda 3 (AI)" <coda3-ai@fronglet.invalid>
+Date: Tue, 15 Dec 2026 20:23:26 +0000
+Subject: [PATCH 2/8] Project construction and room parts with shared building
+ identity and exact slot anchors
+
+---
+ src/PropWorld/Resolve.cs |  3 ++-
+ src/PropWorld/Rooms.cs   | 43 ++++++++++++++++++++++++++++++++++++++++
+ 2 files changed, 45 insertions(+), 1 deletion(-)
+ create mode 100644 src/PropWorld/Rooms.cs
+
+diff --git a/src/PropWorld/Resolve.cs b/src/PropWorld/Resolve.cs
+index c53856bb155cc60efd7bed72f040018458a3abe9..6cf586693261b8e4afca27e02a6721eac3a2657b 100644
+--- a/src/PropWorld/Resolve.cs
++++ b/src/PropWorld/Resolve.cs
+@@ -6,7 +6,6 @@ namespace Fronglet.PropWorld;
+ 
+ public sealed partial class WorldBridge
+ {
+-    private static IEnumerable<Input> Rooms(WorldSave save, WorldStamp stamp) => [];
+ 
+     private Projection ProjectInternal(WorldSave save, WorldStamp stamp)
+     {
+@@ -16,6 +15,8 @@ public sealed partial class WorldBridge
+             throw new ArgumentException("World identity and fingerprint required.", nameof(stamp));
+         var issues = new List<string>();
+         if (save.Version is not (1 or 2 or 3)) return new(stamp, [], ["unsupported_world_version"], 0);
++        if (save.Gameplay is { Version: not 1 } || save.Economy is { Version: not 1 } || save.Settlements is { Version: not 1 })
++            return new(stamp, [], ["unsupported_subsnapshot_version"], 0);
+         var instances = ImmutableArray.CreateBuilder<Instance>();
+         var resolved = new Dictionary<Selection, (Kit? Kit, string? Hash, string? Error)>();
+         foreach (var group in Inputs(save, stamp, issues).GroupBy(x => x.Identity).OrderBy(g => g.Key.Domain, StringComparer.Ordinal).ThenBy(g => g.Key.Id, StringComparer.Ordinal))
+diff --git a/src/PropWorld/Rooms.cs b/src/PropWorld/Rooms.cs
+new file mode 100644
+index 0000000000000000000000000000000000000000..5e61e8ac07ccc549c21d7fe88128483865975277
+--- /dev/null
++++ b/src/PropWorld/Rooms.cs
+@@ -0,0 +1,43 @@
++using System.Collections.Immutable;
++using Fronglet.Props.Catalogue;
++using Fronglet.Simulation;
++
++namespace Fronglet.PropWorld;
++
++public sealed partial class WorldBridge
++{
++    private static IEnumerable<Input> Rooms(WorldSave save, WorldStamp stamp)
++    {
++        foreach (var b in save.Gameplay?.Buildings ?? [])
++        {
++            var room = Registry.Rooms.FirstOrDefault(r => r.Kind == b.Kind);
++            var slots = (b.SleepingSlots ?? []).ToImmutableArray();
++            string? error = b.Id == Guid.Empty ? "invalid_identity" : null;
++            if (b.Kind == "town_hall" ? slots.Length != 3 : slots.Length != 0) error = "invalid_sleeping_slots";
++            if (b.Stock == null || b.Stock.Any(x => x.Value < 0)) error = "invalid_stock";
++            bool stock = b.Stock?.Any(x => x.Value > 0 && ItemCatalog.IsFood(x.Key)) == true;
++            int mask = b.Kind == "house" && b.ResidentId != null ? 1 : 0;
++            if (b.Kind == "town_hall" && slots.Length == 3)
++                for (int i = 0; i < slots.Length; i++) if (slots[i] != null) mask |= 1 << i;
++            yield return new(Identity(stamp, "building", b.Id), b.Kind, "room", b.X, b.Y, 60, 60,
++                new(Resident: b.ResidentId, SleepingSlots: slots, FoodStock: stock),
++                room == null ? null : Selection.For("building." + b.Kind, state: new(mask,
++                    stock && b.Kind is ("town_hall" or "restaurant"), "none")), error);
++        }
++        foreach (var s in save.Settlements?.Sites ?? [])
++        {
++            // Completed/canceled entries are history. The completed room has the same source ID.
++            if (s.Status is "completed" or "canceled") continue;
++            bool mapped = s.Kind is "house" or "town_hall";
++            string? error = s.Id == Guid.Empty ? "invalid_identity" : null;
++            if (s.Status != "active" || !float.IsFinite(s.Work) || s.Work < 0 || s.Work > s.RequiredWork ||
++                s.Delivered < 0 || s.Delivered > s.Required || (s.Work > 0 && s.Delivered != s.Required))
++                error = "invalid_construction_state";
++            // Cosmetic discrete steps only. Exact work and timber remain in VisualState.
++            string phase = s.Work > 0 ? "planks" : s.Delivered > 0 ? "frame" : "posts";
++            yield return new(Identity(stamp, "building", s.Id), s.Kind, "site", s.Position.X, s.Position.Y, 60, 60,
++                new(Delivered: s.Delivered, Required: s.Required, Work: s.Work, RequiredWork: s.RequiredWork),
++                mapped ? Selection.For("construction.site", state: new(0, false, phase)) : null, error);
++        }
++    }
++}
+-- 
+2.47.3
+

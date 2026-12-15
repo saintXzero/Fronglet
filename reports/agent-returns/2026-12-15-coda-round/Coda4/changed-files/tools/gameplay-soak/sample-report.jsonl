@@ -1,0 +1,2 @@
+{"schemaVersion":1,"sequence":1,"utc":"2000-01-01T00:00:00Z","kind":"header","data":{"mode":"loopback","synthetic":true,"ground":2,"sun":2,"seconds":30,"warmup":5,"cycles":1,"seed":4317,"headless":true,"interpretation":"ILLUSTRATIVE ONLY; not executed. No measured values."}}
+{"schemaVersion":1,"sequence":2,"utc":"2000-01-01T00:00:00Z","kind":"footer","data":{"completedCycles":0,"success":false,"canceled":false,"error":"Illustrative pre-run failure envelope; no measurement exists.","cleanup":"not acquired","complete":true}}

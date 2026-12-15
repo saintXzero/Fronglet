@@ -1,0 +1,212 @@
+From 05359aed57b70c10aa43e843eb2791b2206f53d6 Mon Sep 17 00:00:00 2001
+From: "Coda 3 (AI)" <coda3-ai@fronglet.invalid>
+Date: Tue, 15 Dec 2026 20:23:07 +0000
+Subject: [PATCH 1/8] Add isolated identity-based woodland and loose item
+ projection
+
+---
+ src/PropWorld/Fronglet.PropWorld.csproj |  11 +++
+ src/PropWorld/Projection.cs             | 125 ++++++++++++++++++++++++
+ src/PropWorld/Resolve.cs                |  40 ++++++++
+ 3 files changed, 176 insertions(+)
+ create mode 100644 src/PropWorld/Fronglet.PropWorld.csproj
+ create mode 100644 src/PropWorld/Projection.cs
+ create mode 100644 src/PropWorld/Resolve.cs
+
+diff --git a/src/PropWorld/Fronglet.PropWorld.csproj b/src/PropWorld/Fronglet.PropWorld.csproj
+new file mode 100644
+index 0000000000000000000000000000000000000000..5f2c362a8004120552fb07b3fa81c910078d82e1
+--- /dev/null
++++ b/src/PropWorld/Fronglet.PropWorld.csproj
+@@ -0,0 +1,11 @@
++<Project Sdk="Microsoft.NET.Sdk">
++  <PropertyGroup>
++    <TargetFramework>net11.0</TargetFramework>
++    <Nullable>enable</Nullable>
++    <ImplicitUsings>enable</ImplicitUsings>
++  </PropertyGroup>
++  <ItemGroup>
++    <ProjectReference Include="../Simulation/Fronglet.Core.csproj" />
++    <ProjectReference Include="../Props/Fronglet.Props.csproj" />
++  </ItemGroup>
++</Project>
+diff --git a/src/PropWorld/Projection.cs b/src/PropWorld/Projection.cs
+new file mode 100644
+index 0000000000000000000000000000000000000000..aa74ae5741aa1a3744ed375c23920b18deaf5185
+--- /dev/null
++++ b/src/PropWorld/Projection.cs
+@@ -0,0 +1,125 @@
++using System.Buffers.Binary;
++using System.Collections.Immutable;
++using System.Globalization;
++using System.Numerics;
++using System.Security.Cryptography;
++using System.Text;
++using Fronglet.Props;
++using Fronglet.Props.Catalogue;
++using Fronglet.Simulation;
++
++namespace Fronglet.PropWorld;
++
++// WorldKey is caller-owned (not a display name or seed). Incarnation is optional external
++// authoritative evidence of ID reuse; Core does not currently persist such a counter.
++public sealed record SourceIdentity(string WorldKey, string Domain, string Id);
++public sealed record WorldStamp(string WorldKey, string Fingerprint);
++public sealed record VisualState(float? Portions = null, int? Quantity = null,
++    int? Delivered = null, int? Required = null, float? Work = null, float? RequiredWork = null,
++    Guid? Resident = null, ImmutableArray<Guid?> SleepingSlots = default, bool FoodStock = false);
++public sealed record PartView(string Key, Part Geometry, Vector3 Origin, float? Depth,
++    Vector3? VisualTop, Rect? LogicalRect, Guid? AssignedSleeper);
++public sealed record Instance(SourceIdentity Identity, string Kind, string Stage, string? Incarnation,
++    Vector3 Origin, float LogicalX, float LogicalY, int? LogicalWidth, int? LogicalDepth,
++    VisualState State, Kit? Kit, string? RecipeHash, ImmutableArray<PartView> Parts, string? Fallback)
++{
++    public bool Supported => Kit != null && Fallback == null;
++    // Existing room kits are roofless, with registered partial walls/openings only.
++    public bool CompleteShell => false;
++}
++public sealed record Projection(WorldStamp Stamp, ImmutableArray<Instance> Instances,
++    ImmutableArray<string> Issues, int UniqueKits);
++
++internal sealed record Input(SourceIdentity Identity, string Kind, string Stage, float X, float Y,
++    int? Width, int? Depth, VisualState State, Selection? Selection, string? Error = null);
++
++// One caller-owned, serial projection queue. No world reference, I/O, inference or renderer.
++public sealed partial class WorldBridge
++{
++    private readonly Library library;
++    private readonly KitCache cache;
++    public WorldBridge(Library library, int capacity = 64, int byteLimit = 16 * 1024 * 1024)
++    {
++        this.library = library ?? throw new ArgumentNullException(nameof(library));
++        cache = new KitCache(capacity, byteLimit);
++    }
++    public (int Count, int Capacity, int Bytes, int ByteLimit, long Hits, long Misses, long Evictions) CacheStats =>
++        (cache.Count, cache.Capacity, cache.Bytes, cache.ByteLimit, cache.Hits, cache.Misses, cache.Evictions);
++
++    private static SourceIdentity Identity(WorldStamp stamp, string domain, Guid id) =>
++        new(stamp.WorldKey, domain, id.ToString("N"));
++    private static SourceIdentity Identity(WorldStamp stamp, string domain, int id) =>
++        new(stamp.WorldKey, domain, id.ToString(CultureInfo.InvariantCulture));
++    public static ulong WoodlandSeed(SourceIdentity identity, string binding)
++    {
++        // Length-prefixed fields; no randomized GetHashCode, positions or simulation RNG.
++        var digest = SHA256.HashData(Encoding.UTF8.GetBytes(Codec.Json(new[] {
++            "Fronglet.PropWorld/woodland/v1", identity.WorldKey, identity.Domain, identity.Id, binding })));
++        return Registry.Seeds[(int)(BinaryPrimitives.ReadUInt64LittleEndian(digest) % (ulong)Registry.Seeds.Length)];
++    }
++    private static Selection? Item(string kind) => kind == "mushroom" ? Selection.MushroomV2() :
++        ItemCatalog.Kinds.Contains(kind, StringComparer.Ordinal) ? Selection.For("item." + kind) : null;
++
++    private static IEnumerable<Input> Inputs(WorldSave save, WorldStamp stamp, List<string> issues)
++    {
++        if (save.Props == null) issues.Add("props_missing: project a Core-restored snapshot for legacy generated props; no invented identities");
++        foreach (var p in save.Props ?? [])
++        {
++            var id = Identity(stamp, "prop", p.Id);
++            string? binding = p.Kind switch { "tree" => "small-deciduous", "rock" => "fieldstone", "bush" => "leafy", _ => null };
++            yield return new(id, p.Kind, "prop", p.X, p.Y, 20, 20, new(),
++                binding == null ? null : Selection.For(binding, WoodlandSeed(id, binding)),
++                p.Id == Guid.Empty ? "invalid_identity" : null);
++        }
++        foreach (var f in save.Foods)
++        {
++            if (f.Portions == 0) continue;
++            yield return new(Identity(stamp, "food", f.Id), f.Kind, "food", f.X, f.Y, null, null,
++                new(Portions: f.Portions), ItemCatalog.IsFood(f.Kind) ? Item(f.Kind) : null,
++                f.Id < 0 || !float.IsFinite(f.Portions) || f.Portions < 0 || f.Portions > 100 ? "invalid_food" : null);
++        }
++        foreach (var d in save.Economy?.DroppedItems ?? [])
++        {
++            if (d.Quantity == 0) continue;
++            yield return new(Identity(stamp, "drop", d.Id), d.Kind, "drop", d.X, d.Y, null, null,
++                new(Quantity: d.Quantity), Item(d.Kind), d.Id == Guid.Empty || d.Quantity < 0 ? "invalid_drop" : null);
++        }
++        foreach (var room in Rooms(save, stamp)) yield return room;
++    }
++
++    private static ImmutableArray<PartView> Views(Input input, Kit kit, Vector3 origin)
++    {
++        var result = ImmutableArray.CreateBuilder<PartView>();
++        var room = Registry.Rooms.FirstOrDefault(r => r.Kind == input.Kind && input.Stage == "room");
++        float baseDepth = input.X + input.Y - 20;
++        foreach (var part in kit.Parts)
++        {
++            var piece = part.Index is int index ? room?.Pieces.Single(p => p.Index == index) : null;
++            float? depth = null;
++            Guid? sleeper = null;
++            if (piece != null)
++            {
++                depth = baseDepth + piece.Rect.X + piece.Rect.Z + piece.Rect.Width + piece.Rect.Depth;
++                if (piece.Detail == "bed") sleeper = input.State.Resident;
++                else if (piece.Detail.StartsWith("bed", StringComparison.Ordinal)) sleeper = input.State.SleepingSlots[piece.Index];
++            }
++            else if (input.Stage == "room") depth = baseDepth - 1;
++            else if (input.Stage == "prop") depth = input.X + input.Y;
++            // Part.Offset is included here exactly once. Draw only these views, never the whole kit again.
++            result.Add(new(part.Index is int i ? "slot/" + i.ToString(CultureInfo.InvariantCulture) : "part/" + part.Name,
++                part, origin + part.Offset, depth, piece == null ? null : origin + piece.Top, piece?.Rect, sleeper));
++        }
++        return result.ToImmutable();
++    }
++
++    private static Vector3 Origin(Input input) => input.Identity.Domain == "building" ?
++        Registry.BuildingOrigin(new(input.X, input.Y)) : Registry.Local(input.X, 0, input.Y);
++    private static Instance Build(Input input, string? incarnation, Kit? kit, string? hash, string? error)
++    {
++        var origin = Origin(input);
++        return new(input.Identity, input.Kind, input.Stage, incarnation, origin, input.X, input.Y,
++            input.Width, input.Depth, input.State, kit, hash, kit == null ? [] : Views(input, kit, origin), error);
++    }
++
++    public Projection Project(WorldSave save, WorldStamp stamp) => ProjectInternal(save, stamp);
++}
+diff --git a/src/PropWorld/Resolve.cs b/src/PropWorld/Resolve.cs
+new file mode 100644
+index 0000000000000000000000000000000000000000..c53856bb155cc60efd7bed72f040018458a3abe9
+--- /dev/null
++++ b/src/PropWorld/Resolve.cs
+@@ -0,0 +1,40 @@
++using System.Collections.Immutable;
++using Fronglet.Props.Catalogue;
++using Fronglet.Simulation;
++
++namespace Fronglet.PropWorld;
++
++public sealed partial class WorldBridge
++{
++    private static IEnumerable<Input> Rooms(WorldSave save, WorldStamp stamp) => [];
++
++    private Projection ProjectInternal(WorldSave save, WorldStamp stamp)
++    {
++        ArgumentNullException.ThrowIfNull(save);
++        ArgumentNullException.ThrowIfNull(stamp);
++        if (string.IsNullOrWhiteSpace(stamp.WorldKey) || string.IsNullOrWhiteSpace(stamp.Fingerprint))
++            throw new ArgumentException("World identity and fingerprint required.", nameof(stamp));
++        var issues = new List<string>();
++        if (save.Version is not (1 or 2 or 3)) return new(stamp, [], ["unsupported_world_version"], 0);
++        var instances = ImmutableArray.CreateBuilder<Instance>();
++        var resolved = new Dictionary<Selection, (Kit? Kit, string? Hash, string? Error)>();
++        foreach (var group in Inputs(save, stamp, issues).GroupBy(x => x.Identity).OrderBy(g => g.Key.Domain, StringComparer.Ordinal).ThenBy(g => g.Key.Id, StringComparer.Ordinal))
++        {
++            var input = group.First();
++            string? error = group.Count() != 1 ? "duplicate_identity" : input.Error;
++            if (!float.IsFinite(input.X) || !float.IsFinite(input.Y)) error = "invalid_position";
++            if (input.Selection == null) error ??= "unmapped_kind";
++            if (error != null) { instances.Add(Build(input, null, null, null, error)); continue; }
++            var s = input.Selection!;
++            if (!resolved.TryGetValue(s, out var item))
++            {
++                var kit = cache.Get(library, s);
++                if (!kit.Ok) item = (null, null, kit.Error!.Code);
++                else { var frozen = Codec.Freeze(kit.Value!); item = frozen.Ok ? (kit.Value, frozen.Value!.Sha256, null) : (null, null, frozen.Error!.Code); }
++                resolved.Add(s, item);
++            }
++            instances.Add(Build(input, null, item.Kit, item.Hash, item.Error));
++        }
++        return new(stamp, instances.ToImmutable(), [.. issues], instances.Where(x => x.Supported).Select(x => x.RecipeHash).Distinct().Count());
++    }
++}
+-- 
+2.47.3
+

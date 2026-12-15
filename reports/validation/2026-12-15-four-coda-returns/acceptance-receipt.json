@@ -1,0 +1,109 @@
+{
+  "reviewSource": "4c5ba076698e019d5602d47c100c2ac9a37f138b",
+  "fourBuildsZeroWarningsErrors": true,
+  "standaloneChecks": {
+    "Coda": 111,
+    "Coda2": 123,
+    "Coda3": 559,
+    "Coda4": 35
+  },
+  "pythonSummaryChecks": {
+    "checks": 9,
+    "exitCode": 0
+  },
+  "fullCoreChecks": 1100,
+  "godotMarkers": [
+    "FRONGLET_SMOKE_OK",
+    "FRONGLET_HUB_OK",
+    "FRONGLET_EXIT_SAVE_OK",
+    "FRONGLET_INTERACTION_CHECKS_OK",
+    "FRONGLET_P6_MENU_OK",
+    "FRONGLET_P6_SAVE_EXIT_OK",
+    "FRONGLET_P6_HUB_EXIT_OK"
+  ],
+  "expectedBlockedSaveWarnings": 2,
+  "gameCompileInputs": 58,
+  "propLegacyAssertions": 6396,
+  "propCatalogueChecks": 298,
+  "firstFullRun": "Failed in unchanged SQLite backup test with overlong isolated TEMP; same source passed with short TEMP C:/Users/GPT-CODEX/Documents/Codex/fr15-tmp. No code change.",
+  "syntheticSmokeReports": [
+    {
+      "file": "soak-40-loopback.jsonl",
+      "sha256": "47eeea113cc43714e989fc7a3a1a52f83d24a341cee450de07376ba632d47e7c",
+      "rows": 41,
+      "schemaEnvelopeConstraintAudit": "PASS; exact used keyword subset plus UTC date-time and monotonic sequence, no general schema-library claim",
+      "synthetic": true,
+      "actors": 40,
+      "footer": {
+        "completedCycles": 2,
+        "success": true,
+        "canceled": false,
+        "error": null,
+        "cleanup": "synthetic scheduler drained; no backend ownership",
+        "complete": true
+      },
+      "cycles": [
+        {
+          "cycle": 1,
+          "measurementCompleted": true,
+          "accounting": true,
+          "roundTripSelectedFields": true,
+          "queued": 511,
+          "taken": 511,
+          "peak": 40,
+          "distance": 4243.676797270775,
+          "steps": 698,
+          "maxGroup": 2,
+          "maxTalkers": 12
+        },
+        {
+          "cycle": 2,
+          "measurementCompleted": true,
+          "accounting": true,
+          "roundTripSelectedFields": true,
+          "queued": 406,
+          "taken": 406,
+          "peak": 40,
+          "distance": 5325.930295437574,
+          "steps": 698,
+          "maxGroup": 2,
+          "maxTalkers": 12
+        }
+      ]
+    },
+    {
+      "file": "soak-console-cancel.jsonl",
+      "sha256": "f854beff9db1267afff08eb065d0752c5e3bb72aaec0f2da70656d6d06f5826b",
+      "rows": 16,
+      "schemaEnvelopeConstraintAudit": "PASS; exact used keyword subset plus UTC date-time and monotonic sequence, no general schema-library claim",
+      "synthetic": true,
+      "actors": 4,
+      "footer": {
+        "completedCycles": 0,
+        "success": false,
+        "canceled": true,
+        "error": "TaskCanceledException: A task was canceled.",
+        "cleanup": "not acquired",
+        "complete": true
+      },
+      "cycles": [
+        {
+          "cycle": 1,
+          "measurementCompleted": false,
+          "accounting": true,
+          "roundTripSelectedFields": true,
+          "queued": 38,
+          "taken": 38,
+          "peak": 4,
+          "distance": 962.115964114666,
+          "steps": 448,
+          "maxGroup": 3,
+          "maxTalkers": 3
+        }
+      ]
+    }
+  ],
+  "liveModelCalls": 0,
+  "ownerDirection": "Skip further actor/capacity tests while owner uses GPU; one-on-one checks permitted. No further actor run after this steering.",
+  "liveGates": "Pending; current configured tiny models are not loaded, GPU sample has 770 MiB free and unrelated active models. No substitutions/load/unload."
+}

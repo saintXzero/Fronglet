@@ -1,0 +1,94 @@
+{
+  "baseline": "83c8407b60e052c44be5c4066763b44d70488a16",
+  "baseline_tree": "4705e9d5b84193d16e75b1b5d80ae0eb653374d8",
+  "final_commit": "4fa65860d0d65ce96c7b77377191522d072cffb0",
+  "final_tree": "b393b3f0cc2c36121a47a579adbf414798c83098",
+  "replay_commit": "9b7c8c82e16dbaa844b740bef0d46d38b9345804",
+  "replay_tree": "b393b3f0cc2c36121a47a579adbf414798c83098",
+  "input_archive_sha256": "166c1d30618518b0129b5b81dbb7f2e40cf189c4b21a4d7ea4fe6393c1c951ff",
+  "input_manifest_entries_verified": 564,
+  "materialized_baseline_files": 320,
+  "omitted_blobs": 2193,
+  "changed_files": [
+    {
+      "path": "src/Inference/TypedSpeechRouting.cs",
+      "bytes": 7357,
+      "sha256": "66c018dd9b8633ee0eafc3a7cfee543227fb0f233caa3c0c2a7819bdce0a4e1b",
+      "git_blob": "7f87bb4b46f84febd01a1b2d9286d3c7e4fd0208"
+    },
+    {
+      "path": "tests/TypedSpeechRoutingChecks.cs",
+      "bytes": 29690,
+      "sha256": "34cbd5ea7ef2d5e07c49dbebf598c83f79bcdaf5e205fc23479f3b8a550c6a2b",
+      "git_blob": "770c8bb803b95c76ce0936defa685d3ae9639df6"
+    },
+    {
+      "path": "tools/typed-dialogue-eval/.gdignore",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "git_blob": "e69de29bb2d1d6434b8b29ae775ad8c2e48c5391"
+    },
+    {
+      "path": "tools/typed-dialogue-eval/EvaluationChecks.cs",
+      "bytes": 5791,
+      "sha256": "d09f614f894027b0645235b42fc5d171b5b11a67ef252c239d60b4d8fbf68fa5",
+      "git_blob": "c0a8af25bcae2bd09c6533cc6a79eb36923f44d3"
+    },
+    {
+      "path": "tools/typed-dialogue-eval/Fixtures.cs",
+      "bytes": 11062,
+      "sha256": "d039dcd999020b243f81e3b92de29d31e34dc5749f214edc8a39d990fa547af4",
+      "git_blob": "36b8aa0682379b7ff278ba07c324aca884d66c4a"
+    },
+    {
+      "path": "tools/typed-dialogue-eval/Program.cs",
+      "bytes": 14173,
+      "sha256": "d43ec9e0fb4085f9ee31871e3b29add471f33c5f42b9b0b5ddadc73719cd0760",
+      "git_blob": "791dff5a3677fe962fce24f1ef757b7c88c4d89b"
+    },
+    {
+      "path": "tools/typed-dialogue-eval/README.md",
+      "bytes": 9916,
+      "sha256": "060822de894238103563bba79b74f3d6fbe76b4885676bd86641452352762920",
+      "git_blob": "825b3527aa8fdff341d0f8352f8e747be082ef85"
+    },
+    {
+      "path": "tools/typed-dialogue-eval/TypedDialogueEval.csproj",
+      "bytes": 888,
+      "sha256": "b497a14a66e48bf9b8d29663488d2cb8b40cb05185edea7a202681b2a2831b5c",
+      "git_blob": "a8ae33c0a94cc3f3bdfd11b681d00091b4053009"
+    },
+    {
+      "path": "tools/typed-dialogue-eval/summarize.py",
+      "bytes": 13674,
+      "sha256": "b985442fceebe9d03f52d915a41c8b9a68be54f165511d555b23e0361db4cf21",
+      "git_blob": "3515254c1331cad689a4608490f96d0a577a9093"
+    },
+    {
+      "path": "tools/typed-dialogue-eval/test_summarize.py",
+      "bytes": 4428,
+      "sha256": "933bde59c389d37bfcbf53f2dc67e5af33cef58a8a682a8896864acdad5b6ab1",
+      "git_blob": "91a91d4c015bf64a2f5946100acb61d2cbbaa31d"
+    }
+  ],
+  "patches": [
+    {
+      "path": "patches/0001-Add-isolated-matched-canonical-and-typed-dialogue-ac.patch",
+      "bytes": 64093,
+      "sha256": "3331619989e1b47f329eb267b1baf437446078bf1698db4b9176d657193e3b03"
+    },
+    {
+      "path": "patches/0002-Frame-ambiguous-typed-speech-labels-without-changing.patch",
+      "bytes": 5097,
+      "sha256": "c5cab51e390be13c54e5f206f4105a92d9dbfdbbfc053e4ee48fa98c620e34b4"
+    }
+  ],
+  "validation": {
+    "python_synthetic_accounting_tests": "9 passed",
+    "fresh_bootstrap": "passed",
+    "git_am": "passed",
+    "changed_file_replay": "passed",
+    "git_diff_check": "passed",
+    "dotnet_godot_bionic": "not executed"
+  }
+}

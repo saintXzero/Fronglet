@@ -1,0 +1,36 @@
+EXACT_SOURCE_BASELINE_OK 83c8407b60e052c44be5c4066763b44d70488a16
+SHALLOW_SPARSE_TREE_OK 4705e9d5b84193d16e75b1b5d80ae0eb653374d8
+Materialized files: 320
+Omitted historical/report blobs: 2193 (skip-worktree; not a full archival clone)
+No remote configured or contacted. Work only on HANDOVER.md allowed paths.
+214e1517afec8c061ec285ea8b3a42a6d1b912c2
+[task/coda-hall-acceptance fb3f79e] Replay 0001-Add-frozen-seeded-hall-trial-matrix-and-observed-opp.patch
+ 3 files changed, 453 insertions(+), 20 deletions(-)
+ create mode 100644 tests/HallAcceptanceChecks.cs
+bd4d499c47292972bd81eace2010c80db79060a5
+[task/coda-hall-acceptance e846ddf] Replay 0002-Expose-private-hall-matrix-CLI-replay-parity-and-acc.patch
+ 4 files changed, 169 insertions(+)
+ create mode 100644 reports/coda-hall-acceptance/IMPLEMENTATION.md
+ create mode 100644 tools/hall-acceptance/HallAcceptance.csproj
+ create mode 100644 tools/hall-acceptance/Program.cs
+ create mode 100644 tools/hall-acceptance/README.md
+PATCH_REPLAY_TREE_MATCH bd4d499c47292972bd81eace2010c80db79060a5
+FILE_SHA256_MATCH reports/coda-hall-acceptance/IMPLEMENTATION.md
+FILE_SHA256_MATCH tests/HallAcceptanceChecks.cs
+FILE_SHA256_MATCH tests/HallOpportunityTraceChecks.cs
+FILE_SHA256_MATCH tests/StateHallEvaluation.cs
+FILE_SHA256_MATCH tools/hall-acceptance/HallAcceptance.csproj
+FILE_SHA256_MATCH tools/hall-acceptance/Program.cs
+FILE_SHA256_MATCH tools/hall-acceptance/README.md
+CLEAN_REPLAY_WORKTREE
+GIT_DIFF_CHECK_OK
+bash: line 48: dotnet: command not found
+dotnet build exit status: 127
+dotnet: unavailable
+godot: unavailable
+godot-mono: unavailable
+pwsh: unavailable
+csc: unavailable
+mcs: unavailable
+Additional local static checks: balanced lexical delimiters for StateHallEvaluation.cs, HallAcceptanceChecks.cs, HallOpportunityTraceChecks.cs and standalone Program.cs; HallAcceptance.csproj XML parsed and every linked source/project path exists. These are not compilation or runtime acceptance.
+Historical 56 hall / 1097 core, standalone self-test, full native regressions, parity, live Bionic and GPU trials: NOT RUN (required runtimes unavailable).

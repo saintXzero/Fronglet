@@ -1,0 +1,232 @@
+{
+  "candidate": "Coda 3 prop-world bridge",
+  "baseline_commit": "83c8407b60e052c44be5c4066763b44d70488a16",
+  "baseline_tree": "4705e9d5b84193d16e75b1b5d80ae0eb653374d8",
+  "final_commit": "2babe1ac25dde9f1f10624688928382c677bb96b",
+  "final_tree": "1520ffe8539b9389be216800250b5ef3f9c6924c",
+  "replay_commit": "34359dbe222f37f9b0ea7e0abf642f70ac7d36d3",
+  "replay_tree": "1520ffe8539b9389be216800250b5ef3f9c6924c",
+  "version": "v0.03.6 unchanged",
+  "runtime_status": "PENDING: .NET 11 unavailable",
+  "commits": [
+    {
+      "commit": "05359aed57b70c10aa43e843eb2791b2206f53d6",
+      "tree": "fbb2dab218e7057dc5c3954741150ddee72d54a8",
+      "subject": "Add isolated identity-based woodland and loose item projection"
+    },
+    {
+      "commit": "6d9b08dfb557a77cd40149ac615b03d739d39099",
+      "tree": "fa2d1c4b2c03bce7df9583019a5320a2b25e7f67",
+      "subject": "Project construction and room parts with shared building identity and exact slot anchors"
+    },
+    {
+      "commit": "28a4f34e23e344a8efb7d06beb661e5617bad56d",
+      "tree": "ee736ab1f1df35203077ce3835df9975c106f714",
+      "subject": "Add checkpoint-bound optional frozen manifest and fail-closed reconciliation"
+    },
+    {
+      "commit": "c53bf61578c8786f7b977f3853fa4c9afb0f1a34",
+      "tree": "4fd5fc884cd839889e9b97c49631b87aa058aeaf",
+      "subject": "Expose explicit part picking and capabilities and harden checkpoint fallback"
+    },
+    {
+      "commit": "c104843b9bd6de857920e50e80f3ac2a31710ea4",
+      "tree": "5ccb02923e453d4681e424ed6c1d5804aa9412cd",
+      "subject": "Add standalone snapshot projection, frozen reload, lifecycle and parity checks"
+    },
+    {
+      "commit": "862677e6428c747b41a1afa0fd407c3a3361ee00",
+      "tree": "9aae6ce535f78d1d680450a303941ba4c56b0774",
+      "subject": "Record projection provenance and extend binding coverage with legacy import guard"
+    },
+    {
+      "commit": "10f5185f38127b1bd58a5fa510ebe1358659ab45",
+      "tree": "2c640f1949e235fd446cb44201a797e2990f4ee4",
+      "subject": "Require exact identity and fixture parity on checkpoint reload"
+    },
+    {
+      "commit": "2babe1ac25dde9f1f10624688928382c677bb96b",
+      "tree": "1520ffe8539b9389be216800250b5ef3f9c6924c",
+      "subject": "Document snapshot boundary, manifest policy and repeatable static and runtime validation"
+    }
+  ],
+  "changed_files": [
+    {
+      "path": "reports/coda3-prop-world-bridge/IMPLEMENTATION.md",
+      "bytes": 9050,
+      "sha256": "9bde0bc6edc6f4d9e5761165b1e7a02cdd5bdfa27caaf58ca9b44a7e1683f308"
+    },
+    {
+      "path": "reports/coda3-prop-world-bridge/illustrative-sample.json",
+      "bytes": 1774,
+      "sha256": "aeb9fc083e174a5963b33d1e74e4731fa6b2d3d6e0c9a24123d4d3a5bfd66c83"
+    },
+    {
+      "path": "reports/coda3-prop-world-bridge/static-audit.py",
+      "bytes": 3842,
+      "sha256": "d5a47915128adef8d63d82a27278dfa4a72fc621705d1a9c33a5f8efa47ab1db"
+    },
+    {
+      "path": "src/PropWorld/Fronglet.PropWorld.csproj",
+      "bytes": 370,
+      "sha256": "e8b125bdcc841613ce4914be6baddf8af95ee746cc5253af4958604e8207c433"
+    },
+    {
+      "path": "src/PropWorld/Manifest.cs",
+      "bytes": 2271,
+      "sha256": "d6aa80eeb7b60fcd91a89cd37cfaf9c3e6d0ddf85a9a31fc2a97b31b035002d5"
+    },
+    {
+      "path": "src/PropWorld/Projection.cs",
+      "bytes": 8005,
+      "sha256": "acce55a5288e7f99b9f28265fd9839331d2423b279d287af85d8da018d85ee9b"
+    },
+    {
+      "path": "src/PropWorld/Resolve.cs",
+      "bytes": 13113,
+      "sha256": "327b4ed2007aedda9ab6a419a50f393184b700c54b6a59fb1c1ac659773cbbff"
+    },
+    {
+      "path": "src/PropWorld/Rooms.cs",
+      "bytes": 2630,
+      "sha256": "48d379ad50306e298ce840e789a218cdcc286d2fc703e77d0693e8c1f83ef0e4"
+    },
+    {
+      "path": "tools/prop-world-checks/Checks.cs",
+      "bytes": 24064,
+      "sha256": "d82c2bef99a87c9cd6a13ff32bcb24b896fa00188adfef1b75093ec76f56797f"
+    },
+    {
+      "path": "tools/prop-world-checks/Fronglet.PropWorld.Checks.csproj",
+      "bytes": 399,
+      "sha256": "debcfb284c0a06cd9d96b0fa523a539454d541d5a6bed63f625e88b1aa429dc9"
+    },
+    {
+      "path": "tools/prop-world-checks/Program.cs",
+      "bytes": 6871,
+      "sha256": "78fad5a792eca2ca104a51bdd3c22aa56a5be45b2b3d49991736f2cdd73636bd"
+    },
+    {
+      "path": "tools/prop-world-checks/README.md",
+      "bytes": 3011,
+      "sha256": "84dceb6728f329b5e52909c30df9c7cfe293ad2f3da51fc9342bfa57777711cf"
+    }
+  ],
+  "payloads": [
+    {
+      "path": "HANDOVER.md",
+      "bytes": 3510,
+      "sha256": "f4628db774c445bbe6a14fcceea72915db04dffe6c517e4c2f8104dda733d996"
+    },
+    {
+      "path": "README.md",
+      "bytes": 1110,
+      "sha256": "9bc9c02fa95113d8069584a16c7409d9e46df9f27b143074fa566b12894e5a58"
+    },
+    {
+      "path": "VALIDATION.md",
+      "bytes": 3147,
+      "sha256": "ac31d981c06cdc844ccc0fa01ebd6f2c28df6ff0af9388e57afc851e86b4ba03"
+    },
+    {
+      "path": "changed-files/reports/coda3-prop-world-bridge/IMPLEMENTATION.md",
+      "bytes": 9050,
+      "sha256": "9bde0bc6edc6f4d9e5761165b1e7a02cdd5bdfa27caaf58ca9b44a7e1683f308"
+    },
+    {
+      "path": "changed-files/reports/coda3-prop-world-bridge/illustrative-sample.json",
+      "bytes": 1774,
+      "sha256": "aeb9fc083e174a5963b33d1e74e4731fa6b2d3d6e0c9a24123d4d3a5bfd66c83"
+    },
+    {
+      "path": "changed-files/reports/coda3-prop-world-bridge/static-audit.py",
+      "bytes": 3842,
+      "sha256": "d5a47915128adef8d63d82a27278dfa4a72fc621705d1a9c33a5f8efa47ab1db"
+    },
+    {
+      "path": "changed-files/src/PropWorld/Fronglet.PropWorld.csproj",
+      "bytes": 370,
+      "sha256": "e8b125bdcc841613ce4914be6baddf8af95ee746cc5253af4958604e8207c433"
+    },
+    {
+      "path": "changed-files/src/PropWorld/Manifest.cs",
+      "bytes": 2271,
+      "sha256": "d6aa80eeb7b60fcd91a89cd37cfaf9c3e6d0ddf85a9a31fc2a97b31b035002d5"
+    },
+    {
+      "path": "changed-files/src/PropWorld/Projection.cs",
+      "bytes": 8005,
+      "sha256": "acce55a5288e7f99b9f28265fd9839331d2423b279d287af85d8da018d85ee9b"
+    },
+    {
+      "path": "changed-files/src/PropWorld/Resolve.cs",
+      "bytes": 13113,
+      "sha256": "327b4ed2007aedda9ab6a419a50f393184b700c54b6a59fb1c1ac659773cbbff"
+    },
+    {
+      "path": "changed-files/src/PropWorld/Rooms.cs",
+      "bytes": 2630,
+      "sha256": "48d379ad50306e298ce840e789a218cdcc286d2fc703e77d0693e8c1f83ef0e4"
+    },
+    {
+      "path": "changed-files/tools/prop-world-checks/Checks.cs",
+      "bytes": 24064,
+      "sha256": "d82c2bef99a87c9cd6a13ff32bcb24b896fa00188adfef1b75093ec76f56797f"
+    },
+    {
+      "path": "changed-files/tools/prop-world-checks/Fronglet.PropWorld.Checks.csproj",
+      "bytes": 399,
+      "sha256": "debcfb284c0a06cd9d96b0fa523a539454d541d5a6bed63f625e88b1aa429dc9"
+    },
+    {
+      "path": "changed-files/tools/prop-world-checks/Program.cs",
+      "bytes": 6871,
+      "sha256": "78fad5a792eca2ca104a51bdd3c22aa56a5be45b2b3d49991736f2cdd73636bd"
+    },
+    {
+      "path": "changed-files/tools/prop-world-checks/README.md",
+      "bytes": 3011,
+      "sha256": "84dceb6728f329b5e52909c30df9c7cfe293ad2f3da51fc9342bfa57777711cf"
+    },
+    {
+      "path": "patches/0001-Add-isolated-identity-based-woodland-and-loose-item-.patch",
+      "bytes": 11327,
+      "sha256": "d1458a91fb2df01dbc1737aabdba867f60e9e6b097cacd0468a40390a0533036"
+    },
+    {
+      "path": "patches/0002-Project-construction-and-room-parts-with-shared-buil.patch",
+      "bytes": 4700,
+      "sha256": "5a273086c1d2e263073715372b4f610d3226af8a19fa1ed904aa07934bd59751"
+    },
+    {
+      "path": "patches/0003-Add-checkpoint-bound-optional-frozen-manifest-and-fa.patch",
+      "bytes": 15612,
+      "sha256": "6bef87d7ff8a5659db40298235852daa8c7af45ea6751553c9f1aad9ba4b5eb5"
+    },
+    {
+      "path": "patches/0004-Expose-explicit-part-picking-and-capabilities-and-ha.patch",
+      "bytes": 9169,
+      "sha256": "c85ff373a9fa83c9aa041578ea60266927770c1fec610038599073238d8d0d8a"
+    },
+    {
+      "path": "patches/0005-Add-standalone-snapshot-projection-frozen-reload-lif.patch",
+      "bytes": 32002,
+      "sha256": "04a016d9c13cf83696d72d56ef4fc76e210ed5f4400fb9a8acf1e69ae350963b"
+    },
+    {
+      "path": "patches/0006-Record-projection-provenance-and-extend-binding-cove.patch",
+      "bytes": 12785,
+      "sha256": "d569c4ed63ea0e4eaad1288d9a6e2e8b3ffb9ace243f65a26ab541a9c47be272"
+    },
+    {
+      "path": "patches/0007-Require-exact-identity-and-fixture-parity-on-checkpo.patch",
+      "bytes": 7273,
+      "sha256": "22afd97043ea874be614736f168e8013ee244dcb2348d6c073ec3b31ac70d6f4"
+    },
+    {
+      "path": "patches/0008-Document-snapshot-boundary-manifest-policy-and-repea.patch",
+      "bytes": 19907,
+      "sha256": "86f210518dbe02670550ab977a6fd2fc6e1f1fa2a44d243261ba83153246d3dd"
+    }
+  ]
+}

@@ -1,0 +1,66 @@
+{
+  "baseline": "83c8407b60e052c44be5c4066763b44d70488a16",
+  "independent": [
+    {
+      "recipient": "Coda",
+      "branch": "review/dec15-coda-return",
+      "head": "86ce7ce8500821df38f732dedfa0a7618cb7530a",
+      "tree": "bd4d499c47292972bd81eace2010c80db79060a5",
+      "commits": [
+        "2fa63cf229d63bf698b7806c64204e452d5c0094",
+        "86ce7ce8500821df38f732dedfa0a7618cb7530a"
+      ],
+      "declared_tree_matches": true,
+      "all_source_hashes_match": true,
+      "whitespace_check": true
+    },
+    {
+      "recipient": "Coda2",
+      "branch": "review/dec15-coda2-return",
+      "head": "8e8714a976fdb8e75e298c254b5dc406df2e111f",
+      "tree": "b393b3f0cc2c36121a47a579adbf414798c83098",
+      "commits": [
+        "8fe59f8235235ccd168af84554b1ff33e84a8ed3",
+        "8e8714a976fdb8e75e298c254b5dc406df2e111f"
+      ],
+      "declared_tree_matches": true,
+      "all_source_hashes_match": true,
+      "whitespace_check": true
+    },
+    {
+      "recipient": "Coda3",
+      "branch": "review/dec15-coda3-return",
+      "head": "9d166535a0f3ed5e527c4e43c27a82f94197f430",
+      "tree": "1520ffe8539b9389be216800250b5ef3f9c6924c",
+      "commits": [
+        "2c2fb71409b5d3a0e6134737a2267a10e4f307bf",
+        "60762ac3702b14e601ea1fc0127130e16d3dcc63",
+        "b855c69707742c9e3258df5d584637e79b7e0764",
+        "54095f03633ee44ab96c0fb7a037e1d7344e1187",
+        "a653ac1478d4bb2a6f3416c08233b1ef7526381f",
+        "5c775c0aea51a94f25d460c1055840979b03d6fd",
+        "a29833b271a909639fa66537603f1b7c7e52c03e",
+        "9d166535a0f3ed5e527c4e43c27a82f94197f430"
+      ],
+      "declared_tree_matches": true,
+      "all_source_hashes_match": true,
+      "whitespace_check": true
+    },
+    {
+      "recipient": "Coda4",
+      "branch": "review/dec15-coda4-return",
+      "head": "84efcfe8b97a76f43dfbf6c1ec953eb769686990",
+      "tree": "da41dbf7f104082f059f2f0b71b68d8d6bb4f2ee",
+      "commits": [
+        "c55c2f6a29ef5dc272c62381505991270f48112d",
+        "3974d76a8b1081bb4c06baa203e0f381844b3346",
+        "84efcfe8b97a76f43dfbf6c1ec953eb769686990"
+      ],
+      "declared_tree_matches": true,
+      "all_source_hashes_match": true,
+      "whitespace_check": true
+    }
+  ],
+  "combined_head": "4c5ba076698e019d5602d47c100c2ac9a37f138b",
+  "combined_tree": "5e17e63b2f1fbf790594e15cca0fa321751cfe56"
+}

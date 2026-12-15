@@ -1,0 +1,68 @@
+{
+  "baseline": "83c8407b60e052c44be5c4066763b44d70488a16",
+  "baseline_tree": "4705e9d5b84193d16e75b1b5d80ae0eb653374d8",
+  "head": "d80ee28850aae045ad6de89b128cd5c06bed5b9f",
+  "tree": "bd4d499c47292972bd81eace2010c80db79060a5",
+  "commits": [
+    "8507a08fa6f07c2b470e93de9dbb117ed9c25c5d Add frozen seeded hall trial matrix and observed opportunity outcomes",
+    "d80ee28850aae045ad6de89b128cd5c06bed5b9f Expose private hall matrix CLI, replay parity and acceptance instructions"
+  ],
+  "files": [
+    {
+      "path": "reports/coda-hall-acceptance/IMPLEMENTATION.md",
+      "status": "A",
+      "sha256": "3a7fe9a9aa78d398fa1016dad9518ba7580c55b5aeb43abae546d64b8b529d68",
+      "git_blob": "483abd39e691a93c00ee2ff52f6af9eb68d58698",
+      "bytes": 3015,
+      "baseline_blob": null
+    },
+    {
+      "path": "tests/HallAcceptanceChecks.cs",
+      "status": "A",
+      "sha256": "b2b10596fa55c954827cd68957252f0f18d1fc60685b9b35678338c05469438f",
+      "git_blob": "dd27bf552774a8c389e91653199eab1e27c31b36",
+      "bytes": 36023,
+      "baseline_blob": null
+    },
+    {
+      "path": "tests/HallOpportunityTraceChecks.cs",
+      "status": "M",
+      "sha256": "1e36e5d7028089070d71d5d5af2ff338d91e4b258ab10fbfcdcffbca8369bc33",
+      "git_blob": "5ca07084b987a5a7bb0876e57049fa3dca5de2e8",
+      "bytes": 28873,
+      "baseline_blob": "a3f9cfbf7c521a9bcffae3f715aba32eed78658c"
+    },
+    {
+      "path": "tests/StateHallEvaluation.cs",
+      "status": "M",
+      "sha256": "e23a1ac7cfb695c356c96830d06261d0ff97b495167bcaa6f33b29f4c2bd5e49",
+      "git_blob": "5792aba0b748f61d92db7707f56bab87ce9573b2",
+      "bytes": 37696,
+      "baseline_blob": "aa98f47f60311757d9197d8aaa6dec8289f688fd"
+    },
+    {
+      "path": "tools/hall-acceptance/HallAcceptance.csproj",
+      "status": "A",
+      "sha256": "1c1312440f6039d0a50974d2fb174fa5285aa86a5591ce3b660362657cb9a902",
+      "git_blob": "dd4f8ddb95c9b83f7927c8ac610ece29d27d495c",
+      "bytes": 1127,
+      "baseline_blob": null
+    },
+    {
+      "path": "tools/hall-acceptance/Program.cs",
+      "status": "A",
+      "sha256": "68f348b6c1fabf4cfbb8235be10839a8310c396eed2c84b3383263e8d0b68814",
+      "git_blob": "5058686793e14ff5b6188df292addd48f815ba20",
+      "bytes": 5469,
+      "baseline_blob": null
+    },
+    {
+      "path": "tools/hall-acceptance/README.md",
+      "status": "A",
+      "sha256": "8d0c0b6f0ae81c03703999664f9a86a2880eb58fe83e8ccd6e30e3209cb0c9dc",
+      "git_blob": "cf04033ffc512b82b76c221d3d15e08ff0fbed4a",
+      "bytes": 10019,
+      "baseline_blob": null
+    }
+  ]
+}

@@ -1,0 +1,31 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Fronglet gameplay soak JSONL row, v1",
+  "type": "object",
+  "required": ["schemaVersion", "sequence", "utc", "kind", "data"],
+  "properties": {
+    "schemaVersion": {"const": 1},
+    "sequence": {"type": "integer", "minimum": 1},
+    "utc": {"type": "string", "format": "date-time"},
+    "kind": {"enum": ["header", "input", "process_state", "inventory", "preflight", "bindings", "window_start", "sample", "gpu", "gpu_status", "window_end", "measurement_boundary", "undrained", "cycle_summary", "cleanup", "footer"]},
+    "data": {"type": "object"}
+  },
+  "allOf": [
+    {"if":{"properties":{"kind":{"const":"header"}}},"then":{"properties":{"data":{"required":["mode","synthetic","ground","sun","seconds","warmup","cycles","seed","headless","interpretation"]}}}},
+    {"if":{"properties":{"kind":{"const":"input"}}},"then":{"properties":{"data":{"required":["fingerprint","requested","settings","time","randomState","snapshotSha256","actors","food"]}}}},
+    {"if":{"properties":{"kind":{"const":"process_state"}}},"then":{"properties":{"data":{"required":["cycle","stage","memory"]}}}},
+    {"if":{"properties":{"kind":{"const":"inventory"}}},"then":{"properties":{"data":{"required":["cycle","stage","endpoint","managed","instances","sameAsBefore"]}}}},
+    {"if":{"properties":{"kind":{"const":"preflight"}}},"then":{"properties":{"data":{"required":["cycle","passed","stage","error","wallSeconds","requested","observed"]}}}},
+    {"if":{"properties":{"kind":{"const":"bindings"}}},"then":{"properties":{"data":{"required":["cycle","bindings"]}}}},
+    {"if":{"properties":{"kind":{"const":"window_start"}}},"then":{"properties":{"data":{"required":["cycle","phase","wallSeconds","simSeconds","crossingOutstanding","requestedSeconds"]}}}},
+    {"if":{"properties":{"kind":{"const":"sample"}}},"then":{"properties":{"data":{"required":["cycle","phase","stage","wallSeconds","simSeconds","scheduler","provider","http","memory","world","totalApplied","steps","discardedWallSeconds"]}}}},
+    {"if":{"properties":{"kind":{"const":"gpu"}}},"then":{"properties":{"data":{"required":["cycle","phase","sample","sampleUtc","scope"]}}}},
+    {"if":{"properties":{"kind":{"const":"gpu_status"}}},"then":{"properties":{"data":{"required":["cycle","phase","error"]}}}},
+    {"if":{"properties":{"kind":{"const":"window_end"}}},"then":{"properties":{"data":{"required":["cycle","phase","wallSeconds","simulatedSeconds","timeDilation","steps","discardedWallSeconds","remainingAccumulatorSeconds","pendingAtBoundary"]}}}},
+    {"if":{"properties":{"kind":{"const":"measurement_boundary"}}},"then":{"properties":{"data":{"required":["cycle","measurementCompleted","censored","pending","active","activePermits"]}}}},
+    {"if":{"properties":{"kind":{"const":"undrained"}}},"then":{"properties":{"data":{"required":["cycle","pending","active","activePermits","outstanding","provider","releaseAuthorized"]}}}},
+    {"if":{"properties":{"kind":{"const":"cycle_summary"}}},"then":{"properties":{"data":{"required":["cycle","measurementCompleted","accounting","roundTripSelectedFields","queued","taken","peak","crossedPhaseResults","outcomes","steps","checkpointMs","physicsAndQueueMs","sampleAndFlushMs","metricsAtCompletionPhase","gpuStatus"]}}}},
+    {"if":{"properties":{"kind":{"const":"cleanup"}}},"then":{"properties":{"data":{"required":["cycle","ownedBefore","released","failure","managedInventoryParity","externalOwnershipUnverified","pending","recoveryWarnings"]}}}},
+    {"if":{"properties":{"kind":{"const":"footer"}}},"then":{"properties":{"data":{"required":["completedCycles","success","canceled","error","cleanup","complete"]}}}}
+  ]
+}

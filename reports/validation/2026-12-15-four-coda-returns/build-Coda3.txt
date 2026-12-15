@@ -1,0 +1,15 @@
+  Determining projects to restore...
+  Restored C:\Users\GPT-CODEX\.codex\worktrees\fr-returns\Fronglet\src\Props\Fronglet.Props.csproj (in 4 ms).
+  Restored C:\Users\GPT-CODEX\.codex\worktrees\fr-returns\Fronglet\src\PropWorld\Fronglet.PropWorld.csproj (in 4 ms).
+  Restored C:\Users\GPT-CODEX\.codex\worktrees\fr-returns\Fronglet\tools\prop-world-checks\Fronglet.PropWorld.Checks.csproj (in 6 ms).
+  1 of 4 projects are up-to-date for restore.
+  Fronglet.Core -> C:\Users\GPT-CODEX\.codex\worktrees\fr-returns\Fronglet\src\Simulation\bin\Release\net11.0\Fronglet.Core.dll
+  Fronglet.Props -> C:\Users\GPT-CODEX\.codex\worktrees\fr-returns\Fronglet\src\Props\bin\Release\net11.0\Fronglet.Props.dll
+  Fronglet.PropWorld -> C:\Users\GPT-CODEX\.codex\worktrees\fr-returns\Fronglet\src\PropWorld\bin\Release\net11.0\Fronglet.PropWorld.dll
+  Fronglet.PropWorld.Checks -> C:\Users\GPT-CODEX\.codex\worktrees\fr-returns\Fronglet\tools\prop-world-checks\bin\Release\net11.0\Fronglet.PropWorld.Checks.dll
+
+Build succeeded.
+    0 Warning(s)
+    0 Error(s)
+
+Time Elapsed 00:00:02.20

@@ -1,0 +1,51 @@
+Coda 4 gameplay soak — observed validation, not live performance results
+
+Original and fresh independent bootstrap:
+  python bootstrap_source.py
+  EXACT_SOURCE_BASELINE_OK 83c8407b60e052c44be5c4066763b44d70488a16
+  SHALLOW_SPARSE_TREE_OK 4705e9d5b84193d16e75b1b5d80ae0eb653374d8
+  Materialized files: 320
+  Omitted historical/report blobs: 2193 (skip-worktree; not a full archival clone)
+  No remote configured or contacted.
+
+Patch creation:
+  git format-patch --binary --full-index 83c8407b60e052c44be5c4066763b44d70488a16..HEAD -o <return>/patches
+  PASS, three patches.
+
+The intentionally omitted historical objects prevented ordinary git commit tree
+construction (invalid object for reports/2026-11-28-01-foundation.md).
+Preserved those index entries unchanged; used git write-tree --missing-ok,
+git commit-tree with the existing parent and configured Coda 4 identity, and
+git update-ref HEAD with the expected old commit. No historical blobs fetched,
+modified or reconstructed. On Sam's complete repo ordinary git am is intended.
+
+Fresh sparse bootstrap replay, for each patch in order:
+  git apply --check --index --whitespace=error-all "$patch"
+  git apply --index --whitespace=error-all "$patch"
+  git diff --cached --check
+  tree=$(git write-tree --missing-ok)
+  parent=$(git rev-parse HEAD)
+  commit=$(printf 'Replay %s\n' "$(basename "$patch")" | git commit-tree "$tree" -p "$parent")
+  git update-ref HEAD "$commit" "$parent"
+  expected_commit=$(head -1 "$patch" | cut -d' ' -f2)
+  expected_tree=$(git -C <implementation-source> rev-parse "$expected_commit^{tree}")
+  test "$tree" = "$expected_tree"
+  test -z "$(git status --short)"
+  PASS, exact tree match at every step:
+  33c9be54d0f7c34aa568124436f4ffae7d582a1c
+  d0ac4fa9e7fd36ab8ab2b46939752756e06523ba
+  da41dbf7f104082f059f2f0b71b68d8d6bb4f2ee
+  Replay commit identities differ because replay commit messages differ.
+  git diff --check 83c8407b60e052c44be5c4066763b44d70488a16 HEAD
+  PASS in both implementation and replay; both clean.
+
+Runtime attempts:
+  dotnet --info
+  dotnet build tools/gameplay-soak/GameplaySoak.csproj -c Release
+  dotnet run --project tools/gameplay-soak/GameplaySoak.csproj -c Release -- self-test
+  BLOCKED: dotnet: command not found (exit 127 each).
+  No dotnet/csc/mcs/Godot/nvidia-smi binary located; no owner host contacted.
+  No synthetic runtime, live performance, native, graphics or hardware results.
+
+Python jsonschema Draft202012Validator.check_schema(schema); validate(json.loads(line)) for each sample line: PASS 2 illustrative rows.
+Python SHA256 and git hash-object compare for each changed file, original vs fallback vs fresh replay: PASS 11 additions, all owned paths.

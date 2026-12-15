@@ -1,0 +1,209 @@
+{
+  "reviewedAndIntegratedSource": "4c5ba076698e019d5602d47c100c2ac9a37f138b",
+  "all40IncomingFilesMatch": true,
+  "preservedConfigFiles": 7,
+  "source": [
+    {
+      "recipient": "Coda",
+      "path": "reports/coda-hall-acceptance/IMPLEMENTATION.md",
+      "blob": "483abd39e691a93c00ee2ff52f6af9eb68d58698"
+    },
+    {
+      "recipient": "Coda",
+      "path": "tests/HallAcceptanceChecks.cs",
+      "blob": "dd27bf552774a8c389e91653199eab1e27c31b36"
+    },
+    {
+      "recipient": "Coda",
+      "path": "tests/HallOpportunityTraceChecks.cs",
+      "blob": "5ca07084b987a5a7bb0876e57049fa3dca5de2e8"
+    },
+    {
+      "recipient": "Coda",
+      "path": "tests/StateHallEvaluation.cs",
+      "blob": "5792aba0b748f61d92db7707f56bab87ce9573b2"
+    },
+    {
+      "recipient": "Coda",
+      "path": "tools/hall-acceptance/HallAcceptance.csproj",
+      "blob": "dd4f8ddb95c9b83f7927c8ac610ece29d27d495c"
+    },
+    {
+      "recipient": "Coda",
+      "path": "tools/hall-acceptance/Program.cs",
+      "blob": "5058686793e14ff5b6188df292addd48f815ba20"
+    },
+    {
+      "recipient": "Coda",
+      "path": "tools/hall-acceptance/README.md",
+      "blob": "cf04033ffc512b82b76c221d3d15e08ff0fbed4a"
+    },
+    {
+      "recipient": "Coda2",
+      "path": "src/Inference/TypedSpeechRouting.cs",
+      "blob": "7f87bb4b46f84febd01a1b2d9286d3c7e4fd0208"
+    },
+    {
+      "recipient": "Coda2",
+      "path": "tests/TypedSpeechRoutingChecks.cs",
+      "blob": "770c8bb803b95c76ce0936defa685d3ae9639df6"
+    },
+    {
+      "recipient": "Coda2",
+      "path": "tools/typed-dialogue-eval/.gdignore",
+      "blob": "e69de29bb2d1d6434b8b29ae775ad8c2e48c5391"
+    },
+    {
+      "recipient": "Coda2",
+      "path": "tools/typed-dialogue-eval/EvaluationChecks.cs",
+      "blob": "c0a8af25bcae2bd09c6533cc6a79eb36923f44d3"
+    },
+    {
+      "recipient": "Coda2",
+      "path": "tools/typed-dialogue-eval/Fixtures.cs",
+      "blob": "36b8aa0682379b7ff278ba07c324aca884d66c4a"
+    },
+    {
+      "recipient": "Coda2",
+      "path": "tools/typed-dialogue-eval/Program.cs",
+      "blob": "791dff5a3677fe962fce24f1ef757b7c88c4d89b"
+    },
+    {
+      "recipient": "Coda2",
+      "path": "tools/typed-dialogue-eval/README.md",
+      "blob": "825b3527aa8fdff341d0f8352f8e747be082ef85"
+    },
+    {
+      "recipient": "Coda2",
+      "path": "tools/typed-dialogue-eval/TypedDialogueEval.csproj",
+      "blob": "a8ae33c0a94cc3f3bdfd11b681d00091b4053009"
+    },
+    {
+      "recipient": "Coda2",
+      "path": "tools/typed-dialogue-eval/summarize.py",
+      "blob": "3515254c1331cad689a4608490f96d0a577a9093"
+    },
+    {
+      "recipient": "Coda2",
+      "path": "tools/typed-dialogue-eval/test_summarize.py",
+      "blob": "91a91d4c015bf64a2f5946100acb61d2cbbaa31d"
+    },
+    {
+      "recipient": "Coda3",
+      "path": "reports/coda3-prop-world-bridge/IMPLEMENTATION.md",
+      "blob": "edf4b9430b31c98b9b077522bd33a03eac64379d"
+    },
+    {
+      "recipient": "Coda3",
+      "path": "reports/coda3-prop-world-bridge/illustrative-sample.json",
+      "blob": "8a41bb0b7f9d15a9fcf42e9116dd8d3ed761558e"
+    },
+    {
+      "recipient": "Coda3",
+      "path": "reports/coda3-prop-world-bridge/static-audit.py",
+      "blob": "f47e7591d0f268aab8388deed6e521669e27ea42"
+    },
+    {
+      "recipient": "Coda3",
+      "path": "src/PropWorld/Fronglet.PropWorld.csproj",
+      "blob": "5f2c362a8004120552fb07b3fa81c910078d82e1"
+    },
+    {
+      "recipient": "Coda3",
+      "path": "src/PropWorld/Manifest.cs",
+      "blob": "6086fa3c6ecdc34be74dfa6806155a5dfaf92872"
+    },
+    {
+      "recipient": "Coda3",
+      "path": "src/PropWorld/Projection.cs",
+      "blob": "6dac9ba070d61ab8e9d58a57f1e462161f382bc1"
+    },
+    {
+      "recipient": "Coda3",
+      "path": "src/PropWorld/Resolve.cs",
+      "blob": "ec05e1bb379c361fc1ae860d5a0077a07576a5fc"
+    },
+    {
+      "recipient": "Coda3",
+      "path": "src/PropWorld/Rooms.cs",
+      "blob": "878d86f93c5c3632c524c3ad9a2f28b4b92b4e8e"
+    },
+    {
+      "recipient": "Coda3",
+      "path": "tools/prop-world-checks/Checks.cs",
+      "blob": "d7cd868ef5c419c8327f3b454c41ba7eb5110363"
+    },
+    {
+      "recipient": "Coda3",
+      "path": "tools/prop-world-checks/Fronglet.PropWorld.Checks.csproj",
+      "blob": "eeb8f465db7a5a9bd738a896f6cab3281412a4a9"
+    },
+    {
+      "recipient": "Coda3",
+      "path": "tools/prop-world-checks/Program.cs",
+      "blob": "c365731b6080b717ebb457127643d3a180a1c520"
+    },
+    {
+      "recipient": "Coda3",
+      "path": "tools/prop-world-checks/README.md",
+      "blob": "f5f0d79dea6423c959c0b9e71d69a8ef5b67dca5"
+    },
+    {
+      "recipient": "Coda4",
+      "path": "reports/coda4-gameplay-soak/HANDOVER.md",
+      "blob": "5b10193e3eaf3e3c87a9bee00563b093cf37e71f"
+    },
+    {
+      "recipient": "Coda4",
+      "path": "src/Inference/GameplaySoakTelemetry.cs",
+      "blob": "f892c1d2a396f15a56179a0d0c87d2d00073527c"
+    },
+    {
+      "recipient": "Coda4",
+      "path": "tools/gameplay-soak/FixtureTransport.cs",
+      "blob": "bc111705888e406e167b85dc6fc1cc6e1b9ae719"
+    },
+    {
+      "recipient": "Coda4",
+      "path": "tools/gameplay-soak/GameplaySoak.csproj",
+      "blob": "99a1e57f61139580b6c0e5bcbb860d810a5b25f3"
+    },
+    {
+      "recipient": "Coda4",
+      "path": "tools/gameplay-soak/ProcessObservation.cs",
+      "blob": "1ec19f0610459b0375d85d5ef4c684e9238181f6"
+    },
+    {
+      "recipient": "Coda4",
+      "path": "tools/gameplay-soak/Program.cs",
+      "blob": "030d8a2b6ae34ff4d2bd6a66c09d7e0f74464a5f"
+    },
+    {
+      "recipient": "Coda4",
+      "path": "tools/gameplay-soak/README.md",
+      "blob": "f4c1c1e0e408db503cb853938d873bc8fae16014"
+    },
+    {
+      "recipient": "Coda4",
+      "path": "tools/gameplay-soak/SelfTests.cs",
+      "blob": "56850743e0eeed1594fa998f9e32e22a9ffbeffe"
+    },
+    {
+      "recipient": "Coda4",
+      "path": "tools/gameplay-soak/Window.cs",
+      "blob": "f4f3e7dc758a2ce57fdc7f51a4e0ae83fbf1c4e7"
+    },
+    {
+      "recipient": "Coda4",
+      "path": "tools/gameplay-soak/sample-report.jsonl",
+      "blob": "0a8d5f22fa31f6cb936e1e266949690163ee4b29"
+    },
+    {
+      "recipient": "Coda4",
+      "path": "tools/gameplay-soak/schema-v1.json",
+      "blob": "23fd82d1472a4e13742a299d2f12b664a53c4f7b"
+    }
+  ],
+  "remoteWrites": false,
+  "version": "0.03.6"
+}

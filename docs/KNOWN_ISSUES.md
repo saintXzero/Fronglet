@@ -1,5 +1,9 @@
 # Known issues and remaining work
 
+## Four Coda returns technically accepted — 2026-12-15
+
+[Current source/test acceptance](../reports/2026-12-15-four-coda-returns-acceptance.md) supersedes the earlier waiting-for-returns status. Seeded hall trials, exact canonical/typed dialogue comparison, an isolated neutral world/prop bridge with optional frozen manifests, and moving-world endurance tooling now exist and pass local checks. The playable renderer and SQLite schema do not yet consume the bridge. Typed routing remains evaluation-only/default-off. Ordinary live hall use, semantic quality/total cost and sustained model memory/capacity remain unaccepted. During this round the owner requested no further actor/capacity tests while the GPU is in use; one-on-one checks are permitted. No GPU model was called or loaded by this acceptance.
+
 ## Hall queue observation closed; live behavior diagnosis pending — 2026-12-15
 
 The opt-in hall funnel now observes actual QueueDecisions skips and successful/unsuccessful enqueue attempts, closing the pre-capture unknown where fresh records exist. Historical/missing/truncated records stay unknown; scheduler rejection does not establish a model refusal. [56 focused checks, full 1,097-core/Godot regression, unchanged behavior and live preflight](../reports/2026-12-15-hall-queue-observation.md). The configured small models are available, but the GPU has only about 0.6 GiB free with unrelated instances loaded. No model was loaded or unloaded. Voluntary hall use, ordinary-personality adoption and any behavior correction still require the live opportunity trace; do not infer them from mechanical fixtures.

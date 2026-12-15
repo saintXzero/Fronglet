@@ -1,0 +1,213 @@
+From d80ee28850aae045ad6de89b128cd5c06bed5b9f Mon Sep 17 00:00:00 2001
+From: "Coda (AI)" <coda-ai@fronglet.invalid>
+Date: Tue, 15 Dec 2026 20:31:19 +0000
+Subject: [PATCH 2/2] Expose private hall matrix CLI, replay parity and
+ acceptance instructions
+
+---
+ .../coda-hall-acceptance/IMPLEMENTATION.md    | 14 ++++
+ tools/hall-acceptance/HallAcceptance.csproj   | 17 ++++
+ tools/hall-acceptance/Program.cs              | 61 +++++++++++++++
+ tools/hall-acceptance/README.md               | 77 +++++++++++++++++++
+ 4 files changed, 169 insertions(+)
+ create mode 100644 reports/coda-hall-acceptance/IMPLEMENTATION.md
+ create mode 100644 tools/hall-acceptance/HallAcceptance.csproj
+ create mode 100644 tools/hall-acceptance/Program.cs
+ create mode 100644 tools/hall-acceptance/README.md
+
+diff --git a/reports/coda-hall-acceptance/IMPLEMENTATION.md b/reports/coda-hall-acceptance/IMPLEMENTATION.md
+new file mode 100644
+index 0000000000000000000000000000000000000000..483abd39e691a93c00ee2ff52f6af9eb68d58698
+--- /dev/null
++++ b/reports/coda-hall-acceptance/IMPLEMENTATION.md
+@@ -0,0 +1,14 @@
++# Coda — seeded Living Hall acceptance candidate, 2026-12-15
++
++Baseline `83c8407b60e052c44be5c4066763b44d70488a16`, version v0.03.6. Scope: evaluator and tests only. No production hall/prompt/eligibility/personality/scheduler/transfer/save policy changed. No owner configuration, personal save or backend contacted. No version bump or remote write.
++
++- Reuses single-trial `StateHallEvaluation` kernel, existing passive trace including real queue hook, existing backend workload lock and model lifecycle. Legacy CLI shape preserved; legacy beneficiary order made stricter. Dialogue behavior unchanged (only shared optional run cancellation/cleanup parameters).
++- Bounded seed/case manifest and exact pre-run frozen bytes with actual seed, identities, RNG and schedule. Private explicit named setup and explicit personality defaults, staged/ordinary/self-care/depleted-arrival cohorts; no mid-trajectory interventions. Preparation-only, run/resume, exact replay, scripted trace parity, AB/BA order plan and compact reports. No automatic repeat-to-success.
++- Compact observation reason counts and positive finite deposit/meal matching, stricter actual dispatched label+enum validated choice chain. Unknown queue/capture/provision gate/telemetry remains unknown. Partial and censored records preserved.
++- Added deterministic and loopback tests including real provision/meal Apply and conservation, self-care and depleted controls, actual active cancellation, resume fingerprints, frozen identity, missing telemetry and false beneficiary exclusions. Existing 56 hall check entry retained; separate tool self-test includes existing hall checks and new cases without shared registration.
++
++## Acceptance limits
++
++This source candidate is **PARTIAL / runtime pending**. Supplied history records 56 hall / 1,097 core checks on Sam's earlier environment, not this implementation. No .NET SDK, Godot, PowerShell or Bionic installed here; no compilation, runtime tests or real model/hardware observations executed. Sam must build and run the standalone self-test plus full regressions before running even a small live matrix. Seed-dependent construction failures are possible and explicitly retained; no fixture rerolls. Live semantic/ordinary hall use remains unproven. The standalone A/B ordering is an emitted plan for later external reviewed builds, not an automatic experiment or a claim that the current separate personality cohorts are matched. Exact snapshot replay normalizes transients according to existing restore and cannot prove identical backend sampling. A crash before trace flush may lose buffered observations; the manifest marks unresolved cleanup and blocks resume. No production defect claimed without executable evidence.
++
++See `tools/hall-acceptance/README.md` for exact commands, controls and accounting contracts. The supplied reference directory contains only `CURRENT-BINDINGS.json`; no Rese `02-priority-plan.md` was present. Implemented the bounded handover without expanding to other agents' work.
+diff --git a/tools/hall-acceptance/HallAcceptance.csproj b/tools/hall-acceptance/HallAcceptance.csproj
+new file mode 100644
+index 0000000000000000000000000000000000000000..dd4f8ddb95c9b83f7927c8ac610ece29d27d495c
+--- /dev/null
++++ b/tools/hall-acceptance/HallAcceptance.csproj
+@@ -0,0 +1,17 @@
++<Project Sdk="Microsoft.NET.Sdk">
++  <PropertyGroup>
++    <OutputType>Exe</OutputType><TargetFramework>net11.0</TargetFramework>
++    <Nullable>enable</Nullable><ImplicitUsings>enable</ImplicitUsings><AssemblyName>Fronglet.Tests</AssemblyName>
++  </PropertyGroup>
++  <ItemGroup>
++    <ProjectReference Include="../../src/Simulation/Fronglet.Core.csproj" />
++    <Compile Include="../../tests/StateHallEvaluation.cs" Link="StateHallEvaluation.cs" />
++    <Compile Include="../../tests/HallAcceptanceChecks.cs" Link="HallAcceptanceChecks.cs" />
++    <Compile Include="../../tests/HallOpportunityTraceChecks.cs" Link="HallOpportunityTraceChecks.cs" />
++    <Compile Include="../../tests/HallQueueGateChecks.cs" Link="HallQueueGateChecks.cs" />
++    <Compile Include="../../tests/HallProvisioningChecks.cs" Link="HallProvisioningChecks.cs" />
++    <Compile Include="../../tests/P2ConversationRun.cs" Link="P2ConversationRun.cs" />
++    <Compile Include="../../tests/ConversationFixture.cs" Link="ConversationFixture.cs" />
++    <Compile Include="../../tests/ConversationLabReport.cs" Link="ConversationLabReport.cs" />
++  </ItemGroup>
++</Project>
+diff --git a/tools/hall-acceptance/Program.cs b/tools/hall-acceptance/Program.cs
+new file mode 100644
+index 0000000000000000000000000000000000000000..5058686793e14ff5b6188df292addd48f815ba20
+--- /dev/null
++++ b/tools/hall-acceptance/Program.cs
+@@ -0,0 +1,61 @@
++using System.Text.Json;
++using Fronglet.Inference;
++using Fronglet.Simulation;
++
++// Standalone evaluator; shares the production core and existing trial kernel.
++// This assembly uses existing Fronglet.Tests friend access, not game integration.
++try
++{
++    if(args is ["self-test"])
++    {
++        int checks=0;void Check(bool ok,string label){if(!ok)throw new InvalidOperationException("FAIL "+label);checks++;Console.WriteLine("PASS "+label);}
++        await HallOpportunityTraceChecks.RunAsync(Check);await HallProvisioningChecks.RunAsync(Check);await HallOpportunityTraceChecks.MatrixChainChecks(Check);await HallAcceptanceChecks.RunAsync(Check);
++        Console.WriteLine("HALL ACCEPTANCE CHECKS PASSED "+checks);return 0;
++    }
++    if(args is ["order",var source])
++    {Console.WriteLine(JsonSerializer.Serialize(HallAcceptanceMatrix.ReplayOrder(HallAcceptanceMatrix.ReadManifest(source))));return 0;}
++    if(args is ["parity",var frozenDirectory,var trial])
++    {var manifest=HallAcceptanceMatrix.ReadManifest(frozenDirectory);bool equal=await HallOpportunityTraceChecks.ReplayParityAsync(HallAcceptanceMatrix.ReadFrozen(frozenDirectory,manifest,trial),r=>Console.WriteLine(JsonSerializer.Serialize(r)));return equal?0:1;}
++    if(args is ["report",var existing])
++    {Console.WriteLine(JsonSerializer.Serialize(HallAcceptanceMatrix.Compact(existing,HallAcceptanceMatrix.ReadManifest(existing))));return 0;}
++    if(args.Length==0||args[0] is not("prepare" or "run" or "resume" or "replay"))throw new ArgumentException("Use prepare/run/resume/replay/order/parity/report/self-test; see tools/hall-acceptance/README.md.");
++    string command=args[0];var flags=new Dictionary<string,string>(StringComparer.Ordinal);
++    if(args.Length%2!=1)throw new ArgumentException("Options require one value per flag.");
++    for(int i=1;i<args.Length;i+=2)if(!flags.TryAdd(args[i],args[i+1]))throw new ArgumentException("Duplicate option: "+args[i]);
++    string Required(string key)=>flags.Remove(key,out var value)?value:throw new ArgumentException("Missing "+key);
++    string? Optional(string key)=>flags.Remove(key,out var value)?value:null;
++    var setup=NamedSetupStore.ReadExport(Required("--setup"));string directory=HallAcceptanceMatrix.PrivateDirectory(Required("--out"));
++    HallMatrixOptions? options=null;WorldSettings? defaults=null;string? sourceDirectory=null,trialId=null,arm=null;
++    if(command=="replay")
++    {sourceDirectory=Path.GetFullPath(Required("--source"));trialId=Required("--trial");arm=Required("--arm");}
++    else
++    {
++        var seeds=Required("--seeds").Split(',').Select(int.Parse).ToArray();var cases=Required("--cases").Split(',');
++        options=new(seeds,cases,int.Parse(Required("--wall")),int.Parse(Required("--sim")),int.Parse(Optional("--trace-capacity")??"65536"),"canonical");options.Validate();
++        string world=Required("--world-defaults");
++        if(world!="standard"&&new FileInfo(world).Length>1024*1024)throw new InvalidDataException("World-defaults file too large.");
++        defaults=world=="standard"?new WorldSettings():JsonSerializer.Deserialize<WorldSettings>(File.ReadAllText(world),HallAcceptanceMatrix.Json)??throw new InvalidDataException("Missing world defaults.");defaults.Validate();
++    }
++    if(flags.Count!=0)throw new ArgumentException("Unknown options: "+string.Join(", ",flags.Keys));
++    if(command=="resume"&&!Directory.Exists(directory))throw new DirectoryNotFoundException(directory);
++    Directory.CreateDirectory(directory);
++    using var gate=new FileStream(Path.Combine(directory,"matrix.lock"),FileMode.OpenOrCreate,FileAccess.ReadWrite,FileShare.None);
++    if(command!="resume"&&Directory.EnumerateFileSystemEntries(directory).Any(p=>Path.GetFileName(p)!="matrix.lock"))throw new IOException("Choose a new empty private run directory.");
++    using var stop=new CancellationTokenSource();ConsoleCancelEventHandler handler=(_,e)=>{e.Cancel=true;stop.Cancel();};Console.CancelKeyPress+=handler;
++    try
++    {
++        var manifest=command switch
++        {
++            "run" or "prepare"=>HallAcceptanceMatrix.Prepare(directory,options!,setup,defaults!,stop.Token),
++            "resume"=>HallAcceptanceMatrix.Resume(directory,options!,setup,defaults!),
++            _=>HallAcceptanceMatrix.PrepareReplay(directory,sourceDirectory!,trialId!,arm!,setup)
++        };
++        if(command!="prepare")manifest=await HallAcceptanceMatrix.Execute(directory,manifest,(input,path,observe,cleanup,token)=>StateHallEvaluation.HallFrozenAsync(setup,path,input,manifest.Options.WallSeconds,manifest.Options.SimSeconds,manifest.Options.TraceCapacity,token,observe,cleanup),stop.Token);
++        var compact=HallAcceptanceMatrix.Compact(directory,manifest);NamedSetupStore.WriteAtomic(Path.Combine(directory,"summary.json"),compact,true);
++        string temporary=Path.Combine(directory,"summary."+Guid.NewGuid().ToString("N")+".tmp");File.WriteAllText(temporary,HallAcceptanceMatrix.SummaryTable(compact));File.Move(temporary,Path.Combine(directory,"summary.md"),true);
++        Console.WriteLine("Private matrix: "+directory+"; run "+manifest.RunId+"; states "+string.Join(", ",manifest.Trials.GroupBy(t=>t.State).Select(g=>g.Key+"="+g.Count())));
++        return stop.IsCancellationRequested?130:manifest.Trials.All(t=>command=="prepare"?t.State=="planned":t.State=="completed")?0:1;
++    }
++    finally{Console.CancelKeyPress-=handler;}
++}
++catch(Exception e){Console.Error.WriteLine(e.GetType().Name+": "+e.Message);return 1;}
+diff --git a/tools/hall-acceptance/README.md b/tools/hall-acceptance/README.md
+new file mode 100644
+index 0000000000000000000000000000000000000000..cf04033ffc512b82b76c221d3d15e08ff0fbed4a
+--- /dev/null
++++ b/tools/hall-acceptance/README.md
+@@ -0,0 +1,77 @@
++# Private Living Hall acceptance matrix
++
++Standalone .NET 11 tool linked to the existing `StateHallEvaluation` kernel, real core scheduler, validators, Apply and model ownership manager. Nothing is registered in the game. Existing `--living-hall-live` remains available with its original arguments.
++
++## Mock first
++
++From the repository root, with the usual private/isolated test APPDATA and LOCALAPPDATA (not the owner library), run:
++
++```powershell
++dotnet build tests/Fronglet.Tests.csproj
++dotnet run --project tests/Fronglet.Tests.csproj -- --hall-opportunity-checks
++dotnet build tools/hall-acceptance/HallAcceptance.csproj
++dotnet run --project tools/hall-acceptance/HallAcceptance.csproj -- self-test
++```
++
++The standalone assembly is deliberately named `Fronglet.Tests` for existing core friend access. Its own output folder is separate. `self-test` includes existing hall trace/queue and provisioning checks, real-path scripted/loopback provision+meal, exact frozen input checks, matrix iteration/resume, false beneficiary/censored checks and active scheduler cancellation. It does not contact the owner backend. Existing SQLite fixture needs the normal test SQLite runtime. No shared `tests/Program.cs` registration change.
++
++## Freeze and inspect before live inference
++
++Use the **current explicit private named-model setup export**, not the December 5 export, public model defaults or a fallback. Pass the corresponding current world-defaults JSON if evaluating owner personality defaults. `--world-defaults standard` is an explicit opt-in to built-in `WorldSettings` defaults (not a current-owner setting). The named model setup itself has no personality fields. Only personality defaults/per-type personality distributions are taken from the world defaults: geometry, needs, and schedules are deliberately staged and recorded. Never save back to the owner export. Example (PowerShell; replace paths):
++
++```powershell
++$tool = 'tools/hall-acceptance/bin/Debug/net11.0/Fronglet.Tests.dll'
++$setup = 'C:\private\current-named-setup.json'
++$defaults = 'C:\private\current-world-defaults.json'
++$out = 'C:\private\hall-matrix-01'
++dotnet $tool prepare --setup $setup --world-defaults $defaults --out $out --seeds 4317,4318,4319 --cases staged,ordinary,self-care,depleted-arrival --wall 120 --sim 90 --trace-capacity 65536
++```
++
++`prepare` does not contact the backend. It records all planned cases, freezes actual snapshot bytes and pre-run schedules, then writes an immutable input fingerprint. A seed with no suitable clearing/valid hall or a failed fixture is recorded as failed, not replaced with a successful seed. `run` with the same arguments combines preparation and evaluation; choose a NEW empty directory. Maximum eight distinct positive seeds and four distinct cases (32 trials), wall 30–300 s, sim 15–300 s, trace capacity 1–65,536. Actual wall time includes trace/runner overhead and backend cleanup is separate; this is not a throughput experiment.
++
++Cohorts:
++
++- `staged`: explicit generosity=1, greed=0; shared seeded prelude uses the existing hall-construction fixture and two finite mushroom portions.
++- `ordinary`: same seeded construction prelude and identities for that seed, no generosity/greed overwrite; traits use `Personality.FromIdentity` and selected type defaults. Both use three staged residents, starting hunger 20/50/20, energy 100, delayed social schedule. Ordinary **personality** is not a fully natural ecology. Differences are not matched intervention effects.
++- `self-care`: ordinary traits, actor 0 carries one actual portion moved from the existing source and starts hungry (90); no forced measured action. Valid alternatives are legitimate, not refusal.
++- `depleted-arrival`: pre-run real transfer, scripted captured meal goal/Apply, and pre-run withdrawal; existing saved trip starts depleted, with no measured request ID. This is a mechanical control, not a voluntary donation. The live trajectory may still produce other choices. No prelude deposits count as measured evidence.
++
++All initialization is before measurement. New world construction uses real requested seed, but GUIDs are not seeded by the engine; exact replay uses frozen bytes, **not regenerating by seed**. Model seed is requested using the existing evaluation hook; provider support is unverified. Inspect `*.frozen.json` (private), `manifest.json`, and `summary.*`. The recorded snapshot is restored before each measurement, with explicit NextDecision values restored as well; engine restore normalizes transient state as usual.
++
++Run frozen trace parity mechanically (scripted choices, no backend, up to 90 simulated seconds):
++
++```powershell
++dotnet $tool parity $out '000-staged-4317'
++```
++
++Only after mock acceptance, exact owner-model availability and adequate current headroom are verified by Sam, run:
++
++```powershell
++dotnet $tool resume --setup $setup --world-defaults $defaults --out $out --seeds 4317,4318,4319 --cases staged,ordinary,self-care,depleted-arrival --wall 120 --sim 90 --trace-capacity 65536
++```
++
++Resume requires identical plan, complete setup content/revision, world defaults, assembly implementation IDs, snapshot hashes and terminal result hashes. Observed backend resource/context/slots/transport/ownership must match the first observed binding fingerprint; owned alias nonce is excluded, borrowed identity retained. Unknown backend metrics remain unknown, and the fingerprint cannot establish unexposed server settings. Per-trial work lock, exact selected setup, original ownership loading/draining/release, borrowed-inventory preservation, and cleanup confirmation are reused. Do not unload unrelated models to make room. Cancel with Ctrl+C; completed trials remain completed; interrupted active trial is terminal cancelled/failed, not retried. Resume only untouched planned rows after verified cleanup. An abrupt running-state interruption is marked failed and blocks resume until a new explicit run after manual backend review. Failed fixture rows and zero-opportunity runs stay in the manifest. Do not repeatedly seed/search until a success appears.
++
++```powershell
++dotnet $tool report $out
++dotnet $tool order $out
++```
++
++`summary.json` and `summary.md` provide per-trial reason counts. `report` reads and validates the stored hashes and prints the compact record. Each result stream is private and bounded by trial duration, bounded trace rows/text and result size check (256 MiB acceptance cap); a crash can lose buffered traces before final write. No rows from an interrupted or overflowed trace are used to assert absence of events. Store no raw prompts/profiles in Git; use a private path outside the repo or ignored `work/` (not `work/` itself). The runner rejects outputs under tracked checkout paths and directory reparse points. It does not encrypt private artifacts.
++
++## Later matched A/B (no policy candidate supplied in this package)
++
++`order` emits the exact frozen trial IDs, hashes and alternating AB/BA sequence. For each frozen input, build A and B in their separate reviewed worktrees with this evaluator API, use the same named setup, and execute each arm exactly once in the emitted order, with **new** private directories. For example, for the first AB pair:
++
++```powershell
++dotnet $controlTool replay --source $out --trial '000-staged-4317' --arm A --setup $setup --out 'C:\private\pair-000-A'
++dotnet $candidateTool replay --source $out --trial '000-staged-4317' --arm B --setup $setup --out 'C:\private\pair-000-B'
++```
++
++Next pair runs B then A. Replay copies identical bytes and preserves source run ID/trial/hash, seed and limits; if source has observed bindings, those must match. Compare both arm manifests, binding hashes, cleanup and completion. If source has no binding evidence, the two observed binding fingerprints must be compared before claiming matched hardware/settings. Do not rerun failed/cancelled arms or interpret different personalities as a treatment contrast. Arm labels alone do not prove implementations differ; compare actual build IDs/source commits. No candidate/policy change in this return. The parity command verifies diagnostic neutrality with scripted decisions, not live model repeatability.
++
++## Reporting contracts
++
++Reason counts deliberately have different denominators: per actor/hall sampled stock/gates, per actor queue observations, per captured hall offer admission, per admitted request/offer exposure and response, and physical/event counts. They are not percentages of willingness. No-stock, no observed capture, pending/not due/protected work, scheduler not-admitted, transport/validation failure, stale/invalid response, alternative choice, interrupted/depleted arrival and finite meal debit stay separate. Provision offer absence is **unknown gate reason** because production does not instrument the underlying provision predicate; no inferred generosity refusal. Unobserved queue pass is not a refusal. Prompt label and schema enum must actually appear in the dispatched validated attempt before a model-selected chain is verified. Token counters with missing telemetry remain unknown/subtotals, not zero totals.
++
++Strict physical beneficiary: positive actual food deposit from a known donor, later positive actual hall meal for same hall/kind, eater never deposited any actual food in this trial. Order is trace sequence, not merely equal timestamps. A stronger observed chain requires a validated applied provision choice with observed start/completion and finite deposit, and a validated applied meal choice linked to the physical debit. No extra inference or eligibility probes. This is observed matching-kind transaction evidence, not unique portion provenance (other withdrawal paths aren't traced individually). Complete trace, completed trial and global food conservation are required in compact output. Partial counts are observed lower bounds; missing verified choice evidence leaves the physical beneficiary unverified, not unwilling. No adoption, natural dialogue, efficiency or capacity claim from these tests.
+-- 
+2.47.3
+

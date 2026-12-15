@@ -1,0 +1,331 @@
+{
+  "baseline": "83c8407b60e052c44be5c4066763b44d70488a16",
+  "returns": [
+    {
+      "recipient": "Coda",
+      "archive": "Fronglet-Coda-hall-acceptance-2026-12-15.zip",
+      "archive_sha256": "e3bfcfa1bdebc7721b81a990593c79f8637dbdd93f10dd08d83722d8fadb7c9e",
+      "entries": 12,
+      "changed_files": [
+        {
+          "path": "reports/coda-hall-acceptance/IMPLEMENTATION.md",
+          "status": "A",
+          "sha256": "3a7fe9a9aa78d398fa1016dad9518ba7580c55b5aeb43abae546d64b8b529d68",
+          "git_blob": "483abd39e691a93c00ee2ff52f6af9eb68d58698",
+          "bytes": 3015,
+          "baseline_blob": null
+        },
+        {
+          "path": "tests/HallAcceptanceChecks.cs",
+          "status": "A",
+          "sha256": "b2b10596fa55c954827cd68957252f0f18d1fc60685b9b35678338c05469438f",
+          "git_blob": "dd27bf552774a8c389e91653199eab1e27c31b36",
+          "bytes": 36023,
+          "baseline_blob": null
+        },
+        {
+          "path": "tests/HallOpportunityTraceChecks.cs",
+          "status": "M",
+          "sha256": "1e36e5d7028089070d71d5d5af2ff338d91e4b258ab10fbfcdcffbca8369bc33",
+          "git_blob": "5ca07084b987a5a7bb0876e57049fa3dca5de2e8",
+          "bytes": 28873,
+          "baseline_blob": "a3f9cfbf7c521a9bcffae3f715aba32eed78658c"
+        },
+        {
+          "path": "tests/StateHallEvaluation.cs",
+          "status": "M",
+          "sha256": "e23a1ac7cfb695c356c96830d06261d0ff97b495167bcaa6f33b29f4c2bd5e49",
+          "git_blob": "5792aba0b748f61d92db7707f56bab87ce9573b2",
+          "bytes": 37696,
+          "baseline_blob": "aa98f47f60311757d9197d8aaa6dec8289f688fd"
+        },
+        {
+          "path": "tools/hall-acceptance/HallAcceptance.csproj",
+          "status": "A",
+          "sha256": "1c1312440f6039d0a50974d2fb174fa5285aa86a5591ce3b660362657cb9a902",
+          "git_blob": "dd4f8ddb95c9b83f7927c8ac610ece29d27d495c",
+          "bytes": 1127,
+          "baseline_blob": null
+        },
+        {
+          "path": "tools/hall-acceptance/Program.cs",
+          "status": "A",
+          "sha256": "68f348b6c1fabf4cfbb8235be10839a8310c396eed2c84b3383263e8d0b68814",
+          "git_blob": "5058686793e14ff5b6188df292addd48f815ba20",
+          "bytes": 5469,
+          "baseline_blob": null
+        },
+        {
+          "path": "tools/hall-acceptance/README.md",
+          "status": "A",
+          "sha256": "8d0c0b6f0ae81c03703999664f9a86a2880eb58fe83e8ccd6e30e3209cb0c9dc",
+          "git_blob": "cf04033ffc512b82b76c221d3d15e08ff0fbed4a",
+          "bytes": 10019,
+          "baseline_blob": null
+        }
+      ],
+      "patches": [
+        "patches/0001-Add-frozen-seeded-hall-trial-matrix-and-observed-opp.patch",
+        "patches/0002-Expose-private-hall-matrix-CLI-replay-parity-and-acc.patch"
+      ],
+      "declared_tree": "bd4d499c47292972bd81eace2010c80db79060a5",
+      "declared_head": "d80ee28850aae045ad6de89b128cd5c06bed5b9f",
+      "crc_and_declared_source_payload_hashes_verified": true,
+      "owned_paths_verified": true
+    },
+    {
+      "recipient": "Coda2",
+      "archive": "Fronglet-Coda2-dialogue-acceptance-return-2026-12-15.zip",
+      "archive_sha256": "509602f77a305cb38d9d00ac909b1678c2bb7ba289a52eb46fb7bfdd0046df88",
+      "entries": 16,
+      "changed_files": [
+        {
+          "path": "src/Inference/TypedSpeechRouting.cs",
+          "bytes": 7357,
+          "sha256": "66c018dd9b8633ee0eafc3a7cfee543227fb0f233caa3c0c2a7819bdce0a4e1b",
+          "git_blob": "7f87bb4b46f84febd01a1b2d9286d3c7e4fd0208"
+        },
+        {
+          "path": "tests/TypedSpeechRoutingChecks.cs",
+          "bytes": 29690,
+          "sha256": "34cbd5ea7ef2d5e07c49dbebf598c83f79bcdaf5e205fc23479f3b8a550c6a2b",
+          "git_blob": "770c8bb803b95c76ce0936defa685d3ae9639df6"
+        },
+        {
+          "path": "tools/typed-dialogue-eval/.gdignore",
+          "bytes": 0,
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "git_blob": "e69de29bb2d1d6434b8b29ae775ad8c2e48c5391"
+        },
+        {
+          "path": "tools/typed-dialogue-eval/EvaluationChecks.cs",
+          "bytes": 5791,
+          "sha256": "d09f614f894027b0645235b42fc5d171b5b11a67ef252c239d60b4d8fbf68fa5",
+          "git_blob": "c0a8af25bcae2bd09c6533cc6a79eb36923f44d3"
+        },
+        {
+          "path": "tools/typed-dialogue-eval/Fixtures.cs",
+          "bytes": 11062,
+          "sha256": "d039dcd999020b243f81e3b92de29d31e34dc5749f214edc8a39d990fa547af4",
+          "git_blob": "36b8aa0682379b7ff278ba07c324aca884d66c4a"
+        },
+        {
+          "path": "tools/typed-dialogue-eval/Program.cs",
+          "bytes": 14173,
+          "sha256": "d43ec9e0fb4085f9ee31871e3b29add471f33c5f42b9b0b5ddadc73719cd0760",
+          "git_blob": "791dff5a3677fe962fce24f1ef757b7c88c4d89b"
+        },
+        {
+          "path": "tools/typed-dialogue-eval/README.md",
+          "bytes": 9916,
+          "sha256": "060822de894238103563bba79b74f3d6fbe76b4885676bd86641452352762920",
+          "git_blob": "825b3527aa8fdff341d0f8352f8e747be082ef85"
+        },
+        {
+          "path": "tools/typed-dialogue-eval/TypedDialogueEval.csproj",
+          "bytes": 888,
+          "sha256": "b497a14a66e48bf9b8d29663488d2cb8b40cb05185edea7a202681b2a2831b5c",
+          "git_blob": "a8ae33c0a94cc3f3bdfd11b681d00091b4053009"
+        },
+        {
+          "path": "tools/typed-dialogue-eval/summarize.py",
+          "bytes": 13674,
+          "sha256": "b985442fceebe9d03f52d915a41c8b9a68be54f165511d555b23e0361db4cf21",
+          "git_blob": "3515254c1331cad689a4608490f96d0a577a9093"
+        },
+        {
+          "path": "tools/typed-dialogue-eval/test_summarize.py",
+          "bytes": 4428,
+          "sha256": "933bde59c389d37bfcbf53f2dc67e5af33cef58a8a682a8896864acdad5b6ab1",
+          "git_blob": "91a91d4c015bf64a2f5946100acb61d2cbbaa31d"
+        }
+      ],
+      "patches": [
+        "patches/0001-Add-isolated-matched-canonical-and-typed-dialogue-ac.patch",
+        "patches/0002-Frame-ambiguous-typed-speech-labels-without-changing.patch"
+      ],
+      "declared_tree": "b393b3f0cc2c36121a47a579adbf414798c83098",
+      "declared_head": "4fa65860d0d65ce96c7b77377191522d072cffb0",
+      "crc_and_declared_source_payload_hashes_verified": true,
+      "owned_paths_verified": true
+    },
+    {
+      "recipient": "Coda3",
+      "archive": "Fronglet-Coda3-to-Sam-prop-world-bridge-2026-12-15.zip",
+      "archive_sha256": "4e8d5c30413a860f1405da9cb198d3e42692a8e90c6b8c1d32f5f84c823e1b50",
+      "entries": 24,
+      "changed_files": [
+        {
+          "path": "reports/coda3-prop-world-bridge/IMPLEMENTATION.md",
+          "bytes": 9050,
+          "sha256": "9bde0bc6edc6f4d9e5761165b1e7a02cdd5bdfa27caaf58ca9b44a7e1683f308"
+        },
+        {
+          "path": "reports/coda3-prop-world-bridge/illustrative-sample.json",
+          "bytes": 1774,
+          "sha256": "aeb9fc083e174a5963b33d1e74e4731fa6b2d3d6e0c9a24123d4d3a5bfd66c83"
+        },
+        {
+          "path": "reports/coda3-prop-world-bridge/static-audit.py",
+          "bytes": 3842,
+          "sha256": "d5a47915128adef8d63d82a27278dfa4a72fc621705d1a9c33a5f8efa47ab1db"
+        },
+        {
+          "path": "src/PropWorld/Fronglet.PropWorld.csproj",
+          "bytes": 370,
+          "sha256": "e8b125bdcc841613ce4914be6baddf8af95ee746cc5253af4958604e8207c433"
+        },
+        {
+          "path": "src/PropWorld/Manifest.cs",
+          "bytes": 2271,
+          "sha256": "d6aa80eeb7b60fcd91a89cd37cfaf9c3e6d0ddf85a9a31fc2a97b31b035002d5"
+        },
+        {
+          "path": "src/PropWorld/Projection.cs",
+          "bytes": 8005,
+          "sha256": "acce55a5288e7f99b9f28265fd9839331d2423b279d287af85d8da018d85ee9b"
+        },
+        {
+          "path": "src/PropWorld/Resolve.cs",
+          "bytes": 13113,
+          "sha256": "327b4ed2007aedda9ab6a419a50f393184b700c54b6a59fb1c1ac659773cbbff"
+        },
+        {
+          "path": "src/PropWorld/Rooms.cs",
+          "bytes": 2630,
+          "sha256": "48d379ad50306e298ce840e789a218cdcc286d2fc703e77d0693e8c1f83ef0e4"
+        },
+        {
+          "path": "tools/prop-world-checks/Checks.cs",
+          "bytes": 24064,
+          "sha256": "d82c2bef99a87c9cd6a13ff32bcb24b896fa00188adfef1b75093ec76f56797f"
+        },
+        {
+          "path": "tools/prop-world-checks/Fronglet.PropWorld.Checks.csproj",
+          "bytes": 399,
+          "sha256": "debcfb284c0a06cd9d96b0fa523a539454d541d5a6bed63f625e88b1aa429dc9"
+        },
+        {
+          "path": "tools/prop-world-checks/Program.cs",
+          "bytes": 6871,
+          "sha256": "78fad5a792eca2ca104a51bdd3c22aa56a5be45b2b3d49991736f2cdd73636bd"
+        },
+        {
+          "path": "tools/prop-world-checks/README.md",
+          "bytes": 3011,
+          "sha256": "84dceb6728f329b5e52909c30df9c7cfe293ad2f3da51fc9342bfa57777711cf"
+        }
+      ],
+      "patches": [
+        "patches/0001-Add-isolated-identity-based-woodland-and-loose-item-.patch",
+        "patches/0002-Project-construction-and-room-parts-with-shared-buil.patch",
+        "patches/0003-Add-checkpoint-bound-optional-frozen-manifest-and-fa.patch",
+        "patches/0004-Expose-explicit-part-picking-and-capabilities-and-ha.patch",
+        "patches/0005-Add-standalone-snapshot-projection-frozen-reload-lif.patch",
+        "patches/0006-Record-projection-provenance-and-extend-binding-cove.patch",
+        "patches/0007-Require-exact-identity-and-fixture-parity-on-checkpo.patch",
+        "patches/0008-Document-snapshot-boundary-manifest-policy-and-repea.patch"
+      ],
+      "declared_tree": "1520ffe8539b9389be216800250b5ef3f9c6924c",
+      "declared_head": "2babe1ac25dde9f1f10624688928382c677bb96b",
+      "crc_and_declared_source_payload_hashes_verified": true,
+      "owned_paths_verified": true
+    },
+    {
+      "recipient": "Coda4",
+      "archive": "Fronglet-Coda4-to-Sam-gameplay-soak-2026-12-15.zip",
+      "archive_sha256": "fc8bf9a212090eecdf45c4d1298b80c974a72abe44b712393505bf1db2f0401c",
+      "entries": 19,
+      "changed_files": [
+        {
+          "path": "reports/coda4-gameplay-soak/HANDOVER.md",
+          "status": "A",
+          "sha256": "21a8954abd6f8df5b8f198c2054fe48a85c618cac8b72c6164beccf6c0d48858",
+          "bytes": 5126,
+          "git_blob": "5b10193e3eaf3e3c87a9bee00563b093cf37e71f"
+        },
+        {
+          "path": "src/Inference/GameplaySoakTelemetry.cs",
+          "status": "A",
+          "sha256": "ea0cb06dd68b7dcd14dfc354450e4a43a8b80b8a8b6bbe872dbc62c3f66ab08e",
+          "bytes": 928,
+          "git_blob": "f892c1d2a396f15a56179a0d0c87d2d00073527c"
+        },
+        {
+          "path": "tools/gameplay-soak/FixtureTransport.cs",
+          "status": "A",
+          "sha256": "75b5306a38b7bcbc0d4db700ab6fa7c4ef5d3afad6f4445157bdd91d8b752d08",
+          "bytes": 2594,
+          "git_blob": "bc111705888e406e167b85dc6fc1cc6e1b9ae719"
+        },
+        {
+          "path": "tools/gameplay-soak/GameplaySoak.csproj",
+          "status": "A",
+          "sha256": "c80dea7c97c00bb0615a07f327a7098389b52f7b2c02ccadbc2f93d8b01c5f7d",
+          "bytes": 356,
+          "git_blob": "99a1e57f61139580b6c0e5bcbb860d810a5b25f3"
+        },
+        {
+          "path": "tools/gameplay-soak/ProcessObservation.cs",
+          "status": "A",
+          "sha256": "08e3d1431aaa53e2c4c9250b352f519d6129ea3be3de6dd6a0c6a21a8469db4f",
+          "bytes": 3102,
+          "git_blob": "1ec19f0610459b0375d85d5ef4c684e9238181f6"
+        },
+        {
+          "path": "tools/gameplay-soak/Program.cs",
+          "status": "A",
+          "sha256": "f406cc11977ccad1178e941e6e5a61bba1e2e058e108ec3d48ef71bc7fa56a1d",
+          "bytes": 15991,
+          "git_blob": "030d8a2b6ae34ff4d2bd6a66c09d7e0f74464a5f"
+        },
+        {
+          "path": "tools/gameplay-soak/README.md",
+          "status": "A",
+          "sha256": "881a0dbc9770d4c944e6907b92c3a735d37ec6544433d41de7fc40385f94e1e1",
+          "bytes": 8236,
+          "git_blob": "f4c1c1e0e408db503cb853938d873bc8fae16014"
+        },
+        {
+          "path": "tools/gameplay-soak/SelfTests.cs",
+          "status": "A",
+          "sha256": "e97762b55f39bd4df9b06cc9a13bfad83978cd0e550439ec2c546a444bb42ea3",
+          "bytes": 12372,
+          "git_blob": "56850743e0eeed1594fa998f9e32e22a9ffbeffe"
+        },
+        {
+          "path": "tools/gameplay-soak/Window.cs",
+          "status": "A",
+          "sha256": "606d86c22855ff5753914d8cf950b64a3585f973cd9d71374c40641613601179",
+          "bytes": 16097,
+          "git_blob": "f4f3e7dc758a2ce57fdc7f51a4e0ae83fbf1c4e7"
+        },
+        {
+          "path": "tools/gameplay-soak/sample-report.jsonl",
+          "status": "A",
+          "sha256": "e58355d33fb885956d082d8f069e29175b7ad68e7c3b0e38ceb9dbce510829de",
+          "bytes": 529,
+          "git_blob": "0a8d5f22fa31f6cb936e1e266949690163ee4b29"
+        },
+        {
+          "path": "tools/gameplay-soak/schema-v1.json",
+          "status": "A",
+          "sha256": "708a593f67caf10ab9a2bf6678c432eda87e378e0f8fa4577b30f3be8080bd9b",
+          "bytes": 3710,
+          "git_blob": "23fd82d1472a4e13742a299d2f12b664a53c4f7b"
+        }
+      ],
+      "patches": [
+        "patches/0001-Observe-passive-gameplay-soak-provider-activity-and-.patch",
+        "patches/0002-Add-isolated-moving-world-gameplay-endurance-runner-.patch",
+        "patches/0003-Document-gameplay-soak-validation-and-outstanding-ac.patch"
+      ],
+      "declared_tree": "da41dbf7f104082f059f2f0b71b68d8d6bb4f2ee",
+      "declared_head": "d6e266db92820a8509f84e92341303c82d9c2813",
+      "crc_and_declared_source_payload_hashes_verified": true,
+      "owned_paths_verified": true
+    }
+  ],
+  "remote_writes": false,
+  "protected_config_files": 7
+}
