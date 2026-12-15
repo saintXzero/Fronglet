@@ -1,5 +1,9 @@
 # Known issues and remaining work
 
+## Current P0 visual review — 2026-12-15
+
+Vivi approves the supplied static rooms, furniture, woodland controls, construction states and other item designs; mushroom alone needs a versioned native-scale distinction from apple. [Verdict, limits and narrow Asse follow-up](../reports/2026-12-15-vivi-current-props-verdict.md). Existing recipes remain frozen, new art still gallery-only; no production/terrain/actor/seed-space or shared-GPU approval. Roof/near-wall visibility remains a separate future variant/controller.
+
 ## Current catalogue and return acceptance — 2026-12-14
 
 The independent module now covers all 34 current visual bindings, including actual house/hall/workshop/restaurant room geometry and separate furniture. The older “building templates only” notes below are historical for v1. [Current acceptance and fresh native evidence](../reports/2026-12-14-returns-acceptance.md). Current props remain gallery-only, with no playable-world/save/navigation/harvest adapter or LLM builder. New visuals await Vivi/owner review; moving-world/shared-GPU capacity is unproven.

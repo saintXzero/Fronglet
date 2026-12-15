@@ -1,3 +1,9 @@
+# Vivi approves static P0 catalogue except mushroom distinction
+
+2026-12-15. [Scoped verdict and evidence](2026-12-15-vivi-current-props-verdict.md): buildings/furniture/woodland/construction and other items pass; only the mushroom needs stronger native-scale distinction from apple. A [mushroom-only versioned Asse follow-up](agent-briefs/2026-12-15/asse-mushroom-readability.md) is prepared; approved art/lighting/presets remain unchanged. Source/input/copy checks pass, no new runtime test or generator edit. Gallery-only scope, future roof/facade visibility, live integration and semantic/capacity gates remain separate. No version bump or remote writes.
+
+---
+
 # Three returns technically accepted; current prop catalogue integrated
 
 2026-12-14. Coda hall diagnostics, Coda 2's default-off typed-speech candidate and Asse's all-current prop library/export/gallery are integrated with original authors. [Acceptance, source pins, fresh native images and limits](2026-12-14-returns-acceptance.md). 1,076 core checks, full mock/native game suite, 6,396 legacy prop assertions, 298 catalogue checks, 101 identical new exports and 19 unchanged controls pass. Fresh native catalogue imports 50 selections; 17 saved-pixel pairs pass independent nearest checks. No live semantic/adoption or town-capacity claim. New art awaits Vivi/owner review, and the playable renderer stays 2D. [Future camera-aware roof/wall visibility](../docs/BUILDING_VISIBILITY_PLAN.md) is recorded, not implemented. v0.03.6/owner settings/Bionic retained.

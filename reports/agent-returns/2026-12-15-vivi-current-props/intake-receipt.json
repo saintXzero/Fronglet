@@ -1,0 +1,31 @@
+{
+  "date": "2026-12-15",
+  "main_head": "4a14476da967693485256c5470c333b67a9f0b5d",
+  "source_packet_sha256": "0f14b82aab9b582ded34f5e0ee656704309fb81bbb0763392e1f4bf2a792d908",
+  "return_filename": "Fronglet-Vivi-to-Sam-current-props-native-review-2026-12-14.zip",
+  "return_bytes": 821981,
+  "return_sha256": "a5472d5fa5b0172c0aa85a7c6e0a0226a5aad03653d75592d9d7f21b62e09203",
+  "source_payload_hashes_verified": 263,
+  "nested_asse_hashes_verified": 212,
+  "return_files": 15,
+  "copied_native_images_verified": [
+    "visuals/furniture-guide.png",
+    "visuals/contact-guide.png",
+    "visuals/layers-guide.png",
+    "visuals/fixtures-960.png",
+    "visuals/scale-960-guide.png",
+    "visuals/items-guide.png",
+    "visuals/rooms-guide.png",
+    "visuals/scale-1440-guide.png",
+    "visuals/fixtures-1440.png"
+  ],
+  "derived_diagnostic_images_not_native": [
+    "visuals/details.png",
+    "visuals/item-check.png"
+  ],
+  "zip_crc_ok": true,
+  "new_native_or_model_tests_run": false,
+  "vivi_decoded_pair_checks": 17,
+  "vivi_pair_checks_match_prior_sam_receipt": true,
+  "protected_config_bytes_unchanged": true
+}

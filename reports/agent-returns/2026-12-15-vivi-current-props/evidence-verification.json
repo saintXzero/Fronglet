@@ -1,0 +1,240 @@
+{
+  "input_manifest": {
+    "count": 263,
+    "passed": 263,
+    "failures": []
+  },
+  "nested_asse_sha256": {
+    "count": 212,
+    "passed": 212,
+    "failures": []
+  },
+  "native_nearest": {
+    "count": 17,
+    "passed": 17,
+    "pairs": [
+      {
+        "file": "scale-1440",
+        "raw": [
+          480,
+          300
+        ],
+        "output": [
+          1440,
+          900
+        ],
+        "nearest": 3,
+        "exact": true
+      },
+      {
+        "file": "fixtures-1440",
+        "raw": [
+          480,
+          300
+        ],
+        "output": [
+          1440,
+          900
+        ],
+        "nearest": 3,
+        "exact": true
+      },
+      {
+        "file": "scale-960",
+        "raw": [
+          480,
+          320
+        ],
+        "output": [
+          960,
+          640
+        ],
+        "nearest": 2,
+        "exact": true
+      },
+      {
+        "file": "fixtures-960",
+        "raw": [
+          480,
+          320
+        ],
+        "output": [
+          960,
+          640
+        ],
+        "nearest": 2,
+        "exact": true
+      },
+      {
+        "file": "items",
+        "raw": [
+          480,
+          300
+        ],
+        "output": [
+          1440,
+          900
+        ],
+        "nearest": 3,
+        "exact": true
+      },
+      {
+        "file": "furniture",
+        "raw": [
+          480,
+          300
+        ],
+        "output": [
+          1440,
+          900
+        ],
+        "nearest": 3,
+        "exact": true
+      },
+      {
+        "file": "layers",
+        "raw": [
+          480,
+          300
+        ],
+        "output": [
+          1440,
+          900
+        ],
+        "nearest": 3,
+        "exact": true
+      },
+      {
+        "file": "rooms",
+        "raw": [
+          480,
+          300
+        ],
+        "output": [
+          1440,
+          900
+        ],
+        "nearest": 3,
+        "exact": true
+      },
+      {
+        "file": "room-1",
+        "raw": [
+          480,
+          300
+        ],
+        "output": [
+          1440,
+          900
+        ],
+        "nearest": 3,
+        "exact": true
+      },
+      {
+        "file": "room-2",
+        "raw": [
+          480,
+          300
+        ],
+        "output": [
+          1440,
+          900
+        ],
+        "nearest": 3,
+        "exact": true
+      },
+      {
+        "file": "room-3",
+        "raw": [
+          480,
+          300
+        ],
+        "output": [
+          1440,
+          900
+        ],
+        "nearest": 3,
+        "exact": true
+      },
+      {
+        "file": "room-4",
+        "raw": [
+          480,
+          300
+        ],
+        "output": [
+          1440,
+          900
+        ],
+        "nearest": 3,
+        "exact": true
+      },
+      {
+        "file": "contact",
+        "raw": [
+          480,
+          300
+        ],
+        "output": [
+          1440,
+          900
+        ],
+        "nearest": 3,
+        "exact": true
+      },
+      {
+        "file": "window-open",
+        "raw": [
+          480,
+          300
+        ],
+        "output": [
+          1440,
+          900
+        ],
+        "nearest": 3,
+        "exact": true
+      },
+      {
+        "file": "window-closed",
+        "raw": [
+          480,
+          300
+        ],
+        "output": [
+          1440,
+          900
+        ],
+        "nearest": 3,
+        "exact": true
+      },
+      {
+        "file": "window-no-mist",
+        "raw": [
+          480,
+          300
+        ],
+        "output": [
+          1440,
+          900
+        ],
+        "nearest": 3,
+        "exact": true
+      },
+      {
+        "file": "window-no-shadows",
+        "raw": [
+          480,
+          300
+        ],
+        "output": [
+          1440,
+          900
+        ],
+        "nearest": 3,
+        "exact": true
+      }
+    ]
+  },
+  "scope": "Independent archive byte checks and decoded RGBA nearest-neighbor comparisons only. No engine execution or independent receipt performance validation."
+}
