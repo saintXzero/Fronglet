@@ -1,0 +1,29 @@
+{
+  "status": "SCHEMATIC ONLY: no .NET runtime in candidate environment; placeholders are deliberately not importable. Use the CLI test command for actual frozen exports.",
+  "seedGolden": {
+    "fields": ["Fronglet.PropWorld/woodland/v1", "sample-world", "prop", "12345678123412341234123456789abc", "fieldstone"],
+    "sha256": "d453a078ae3c8d7601a3d141df894c83cfe9d19848b91749cc835e66c151d1cd",
+    "seed": 1
+  },
+  "manifest": {
+    "schemaVersion": 1,
+    "contractRevision": "Fronglet.PropWorld/v1/catalogue-v2-mushroom-v2",
+    "libraryRevision": "<runtime Library.RevisionKey>",
+    "stamp": {"worldKey": "sample-world", "fingerprint": "<independent checkpoint SHA-256>"},
+    "entries": [
+      {"identity": {"worldKey": "sample-world", "domain": "prop", "id": "12345678123412341234123456789abc"}, "kind": "rock", "stage": "prop", "incarnation": null, "recipeHash": "<Codec.Freeze hash>", "fallback": null}
+    ],
+    "recipes": [{"hash": "<Codec.Freeze hash>", "frozenJson": "<Codec.Json(Codec.Freeze(kit))>"}]
+  },
+  "instanceBeforeMove": {
+    "identity": {"worldKey": "sample-world", "domain": "prop", "id": "12345678123412341234123456789abc"},
+    "kind": "rock", "stage": "prop", "logicalX": 370, "logicalY": 330, "logicalWidth": 20, "logicalDepth": 20,
+    "origin": [3.7, 0, 3.3], "recipeHash": "<same frozen hash>",
+    "selection": {"id": "fieldstone", "schemaVersion": 2, "presetVersion": 1, "generatorVersion": 1, "seed": 1, "state": {"bedMask": 0, "stock": false, "phase": "none"}},
+    "partKey": "part/natural"
+  },
+  "instanceAfterMove": {
+    "identity": {"worldKey": "sample-world", "domain": "prop", "id": "12345678123412341234123456789abc"},
+    "logicalX": 390, "logicalY": 330, "origin": [3.9, 0, 3.3], "recipeHash": "<same frozen hash>"
+  }
+}
