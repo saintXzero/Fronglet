@@ -6,7 +6,6 @@ namespace Fronglet.PropWorld;
 
 public sealed partial class WorldBridge
 {
-    private static IEnumerable<Input> Rooms(WorldSave save, WorldStamp stamp) => [];
 
     private Projection ProjectInternal(WorldSave save, WorldStamp stamp)
     {
@@ -16,6 +15,8 @@ public sealed partial class WorldBridge
             throw new ArgumentException("World identity and fingerprint required.", nameof(stamp));
         var issues = new List<string>();
         if (save.Version is not (1 or 2 or 3)) return new(stamp, [], ["unsupported_world_version"], 0);
+        if (save.Gameplay is { Version: not 1 } || save.Economy is { Version: not 1 } || save.Settlements is { Version: not 1 })
+            return new(stamp, [], ["unsupported_subsnapshot_version"], 0);
         var instances = ImmutableArray.CreateBuilder<Instance>();
         var resolved = new Dictionary<Selection, (Kit? Kit, string? Hash, string? Error)>();
         foreach (var group in Inputs(save, stamp, issues).GroupBy(x => x.Identity).OrderBy(g => g.Key.Domain, StringComparer.Ordinal).ThenBy(g => g.Key.Id, StringComparer.Ordinal))
