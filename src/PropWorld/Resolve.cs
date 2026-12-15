@@ -100,11 +100,36 @@ public sealed partial class WorldBridge
             ReadPrior(prior, stamp, expectedPrior, oldEntries, resolved, byHash);
         if (globalError == null && prior != null && (save.Version < 3 || save.Props == null)) globalError = "incomplete_legacy_snapshot";
         if (save.Version < 3) issues.Add("legacy_snapshot: restore through Core and recapture v3 before freezing");
+        // Build the authoritative identity set once. Same-checkpoint reload is stricter than
+        // forward reconciliation: a missing/new identity or changed fixture cannot be a silent update.
+        var groups = Inputs(save, stamp, issues).GroupBy(x => x.Identity)
+            .OrderBy(g => g.Key.Domain, StringComparer.Ordinal).ThenBy(g => g.Key.Id, StringComparer.Ordinal).ToArray();
+        if (globalError == null && prior != null && stamp == expectedPrior)
+        {
+            if (groups.Length != oldEntries.Count || groups.Any(g => !oldEntries.ContainsKey(g.Key)))
+                globalError = "manifest_checkpoint_identity_set_mismatch";
+            else foreach (var group in groups)
+            {
+                var input = group.First();
+                var previous = oldEntries[group.Key];
+                string kind = group.Count() != 1 ? "ambiguous" : string.IsNullOrEmpty(input.Kind) ? "invalid-kind" : input.Kind;
+                string stage = group.Count() != 1 ? "ambiguous" : input.Stage;
+                if (previous.Kind != kind || previous.Stage != stage || previous.Incarnation != incarnations?.GetValueOrDefault(group.Key))
+                { globalError = "manifest_checkpoint_identity_mismatch"; break; }
+                if (previous.RecipeHash != null)
+                {
+                    var old = byHash[previous.RecipeHash].Kit!.Selection;
+                    if (input.Error != null || input.Selection == null || !float.IsFinite(input.X) || !float.IsFinite(input.Y) ||
+                        old.Id != input.Selection.Id || old.Seed != input.Selection.Seed || old.State != input.Selection.State)
+                    { globalError = "manifest_checkpoint_fixture_mismatch"; break; }
+                }
+            }
+        }
         if (globalError != null) issues.Add(globalError);
         var instances = ImmutableArray.CreateBuilder<Instance>();
         var manifestEntries = ImmutableArray.CreateBuilder<ManifestEntry>();
         var manifestRecipes = new Dictionary<string, ManifestRecipe>(StringComparer.Ordinal);
-        foreach (var group in Inputs(save, stamp, issues).GroupBy(x => x.Identity).OrderBy(g => g.Key.Domain, StringComparer.Ordinal).ThenBy(g => g.Key.Id, StringComparer.Ordinal))
+        foreach (var group in groups)
         {
             var input = group.First();
             string? error = globalError ?? input.Error;

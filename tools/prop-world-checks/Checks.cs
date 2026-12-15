@@ -127,6 +127,7 @@ internal static class Checks
         Check(mc.Recipes.Length == mc.Entries.Where(e => e.RecipeHash != null).Select(e => e.RecipeHash).Distinct().Count(), "No unreferenced frozen kits");
         Check(RecipeMap(bridge.Reload(save, stamp, ma).Projection) == RecipeMap(a), "Rollback uses matching old checkpoint and restores deleted instances");
         Check(bridge.Reload(save, stamp, mc).Manifest == null, "Wrong rollback sidecar fails closed");
+        Check(bridge.Reload(changed, stamp, ma).Manifest == null, "Same checkpoint with different authoritative identity set rejected");
         Check(bridge.Reconcile(save, stamp, ma, new(stamp.WorldKey, "wrong")).Projection.Instances.All(x => !x.Supported), "Wrong prior fingerprint fallback");
         Check(bridge.Reload(save, stamp, ma with { SchemaVersion = 2 }).Manifest == null, "Unknown manifest schema fallback");
         Check(bridge.Reload(save, stamp, ma with { LibraryRevision = "wrong" }).Manifest == null, "Library revision fallback");
@@ -155,7 +156,7 @@ internal static class Checks
         LegacyMushroom(library, bridge, save, stamp, ma);
         RoomParts(a);
         var hall = Hall(library, bridge);
-        var allBindings = a.Instances.Concat(hall.Result.Projection.Instances).SelectMany(i => i.Parts.Select(p => p.Geometry.Id).Append(i.Kit!.Selection.Id)).Append("construction.site").Distinct().Order().ToArray();
+        var allBindings = a.Instances.Concat(hall.Result.Projection.Instances).SelectMany(i => i.Parts.Select(p => p.Geometry.Id).Append(i.Kit!.Selection.Id)).Append(hall.SiteBinding).Distinct().Order().ToArray();
         Check(allBindings.SequenceEqual(Registry.All.Select(x => x.Id).Order()), "Every current P0 binding represented by instance or existing assembly part");
         if (dest != null)
         {
@@ -218,7 +219,7 @@ internal static class Checks
             }
         }
     }
-    private static (WorldSave Save, Reconciliation Result) Hall(Library library, WorldBridge bridge)
+    private static (WorldSave Save, Reconciliation Result, string SiteBinding) Hall(Library library, WorldBridge bridge)
     {
         var world = SettlementFixture.CreateLivingHall();
         var hall = world.Buildings.Single(b => b.Kind == "town_hall");
@@ -270,11 +271,12 @@ internal static class Checks
         var changed = bridge.Reconcile(vacated, HStamp(vacated), Manifest(completed), stamp);
         var next = Find(changed.Projection, "building", hall.Id);
         Check(next.Kit!.Selection.State.BedMask == 2 && next.Kit.Selection.State.Stock, "Bed and food stock variant");
+        Check(bridge.Reload(vacated, stamp, Manifest(completed)).Manifest == null, "Same checkpoint with changed fixture state rejected");
         Check(next.Parts.Select(v => v.Identity).SequenceEqual(full.Parts.Select(v => v.Identity)), "Slot identities stable across state changes");
         Check(next.Parts.Single(v => v.Geometry.Index == 0).AssignedSleeper == null && next.Parts.Single(v => v.Geometry.Index == 0).Geometry.Materials.Any(m => m.Id == "faded"), "Unassigned bed variant");
         Check(next.Parts.Single(v => v.Geometry.Index == 4).Geometry.Materials.Any(m => m.Id == "soup"), "Meal stock variant");
         Check(before.SequenceEqual(Cli.Bytes(WorldSnapshots.Capture(world))), "Hall world snapshot unchanged");
         DirectParity(completed.Projection, library);
-        return (save, completed);
+        return (save, completed, Find(p.Projection, "building", hall.Id).Kit!.Selection.Id);
     }
 }
