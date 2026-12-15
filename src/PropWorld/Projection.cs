@@ -121,5 +121,5 @@ public sealed partial class WorldBridge
             input.Width, input.Depth, input.State, kit, hash, kit == null ? [] : Views(input, kit, origin), error);
     }
 
-    public Projection Project(WorldSave save, WorldStamp stamp) => ProjectInternal(save, stamp);
+    public Projection Project(WorldSave save, WorldStamp stamp) => ProjectInternal(save, stamp, null, null, null, false).Projection;
 }
