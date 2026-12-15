@@ -1,0 +1,31 @@
+{
+  "timestampUtc": "2026-12-15T19:48:36.0331741Z",
+  "operations": "Read inventory and GPU telemetry only; no inference or load/unload/reconfiguration requests.",
+  "gpuCsvFields": "name,totalMiB,usedMiB,freeMiB,utilizationPercent",
+  "gpuCsv": "NVIDIA GeForce RTX 4070, 12282, 11395, 618, 31",
+  "borrowedModels": [
+    {
+      "identifier": "qwen/qwen3.5-9b",
+      "modelKey": "qwen/qwen3.5-9b",
+      "contextLength": 119040,
+      "parallel": 4
+    },
+    {
+      "identifier": "agent3",
+      "modelKey": "qwen/qwen3.6-35b-a3b",
+      "contextLength": 32768,
+      "parallel": 4
+    }
+  ],
+  "apiReachable": true,
+  "requiredModelIdsAvailable": [
+    {
+      "id": "qwen2.5-0.5b-instruct",
+      "available": true
+    },
+    {
+      "id": "qwen3.5-2b",
+      "available": true
+    }
+  ]
+}

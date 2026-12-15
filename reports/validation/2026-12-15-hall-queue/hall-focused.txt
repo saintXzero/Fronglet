@@ -1,0 +1,57 @@
+PASS Hall trace hunger exactly 35 stops before stock predicate
+PASS Hall trace hunger >35 observes real visible reachable stocked meal offer
+PASS Hall trace unvisited early gates remain unknown
+PASS Hall trace invisible hall does not evaluate route or stock
+PASS Hall trace real route failure is distinct from invisibility
+PASS Hall trace observes top-three exclusion and first-stocked short circuit without ranking again
+PASS Hall trace commitment fixture starts real personal plan
+PASS Hall trace observes committed actor meal suppression below 85
+PASS Hall trace observes urgent commitment override at 85
+PASS Hall trace real full queue leaves captured offers without successful admission, never model refusals
+PASS Hall queue observes every actual admission attempt and its exact request ID
+PASS Hall trace pending actor has stocked sample but no settlement capture on next queue pass
+PASS Hall queue pending skip points to the existing request without inventing another attempt
+PASS Hall trace report keeps missing queue admissions and pending/no-capture stages separate
+PASS Hall queue funnel separates observed admission, rejection and pending skips in stocked windows
+PASS Hall queue missing historical observations stay unknown rather than reconstructing skip predicates
+PASS Hall trace ambiguity fixture queues one actual request
+PASS Hall trace refuses ambiguous same-pass actor/revision join even when duplicate capture follows queue callback
+PASS Hall queue actual first branch: death before held
+PASS Hall queue actual first branch: held before pending
+PASS Hall queue actual first branch: death response before routine
+PASS Hall queue actual first branch: pending before next-decision time
+PASS Hall queue actual first branch: not due before sleeping
+PASS Hall queue actual first branch: sleeping while due
+PASS Hall queue actual first branch: eating above five hunger
+PASS Hall queue actual first branch: eating at five hunger can decide
+PASS Hall queue actual first branch: exploring below sixty-five hunger
+PASS Hall queue actual first branch: exploring at sixty-five hunger can decide
+PASS Hall queue actual first branch: physical work before pending
+PASS Hall queue actual first branch: protected food plan below urgent hunger
+PASS Hall queue actual first branch: urgent food plan pauses before capturing
+PASS Hall queue actual first branch: meditation rejected with one permit
+PASS Hall queue actual first branch: meditation queued with two permits
+PASS Hall queue observes the real ready speaker and listener skip without queuing a listener
+PASS Hall queue records actual delivered-conversation summaries separately from settlement captures
+PASS Hall trace records actual dispatch failure without attributing a choice
+PASS Hall trace verifies real prompt label and schema enum, distinguishes valid alternative action from refusal
+PASS Hall trace stale applied revision rejects a validated meal choice without debit
+PASS Hall trace report separates failed, alternative and stale outcomes
+PASS Hall trace missing token telemetry stays unknown
+PASS Hall trace depleted-arrival fixture starts actual meal goal
+PASS Hall trace competing resident physically withdraws remaining portion
+PASS Hall trace actual travel and depleted arrival are not rejected decisions or meal debits
+PASS Hall trace finite donor collects two existing portions
+PASS Hall trace observes real finite hall deposit
+PASS Hall trace joins two real request-linked meal debits and conserves food
+PASS Hall trace excludes contributor's own meal from strict noncontributor beneficiaries
+PASS Hall trace incomplete evidence cannot classify beneficiaries
+PASS Hall trace off/on frozen script preserves actual offered/chosen order, targets, apply outcomes and settlement event sequence
+PASS Hall trace off/on frozen script preserves normalized full save, RNG, route work and food balance
+PASS Hall trace off/on frozen script has no extra Capture/requests and complete trace
+PASS Hall trace is transient and absent from world saves/reload
+PASS Hall trace disabled path does not allocate diagnostic records or modify held fixture state
+PASS Hall trace disabled allocation probe and bounded overflow are explicit (not an FPS benchmark)
+PASS Hall trace sink failure propagates from private writer, not a gameplay fallback
+PASS Hall trace accounting does not double-count nonhall stock already in shared aggregate inventory
+HALL OPPORTUNITY CHECKS PASSED 56

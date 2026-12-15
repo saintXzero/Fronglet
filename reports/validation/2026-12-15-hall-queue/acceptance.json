@@ -1,0 +1,31 @@
+{
+  "reviewSource": "24c740e097d30eb063e081793a0b66b3d5ef7566",
+  "canonicalSource": "971d510a20434cacbf878f51be6a085ee718042f",
+  "focusedHallChecks": 56,
+  "newFocusedChecks": 21,
+  "fullCoreChecks": 1097,
+  "godotMarkers": [
+    "FRONGLET_SMOKE_OK",
+    "FRONGLET_HUB_OK",
+    "FRONGLET_EXIT_SAVE_OK",
+    "FRONGLET_INTERACTION_CHECKS_OK",
+    "FRONGLET_P6_KEYBOARD_OK",
+    "FRONGLET_P6_MENU_OK",
+    "FRONGLET_P6_SAVE_EXIT_OK",
+    "FRONGLET_P6_HUB_EXIT_OK"
+  ],
+  "expectedBlockedSaveWarnings": 2,
+  "unexpectedFailureMarkers": 0,
+  "reviewAndCanonicalBuildWarnings": 0,
+  "reviewAndCanonicalBuildErrors": 0,
+  "liveInferenceRequests": 0,
+  "modelLoadUnloadRequests": 0,
+  "validation": "Scripted/loopback core and headless Godot engine regression, not live model behavior or visible visual acceptance.",
+  "artifacts": {
+    "canonical-build.txt": "24b1ccfd100b8c1fadab28403874e8f1b945f92bd9f15ec3239a57a478e48904",
+    "full-regression.txt": "5d125593a071e9b2902f52683b00889163b2dc012bcb5916750f65190c535d82",
+    "hall-focused.txt": "506692da59f893696517e29eab5b2a599dba585b764c659f1512d10620b53a69",
+    "read-only-preflight.json": "bebc8a73383fc411b0d65907b6d5cefb60748a25daee96aa28e61980b5ed38ae",
+    "source-integration-receipt.json": "b5a4d6f3589baa4b503e432462de181c3e81c1664b61db936fd7d80d373ea195"
+  }
+}

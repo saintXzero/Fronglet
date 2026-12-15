@@ -1,3 +1,9 @@
+# Actual hall queue skips and admission results are now observable
+
+2026-12-15. [Diagnostic acceptance, exact source and live preflight](2026-12-15-hall-queue-observation.md). The opt-in trace now records actual skipped/queued/not-admitted branches and exact request IDs; missing observations stay unknown. 56 focused hall checks, all 1,097 core checks and full Godot mock/input/audio/menu/save/rollback/exit fixtures pass; canonical rebuild has zero warnings/errors. Frozen trace-off/on gameplay parity passes. Live hall diagnosis awaits GPU headroom: the read-only sample has 618 MiB free with unrelated models loaded, which were left untouched. All owner configuration, saves, Bionic, 2D renderer and v0.03.6 are preserved; no behavior/semantic/adoption improvement claimed.
+
+---
+
 # Mushroom revision owner-approved and technically accepted
 
 2026-12-15. Owner approved the new mushroom and explicitly waived further Vivi review. [Integration, fresh four-view proof and limits](2026-12-15-owner-approved-mushroom.md). Versioned mushroom-only selection preserves the original and apple; 73 focused, 298 catalogue and 6,396 legacy checks pass. All 101 default/19 v1 exports are unchanged; eight pair exports reproduce exactly. Four fresh native/nearest comparisons and independent geometry/phase proof pass. Appearance gate closed; no new review assignment. Current 2D renderer, gallery-only integration, owner settings and v0.03.6 remain unchanged.

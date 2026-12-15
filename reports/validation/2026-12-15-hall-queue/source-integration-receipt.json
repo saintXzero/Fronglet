@@ -1,0 +1,30 @@
+{
+  "base": "94881a6bc6e5749d133d0f7c10703b692f6ce4b9",
+  "review": "24c740e097d30eb063e081793a0b66b3d5ef7566",
+  "canonicalSource": "971d510a20434cacbf878f51be6a085ee718042f",
+  "sourceBlobs": [
+    {
+      "blob": "62ded1b18a41cab932e20d76a2b49160fdee96bd",
+      "path": "src/Simulation/Simulation.cs"
+    },
+    {
+      "blob": "bca571174bc78dd9968599e2f65f74c1ab92d52d",
+      "path": "src/Simulation/FoodAccountingDiagnostics.cs"
+    },
+    {
+      "blob": "aa98f47f60311757d9197d8aaa6dec8289f688fd",
+      "path": "tests/StateHallEvaluation.cs"
+    },
+    {
+      "blob": "a3f9cfbf7c521a9bcffae3f715aba32eed78658c",
+      "path": "tests/HallOpportunityTraceChecks.cs"
+    },
+    {
+      "blob": "12718181ca87fc1b3709c79b94069bcd57adf577",
+      "path": "tests/HallQueueGateChecks.cs"
+    }
+  ],
+  "allSevenOwnerConfigFilesPreserved": true,
+  "remoteWrites": false,
+  "version": "0.03.6"
+}

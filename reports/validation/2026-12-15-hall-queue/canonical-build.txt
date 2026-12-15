@@ -1,0 +1,8 @@
+  Fronglet.Core -> C:\Users\GPT-CODEX\Documents\Fronglet\src\Simulation\bin\Debug\net11.0\Fronglet.Core.dll
+  Fronglet -> C:\Users\GPT-CODEX\Documents\Fronglet\.godot\mono\temp\bin\Debug\Fronglet.dll
+
+Build succeeded.
+    0 Warning(s)
+    0 Error(s)
+
+Time Elapsed 00:00:03.87

@@ -1,5 +1,9 @@
 # Known issues and remaining work
 
+## Hall queue observation closed; live behavior diagnosis pending — 2026-12-15
+
+The opt-in hall funnel now observes actual QueueDecisions skips and successful/unsuccessful enqueue attempts, closing the pre-capture unknown where fresh records exist. Historical/missing/truncated records stay unknown; scheduler rejection does not establish a model refusal. [56 focused checks, full 1,097-core/Godot regression, unchanged behavior and live preflight](../reports/2026-12-15-hall-queue-observation.md). The configured small models are available, but the GPU has only about 0.6 GiB free with unrelated instances loaded. No model was loaded or unloaded. Voluntary hall use, ordinary-personality adoption and any behavior correction still require the live opportunity trace; do not infer them from mechanical fixtures.
+
 ## Mushroom appearance gate closed by owner — 2026-12-15
 
 Owner approved the versioned mushroom revision and requested no further Vivi review. `Selection.MushroomV2()` is integrated and technically validated; frozen/default revision-1 controls and other approved assets are unchanged. [Fresh evidence and scope](../reports/2026-12-15-owner-approved-mushroom.md). The older mushroom-only REVISE below is historical. Props remain gallery-only; future world/roof/actor/capacity and live cognition gates are still separate.
