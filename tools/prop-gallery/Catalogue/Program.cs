@@ -21,8 +21,11 @@ switch (args)
     case ["time",var path]:
         Export.Time(library,path);
         break;
+    case ["mushroom",var controlsPath,var outputPath]:
+        Review.Mushroom(library,controlsPath,outputPath);
+        break;
     default:
-        Console.Error.WriteLine("Use test, map, export DIRECTORY or time FILE.");
+        Console.Error.WriteLine("Use test, map, export DIRECTORY, time FILE or mushroom CONTROLS OUTPUT.");
         return 2;
 }
 return 0;

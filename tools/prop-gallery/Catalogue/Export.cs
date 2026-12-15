@@ -25,7 +25,7 @@ internal static class Export
         yield return ("building.town_hall-full",Selection.For("building.town_hall",0,new(7,true,"none")));
     }
 
-    private static object Layer(Part p) => new
+    internal static object Layer(Part p) => new
     {
         p.Name, p.Id, p.Index, p.Offset, p.Materials, cost = Codec.Measure([p]),
         shape = Codec.ShapeKey(p), render = Codec.RenderKey(p),
