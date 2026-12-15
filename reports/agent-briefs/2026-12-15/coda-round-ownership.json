@@ -1,0 +1,62 @@
+{
+  "baseline": "83c8407b60e052c44be5c4066763b44d70488a16",
+  "model_requested": "Sol 6.2 / High",
+  "tasks": [
+    {
+      "recipient": "Coda",
+      "purpose": "Build the seeded staged/ordinary Living Hall acceptance matrix and truthful opportunity reports; no hall behavior policy change.",
+      "paths": [
+        "tests/StateHallEvaluation.cs",
+        "tests/HallOpportunityTraceChecks.cs",
+        "tests/HallQueueGateChecks.cs",
+        "tests/HallAcceptanceChecks.cs",
+        "tools/hall-acceptance/**",
+        "reports/coda-hall-acceptance/**"
+      ]
+    },
+    {
+      "recipient": "Coda2",
+      "purpose": "Compare the exact current canonical speech builder and default-off typed candidate on frozen and free dialogue; bounded proven formatter fixes only.",
+      "paths": [
+        "src/Inference/TypedSpeechPacket.cs",
+        "src/Inference/TypedSpeechRouting.cs",
+        "tests/TypedSpeechRoutingChecks.cs",
+        "tests/TypedDialogueEvaluationChecks.cs",
+        "tools/typed-dialogue-eval/**",
+        "reports/coda2-dialogue-acceptance/**"
+      ]
+    },
+    {
+      "recipient": "Coda3",
+      "purpose": "Implement a pure renderer-neutral world/identity/state-to-existing-prop bridge and optional frozen presentation manifest; no playable renderer/save activation.",
+      "paths": [
+        "src/PropWorld/**",
+        "tools/prop-world-checks/**",
+        "reports/coda3-prop-world-bridge/**"
+      ]
+    },
+    {
+      "recipient": "Coda4",
+      "purpose": "Implement a standalone actual-moving-world inference/memory/cleanup endurance runner; no backend scheduling policy or UI changes.",
+      "paths": [
+        "src/Inference/GameplaySoakTelemetry.cs",
+        "tools/gameplay-soak/**",
+        "reports/coda4-gameplay-soak/**"
+      ]
+    }
+  ],
+  "sam_owned": [
+    "tests/Program.cs",
+    "Fronglet.csproj",
+    "src/Simulation/Fronglet.Core.csproj",
+    "src/Props/Fronglet.Props.csproj",
+    "tests/Fronglet.Tests.csproj",
+    "AGENTS.md",
+    "docs/ROADMAP.md",
+    "docs/KNOWN_ISSUES.md",
+    "reports/LATEST.md",
+    "config/**",
+    "project.godot"
+  ],
+  "integration": "Independent candidates; Sam reviews/replays each and registers any shared tests. No candidate depends on another candidate return."
+}

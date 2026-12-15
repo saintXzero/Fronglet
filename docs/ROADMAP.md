@@ -6,6 +6,8 @@ Use the [v0.03.6 backlog and prop-research audit](../reports/2026-12-14-backlog-
 
 Current sequence: all three implementation returns have [technical acceptance and source integration](../reports/2026-12-14-returns-acceptance.md). Passive hall diagnostics now include [actual queue skip/admission observations](../reports/2026-12-15-hall-queue-observation.md); the next hall behavior decision awaits a live trace with current exact profiles and sufficient GPU headroom. Typed speech remains internal evaluation-only/default-off, and all-current generated props remain gallery-only. The bounded static P0/mushroom appearance gates are closed; live-world/actor integration, semantic/hall adoption and town/shared-GPU gates remain open. The [future roof/wall visibility feature](BUILDING_VISIBILITY_PLAN.md) requires its own complete-shell variant and camera controller.
 
+Parallel coding preparation: [four independent Coda packages](../reports/2026-12-15-four-coda-assignments.md) now cover hall trials, dialogue evaluation, the neutral world/prop bridge and moving-world endurance. These are candidates awaiting owner-relayed returns; none activates the new renderer/backend or establishes live behavior/capacity acceptance.
+
 ## Historical milestone list
 
 - M0 complete: runnable Godot/.NET application, repository, documentation, launch and test workflow.

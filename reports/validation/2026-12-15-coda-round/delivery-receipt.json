@@ -1,0 +1,67 @@
+{
+  "baseline": "83c8407b60e052c44be5c4066763b44d70488a16",
+  "tree": "4705e9d5b84193d16e75b1b5d80ae0eb653374d8",
+  "date": "2026-12-15",
+  "requested_model": "Sol 6.2 / High",
+  "packages": [
+    {
+      "recipient": "Coda",
+      "file": "Fronglet-Sam-to-Coda-hall-acceptance-2026-12-15.zip",
+      "bytes": 7704892,
+      "sha256": "c103d9d6df565af962e43979cfaa54c0b0ad85a0ae9dcaf34a8d780d539efff0",
+      "payload_files": 565,
+      "source_files": 320,
+      "omitted_historical_report_blobs": 2193,
+      "includes_onboarding": false,
+      "crc_and_all_payload_hashes_verified": true,
+      "exact_source_git_tree_bootstrap_verified": true,
+      "isolated_commit_patch_smoke_verified": true
+    },
+    {
+      "recipient": "Coda2",
+      "file": "Fronglet-Sam-to-Coda2-dialogue-acceptance-2026-12-15.zip",
+      "bytes": 7704741,
+      "sha256": "166c1d30618518b0129b5b81dbb7f2e40cf189c4b21a4d7ea4fe6393c1c951ff",
+      "payload_files": 565,
+      "source_files": 320,
+      "omitted_historical_report_blobs": 2193,
+      "includes_onboarding": false,
+      "crc_and_all_payload_hashes_verified": true,
+      "exact_source_git_tree_bootstrap_verified": true,
+      "isolated_commit_patch_smoke_verified": true
+    },
+    {
+      "recipient": "Coda3",
+      "file": "Fronglet-Sam-to-Coda3-prop-world-bridge-2026-12-15.zip",
+      "bytes": 7707631,
+      "sha256": "0b8b615adc100c9d17a841aee371c10cf360c434689858e979b28052cc9c2968",
+      "payload_files": 566,
+      "source_files": 320,
+      "omitted_historical_report_blobs": 2193,
+      "includes_onboarding": true,
+      "crc_and_all_payload_hashes_verified": true,
+      "exact_source_git_tree_bootstrap_verified": true,
+      "isolated_commit_patch_smoke_verified": true,
+      "brief_clarification_only_source_unchanged": true
+    },
+    {
+      "recipient": "Coda4",
+      "file": "Fronglet-Sam-to-Coda4-gameplay-soak-2026-12-15.zip",
+      "bytes": 7707643,
+      "sha256": "db519cd1291f1201561af1a01d9c2589bb58b3e8b7cfe81d04a7da800f43da06",
+      "payload_files": 566,
+      "source_files": 320,
+      "omitted_historical_report_blobs": 2193,
+      "includes_onboarding": true,
+      "crc_and_all_payload_hashes_verified": true,
+      "exact_source_git_tree_bootstrap_verified": true,
+      "isolated_commit_patch_smoke_verified": true,
+      "brief_clarification_only_source_unchanged": true
+    }
+  ],
+  "disjoint_write_allowlists_verified": true,
+  "protected_config_files_preserved": 7,
+  "remote_writes": false,
+  "models_or_new_game_tests_run": false,
+  "validation_scope": "Package bytes/Git source/bootstrap and commit/patch workflow. Build-only scaffold independently validated unchanged 58 game Compile inputs; no candidate implementation or live model claim."
+}

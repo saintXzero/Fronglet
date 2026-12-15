@@ -1,3 +1,9 @@
+# Four separate Coda implementation packages prepared
+
+2026-12-15. Owner-requested Sol 6.2 / High round: Coda gets seeded hall acceptance, Coda 2 canonical/typed dialogue evaluation, new Coda 3 the neutral world/prop bridge, and new Coda 4 moving-world inference/memory endurance. [Tasks, onboarding, disjoint ownership, exact baseline and package checks](2026-12-15-four-coda-assignments.md). Four independent ZIPs include source/bootstrap and targeted read maps; Coda 3/4 have project onboarding. All payload/CRC/Git bootstrap/commit-patch checks pass. Sam's standalone-source exclusions preserve exactly 58 game Compile inputs; clean canonical build. Await owner-relayed returns; no candidate implementation, activation, model run, remote write or version bump. Owner config and v0.03.6 retained.
+
+---
+
 # Actual hall queue skips and admission results are now observable
 
 2026-12-15. [Diagnostic acceptance, exact source and live preflight](2026-12-15-hall-queue-observation.md). The opt-in trace now records actual skipped/queued/not-admitted branches and exact request IDs; missing observations stay unknown. 56 focused hall checks, all 1,097 core checks and full Godot mock/input/audio/menu/save/rollback/exit fixtures pass; canonical rebuild has zero warnings/errors. Frozen trace-off/on gameplay parity passes. Live hall diagnosis awaits GPU headroom: the read-only sample has 618 MiB free with unrelated models loaded, which were left untouched. All owner configuration, saves, Bionic, 2D renderer and v0.03.6 are preserved; no behavior/semantic/adoption improvement claimed.
