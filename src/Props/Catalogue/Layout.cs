@@ -68,9 +68,14 @@ public sealed partial class Library
         {
             var batch = new Solids(spec);
             if (spec.Piece != null) Furniture(batch, spec.Piece, selection.State.Stock);
+            else if (selection.IsMushroomV2) MushroomV2(batch);
             else if (b.Family == "item") Item(batch, b.Source);
             else Architecture(batch, spec);
-            parts.Add(batch.Finish(paint));
+            // Only the opt-in mushroom's stem and small cap fleck share this warmer cream.
+            var colors = selection.IsMushroomV2
+                ? paint.SetItem("cream", paint["cream"] with { Color = "#FFFCE0" })
+                : paint;
+            parts.Add(batch.Finish(colors));
         }
         value = new(selection,b,Validate.Measure(parts),[.. layout.Sockets],parts.ToImmutable(),null);
     }

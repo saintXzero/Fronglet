@@ -2,6 +2,14 @@ namespace Fronglet.Props.Catalogue;
 
 public sealed partial class Library
 {
+    // Keep the original cap radius and crown height. Lift the rim to expose the stem.
+    private static void MushroomV2(Solids m)
+    {
+        m.Oval(0,8,0,0,(0,1.35f,1.35f),(1,1.2f,1.2f),(5.65f,1.03f,1.03f));
+        m.Oval(1,8,0,0,(5.32f,3.8f,3.7f),(5.95f,4.35f,4.1f),(7.35f,3.12f,3.12f),(7.7f,1.4f,1.4f));
+        m.Oval(0,4,.9f,.4f,(7.45f,.68f,.65f),(7.85f,.55f,.5f));
+    }
+
     // Grounded inventory miniatures. The two fish and two blade tokens intentionally
     // retain distinct bindings while sharing their respective geometry.
     private static void Item(Solids m, string id)

@@ -19,6 +19,8 @@ public sealed record Fixture(int BedMask, bool Stock, string Phase)
 public sealed record Selection(string Id, int SchemaVersion, int PresetVersion, int GeneratorVersion, ulong Seed, Fixture State)
 {
     public static Selection For(string id, ulong seed = 0, Fixture? state = null) => new(id, 2, 1, 1, seed, state ?? Fixture.Empty);
+    public static Selection MushroomV2() => For("item.mushroom") with { GeneratorVersion = 2 };
+    internal bool IsMushroomV2 => Id == "item.mushroom" && GeneratorVersion == 2;
 }
 
 public static class Registry
@@ -77,7 +79,7 @@ public static class Registry
     internal static Binding Check(Selection s)
     {
         Require(s != null && s.State != null, "missing","selection","Selection and fixture required.");
-        Require(s.SchemaVersion == 2 && s.PresetVersion == 1 && s.GeneratorVersion == 1,
+        Require(s.SchemaVersion == 2 && s.PresetVersion == 1 && (s.GeneratorVersion == 1 || s.IsMushroomV2),
             "version","selection","Unsupported schema, preset or generator revision.");
         var b = All.FirstOrDefault(b => b.Id == s.Id);
         Require(b != null, "unknown_id","id","Unknown current binding.");
