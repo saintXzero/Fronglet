@@ -260,6 +260,7 @@ internal static class HallOpportunityReport
         var samples=rows.Select(r=>r.Data).OfType<HallActorSample>().ToArray();
         var captures=rows.Select(r=>r.Data).OfType<HallOfferObservation>().ToLookup(c=>c.ActorId);
         var queued=rows.Select(r=>r.Data).OfType<HallQueued>().ToLookup(q=>q.ActorId);
+        var queueObserved=rows.Select(r=>r.Data).OfType<HallQueueObservation>().ToLookup(q=>q.ActorId);
         var attempts=rows.Select(r=>r.Data).OfType<PromptAttempt>().ToArray();var byRequest=attempts.ToLookup(a=>a.RequestId);
         var results=rows.Select(r=>r.Data).OfType<HallResult>().ToLookup(r=>r.RequestId);
         var physical=rows.Select(r=>r.Data).OfType<HallPhysical>().ToArray();
@@ -279,6 +280,7 @@ internal static class HallOpportunityReport
                 else if(i+1==series.Length&&complete)duration+=Math.Max(0,endTime-series[i].Time);
             }
             var cs=captures[pair.Item1].Where(c=>passes.Contains(c.Pass)).ToArray();var observedPasses=cs.Select(c=>c.Pass).ToHashSet();
+            var qo=queueObserved[pair.Item1].Where(q=>passes.Contains(q.Pass)).ToArray();
             var qs=queued[pair.Item1].Where(q=>q.Offers?.Any(o=>o.Action=="eat_hall"&&o.TargetId==pair.Item2)==true).ToArray();
             var requestEvidence=qs.Select(q=>
             {
@@ -305,12 +307,16 @@ internal static class HallOpportunityReport
                 queued=qs.Length,unknownCaptureJoins=qs.Count(q=>q.CaptureId==null),dispatchObserved=requestEvidence.Count(r=>r.dispatched),verifiedExposure=requestEvidence.Count(r=>r.verified),validatedExposure=requestEvidence.Count(r=>r.validated),
                 resultOutcomes=requestEvidence.GroupBy(r=>r.outcome).ToDictionary(g=>g.Key,g=>g.Count()),selected=requestEvidence.Count(r=>r.result is {Error:null,Censored:false,Selected:{Action:"eat_hall"} meal}&&meal.TargetId==pair.Item2),
                 applied=linked.Count(p=>p.Stage=="goal_accepted"),travel=linked.Count(p=>p.Stage=="travel"),arrived=linked.Count(p=>p.Stage=="arrived"),mealDebits=ph.Where(p=>p.Stage=="hall_meal").Sum(p=>p.Quantity),unlinkedMealDebits=ph.Where(p=>p.Stage=="hall_meal"&&p.RequestId==null).Sum(p=>p.Quantity),
-                releasedBeforeObservedArrival=linked.Count(p=>p.Stage=="goal_released"&&p.ArrivalObserved==false),outstandingTrips=linked.Where(p=>p.Stage=="goal_accepted").Count(p=>!linked.Any(e=>e.RequestId==p.RequestId&&e.Stage=="goal_released")),physicalStages=ph.GroupBy(p=>p.Stage).ToDictionary(g=>g.Key,g=>g.Count()),requestEvidence};
+                releasedBeforeObservedArrival=linked.Count(p=>p.Stage=="goal_released"&&p.ArrivalObserved==false),outstandingTrips=linked.Where(p=>p.Stage=="goal_accepted").Count(p=>!linked.Any(e=>e.RequestId==p.RequestId&&e.Stage=="goal_released")),physicalStages=ph.GroupBy(p=>p.Stage).ToDictionary(g=>g.Key,g=>g.Count()),
+                observedQueueDecisions=qo.Length,unobservedQueuePasses=passes.Except(qo.Select(q=>q.Pass)).Count(),
+                observedQueueAccepted=qo.Count(q=>q.Outcome=="queued"),observedQueueRejections=qo.Count(q=>q.Outcome=="not_admitted"),
+                observedQueueSkips=qo.Where(q=>q.Outcome=="skipped").GroupBy(q=>q.Reason??"unspecified").ToDictionary(g=>g.Key,g=>g.Count()),
+                observedQueueModes=qo.GroupBy(q=>q.Mode+":"+q.Outcome).ToDictionary(g=>g.Key,g=>g.Count()),requestEvidence};
         }).ToArray();
         var hallBalance=samples.GroupBy(s=>s.HallId).Select(g=>new{hallId=g.Key,firstSampleStock=g.First().Stock,lastSampleStock=g.Last().Stock,deposited=deposits.Where(d=>d.Event.TargetId==g.Key).Sum(d=>d.Event.Quantity),mealDebits=meals.Where(m=>m.Event.TargetId==g.Key).Sum(m=>m.Event.Quantity)}).ToArray();
         return new{complete,funnels,hallBalance,contributors,strictNoncontributorBeneficiaries=complete?beneficiaries:null,deposited=deposits.Sum(d=>d.Event.Quantity),mealDebits=meals.Sum(m=>m.Event.Quantity),
             attempts=attempts.Length,dispatchedAttempts=attempts.Count(a=>a.WasDispatched),retryAttempts=attempts.Count(a=>a.Attempt>1),actionAttempts=attempts.Count(a=>a.Stage=="action"),retryPredecessorOutcomes=attempts.Where(a=>a.Attempt>1).GroupBy(a=>byRequest[a.RequestId].FirstOrDefault(p=>p.Stage==a.Stage&&p.Attempt==a.Attempt-1)?.Outcome??"unknown").ToDictionary(g=>g.Key,g=>g.Count()),
             inputTokens=TokenTotals(attempts.Select(a=>a.InputTokens)),outputTokens=TokenTotals(attempts.Select(a=>a.OutputTokens)),reasoningTokens=TokenTotals(attempts.Select(a=>a.ReasoningTokens)),cachedTokens=TokenTotals(attempts.Select(a=>a.CachedInputTokens)),
-            unknown="No settlement capture observed is not a queue refusal. Unmatched pre-request capture means admission unknown/rejected; no scheduler skip predicate was duplicated. Schema/label unknown is not exposure. Deposits precede beneficiary meals by sequence; contributor meals excluded. Stock-window time is sampled, not exact. Other hall withdrawals are not traced at the settlement-event boundary; global food accounting remains authoritative. If complete=false, all counts are observed partial records, not negative evidence."};
+            unknown="No settlement capture observed is not a queue refusal. Actual queue observations identify skips and admission results when present; otherwise admission remains unknown/rejected. Scheduler rejection does not establish capacity or model refusal. Missing observations stay unknown; no extra eligibility probes run. Schema/label unknown is not exposure. Deposits precede beneficiary meals by sequence; contributor meals excluded. Stock-window time is sampled, not exact. Other hall withdrawals are not traced at the settlement-event boundary; global food accounting remains authoritative. If complete=false, all counts are observed partial records, not negative evidence."};
     }
 }

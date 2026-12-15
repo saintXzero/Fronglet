@@ -347,16 +347,22 @@ public sealed partial class SimulationWorld
     public int QueueDecisions(CognitionScheduler scheduler)
     {
         scheduler.CancelObsolete(Creatures.Where(f=>!f.IsDead&&!f.Held&&f.PendingRequest.HasValue).Select(f=>f.PendingRequest!.Value).ToHashSet());
+        var trace=HallOpportunityDiagnostics;
         int count = 0;
         foreach (var f in Creatures.OrderByDescending(f=>f.Hunger>80||f.Energy<20?3:ConversationReadySpeaker(f.Id)?2:1).ThenBy(f=>f.NextDecision))
         {
-            if(f.IsDead || f.Held||f.DeathResponse!=null)continue;
+            if(f.IsDead){trace?.ObserveQueue(Time,f,"actor","skipped","dead");continue;}
+            if(f.Held){trace?.ObserveQueue(Time,f,"actor","skipped","held");continue;}
+            if(f.DeathResponse!=null){trace?.ObserveQueue(Time,f,"actor","skipped","death_response");continue;}
             if(_reflections.TryGetValue(f.Id,out var reflection)&&Time-reflection.Created>60)_reflections.Remove(f.Id);
             if(!HasCommittedPhysicalGoal(f.Id)&&!_friendVisits.ContainsKey(f.Id)&&f.PendingRequest==null&&_reflections.TryGetValue(f.Id,out reflection)&&f.Hunger<75&&f.Energy>25&&f.Bleeding<=0&&ConversationFor(f.Id)==null)
             {
-                var review=CaptureConversationReflection(f,reflection);if(scheduler.TryEnqueue(review)){f.PendingRequest=review.RequestId;f.CognitionStage="queued";count++;}continue;
+                var review=CaptureConversationReflection(f,reflection);bool admitted=scheduler.TryEnqueue(review);
+                if(admitted){f.PendingRequest=review.RequestId;f.CognitionStage="queued";count++;}
+                trace?.ObserveQueue(Time,f,"summary",admitted?"queued":"not_admitted",context:review);continue;
             }
-            if((HasActivePlan(f.Id)||HasActiveHallProvision(f.Id))&&f.Hunger<85&&f.Energy>20&&f.Bleeding<=0)continue;
+            if((HasActivePlan(f.Id)||HasActiveHallProvision(f.Id))&&f.Hunger<85&&f.Energy>20&&f.Bleeding<=0)
+            {trace?.ObserveQueue(Time,f,"personal_task","skipped","protected_personal_task");continue;}
             // Pause before capturing a survival decision, not on the following tick:
             // Finish changes the actor revision and would otherwise stale that request.
             if(f.PendingRequest==null&&HasActivePlan(f.Id)&&f.Action=="plan")
@@ -365,22 +371,34 @@ public sealed partial class SimulationWorld
             }
             if(!HasCommittedPhysicalGoal(f.Id)&&!_friendVisits.ContainsKey(f.Id)&&f.PendingRequest==null&&ShouldMeditate(f))
             {
-                var review=CaptureMeditation(f);if(scheduler.TryEnqueue(review)){f.PendingRequest=review.RequestId;f.Action="meditate";f.NextMeditation=Time+Settings.Minds.MeditationInterval;f.Route.Clear();f.Velocity=Vector2.Zero;f.FaceTarget=null;f.LastIntent="Sitting down to review my needs, memories and relationships. This reserves two inference permits.";count++;}continue;
+                var review=CaptureMeditation(f);bool admitted=scheduler.TryEnqueue(review);
+                if(admitted){f.PendingRequest=review.RequestId;f.Action="meditate";f.NextMeditation=Time+Settings.Minds.MeditationInterval;f.Route.Clear();f.Velocity=Vector2.Zero;f.FaceTarget=null;f.LastIntent="Sitting down to review my needs, memories and relationships. This reserves two inference permits.";count++;}
+                trace?.ObserveQueue(Time,f,"meditation",admitted?"queued":"not_admitted",context:review);continue;
             }
             var conversation=Conversations.Find(c=>c.Contains(f.Id));
             if(conversation!=null)
             {
-                if(!ConversationReadySpeaker(f.Id)||f.PendingRequest!=null)continue;
-                var turn=Capture(f);
-                if(scheduler.TryEnqueue(turn)){f.PendingRequest=turn.RequestId;conversation.ReservedRequestId=turn.RequestId;conversation.RequestStage="queued";f.CognitionStage="queued";count++;}
-                continue;
+                if(!ConversationReadySpeaker(f.Id)||f.PendingRequest!=null)
+                {trace?.ObserveQueue(Time,f,"conversation","skipped","conversation_not_ready_or_pending");continue;}
+                var turn=Capture(f);bool admitted=scheduler.TryEnqueue(turn);
+                if(admitted){f.PendingRequest=turn.RequestId;conversation.ReservedRequestId=turn.RequestId;conversation.RequestStage="queued";f.CognitionStage="queued";count++;}
+                trace?.ObserveQueue(Time,f,"conversation",admitted?"queued":"not_admitted",context:turn);continue;
             }
-            if(IsWorkingAction(f.Action)||_friendVisits.ContainsKey(f.Id))continue;
-            if (f.Held || f.PendingRequest != null || f.NextDecision > Time || f.Action == "sleep" || (f.Action == "eat" && f.Hunger > 5) || (f.Action=="explore" && f.Route.Count>0 && f.Hunger<65)) continue;
-            var context = Capture(f);
-            if (!scheduler.TryEnqueue(context)) continue;
+            if(IsWorkingAction(f.Action)||_friendVisits.ContainsKey(f.Id))
+            {trace?.ObserveQueue(Time,f,"physical_task","skipped","working_or_friend_visit");continue;}
+            // Preserve the original short-circuit order. These are the actual
+            // first observed skips, not a second eligibility calculation.
+            if(f.Held){trace?.ObserveQueue(Time,f,"ordinary","skipped","held");continue;}
+            if(f.PendingRequest!=null){trace?.ObserveQueue(Time,f,"ordinary","skipped","pending");continue;}
+            if(f.NextDecision>Time){trace?.ObserveQueue(Time,f,"ordinary","skipped","not_due");continue;}
+            if(f.Action=="sleep"){trace?.ObserveQueue(Time,f,"ordinary","skipped","sleeping");continue;}
+            if(f.Action=="eat"&&f.Hunger>5){trace?.ObserveQueue(Time,f,"ordinary","skipped","eating");continue;}
+            if(f.Action=="explore"&&f.Route.Count>0&&f.Hunger<65){trace?.ObserveQueue(Time,f,"ordinary","skipped","exploring");continue;}
+            var context = Capture(f);bool queued=scheduler.TryEnqueue(context);
+            if(!queued){trace?.ObserveQueue(Time,f,"ordinary","not_admitted",context:context);continue;}
             f.PendingRequest = context.RequestId;
             f.NextDecision = Time + Math.Max(Settings.DecisionIntervalSeconds,Settings.Minds.RoutineInterval); count++;
+            trace?.ObserveQueue(Time,f,"ordinary","queued",context:context);
         }
         return count;
     }

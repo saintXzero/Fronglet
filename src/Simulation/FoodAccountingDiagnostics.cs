@@ -61,6 +61,9 @@ internal sealed class HallOfferObservation(long id,long pass,double time,Frong a
         var gate=new HallGateObservation(id);Halls.Add(gate);return gate;
     }
 }
+// Actual queue branch/admission evidence; not model input or saved state.
+internal sealed record HallQueueObservation(long Pass,double Time,Guid ActorId,int Revision,string Mode,
+    string Outcome,string? Reason,Guid? RequestId,int? ContextRevision,Guid? PendingRequest,string Action,double NextDecision);
 internal sealed record HallQueued(long Pass,double Time,Guid ActorId,int Revision,Guid RequestId,
     IReadOnlyList<SettlementOffer>? Offers,bool Conversation,bool Summary,bool Meditation,string ModelProfile,float ExploreX,float ExploreY)
 {
@@ -128,6 +131,12 @@ internal sealed class HallOpportunityTrace(int capacity=65536)
         // Bounded correlation scratch. Overflow makes the capture join unknown.
         if(_inPass){if(_passCaptures.Count<512)_passCaptures.Add(capture);else{_passOverflow=true;CorrelationTruncated=true;}}
         Record("offer_capture",capture);
+    }
+    internal void ObserveQueue(double time,Frong actor,string mode,string outcome,string? reason=null,
+        Fronglet.Inference.DecisionContext? context=null)
+    {
+        Record("queue_observation",new HallQueueObservation(_inPass?_pass:0,time,actor.Id,actor.Revision,mode,
+            outcome,reason,context?.RequestId,context?.Revision,actor.PendingRequest,actor.Action,actor.NextDecision));
     }
     internal void Queued(double time,Fronglet.Inference.DecisionContext c)
     {

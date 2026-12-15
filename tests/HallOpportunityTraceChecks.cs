@@ -7,7 +7,7 @@ using System.Text.RegularExpressions;
 using Fronglet.Inference;
 using Fronglet.Simulation;
 
-internal static class HallOpportunityTraceChecks
+internal static partial class HallOpportunityTraceChecks
 {
     private static SimulationWorld Fixture()=>HallProvisioningChecks.Fixture();
     private static void At(Frong f,Vector2 point,Vector2 facing)
@@ -68,11 +68,32 @@ internal static class HallOpportunityTraceChecks
             Pass(w,scheduler);var queued=trace.Rows.Select(r=>r.Data).OfType<HallQueued>().Single();
             var captures=trace.Rows.Select(r=>r.Data).OfType<HallOfferObservation>().ToArray();
             check(captures.Length==3&&captures.All(c=>Meal(c,hall.Id))&&queued.CaptureId!=null&&w.Creatures.Count(f=>f.PendingRequest!=null)==1&&provider.Calls==0,"Hall trace real full queue leaves captured offers without successful admission, never model refusals");
+            var decisions=trace.Rows.Select(r=>r.Data).OfType<HallQueueObservation>().ToArray();
+            check(decisions.Length==3&&decisions.Count(r=>r.Outcome=="queued"&&r.RequestId==queued.RequestId)==1
+                &&decisions.Count(r=>r.Outcome=="not_admitted"&&r.RequestId!=null&&r.PendingRequest==null)==2
+                &&decisions.All(r=>r.Mode=="ordinary"&&r.Reason==null&&r.ContextRevision==r.Revision),
+                "Hall queue observes every actual admission attempt and its exact request ID");
             Pass(w,scheduler);var samples=trace.Rows.Select(r=>r.Data).OfType<HallActorSample>().Where(s=>s.Pass==2&&s.ActorId==queued.ActorId).ToArray();
             check(samples.Single().PendingRequest==queued.RequestId&&!trace.Rows.Select(r=>r.Data).OfType<HallOfferObservation>().Any(c=>c.Pass==2&&c.ActorId==queued.ActorId),"Hall trace pending actor has stocked sample but no settlement capture on next queue pass");
+            var pending=trace.Rows.Select(r=>r.Data).OfType<HallQueueObservation>().Single(r=>r.Pass==2&&r.ActorId==queued.ActorId);
+            check(pending is {Mode:"ordinary",Outcome:"skipped",Reason:"pending",RequestId:null}&&pending.PendingRequest==queued.RequestId,
+                "Hall queue pending skip points to the existing request without inventing another attempt");
             using var report=JsonDocument.Parse(JsonSerializer.Serialize(HallOpportunityReport.Build(trace.Rows,w.Time)));
             var funnels=report.RootElement.GetProperty("funnels").EnumerateArray().ToArray();
             check(funnels.Sum(f=>f.GetProperty("offerQueueUnknownOrRejected").GetInt32())>=2&&funnels.Sum(f=>f.GetProperty("pendingWithoutObservedSettlementCapture").GetInt32())==1,"Hall trace report keeps missing queue admissions and pending/no-capture stages separate");
+            check(funnels.Sum(f=>f.GetProperty("observedQueueDecisions").GetInt32())==6
+                &&funnels.Sum(f=>f.GetProperty("observedQueueAccepted").GetInt32())==1
+                &&funnels.Sum(f=>f.GetProperty("observedQueueRejections").GetInt32())==4
+                &&funnels.Sum(f=>f.GetProperty("unobservedQueuePasses").GetInt32())==0
+                &&funnels.Sum(f=>f.GetProperty("observedQueueSkips").TryGetProperty("pending",out var n)?n.GetInt32():0)==1,
+                "Hall queue funnel separates observed admission, rejection and pending skips in stocked windows");
+            var legacyRows=trace.Rows.Where(r=>r.Data is not HallQueueObservation).ToArray();
+            using var legacyReport=JsonDocument.Parse(JsonSerializer.Serialize(HallOpportunityReport.Build(legacyRows,w.Time)));
+            var legacy=legacyReport.RootElement.GetProperty("funnels").EnumerateArray().ToArray();
+            check(legacy.Sum(f=>f.GetProperty("unobservedQueuePasses").GetInt32())==6
+                &&legacy.All(f=>f.GetProperty("observedQueueDecisions").GetInt32()==0
+                    &&!f.GetProperty("observedQueueSkips").EnumerateObject().Any()),
+                "Hall queue missing historical observations stay unknown rather than reconstructing skip predicates");
         }
         w=Fixture();trace=Enable(w);var a=w.Creatures[1];provider=new NeverAdmission();
         await using(var scheduler=new CognitionScheduler(provider,1,2,5){DecisionQueued=c=>trace.Queued(w.Time,c)})
@@ -210,5 +231,5 @@ internal static class HallOpportunityTraceChecks
         check(Math.Abs(w.FoodSupplyForDiagnostics()-total-3)<.001,"Hall trace accounting does not double-count nonhall stock already in shared aggregate inventory");
     }
     public static async Task RunAsync(Action<bool,string> check)
-    {GateChecks(check);await QueueChecks(check);await OutcomeChecks(check);await ParityChecks(check);BoundsChecks(check);}
+    {GateChecks(check);await QueueChecks(check);await QueueGateChecks(check);await OutcomeChecks(check);await ParityChecks(check);BoundsChecks(check);}
 }
