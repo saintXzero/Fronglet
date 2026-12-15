@@ -110,11 +110,11 @@ internal static partial class HallOpportunityTraceChecks
             Interlocked.Increment(ref Calls);if(fail)throw new HttpRequestException("isolated scripted dispatch failure");
             using var body=JsonDocument.Parse(await request.Content!.ReadAsStringAsync(token));var root=body.RootElement;
             string action=choice;
-            if(choice=="meal")
+            if(choice is "meal" or "provision")
             {
                 string prompt=string.Join("\n",root.GetProperty("messages").EnumerateArray().Select(m=>m.GetProperty("content").GetString()));
-                var match=Regex.Match(prompt,@"(?m)^settle\d+(?=: Eat from the nearby hall's finite food store\r?$)");
-                if(!match.Success)throw new InvalidOperationException("Actual dispatched meal label missing.");action=match.Value;
+                var match=Regex.Match(prompt,choice=="meal"?@"(?m)^settle\d+(?=: Eat from the nearby hall's finite food store\r?$)":@"(?m)^settle\d+(?=: Gather [0-9]+ [^\r\n]+ and bring food to the nearby hall; its store is low\r?$)");
+                if(!match.Success)throw new InvalidOperationException("Actual dispatched hall label missing.");action=match.Value;
             }
             return new(HttpStatusCode.OK){Content=new StringContent(JsonSerializer.Serialize(new{model=root.GetProperty("model").GetString(),choices=new[]{new{finish_reason="stop",message=new{content=JsonSerializer.Serialize(new{action})}}}}),Encoding.UTF8,"application/json")};
         }
@@ -186,9 +186,9 @@ internal static partial class HallOpportunityTraceChecks
         return Regex.Replace(json,@"(?i)\b[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}\b",m=>
         {if(frozen.Contains(m.Value))return m.Value;if(!map.TryGetValue(m.Value,out var id))map[m.Value]=id="new-guid-"+map.Count;return id;});
     }
-    private static async Task<ParityResult> ParityArm(WorldSave frozen,HashSet<string> ids,bool enabled)
+    private static async Task<ParityResult> ParityArm(WorldSave frozen,HashSet<string> ids,bool enabled,HallFrozenInput? exact=null)
     {
-        var w=WorldSnapshots.Restore(frozen);foreach(var f in w.Creatures){f.NextDecision=w.Time;f.NextMeditation=w.Time+1000;f.NextSocialTime=w.Time+1000;}
+        var w=exact?.Restore()??WorldSnapshots.Restore(frozen);if(exact==null)foreach(var f in w.Creatures){f.NextDecision=w.Time;f.NextMeditation=w.Time+1000;f.NextSocialTime=w.Time+1000;}
         var trace=enabled?Enable(w):null;var provider=new Script(w.Creatures[0].Id,w.Creatures[1].Id);var contexts=new List<DecisionContext>();var chosen=new List<object>();var passContexts=new List<DecisionContext>();
         await using(var scheduler=new CognitionScheduler(provider,2,8,5){DecisionQueued=c=>{contexts.Add(c);passContexts.Add(c);trace?.Queued(w.Time,c);}})
         {
@@ -217,6 +217,25 @@ internal static partial class HallOpportunityTraceChecks
         check(off.State==on.State&&off.RandomState==on.RandomState&&off.Routes==on.Routes&&off.Supply==on.Supply&&off.Consumed==on.Consumed&&off.Produced==on.Produced,"Hall trace off/on frozen script preserves normalized full save, RNG, route work and food balance");
         check(off.Calls==off.Queued&&on.Calls==on.Queued&&off.Calls==on.Calls&&off.Captures==0&&on.Captures==on.Queued&&on.TraceComplete,"Hall trace off/on frozen script has no extra Capture/requests and complete trace");
         check(!on.State.Contains("HallOpportunityDiagnostics",StringComparison.Ordinal)&&WorldSnapshots.Restore(frozen).HallOpportunityDiagnostics==null,"Hall trace is transient and absent from world saves/reload");
+    }
+    internal static async Task<bool> ReplayParityAsync(HallFrozenInput input,Action<object> report)
+    {
+        var ids=Regex.Matches(JsonSerializer.Serialize(input.Snapshot),@"(?i)\b[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}\b").Select(m=>m.Value).ToHashSet(StringComparer.OrdinalIgnoreCase);
+        var off=await ParityArm(input.Snapshot,ids,false,input);var on=await ParityArm(input.Snapshot,ids,true,input);
+        bool equal=off.Contexts==on.Contexts&&off.Results==on.Results&&off.Events==on.Events&&off.State==on.State&&off.RandomState==on.RandomState&&off.Routes==on.Routes&&off.Supply==on.Supply&&off.Consumed==on.Consumed&&off.Produced==on.Produced&&off.Meals==on.Meals&&off.Calls==on.Calls&&off.Calls==off.Queued&&on.Calls==on.Queued&&on.TraceComplete;
+        report(new{input.Case,input.Seed,parity=equal,off.Calls,off.Meals,off.Supply,off.Consumed,off.Produced,on.TraceComplete,note="Deterministic scripted trace parity only, up to 90 simulated seconds; no model acceptance. A meal is not required for parity."});return equal;
+    }
+    internal static async Task MatrixChainChecks(Action<bool,string> check)
+    {
+        var w=Fixture();var donor=w.Creatures[0];var eater=w.Creatures[1];var hall=w.Buildings.Single();var trace=Enable(w);double initial=w.FoodSupplyForDiagnostics();
+        var provision=await OneAsync(w,donor,"provision");check(provision.Applied&&provision.Selected?.Action=="provision_hall","Hall matrix loopback validates an actual offered provision through the production scheduler and Apply");
+        for(int i=0;i<3600&&(w.HallProvisionFor(donor.Id)?.Status is "active" or "paused");i++)w.Step(.05f);
+        check(w.HallProvisionFor(donor.Id)?.Status=="completed"&&hall.Stock.GetValueOrDefault("mushroom")>0,"Hall matrix loopback completes actual finite deposit before beneficiary request");
+        At(eater,hall.Center,Vector2.UnitX);eater.Hunger=50;var meal=await OneAsync(w,eater,"meal");UntilReleased(w,eater);
+        using var report=JsonDocument.Parse(JsonSerializer.Serialize(HallOpportunityReport.Build(trace.Rows,w.Time,trace.Complete)));
+        check(meal.Applied&&report.RootElement.GetProperty("observedVoluntaryChainBeneficiaries").EnumerateArray().Select(v=>v.GetGuid()).SequenceEqual(new[]{eater.Id})&&Math.Abs(initial+w.FoodProducedForDiagnostics-w.FoodConsumedForDiagnostics-w.FoodSupplyForDiagnostics())<.001,"Hall matrix loopback records a complete selected provision/meal chain and conserved food; scripted not live evidence");
+        using var censored=JsonDocument.Parse(JsonSerializer.Serialize(HallOpportunityReport.Build(trace.Rows.Where(r=>r.Data is not PromptAttempt).ToArray(),w.Time)));
+        check(censored.RootElement.GetProperty("observedVoluntaryChainBeneficiaries").GetArrayLength()==0&&censored.RootElement.GetProperty("physicalBeneficiariesWithoutVerifiedVoluntaryChain").EnumerateArray().Select(v=>v.GetGuid()).SequenceEqual(new[]{eater.Id}),"Hall matrix missing actual dispatch/validation evidence cannot upgrade physical beneficiary into a model-selected chain");
     }
     private static void BoundsChecks(Action<bool,string> check)
     {

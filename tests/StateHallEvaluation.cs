@@ -21,15 +21,15 @@ internal static class StateHallEvaluation
         public LocalInferenceProvider Provider(string run,bool baseline=false,int? seed=null,Action<PromptAttempt>? attemptTrace=null)=>new(Setup.Profiles)
         {V035SpeechForEvaluation=baseline,EvaluationSeed=seed,CaptureRejectedSpeechForEvaluation=true,RequireFullAllowance=true,EvaluationTrace=attemptTrace??(attempt=>Row(new{kind="http_attempt",run,attempt}))};
     }
-    private static async Task PrivateRun(string config,string output,string experiment,TimeSpan limit,Func<RunContext,Task> run)
+    private static async Task PrivateRun(string config,string output,string experiment,TimeSpan limit,Func<RunContext,Task> run,NamedModelSetup? frozenSetup=null,CancellationToken externalStop=default,Action? cleanupVerified=null)
     {
-        var setup=NamedSetupStore.ReadExport(config);using var workload=BackendWorkloadLock.Acquire();
+        var setup=frozenSetup??NamedSetupStore.ReadExport(config);using var workload=BackendWorkloadLock.Acquire();
         string path=Path.GetFullPath(output),relative=Path.GetRelativePath(Directory.GetCurrentDirectory(),path);
         if(!Path.IsPathRooted(relative)&&relative!=".."&&!relative.StartsWith(".."+Path.DirectorySeparatorChar,StringComparison.Ordinal)&&!relative.StartsWith("work"+Path.DirectorySeparatorChar,StringComparison.Ordinal))throw new ArgumentException("Output must be private: outside the repository or inside ignored work/.");
         Directory.CreateDirectory(Path.GetDirectoryName(path)!);
         using var writer=new StreamWriter(new FileStream(path,FileMode.CreateNew,FileAccess.Write,FileShare.Read)){AutoFlush=true};
         object gate=new();void Row(object data){lock(gate)writer.WriteLine(JsonSerializer.Serialize(data));}
-        using var stop=new CancellationTokenSource(limit);ConsoleCancelEventHandler handler=(_,e)=>{e.Cancel=true;stop.Cancel();};Console.CancelKeyPress+=handler;
+        using var stop=CancellationTokenSource.CreateLinkedTokenSource(externalStop);stop.CancelAfter(limit);ConsoleCancelEventHandler handler=(_,e)=>{e.Cancel=true;stop.Cancel();};Console.CancelKeyPress+=handler;
         using var http=new HttpClient{Timeout=TimeSpan.FromSeconds(15)};
         async Task<ModelInstanceEvidence[]> Inventory()=>setup.Profiles.Any(p=>LocalModelSetup.UsesManagedEndpoint(p.Endpoint))?(await LocalModelSetup.ReadInventoryAsync("http://127.0.0.1:1244/v1",http,default)).ToArray():[];
         var rc=new RunContext(Row,setup,stop.Token);
@@ -50,6 +50,7 @@ internal static class StateHallEvaluation
                 finally{var after=await Inventory();bool preserved=before.All(b=>after.Contains(b));Row(new{kind="inventory_after",preserved,after});if(!preserved)throw new IOException("Borrowed inventory changed; no further unload attempted.");}
             }
             else Row(new{kind="cleanup",outcome="Inventory unavailable or unresolved drain; no unload attempted."});
+            if(cleanupVerified!=null&&rc.SafeToRelease&&inventoryRead&&!LocalModelSetup.HasPendingCleanup)cleanupVerified();
         }
         Console.WriteLine("Private evaluation: "+path);
     }
@@ -61,13 +62,20 @@ internal static class StateHallEvaluation
     {
         var snap=WorldSnapshots.Capture(HallProvisioningChecks.Fixture());
         var world=WorldSnapshots.Restore(snap with{Settings=rc.Setup.CopyInto(snap.Settings with{Mode="real"})});
+        await HallTrialAsync(rc,world,seconds,simulatedSeconds,traceOpportunities,traceCapacity,"staged",null);
+    });
+    }
+    internal static Task HallFrozenAsync(NamedModelSetup setup,string output,HallFrozenInput input,int seconds,int simulatedSeconds,int traceCapacity,CancellationToken stop,Action<RuntimeBindingObservation[]> observeBindings,Action cleanupVerified)
+        =>PrivateRun("",output,"living-hall-matrix-v1",TimeSpan.FromMinutes(8),rc=>HallTrialAsync(rc,input.Restore(),seconds,simulatedSeconds,true,traceCapacity,input.Case,input.ModelSeed,observeBindings),setup,stop,cleanupVerified);
+    private static async Task HallTrialAsync(RunContext rc,SimulationWorld world,int seconds,int simulatedSeconds,bool traceOpportunities,int traceCapacity,string fixtureCase,int? modelSeed,Action<RuntimeBindingObservation[]>? observeBindings=null)
+    {
         if(world.Creatures.GroupBy(f=>f.Species).Any(g=>g.Count()>rc.Setup.Profiles.Single(p=>p.RegistryId==g.Key+"-default").MaxFrongs))throw new InvalidOperationException("Owner profile cap cannot support the three-actor fixture.");
-        double initial=world.FoodSupplyForDiagnostics(),start=world.Time;int offered=0,selected=0,accepted=0,results=0;
+        double initial=world.FoodSupplyForDiagnostics(),start=world.Time,initialProduced=world.FoodProducedForDiagnostics,initialConsumed=world.FoodConsumedForDiagnostics;int offered=0,selected=0,accepted=0,results=0;
         var hall=world.Buildings.Single(b=>b.Kind=="town_hall");
-        rc.Row(new{kind="staged_fixture",generosityBiased=true,mechanicalFixture="HallProvisioningChecks (separate scripted test)",hall.Id,hall.ConsumedTimber,hall.Stock,initialFood=initial,actors=world.Creatures.Select(f=>new{f.Id,f.Name,f.Species,f.Personality,f.Hunger,f.Energy}),world.Time});
+        rc.Row(new{kind="staged_fixture",generosityBiased=fixtureCase=="staged",fixtureCase,mechanicalFixture="Explicit disposable fixture; no scripted decisions during measurement",hall.Id,hall.ConsumedTimber,hall.Stock,initialFood=initial,worldSeed=world.Settings.Seed,modelSeedRequested=modelSeed,world.RandomState,initialRestoredStateHash=HallAcceptanceMatrix.HashObject(WorldSnapshots.Capture(world)),actors=world.Creatures.Select(f=>new{f.Id,f.Name,f.Species,f.Personality,f.Hunger,f.Energy,f.Action,f.NextDecision,f.NextMeditation,f.NextSocialTime,x=f.Position.X,y=f.Position.Y}),world.Time});
         var trace=traceOpportunities?new HallOpportunityTrace(traceCapacity):null;
         world.HallOpportunityDiagnostics=trace;
-        var provider=rc.Provider("hall",attemptTrace:trace==null?null:attempt=>trace.Record("http_attempt",attempt));await provider.ValidateAsync(rc.Stop);rc.Row(new{kind="effective_backend",models=provider.ObserveBindings()});
+        var provider=rc.Provider("hall",seed:modelSeed,attemptTrace:trace==null?null:attempt=>trace.Record("http_attempt",attempt));await provider.ValidateAsync(rc.Stop);var bindings=provider.ObserveBindings();rc.Row(new{kind="effective_backend",models=bindings});observeBindings?.Invoke(bindings);
         var scheduler=rc.Scheduler(provider,c=>
         {
             var choices=c.SettlementOffers?.Where(o=>o.Action=="provision_hall").ToArray()??[];offered+=choices.Length;
@@ -121,17 +129,15 @@ internal static class StateHallEvaluation
                     world.HallOpportunityDiagnostics=null;
                     var rows=trace.Rows;
                     HallOpportunityReport.WriteRows(rows,rc.Row);
-                    rc.Row(new{kind="hall_trace_summary",traceComplete=trace.Complete&&drained,trace.Dropped,trace.Attempted,trace.CorrelationTruncated,trace.AttemptTextLimitExceeded,retained=rows.Count,drained,ended,wallCapSeconds=seconds,simCapSeconds=simulatedSeconds,trialWallSeconds=trialWall,simulatedSeconds=world.Time-start,report=HallOpportunityReport.Build(rows,world.Time,trace.Complete&&drained),worldSeed=world.Settings.Seed,modelSeedRequested=(int?)null,finalHallStocks=world.Buildings.Where(b=>b.Kind=="town_hall").Select(b=>new{b.Id,food=b.Stock.Where(kv=>ItemCatalog.IsFood(kv.Key)).ToDictionary(kv=>kv.Key,kv=>kv.Value)}),usage=Usage(provider),note="Observed diagnostic only. Sampled stock-window durations, no refusal, adoption or efficiency inference. Writer/diagnostic overhead not a performance result."});
+                    rc.Row(new{kind="hall_trace_summary",traceComplete=trace.Complete&&drained&&ended!="interrupted_or_error",trace.Dropped,trace.Attempted,trace.CorrelationTruncated,trace.AttemptTextLimitExceeded,retained=rows.Count,drained,ended,wallCapSeconds=seconds,simCapSeconds=simulatedSeconds,trialWallSeconds=trialWall,simulatedSeconds=world.Time-start,report=HallOpportunityReport.Build(rows,world.Time,trace.Complete&&drained&&ended!="interrupted_or_error"),worldSeed=world.Settings.Seed,modelSeedRequested=modelSeed,finalHallStocks=world.Buildings.Where(b=>b.Kind=="town_hall").Select(b=>new{b.Id,food=b.Stock.Where(kv=>ItemCatalog.IsFood(kv.Key)).ToDictionary(kv=>kv.Key,kv=>kv.Value)}),usage=Usage(provider),note="Observed diagnostic only. Sampled stock-window durations, no refusal, adoption or efficiency inference. Writer/diagnostic overhead not a performance result."});
                 }
             }
             var events=trace==null?world.RecentSettlementEvents:trace.Rows.Select(r=>r.Data).OfType<SettlementEvent>().ToArray();var deposits=events.Where(e=>e.Kind=="hall_food_deposited").ToArray();var meals=events.Where(e=>e.Kind=="hall_meal").ToArray();
-            var contributors=deposits.Select(d=>d.ActorId).Distinct().ToHashSet();
-            var beneficiaries=meals.Where(m=>!contributors.Contains(m.ActorId)&&deposits.Any(d=>d.TargetId==m.TargetId&&d.Resource==m.Resource&&d.Time<=m.Time)).Select(m=>m.ActorId).Distinct().ToArray();
-            double final=world.FoodSupplyForDiagnostics(),delta=initial+world.FoodProducedForDiagnostics-world.FoodConsumedForDiagnostics-final;
-            rc.Row(new{kind="hall_result",trialWallSeconds=trialWall,cleanupInclusiveWallSeconds=clock.Elapsed.TotalSeconds,simulatedSeconds=world.Time-start,offered,selected,accepted,results,events=world.SettlementEventCounts,recentEvents=events,eventBufferComplete=world.SettlementEventCounts.Values.Sum()<=events.Count,plans=world.CaptureHallProvisions(),deposits,meals,beneficiaries=trace!=null?null:beneficiaries,adoption=trace==null?(bool?)(world.SettlementEventCounts.GetValueOrDefault("hall_provision_completed")>0&&beneficiaries.Length>0):null,initial,final,consumed=world.FoodConsumedForDiagnostics,produced=world.FoodProducedForDiagnostics,unexplainedFoodDelta=delta,conserved=Math.Abs(delta)<.001,usage=Usage(provider),scheduler.PeakPermits,scheduler.PeakPending});
+            var beneficiaries=HallOpportunityReport.StrictBeneficiaries(events.Select((e,i)=>(Sequence:(long)i,Event:e)).ToArray());
+            double final=world.FoodSupplyForDiagnostics(),delta=initial+(world.FoodProducedForDiagnostics-initialProduced)-(world.FoodConsumedForDiagnostics-initialConsumed)-final;
+            rc.Row(new{kind="hall_result",trialWallSeconds=trialWall,cleanupInclusiveWallSeconds=clock.Elapsed.TotalSeconds,simulatedSeconds=world.Time-start,offered,selected,accepted,results,events=world.SettlementEventCounts,recentEvents=events,eventBufferComplete=world.SettlementEventCounts.Values.Sum()<=events.Count,plans=world.CaptureHallProvisions(),deposits,meals,beneficiaries=trace!=null||world.SettlementEventCounts.Values.Sum()>events.Count||ended=="interrupted_or_error"?null:beneficiaries,adoption=trace==null&&world.SettlementEventCounts.Values.Sum()<=events.Count&&ended!="interrupted_or_error"?(bool?)(world.SettlementEventCounts.GetValueOrDefault("hall_provision_completed")>0&&beneficiaries.Length>0):null,initial,final,consumed=world.FoodConsumedForDiagnostics-initialConsumed,produced=world.FoodProducedForDiagnostics-initialProduced,unexplainedFoodDelta=delta,conserved=Math.Abs(delta)<.001,usage=Usage(provider),scheduler.PeakPermits,scheduler.PeakPending});
             if(Math.Abs(delta)>=.001)throw new InvalidOperationException("Food conservation failed; inspect private evidence.");
         }
-    });
     }
     public static Task DialogueAsync(string config,string output,int freeTurns)
     {
@@ -255,6 +261,15 @@ internal static class HallOpportunityReport
         var a=values.ToArray();int observed=a.Count(v=>v.HasValue);
         return new{reportedSubtotal=observed==0?(long?)null:a.Sum(v=>v??0),observed,missing=a.Length-observed};
     }
+    internal static Guid[] StrictBeneficiaries(IReadOnlyList<(long Sequence,SettlementEvent Event)> ledger)
+    {
+        var deposits=ledger.Where(r=>r.Event.Kind=="hall_food_deposited"&&r.Event.Quantity>0&&r.Event.ActorId!=null&&ItemCatalog.IsFood(r.Event.Resource)).ToArray();
+        var contributors=deposits.Select(r=>r.Event.ActorId!.Value).ToHashSet();
+        return ledger.Where(m=>m.Event.Kind=="hall_meal"&&m.Event.Quantity>0&&m.Event.ActorId is {} actor&&!contributors.Contains(actor)
+            &&deposits.Any(d=>d.Sequence<m.Sequence&&d.Event.TargetId==m.Event.TargetId&&d.Event.Resource==m.Event.Resource))
+            .Select(m=>m.Event.ActorId!.Value).Distinct().ToArray();
+    }
+    private static Dictionary<string,int> Counts(IEnumerable<string> values)=>values.GroupBy(x=>x).OrderBy(g=>g.Key).ToDictionary(g=>g.Key,g=>g.Count());
     internal static object Build(IReadOnlyList<HallTraceRow> rows,double endTime,bool complete=true)
     {
         var samples=rows.Select(r=>r.Data).OfType<HallActorSample>().ToArray();
@@ -267,7 +282,7 @@ internal static class HallOpportunityReport
         var ledger=rows.Where(r=>r.Data is SettlementEvent).Select(r=>(r.Sequence,Event:(SettlementEvent)r.Data)).ToArray();
         var deposits=ledger.Where(r=>r.Event.Kind=="hall_food_deposited").ToArray();var meals=ledger.Where(r=>r.Event.Kind=="hall_meal").ToArray();
         var contributors=deposits.Select(r=>r.Event.ActorId).OfType<Guid>().Distinct().ToHashSet();
-        var beneficiaries=meals.Where(m=>m.Event.ActorId is {} actor&&!contributors.Contains(actor)&&deposits.Any(d=>d.Sequence<m.Sequence&&d.Event.TargetId==m.Event.TargetId&&d.Event.Resource==m.Event.Resource)).Select(m=>m.Event.ActorId!.Value).Distinct().ToArray();
+        var beneficiaries=StrictBeneficiaries(ledger);
         var pairs=samples.Select(s=>(s.ActorId,s.HallId)).Concat(physical.Where(p=>p.ActorId!=null).Select(p=>(p.ActorId!.Value,p.HallId))).Distinct().ToArray();
         var funnels=pairs.Select(pair=>
         {
@@ -279,7 +294,10 @@ internal static class HallOpportunityReport
                 if(i+1<series.Length&&series[i+1].Pass==series[i].Pass+1)duration+=Math.Max(0,series[i+1].Time-series[i].Time);
                 else if(i+1==series.Length&&complete)duration+=Math.Max(0,endTime-series[i].Time);
             }
-            var cs=captures[pair.Item1].Where(c=>passes.Contains(c.Pass)).ToArray();var observedPasses=cs.Select(c=>c.Pass).ToHashSet();
+            var allPasses=series.Select(s=>s.Pass).ToHashSet();
+            var allCaptures=captures[pair.Item1].Where(c=>allPasses.Contains(c.Pass)).ToArray();
+            var allQueue=queueObserved[pair.Item1].Where(q=>allPasses.Contains(q.Pass)).ToArray();
+            var cs=allCaptures.Where(c=>passes.Contains(c.Pass)).ToArray();var observedPasses=cs.Select(c=>c.Pass).ToHashSet();
             var qo=queueObserved[pair.Item1].Where(q=>passes.Contains(q.Pass)).ToArray();
             var qs=queued[pair.Item1].Where(q=>q.Offers?.Any(o=>o.Action=="eat_hall"&&o.TargetId==pair.Item2)==true).ToArray();
             var requestEvidence=qs.Select(q=>
@@ -299,6 +317,7 @@ internal static class HallOpportunityReport
             var ph=physical.Where(p=>p.ActorId==pair.Item1&&p.HallId==pair.Item2).ToArray();
             var linked=ph.Where(p=>p.RequestId!=null).ToArray();
             return new{actorId=pair.Item1,hallId=pair.Item2,stockedWindows=windows,stockedSampledSeconds=duration,stockedSamples=stocked.Length,
+                sampledPasses=series.Length,unstockedSamples=series.Count(s=>s.Stock<=0),allGateOutcomes=Counts(allCaptures.Select(c=>GateOutcome(c,pair.Item2))),allQueueOutcomes=Counts(allQueue.Select(q=>q.Outcome+":"+(q.Reason??q.Mode))),allUnobservedQueuePasses=allPasses.Except(allQueue.Select(q=>q.Pass)).Count(),allUnobservedCapturePasses=allPasses.Except(allCaptures.Select(c=>c.Pass)).Count(),
                 noObservedSettlementCapture=stocked.Count(s=>!observedPasses.Contains(s.Pass)),pendingWithoutObservedSettlementCapture=stocked.Count(s=>s.PendingRequest!=null&&!observedPasses.Contains(s.Pass)),
                 queuedNonSettlementInStockedWindow=queued[pair.Item1].Count(q=>passes.Contains(q.Pass)&&q.Offers==null),
                 captures=cs.Length,retainedVisibleReachable=cs.Count(c=>c.Halls.Any(g=>g.HallId==pair.Item2&&g.RetainedRank!=null)),
@@ -313,8 +332,41 @@ internal static class HallOpportunityReport
                 observedQueueSkips=qo.Where(q=>q.Outcome=="skipped").GroupBy(q=>q.Reason??"unspecified").ToDictionary(g=>g.Key,g=>g.Count()),
                 observedQueueModes=qo.GroupBy(q=>q.Mode+":"+q.Outcome).ToDictionary(g=>g.Key,g=>g.Count()),requestEvidence};
         }).ToArray();
+        var choices=rows.Select(r=>r.Data).OfType<HallQueued>().SelectMany(q=>(q.Offers??[]).Select((o,i)=>(q,o,i)))
+            .Where(x=>x.o.Action is "provision_hall" or "eat_hall").Select(x=>
+        {
+            var ev=byRequest[x.q.RequestId].Where(a=>a.Stage=="action"&&a.WasDispatched).ToArray();
+            bool exposed=ev.Any(a=>Exposure(a,x.i,x.o.Label)==(true,true));
+            bool validated=ev.Any(a=>a.Outcome=="validated"&&Exposure(a,x.i,x.o.Label)==(true,true));
+            var r=results[x.q.RequestId].LastOrDefault();
+            string outcome=r==null||r.Censored?"censored":r.CognitionOutcome?.StartsWith("stale_",StringComparison.Ordinal)==true?"stale_application":r.Error!=null?(ev.Length==0?"failed_without_observed_dispatch":"failed_after_dispatch"):
+                !validated?"exposure_or_validation_unknown":r.Selected==x.o?(r.Applied?"selected_applied":"selected_rejected"):
+                r.Applied?"alternative_applied":"alternative_rejected";
+            return new{x.q.RequestId,x.q.ActorId,x.o.TargetId,offer=x.o.Action,x.o.FoodKind,x.q.CaptureId,dispatched=ev.Length>0,exposed,validated,outcome,result=r};
+        }).ToArray();
+        // A selected provision plus its observed start and completed deposit, then a different
+        // never-contributing actor's validated meal goal and linked debit. This is a chain of
+        // observed transactions, not proof of provenance of an individual food portion.
+        var voluntary=meals.Where(m=>m.Event.Quantity>0&&m.Event.ActorId is {} eater&&beneficiaries.Contains(eater)
+            &&physical.Any(p=>p.Stage=="hall_meal"&&p.ActorId==eater&&p.HallId==m.Event.TargetId&&p.Resource==m.Event.Resource&&p.Time==m.Event.Time&&p.Quantity==m.Event.Quantity
+                &&choices.Any(c=>c.RequestId==p.RequestId&&c.ActorId==eater&&c.TargetId==p.HallId&&c.offer=="eat_hall"&&c.outcome=="selected_applied"))
+            &&deposits.Any(d=>d.Event.Quantity>0&&d.Sequence<m.Sequence&&d.Event.TargetId==m.Event.TargetId&&d.Event.Resource==m.Event.Resource&&d.Event.ActorId is {} donor
+                &&choices.Any(c=>c.ActorId==donor&&c.TargetId==d.Event.TargetId&&c.offer=="provision_hall"&&c.FoodKind==d.Event.Resource&&c.outcome=="selected_applied"&&c.result!.Time<=d.Event.Time
+                    &&ledger.Any(e=>e.Sequence<d.Sequence&&e.Event.Kind=="hall_provision_started"&&e.Event.ActorId==donor&&e.Event.TargetId==d.Event.TargetId&&e.Event.Resource==d.Event.Resource&&e.Event.Time==c.result.Time)
+                    &&ledger.Any(e=>e.Sequence>=d.Sequence&&e.Sequence<m.Sequence&&e.Event.Kind=="hall_provision_completed"&&e.Event.ActorId==donor&&e.Event.TargetId==d.Event.TargetId&&e.Event.Resource==d.Event.Resource&&e.Event.Time==d.Event.Time))))
+            .Select(m=>m.Event.ActorId!.Value).Distinct().ToArray();
+        var reasonCounts=new{stockSamples=Counts(samples.Select(s=>s.Stock>0?"stocked":"no_stock")),
+            gates=funnels.SelectMany(f=>f.allGateOutcomes).GroupBy(kv=>kv.Key).ToDictionary(g=>g.Key,g=>g.Sum(kv=>kv.Value)),
+            noObservedQueuePasses=funnels.Sum(f=>f.allUnobservedQueuePasses),noObservedCapturePasses=funnels.Sum(f=>f.allUnobservedCapturePasses),
+            noObservedSettlementCaptureInStockedWindows=funnels.Sum(f=>f.noObservedSettlementCapture),
+            releasedBeforeObservedArrival=funnels.Sum(f=>f.releasedBeforeObservedArrival),outstandingTrips=funnels.Sum(f=>f.outstandingTrips),
+            queue=Counts(queueObserved.SelectMany(g=>g).Select(q=>q.Outcome+":"+(q.Reason??q.Mode))),
+            captures=Counts(captures.SelectMany(g=>g).Select(c=>c.BlockedBy??"capture_observed")),
+            provisionOfferObservation=Counts(captures.SelectMany(g=>g).Select(c=>c.Offers.Any(o=>o.Action=="provision_hall")?"observed_offer":"absent_gate_reason_unknown")),
+            offerAdmission=Counts(captures.SelectMany(g=>g).SelectMany(c=>c.Offers.Where(o=>o.Action is "eat_hall" or "provision_hall").Select(o=>o.Action+":"+(queued[c.ActorId].Any(q=>q.CaptureId==c.Id)?"queued":queueObserved[c.ActorId].Any(q=>q.Pass==c.Pass&&q.Outcome=="not_admitted"&&q.ContextRevision==c.Revision)&&captures[c.ActorId].Count(x=>x.Pass==c.Pass&&x.Revision==c.Revision)==1?"observed_non_admission":"unknown_admission")))),
+            request=Counts(choices.Select(c=>c.offer+":"+c.outcome)),requestErrors=Counts(choices.Where(c=>c.result?.Error!=null).Select(c=>c.offer+":"+c.result!.Error)),attemptOutcomes=Counts(attempts.Select(a=>a.Stage+":"+a.Outcome)),physical=Counts(physical.Select(p=>p.Stage)),settlementEvents=Counts(ledger.Select(e=>e.Event.Kind))};
         var hallBalance=samples.GroupBy(s=>s.HallId).Select(g=>new{hallId=g.Key,firstSampleStock=g.First().Stock,lastSampleStock=g.Last().Stock,deposited=deposits.Where(d=>d.Event.TargetId==g.Key).Sum(d=>d.Event.Quantity),mealDebits=meals.Where(m=>m.Event.TargetId==g.Key).Sum(m=>m.Event.Quantity)}).ToArray();
-        return new{complete,funnels,hallBalance,contributors,strictNoncontributorBeneficiaries=complete?beneficiaries:null,deposited=deposits.Sum(d=>d.Event.Quantity),mealDebits=meals.Sum(m=>m.Event.Quantity),
+        return new{complete,funnels,hallBalance,reasonCounts,choices,contributors,strictNoncontributorBeneficiaries=complete?beneficiaries:null,observedVoluntaryChainBeneficiaries=complete?voluntary:null,physicalBeneficiariesWithoutVerifiedVoluntaryChain=complete?beneficiaries.Except(voluntary).ToArray():null,deposited=deposits.Sum(d=>d.Event.Quantity),mealDebits=meals.Sum(m=>m.Event.Quantity),
             attempts=attempts.Length,dispatchedAttempts=attempts.Count(a=>a.WasDispatched),retryAttempts=attempts.Count(a=>a.Attempt>1),actionAttempts=attempts.Count(a=>a.Stage=="action"),retryPredecessorOutcomes=attempts.Where(a=>a.Attempt>1).GroupBy(a=>byRequest[a.RequestId].FirstOrDefault(p=>p.Stage==a.Stage&&p.Attempt==a.Attempt-1)?.Outcome??"unknown").ToDictionary(g=>g.Key,g=>g.Count()),
             inputTokens=TokenTotals(attempts.Select(a=>a.InputTokens)),outputTokens=TokenTotals(attempts.Select(a=>a.OutputTokens)),reasoningTokens=TokenTotals(attempts.Select(a=>a.ReasoningTokens)),cachedTokens=TokenTotals(attempts.Select(a=>a.CachedInputTokens)),
             unknown="No settlement capture observed is not a queue refusal. Actual queue observations identify skips and admission results when present; otherwise admission remains unknown/rejected. Scheduler rejection does not establish capacity or model refusal. Missing observations stay unknown; no extra eligibility probes run. Schema/label unknown is not exposure. Deposits precede beneficiary meals by sequence; contributor meals excluded. Stock-window time is sampled, not exact. Other hall withdrawals are not traced at the settlement-event boundary; global food accounting remains authoritative. If complete=false, all counts are observed partial records, not negative evidence."};
