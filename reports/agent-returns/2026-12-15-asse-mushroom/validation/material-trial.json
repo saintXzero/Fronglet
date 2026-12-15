@@ -1,0 +1,60 @@
+{
+  "status": "Discarded local material-only trial, before the final two commits. No alternate selection shipped.",
+  "originalGeometryKey": "10b2cbdf25c5cda3a3d4c3a13fa60431c03c971c4f70eac6612e43d4296baf98",
+  "originalCream": {
+    "id": "cream",
+    "color": "#F2E6B9",
+    "roughnessPermille": 860
+  },
+  "liftedCream": {
+    "id": "cream",
+    "color": "#FFFCE0",
+    "roughnessPermille": 860
+  },
+  "nativeStemPixels": [
+    {
+      "name": "pair-960-light",
+      "legacy": [
+        "787d6a",
+        "787d6a"
+      ],
+      "materialOnly": [
+        "7f8a83",
+        "7f8a83"
+      ]
+    },
+    {
+      "name": "pair-960-dark",
+      "legacy": [
+        "787d6a",
+        "787d6a"
+      ],
+      "materialOnly": [
+        "7f8a83",
+        "7f8a83"
+      ]
+    },
+    {
+      "name": "pair-1440-light",
+      "legacy": [
+        "787d6a",
+        "787d6a"
+      ],
+      "materialOnly": [
+        "7f8a83",
+        "7f8a83"
+      ]
+    },
+    {
+      "name": "pair-1440-dark",
+      "legacy": [
+        "787d6a",
+        "787d6a"
+      ],
+      "materialOnly": [
+        "7f8a83",
+        "7f8a83"
+      ]
+    }
+  ]
+}

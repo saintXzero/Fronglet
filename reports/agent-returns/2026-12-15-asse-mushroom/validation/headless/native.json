@@ -1,0 +1,38 @@
+{
+  "adapter": "",
+  "captures": [],
+  "driver": "vulkan",
+  "engine": "4.7.2-stable (official)",
+  "failures": [],
+  "gpuRun": false,
+  "imported": [
+    {
+      "glbParseAndGenerateUs": 912,
+      "name": "item.apple",
+      "surfaces": 2,
+      "triangles": 104,
+      "vertices": 134,
+      "withHashAndChecksUs": 1185
+    },
+    {
+      "glbParseAndGenerateUs": 340,
+      "name": "item.mushroom",
+      "surfaces": 2,
+      "triangles": 128,
+      "vertices": 166,
+      "withHashAndChecksUs": 616
+    },
+    {
+      "glbParseAndGenerateUs": 305,
+      "name": "item.mushroom-g2",
+      "surfaces": 2,
+      "triangles": 128,
+      "vertices": 150,
+      "withHashAndChecksUs": 557
+    }
+  ],
+  "materialPool": 4,
+  "meshPool": 3,
+  "renderer": "forward_plus",
+  "scope": "Isolated native readbacks. Top row is gameplay scale. Insets use the same raw pixels."
+}

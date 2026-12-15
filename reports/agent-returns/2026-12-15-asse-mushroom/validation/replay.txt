@@ -1,0 +1,5 @@
+Fresh sparse replay at 15b875886f5fe8730ac67c654201fbc8554e08ef checked against all 47 owned file pins.
+PASS git am --whitespace=error-all --committer-date-is-author-date a8e3c17bab6733b3255e0efbb5ef7b0ee24bf388 289109086f5d7710b97ea595191155e7fedf3554
+PASS git am --whitespace=error-all --committer-date-is-author-date 31b707ae6b1848c5c721ad9d45a79916c7cbe701 78302c3d59cbc9db832cf6ed51329e0f7b9782ed
+PASS 73 focused checks. Apple and mushroom controls match. Candidate Cost { Vertices = 150, Triangles = 128, Surfaces = 2, Materials = 2, Bytes = 4368 }
+PASS eight proof files byte-identical after replay. Both Git statuses clean.

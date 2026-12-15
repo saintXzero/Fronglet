@@ -1,0 +1,3 @@
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+PAIR 3   MESHES 3   PAINTS 4   CAPTURES 0   ISSUES 0

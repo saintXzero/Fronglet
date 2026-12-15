@@ -1,0 +1,14 @@
+{
+  "main_head_before": "de62be0dd246c1ab97bd3c5afa99b2059ae1ba31",
+  "return_filename": "Fronglet-Asse-to-Sam-mushroom-readability-2026-12-15.zip",
+  "return_bytes": 372392,
+  "return_sha256": "b60116b7f8106b3253410689e02d1b7f0d8bbaf42efbf243fe855bfd67629f38",
+  "files": 83,
+  "payload_hashes_verified": 82,
+  "changed_source_files": 7,
+  "unchanged_support_files": 36,
+  "owner_visual_approval": "Explicitly approved revised mushroom; no Vivi review requested.",
+  "zip_crc_ok": true,
+  "protected_config_bytes_unchanged": true,
+  "integrated_source_head": "f93d354577e4ac10298ee800a43ec231f573eb39"
+}

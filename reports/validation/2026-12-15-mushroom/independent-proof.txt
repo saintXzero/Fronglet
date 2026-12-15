@@ -1,0 +1,6 @@
+PASS exact glTF attributes and indices, envelope, sockets, cap paint and explicit recipe
+Projected stem pixels relative to root, legacy [(-1, -1), (0, -1)] candidate [(-1, -2), (-1, -1), (0, -2), (0, -1)]
+PASS pair-960-light phase, PNG sizes, readback and guide receipts. Native stem RGB ['787d6a', '787d6a'] -> ['efe4bf', 'f0e6c1', '7f8a83', '7f8a83']
+PASS pair-960-dark phase, PNG sizes, readback and guide receipts. Native stem RGB ['787d6a', '787d6a'] -> ['efe4bf', 'f0e6c1', '7f8a83', '7f8a83']
+PASS pair-1440-light phase, PNG sizes, readback and guide receipts. Native stem RGB ['787d6a', '787d6a'] -> ['efe4bf', 'f0e6c1', '7f8a83', '7f8a83']
+PASS pair-1440-dark phase, PNG sizes, readback and guide receipts. Native stem RGB ['787d6a', '787d6a'] -> ['efe4bf', 'f0e6c1', '7f8a83', '7f8a83']

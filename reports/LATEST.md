@@ -1,3 +1,9 @@
+# Mushroom revision owner-approved and technically accepted
+
+2026-12-15. Owner approved the new mushroom and explicitly waived further Vivi review. [Integration, fresh four-view proof and limits](2026-12-15-owner-approved-mushroom.md). Versioned mushroom-only selection preserves the original and apple; 73 focused, 298 catalogue and 6,396 legacy checks pass. All 101 default/19 v1 exports are unchanged; eight pair exports reproduce exactly. Four fresh native/nearest comparisons and independent geometry/phase proof pass. Appearance gate closed; no new review assignment. Current 2D renderer, gallery-only integration, owner settings and v0.03.6 remain unchanged.
+
+---
+
 # Vivi approves static P0 catalogue except mushroom distinction
 
 2026-12-15. [Scoped verdict and evidence](2026-12-15-vivi-current-props-verdict.md): buildings/furniture/woodland/construction and other items pass; only the mushroom needs stronger native-scale distinction from apple. A [mushroom-only versioned Asse follow-up](agent-briefs/2026-12-15/asse-mushroom-readability.md) is prepared; approved art/lighting/presets remain unchanged. Source/input/copy checks pass, no new runtime test or generator edit. Gallery-only scope, future roof/facade visibility, live integration and semantic/capacity gates remain separate. No version bump or remote writes.

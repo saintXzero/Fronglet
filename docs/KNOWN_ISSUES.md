@@ -1,5 +1,9 @@
 # Known issues and remaining work
 
+## Mushroom appearance gate closed by owner — 2026-12-15
+
+Owner approved the versioned mushroom revision and requested no further Vivi review. `Selection.MushroomV2()` is integrated and technically validated; frozen/default revision-1 controls and other approved assets are unchanged. [Fresh evidence and scope](../reports/2026-12-15-owner-approved-mushroom.md). The older mushroom-only REVISE below is historical. Props remain gallery-only; future world/roof/actor/capacity and live cognition gates are still separate.
+
 ## Current P0 visual review — 2026-12-15
 
 Vivi approves the supplied static rooms, furniture, woodland controls, construction states and other item designs; mushroom alone needs a versioned native-scale distinction from apple. [Verdict, limits and narrow Asse follow-up](../reports/2026-12-15-vivi-current-props-verdict.md). Existing recipes remain frozen, new art still gallery-only; no production/terrain/actor/seed-space or shared-GPU approval. Roof/near-wall visibility remains a separate future variant/controller.

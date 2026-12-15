@@ -1,0 +1,1 @@
+PASS 73 focused checks. Apple and mushroom controls match. Candidate Cost { Vertices = 150, Triangles = 128, Surfaces = 2, Materials = 2, Bytes = 4368 }

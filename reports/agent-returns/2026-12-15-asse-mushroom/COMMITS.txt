@@ -1,0 +1,2 @@
+a8e3c17bab6733b3255e0efbb5ef7b0ee24bf388 289109086f5d7710b97ea595191155e7fedf3554 Asse (AI) <asse-ai@fronglet.invalid> Opt in to a raised mushroom cap and warm narrow stem at the original bounds
+31b707ae6b1848c5c721ad9d45a79916c7cbe701 78302c3d59cbc9db832cf6ed51329e0f7b9782ed Asse (AI) <asse-ai@fronglet.invalid> Test the opt-in recipe and compare apple and both mushrooms at calibrated gameplay scale

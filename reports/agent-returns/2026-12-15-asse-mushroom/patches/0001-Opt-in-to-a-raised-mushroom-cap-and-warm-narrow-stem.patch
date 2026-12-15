@@ -1,0 +1,73 @@
+From a8e3c17bab6733b3255e0efbb5ef7b0ee24bf388 Mon Sep 17 00:00:00 2001
+From: "Asse (AI)" <asse-ai@fronglet.invalid>
+Date: Tue, 15 Dec 2026 19:41:50 +0100
+Subject: [PATCH 1/2] Opt in to a raised mushroom cap and warm narrow stem at
+ the original bounds
+
+---
+ src/Props/Catalogue/Items.cs    | 8 ++++++++
+ src/Props/Catalogue/Layout.cs   | 7 ++++++-
+ src/Props/Catalogue/Registry.cs | 4 +++-
+ 3 files changed, 17 insertions(+), 2 deletions(-)
+
+diff --git a/src/Props/Catalogue/Items.cs b/src/Props/Catalogue/Items.cs
+index 1147847c474f8dcbce2dd0275bba9bc39142f5f2..c1eeb641978e0c1fc6021e593016a732a6eb1295 100644
+--- a/src/Props/Catalogue/Items.cs
++++ b/src/Props/Catalogue/Items.cs
+@@ -2,6 +2,14 @@ namespace Fronglet.Props.Catalogue;
+ 
+ public sealed partial class Library
+ {
++    // Keep the original cap radius and crown height. Lift the rim to expose the stem.
++    private static void MushroomV2(Solids m)
++    {
++        m.Oval(0,8,0,0,(0,1.35f,1.35f),(1,1.2f,1.2f),(5.65f,1.03f,1.03f));
++        m.Oval(1,8,0,0,(5.32f,3.8f,3.7f),(5.95f,4.35f,4.1f),(7.35f,3.12f,3.12f),(7.7f,1.4f,1.4f));
++        m.Oval(0,4,.9f,.4f,(7.45f,.68f,.65f),(7.85f,.55f,.5f));
++    }
++
+     // Grounded inventory miniatures. The two fish and two blade tokens intentionally
+     // retain distinct bindings while sharing their respective geometry.
+     private static void Item(Solids m, string id)
+diff --git a/src/Props/Catalogue/Layout.cs b/src/Props/Catalogue/Layout.cs
+index baef91764bd3cf48b72a931aadfff489d227e37f..563881f9f2eeafc894d6758fe7bd1cd56feeed50 100644
+--- a/src/Props/Catalogue/Layout.cs
++++ b/src/Props/Catalogue/Layout.cs
+@@ -68,9 +68,14 @@ public sealed partial class Library
+         {
+             var batch = new Solids(spec);
+             if (spec.Piece != null) Furniture(batch, spec.Piece, selection.State.Stock);
++            else if (selection.IsMushroomV2) MushroomV2(batch);
+             else if (b.Family == "item") Item(batch, b.Source);
+             else Architecture(batch, spec);
+-            parts.Add(batch.Finish(paint));
++            // Only the opt-in mushroom's stem and small cap fleck share this warmer cream.
++            var colors = selection.IsMushroomV2
++                ? paint.SetItem("cream", paint["cream"] with { Color = "#FFFCE0" })
++                : paint;
++            parts.Add(batch.Finish(colors));
+         }
+         value = new(selection,b,Validate.Measure(parts),[.. layout.Sockets],parts.ToImmutable(),null);
+     }
+diff --git a/src/Props/Catalogue/Registry.cs b/src/Props/Catalogue/Registry.cs
+index a99fea2a04765c87f23449679a9f004e708a1e1c..27fc47283ab70a1b39059b0443f0a5128a01563c 100644
+--- a/src/Props/Catalogue/Registry.cs
++++ b/src/Props/Catalogue/Registry.cs
+@@ -19,6 +19,8 @@ public sealed record Fixture(int BedMask, bool Stock, string Phase)
+ public sealed record Selection(string Id, int SchemaVersion, int PresetVersion, int GeneratorVersion, ulong Seed, Fixture State)
+ {
+     public static Selection For(string id, ulong seed = 0, Fixture? state = null) => new(id, 2, 1, 1, seed, state ?? Fixture.Empty);
++    public static Selection MushroomV2() => For("item.mushroom") with { GeneratorVersion = 2 };
++    internal bool IsMushroomV2 => Id == "item.mushroom" && GeneratorVersion == 2;
+ }
+ 
+ public static class Registry
+@@ -77,7 +79,7 @@ public static class Registry
+     internal static Binding Check(Selection s)
+     {
+         Require(s != null && s.State != null, "missing","selection","Selection and fixture required.");
+-        Require(s.SchemaVersion == 2 && s.PresetVersion == 1 && s.GeneratorVersion == 1,
++        Require(s.SchemaVersion == 2 && s.PresetVersion == 1 && (s.GeneratorVersion == 1 || s.IsMushroomV2),
+             "version","selection","Unsupported schema, preset or generator revision.");
+         var b = All.FirstOrDefault(b => b.Id == s.Id);
+         Require(b != null, "unknown_id","id","Unknown current binding.");

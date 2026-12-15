@@ -1,0 +1,891 @@
+{
+  "adapter": "NVIDIA GeForce RTX 4070",
+  "captures": [
+    {
+      "camera": "[X: (0.707107, 0.0, -0.707107), Y: (-0.349394, 0.869395, -0.349394), Z: (0.614755, 0.494118, 0.614755), O: (6.454929, 5.188235, 6.454929)]",
+      "caption": "",
+      "file": "pair-960-light",
+      "ground": "#b1bf92",
+      "guide": "pair-960-light-guide.png",
+      "guidePixelMismatches": 0,
+      "houseFootprintPx": 98.60009765625,
+      "insetOutputMagnification": 8,
+      "nearest": 2,
+      "orthoSize": 5.507687568664551,
+      "output": [
+        960,
+        640
+      ],
+      "placements": [
+        {
+          "grid": [
+            96.0,
+            96.0
+          ],
+          "name": "item.apple",
+          "originalPixel": [
+            23.99999237060547,
+            258.0000305175781
+          ],
+          "projectedPixel": [
+            96.00000762939453,
+            106.00003814697266
+          ],
+          "rgbWindowXminus2Yminus5": [
+            [
+              "d5d297",
+              "d5d297",
+              "d5d297",
+              "d5d297"
+            ],
+            [
+              "fb9e6e",
+              "de7f57",
+              "324930",
+              "122d21"
+            ],
+            [
+              "d26f4a",
+              "5a241c",
+              "5a241c",
+              "5a241c"
+            ],
+            [
+              "5a241c",
+              "5a241c",
+              "5a241c",
+              "5a241c"
+            ],
+            [
+              "a26b4e",
+              "5a241c",
+              "5a241c",
+              "5a241c"
+            ],
+            [
+              "abac78",
+              "536550",
+              "536550",
+              "536550"
+            ]
+          ],
+          "root": [
+            -3.082584857940674,
+            0.0,
+            0.4224860668182373
+          ],
+          "wholePixelShift": [
+            72,
+            -152
+          ]
+        },
+        {
+          "grid": [
+            240.0,
+            96.0
+          ],
+          "name": "item.mushroom",
+          "originalPixel": [
+            96.00000762939453,
+            258.0
+          ],
+          "projectedPixel": [
+            240.0,
+            106.0000228881836
+          ],
+          "rgbWindowXminus2Yminus5": [
+            [
+              "d3d194",
+              "d3d194",
+              "d3d194",
+              "d3d194"
+            ],
+            [
+              "f38b5b",
+              "cb6341",
+              "5f261d",
+              "5a241c"
+            ],
+            [
+              "db7149",
+              "5a241c",
+              "5a241c",
+              "5a241c"
+            ],
+            [
+              "5a241c",
+              "5a241c",
+              "5a241c",
+              "5a241c"
+            ],
+            [
+              "d3d194",
+              "787d6a",
+              "787d6a",
+              "a9ab76"
+            ],
+            [
+              "bdbd84",
+              "727d5b",
+              "536550",
+              "536550"
+            ]
+          ],
+          "root": [
+            -1.3300493955612183,
+            0.0,
+            -1.3300493955612183
+          ],
+          "wholePixelShift": [
+            144,
+            -152
+          ]
+        },
+        {
+          "grid": [
+            384.0,
+            96.0
+          ],
+          "name": "item.mushroom-g2",
+          "originalPixel": [
+            96.00000762939453,
+            258.0
+          ],
+          "projectedPixel": [
+            384.0,
+            106.00003814697266
+          ],
+          "rgbWindowXminus2Yminus5": [
+            [
+              "d2d092",
+              "ec8053",
+              "e67a4f",
+              "d2d092"
+            ],
+            [
+              "e2764d",
+              "d56a44",
+              "c45d3c",
+              "c25b3b"
+            ],
+            [
+              "a0462e",
+              "5a241c",
+              "5a241c",
+              "5a241c"
+            ],
+            [
+              "d2d092",
+              "efe4bf",
+              "7f8a83",
+              "d2d092"
+            ],
+            [
+              "d2d092",
+              "f0e6c1",
+              "7f8a83",
+              "d2d092"
+            ],
+            [
+              "d2d092",
+              "d2d092",
+              "8a9065",
+              "9ca06f"
+            ]
+          ],
+          "root": [
+            0.4224860668182373,
+            0.0,
+            -3.082584857940674
+          ],
+          "wholePixelShift": [
+            288,
+            -152
+          ]
+        }
+      ],
+      "raw": [
+        480,
+        320
+      ],
+      "readbackPixelMismatches": 0,
+      "shadowDistance": 18.059999465942383,
+      "shadows": true,
+      "sun": "(0.916391, -0.384884, 0.109967)",
+      "zoom": 1.45
+    },
+    {
+      "camera": "[X: (0.707107, 0.0, -0.707107), Y: (-0.349394, 0.869395, -0.349394), Z: (0.614755, 0.494118, 0.614755), O: (6.454929, 5.188235, 6.454929)]",
+      "caption": "",
+      "file": "pair-960-dark",
+      "ground": "#557358",
+      "guide": "pair-960-dark-guide.png",
+      "guidePixelMismatches": 0,
+      "houseFootprintPx": 98.60009765625,
+      "insetOutputMagnification": 8,
+      "nearest": 2,
+      "orthoSize": 5.507687568664551,
+      "output": [
+        960,
+        640
+      ],
+      "placements": [
+        {
+          "grid": [
+            96.0,
+            96.0
+          ],
+          "name": "item.apple",
+          "originalPixel": [
+            23.99999237060547,
+            258.0000305175781
+          ],
+          "projectedPixel": [
+            96.00000762939453,
+            106.00003814697266
+          ],
+          "rgbWindowXminus2Yminus5": [
+            [
+              "8a9766",
+              "8a9766",
+              "8a9766",
+              "8a9766"
+            ],
+            [
+              "fb9e6e",
+              "de7f57",
+              "324930",
+              "122d21"
+            ],
+            [
+              "d26f4a",
+              "5a241c",
+              "5a241c",
+              "5a241c"
+            ],
+            [
+              "5a241c",
+              "5a241c",
+              "5a241c",
+              "5a241c"
+            ],
+            [
+              "a26b4e",
+              "5a241c",
+              "5a241c",
+              "5a241c"
+            ],
+            [
+              "62714c",
+              "20362a",
+              "20362a",
+              "20362a"
+            ]
+          ],
+          "root": [
+            -3.082584857940674,
+            0.0,
+            0.4224860668182373
+          ],
+          "wholePixelShift": [
+            72,
+            -152
+          ]
+        },
+        {
+          "grid": [
+            240.0,
+            96.0
+          ],
+          "name": "item.mushroom",
+          "originalPixel": [
+            96.00000762939453,
+            258.0
+          ],
+          "projectedPixel": [
+            240.0,
+            106.0000228881836
+          ],
+          "rgbWindowXminus2Yminus5": [
+            [
+              "819160",
+              "819160",
+              "819160",
+              "819160"
+            ],
+            [
+              "f38b5b",
+              "cb6341",
+              "5f261d",
+              "5a241c"
+            ],
+            [
+              "db7149",
+              "5a241c",
+              "5a241c",
+              "5a241c"
+            ],
+            [
+              "5a241c",
+              "5a241c",
+              "5a241c",
+              "5a241c"
+            ],
+            [
+              "819160",
+              "787d6a",
+              "787d6a",
+              "5b6d48"
+            ],
+            [
+              "6d7e52",
+              "344733",
+              "20362a",
+              "20362a"
+            ]
+          ],
+          "root": [
+            -1.3300493955612183,
+            0.0,
+            -1.3300493955612183
+          ],
+          "wholePixelShift": [
+            144,
+            -152
+          ]
+        },
+        {
+          "grid": [
+            384.0,
+            96.0
+          ],
+          "name": "item.mushroom-g2",
+          "originalPixel": [
+            96.00000762939453,
+            258.0
+          ],
+          "projectedPixel": [
+            384.0,
+            106.00003814697266
+          ],
+          "rgbWindowXminus2Yminus5": [
+            [
+              "7b8e5c",
+              "ec8053",
+              "e67a4f",
+              "7b8e5c"
+            ],
+            [
+              "e2764d",
+              "d56a44",
+              "c45d3c",
+              "c25b3b"
+            ],
+            [
+              "a0462e",
+              "5a241c",
+              "5a241c",
+              "5a241c"
+            ],
+            [
+              "7b8e5c",
+              "efe4bf",
+              "7f8a83",
+              "7b8e5c"
+            ],
+            [
+              "7b8e5c",
+              "f0e6c1",
+              "7f8a83",
+              "7b8e5c"
+            ],
+            [
+              "7b8e5c",
+              "7b8e5c",
+              "42553a",
+              "4f6241"
+            ]
+          ],
+          "root": [
+            0.4224860668182373,
+            0.0,
+            -3.082584857940674
+          ],
+          "wholePixelShift": [
+            288,
+            -152
+          ]
+        }
+      ],
+      "raw": [
+        480,
+        320
+      ],
+      "readbackPixelMismatches": 0,
+      "shadowDistance": 18.059999465942383,
+      "shadows": true,
+      "sun": "(0.916391, -0.384884, 0.109967)",
+      "zoom": 1.45
+    },
+    {
+      "camera": "[X: (0.707107, 0.0, -0.707107), Y: (-0.349394, 0.869395, -0.349394), Z: (0.614755, 0.494118, 0.614755), O: (6.454929, 5.188235, 6.454929)]",
+      "caption": "",
+      "file": "pair-1440-light",
+      "ground": "#b1bf92",
+      "guide": "pair-1440-light-guide.png",
+      "guidePixelMismatches": 0,
+      "houseFootprintPx": 147.900146484375,
+      "insetOutputMagnification": 8,
+      "nearest": 3,
+      "orthoSize": 5.16345739364624,
+      "output": [
+        1440,
+        900
+      ],
+      "placements": [
+        {
+          "grid": [
+            96.0,
+            96.0
+          ],
+          "name": "item.apple",
+          "originalPixel": [
+            23.99999237060547,
+            248.00001525878906
+          ],
+          "projectedPixel": [
+            96.00000762939453,
+            96.00004577636719
+          ],
+          "rgbWindowXminus2Yminus5": [
+            [
+              "d5d297",
+              "d5d297",
+              "d5d297",
+              "d5d297"
+            ],
+            [
+              "fb9e6e",
+              "de7f57",
+              "324930",
+              "122d21"
+            ],
+            [
+              "d26f4a",
+              "5a241c",
+              "5a241c",
+              "5a241c"
+            ],
+            [
+              "5a241c",
+              "5a241c",
+              "5a241c",
+              "5a241c"
+            ],
+            [
+              "a26b4e",
+              "5a241c",
+              "5a241c",
+              "5a241c"
+            ],
+            [
+              "b5b57f",
+              "536550",
+              "536550",
+              "536550"
+            ]
+          ],
+          "root": [
+            -3.082584857940674,
+            0.0,
+            0.4224860668182373
+          ],
+          "wholePixelShift": [
+            72,
+            -152
+          ]
+        },
+        {
+          "grid": [
+            240.0,
+            96.0
+          ],
+          "name": "item.mushroom",
+          "originalPixel": [
+            96.00000762939453,
+            248.0
+          ],
+          "projectedPixel": [
+            240.0,
+            96.0000228881836
+          ],
+          "rgbWindowXminus2Yminus5": [
+            [
+              "d3d194",
+              "d3d194",
+              "d3d194",
+              "d3d194"
+            ],
+            [
+              "f38b5b",
+              "cb6341",
+              "5f261d",
+              "5a241c"
+            ],
+            [
+              "db7149",
+              "5a241c",
+              "5a241c",
+              "5a241c"
+            ],
+            [
+              "5a241c",
+              "5a241c",
+              "5a241c",
+              "5a241c"
+            ],
+            [
+              "c7c68b",
+              "787d6a",
+              "787d6a",
+              "acad78"
+            ],
+            [
+              "bebe84",
+              "6b7858",
+              "536550",
+              "536550"
+            ]
+          ],
+          "root": [
+            -1.3300493955612183,
+            0.0,
+            -1.3300493955612183
+          ],
+          "wholePixelShift": [
+            144,
+            -152
+          ]
+        },
+        {
+          "grid": [
+            384.0,
+            96.0
+          ],
+          "name": "item.mushroom-g2",
+          "originalPixel": [
+            96.00000762939453,
+            248.0
+          ],
+          "projectedPixel": [
+            384.0,
+            96.00004577636719
+          ],
+          "rgbWindowXminus2Yminus5": [
+            [
+              "d2d092",
+              "ec8053",
+              "e67a4f",
+              "d2d092"
+            ],
+            [
+              "e2764d",
+              "d56a44",
+              "c45d3c",
+              "c25b3b"
+            ],
+            [
+              "a0462e",
+              "5a241c",
+              "5a241c",
+              "5a241c"
+            ],
+            [
+              "d2d092",
+              "efe4bf",
+              "7f8a83",
+              "d2d092"
+            ],
+            [
+              "d2d092",
+              "f0e6c1",
+              "7f8a83",
+              "d2d092"
+            ],
+            [
+              "d2d092",
+              "c4c388",
+              "536550",
+              "536550"
+            ]
+          ],
+          "root": [
+            0.4224860668182373,
+            0.0,
+            -3.082584857940674
+          ],
+          "wholePixelShift": [
+            288,
+            -152
+          ]
+        }
+      ],
+      "raw": [
+        480,
+        300
+      ],
+      "readbackPixelMismatches": 0,
+      "shadowDistance": 18.059999465942383,
+      "shadows": true,
+      "sun": "(0.916391, -0.384884, 0.109967)",
+      "zoom": 1.45
+    },
+    {
+      "camera": "[X: (0.707107, 0.0, -0.707107), Y: (-0.349394, 0.869395, -0.349394), Z: (0.614755, 0.494118, 0.614755), O: (6.454929, 5.188235, 6.454929)]",
+      "caption": "",
+      "file": "pair-1440-dark",
+      "ground": "#557358",
+      "guide": "pair-1440-dark-guide.png",
+      "guidePixelMismatches": 0,
+      "houseFootprintPx": 147.900146484375,
+      "insetOutputMagnification": 8,
+      "nearest": 3,
+      "orthoSize": 5.16345739364624,
+      "output": [
+        1440,
+        900
+      ],
+      "placements": [
+        {
+          "grid": [
+            96.0,
+            96.0
+          ],
+          "name": "item.apple",
+          "originalPixel": [
+            23.99999237060547,
+            248.00001525878906
+          ],
+          "projectedPixel": [
+            96.00000762939453,
+            96.00004577636719
+          ],
+          "rgbWindowXminus2Yminus5": [
+            [
+              "8a9766",
+              "8a9766",
+              "8a9766",
+              "8a9766"
+            ],
+            [
+              "fb9e6e",
+              "de7f57",
+              "324930",
+              "122d21"
+            ],
+            [
+              "d26f4a",
+              "5a241c",
+              "5a241c",
+              "5a241c"
+            ],
+            [
+              "5a241c",
+              "5a241c",
+              "5a241c",
+              "5a241c"
+            ],
+            [
+              "a26b4e",
+              "5a241c",
+              "5a241c",
+              "5a241c"
+            ],
+            [
+              "6b7951",
+              "20362a",
+              "20362a",
+              "20362a"
+            ]
+          ],
+          "root": [
+            -3.082584857940674,
+            0.0,
+            0.4224860668182373
+          ],
+          "wholePixelShift": [
+            72,
+            -152
+          ]
+        },
+        {
+          "grid": [
+            240.0,
+            96.0
+          ],
+          "name": "item.mushroom",
+          "originalPixel": [
+            96.00000762939453,
+            248.0
+          ],
+          "projectedPixel": [
+            240.0,
+            96.0000228881836
+          ],
+          "rgbWindowXminus2Yminus5": [
+            [
+              "819160",
+              "819160",
+              "819160",
+              "819160"
+            ],
+            [
+              "f38b5b",
+              "cb6341",
+              "5f261d",
+              "5a241c"
+            ],
+            [
+              "db7149",
+              "5a241c",
+              "5a241c",
+              "5a241c"
+            ],
+            [
+              "5a241c",
+              "5a241c",
+              "5a241c",
+              "5a241c"
+            ],
+            [
+              "758658",
+              "787d6a",
+              "787d6a",
+              "5d6f49"
+            ],
+            [
+              "6d7e53",
+              "304431",
+              "20362a",
+              "20362a"
+            ]
+          ],
+          "root": [
+            -1.3300493955612183,
+            0.0,
+            -1.3300493955612183
+          ],
+          "wholePixelShift": [
+            144,
+            -152
+          ]
+        },
+        {
+          "grid": [
+            384.0,
+            96.0
+          ],
+          "name": "item.mushroom-g2",
+          "originalPixel": [
+            96.00000762939453,
+            248.0
+          ],
+          "projectedPixel": [
+            384.0,
+            96.00004577636719
+          ],
+          "rgbWindowXminus2Yminus5": [
+            [
+              "7b8e5c",
+              "ec8053",
+              "e67a4f",
+              "7b8e5c"
+            ],
+            [
+              "e2764d",
+              "d56a44",
+              "c45d3c",
+              "c25b3b"
+            ],
+            [
+              "a0462e",
+              "5a241c",
+              "5a241c",
+              "5a241c"
+            ],
+            [
+              "7b8e5c",
+              "efe4bf",
+              "7f8a83",
+              "7b8e5c"
+            ],
+            [
+              "7b8e5c",
+              "f0e6c1",
+              "7f8a83",
+              "7b8e5c"
+            ],
+            [
+              "7b8e5c",
+              "6e8254",
+              "20362a",
+              "20362a"
+            ]
+          ],
+          "root": [
+            0.4224860668182373,
+            0.0,
+            -3.082584857940674
+          ],
+          "wholePixelShift": [
+            288,
+            -152
+          ]
+        }
+      ],
+      "raw": [
+        480,
+        300
+      ],
+      "readbackPixelMismatches": 0,
+      "shadowDistance": 18.059999465942383,
+      "shadows": true,
+      "sun": "(0.916391, -0.384884, 0.109967)",
+      "zoom": 1.45
+    }
+  ],
+  "driver": "vulkan",
+  "engine": "4.7.2-stable (official)",
+  "failures": [],
+  "gpuRun": true,
+  "imported": [
+    {
+      "glbParseAndGenerateUs": 16417,
+      "name": "item.apple",
+      "surfaces": 2,
+      "triangles": 104,
+      "vertices": 134,
+      "withHashAndChecksUs": 23908
+    },
+    {
+      "glbParseAndGenerateUs": 419,
+      "name": "item.mushroom",
+      "surfaces": 2,
+      "triangles": 128,
+      "vertices": 166,
+      "withHashAndChecksUs": 1295
+    },
+    {
+      "glbParseAndGenerateUs": 333,
+      "name": "item.mushroom-g2",
+      "surfaces": 2,
+      "triangles": 128,
+      "vertices": 150,
+      "withHashAndChecksUs": 907
+    }
+  ],
+  "materialPool": 4,
+  "meshPool": 3,
+  "renderer": "forward_plus",
+  "scope": "Isolated native readbacks. Top row is gameplay scale. Insets use the same raw pixels."
+}
