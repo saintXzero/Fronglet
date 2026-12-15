@@ -39,7 +39,7 @@ public sealed record Instance(SourceIdentity Identity, string Kind, string Stage
     public bool HasRegisteredWindowOpenings => Supported && Stage == "room";
 }
 public sealed record Projection(WorldStamp Stamp, ImmutableArray<Instance> Instances,
-    ImmutableArray<string> Issues, int UniqueKits);
+    ImmutableArray<string> Issues, int UniqueKits, string LibraryRevision, string ContractRevision);
 
 internal sealed record Input(SourceIdentity Identity, string Kind, string Stage, float X, float Y,
     int? Width, int? Depth, VisualState State, Selection? Selection, string? Error = null);
@@ -89,7 +89,7 @@ public sealed partial class WorldBridge
                 new(Portions: f.Portions), ItemCatalog.IsFood(f.Kind) ? Item(f.Kind) : null,
                 f.Id < 0 || !float.IsFinite(f.Portions) || f.Portions < 0 || f.Portions > 100 ? "invalid_food" : null);
         }
-        foreach (var d in save.Economy?.DroppedItems ?? [])
+        foreach (var d in (save.Version >= 3 ? save.Economy?.DroppedItems : null) ?? [])
         {
             if (d.Quantity == 0) continue;
             yield return new(Identity(stamp, "drop", d.Id), d.Kind, "drop", d.X, d.Y, null, null,

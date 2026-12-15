@@ -47,6 +47,7 @@ internal static class Checks
     internal static void Run(Library library, string? dest)
     {
         var bridge = new WorldBridge(library, capacity: 2);
+        Check(WorldBridge.WoodlandSeed(new("sample-world", "prop", "12345678123412341234123456789abc"), "fieldstone") == 1UL, "Independent ASCII hash/pool golden");
         var w = new SimulationWorld(new() { Seed = 4317, Mode = "mock", InitialPopulation = 2, AutosaveEnabled = false });
         // Real source entities and stock; no game/model activation. These are disposable fixtures.
         foreach (string kind in SimulationWorld.BuildingKinds)
@@ -57,6 +58,7 @@ internal static class Checks
             if (kind == "restaurant") room.Stock["bread"] = 2;
             if (kind == "workshop") room.Stock["timber"] = 2;
         }
+        foreach (var foodKind in SimulationWorld.FoodTypes) Check(w.PlaceFood(w.Creatures[0].Position, foodKind), "Fixture food " + foodKind);
         foreach (var item in ItemCatalog.Kinds) Check(w.SpawnWorldItem(item, 1, w.Creatures[0].Position) != null, "Fixture loose item " + item);
         var save = WorldSnapshots.Capture(w);
         var stamp = Cli.Stamp(save);
@@ -69,6 +71,7 @@ internal static class Checks
         AllSupported(a);
         Check(a.Instances.Length == save.Props!.Count + save.Foods.Count(f => f.Portions > 0) + save.Economy!.DroppedItems.Count + save.Gameplay!.Buildings.Count, "Exactly one per live source, room parts not extra instances");
         Check(a.Instances.Where(x => x.Identity.Domain == "drop").Select(x => x.Kind).Order().SequenceEqual(ItemCatalog.Kinds.Order()), "All 13 dropped-item bindings");
+        Check(a.Instances.Where(x => x.Identity.Domain == "food").Select(x => x.Kind).Distinct().Order().SequenceEqual(SimulationWorld.FoodTypes.Order()), "All seven food bindings");
         Check(a.Instances.Where(x => x.Kind == "mushroom").All(x => x.Kit!.Selection.GeneratorVersion == 2), "Owner-approved mushroom v2 on fresh import");
         Check(a.Instances.Where(x => x.Identity.Domain == "prop").All(x => Registry.Seeds.Contains(x.Kit!.Selection.Seed)), "Woodland seed pool only");
         Check(a.Instances.Where(x => x.Identity.Domain is "food" or "drop").All(x => x.Kit!.Selection.Seed == 0), "Fixed kit seed zero");
@@ -152,6 +155,8 @@ internal static class Checks
         LegacyMushroom(library, bridge, save, stamp, ma);
         RoomParts(a);
         var hall = Hall(library, bridge);
+        var allBindings = a.Instances.Concat(hall.Result.Projection.Instances).SelectMany(i => i.Parts.Select(p => p.Geometry.Id).Append(i.Kit!.Selection.Id)).Append("construction.site").Distinct().Order().ToArray();
+        Check(allBindings.SequenceEqual(Registry.All.Select(x => x.Id).Order()), "Every current P0 binding represented by instance or existing assembly part");
         if (dest != null)
         {
             Cli.WriteOutput(Path.Combine(dest, "world"), first, bridge);

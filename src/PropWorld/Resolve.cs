@@ -84,13 +84,13 @@ public sealed partial class WorldBridge
         if (string.IsNullOrWhiteSpace(stamp.WorldKey) || string.IsNullOrWhiteSpace(stamp.Fingerprint))
             throw new ArgumentException("World identity and fingerprint required.", nameof(stamp));
         var issues = new List<string>();
-        if (save.Version is not (1 or 2 or 3)) return new(new(stamp, [], ["unsupported_world_version"], 0), null);
+        if (save.Version is not (1 or 2 or 3)) return new(new(stamp, [], ["unsupported_world_version"], 0, library.RevisionKey, ManifestCodec.ContractRevision), null);
         if (save.Gameplay is { Version: not 1 } || save.Economy is { Version: not 1 } || save.Settlements is { Version: not 1 })
-            return new(new(stamp, [], ["unsupported_subsnapshot_version"], 0), null);
+            return new(new(stamp, [], ["unsupported_subsnapshot_version"], 0, library.RevisionKey, ManifestCodec.ContractRevision), null);
         if (save.Foods == null || save.Foods.Any(f => f == null) || save.Props?.Any(p => p == null) == true ||
             (save.Gameplay != null && (save.Gameplay.Buildings == null || save.Gameplay.Buildings.Any(b => b == null))) || (save.Economy != null && (save.Economy.DroppedItems == null || save.Economy.DroppedItems.Any(d => d == null))) ||
             (save.Settlements != null && (save.Settlements.Sites == null || save.Settlements.Sites.Any(s => s == null))))
-            return new(new(stamp, [], ["invalid_snapshot_entities"], 0), null);
+            return new(new(stamp, [], ["invalid_snapshot_entities"], 0, library.RevisionKey, ManifestCodec.ContractRevision), null);
 
         var oldEntries = new Dictionary<SourceIdentity, ManifestEntry>();
         // Temporary deduplication for this result only, not a second persistent cache.
@@ -98,7 +98,8 @@ public sealed partial class WorldBridge
         var byHash = new Dictionary<string, Resolved>(StringComparer.Ordinal);
         string? globalError = prior == null ? (expectedPrior == null ? null : "manifest_required") :
             ReadPrior(prior, stamp, expectedPrior, oldEntries, resolved, byHash);
-        if (globalError == null && prior != null && save.Props == null) globalError = "incomplete_legacy_snapshot";
+        if (globalError == null && prior != null && (save.Version < 3 || save.Props == null)) globalError = "incomplete_legacy_snapshot";
+        if (save.Version < 3) issues.Add("legacy_snapshot: restore through Core and recapture v3 before freezing");
         if (globalError != null) issues.Add(globalError);
         var instances = ImmutableArray.CreateBuilder<Instance>();
         var manifestEntries = ImmutableArray.CreateBuilder<ManifestEntry>();
@@ -114,6 +115,7 @@ public sealed partial class WorldBridge
                 error ??= "duplicate_identity";
             }
             if (!float.IsFinite(input.X) || !float.IsFinite(input.Y)) error ??= "invalid_position";
+            if (string.IsNullOrEmpty(input.Kind)) { input = input with { Kind = "invalid-kind" }; error ??= "invalid_kind"; }
             if (input.Selection == null) error ??= "unmapped_kind";
             string? incarnation = incarnations?.GetValueOrDefault(input.Identity);
             oldEntries.TryGetValue(input.Identity, out var previous);
@@ -163,8 +165,8 @@ public sealed partial class WorldBridge
                 if (instance.Supported) manifestRecipes.TryAdd(item!.Hash!, new(item.Hash!, item.FrozenJson!));
             }
         }
-        var result = new Projection(stamp, instances.ToImmutable(), [.. issues], instances.Where(x => x.Supported).Select(x => x.RecipeHash).Distinct().Count());
-        PresentationManifest? manifest = emitManifest && globalError == null && save.Props != null ? new(ManifestCodec.Schema, ManifestCodec.ContractRevision,
+        var result = new Projection(stamp, instances.ToImmutable(), [.. issues], instances.Where(x => x.Supported).Select(x => x.RecipeHash).Distinct().Count(), library.RevisionKey, ManifestCodec.ContractRevision);
+        PresentationManifest? manifest = emitManifest && globalError == null && save.Version == 3 && save.Props != null ? new(ManifestCodec.Schema, ManifestCodec.ContractRevision,
             library.RevisionKey, stamp, manifestEntries.ToImmutable(), [.. manifestRecipes.Values.OrderBy(x => x.Hash, StringComparer.Ordinal)]) : null;
         return new(result, manifest);
     }

@@ -76,13 +76,13 @@ internal static class Cli
         Directory.CreateDirectory(dest);
         // Do not leave a stale prior manifest in an output directory after a failed projection.
         string path = Path.Combine(dest, "manifest.json");
-        if (File.Exists(path)) throw new IOException("Choose a fresh output directory; manifest.json already exists.");
+        if (Directory.EnumerateFileSystemEntries(dest).Any()) throw new IOException("Choose a fresh empty output directory.");
         if (result.Manifest != null) File.WriteAllText(path, ManifestCodec.Write(result.Manifest));
         var projection = result.Projection;
         var stats = bridge.CacheStats;
         File.WriteAllText(Path.Combine(dest, "instances.json"), Codec.Json(new
         {
-            projection.Stamp, projection.Issues, instanceCount = projection.Instances.Length, projection.UniqueKits,
+            projection.Stamp, projection.Issues, projection.LibraryRevision, projection.ContractRevision, instanceCount = projection.Instances.Length, projection.UniqueKits,
             cache = new { stats.Count, stats.Capacity, stats.Bytes, stats.ByteLimit, stats.Hits, stats.Misses, stats.Evictions },
             instances = projection.Instances.Select(x => new
             {
@@ -113,7 +113,7 @@ internal static class Cli
             return new(phase, n, ms, bytes, result.Instances.Length, result.UniqueKits, s.Count, s.Capacity, s.Bytes,
                 s.ByteLimit, s.Hits, s.Misses, s.Evictions);
         }
-        return [Run("cold_snapshot_projection", 1, () => queue.Project(save, stamp)),
+        return [Run("cold_cache_snapshot_projection", 1, () => queue.Project(save, stamp)),
             Run("warm_snapshot_projection", 5, () => queue.Project(save, stamp)),
             Run("frozen_manifest_reload", 3, () => queue.Reload(save, stamp, manifest).Projection)];
     }

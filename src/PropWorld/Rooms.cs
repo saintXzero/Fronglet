@@ -24,7 +24,7 @@ public sealed partial class WorldBridge
                 room == null ? null : Selection.For("building." + b.Kind, state: new(mask,
                     stock && b.Kind is ("town_hall" or "restaurant"), "none")), error);
         }
-        foreach (var s in save.Settlements?.Sites ?? [])
+        foreach (var s in (save.Version >= 3 ? save.Settlements?.Sites : null) ?? [])
         {
             // Completed/canceled entries are history. The completed room has the same source ID.
             if (s.Status is "completed" or "canceled") continue;
