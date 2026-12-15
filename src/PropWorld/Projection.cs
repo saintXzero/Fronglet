@@ -16,9 +16,16 @@ public sealed record SourceIdentity(string WorldKey, string Domain, string Id);
 public sealed record WorldStamp(string WorldKey, string Fingerprint);
 public sealed record VisualState(float? Portions = null, int? Quantity = null,
     int? Delivered = null, int? Required = null, float? Work = null, float? RequiredWork = null,
-    Guid? Resident = null, ImmutableArray<Guid?> SleepingSlots = default, bool FoodStock = false);
-public sealed record PartView(string Key, Part Geometry, Vector3 Origin, float? Depth,
-    Vector3? VisualTop, Rect? LogicalRect, Guid? AssignedSleeper);
+    Guid? Resident = null, ImmutableArray<Guid?> SleepingSlots = default, bool FoodStock = false)
+{
+    public ImmutableArray<Guid?> SleepingSlots { get; init; } = SleepingSlots.IsDefault ? [] : SleepingSlots;
+}
+public sealed record PartIdentity(SourceIdentity Parent, string Key);
+public sealed record PartView(PartIdentity Identity, Part Geometry, Vector3 Origin, float? Depth,
+    Vector3? VisualTop, Rect? LogicalRect, Guid? AssignedSleeper)
+{
+    public float? AssignedSleeperDepth => AssignedSleeper != null && Depth is float d ? d + .1f : null;
+}
 public sealed record Instance(SourceIdentity Identity, string Kind, string Stage, string? Incarnation,
     Vector3 Origin, float LogicalX, float LogicalY, int? LogicalWidth, int? LogicalDepth,
     VisualState State, Kit? Kit, string? RecipeHash, ImmutableArray<PartView> Parts, string? Fallback)
@@ -26,6 +33,10 @@ public sealed record Instance(SourceIdentity Identity, string Kind, string Stage
     public bool Supported => Kit != null && Fallback == null;
     // Existing room kits are roofless, with registered partial walls/openings only.
     public bool CompleteShell => false;
+    public bool HasRoof => false;
+    public bool HasDoor => false;
+    public bool SupportsWallFade => false;
+    public bool HasRegisteredWindowOpenings => Supported && Stage == "room";
 }
 public sealed record Projection(WorldStamp Stamp, ImmutableArray<Instance> Instances,
     ImmutableArray<string> Issues, int UniqueKits);
@@ -52,7 +63,7 @@ public sealed partial class WorldBridge
         new(stamp.WorldKey, domain, id.ToString(CultureInfo.InvariantCulture));
     public static ulong WoodlandSeed(SourceIdentity identity, string binding)
     {
-        // Length-prefixed fields; no randomized GetHashCode, positions or simulation RNG.
+        // JSON array frames each field; no randomized GetHashCode, positions or simulation RNG.
         var digest = SHA256.HashData(Encoding.UTF8.GetBytes(Codec.Json(new[] {
             "Fronglet.PropWorld/woodland/v1", identity.WorldKey, identity.Domain, identity.Id, binding })));
         return Registry.Seeds[(int)(BinaryPrimitives.ReadUInt64LittleEndian(digest) % (ulong)Registry.Seeds.Length)];
@@ -82,7 +93,7 @@ public sealed partial class WorldBridge
         {
             if (d.Quantity == 0) continue;
             yield return new(Identity(stamp, "drop", d.Id), d.Kind, "drop", d.X, d.Y, null, null,
-                new(Quantity: d.Quantity), Item(d.Kind), d.Id == Guid.Empty || d.Quantity < 0 ? "invalid_drop" : null);
+                new(Quantity: d.Quantity), Item(d.Kind), d.Id == Guid.Empty || d.Quantity < 0 || (Item(d.Kind) != null && d.Quantity > ItemCatalog.StackLimit(d.Kind)) ? "invalid_drop" : null);
         }
         foreach (var room in Rooms(save, stamp)) yield return room;
     }
@@ -103,10 +114,10 @@ public sealed partial class WorldBridge
                 if (piece.Detail == "bed") sleeper = input.State.Resident;
                 else if (piece.Detail.StartsWith("bed", StringComparison.Ordinal)) sleeper = input.State.SleepingSlots[piece.Index];
             }
-            else if (input.Stage == "room") depth = baseDepth - 1;
+            else if (input.Stage == "room") depth = part.Name == "trim" ? baseDepth + 120 + .1f : baseDepth - 1;
             else if (input.Stage == "prop") depth = input.X + input.Y;
             // Part.Offset is included here exactly once. Draw only these views, never the whole kit again.
-            result.Add(new(part.Index is int i ? "slot/" + i.ToString(CultureInfo.InvariantCulture) : "part/" + part.Name,
+            result.Add(new(new(input.Identity, part.Index is int i ? "slot/" + i.ToString(CultureInfo.InvariantCulture) : "part/" + part.Name),
                 part, origin + part.Offset, depth, piece == null ? null : origin + piece.Top, piece?.Rect, sleeper));
         }
         return result.ToImmutable();
@@ -116,7 +127,7 @@ public sealed partial class WorldBridge
         Registry.BuildingOrigin(new(input.X, input.Y)) : Registry.Local(input.X, 0, input.Y);
     private static Instance Build(Input input, string? incarnation, Kit? kit, string? hash, string? error)
     {
-        var origin = Origin(input);
+        var origin = float.IsFinite(input.X) && float.IsFinite(input.Y) ? Origin(input) : Vector3.Zero;
         return new(input.Identity, input.Kind, input.Stage, incarnation, origin, input.X, input.Y,
             input.Width, input.Depth, input.State, kit, hash, kit == null ? [] : Views(input, kit, origin), error);
     }

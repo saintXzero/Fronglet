@@ -12,6 +12,10 @@ public sealed partial class WorldBridge
         WorldStamp? expectedPrior = null, IReadOnlyDictionary<SourceIdentity, string>? incarnations = null)
         => ProjectInternal(save, stamp, prior, expectedPrior, incarnations, true);
 
+    public Reconciliation Reload(WorldSave save, WorldStamp checkpoint, PresentationManifest manifest,
+        IReadOnlyDictionary<SourceIdentity, string>? incarnations = null)
+        => Reconcile(save, checkpoint, manifest, checkpoint, incarnations);
+
     private sealed record Resolved(Kit? Kit, string? Hash, string? Error, string? FrozenJson);
 
     private string? ReadPrior(PresentationManifest manifest, WorldStamp target, WorldStamp? expected,
@@ -28,7 +32,10 @@ public sealed partial class WorldBridge
         {
             if (recipe == null || string.IsNullOrEmpty(recipe.FrozenJson) || string.IsNullOrEmpty(recipe.Hash) || byHash.ContainsKey(recipe.Hash))
                 return "manifest_recipe_reference";
-            var restored = Codec.Restore(recipe.FrozenJson);
+            Fronglet.Props.Result<Kit> restored;
+            try { restored = Codec.Restore(recipe.FrozenJson); }
+            catch (Exception ex) when (ex is ArgumentException or InvalidOperationException or NullReferenceException or IndexOutOfRangeException or OverflowException or System.Text.Json.JsonException)
+            { return "manifest_recipe_invalid"; }
             if (!restored.Ok || Codec.Key(restored.Value!) != recipe.Hash) return "manifest_recipe_invalid";
             var resolved = new Resolved(restored.Value, recipe.Hash, null, recipe.FrozenJson);
             if (!recipes.TryAdd(restored.Value!.Selection, resolved)) return "manifest_ambiguous_selection";
@@ -91,6 +98,7 @@ public sealed partial class WorldBridge
         var byHash = new Dictionary<string, Resolved>(StringComparer.Ordinal);
         string? globalError = prior == null ? (expectedPrior == null ? null : "manifest_required") :
             ReadPrior(prior, stamp, expectedPrior, oldEntries, resolved, byHash);
+        if (globalError == null && prior != null && save.Props == null) globalError = "incomplete_legacy_snapshot";
         if (globalError != null) issues.Add(globalError);
         var instances = ImmutableArray.CreateBuilder<Instance>();
         var manifestEntries = ImmutableArray.CreateBuilder<ManifestEntry>();
@@ -156,7 +164,7 @@ public sealed partial class WorldBridge
             }
         }
         var result = new Projection(stamp, instances.ToImmutable(), [.. issues], instances.Where(x => x.Supported).Select(x => x.RecipeHash).Distinct().Count());
-        PresentationManifest? manifest = emitManifest && globalError == null ? new(ManifestCodec.Schema, ManifestCodec.ContractRevision,
+        PresentationManifest? manifest = emitManifest && globalError == null && save.Props != null ? new(ManifestCodec.Schema, ManifestCodec.ContractRevision,
             library.RevisionKey, stamp, manifestEntries.ToImmutable(), [.. manifestRecipes.Values.OrderBy(x => x.Hash, StringComparer.Ordinal)]) : null;
         return new(result, manifest);
     }
