@@ -2,6 +2,8 @@
 
 2026-12-16. [Real results, exact integration status and three bounded coder follow-ups](2026-12-16-live-and-world-integration.md). Current exact models completed 136 speech + 161 hall requests, no transport/retry errors; owned instances released and borrowed inventory preserved. Typed still fails semantic probes and has no proven total-cost gain. Ordinary hall trial deposited two finite portions but no noncontributor received a meal offer; visibility was the observed blocker. Assets/neutral bridge are ready; playable view is still original. Coda 1 gets known-hall access, Coda 2 answer framing, Coda 3 the first opt-in live 3D woodland/billboard preview with analytical camera registration. No source behavior/default/renderer/save/profile/version change in this step; wait for separate owner-relayed implementation returns.
 
+Additional December 16 acceptance: two real 40-actor cycles (15 s warmup + 60 s measurement each), exact current profiles, four permits, complete result accounting/selected snapshot parity and clean owned unload. Application rejections/cancellations remain visible; no long-term, semantic or rendered capacity claim. Three separate source/bootstrap-verified coding packages are ready; see the linked current report for hashes and boundaries.
+
 ---
 
 # Four Coda returns technically accepted and integrated
@@ -407,6 +409,7 @@ See [the dated review and limits](2026-11-30-coda-conversation-repair-review.md)
 Next external Coda unit: model-aware scheduling/deadlines and persistent owned-instance lifecycle. Compact conversation quality, saved setups/preflight/capacity lab, finite-resource town-hall settlement and final pause-menu integration remain in the v0.03 backlog. Owner configuration, saves and underlying model choices are preserved.
 
 ---
+
 
 ## Previous released update
 

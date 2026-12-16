@@ -1,0 +1,2431 @@
+{
+  "sourceImplementation": "4c5ba076698e019d5602d47c100c2ac9a37f138b",
+  "rawPrivateFile": "soak40-live.private.jsonl",
+  "rawSha256": "56a6f104ef7cccbbae65b8ab7836695de5cd326ff3a84883518d9bdb7e45c154",
+  "rowCount": 95,
+  "firstUtc": "2026-12-16T04:01:23.3142502+00:00",
+  "lastUtc": "2026-12-16T04:04:36.0530695+00:00",
+  "requested": {
+    "mode": "live",
+    "synthetic": false,
+    "ground": 20,
+    "sun": 20,
+    "seconds": 60,
+    "warmup": 15,
+    "cycles": 2,
+    "seed": 4317,
+    "headless": true,
+    "interpretation": "Device-wide GPU only; no rendering, simultaneous GPU predictions, safe population or leak proof."
+  },
+  "profiles": [
+    {
+      "model": "qwen2.5-0.5b-instruct",
+      "species": "ground"
+    },
+    {
+      "model": "qwen3.5-2b",
+      "species": "sun"
+    }
+  ],
+  "exactOwnerProfilePolicy": "Unmodified 2048 context, 120 visible maximum, Thinking off, 4 inference permits, 4 backend predictions/profile. Disposable population 20+20 only.",
+  "totalsByCompletionPhase": {
+    "httpAttempts": 816,
+    "retryHttpAttempts": 3,
+    "validHttp": 806,
+    "preDispatchFailures": 1,
+    "decisionsReceived": 726,
+    "accepted": 562,
+    "stale": 17,
+    "cancelled": 28,
+    "drainedAfterWindow": 0,
+    "input_knownTokens": 162578,
+    "input_coveredAttempts": 809,
+    "input_dispatchedAttempts": 816,
+    "output_knownTokens": 15437,
+    "output_coveredAttempts": 809,
+    "output_dispatchedAttempts": 816,
+    "reasoning_knownTokens": 0,
+    "reasoning_coveredAttempts": 809,
+    "reasoning_dispatchedAttempts": 816,
+    "visible_knownTokens": 15437,
+    "visible_coveredAttempts": 809,
+    "visible_dispatchedAttempts": 816,
+    "cached_knownTokens": 0,
+    "cached_coveredAttempts": 0,
+    "cached_dispatchedAttempts": 816,
+    "attemptOutcome:validated": 806,
+    "attemptOutcome:Cancelled": 8,
+    "attemptOutcome:InvalidSpeech": 3
+  },
+  "cycles": [
+    {
+      "cycle": 1,
+      "measurementCompleted": true,
+      "accounting": true,
+      "roundTripSelectedFields": true,
+      "queued": 437,
+      "taken": 437,
+      "peak": 40,
+      "queuedByProfile": {
+        "ground-default": 237,
+        "sun-default": 200
+      },
+      "crossedPhaseResults": 17,
+      "outcomes": {
+        "warmup:applied": 60,
+        "warmup:stale_actor_or_request": 6,
+        "measurement:applied": 269,
+        "measurement:engine_rejected": 99,
+        "measurement:stale_actor_or_request": 1,
+        "measurement:stale_actor_revision": 1,
+        "drain:Cancelled": 1
+      },
+      "maxGroup": 5,
+      "maxTalkers": 12,
+      "maxRoute": 1,
+      "distance": 6332.147208809853,
+      "observedDeliveredLowerBound": 31,
+      "observedPairDeliveredLowerBound": 15,
+      "observedGroupDeliveredLowerBound": 16,
+      "checkpointMs": 19.4244,
+      "hardFailure": null,
+      "steps": 1498,
+      "physicsAndQueueMs": 510.36180000000047,
+      "maxTickMs": 16.0561,
+      "sampleAndFlushMs": 57.0826,
+      "samples": 18,
+      "provider": {
+        "http": [
+          {
+            "profile": "ground-default",
+            "active": 0,
+            "peak": 4
+          },
+          {
+            "profile": "sun-default",
+            "active": 0,
+            "peak": 4
+          }
+        ],
+        "peakHttp": 4,
+        "socialPlanCacheEntries": 0,
+        "trackedRequests": 0
+      },
+      "metricsAtCompletionPhase": {
+        "warmup": [
+          {
+            "profile": "overall",
+            "httpAttempts": 65,
+            "retryHttpAttempts": 0,
+            "validHttp": 64,
+            "preDispatchFailures": 0,
+            "decisionsReceived": 66,
+            "logicalValid": 60,
+            "accepted": 60,
+            "acceptedNonWait": 13,
+            "stale": 6,
+            "cancelled": 6,
+            "drainedAfterWindow": 0,
+            "input": {
+              "knownTokens": 10430,
+              "coveredAttempts": 64,
+              "dispatchedAttempts": 65,
+              "total": null
+            },
+            "cached": {
+              "knownTokens": 0,
+              "coveredAttempts": 0,
+              "dispatchedAttempts": 65,
+              "total": null
+            },
+            "output": {
+              "knownTokens": 869,
+              "coveredAttempts": 64,
+              "dispatchedAttempts": 65,
+              "total": null
+            },
+            "reasoning": {
+              "knownTokens": 0,
+              "coveredAttempts": 64,
+              "dispatchedAttempts": 65,
+              "total": null
+            },
+            "visible": {
+              "knownTokens": 869,
+              "coveredAttempts": 64,
+              "dispatchedAttempts": 65,
+              "total": null
+            },
+            "http": {
+              "samples": 64,
+              "p50": 100.2274,
+              "p95": 574.0628,
+              "p99": null
+            },
+            "queue": {
+              "samples": 66,
+              "p50": 77.6946,
+              "p95": 1621.9873,
+              "p99": null
+            },
+            "modelWait": {
+              "samples": 66,
+              "p50": 0,
+              "p95": 849.4058000000003,
+              "p99": null
+            },
+            "permitWait": {
+              "samples": 66,
+              "p50": 0,
+              "p95": 1308.3411000000006,
+              "p99": null
+            },
+            "logical": {
+              "samples": 61,
+              "p50": 120.0136,
+              "p95": 907.4815,
+              "p99": null
+            },
+            "reaction": {
+              "samples": 66,
+              "p50": 245.0702,
+              "p95": 1762.4437,
+              "p99": null
+            },
+            "attemptOutcomes": {
+              "validated": 64,
+              "Cancelled": 1
+            },
+            "decisionOutcomes": {
+              "accepted": 60,
+              "Cancelled": 6
+            },
+            "workload": {
+              "routine": 64,
+              "retrieved evidence": 19,
+              "conversation": 2
+            },
+            "finishReasons": {
+              "stop": 64,
+              "unknown": 1
+            },
+            "budgets": [
+              {
+                "stage": "action",
+                "visibleAllowance": 32,
+                "reasoningAllowance": 0,
+                "combinedLimit": 32,
+                "context": 2048,
+                "contextObserved": true,
+                "contextLimited": false,
+                "thinkingRequested": false
+              },
+              {
+                "stage": "speech",
+                "visibleAllowance": 120,
+                "reasoningAllowance": 0,
+                "combinedLimit": 120,
+                "context": 2048,
+                "contextObserved": true,
+                "contextLimited": false,
+                "thinkingRequested": false
+              }
+            ]
+          },
+          {
+            "profile": "ground-default",
+            "httpAttempts": 56,
+            "retryHttpAttempts": 0,
+            "validHttp": 56,
+            "preDispatchFailures": 0,
+            "decisionsReceived": 56,
+            "logicalValid": 56,
+            "accepted": 56,
+            "acceptedNonWait": 9,
+            "stale": 0,
+            "cancelled": 0,
+            "drainedAfterWindow": 0,
+            "input": {
+              "knownTokens": 8590,
+              "coveredAttempts": 56,
+              "dispatchedAttempts": 56,
+              "total": 8590
+            },
+            "cached": {
+              "knownTokens": 0,
+              "coveredAttempts": 0,
+              "dispatchedAttempts": 56,
+              "total": null
+            },
+            "output": {
+              "knownTokens": 604,
+              "coveredAttempts": 56,
+              "dispatchedAttempts": 56,
+              "total": 604
+            },
+            "reasoning": {
+              "knownTokens": 0,
+              "coveredAttempts": 56,
+              "dispatchedAttempts": 56,
+              "total": 0
+            },
+            "visible": {
+              "knownTokens": 604,
+              "coveredAttempts": 56,
+              "dispatchedAttempts": 56,
+              "total": 604
+            },
+            "http": {
+              "samples": 56,
+              "p50": 92.0094,
+              "p95": 172.2811,
+              "p99": null
+            },
+            "queue": {
+              "samples": 56,
+              "p50": 30.0153,
+              "p95": 1621.9873,
+              "p99": null
+            },
+            "modelWait": {
+              "samples": 56,
+              "p50": 0,
+              "p95": 78.2442,
+              "p99": null
+            },
+            "permitWait": {
+              "samples": 56,
+              "p50": 0,
+              "p95": 1308.3411000000006,
+              "p99": null
+            },
+            "logical": {
+              "samples": 56,
+              "p50": 119.1568,
+              "p95": 192.8302,
+              "p99": null
+            },
+            "reaction": {
+              "samples": 56,
+              "p50": 217.4515,
+              "p95": 1762.4437,
+              "p99": null
+            },
+            "attemptOutcomes": {
+              "validated": 56
+            },
+            "decisionOutcomes": {
+              "accepted": 56
+            },
+            "workload": {
+              "routine": 56,
+              "retrieved evidence": 19
+            },
+            "finishReasons": {
+              "stop": 56
+            },
+            "budgets": [
+              {
+                "stage": "action",
+                "visibleAllowance": 32,
+                "reasoningAllowance": 0,
+                "combinedLimit": 32,
+                "context": 2048,
+                "contextObserved": true,
+                "contextLimited": false,
+                "thinkingRequested": false
+              }
+            ]
+          },
+          {
+            "profile": "sun-default",
+            "httpAttempts": 9,
+            "retryHttpAttempts": 0,
+            "validHttp": 8,
+            "preDispatchFailures": 0,
+            "decisionsReceived": 10,
+            "logicalValid": 4,
+            "accepted": 4,
+            "acceptedNonWait": 4,
+            "stale": 6,
+            "cancelled": 6,
+            "drainedAfterWindow": 0,
+            "input": {
+              "knownTokens": 1840,
+              "coveredAttempts": 8,
+              "dispatchedAttempts": 9,
+              "total": null
+            },
+            "cached": {
+              "knownTokens": 0,
+              "coveredAttempts": 0,
+              "dispatchedAttempts": 9,
+              "total": null
+            },
+            "output": {
+              "knownTokens": 265,
+              "coveredAttempts": 8,
+              "dispatchedAttempts": 9,
+              "total": null
+            },
+            "reasoning": {
+              "knownTokens": 0,
+              "coveredAttempts": 8,
+              "dispatchedAttempts": 9,
+              "total": null
+            },
+            "visible": {
+              "knownTokens": 265,
+              "coveredAttempts": 8,
+              "dispatchedAttempts": 9,
+              "total": null
+            },
+            "http": {
+              "samples": 8,
+              "p50": 294.1494,
+              "p95": 1022.3736,
+              "p99": null
+            },
+            "queue": {
+              "samples": 10,
+              "p50": 849.5458,
+              "p95": 3890.0636,
+              "p99": null
+            },
+            "modelWait": {
+              "samples": 10,
+              "p50": 695.5148,
+              "p95": 3889.6459,
+              "p99": null
+            },
+            "permitWait": {
+              "samples": 10,
+              "p50": 123.8599,
+              "p95": 380.7404,
+              "p99": null
+            },
+            "logical": {
+              "samples": 5,
+              "p50": 1164.1302,
+              "p95": 1330.1201,
+              "p99": null
+            },
+            "reaction": {
+              "samples": 10,
+              "p50": 1221.6089,
+              "p95": 3921.8519,
+              "p99": null
+            },
+            "attemptOutcomes": {
+              "validated": 8,
+              "Cancelled": 1
+            },
+            "decisionOutcomes": {
+              "accepted": 4,
+              "Cancelled": 6
+            },
+            "workload": {
+              "routine": 8,
+              "conversation": 2
+            },
+            "finishReasons": {
+              "stop": 8,
+              "unknown": 1
+            },
+            "budgets": [
+              {
+                "stage": "action",
+                "visibleAllowance": 32,
+                "reasoningAllowance": 0,
+                "combinedLimit": 32,
+                "context": 2048,
+                "contextObserved": true,
+                "contextLimited": false,
+                "thinkingRequested": false
+              },
+              {
+                "stage": "speech",
+                "visibleAllowance": 120,
+                "reasoningAllowance": 0,
+                "combinedLimit": 120,
+                "context": 2048,
+                "contextObserved": true,
+                "contextLimited": false,
+                "thinkingRequested": false
+              }
+            ]
+          }
+        ],
+        "measurement": [
+          {
+            "profile": "overall",
+            "httpAttempts": 440,
+            "retryHttpAttempts": 1,
+            "validHttp": 439,
+            "preDispatchFailures": 0,
+            "decisionsReceived": 370,
+            "logicalValid": 369,
+            "accepted": 269,
+            "acceptedNonWait": 157,
+            "stale": 2,
+            "cancelled": 1,
+            "drainedAfterWindow": 0,
+            "input": {
+              "knownTokens": 93842,
+              "coveredAttempts": 440,
+              "dispatchedAttempts": 440,
+              "total": 93842
+            },
+            "cached": {
+              "knownTokens": 0,
+              "coveredAttempts": 0,
+              "dispatchedAttempts": 440,
+              "total": null
+            },
+            "output": {
+              "knownTokens": 9156,
+              "coveredAttempts": 440,
+              "dispatchedAttempts": 440,
+              "total": 9156
+            },
+            "reasoning": {
+              "knownTokens": 0,
+              "coveredAttempts": 440,
+              "dispatchedAttempts": 440,
+              "total": 0
+            },
+            "visible": {
+              "knownTokens": 9156,
+              "coveredAttempts": 440,
+              "dispatchedAttempts": 440,
+              "total": 9156
+            },
+            "http": {
+              "samples": 440,
+              "p50": 170.287,
+              "p95": 857.1484,
+              "p99": null
+            },
+            "queue": {
+              "samples": 370,
+              "p50": 28.44,
+              "p95": 2421.086,
+              "p99": null
+            },
+            "modelWait": {
+              "samples": 370,
+              "p50": 0,
+              "p95": 999.2063999999998,
+              "p99": null
+            },
+            "permitWait": {
+              "samples": 370,
+              "p50": 0,
+              "p95": 963.5337999999999,
+              "p99": null
+            },
+            "logical": {
+              "samples": 369,
+              "p50": 174.0199,
+              "p95": 1141.4864,
+              "p99": null
+            },
+            "reaction": {
+              "samples": 370,
+              "p50": 387.6936,
+              "p95": 2622.9207,
+              "p99": null
+            },
+            "attemptOutcomes": {
+              "validated": 439,
+              "InvalidSpeech": 1
+            },
+            "decisionOutcomes": {
+              "accepted": 269,
+              "engine-rejected": 99,
+              "Cancelled": 1,
+              "stale_actor_revision": 1
+            },
+            "workload": {
+              "routine": 339,
+              "retrieved evidence": 174,
+              "conversation": 31,
+              "emotional context": 2
+            },
+            "finishReasons": {
+              "stop": 440
+            },
+            "budgets": [
+              {
+                "stage": "action",
+                "visibleAllowance": 32,
+                "reasoningAllowance": 0,
+                "combinedLimit": 32,
+                "context": 2048,
+                "contextObserved": true,
+                "contextLimited": false,
+                "thinkingRequested": false
+              },
+              {
+                "stage": "conversation_summary",
+                "visibleAllowance": 120,
+                "reasoningAllowance": 0,
+                "combinedLimit": 120,
+                "context": 2048,
+                "contextObserved": true,
+                "contextLimited": false,
+                "thinkingRequested": false
+              },
+              {
+                "stage": "speech",
+                "visibleAllowance": 120,
+                "reasoningAllowance": 0,
+                "combinedLimit": 120,
+                "context": 2048,
+                "contextObserved": true,
+                "contextLimited": false,
+                "thinkingRequested": false
+              }
+            ]
+          },
+          {
+            "profile": "ground-default",
+            "httpAttempts": 182,
+            "retryHttpAttempts": 1,
+            "validHttp": 181,
+            "preDispatchFailures": 0,
+            "decisionsReceived": 181,
+            "logicalValid": 181,
+            "accepted": 166,
+            "acceptedNonWait": 54,
+            "stale": 0,
+            "cancelled": 0,
+            "drainedAfterWindow": 0,
+            "input": {
+              "knownTokens": 31880,
+              "coveredAttempts": 182,
+              "dispatchedAttempts": 182,
+              "total": 31880
+            },
+            "cached": {
+              "knownTokens": 0,
+              "coveredAttempts": 0,
+              "dispatchedAttempts": 182,
+              "total": null
+            },
+            "output": {
+              "knownTokens": 2269,
+              "coveredAttempts": 182,
+              "dispatchedAttempts": 182,
+              "total": 2269
+            },
+            "reasoning": {
+              "knownTokens": 0,
+              "coveredAttempts": 182,
+              "dispatchedAttempts": 182,
+              "total": 0
+            },
+            "visible": {
+              "knownTokens": 2269,
+              "coveredAttempts": 182,
+              "dispatchedAttempts": 182,
+              "total": 2269
+            },
+            "http": {
+              "samples": 182,
+              "p50": 80.029,
+              "p95": 248.6462,
+              "p99": null
+            },
+            "queue": {
+              "samples": 181,
+              "p50": 22.6546,
+              "p95": 1570.772,
+              "p99": null
+            },
+            "modelWait": {
+              "samples": 181,
+              "p50": 0,
+              "p95": 78.24340000000001,
+              "p99": null
+            },
+            "permitWait": {
+              "samples": 181,
+              "p50": 0,
+              "p95": 1258.8146,
+              "p99": null
+            },
+            "logical": {
+              "samples": 181,
+              "p50": 103.0858,
+              "p95": 262.7242,
+              "p99": null
+            },
+            "reaction": {
+              "samples": 181,
+              "p50": 246.4599,
+              "p95": 1749.7563,
+              "p99": null
+            },
+            "attemptOutcomes": {
+              "validated": 181,
+              "InvalidSpeech": 1
+            },
+            "decisionOutcomes": {
+              "accepted": 166,
+              "engine-rejected": 15
+            },
+            "workload": {
+              "routine": 175,
+              "retrieved evidence": 83,
+              "conversation": 6
+            },
+            "finishReasons": {
+              "stop": 182
+            },
+            "budgets": [
+              {
+                "stage": "action",
+                "visibleAllowance": 32,
+                "reasoningAllowance": 0,
+                "combinedLimit": 32,
+                "context": 2048,
+                "contextObserved": true,
+                "contextLimited": false,
+                "thinkingRequested": false
+              },
+              {
+                "stage": "conversation_summary",
+                "visibleAllowance": 120,
+                "reasoningAllowance": 0,
+                "combinedLimit": 120,
+                "context": 2048,
+                "contextObserved": true,
+                "contextLimited": false,
+                "thinkingRequested": false
+              },
+              {
+                "stage": "speech",
+                "visibleAllowance": 120,
+                "reasoningAllowance": 0,
+                "combinedLimit": 120,
+                "context": 2048,
+                "contextObserved": true,
+                "contextLimited": false,
+                "thinkingRequested": false
+              }
+            ]
+          },
+          {
+            "profile": "sun-default",
+            "httpAttempts": 258,
+            "retryHttpAttempts": 0,
+            "validHttp": 258,
+            "preDispatchFailures": 0,
+            "decisionsReceived": 189,
+            "logicalValid": 188,
+            "accepted": 103,
+            "acceptedNonWait": 103,
+            "stale": 2,
+            "cancelled": 1,
+            "drainedAfterWindow": 0,
+            "input": {
+              "knownTokens": 61962,
+              "coveredAttempts": 258,
+              "dispatchedAttempts": 258,
+              "total": 61962
+            },
+            "cached": {
+              "knownTokens": 0,
+              "coveredAttempts": 0,
+              "dispatchedAttempts": 258,
+              "total": null
+            },
+            "output": {
+              "knownTokens": 6887,
+              "coveredAttempts": 258,
+              "dispatchedAttempts": 258,
+              "total": 6887
+            },
+            "reasoning": {
+              "knownTokens": 0,
+              "coveredAttempts": 258,
+              "dispatchedAttempts": 258,
+              "total": 0
+            },
+            "visible": {
+              "knownTokens": 6887,
+              "coveredAttempts": 258,
+              "dispatchedAttempts": 258,
+              "total": 6887
+            },
+            "http": {
+              "samples": 258,
+              "p50": 274.7285,
+              "p95": 951.5936,
+              "p99": null
+            },
+            "queue": {
+              "samples": 189,
+              "p50": 30.1605,
+              "p95": 31199.5058,
+              "p99": null
+            },
+            "modelWait": {
+              "samples": 189,
+              "p50": 0,
+              "p95": 30705.708499999986,
+              "p99": null
+            },
+            "permitWait": {
+              "samples": 189,
+              "p50": 0,
+              "p95": 380.7404,
+              "p99": null
+            },
+            "logical": {
+              "samples": 188,
+              "p50": 485.1427,
+              "p95": 1307.9179,
+              "p99": null
+            },
+            "reaction": {
+              "samples": 189,
+              "p50": 753.1245,
+              "p95": 32681.1026,
+              "p99": null
+            },
+            "attemptOutcomes": {
+              "validated": 258
+            },
+            "decisionOutcomes": {
+              "accepted": 103,
+              "engine-rejected": 84,
+              "Cancelled": 1,
+              "stale_actor_revision": 1
+            },
+            "workload": {
+              "routine": 164,
+              "conversation": 25,
+              "emotional context": 2,
+              "retrieved evidence": 91
+            },
+            "finishReasons": {
+              "stop": 258
+            },
+            "budgets": [
+              {
+                "stage": "action",
+                "visibleAllowance": 32,
+                "reasoningAllowance": 0,
+                "combinedLimit": 32,
+                "context": 2048,
+                "contextObserved": true,
+                "contextLimited": false,
+                "thinkingRequested": false
+              },
+              {
+                "stage": "conversation_summary",
+                "visibleAllowance": 120,
+                "reasoningAllowance": 0,
+                "combinedLimit": 120,
+                "context": 2048,
+                "contextObserved": true,
+                "contextLimited": false,
+                "thinkingRequested": false
+              },
+              {
+                "stage": "speech",
+                "visibleAllowance": 120,
+                "reasoningAllowance": 0,
+                "combinedLimit": 120,
+                "context": 2048,
+                "contextObserved": true,
+                "contextLimited": false,
+                "thinkingRequested": false
+              }
+            ]
+          }
+        ],
+        "drain": [
+          {
+            "profile": "overall",
+            "httpAttempts": 0,
+            "retryHttpAttempts": 0,
+            "validHttp": 0,
+            "preDispatchFailures": 1,
+            "decisionsReceived": 1,
+            "logicalValid": 0,
+            "accepted": 0,
+            "acceptedNonWait": 0,
+            "stale": 0,
+            "cancelled": 1,
+            "drainedAfterWindow": 0,
+            "input": {
+              "knownTokens": 0,
+              "coveredAttempts": 0,
+              "dispatchedAttempts": 0,
+              "total": null
+            },
+            "cached": {
+              "knownTokens": 0,
+              "coveredAttempts": 0,
+              "dispatchedAttempts": 0,
+              "total": null
+            },
+            "output": {
+              "knownTokens": 0,
+              "coveredAttempts": 0,
+              "dispatchedAttempts": 0,
+              "total": null
+            },
+            "reasoning": {
+              "knownTokens": 0,
+              "coveredAttempts": 0,
+              "dispatchedAttempts": 0,
+              "total": null
+            },
+            "visible": {
+              "knownTokens": 0,
+              "coveredAttempts": 0,
+              "dispatchedAttempts": 0,
+              "total": null
+            },
+            "http": {
+              "samples": 0,
+              "p50": null,
+              "p95": null,
+              "p99": null
+            },
+            "queue": {
+              "samples": 1,
+              "p50": 0.0181,
+              "p95": 0.0181,
+              "p99": null
+            },
+            "modelWait": {
+              "samples": 1,
+              "p50": 0,
+              "p95": 0,
+              "p99": null
+            },
+            "permitWait": {
+              "samples": 1,
+              "p50": 0,
+              "p95": 0,
+              "p99": null
+            },
+            "logical": {
+              "samples": 1,
+              "p50": 48.4768,
+              "p95": 48.4768,
+              "p99": null
+            },
+            "reaction": {
+              "samples": 1,
+              "p50": 58.304,
+              "p95": 58.304,
+              "p99": null
+            },
+            "attemptOutcomes": {
+              "Cancelled": 1
+            },
+            "decisionOutcomes": {
+              "Cancelled": 1
+            },
+            "workload": {
+              "routine": 1,
+              "retrieved evidence": 1
+            },
+            "finishReasons": {},
+            "budgets": []
+          },
+          {
+            "profile": "ground-default",
+            "httpAttempts": 0,
+            "retryHttpAttempts": 0,
+            "validHttp": 0,
+            "preDispatchFailures": 0,
+            "decisionsReceived": 0,
+            "logicalValid": 0,
+            "accepted": 0,
+            "acceptedNonWait": 0,
+            "stale": 0,
+            "cancelled": 0,
+            "drainedAfterWindow": 0,
+            "input": {
+              "knownTokens": 0,
+              "coveredAttempts": 0,
+              "dispatchedAttempts": 0,
+              "total": null
+            },
+            "cached": {
+              "knownTokens": 0,
+              "coveredAttempts": 0,
+              "dispatchedAttempts": 0,
+              "total": null
+            },
+            "output": {
+              "knownTokens": 0,
+              "coveredAttempts": 0,
+              "dispatchedAttempts": 0,
+              "total": null
+            },
+            "reasoning": {
+              "knownTokens": 0,
+              "coveredAttempts": 0,
+              "dispatchedAttempts": 0,
+              "total": null
+            },
+            "visible": {
+              "knownTokens": 0,
+              "coveredAttempts": 0,
+              "dispatchedAttempts": 0,
+              "total": null
+            },
+            "http": {
+              "samples": 0,
+              "p50": null,
+              "p95": null,
+              "p99": null
+            },
+            "queue": {
+              "samples": 0,
+              "p50": null,
+              "p95": null,
+              "p99": null
+            },
+            "modelWait": {
+              "samples": 0,
+              "p50": null,
+              "p95": null,
+              "p99": null
+            },
+            "permitWait": {
+              "samples": 0,
+              "p50": null,
+              "p95": null,
+              "p99": null
+            },
+            "logical": {
+              "samples": 0,
+              "p50": null,
+              "p95": null,
+              "p99": null
+            },
+            "reaction": {
+              "samples": 0,
+              "p50": null,
+              "p95": null,
+              "p99": null
+            },
+            "attemptOutcomes": {},
+            "decisionOutcomes": {},
+            "workload": {},
+            "finishReasons": {},
+            "budgets": []
+          },
+          {
+            "profile": "sun-default",
+            "httpAttempts": 0,
+            "retryHttpAttempts": 0,
+            "validHttp": 0,
+            "preDispatchFailures": 1,
+            "decisionsReceived": 1,
+            "logicalValid": 0,
+            "accepted": 0,
+            "acceptedNonWait": 0,
+            "stale": 0,
+            "cancelled": 1,
+            "drainedAfterWindow": 0,
+            "input": {
+              "knownTokens": 0,
+              "coveredAttempts": 0,
+              "dispatchedAttempts": 0,
+              "total": null
+            },
+            "cached": {
+              "knownTokens": 0,
+              "coveredAttempts": 0,
+              "dispatchedAttempts": 0,
+              "total": null
+            },
+            "output": {
+              "knownTokens": 0,
+              "coveredAttempts": 0,
+              "dispatchedAttempts": 0,
+              "total": null
+            },
+            "reasoning": {
+              "knownTokens": 0,
+              "coveredAttempts": 0,
+              "dispatchedAttempts": 0,
+              "total": null
+            },
+            "visible": {
+              "knownTokens": 0,
+              "coveredAttempts": 0,
+              "dispatchedAttempts": 0,
+              "total": null
+            },
+            "http": {
+              "samples": 0,
+              "p50": null,
+              "p95": null,
+              "p99": null
+            },
+            "queue": {
+              "samples": 1,
+              "p50": 0.0181,
+              "p95": 0.0181,
+              "p99": null
+            },
+            "modelWait": {
+              "samples": 1,
+              "p50": 0,
+              "p95": 0,
+              "p99": null
+            },
+            "permitWait": {
+              "samples": 1,
+              "p50": 0,
+              "p95": 0,
+              "p99": null
+            },
+            "logical": {
+              "samples": 1,
+              "p50": 48.4768,
+              "p95": 48.4768,
+              "p99": null
+            },
+            "reaction": {
+              "samples": 1,
+              "p50": 58.304,
+              "p95": 58.304,
+              "p99": null
+            },
+            "attemptOutcomes": {
+              "Cancelled": 1
+            },
+            "decisionOutcomes": {
+              "Cancelled": 1
+            },
+            "workload": {
+              "routine": 1,
+              "retrieved evidence": 1
+            },
+            "finishReasons": {},
+            "budgets": []
+          }
+        ]
+      },
+      "tokenInterpretation": "Known subtotals and covered/dispatched attempts; missing = dispatched minus covered. Attempts attributed by completion phase, not start; drain results never applied. Percentiles null when sample cap exceeded.",
+      "gpuStatus": "see timestamped gpu/gpu_status rows; absent is unknown",
+      "windows": [
+        {
+          "cycle": 1,
+          "phase": "warmup",
+          "wallSeconds": 15.009961500000001,
+          "simulatedSeconds": 14.95000022277236,
+          "timeDilation": 0.9960052344419643,
+          "steps": 299,
+          "discardedWallSeconds": 0,
+          "remainingAccumulatorSeconds": 0.02538899999999865,
+          "pendingAtBoundary": 16
+        },
+        {
+          "cycle": 1,
+          "phase": "measurement",
+          "wallSeconds": 60.008124800000004,
+          "simulatedSeconds": 59.950000893324614,
+          "timeDilation": 0.9990313993835149,
+          "steps": 1199,
+          "discardedWallSeconds": 0,
+          "remainingAccumulatorSeconds": 0.01484689999999085,
+          "pendingAtBoundary": 1
+        }
+      ],
+      "minLiving": 40,
+      "finalLiving": 40,
+      "sampledFoodBalanceMaxAbsDrift": 8.450821042060852e-06,
+      "sampleMemoryRanges": {
+        "managedBytes": {
+          "min": 6550344,
+          "max": 19100704
+        },
+        "workingSetBytes": {
+          "min": 94330880,
+          "max": 116289536
+        },
+        "privateBytes": {
+          "min": 44527616,
+          "max": 59211776
+        }
+      },
+      "boundaryMemory": [
+        {
+          "cycle": 1,
+          "stage": "before_prepare",
+          "memory": {
+            "managedBytes": 10512208,
+            "heapBytesAtLastGc": 0,
+            "fragmentedBytesAtLastGc": 0,
+            "allocatedBytes": 10487392,
+            "gen0": 0,
+            "gen1": 0,
+            "gen2": 0,
+            "workingSetBytes": 50614272,
+            "privateBytes": 20918272
+          }
+        },
+        {
+          "cycle": 1,
+          "stage": "after_drain_release",
+          "memory": {
+            "managedBytes": 16035128,
+            "heapBytesAtLastGc": 11204080,
+            "fragmentedBytesAtLastGc": 3587952,
+            "allocatedBytes": 261565600,
+            "gen0": 21,
+            "gen1": 2,
+            "gen2": 2,
+            "workingSetBytes": 107196416,
+            "privateBytes": 47927296
+          },
+          "note": "Provider/world references may still be alive; no forced GC."
+        }
+      ],
+      "gpuDeviceWide": {
+        "samples": 15,
+        "peakUsedMiB": 4273,
+        "peakUtilizationPercent": 64,
+        "scope": "Headless inference plus unrelated resident apps; no rendering, not game graphics allocation."
+      },
+      "cleanup": {
+        "ownedCount": 2,
+        "releasedCount": 2,
+        "failure": null,
+        "managedInventoryParity": true,
+        "pending": false,
+        "externalOwnershipUnverified": false,
+        "recoveryWarnings": []
+      }
+    },
+    {
+      "cycle": 2,
+      "measurementCompleted": true,
+      "accounting": true,
+      "roundTripSelectedFields": true,
+      "queued": 289,
+      "taken": 289,
+      "peak": 40,
+      "queuedByProfile": {
+        "ground-default": 213,
+        "sun-default": 76
+      },
+      "crossedPhaseResults": 28,
+      "outcomes": {
+        "warmup:applied": 64,
+        "warmup:stale_actor_or_request": 7,
+        "measurement:applied": 169,
+        "measurement:engine_rejected": 35,
+        "measurement:stale_actor_or_request": 1,
+        "measurement:stale_actor_revision": 1,
+        "drain:Cancelled": 12
+      },
+      "maxGroup": 4,
+      "maxTalkers": 12,
+      "maxRoute": 2,
+      "distance": 3632.3133419723163,
+      "observedDeliveredLowerBound": 13,
+      "observedPairDeliveredLowerBound": 5,
+      "observedGroupDeliveredLowerBound": 8,
+      "checkpointMs": 9.0628,
+      "hardFailure": null,
+      "steps": 1498,
+      "physicsAndQueueMs": 314.76390000000066,
+      "maxTickMs": 4.1106,
+      "sampleAndFlushMs": 40.6513,
+      "samples": 18,
+      "provider": {
+        "http": [
+          {
+            "profile": "ground-default",
+            "active": 0,
+            "peak": 4
+          },
+          {
+            "profile": "sun-default",
+            "active": 0,
+            "peak": 4
+          }
+        ],
+        "peakHttp": 4,
+        "socialPlanCacheEntries": 0,
+        "trackedRequests": 0
+      },
+      "metricsAtCompletionPhase": {
+        "warmup": [
+          {
+            "profile": "overall",
+            "httpAttempts": 69,
+            "retryHttpAttempts": 0,
+            "validHttp": 68,
+            "preDispatchFailures": 0,
+            "decisionsReceived": 71,
+            "logicalValid": 64,
+            "accepted": 64,
+            "acceptedNonWait": 22,
+            "stale": 7,
+            "cancelled": 7,
+            "drainedAfterWindow": 0,
+            "input": {
+              "knownTokens": 11336,
+              "coveredAttempts": 68,
+              "dispatchedAttempts": 69,
+              "total": null
+            },
+            "cached": {
+              "knownTokens": 0,
+              "coveredAttempts": 0,
+              "dispatchedAttempts": 69,
+              "total": null
+            },
+            "output": {
+              "knownTokens": 918,
+              "coveredAttempts": 68,
+              "dispatchedAttempts": 69,
+              "total": null
+            },
+            "reasoning": {
+              "knownTokens": 0,
+              "coveredAttempts": 68,
+              "dispatchedAttempts": 69,
+              "total": null
+            },
+            "visible": {
+              "knownTokens": 918,
+              "coveredAttempts": 68,
+              "dispatchedAttempts": 69,
+              "total": null
+            },
+            "http": {
+              "samples": 68,
+              "p50": 90.1642,
+              "p95": 631.7905,
+              "p99": null
+            },
+            "queue": {
+              "samples": 71,
+              "p50": 16.0256,
+              "p95": 2128.555,
+              "p99": null
+            },
+            "modelWait": {
+              "samples": 71,
+              "p50": 0,
+              "p95": 919.1855999999999,
+              "p99": null
+            },
+            "permitWait": {
+              "samples": 71,
+              "p50": 0,
+              "p95": 1695.2484999999997,
+              "p99": null
+            },
+            "logical": {
+              "samples": 65,
+              "p50": 114.6097,
+              "p95": 1187.5002,
+              "p99": null
+            },
+            "reaction": {
+              "samples": 71,
+              "p50": 177.216,
+              "p95": 2237.3093,
+              "p99": null
+            },
+            "attemptOutcomes": {
+              "validated": 68,
+              "Cancelled": 1
+            },
+            "decisionOutcomes": {
+              "accepted": 64,
+              "Cancelled": 7
+            },
+            "workload": {
+              "routine": 68,
+              "retrieved evidence": 16,
+              "conversation": 3,
+              "emotional context": 1
+            },
+            "finishReasons": {
+              "stop": 68,
+              "unknown": 1
+            },
+            "budgets": [
+              {
+                "stage": "action",
+                "visibleAllowance": 32,
+                "reasoningAllowance": 0,
+                "combinedLimit": 32,
+                "context": 2048,
+                "contextObserved": true,
+                "contextLimited": false,
+                "thinkingRequested": false
+              },
+              {
+                "stage": "speech",
+                "visibleAllowance": 120,
+                "reasoningAllowance": 0,
+                "combinedLimit": 120,
+                "context": 2048,
+                "contextObserved": true,
+                "contextLimited": false,
+                "thinkingRequested": false
+              }
+            ]
+          },
+          {
+            "profile": "ground-default",
+            "httpAttempts": 60,
+            "retryHttpAttempts": 0,
+            "validHttp": 60,
+            "preDispatchFailures": 0,
+            "decisionsReceived": 60,
+            "logicalValid": 60,
+            "accepted": 60,
+            "acceptedNonWait": 18,
+            "stale": 0,
+            "cancelled": 0,
+            "drainedAfterWindow": 0,
+            "input": {
+              "knownTokens": 9496,
+              "coveredAttempts": 60,
+              "dispatchedAttempts": 60,
+              "total": 9496
+            },
+            "cached": {
+              "knownTokens": 0,
+              "coveredAttempts": 0,
+              "dispatchedAttempts": 60,
+              "total": null
+            },
+            "output": {
+              "knownTokens": 669,
+              "coveredAttempts": 60,
+              "dispatchedAttempts": 60,
+              "total": 669
+            },
+            "reasoning": {
+              "knownTokens": 0,
+              "coveredAttempts": 60,
+              "dispatchedAttempts": 60,
+              "total": 0
+            },
+            "visible": {
+              "knownTokens": 669,
+              "coveredAttempts": 60,
+              "dispatchedAttempts": 60,
+              "total": 669
+            },
+            "http": {
+              "samples": 60,
+              "p50": 86.3938,
+              "p95": 128.7729,
+              "p99": null
+            },
+            "queue": {
+              "samples": 60,
+              "p50": 15.8641,
+              "p95": 2018.6129,
+              "p99": null
+            },
+            "modelWait": {
+              "samples": 60,
+              "p50": 0,
+              "p95": 92.464,
+              "p99": null
+            },
+            "permitWait": {
+              "samples": 60,
+              "p50": 0,
+              "p95": 1695.2484999999997,
+              "p99": null
+            },
+            "logical": {
+              "samples": 60,
+              "p50": 111.7729,
+              "p95": 150.2943,
+              "p99": null
+            },
+            "reaction": {
+              "samples": 60,
+              "p50": 156.364,
+              "p95": 2144.079,
+              "p99": null
+            },
+            "attemptOutcomes": {
+              "validated": 60
+            },
+            "decisionOutcomes": {
+              "accepted": 60
+            },
+            "workload": {
+              "routine": 60,
+              "retrieved evidence": 16
+            },
+            "finishReasons": {
+              "stop": 60
+            },
+            "budgets": [
+              {
+                "stage": "action",
+                "visibleAllowance": 32,
+                "reasoningAllowance": 0,
+                "combinedLimit": 32,
+                "context": 2048,
+                "contextObserved": true,
+                "contextLimited": false,
+                "thinkingRequested": false
+              }
+            ]
+          },
+          {
+            "profile": "sun-default",
+            "httpAttempts": 9,
+            "retryHttpAttempts": 0,
+            "validHttp": 8,
+            "preDispatchFailures": 0,
+            "decisionsReceived": 11,
+            "logicalValid": 4,
+            "accepted": 4,
+            "acceptedNonWait": 4,
+            "stale": 7,
+            "cancelled": 7,
+            "drainedAfterWindow": 0,
+            "input": {
+              "knownTokens": 1840,
+              "coveredAttempts": 8,
+              "dispatchedAttempts": 9,
+              "total": null
+            },
+            "cached": {
+              "knownTokens": 0,
+              "coveredAttempts": 0,
+              "dispatchedAttempts": 9,
+              "total": null
+            },
+            "output": {
+              "knownTokens": 249,
+              "coveredAttempts": 8,
+              "dispatchedAttempts": 9,
+              "total": null
+            },
+            "reasoning": {
+              "knownTokens": 0,
+              "coveredAttempts": 8,
+              "dispatchedAttempts": 9,
+              "total": null
+            },
+            "visible": {
+              "knownTokens": 249,
+              "coveredAttempts": 8,
+              "dispatchedAttempts": 9,
+              "total": null
+            },
+            "http": {
+              "samples": 8,
+              "p50": 614.5551,
+              "p95": 967.5411,
+              "p99": null
+            },
+            "queue": {
+              "samples": 11,
+              "p50": 1321.9293,
+              "p95": 3843.6316,
+              "p99": null
+            },
+            "modelWait": {
+              "samples": 11,
+              "p50": 612.2795,
+              "p95": 3843.475900000002,
+              "p99": null
+            },
+            "permitWait": {
+              "samples": 11,
+              "p50": 480.9069000000001,
+              "p95": 712.6812,
+              "p99": null
+            },
+            "logical": {
+              "samples": 5,
+              "p50": 1215.8649,
+              "p95": 1637.8329,
+              "p99": null
+            },
+            "reaction": {
+              "samples": 11,
+              "p50": 1754.0008,
+              "p95": 3874.5729,
+              "p99": null
+            },
+            "attemptOutcomes": {
+              "validated": 8,
+              "Cancelled": 1
+            },
+            "decisionOutcomes": {
+              "accepted": 4,
+              "Cancelled": 7
+            },
+            "workload": {
+              "routine": 8,
+              "conversation": 3,
+              "emotional context": 1
+            },
+            "finishReasons": {
+              "stop": 8,
+              "unknown": 1
+            },
+            "budgets": [
+              {
+                "stage": "action",
+                "visibleAllowance": 32,
+                "reasoningAllowance": 0,
+                "combinedLimit": 32,
+                "context": 2048,
+                "contextObserved": true,
+                "contextLimited": false,
+                "thinkingRequested": false
+              },
+              {
+                "stage": "speech",
+                "visibleAllowance": 120,
+                "reasoningAllowance": 0,
+                "combinedLimit": 120,
+                "context": 2048,
+                "contextObserved": true,
+                "contextLimited": false,
+                "thinkingRequested": false
+              }
+            ]
+          }
+        ],
+        "measurement": [
+          {
+            "profile": "overall",
+            "httpAttempts": 238,
+            "retryHttpAttempts": 1,
+            "validHttp": 235,
+            "preDispatchFailures": 0,
+            "decisionsReceived": 206,
+            "logicalValid": 205,
+            "accepted": 169,
+            "acceptedNonWait": 71,
+            "stale": 2,
+            "cancelled": 1,
+            "drainedAfterWindow": 0,
+            "input": {
+              "knownTokens": 46970,
+              "coveredAttempts": 237,
+              "dispatchedAttempts": 238,
+              "total": null
+            },
+            "cached": {
+              "knownTokens": 0,
+              "coveredAttempts": 0,
+              "dispatchedAttempts": 238,
+              "total": null
+            },
+            "output": {
+              "knownTokens": 4494,
+              "coveredAttempts": 237,
+              "dispatchedAttempts": 238,
+              "total": null
+            },
+            "reasoning": {
+              "knownTokens": 0,
+              "coveredAttempts": 237,
+              "dispatchedAttempts": 238,
+              "total": null
+            },
+            "visible": {
+              "knownTokens": 4494,
+              "coveredAttempts": 237,
+              "dispatchedAttempts": 238,
+              "total": null
+            },
+            "http": {
+              "samples": 237,
+              "p50": 137.194,
+              "p95": 940.4027,
+              "p99": null
+            },
+            "queue": {
+              "samples": 206,
+              "p50": 26.5676,
+              "p95": 31667.1892,
+              "p99": null
+            },
+            "modelWait": {
+              "samples": 206,
+              "p50": 0,
+              "p95": 30816.756600000044,
+              "p99": null
+            },
+            "permitWait": {
+              "samples": 206,
+              "p50": 0,
+              "p95": 1992.8913,
+              "p99": null
+            },
+            "logical": {
+              "samples": 206,
+              "p50": 134.2125,
+              "p95": 1206.3103,
+              "p99": null
+            },
+            "reaction": {
+              "samples": 206,
+              "p50": 334.9131,
+              "p95": 32846.838,
+              "p99": null
+            },
+            "attemptOutcomes": {
+              "validated": 235,
+              "InvalidSpeech": 2,
+              "Cancelled": 1
+            },
+            "decisionOutcomes": {
+              "accepted": 169,
+              "engine-rejected": 35,
+              "Cancelled": 1,
+              "stale_actor_revision": 1
+            },
+            "workload": {
+              "routine": 192,
+              "retrieved evidence": 86,
+              "conversation": 14,
+              "emotional context": 2
+            },
+            "finishReasons": {
+              "stop": 237,
+              "unknown": 1
+            },
+            "budgets": [
+              {
+                "stage": "action",
+                "visibleAllowance": 32,
+                "reasoningAllowance": 0,
+                "combinedLimit": 32,
+                "context": 2048,
+                "contextObserved": true,
+                "contextLimited": false,
+                "thinkingRequested": false
+              },
+              {
+                "stage": "conversation_summary",
+                "visibleAllowance": 120,
+                "reasoningAllowance": 0,
+                "combinedLimit": 120,
+                "context": 2048,
+                "contextObserved": true,
+                "contextLimited": false,
+                "thinkingRequested": false
+              },
+              {
+                "stage": "speech",
+                "visibleAllowance": 120,
+                "reasoningAllowance": 0,
+                "combinedLimit": 120,
+                "context": 2048,
+                "contextObserved": true,
+                "contextLimited": false,
+                "thinkingRequested": false
+              }
+            ]
+          },
+          {
+            "profile": "ground-default",
+            "httpAttempts": 148,
+            "retryHttpAttempts": 0,
+            "validHttp": 148,
+            "preDispatchFailures": 0,
+            "decisionsReceived": 148,
+            "logicalValid": 148,
+            "accepted": 140,
+            "acceptedNonWait": 42,
+            "stale": 0,
+            "cancelled": 0,
+            "drainedAfterWindow": 0,
+            "input": {
+              "knownTokens": 24943,
+              "coveredAttempts": 148,
+              "dispatchedAttempts": 148,
+              "total": 24943
+            },
+            "cached": {
+              "knownTokens": 0,
+              "coveredAttempts": 0,
+              "dispatchedAttempts": 148,
+              "total": null
+            },
+            "output": {
+              "knownTokens": 1833,
+              "coveredAttempts": 148,
+              "dispatchedAttempts": 148,
+              "total": 1833
+            },
+            "reasoning": {
+              "knownTokens": 0,
+              "coveredAttempts": 148,
+              "dispatchedAttempts": 148,
+              "total": 0
+            },
+            "visible": {
+              "knownTokens": 1833,
+              "coveredAttempts": 148,
+              "dispatchedAttempts": 148,
+              "total": 1833
+            },
+            "http": {
+              "samples": 148,
+              "p50": 88.155,
+              "p95": 286.5232,
+              "p99": null
+            },
+            "queue": {
+              "samples": 148,
+              "p50": 15.8466,
+              "p95": 2688.5653,
+              "p99": null
+            },
+            "modelWait": {
+              "samples": 148,
+              "p50": 0,
+              "p95": 93.163,
+              "p99": null
+            },
+            "permitWait": {
+              "samples": 148,
+              "p50": 0,
+              "p95": 2434.0107,
+              "p99": null
+            },
+            "logical": {
+              "samples": 148,
+              "p50": 110.9114,
+              "p95": 319.6323,
+              "p99": null
+            },
+            "reaction": {
+              "samples": 148,
+              "p50": 157.6675,
+              "p95": 2822.7219,
+              "p99": null
+            },
+            "attemptOutcomes": {
+              "validated": 148
+            },
+            "decisionOutcomes": {
+              "accepted": 140,
+              "engine-rejected": 8
+            },
+            "workload": {
+              "routine": 144,
+              "retrieved evidence": 61,
+              "conversation": 4
+            },
+            "finishReasons": {
+              "stop": 148
+            },
+            "budgets": [
+              {
+                "stage": "action",
+                "visibleAllowance": 32,
+                "reasoningAllowance": 0,
+                "combinedLimit": 32,
+                "context": 2048,
+                "contextObserved": true,
+                "contextLimited": false,
+                "thinkingRequested": false
+              },
+              {
+                "stage": "speech",
+                "visibleAllowance": 120,
+                "reasoningAllowance": 0,
+                "combinedLimit": 120,
+                "context": 2048,
+                "contextObserved": true,
+                "contextLimited": false,
+                "thinkingRequested": false
+              }
+            ]
+          },
+          {
+            "profile": "sun-default",
+            "httpAttempts": 90,
+            "retryHttpAttempts": 1,
+            "validHttp": 87,
+            "preDispatchFailures": 0,
+            "decisionsReceived": 58,
+            "logicalValid": 57,
+            "accepted": 29,
+            "acceptedNonWait": 29,
+            "stale": 2,
+            "cancelled": 1,
+            "drainedAfterWindow": 0,
+            "input": {
+              "knownTokens": 22027,
+              "coveredAttempts": 89,
+              "dispatchedAttempts": 90,
+              "total": null
+            },
+            "cached": {
+              "knownTokens": 0,
+              "coveredAttempts": 0,
+              "dispatchedAttempts": 90,
+              "total": null
+            },
+            "output": {
+              "knownTokens": 2661,
+              "coveredAttempts": 89,
+              "dispatchedAttempts": 90,
+              "total": null
+            },
+            "reasoning": {
+              "knownTokens": 0,
+              "coveredAttempts": 89,
+              "dispatchedAttempts": 90,
+              "total": null
+            },
+            "visible": {
+              "knownTokens": 2661,
+              "coveredAttempts": 89,
+              "dispatchedAttempts": 90,
+              "total": null
+            },
+            "http": {
+              "samples": 89,
+              "p50": 410.7762,
+              "p95": 1067.299,
+              "p99": null
+            },
+            "queue": {
+              "samples": 58,
+              "p50": 23716.9938,
+              "p95": 33937.9325,
+              "p99": null
+            },
+            "modelWait": {
+              "samples": 58,
+              "p50": 23528.477799999997,
+              "p95": 32993.60400000006,
+              "p99": null
+            },
+            "permitWait": {
+              "samples": 58,
+              "p50": 140.885,
+              "p95": 712.6812,
+              "p99": null
+            },
+            "logical": {
+              "samples": 58,
+              "p50": 969.5408,
+              "p95": 1528.5824,
+              "p99": null
+            },
+            "reaction": {
+              "samples": 58,
+              "p50": 24496.779,
+              "p95": 34342.6517,
+              "p99": null
+            },
+            "attemptOutcomes": {
+              "validated": 87,
+              "InvalidSpeech": 2,
+              "Cancelled": 1
+            },
+            "decisionOutcomes": {
+              "accepted": 29,
+              "engine-rejected": 27,
+              "Cancelled": 1,
+              "stale_actor_revision": 1
+            },
+            "workload": {
+              "routine": 48,
+              "conversation": 10,
+              "emotional context": 2,
+              "retrieved evidence": 25
+            },
+            "finishReasons": {
+              "stop": 89,
+              "unknown": 1
+            },
+            "budgets": [
+              {
+                "stage": "action",
+                "visibleAllowance": 32,
+                "reasoningAllowance": 0,
+                "combinedLimit": 32,
+                "context": 2048,
+                "contextObserved": true,
+                "contextLimited": false,
+                "thinkingRequested": false
+              },
+              {
+                "stage": "conversation_summary",
+                "visibleAllowance": 120,
+                "reasoningAllowance": 0,
+                "combinedLimit": 120,
+                "context": 2048,
+                "contextObserved": true,
+                "contextLimited": false,
+                "thinkingRequested": false
+              },
+              {
+                "stage": "speech",
+                "visibleAllowance": 120,
+                "reasoningAllowance": 0,
+                "combinedLimit": 120,
+                "context": 2048,
+                "contextObserved": true,
+                "contextLimited": false,
+                "thinkingRequested": false
+              }
+            ]
+          }
+        ],
+        "drain": [
+          {
+            "profile": "overall",
+            "httpAttempts": 4,
+            "retryHttpAttempts": 1,
+            "validHttp": 0,
+            "preDispatchFailures": 0,
+            "decisionsReceived": 12,
+            "logicalValid": 0,
+            "accepted": 0,
+            "acceptedNonWait": 0,
+            "stale": 0,
+            "cancelled": 12,
+            "drainedAfterWindow": 0,
+            "input": {
+              "knownTokens": 0,
+              "coveredAttempts": 0,
+              "dispatchedAttempts": 4,
+              "total": null
+            },
+            "cached": {
+              "knownTokens": 0,
+              "coveredAttempts": 0,
+              "dispatchedAttempts": 4,
+              "total": null
+            },
+            "output": {
+              "knownTokens": 0,
+              "coveredAttempts": 0,
+              "dispatchedAttempts": 4,
+              "total": null
+            },
+            "reasoning": {
+              "knownTokens": 0,
+              "coveredAttempts": 0,
+              "dispatchedAttempts": 4,
+              "total": null
+            },
+            "visible": {
+              "knownTokens": 0,
+              "coveredAttempts": 0,
+              "dispatchedAttempts": 4,
+              "total": null
+            },
+            "http": {
+              "samples": 0,
+              "p50": null,
+              "p95": null,
+              "p99": null
+            },
+            "queue": {
+              "samples": 12,
+              "p50": 419.6179,
+              "p95": 1105.1051,
+              "p99": null
+            },
+            "modelWait": {
+              "samples": 12,
+              "p50": 15.8689,
+              "p95": 704.7407000000003,
+              "p99": null
+            },
+            "permitWait": {
+              "samples": 12,
+              "p50": 202.7526,
+              "p95": 980.1497999999999,
+              "p99": null
+            },
+            "logical": {
+              "samples": 4,
+              "p50": 95.9419,
+              "p95": 890.0718,
+              "p99": null
+            },
+            "reaction": {
+              "samples": 12,
+              "p50": 776.4498,
+              "p95": 1464.8633,
+              "p99": null
+            },
+            "attemptOutcomes": {
+              "Cancelled": 4
+            },
+            "decisionOutcomes": {
+              "Cancelled": 12
+            },
+            "workload": {
+              "routine": 11,
+              "conversation": 1,
+              "retrieved evidence": 6
+            },
+            "finishReasons": {
+              "unknown": 4
+            },
+            "budgets": [
+              {
+                "stage": "action",
+                "visibleAllowance": 32,
+                "reasoningAllowance": 0,
+                "combinedLimit": 32,
+                "context": 2048,
+                "contextObserved": true,
+                "contextLimited": false,
+                "thinkingRequested": false
+              },
+              {
+                "stage": "speech",
+                "visibleAllowance": 120,
+                "reasoningAllowance": 0,
+                "combinedLimit": 120,
+                "context": 2048,
+                "contextObserved": true,
+                "contextLimited": false,
+                "thinkingRequested": false
+              }
+            ]
+          },
+          {
+            "profile": "ground-default",
+            "httpAttempts": 2,
+            "retryHttpAttempts": 0,
+            "validHttp": 0,
+            "preDispatchFailures": 0,
+            "decisionsReceived": 5,
+            "logicalValid": 0,
+            "accepted": 0,
+            "acceptedNonWait": 0,
+            "stale": 0,
+            "cancelled": 5,
+            "drainedAfterWindow": 0,
+            "input": {
+              "knownTokens": 0,
+              "coveredAttempts": 0,
+              "dispatchedAttempts": 2,
+              "total": null
+            },
+            "cached": {
+              "knownTokens": 0,
+              "coveredAttempts": 0,
+              "dispatchedAttempts": 2,
+              "total": null
+            },
+            "output": {
+              "knownTokens": 0,
+              "coveredAttempts": 0,
+              "dispatchedAttempts": 2,
+              "total": null
+            },
+            "reasoning": {
+              "knownTokens": 0,
+              "coveredAttempts": 0,
+              "dispatchedAttempts": 2,
+              "total": null
+            },
+            "visible": {
+              "knownTokens": 0,
+              "coveredAttempts": 0,
+              "dispatchedAttempts": 2,
+              "total": null
+            },
+            "http": {
+              "samples": 0,
+              "p50": null,
+              "p95": null,
+              "p99": null
+            },
+            "queue": {
+              "samples": 5,
+              "p50": 1059.1959,
+              "p95": 1105.1051,
+              "p99": null
+            },
+            "modelWait": {
+              "samples": 5,
+              "p50": 15.8689,
+              "p95": 15.8689,
+              "p99": null
+            },
+            "permitWait": {
+              "samples": 5,
+              "p50": 918.6922999999999,
+              "p95": 980.1497999999999,
+              "p99": null
+            },
+            "logical": {
+              "samples": 2,
+              "p50": 49.3278,
+              "p95": 95.9419,
+              "p99": null
+            },
+            "reaction": {
+              "samples": 5,
+              "p50": 1059.2893,
+              "p95": 1213.9471,
+              "p99": null
+            },
+            "attemptOutcomes": {
+              "Cancelled": 2
+            },
+            "decisionOutcomes": {
+              "Cancelled": 5
+            },
+            "workload": {
+              "routine": 5,
+              "retrieved evidence": 2
+            },
+            "finishReasons": {
+              "unknown": 2
+            },
+            "budgets": [
+              {
+                "stage": "action",
+                "visibleAllowance": 32,
+                "reasoningAllowance": 0,
+                "combinedLimit": 32,
+                "context": 2048,
+                "contextObserved": true,
+                "contextLimited": false,
+                "thinkingRequested": false
+              }
+            ]
+          },
+          {
+            "profile": "sun-default",
+            "httpAttempts": 2,
+            "retryHttpAttempts": 1,
+            "validHttp": 0,
+            "preDispatchFailures": 0,
+            "decisionsReceived": 7,
+            "logicalValid": 0,
+            "accepted": 0,
+            "acceptedNonWait": 0,
+            "stale": 0,
+            "cancelled": 7,
+            "drainedAfterWindow": 0,
+            "input": {
+              "knownTokens": 0,
+              "coveredAttempts": 0,
+              "dispatchedAttempts": 2,
+              "total": null
+            },
+            "cached": {
+              "knownTokens": 0,
+              "coveredAttempts": 0,
+              "dispatchedAttempts": 2,
+              "total": null
+            },
+            "output": {
+              "knownTokens": 0,
+              "coveredAttempts": 0,
+              "dispatchedAttempts": 2,
+              "total": null
+            },
+            "reasoning": {
+              "knownTokens": 0,
+              "coveredAttempts": 0,
+              "dispatchedAttempts": 2,
+              "total": null
+            },
+            "visible": {
+              "knownTokens": 0,
+              "coveredAttempts": 0,
+              "dispatchedAttempts": 2,
+              "total": null
+            },
+            "http": {
+              "samples": 0,
+              "p50": null,
+              "p95": null,
+              "p99": null
+            },
+            "queue": {
+              "samples": 7,
+              "p50": 216.776,
+              "p95": 964.8954,
+              "p99": null
+            },
+            "modelWait": {
+              "samples": 7,
+              "p50": 78.611,
+              "p95": 704.7407000000003,
+              "p99": null
+            },
+            "permitWait": {
+              "samples": 7,
+              "p50": 124.4392,
+              "p95": 202.7526,
+              "p99": null
+            },
+            "logical": {
+              "samples": 2,
+              "p50": 487.2609,
+              "p95": 890.0718,
+              "p99": null
+            },
+            "reaction": {
+              "samples": 7,
+              "p50": 358.6613,
+              "p95": 1464.8633,
+              "p99": null
+            },
+            "attemptOutcomes": {
+              "Cancelled": 2
+            },
+            "decisionOutcomes": {
+              "Cancelled": 7
+            },
+            "workload": {
+              "conversation": 1,
+              "retrieved evidence": 4,
+              "routine": 6
+            },
+            "finishReasons": {
+              "unknown": 2
+            },
+            "budgets": [
+              {
+                "stage": "speech",
+                "visibleAllowance": 120,
+                "reasoningAllowance": 0,
+                "combinedLimit": 120,
+                "context": 2048,
+                "contextObserved": true,
+                "contextLimited": false,
+                "thinkingRequested": false
+              }
+            ]
+          }
+        ]
+      },
+      "tokenInterpretation": "Known subtotals and covered/dispatched attempts; missing = dispatched minus covered. Attempts attributed by completion phase, not start; drain results never applied. Percentiles null when sample cap exceeded.",
+      "gpuStatus": "see timestamped gpu/gpu_status rows; absent is unknown",
+      "windows": [
+        {
+          "cycle": 2,
+          "phase": "warmup",
+          "wallSeconds": 15.023322,
+          "simulatedSeconds": 14.95000022277236,
+          "timeDilation": 0.9951194697665643,
+          "steps": 299,
+          "discardedWallSeconds": 0,
+          "remainingAccumulatorSeconds": 0.038850799999999394,
+          "pendingAtBoundary": 16
+        },
+        {
+          "cycle": 2,
+          "phase": "measurement",
+          "wallSeconds": 60.0139894,
+          "simulatedSeconds": 59.950000893324614,
+          "timeDilation": 0.9989337734865633,
+          "steps": 1199,
+          "discardedWallSeconds": 0,
+          "remainingAccumulatorSeconds": 0.028623999999993058,
+          "pendingAtBoundary": 12
+        }
+      ],
+      "minLiving": 40,
+      "finalLiving": 40,
+      "sampledFoodBalanceMaxAbsDrift": 8.122995495796204e-06,
+      "sampleMemoryRanges": {
+        "managedBytes": {
+          "min": 10275080,
+          "max": 23255280
+        },
+        "workingSetBytes": {
+          "min": 104890368,
+          "max": 118648832
+        },
+        "privateBytes": {
+          "min": 44453888,
+          "max": 57237504
+        }
+      },
+      "boundaryMemory": [
+        {
+          "cycle": 2,
+          "stage": "before_prepare",
+          "memory": {
+            "managedBytes": 16068024,
+            "heapBytesAtLastGc": 11204080,
+            "fragmentedBytesAtLastGc": 3587952,
+            "allocatedBytes": 261598400,
+            "gen0": 21,
+            "gen1": 2,
+            "gen2": 2,
+            "workingSetBytes": 107204608,
+            "privateBytes": 47931392
+          }
+        },
+        {
+          "cycle": 2,
+          "stage": "after_drain_release",
+          "memory": {
+            "managedBytes": 15690408,
+            "heapBytesAtLastGc": 12202336,
+            "fragmentedBytesAtLastGc": 1885048,
+            "allocatedBytes": 435844448,
+            "gen0": 35,
+            "gen1": 3,
+            "gen2": 2,
+            "workingSetBytes": 112553984,
+            "privateBytes": 51105792
+          },
+          "note": "Provider/world references may still be alive; no forced GC."
+        }
+      ],
+      "gpuDeviceWide": {
+        "samples": 15,
+        "peakUsedMiB": 4264,
+        "peakUtilizationPercent": 46,
+        "scope": "Headless inference plus unrelated resident apps; no rendering, not game graphics allocation."
+      },
+      "cleanup": {
+        "ownedCount": 2,
+        "releasedCount": 2,
+        "failure": null,
+        "managedInventoryParity": true,
+        "pending": false,
+        "externalOwnershipUnverified": false,
+        "recoveryWarnings": []
+      }
+    }
+  ],
+  "footer": {
+    "completedCycles": 2,
+    "success": true,
+    "canceled": false,
+    "error": null,
+    "cleanup": "released",
+    "complete": true
+  },
+  "interpretation": "Two short real moving-world windows, not a 30-120 minute soak, graphics acceptance, semantic pass, safe capacity recommendation or leak proof. Logical results, HTTP attempts, cancellations, engine rejection and stale application are distinct. Total token counts are unavailable for attempts missing usage. Cached input remains unavailable. No forced GC; retained state may remain alive."
+}

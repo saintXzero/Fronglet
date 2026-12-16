@@ -1,0 +1,49 @@
+{
+  "baseline": "c931ee09ebd18fad91894edde5f0ebc57ba1c34d",
+  "tasks": [
+    {
+      "recipient": "Coda",
+      "paths": [
+        "src/Simulation/HallKnowledge.cs",
+        "src/Simulation/Settlements.cs",
+        "src/Simulation/Simulation.cs",
+        "src/Simulation/Awareness.cs",
+        "src/Simulation/WorldSave.cs",
+        "src/Simulation/FoodAccountingDiagnostics.cs",
+        "tests/HallAcceptanceChecks.cs",
+        "tests/HallOpportunityTraceChecks.cs",
+        "tests/HallKnowledgeChecks.cs",
+        "tests/StateHallEvaluation.cs",
+        "tools/hall-acceptance/**",
+        "reports/coda-known-hall/**"
+      ]
+    },
+    {
+      "recipient": "Coda2",
+      "paths": [
+        "src/Inference/TaskCardSpeechCandidate.cs",
+        "src/Inference/TypedSpeechRouting.cs",
+        "tools/typed-dialogue-eval/**",
+        "tests/TaskCardSpeechChecks.cs",
+        "tests/TypedSpeechRoutingChecks.cs",
+        "reports/coda2-answer-framing/**"
+      ]
+    },
+    {
+      "recipient": "Coda3",
+      "paths": [
+        "src/World/Hd2dWorld*.cs",
+        "src/World/WorldPreviewChecks.cs",
+        "src/World/PixelWorld.cs",
+        "src/World/FrongletApp.cs",
+        "Fronglet.csproj",
+        "tools/Run-Hd2dWorldPreview.ps1",
+        "Launch HD2D Preview.cmd",
+        "tools/hd2d-world-proof/**",
+        "reports/coda3-live-world-preview/**",
+        "src/PropWorld/LiveWoodland.cs"
+      ]
+    }
+  ],
+  "shared_registration_and_current_docs": "Sam-owned. No other shared project/version/config writes."
+}

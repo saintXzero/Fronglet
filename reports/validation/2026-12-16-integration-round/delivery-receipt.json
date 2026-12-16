@@ -1,0 +1,47 @@
+{
+  "baseline": "c931ee09ebd18fad91894edde5f0ebc57ba1c34d",
+  "tree": "7cab78b0da74c0fb9c478cae647ddcfaf61c2baa",
+  "packages": [
+    {
+      "recipient": "Coda",
+      "file": "Fronglet-Sam-to-Coda-known-hall-access-2026-12-16.zip",
+      "bytes": 8056480,
+      "sha256": "8bc4787ba93463a19919177dda964f7b7a988b16d29f6e13027a351122294fb4",
+      "payload_files": 628,
+      "source_files": 341,
+      "omitted_historical_report_blobs": 2325,
+      "crc_all_payload_hashes_exact_git_bootstrap_commit_patch_verified": true,
+      "actual40ActorEvidenceAdded": true,
+      "all_original_source_and_git_seed_bytes_unchanged": true
+    },
+    {
+      "recipient": "Coda2",
+      "file": "Fronglet-Sam-to-Coda2-answer-framing-2026-12-16.zip",
+      "bytes": 7790204,
+      "sha256": "94f3d1d052f226fc255a08829925e6074fbd40c09f7bd877e9c45f97f16ef770",
+      "payload_files": 627,
+      "source_files": 341,
+      "omitted_historical_report_blobs": 2325,
+      "crc_all_payload_hashes_exact_git_bootstrap_commit_patch_verified": true,
+      "actual40ActorEvidenceAdded": true,
+      "all_original_source_and_git_seed_bytes_unchanged": true
+    },
+    {
+      "recipient": "Coda3",
+      "file": "Fronglet-Sam-to-Coda3-live-world-preview-2026-12-16.zip",
+      "bytes": 8077745,
+      "sha256": "d985fbd6292d516ad044cf815520d455bdcc763014effd11a19fb36a178dabef",
+      "payload_files": 635,
+      "source_files": 341,
+      "omitted_historical_report_blobs": 2325,
+      "crc_all_payload_hashes_exact_git_bootstrap_commit_patch_verified": true,
+      "added_historical_reference_images": 2,
+      "all_original_source_and_git_seed_bytes_unchanged": true,
+      "actual40ActorEvidenceAdded": true
+    }
+  ],
+  "disjoint_write_ownership": true,
+  "owner_config_files_preserved": 7,
+  "remote_writes": false,
+  "candidate_code_or_native_run": "Not implemented by package preparation; source/evidence/Git checks only."
+}
