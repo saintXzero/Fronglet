@@ -1,0 +1,79 @@
+{
+  "scope": "Analytical camera registration, not a native renderer or visual/performance result.",
+  "logicalToMetres": 0.01,
+  "projection": {
+    "x": [
+      0.85,
+      -0.85,
+      650
+    ],
+    "y": [
+      0.42,
+      0.42,
+      10
+    ]
+  },
+  "yawDegrees": 45,
+  "pitchRadians": 0.5168196340887,
+  "pitchDegrees": 29.611583802778043,
+  "baseScreenPixelsPerMetre": 120.20815280171308,
+  "riseDivisor": 1.045083728703112,
+  "groundGolden": [
+    {
+      "logical": [
+        0,
+        0
+      ],
+      "screen": [
+        650.0,
+        10.0
+      ]
+    },
+    {
+      "logical": [
+        20,
+        0
+      ],
+      "screen": [
+        667.0,
+        18.4
+      ]
+    },
+    {
+      "logical": [
+        0,
+        20
+      ],
+      "screen": [
+        633.0,
+        18.4
+      ]
+    },
+    {
+      "logical": [
+        20,
+        20
+      ],
+      "screen": [
+        650.0,
+        26.8
+      ]
+    },
+    {
+      "logical": [
+        760,
+        490
+      ],
+      "screen": [
+        879.5,
+        535.0
+      ]
+    }
+  ],
+  "notes": [
+    "Compute camera ground centre through actual canvas inverse and PixelWorld.ToGround.",
+    "Orthographic height equals screen height divided by uniform canvas zoom times baseScreenPixelsPerMetre; internal integer downscale cancels in that ratio.",
+    "Physical Y rise uses Registry.H; camera-facing billboard pixel size uses camera plane scale and shared legacy screen rect.",
+    "Do not hardcode a new sprite size or change physics to make geometry align."
+  ]
+}

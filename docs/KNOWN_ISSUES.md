@@ -1,5 +1,9 @@
 # Known issues and remaining work
 
+## Actual world integration and live findings — 2026-12-16
+
+The generated assets and neutral bridge are ready, but the live world still uses the original renderer and has no production visual-manifest save wiring. [Current measured evidence and next three implementation units](../reports/2026-12-16-live-and-world-integration.md). Exact current models pass transport/cleanup but still misattribute/fabricate/deny in controlled dialogue; typed remains default-off. A real ordinary hall contribution deposited two portions, but both noncontributors had no meal offer and observed `not_visible` gates. Do not call these actors unwilling. The owner freed the GPU; small real tests ran, with no 40-real-model/long-soak capacity claim. Coda 3's next real-world preview uses temporary sprite billboards; actual 3D Frongs, rooms/roof/window rays and default promotion remain later gates.
+
 ## Four Coda returns technically accepted — 2026-12-15
 
 [Current source/test acceptance](../reports/2026-12-15-four-coda-returns-acceptance.md) supersedes the earlier waiting-for-returns status. Seeded hall trials, exact canonical/typed dialogue comparison, an isolated neutral world/prop bridge with optional frozen manifests, and moving-world endurance tooling now exist and pass local checks. The playable renderer and SQLite schema do not yet consume the bridge. Typed routing remains evaluation-only/default-off. Ordinary live hall use, semantic quality/total cost and sustained model memory/capacity remain unaccepted. During this round the owner requested no further actor/capacity tests while the GPU is in use; one-on-one checks are permitted. No GPU model was called or loaded by this acceptance.

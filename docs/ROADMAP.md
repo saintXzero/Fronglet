@@ -1,12 +1,14 @@
 # Roadmap
 
-## Current status — 2026-12-15
+## Current status — 2026-12-16
 
 Use the [v0.03.6 backlog and prop-research audit](../reports/2026-12-14-backlog-and-prop-research-audit.md) for current implementation and acceptance status. Natural dialogue, voluntary shared-hall use, sustainable autonomous town progression, live prop integration and sustained capacity remain open. The independent tree/stone/bush generator and isolated reviewed 3D lighting lab now exist; the game still uses its existing 2D renderer. Egg care/growth, finite hall/house construction and current-setup capacity tools also exist. Older milestone statements below are historical. Direct llama.cpp remains reserved for v0.04.
 
 Current sequence: all three implementation returns have [technical acceptance and source integration](../reports/2026-12-14-returns-acceptance.md). Passive hall diagnostics now include [actual queue skip/admission observations](../reports/2026-12-15-hall-queue-observation.md); the next hall behavior decision awaits a live trace with current exact profiles and sufficient GPU headroom. Typed speech remains internal evaluation-only/default-off, and all-current generated props remain gallery-only. The bounded static P0/mushroom appearance gates are closed; live-world/actor integration, semantic/hall adoption and town/shared-GPU gates remain open. The [future roof/wall visibility feature](BUILDING_VISIBILITY_PLAN.md) requires its own complete-shell variant and camera controller.
 
 The [four Coda returns are technically accepted and integrated](../reports/2026-12-15-four-coda-returns-acceptance.md): hall trial matrix, canonical/typed dialogue evaluator, isolated neutral world/prop bridge and moving-world endurance tooling. Live semantic/hall/long-run capacity and playable prop/HD2D integration remain separate gates. The owner currently requests skipping actor/capacity tests while using the GPU; bounded one-on-one testing is permitted.
+
+Latest [real-model evidence and first live-world renderer assignment](../reports/2026-12-16-live-and-world-integration.md): transport/cleanup works, semantics and noncontributor hall access remain open. Three disjoint coder follow-ups now target those behaviors and an opt-in actual-world 3D woodland preview. The current playable world still uses PixelArt; assets plus neutral bridge are complete, render adapter and production visual persistence remain pending. The owner has freed the GPU for testing.
 
 ## Historical milestone list
 

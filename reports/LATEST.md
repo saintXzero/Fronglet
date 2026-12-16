@@ -1,3 +1,9 @@
+# Live tests measured; first actual world-view adapter assigned
+
+2026-12-16. [Real results, exact integration status and three bounded coder follow-ups](2026-12-16-live-and-world-integration.md). Current exact models completed 136 speech + 161 hall requests, no transport/retry errors; owned instances released and borrowed inventory preserved. Typed still fails semantic probes and has no proven total-cost gain. Ordinary hall trial deposited two finite portions but no noncontributor received a meal offer; visibility was the observed blocker. Assets/neutral bridge are ready; playable view is still original. Coda 1 gets known-hall access, Coda 2 answer framing, Coda 3 the first opt-in live 3D woodland/billboard preview with analytical camera registration. No source behavior/default/renderer/save/profile/version change in this step; wait for separate owner-relayed implementation returns.
+
+---
+
 # Four Coda returns technically accepted and integrated
 
 2026-12-15. All four source returns replay exactly and pass local compilation/runtime gates; 15 contributor commits and all 40 file blobs are preserved. [Acceptance, source, detailed checks and limits](2026-12-15-four-coda-returns-acceptance.md). Hall matrix 111 checks, dialogue evaluator 123 + nine Python checks, neutral prop bridge 559, endurance self-tests 35; all 1,100 core checks/full Godot regression and 6,396/298 prop controls pass. Canonical rebuild has zero warnings/errors; 58 game Compile inputs. Short synthetic loopback/accounting and actual cancellation pass, with no GPU model calls. Owner asked to skip further actor tests while using GPU; one-on-one checks permitted. Live quality/hall/long capacity remain pending; typed candidate default-off, prop bridge isolated. Owner config/v0.03.6/Bionic/2D retained; no remote/release.

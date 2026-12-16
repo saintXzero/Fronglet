@@ -1,0 +1,25 @@
+{
+  "note": "Controlled sanitized context/trace packets for owner-relayed coding packages only; raw prompts/profiles/frozen inputs remain private outside Git.",
+  "files": [
+    {
+      "name": "000-staged-4317-sanitized.jsonl",
+      "bytes": 3648267,
+      "sha256": "93496d304d21406540287e9b3207ab02b4e95cbc064b6f8545d10254e80bd41c"
+    },
+    {
+      "name": "001-ordinary-4317-sanitized.jsonl",
+      "bytes": 3623771,
+      "sha256": "6323c1f9e3770dbf475396e066af9ae9115ddf580d903a6718681887fb8bd378"
+    },
+    {
+      "name": "dialogue-targeted-sanitized.json",
+      "bytes": 204380,
+      "sha256": "41066d4172085308d0c012095487bbc8b2e9282150920991bca0c8668c414ae4"
+    },
+    {
+      "name": "live-results.json",
+      "bytes": 12962,
+      "sha256": "87af7fc2649e91038b22ba2b3fc1da6c13105fe7d416611f4278ce66f6fb0ab7"
+    }
+  ]
+}

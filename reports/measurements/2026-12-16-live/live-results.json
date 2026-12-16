@@ -1,0 +1,447 @@
+{
+  "dialogue": [
+    {
+      "run": "dialogue-smoke",
+      "sha256": "0a84720d834949ad4f4789fb9f47e67ec96891808dbb490788d0e8dff23b0068",
+      "responses": 40,
+      "applied": 39,
+      "delivered": 39,
+      "pairs": 18,
+      "completePairs": 18,
+      "attempts": 40,
+      "outcomes": {
+        "validated": 40
+      },
+      "profiles": [
+        {
+          "RegistryId": "ground-default",
+          "ApiModelId": "qwen2.5-0.5b-instruct",
+          "ContextLength": 2048,
+          "MaxOutputTokens": 120,
+          "EnableThinking": false,
+          "ReasoningTokenBudget": 2048,
+          "Temperature": 0.7,
+          "TopP": 0.9,
+          "PresencePenalty": 0,
+          "ConcurrencyLimit": 4,
+          "RequestedBackendParallel": null
+        },
+        {
+          "RegistryId": "sun-default",
+          "ApiModelId": "qwen3.5-2b",
+          "ContextLength": 2048,
+          "MaxOutputTokens": 120,
+          "EnableThinking": false,
+          "ReasoningTokenBudget": 2048,
+          "Temperature": 0.7,
+          "TopP": 0.9,
+          "PresencePenalty": 0,
+          "ConcurrencyLimit": 4,
+          "RequestedBackendParallel": null
+        }
+      ],
+      "arms": {
+        "canonical": {
+          "attempts": 20,
+          "input": {
+            "reportedSubtotal": 6110,
+            "observed": 20,
+            "missing": 0
+          },
+          "output": {
+            "reportedSubtotal": 630,
+            "observed": 20,
+            "missing": 0
+          },
+          "reasoning": {
+            "reportedSubtotal": 0,
+            "observed": 20,
+            "missing": 0
+          },
+          "cached": {
+            "reportedSubtotal": null,
+            "observed": 0,
+            "missing": 20
+          },
+          "observedHttpMsSum": 3731.0395
+        },
+        "typed": {
+          "attempts": 20,
+          "input": {
+            "reportedSubtotal": 6174,
+            "observed": 20,
+            "missing": 0
+          },
+          "output": {
+            "reportedSubtotal": 634,
+            "observed": 20,
+            "missing": 0
+          },
+          "reasoning": {
+            "reportedSubtotal": 0,
+            "observed": 20,
+            "missing": 0
+          },
+          "cached": {
+            "reportedSubtotal": null,
+            "observed": 0,
+            "missing": 20
+          },
+          "observedHttpMsSum": 3800.4401000000003
+        }
+      },
+      "borrowedPreserved": true,
+      "complete": true
+    },
+    {
+      "run": "dialogue-matched",
+      "sha256": "6022866b564b1c75d721668f99a6a213dff7f5a7c29518085bd65029844048c5",
+      "responses": 96,
+      "applied": 94,
+      "delivered": 94,
+      "pairs": 36,
+      "completePairs": 36,
+      "attempts": 96,
+      "outcomes": {
+        "validated": 95,
+        "InvalidSpeech": 1
+      },
+      "profiles": [
+        {
+          "RegistryId": "ground-default",
+          "ApiModelId": "qwen2.5-0.5b-instruct",
+          "ContextLength": 2048,
+          "MaxOutputTokens": 120,
+          "EnableThinking": false,
+          "ReasoningTokenBudget": 2048,
+          "Temperature": 0.7,
+          "TopP": 0.9,
+          "PresencePenalty": 0,
+          "ConcurrencyLimit": 4,
+          "RequestedBackendParallel": null
+        },
+        {
+          "RegistryId": "sun-default",
+          "ApiModelId": "qwen3.5-2b",
+          "ContextLength": 2048,
+          "MaxOutputTokens": 120,
+          "EnableThinking": false,
+          "ReasoningTokenBudget": 2048,
+          "Temperature": 0.7,
+          "TopP": 0.9,
+          "PresencePenalty": 0,
+          "ConcurrencyLimit": 4,
+          "RequestedBackendParallel": null
+        }
+      ],
+      "arms": {
+        "canonical": {
+          "attempts": 48,
+          "input": {
+            "reportedSubtotal": 15333,
+            "observed": 48,
+            "missing": 0
+          },
+          "output": {
+            "reportedSubtotal": 1601,
+            "observed": 48,
+            "missing": 0
+          },
+          "reasoning": {
+            "reportedSubtotal": 0,
+            "observed": 48,
+            "missing": 0
+          },
+          "cached": {
+            "reportedSubtotal": null,
+            "observed": 0,
+            "missing": 48
+          },
+          "observedHttpMsSum": 10778.9341
+        },
+        "typed": {
+          "attempts": 48,
+          "input": {
+            "reportedSubtotal": 15424,
+            "observed": 48,
+            "missing": 0
+          },
+          "output": {
+            "reportedSubtotal": 1772,
+            "observed": 48,
+            "missing": 0
+          },
+          "reasoning": {
+            "reportedSubtotal": 0,
+            "observed": 48,
+            "missing": 0
+          },
+          "cached": {
+            "reportedSubtotal": null,
+            "observed": 0,
+            "missing": 48
+          },
+          "observedHttpMsSum": 10945.95
+        }
+      },
+      "borrowedPreserved": true,
+      "complete": true
+    }
+  ],
+  "hall": [
+    {
+      "case": "000-staged-4317",
+      "sha256": "dd61b18026f0e06f2e2e18f1179288ea3cf51a3f65e8e3a9118cf4a256385c47",
+      "traceComplete": true,
+      "wallSeconds": 74.2436605,
+      "simulatedSeconds": 60.00000089406967,
+      "deposited": 0,
+      "mealDebits": 0,
+      "strictNoncontributorBeneficiaries": 0,
+      "voluntaryChainBeneficiaries": 0,
+      "reasonCounts": {
+        "stockSamples": {
+          "no_stock": 3600
+        },
+        "gates": {
+          "hunger_gate": 2,
+          "not_visible": 102,
+          "no_stock_at_gate": 2
+        },
+        "noObservedQueuePasses": 0,
+        "noObservedCapturePasses": 3494,
+        "noObservedSettlementCaptureInStockedWindows": 0,
+        "releasedBeforeObservedArrival": 0,
+        "outstandingTrips": 0,
+        "queue": {
+          "queued:ordinary": 106,
+          "skipped:not_due": 3166,
+          "skipped:pending": 324,
+          "skipped:protected_personal_task": 4
+        },
+        "captures": {
+          "capture_observed": 106
+        },
+        "provisionOfferObservation": {
+          "absent_gate_reason_unknown": 103,
+          "observed_offer": 3
+        },
+        "offerAdmission": {
+          "provision_hall:queued": 3
+        },
+        "request": {
+          "provision_hall:alternative_applied": 2,
+          "provision_hall:selected_applied": 1
+        },
+        "requestErrors": {},
+        "attemptOutcomes": {
+          "action:validated": 106
+        },
+        "physical": {},
+        "settlementEvents": {
+          "hall_provision_failed": 1,
+          "hall_provision_started": 1
+        }
+      },
+      "conserved": true,
+      "unexplainedFoodDelta": -1.4491379261016846e-06,
+      "attempts": 106,
+      "retries": 0,
+      "inputTokens": {
+        "reportedSubtotal": 15354,
+        "observed": 106,
+        "missing": 0
+      },
+      "outputTokens": {
+        "reportedSubtotal": 1351,
+        "observed": 106,
+        "missing": 0
+      },
+      "reasoningTokens": {
+        "reportedSubtotal": 0,
+        "observed": 106,
+        "missing": 0
+      },
+      "borrowedPreserved": true,
+      "plans": [
+        {
+          "status": "failed",
+          "gathered": 0,
+          "deposited": 0,
+          "note": "The remembered food was gone or I could not carry the promised amount."
+        }
+      ],
+      "actors": [
+        {
+          "actorId": "1ef42378-8852-41a4-8267-8e5247528f70",
+          "contributor": false,
+          "stockedSamples": 0,
+          "offers": 0,
+          "queued": 0,
+          "gateOutcomes": {},
+          "resultOutcomes": {}
+        },
+        {
+          "actorId": "a9281570-5be1-4087-967b-e3616d70777d",
+          "contributor": false,
+          "stockedSamples": 0,
+          "offers": 0,
+          "queued": 0,
+          "gateOutcomes": {},
+          "resultOutcomes": {}
+        },
+        {
+          "actorId": "49f91494-91e7-4f96-8f02-a8d9237cff68",
+          "contributor": false,
+          "stockedSamples": 0,
+          "offers": 0,
+          "queued": 0,
+          "gateOutcomes": {},
+          "resultOutcomes": {}
+        }
+      ]
+    },
+    {
+      "case": "001-ordinary-4317",
+      "sha256": "75098fb1d16a6659ab178c1b4393a4f4866788e7acfedd79e26e8eeda16b0835",
+      "traceComplete": true,
+      "wallSeconds": 75.2112793,
+      "simulatedSeconds": 60.00000089406967,
+      "deposited": 2,
+      "mealDebits": 0,
+      "strictNoncontributorBeneficiaries": 0,
+      "voluntaryChainBeneficiaries": 0,
+      "reasonCounts": {
+        "stockSamples": {
+          "no_stock": 33,
+          "stocked": 3567
+        },
+        "gates": {
+          "hunger_gate": 2,
+          "not_visible": 51,
+          "no_stock_at_gate": 1,
+          "offered": 1
+        },
+        "noObservedQueuePasses": 0,
+        "noObservedCapturePasses": 3545,
+        "noObservedSettlementCaptureInStockedWindows": 3515,
+        "releasedBeforeObservedArrival": 0,
+        "outstandingTrips": 0,
+        "queue": {
+          "queued:ordinary": 55,
+          "skipped:not_due": 3324,
+          "skipped:pending": 215,
+          "skipped:protected_personal_task": 6
+        },
+        "captures": {
+          "capture_observed": 55
+        },
+        "provisionOfferObservation": {
+          "absent_gate_reason_unknown": 52,
+          "observed_offer": 3
+        },
+        "offerAdmission": {
+          "eat_hall:queued": 1,
+          "provision_hall:queued": 3
+        },
+        "request": {
+          "eat_hall:alternative_applied": 1,
+          "provision_hall:alternative_applied": 2,
+          "provision_hall:selected_applied": 1
+        },
+        "requestErrors": {},
+        "attemptOutcomes": {
+          "action:validated": 55
+        },
+        "physical": {
+          "hall_food_deposited": 1
+        },
+        "settlementEvents": {
+          "hall_food_deposited": 1,
+          "hall_food_gathered": 1,
+          "hall_provision_completed": 1,
+          "hall_provision_started": 1
+        }
+      },
+      "conserved": true,
+      "unexplainedFoodDelta": 0,
+      "attempts": 55,
+      "retries": 0,
+      "inputTokens": {
+        "reportedSubtotal": 7854,
+        "observed": 55,
+        "missing": 0
+      },
+      "outputTokens": {
+        "reportedSubtotal": 689,
+        "observed": 55,
+        "missing": 0
+      },
+      "reasoningTokens": {
+        "reportedSubtotal": 0,
+        "observed": 55,
+        "missing": 0
+      },
+      "borrowedPreserved": true,
+      "plans": [
+        {
+          "status": "completed",
+          "gathered": 2,
+          "deposited": 2,
+          "note": "I delivered 2 mushroom to the town hall."
+        }
+      ],
+      "actors": [
+        {
+          "actorId": "1ef42378-8852-41a4-8267-8e5247528f70",
+          "contributor": false,
+          "stockedSamples": 1189,
+          "offers": 0,
+          "queued": 0,
+          "gateOutcomes": {
+            "not_visible": 11
+          },
+          "resultOutcomes": {}
+        },
+        {
+          "actorId": "a9281570-5be1-4087-967b-e3616d70777d",
+          "contributor": true,
+          "stockedSamples": 1189,
+          "offers": 1,
+          "queued": 1,
+          "gateOutcomes": {
+            "not_visible": 28,
+            "offered": 1
+          },
+          "resultOutcomes": {
+            "validated_alternative_applied": 1
+          }
+        },
+        {
+          "actorId": "49f91494-91e7-4f96-8f02-a8d9237cff68",
+          "contributor": false,
+          "stockedSamples": 1189,
+          "offers": 0,
+          "queued": 0,
+          "gateOutcomes": {
+            "not_visible": 12
+          },
+          "resultOutcomes": {}
+        }
+      ]
+    }
+  ],
+  "liveModelCalls": 297,
+  "rawProfilesPromptsSnapshotsRemainPrivate": true,
+  "semanticReview": {
+    "method": "Targeted qualitative spot review of controlled facts and replies; no full response-scoring/rate claim.",
+    "observed": [
+      "Ground supplied partner fishing/seafood for self-mushroom questions despite the self-mushroom statement being present in both actual prompts.",
+      "Typed Sun correctly retained mushrooms in some self/mixed probes, but other probes and both free routes still fabricated experiences or used assistant/plant framing.",
+      "A known prior statement is evidence of what the actor expressed, not authority to invent past events.",
+      "Current typed transport is not semantically accepted and shows no established total-cost efficiency improvement."
+    ],
+    "modelSeedEffectiveSupport": "unknown; requested seed recorded, not host-verified",
+    "profilesUnchanged": true
+  }
+}
