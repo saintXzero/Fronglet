@@ -17,7 +17,7 @@ foreach ($size in $sizes) {
     $flags += @('--', "--hd2d-world-proof=$id", '--hd2d-actor-state-proof', "--hd2d-actor-fixture=$key")
     if ($first) { $flags += '--hd2d-actor-create-fixture'; $first = $false }
     if (-not $Headless) { $flags += '--hd2d-actor-capture' }
-    $process = Start-Process -FilePath $GodotPath -WorkingDirectory $root -ArgumentList $flags -Wait -PassThru
+    $process = Start-Process -FilePath $GodotPath -WorkingDirectory $root -ArgumentList $flags -WindowStyle Hidden -Wait -PassThru
     $receipt = Join-Path (Join-Path $work $id) 'receipt.json'
     if ($process.ExitCode -ne 0 -or -not (Test-Path -LiteralPath $receipt)) { throw "Actor proof failed for $size; preserve partial output ($work)." }
     $proof += $receipt

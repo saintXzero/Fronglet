@@ -23,6 +23,7 @@ public static class ContractChecks
     {
         checks=0;
         var d=Directory.CreateTempSubdirectory("fronglet-direct-fake-").FullName;
+        Exception? failure=null;
         try
         {
             // Copy only the test apphost/managed output into a disposable sibling under the required installed-server name.
@@ -33,7 +34,7 @@ public static class ContractChecks
             File.Copy(Path.Combine(outdir,"BackendChecks"+suffix),exe);
             if(!OperatingSystem.IsWindows())File.SetUnixFileMode(exe,UnixFileMode.UserRead|UnixFileMode.UserWrite|UnixFileMode.UserExecute);
             var model=Path.Combine(d,"first synthetic.gguf");File.WriteAllText(model,"GGUFfixture:one");
-            var sp=new LlamaCppLaunchSpec{RegistryId="ground-default",Mode="owned",ServerPath=exe,ServerSha256=Hash(File.ReadAllBytes(exe)),
+            var sp=new LlamaCppLaunchSpec{RegistryId="ground-default",ApiModelId="logical-test",Mode="owned",ServerPath=exe,ServerSha256=Hash(File.ReadAllBytes(exe)),
                 ModelPath=model,ModelSha256=Hash(File.ReadAllBytes(model)),TemplateSha256=Hash(Encoding.UTF8.GetBytes(FakeLlamaServer.Template)),Port=Free(),ReadySeconds=12,QueueSeconds=1};
             var p=new ModelProfile{RegistryId="ground-default",ApiModelId="logical-test",ConcurrencyLimit=1,BackendParallelPredictions=1,ContextLength=2048,RequestTimeoutSeconds=8};
             var sun=p with {RegistryId="sun-default",EnableThinking=true,ReasoningTokenBudget=300,MaxOutputTokens=40};
@@ -42,12 +43,15 @@ public static class ContractChecks
             var privateBefore=JsonSerializer.Serialize(profiles);
             async Task OpenReject(LlamaCppLaunchSpec[] s,string label,Func<Exception,bool> wanted)
             {await Reject(async()=>{await using var unexpected=await LlamaCppFleet.OpenAsync(profiles,s,default);},label,wanted);}
+            await OpenReject(Both(sp with {ApiModelId="different-world-model"}),"reject a trusted mapping for a different selected model",e=>e is InvalidDataException);
+            await Reject(async()=>{await using var fail=await LlamaCppFleet.OpenAsync(profiles.Select(p=>p with {ApiModelId="different-world-model"}).ToArray(),Both(sp),default);},"changed saved profile cannot relabel the old GGUF as its new model",e=>e is InvalidDataException);
             await OpenReject(Both(sp with {ModelSha256=new string('0',64)}),"reject wrong weight bytes before starting",e=>e is InvalidDataException);
             await OpenReject(Both(sp with {ServerSha256=new string('0',64)}),"reject wrong executable before starting",e=>e is InvalidDataException);
             await OpenReject(Both(sp with {TemplateSha256=new string('0',64)}),"reject native template mismatch",e=>e is InvalidDataException);
             await OpenReject(Both(sp with {Port=1244}),"reject Bionic port collision",e=>e is InvalidDataException);
             var foreign=new HttpListener();var foreignPort=Free();foreign.Prefixes.Add($"http://127.0.0.1:{foreignPort}/");foreign.Start();
-            var serve=FakeLlamaServer.Serve(foreign,model,p.ApiModelId,1,2048,null);
+            using var foreignStop=new CancellationTokenSource();
+            var serve=FakeLlamaServer.Serve(foreign,model,p.ApiModelId,1,2048,null,foreignStop.Token);
             using var observer=new HttpClient(new HttpClientHandler{UseProxy=false});
             try
             {
@@ -55,7 +59,7 @@ public static class ContractChecks
                 await OpenReject(Both(sp with {Port=foreignPort}),"never adopt or kill an occupied listener",e=>e is InvalidOperationException);
                 await Reject(async()=>{await using var fail=await LlamaCppFleet.OpenAsync(profiles.Select(p=>p with {ContextLength=4096}).ToArray(),Both(borrowed),default);},"reject borrowed per-slot context mismatch",e=>e is InvalidDataException);
                 await Reject(async()=>{await using var fail=await LlamaCppFleet.OpenAsync(profiles.Select(p=>p with {BackendParallelPredictions=2}).ToArray(),Both(borrowed),default);},"reject borrowed parallel/slot mismatch",e=>e is InvalidDataException);
-                await Reject(async()=>{await using var fail=await LlamaCppFleet.OpenAsync(profiles.Select(p=>p with {ApiModelId="alternate-test"}).ToArray(),Both(borrowed),default);},"reject borrowed alias mismatch",e=>e is InvalidDataException);
+                await Reject(async()=>{await using var fail=await LlamaCppFleet.OpenAsync(profiles.Select(p=>p with {ApiModelId="alternate-test"}).ToArray(),Both(borrowed with {ApiModelId="alternate-test"}),default);},"reject borrowed alias mismatch",e=>e is InvalidDataException);
                 await using(var b=await LlamaCppFleet.OpenAsync(profiles,Both(borrowed),default))
                 {
                     await new LocalInferenceProvider(b.RuntimeProfiles,b.Client).ValidateAsync(default);
@@ -94,10 +98,31 @@ public static class ContractChecks
                 await using(var restart=await LlamaCppFleet.OpenAsync(profiles,Both(sp),default))
                     Check(restart.Receipts.Single().Phase=="ready","explicit restart same port after cancellation");
             }
-            finally{foreign.Stop();await serve;foreign.Close();}
+            finally{foreignStop.Cancel();foreign.Stop();await serve;foreign.Close();}
             Console.WriteLine($"FRONGLET_LLAMA_BACKEND_CONTRACT_OK checks={checks}; fake-server loopback + real child processes, no model inference");
         }
-        finally{Directory.Delete(d,true);}
+        catch(Exception original)
+        {
+            failure=original;
+            Console.Error.WriteLine("Backend test failed before fixture cleanup: "+original);
+            throw;
+        }
+        finally
+        {
+            var target=Path.GetFullPath(d);
+            if(Path.GetDirectoryName(target)!=Path.GetFullPath(Path.GetTempPath()).TrimEnd(Path.DirectorySeparatorChar)||!Path.GetFileName(target).StartsWith("fronglet-direct-fake-",StringComparison.Ordinal))
+                throw new IOException("Fixture cleanup target escaped the test temporary root.");
+            for(int attempt=0;;attempt++)
+            {
+                try{Directory.Delete(target,true);break;}
+                catch(Exception cleanup)when(cleanup is IOException or UnauthorizedAccessException)
+                {
+                    if(attempt<4){await Task.Delay(50);continue;}
+                    if(failure==null)throw;
+                    Console.Error.WriteLine("Fixture cleanup retained for inspection: "+cleanup.Message);break;
+                }
+            }
+        }
     }
     static async Task WaitHit(string path)
     {for(int i=0;i<200;i++){if(File.Exists(path+".synthetic-dispatched"))return;await Task.Delay(20);}throw new TimeoutException("Fake server never received the generated request.");}

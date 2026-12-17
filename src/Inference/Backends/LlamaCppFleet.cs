@@ -10,6 +10,7 @@ namespace Fronglet.Inference.Backends;
 public sealed record LlamaCppLaunchSpec
 {
     public string RegistryId { get; init; } = "";
+    public string ApiModelId { get; init; } = ""; // pin the selected logical model across world/profile changes
     public string Mode { get; init; } = ""; // owned | borrowed; no probing for substitutes
     public string ServerPath { get; init; } = "";
     public string ServerSha256 { get; init; } = "";
@@ -104,6 +105,8 @@ public sealed class LlamaCppFleet : IAsyncDisposable
     private static void ValidateSpec(ModelProfile p,LlamaCppLaunchSpec s)
     {
         static bool Digest(string x)=>x is {Length:64} && x.All(Uri.IsHexDigit);
+        if(!string.Equals(s.ApiModelId,p.ApiModelId,StringComparison.Ordinal))
+            throw new InvalidDataException("Direct setup does not match this world's selected model. Review the trusted mapping; no substitution was made.");
         if(s.Mode is not ("owned" or "borrowed")||s.Port is <1024 or >65535||s.Port==1244||s.ReadySeconds is <1 or >300||s.QueueSeconds is <1 or >120)
             throw new InvalidDataException("Invalid explicit mode, loopback port or bounded deadline.");
         if(!Path.IsPathFullyQualified(s.ModelPath)||!s.ModelPath.EndsWith(".gguf",StringComparison.OrdinalIgnoreCase)||!Digest(s.ModelSha256)||!Digest(s.TemplateSha256))

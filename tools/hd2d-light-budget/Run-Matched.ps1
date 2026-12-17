@@ -18,7 +18,7 @@ foreach ($size in @('960x640','1440x900')) {
         $flags = @('--path', ('"' + $root + '"'), '--log-file', ('"' + $log + '"'), '--rendering-method','forward_plus',
             '--rendering-driver','vulkan','--resolution',$size,'--',"--hd2d-world-proof=$size/$arm",'--hd2d-proof-arm=candidate','--hd2d-world-preview')
         if ($arm -eq 'light-next') { $flags += '--hd2d-light-next' }
-        $p = Start-Process -FilePath $GodotPath -WorkingDirectory $root -ArgumentList $flags -Wait -PassThru
+        $p = Start-Process -FilePath $GodotPath -WorkingDirectory $root -ArgumentList $flags -WindowStyle Hidden -Wait -PassThru
         if ($p.ExitCode -ne 0 -or -not (Test-Path -LiteralPath "$folder\receipt.json")) {
             throw "Missing or failed native proof: $size/$arm; exit $($p.ExitCode). Preserve partial evidence."
         }

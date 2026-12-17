@@ -69,8 +69,27 @@ internal sealed class LlamaCppBinding
             if(spec.Mode=="owned")
             {
                 // Refuse to "recover" ports left occupied by a prior crash. Check again via random alias after launch.
-                var probe=new TcpListener(IPAddress.Loopback,spec.Port);
-                try{probe.Server.ExclusiveAddressUse=true;probe.Start();}catch(SocketException ex){throw new InvalidOperationException("Selected port is occupied; its existing owner was left untouched.",ex);}finally{probe.Stop();}
+                if(OperatingSystem.IsWindows())
+                {
+                    // Exclusive rebinding also rejects recently closed TIME_WAIT sockets on Windows.
+                    // Refuse actual listeners; child liveness, a random alias and the private key still
+                    // verify ownership after the unavoidable check/start race. Never adopt a listener.
+                    for(int check=0;;check++)
+                    {
+                        var listeners=System.Net.NetworkInformation.IPGlobalProperties.GetIPGlobalProperties().GetActiveTcpListeners();
+                        bool occupied=listeners.Any(e=>e.Port==spec.Port&&(e.Address.Equals(IPAddress.Loopback)||e.Address.Equals(IPAddress.Any)||e.Address.Equals(IPAddress.IPv6Loopback)||e.Address.Equals(IPAddress.IPv6Any)));
+                        if(!occupied)break;
+                        if(check==5)throw new InvalidOperationException("Selected port is occupied; its existing owner was left untouched.");
+                        // Kernel listener removal can trail observed process exit. Wait briefly,
+                        // without contacting, adopting, configuring or terminating its owner.
+                        await Task.Delay(100,limit.Token);
+                    }
+                }
+                else
+                {
+                    var probe=new TcpListener(IPAddress.Loopback,spec.Port);
+                    try{probe.Server.ExclusiveAddressUse=true;probe.Start();}catch(SocketException ex){throw new InvalidOperationException("Selected port is occupied; its existing owner was left untouched.",ex);}finally{probe.Stop();}
+                }
                 var cfg=new ProcessStartInfo(Path.GetFullPath(spec.ServerPath))
                     {UseShellExecute=false,CreateNoWindow=true,WorkingDirectory=Path.GetDirectoryName(Path.GetFullPath(spec.ServerPath))!,
                      RedirectStandardError=true,RedirectStandardOutput=true};
