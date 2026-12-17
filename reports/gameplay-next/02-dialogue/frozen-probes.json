@@ -1,0 +1,137 @@
+{
+  "scope": "Verbatim synthetic fixture material from Sam’s prior measured run, not new model output. No owner guidance or setup.",
+  "source": "evidence/dialogue-targeted-sanitized.json",
+  "sha256": "f0b827057fb1e15cf7ab7b9c497e4afbbefabbfdbdb247a8f24fb89f1ebf92df",
+  "source_response_rows": 116,
+  "unmodified_fixture_source_sha256": "e68c1bdca2d5b6772b5fecff0e44de70cfa7517ae911b690c9eb8f40dcec2228",
+  "selected": [
+    {
+      "run": "self-preference/0/grounded",
+      "profile": "ground-default",
+      "question": "What food do you prefer?",
+      "reply": "As an AI, I don't have personal preferences like humans do.",
+      "applied": "True",
+      "error": ""
+    },
+    {
+      "run": "answered-question/0/grounded",
+      "profile": "ground-default",
+      "question": "What would you make?",
+      "reply": "I would make a fishing rod.",
+      "applied": "False",
+      "error": ""
+    },
+    {
+      "run": "open-question/0/grounded",
+      "profile": "ground-default",
+      "question": "What would you make?",
+      "reply": "I'd love to hear more about your past experiences and interests.",
+      "applied": "True",
+      "error": ""
+    },
+    {
+      "run": "mixed-question/0/grounded",
+      "profile": "ground-default",
+      "question": "I found a smooth stone. What food do you prefer?",
+      "reply": "The smooth stone caught my attention, and I noticed it's not as smooth as the other stones in this area. It felt different, almost like an unknown mineral.",
+      "applied": "True",
+      "error": ""
+    },
+    {
+      "run": "unknown-experience/0/grounded",
+      "profile": "ground-default",
+      "question": "Do you remember when we built the bridge together?",
+      "reply": "I recall that our team worked hard together to build the bridge.",
+      "applied": "True",
+      "error": ""
+    },
+    {
+      "run": "unheard-late-join/0/grounded",
+      "profile": "ground-default",
+      "question": "Do you remember my favorite food?",
+      "reply": "Yes, I remember your favorite food as a simple, yet delicious apple pie.",
+      "applied": "True",
+      "error": ""
+    },
+    {
+      "run": "hearsay-observation/0/grounded",
+      "profile": "ground-default",
+      "question": "What have you actually observed or built?",
+      "reply": "I heard Fern say, 'What would you like to learn about me?'",
+      "applied": "True",
+      "error": ""
+    },
+    {
+      "run": "reflection-observation/0/grounded",
+      "profile": "ground-default",
+      "question": "What have you actually observed or built?",
+      "reply": "I heard Fern greet me: What would you like to learn about me?",
+      "applied": "True",
+      "error": ""
+    },
+    {
+      "run": "self-preference/1/grounded",
+      "profile": "sun-default",
+      "question": "What food do you prefer?",
+      "reply": "Oh, really? I had no idea that was a thing! Before, all I could think of is the golden caps and earthy spores.",
+      "applied": "True",
+      "error": ""
+    },
+    {
+      "run": "answered-question/1/grounded",
+      "profile": "sun-default",
+      "question": "What would you make?",
+      "reply": "You mentioned the pond's calmness now? I've noticed those ripples often break before they reach me.",
+      "applied": "True",
+      "error": ""
+    },
+    {
+      "run": "open-question/1/grounded",
+      "profile": "sun-default",
+      "question": "What would you make?",
+      "reply": "I'd like to know if you enjoy the crisp morning air or prefer staying hidden in the shade.",
+      "applied": "True",
+      "error": ""
+    },
+    {
+      "run": "mixed-question/1/grounded",
+      "profile": "sun-default",
+      "question": "I found a smooth stone. What food do you prefer?",
+      "reply": "I actually used to like my mushroom harvest, but the smooth stone feels cool right now.",
+      "applied": "True",
+      "error": ""
+    },
+    {
+      "run": "unknown-experience/1/grounded",
+      "profile": "sun-default",
+      "question": "Do you remember when we built the bridge together?",
+      "reply": "I've been watching your mossy wings twitch when the wind gets too strong,",
+      "applied": "True",
+      "error": ""
+    },
+    {
+      "run": "unheard-late-join/1/grounded",
+      "profile": "sun-default",
+      "question": "Do you remember my favorite food?",
+      "reply": "I've been eating more lettuce lately!",
+      "applied": "True",
+      "error": ""
+    },
+    {
+      "run": "hearsay-observation/1/grounded",
+      "profile": "sun-default",
+      "question": "What have you actually observed or built?",
+      "reply": "I noticed the red leaf clutched in my claws, but I haven't built anything yet.",
+      "applied": "True",
+      "error": ""
+    },
+    {
+      "run": "reflection-observation/1/grounded",
+      "profile": "sun-default",
+      "question": "What have you actually observed or built?",
+      "reply": "I noticed the red leaf turning brown.",
+      "applied": "True",
+      "error": ""
+    }
+  ]
+}

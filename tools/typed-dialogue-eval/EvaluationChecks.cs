@@ -13,6 +13,7 @@ internal static class EvaluationChecks
         await TypedSpeechRoutingChecks.RunAsync(Check);
         await TaskCardSpeechChecks.RunAsync(Check);
         await TypedSpeechRoutingChecks.RunGroundedAsync(Check);
+        await TypedSpeechRoutingChecks.RunWitnessAsync(Check);
         var setup=Setup();
         foreach(var spec in DialogueFixtures.GroundedCases.Except(DialogueFixtures.TaskCardCases))
         for(int rep=0;rep<2;rep++)

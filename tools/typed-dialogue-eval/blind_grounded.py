@@ -14,8 +14,8 @@ def write_json(path,value):
 def prepare(rows, seed):
     summary,_=report(rows)
     labels=summary['comparison_arms']
-    if not labels or labels[1]!='grounded':
-        raise ValueError('Expected separately matched grounded-vs-control data.')
+    if not labels or labels[1] not in ('grounded','witness'):
+        raise ValueError('Expected separately matched grounded/witness-vs-control data.')
     fixtures={r['pair']:r for r in rows if r.get('kind')=='fixture'}
     arms={}; reasons={}
     for r in rows:

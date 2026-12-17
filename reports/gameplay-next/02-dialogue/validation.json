@@ -1,0 +1,57 @@
+{
+  "base": "7e0dbf0f12b9b16808c670f59fb5e9898d290cf5",
+  "base_tree": "f624fc13e4ca041d9e5799558a87b483b736bdcc",
+  "previous_arms_from_supplied_measured_evidence": {
+    "canonical": {
+      "accepted_speech": 57,
+      "delivered_to_other": 57,
+      "attempts": 58,
+      "retries": 0,
+      "total_input": 18593,
+      "total_output": 1948,
+      "total_reasoning": 0,
+      "total_cache": null,
+      "all_tokens_per_delivery": 360.36842105263156,
+      "observed_http_ms_sum": 11488.1741,
+      "observed_http_ms_per_delivered": 201.54691403508772
+    },
+    "grounded": {
+      "accepted_speech": 52,
+      "delivered_to_other": 52,
+      "attempts": 61,
+      "retries": 3,
+      "total_input": 18142,
+      "total_output": 2497,
+      "total_reasoning": 0,
+      "total_cache": null,
+      "all_tokens_per_delivery": 396.90384615384613,
+      "observed_http_ms_sum": 15723.1441,
+      "observed_http_ms_per_delivered": 302.3681557692308
+    }
+  },
+  "warning": "Prior HTTP sums are not queued or tail latency. New arm was exercised with a stub, not on model weights.",
+  "build": {
+    "tool": ".NET SDK 11.0.101",
+    "project": "tools/typed-dialogue-eval/TypedDialogueEval.csproj",
+    "configuration": "Release",
+    "errors": 0,
+    "warnings": 0
+  },
+  "mechanical": {
+    "cli_self_test_checks": 281,
+    "python_tests": 22,
+    "baseline_prechange_frozen_first_posts_audited": 84,
+    "candidate_frozen_first_posts_audited": 84,
+    "separate_matched_frozen_pairs": 105,
+    "separate_matched_free_pairs": 10,
+    "blinded_items_prepared": 230,
+    "all_stub_http_attempts_all_arms": 270
+  },
+  "not_verified": [
+    "Windows player launch",
+    "real owner profile replay and live semantic judgments",
+    "end-to-end/tail latency, cache or provider seed support for new treatment",
+    "real-model accepted or delivered cost",
+    "long-run progression"
+  ]
+}
