@@ -15,12 +15,14 @@ internal sealed class TypedSpeechView
     internal bool AlreadySpoke=>Packet.Window.Any(l=>l.SpeakerId==Actor);
     internal Guid Actor {get;}
     internal bool TaskCard {get;}
+    internal GroundedTurn? Grounded {get;}
     private readonly bool _disambiguate;
     private static readonly JsonSerializerOptions QuoteOptions=new(){Encoder=JavaScriptEncoder.UnsafeRelaxedJsonEscaping};
     internal AttributedTurnFact[] Facts {get;}
-    internal TypedSpeechView(DecisionContext c,PerceivedFrong[] people,bool taskCard=false)
+    internal TypedSpeechView(DecisionContext c,PerceivedFrong[] people,bool taskCard=false,bool grounded=false)
     {
         Packet=c.SpeechPacket!;Actor=c.CreatureId;TaskCard=taskCard;
+        Grounded=grounded?GroundedTurn.From(c):null;
         _labels.Add(Actor,(c.Name,"self"));
         foreach(var (peer,index) in people.Select((p,i)=>(p,i)))_labels.TryAdd(peer.Id,(peer.Name,"p"+index));
         void Past(Guid id,string name)
@@ -31,9 +33,10 @@ internal sealed class TypedSpeechView
         // Same cap and kind/length eligibility. A selected quotation appears
         // once: current addressed speech/question wins; otherwise the attributed
         // fact wins over the same history record (which may be budget-evicted).
-        Facts=(c.TurnState?.Facts??[]).Where(f=>f.MessageId!=Guid.Empty&&f.Text.Length<=180&&f.Kind!="feelings"&&
+        Facts=grounded?[]:(c.TurnState?.Facts??[]).Where(f=>f.MessageId!=Guid.Empty&&f.Text.Length<=180&&f.Kind!="feelings"&&
             !new[]{Packet.LatestOther,Packet.OpenQuestion}.OfType<TypedSpeechLine>().Any(l=>l.MessageId==f.MessageId&&l.SpeakerId==f.SpeakerId)).Take(1).ToArray();
         foreach(var fact in Facts)Past(fact.SpeakerId,"");
+        if(Grounded?.QuoteOwner is {} quoteOwner)Past(quoteOwner,"");
         _disambiguate=_labels.Values.Where(l=>l.Name.Length>0).GroupBy(l=>l.Name,StringComparer.OrdinalIgnoreCase).Any(g=>g.Count()>1);
     }
     // A display name is data, not a record delimiter or a recipient code.
@@ -75,13 +78,15 @@ public sealed partial class LocalInferenceProvider
     // Deliberately internal, opt-in and not persisted. Historical builder flags
     // take precedence and null packet retains explicit string-fixture behavior.
     internal bool TypedSpeechForEvaluation {get;init;}
+    internal bool GroundedSpeechForEvaluation {get;init;}
     internal bool TaskCardSpeechForEvaluation {get;init;}
     private TypedSpeechView? SelectTypedSpeech(DecisionContext c,PerceivedFrong[] people)=>
-        (TypedSpeechForEvaluation||TaskCardSpeechForEvaluation)&&!LegacyPromptsForEvaluation&&!V035SpeechForEvaluation&&!V034SpeechForEvaluation&&!PreviousSpeechForEvaluation&&c.SpeechPacket!=null
-            ?new(c,people,TaskCardSpeechForEvaluation):null;
+        (TypedSpeechForEvaluation||TaskCardSpeechForEvaluation||GroundedSpeechForEvaluation)&&!LegacyPromptsForEvaluation&&!V035SpeechForEvaluation&&!V034SpeechForEvaluation&&!PreviousSpeechForEvaluation&&c.SpeechPacket!=null
+            ?new(c,people,TaskCardSpeechForEvaluation,GroundedSpeechForEvaluation&&!TypedSpeechForEvaluation&&!TaskCardSpeechForEvaluation):null;
 
     private static object[] TypedSpeechMessages(DecisionContext c,ModelProfile profile,string instruction,string prompt,string repair,TypedSpeechView typed)
     {
+        if(typed.Grounded is {} turn)return turn.Messages(c,profile,instruction,prompt,repair,typed);
         if(typed.TaskCard)return TaskCardSpeechCandidate.TaskCardMessages(c,profile,instruction,prompt,repair,typed);
         var messages=new List<object>{new{role="system",content=instruction+"\n"+prompt}};
         var latest=typed.Packet.LatestOther;var question=typed.Packet.OpenQuestion;
