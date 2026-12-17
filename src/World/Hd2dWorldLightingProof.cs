@@ -10,6 +10,7 @@ public partial class Hd2dWorldLightingProof:Node3D
 {
     public override void _Ready()
     {
+        if(OS.GetCmdlineUserArgs().Contains("--world-effects-proof")||OS.GetCmdlineUserArgs().Any(a=>a.StartsWith("--world-effects-render=",StringComparison.Ordinal))){RunWorldEffectsProof();return;}
         if(!OS.GetCmdlineUserArgs().Contains("--light-proof")){GetTree().Quit(2);return;}
         int checks=0;
         void Require(bool yes,string label){if(!yes)throw new InvalidOperationException(label);checks++;}
