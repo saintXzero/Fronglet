@@ -50,7 +50,7 @@ internal static class TaskCardSpeechCandidate
         string TaskCardHeard(TypedSpeechLine line)=>"Heard from: "+view.Alias(line.SpeakerId)+view.Address(line)+" "+TypedSpeechView.Quote(line.Text);
         string current=question!=null
             ?"Focus: "+view.Alias(question.SpeakerId)+(question.RecipientId==null?" asked everyone ":" asked you ")+TypedSpeechView.Quote(question.Text)+"\n"+
-                (selfQuestion?"Answer about yourself, not the listener. Use your earlier expression if relevant; if your preference changed, say so plainly.":
+                (selfQuestion&&anchor!=null?"Answer about yourself, not the listener. Use your earlier expression if relevant; if your preference changed, say so plainly.":
                  partnerQuestion?"Answer about the questioner. Attribute what they told you; do not make it your own experience.":
                  "Answer the question as yourself. Distinguish your own knowledge from others' words.")
             :latest!=null

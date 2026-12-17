@@ -266,7 +266,7 @@ public partial class FrongletApp : Node2D
                     if(_smoke&&++_smokeTicks==70)
                     {
                         bool valid=_world.Creatures.All(f=>f.Revision>0)&&(_provider is not LocalInferenceProvider live||live.Completed>=_world.Creatures.Count&&live.Failed==0);
-                        GD.Print("FRONGLET_SMOKE_"+(valid?"OK":"FAILED")+" mode="+_settings.Mode);GetTree().Quit(valid?0:1);
+                        _paused=true;_=FinishSmokeAsync(valid);
                     }
                 }
                 if(!_smoke&&_settings.AutosaveEnabled&&!_saveBusy&&(_world.Time-_lastAutosave>=_settings.AutosaveIntervalSeconds||(_world.SaveRevision!=_savedRevision&&_world.Time-_lastRevisionSave>=8))){_lastAutosave=_world.Time;_lastRevisionSave=_world.Time;SaveWorld();}
@@ -364,6 +364,18 @@ public partial class FrongletApp : Node2D
             _view?.ConfigureHd2dPreview(_entry!.Id,false);_voices.StopAll();await ToSignal(GetTree().CreateTimer(.15),SceneTreeTimer.SignalName.Timeout);GetTree().Quit();
         }
         catch(Exception error){_closing=false;_menuMode.Text="Exit incomplete: "+error.Message;if(OS.GetCmdlineUserArgs().Contains("--exit-smoke")||_p6FixtureRoot!=null)GetTree().Quit(1);}
+    }
+    private async Task FinishSmokeAsync(bool valid)
+    {
+        try
+        {
+            if(_cognition!=null){await _cognition.DisposeAsync();_cognition=null!;}
+            string? cleanup=await ReleaseWorldModelsAsync();
+            valid=valid&&cleanup==null;
+            GD.Print("FRONGLET_SMOKE_"+(valid?"OK":"FAILED")+" mode="+_settings.Mode+" cleanup="+(cleanup??"released"));
+            GetTree().Quit(valid?0:1);
+        }
+        catch(Exception error){GD.PushError("Smoke cleanup failed: "+error.Message);GetTree().Quit(1);}
     }
     private async Task<string?> ReleaseWorldModelsAsync()
     {

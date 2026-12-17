@@ -13,7 +13,7 @@ foreach ($size in @('960x640','1440x900')) {
         $flags = @('--path', ('"' + $root + '"'), '--rendering-method', $method, '--rendering-driver', $driver, '--resolution', $size, '--', "--hd2d-world-proof=$size/$arm", "--hd2d-proof-arm=$arm")
         if ($size -eq '960x640' -and $arm -eq 'compatibility') { $flags += '--hd2d-proof-create-fixture' }
         if ($arm -eq 'candidate') { $flags += '--hd2d-world-preview' }
-        $process = Start-Process -FilePath $GodotPath -WorkingDirectory $root -ArgumentList $flags -Wait -PassThru
+        $process = Start-Process -FilePath $GodotPath -WorkingDirectory $root -ArgumentList $flags -WindowStyle Hidden -Wait -PassThru
         if ($process.ExitCode -ne 0 -or -not (Test-Path "$work\$size\$arm\receipt.json")) {
             throw "Native proof failed or incomplete: $size/$arm (exit $($process.ExitCode)). Preserve logs and partial output."
         }

@@ -34,6 +34,8 @@ public partial class FrongletApp
         string Digest(byte[] bytes)=>Convert.ToHexStringLower(SHA256.HashData(bytes));
         byte[] Snapshot()=>JsonSerializer.SerializeToUtf8Bytes(WorldSnapshots.Capture(_world));
         if(DisplayServer.GetName()=="headless")throw new InvalidOperationException("Proof needs a native graphics window; no pretend captures.");
+        GetWindow().ContentScaleAspect=Window.ContentScaleAspectEnum.Expand;
+        await InteractionWait(.1);
         Require(renderer==(arm=="compatibility"?"gl_compatibility":"forward_plus"),"requested engine renderer is actual renderer");
         Require(candidate==_hd2dPreviewRequested,"explicit preview flag matches proof arm");
         Directory.CreateDirectory(root);
@@ -60,6 +62,7 @@ public partial class FrongletApp
             await OpenSessionAsync(session,resume:false);
             _paused=true;_menu.Visible=false;_view.Animate=false;_voices.Volume=0;_view.ReducedMotion=true;
             _view.MeasureDrawing=true;_view.TranslationEnabled=true;
+            await P6Until(()=>!IsInstanceValid(_boot)||!_boot!.IsVisibleInTree(),"Loading transition still covers HD2D proof.",5);
             await InteractionWait(.15);
         }
         await Open(_library.Load(key));
@@ -82,6 +85,7 @@ public partial class FrongletApp
         {
             await Frame();
             using var image=GetViewport().GetTexture().GetImage();
+            Require(!IsInstanceValid(_boot)||!_boot!.IsVisibleInTree(),"capture is clear of the loading transition");
             string filename=name+".png";
             if(image.SavePng(Path.Combine(output,filename))!=Error.Ok)throw new IOException("Failed native capture "+filename);
             captures.Add(new{filename,width=image.GetWidth(),height=image.GetHeight(),sha256=Digest(File.ReadAllBytes(Path.Combine(output,filename))),

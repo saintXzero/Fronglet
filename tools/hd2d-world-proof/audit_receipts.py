@@ -30,6 +30,7 @@ for size in ("960x640", "1440x900"):
                 header = f.read(24)
             assert header[:8] == b"\x89PNG\r\n\x1a\n" and header[12:16] == b"IHDR"
             assert struct.unpack(">II", header[16:24]) == (cap["width"], cap["height"])
+            assert (cap["width"], cap["height"]) == tuple(map(int, size.split("x"))), (size, arm, name)
             assert digest(path) == cap["sha256"] and cap["actualRenderer"] == renderer
         meadow = images["meadow-normal.png"]
         assert meadow["preview"] == (arm == "candidate")

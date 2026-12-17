@@ -67,9 +67,9 @@ internal static class HallKnowledgeChecks
         check(noStock.SettlementGoals.Count==0&&noStock.FoodConsumedForDiagnostics==0&&noStock.HallOpportunityDiagnostics.Rows.Any(r=>r.Data is HallPhysical{Stage:"arrived_depleted"})&&Conserved(noStock,initial),"Known hall empty arrival is a legitimate failure, not a meal or fabricated resource");
         var start=before.Creatures[0];At(noStockActor,new(start.X,start.Y),Vector2.Normalize(new Vector2(start.X,start.Y)-noStockHall.Center));noStockActor.Hunger=60;
         check(CheckOffer(noStock,noStockActor)==null,"Known hall fresh empty visit suppresses immediate repeat checks");
-        for(int i=0;i<HallCheckCooldown+1;i++)noStock.Step(1);
+        for(int i=0;i<SimulationWorld.HallCheckCooldown+1;i++)noStock.Step(1);
         check(CheckOffer(noStock,noStockActor)!=null,"Known hall finite cooldown permits uncertain revisit after enough time");
-        for(int i=0;i<HallMemoryLifetime+1;i++)noStock.Step(1);
+        for(int i=0;i<SimulationWorld.HallMemoryLifetime+1;i++)noStock.Step(1);
         check(CheckOffer(noStock,noStockActor)==null,"Known hall old unrefreshed memory expires rather than granting permanent knowledge");
 
         (w,f,hall)=Known(true);initial=w.FoodSupplyForDiagnostics();check(Choose(w,f),"Known hall depletion fixture chooses a real remembered option");
