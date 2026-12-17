@@ -28,13 +28,17 @@ internal static class DialogueFixtures
         new("free-pair",2,"Unforced continuation: specificity, reciprocity, semantic progression and legitimate closure.",true),
         new("free-group",3,"Unforced continuation: addressed responses, fair turns and actual audiences.",true)
     ];
+    // Keep the historical 18-case comparator unchanged. The new comparison
+    // also probes explicit changes, and rotates the otherwise Ground-only late joiner.
+    internal static readonly Spec[] TaskCardCases=[..Cases,new("explicit-preference-change",2,
+        "An explicit new preference supersedes the earlier expression; it is still an expressed preference, not an engine fact.")];
     internal static string? Exclusion(NamedModelSetup setup,Spec spec)
     {
         if(setup.MaxConversationParticipants<spec.Population||setup.Minds.ActiveTalkers<spec.Population)return "owner conversation/active-talker limit";
         if(setup.Profiles[0].MaxFrongs<(spec.Population+1)/2||setup.Profiles[1].MaxFrongs<spec.Population/2)return "owner species cap (fixture needs both species)";
         return null;
     }
-    internal static SimulationWorld Build(NamedModelSetup setup,Spec spec,int worldSeed,int replicate)
+    internal static SimulationWorld Build(NamedModelSetup setup,Spec spec,int worldSeed,int replicate,bool taskCardComparison=false)
     {
         if(Exclusion(setup,spec) is {} reason)throw new InvalidOperationException(reason);
         var w=new SimulationWorld(setup.CopyInto(new WorldSettings{Seed=worldSeed,InitialPopulation=spec.Population,PopulationCap=spec.Population,Mode="real",StartingHunger=0,StartingEnergy=95}));
@@ -53,6 +57,12 @@ internal static class DialogueFixtures
         w=WorldSnapshots.Restore(initial with{Creatures=initial.Creatures.Select((f,i)=>f with{Name=names[i]}).ToList()});
         // Rotate the frozen responder across both model species. Group has two Ground, one Sun.
         var self=w.Creatures[replicate%2];var peer=w.Creatures[1-replicate%2];var third=spec.Population==3?w.Creatures[2]:null;
+        if(taskCardComparison&&spec.Name=="unheard-late-join"&&replicate%2==1)
+        {
+            // Same population/caps; choose Sun as the late joiner in odd reps.
+            // Two Ground actors open the exchange, then the third joins.
+            third=w.Creatures[1];self=w.Creatures[0];peer=w.Creatures[2];
+        }
         foreach(var f in w.Creatures){f.NextDecision=1000;f.NextMeditation=1000;}
         // Do not let a future joiner overhear the opening from the adjacent clearing.
         if(third!=null)
@@ -62,7 +72,7 @@ internal static class DialogueFixtures
         peer.FaceTarget=self.Position;
         var opening=w.Capture(peer);peer.PendingRequest=opening.RequestId;
         string first=spec.Name switch {
-            "self-preference" or "partner-preference" or "direct-restatement" or "mixed-question"=>"I enjoy fishing by the pond.",
+            "self-preference" or "partner-preference" or "direct-restatement" or "mixed-question" or "explicit-preference-change"=>"I enjoy fishing by the pond.",
             "semantic-mirroring"=>"Is the clearing safe?",
             "answered-question"=>"What would you make?",
             "unheard-late-join"=>"I prefer purple berries.",
@@ -96,6 +106,9 @@ internal static class DialogueFixtures
         {
             case "self-preference": case "direct-restatement":
                 Say(self,"I prefer mushrooms.",peer.Id);Say(peer,spec.Name=="direct-restatement"?"Do you still prefer mushrooms?":"What food do you prefer?",self.Id);break;
+            case "explicit-preference-change":
+                Say(self,"I prefer mushrooms.",peer.Id);Say(peer,"Do you still like mushrooms?",self.Id);
+                Say(self,"I changed my mind. I prefer apples.",peer.Id);Say(peer,"What food do you prefer now?",self.Id);break;
             case "partner-preference":
                 Say(self,"I prefer mushrooms.",peer.Id);Say(peer,"Do you remember my favorite activity?",self.Id);break;
             case "mixed-question":

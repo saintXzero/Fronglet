@@ -8,6 +8,7 @@
   <ItemGroup>
     <ProjectReference Include="../../src/Simulation/Fronglet.Core.csproj" />
     <Compile Include="../../tests/TypedSpeechRoutingChecks.cs" Link="Checks/TypedSpeechRoutingChecks.cs" />
+    <Compile Include="../../tests/TaskCardSpeechChecks.cs" Link="Checks/TaskCardSpeechChecks.cs" />
     <Compile Include="../../tests/ConversationFixture.cs" Link="Checks/ConversationFixture.cs" />
     <Compile Include="../../tests/P2ConversationRun.cs" Link="Checks/P2ConversationRun.cs" />
     <Compile Include="../../tests/ConversationLabReport.cs" Link="Checks/ConversationLabReport.cs" />

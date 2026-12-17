@@ -11,6 +11,7 @@ internal static class EvaluationChecks
     {
         int passed=0;void Check(bool ok,string name){if(!ok)throw new InvalidOperationException("FAIL: "+name);passed++;Console.WriteLine("PASS: "+name);}
         await TypedSpeechRoutingChecks.RunAsync(Check);
+        await TaskCardSpeechChecks.RunAsync(Check);
         var setup=Setup();
         for(int i=0;i<DialogueFixtures.Cases.Length;i++)
         {
@@ -30,6 +31,29 @@ internal static class EvaluationChecks
                 Check(ca.SpeechPacket?.OpenQuestion?.Text=="What food do you prefer?"&&ca.SpeechPacket.LatestOther?.Text=="What food do you prefer?","addressed group question not replaced by other recipient's newer statement");
             if(spec.Name=="interrupted-speech")Check(sa.Lines.Any(l=>l.Delivery=="interrupted"&&l.Text.Contains("silver crown"))&&ca.SpeechPacket!.Window.All(l=>!l.Text.Contains("silver crown")),"interrupted speech excluded from actual heard window");
             if(spec.Name=="unheard-late-join")Check(!sa.Lines[0].WasHeardBy(ca.CreatureId)&&a.Creatures.Single(f=>f.Id==ca.CreatureId).SocialEpisodes.All(e=>e.Id!=sa.Lines[0].Id)&&ca.SpeechPacket!.Window.All(l=>l.MessageId!=sa.Lines[0].Id),"unheard opening not leaked by late join");
+        }
+        Check(TypedDialogueEval.Arm(false,"typed","task-card")=="typed"&&TypedDialogueEval.Arm(true,"typed","task-card")=="task-card"&&
+            TypedDialogueEval.Arm(false,"canonical","task-card")=="canonical","explicit comparison labels distinguish both controls and card");
+        foreach(var spec in DialogueFixtures.TaskCardCases)
+        {
+            var species=new List<string>();
+            for(int rep=0;rep<2;rep++)
+            {
+                var worldFixture=DialogueFixtures.Build(setup,spec,4317,rep,true);
+                var snapshot=WorldSnapshots.Capture(worldFixture);var a=DialogueFixtures.RestoreReady(snapshot);var b=DialogueFixtures.RestoreReady(snapshot);
+                var ca=a.Capture(a.Creatures.Single(f=>f.Id==a.Conversations.Single().NextSpeakerId));
+                var cb=b.Capture(b.Creatures.Single(f=>f.Id==b.Conversations.Single().NextSpeakerId));
+                species.Add(ca.Species);
+                Check(TypedDialogueEval.ContextHash(ca)==TypedDialogueEval.ContextHash(cb)&&ca.SpeechPacket!=null,
+                    spec.Name+"/rep"+rep+": candidate comparison starts with same actual packet/actor/context");
+                if(spec.Name=="explicit-preference-change")
+                    Check(ca.TurnState is{RetrievalNeed:ConversationRetrievalNeed.AnswerSelf}&&ca.TurnState.Facts.Any(f=>f.SpeakerId==ca.CreatureId&&f.Text.Contains("prefer apples")),
+                        "fixture delivers explicit change and actual answer-self evidence");
+                if(spec.Name=="unheard-late-join")
+                    Check(!a.Conversations.Single().Lines[0].WasHeardBy(ca.CreatureId)&&ca.SpeechPacket!.Window.All(l=>!l.Text.Contains("purple berries")),
+                        "rotated late joiner cannot acquire the prejoin report");
+            }
+            if(!spec.Free)Check(species.Distinct().Count()==2,spec.Name+": frozen responder rotates across Ground and Sun");
         }
         var group=DialogueFixtures.Cases.Single(s=>s.Name=="free-group");
         Check(DialogueFixtures.Exclusion(setup with{MaxConversationParticipants=2},group)!=null,"owner group limit is skipped not changed");

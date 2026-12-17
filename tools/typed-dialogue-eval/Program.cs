@@ -17,10 +17,13 @@ internal static class TypedDialogueEval
         try
         {
             if(args is ["--self-test"]){await EvaluationChecks.RunAsync();return 0;}
-            if(args.Length!=7||args[0]!="--live")throw new ArgumentException("--self-test OR --live <named-setup-export.json> <new-private.jsonl> <replicates 1-4> <free-turns 2-12> <minutes 1-90> <model-seed-base>");
+            bool taskCard=args.Length==8&&args[0]=="--live-task-card"&&(args[1] is "canonical" or "typed");
+            if(!taskCard&&(args.Length!=7||args[0]!="--live"))throw new ArgumentException("--self-test OR --live OR --live-task-card <canonical|typed>, followed by <named-setup-export.json> <new-private.jsonl> <replicates 1-4> <free-turns 2-12> <minutes 1-90> <model-seed-base>");
+            string control=taskCard?args[1]:"canonical",candidate=taskCard?"task-card":"typed";
+            if(taskCard)args=args.Skip(1).ToArray();
             int repeats=int.Parse(args[3]),turns=int.Parse(args[4]),minutes=int.Parse(args[5]),seed=int.Parse(args[6]);
             if(repeats is <1 or >4||turns is <2 or >12||minutes is <1 or >90||seed<0||seed>int.MaxValue-4)throw new ArgumentOutOfRangeException(nameof(args));
-            await Live(args[1],args[2],repeats,turns,minutes,seed);return 0;
+            await Live(args[1],args[2],repeats,turns,minutes,seed,control,candidate);return 0;
         }
         catch(Exception e){Console.Error.WriteLine(e.GetType().Name+": "+e.Message);return 1;}
     }
@@ -39,8 +42,10 @@ internal static class TypedDialogueEval
             }
         }
     }
-    private static async Task Live(string config,string output,int repeats,int turns,int minutes,int seedBase)
+    private static async Task Live(string config,string output,int repeats,int turns,int minutes,int seedBase,string control,string candidate)
     {
+        bool taskCard=candidate=="task-card";var cases=taskCard?DialogueFixtures.TaskCardCases:DialogueFixtures.Cases;
+        string Which(bool variant)=>Arm(variant,control,candidate);
         var setup=NamedSetupStore.ReadExport(config);string path=Path.GetFullPath(output);CheckPrivatePath(path);
         using var workload=BackendWorkloadLock.Acquire();
         Directory.CreateDirectory(Path.GetDirectoryName(path)!);
@@ -55,27 +60,27 @@ internal static class TypedDialogueEval
         try
         {
             before=await Inventory(stop.Token);inventoryRead=true;
-            Row(new{kind="configuration",schema=1,control="current-canonical (all historical flags false)",candidate="typed (only TypedSpeechForEvaluation true)",baseline="83c8407b60e052c44be5c4066763b44d70488a16",startedUtc=DateTimeOffset.UtcNow,setup,setupFingerprint=SetupFingerprint.Compute(setup.Profiles,setup.Minds),repeats,freeTurns=turns,minutes,seedBase,modelSeedEffectiveSupport="unknown: request field is sent; no host verification API",before,managed});
+            Row(new{kind="configuration",schema=2,control, candidate,controlArm=control,candidateArm=candidate,baseline="c931ee09ebd18fad91894edde5f0ebc57ba1c34d",taskCardComparison=taskCard,expectedPairs=cases.Length*repeats,expectedFrozenPairs=cases.Count(s=>!s.Free)*repeats,expectedFreePairs=cases.Count(s=>s.Free)*repeats,startedUtc=DateTimeOffset.UtcNow,setup,setupFingerprint=SetupFingerprint.Compute(setup.Profiles,setup.Minds),repeats,freeTurns=turns,minutes,seedBase,modelSeedEffectiveSupport="unknown: request field is sent; no host verification API",before,managed});
             await LocalModelSetup.EnsureLoadedAsync(setup.Profiles,stop.Token);
-            for(int rep=0;rep<repeats;rep++)for(int index=0;index<DialogueFixtures.Cases.Length;index++)
+            for(int rep=0;rep<repeats;rep++)for(int index=0;index<cases.Length;index++)
             {
-                stop.Token.ThrowIfCancellationRequested();var spec=DialogueFixtures.Cases[index];string pair=$"{spec.Name}/{rep}";int requestedSeed=seedBase+rep;
+                stop.Token.ThrowIfCancellationRequested();var spec=cases[index];string pair=$"{spec.Name}/{rep}";int requestedSeed=seedBase+rep;
                 if(DialogueFixtures.Exclusion(setup,spec) is {} reason){Row(new{kind="pair_skipped",pair,scenario=spec.Name,rep,reason});continue;}
                 WorldSave snapshot;
-                try{snapshot=WorldSnapshots.Capture(DialogueFixtures.Build(setup,spec,4317,rep));}
+                try{snapshot=WorldSnapshots.Capture(DialogueFixtures.Build(setup,spec,4317,rep,taskCard));}
                 catch(InvalidOperationException e){Row(new{kind="pair_skipped",pair,scenario=spec.Name,rep,reason="fixture not achieved: "+e.Message});continue;}
                 bool[] order=Order(index,rep);string snapshotHash=Hash(snapshot);
-                Row(new{kind="fixture",pair,scenario=spec.Name,rep,free=spec.Free,spec.Rubric,snapshotHash,snapshot,requestedSeed,order=order.Select(Arm),provenance="scripted disposable setup; raw snapshot is not owner save"});
-                string? firstContext=null;RuntimeBindingObservation[]? firstBindings=null;bool pairComplete=true;
-                foreach(bool typed in order)
+                Row(new{kind="fixture",pair,scenario=spec.Name,rep,free=spec.Free,spec.Rubric,snapshotHash,snapshot,requestedSeed,order=order.Select(Which),controlArm=control,candidateArm=candidate,provenance="scripted disposable setup; raw snapshot is not owner save"});
+                string? firstContext=null;RuntimeBindingObservation[]? firstBindings=null;bool pairComplete=true;var exclusions=new List<string>();int completedArms=0;
+                foreach(bool variant in order)
                 {
-                    var w=DialogueFixtures.RestoreReady(snapshot);var session=w.Conversations.Single();string run=pair+"/"+Arm(typed);
+                    var w=DialogueFixtures.RestoreReady(snapshot);var session=w.Conversations.Single();string arm=Which(variant);string run=pair+"/"+arm;
                     var attempts=new ConcurrentQueue<PromptAttempt>();var queued=new List<DecisionContext>();
-                    var provider=new LocalInferenceProvider(setup.Profiles){TypedSpeechForEvaluation=typed,EvaluationSeed=requestedSeed,CaptureRejectedSpeechForEvaluation=true,EvaluationTrace=attempts.Enqueue};
+                    var provider=new LocalInferenceProvider(setup.Profiles){TypedSpeechForEvaluation=arm=="typed",TaskCardSpeechForEvaluation=arm=="task-card",EvaluationSeed=requestedSeed,CaptureRejectedSpeechForEvaluation=true,EvaluationTrace=attempts.Enqueue};
                     await provider.ValidateAsync(stop.Token);var bindings=provider.ObserveBindings();
                     bool sameBindings=firstBindings==null||firstBindings.SequenceEqual(bindings);firstBindings??=bindings;
-                    Row(new{kind="arm_start",run,pair,arm=Arm(typed),free=spec.Free,snapshotHash,requestedSeed,bindings,sameBindings});
-                    if(!sameBindings){pairComplete=false;Row(new{kind="arm_skipped",run,reason="runtime binding/context/slots changed"});break;}
+                    Row(new{kind="arm_start",run,pair,arm,free=spec.Free,snapshotHash,requestedSeed,bindings,sameBindings});
+                    if(!sameBindings){pairComplete=false;exclusions.Add("runtime binding/context/slots changed");Row(new{kind="arm_skipped",run,reason="runtime binding/context/slots changed"});break;}
                     var scheduler=new CognitionScheduler(provider,setup.Minds.InferencePermits,8,setup.Profiles.Max(p=>p.RequestTimeoutSeconds)*6+15){DecisionQueued=queued.Add};
                     safeToRelease=false;bool drained=false;int appliedCount=0,deliveredCount=0,turnResults=0;string ended="error_or_cancelled";string? contextHash=null;var armClock=Stopwatch.StartNew();
                     var initialParticipants=session.Participants.ToHashSet();
@@ -121,13 +126,14 @@ internal static class TypedDialogueEval
                             // Flush every observed attempt only after the drain attempt, never do file I/O in provider callbacks.
                             var rows=attempts.ToArray();foreach(var attempt in rows)Row(new{kind="http_attempt",run,pair,attempt});
                             var finalBindings=provider.ObserveBindings();bool bindingStable=bindings.SequenceEqual(finalBindings);
-                            Row(new{kind="arm_end",run,pair,arm=Arm(typed),free=spec.Free,ended,drained,traceComplete=drained&&rows.Count(a=>a.WasDispatched)==provider.HttpRequests,queued=queued.Count,turnResults,appliedCount,deliveredCount,contextHash,bindings=finalBindings,bindingStable,wallSeconds=armClock.Elapsed.TotalSeconds,usage=new{provider.Completed,provider.Failed,provider.HttpRequests,provider.DiscoveryRequests,provider.Retries,provider.SocialPlanRequests,provider.ReportedInputTokens,provider.OutputTokens,provider.InputTokens,provider.TotalOutputTokens,provider.ReasoningTokens,provider.VisibleOutputTokens,provider.FailureReasons,provider.ResponseFailures},transcript=session.Lines,diagnostics=w.ConversationDiagnostics});
-                            pairComplete&=drained&&bindingStable&&(ended is "turn_cap" or "conversation_closed_or_membership_changed")&&turnResults>0;
+                            Row(new{kind="arm_end",run,pair,arm,free=spec.Free,ended,drained,traceComplete=drained&&rows.Count(a=>a.WasDispatched)==provider.HttpRequests,queued=queued.Count,turnResults,appliedCount,deliveredCount,contextHash,bindings=finalBindings,bindingStable,wallSeconds=armClock.Elapsed.TotalSeconds,usage=new{provider.Completed,provider.Failed,provider.HttpRequests,provider.DiscoveryRequests,provider.Retries,provider.SocialPlanRequests,provider.ReportedInputTokens,provider.OutputTokens,provider.InputTokens,provider.TotalOutputTokens,provider.ReasoningTokens,provider.VisibleOutputTokens,provider.FailureReasons,provider.ResponseFailures},transcript=session.Lines,diagnostics=w.ConversationDiagnostics});
+                            bool armComplete=drained&&bindingStable&&(ended is "turn_cap" or "conversation_closed_or_membership_changed")&&turnResults>0;
+                            pairComplete&=armComplete;if(armComplete)completedArms++;else exclusions.Add(arm+": incomplete arm, drain, binding or presentation");
                         }
                     }
-                    if(firstContext==null)firstContext=contextHash;else if(firstContext!=contextHash)pairComplete=false;
+                    if(firstContext==null)firstContext=contextHash;else if(firstContext!=contextHash){pairComplete=false;exclusions.Add("initial queued context mismatch");}
                 }
-                Row(new{kind="pair_end",pair,scenario=spec.Name,free=spec.Free,complete=pairComplete,firstContextHash=firstContext,requirement="same initial queued context except RequestId; free later histories diverge"});
+                Row(new{kind="pair_end",pair,scenario=spec.Name,free=spec.Free,complete=pairComplete&&completedArms==2&&firstContext!=null,completedArms,exclusions,firstContextHash=firstContext,requirement="same initial queued context except RequestId; free later histories diverge"});
             }
             complete=true;
         }
@@ -152,5 +158,5 @@ internal static class TypedDialogueEval
         }
         Console.WriteLine("Private dialogue evaluation: "+path);
     }
-    internal static string Arm(bool typed)=>typed?"typed":"canonical";
+    internal static string Arm(bool variant,string control="canonical",string candidate="typed")=>variant?candidate:control;
 }
