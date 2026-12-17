@@ -59,19 +59,57 @@ dotnet $tool order $out
 
 `summary.json` and `summary.md` provide per-trial reason counts. `report` reads and validates the stored hashes and prints the compact record. Each result stream is private and bounded by trial duration, bounded trace rows/text and result size check (256 MiB acceptance cap); a crash can lose buffered traces before final write. No rows from an interrupted or overflowed trace are used to assert absence of events. Store no raw prompts/profiles in Git; use a private path outside the repo or ignored `work/` (not `work/` itself). The runner rejects outputs under tracked checkout paths and directory reparse points. It does not encrypt private artifacts.
 
-## Later matched A/B (no policy candidate supplied in this package)
+## Known-hall matched policy experiment (default off)
 
-`order` emits the exact frozen trial IDs, hashes and alternating AB/BA sequence. For each frozen input, build A and B in their separate reviewed worktrees with this evaluator API, use the same named setup, and execute each arm exactly once in the emitted order, with **new** private directories. For example, for the first AB pair:
+The internal candidate records only personally seen/physically visited hall
+locations. The existing sight cone, hunger/commitment/scheduler gates and visible
+stock meal option are unchanged. When no visible stocked meal is available, a
+hungry actor may choose a conditional remembered-location check; stock is unknown
+until actual arrival. At most eight remembered halls per actor, 120 simulated
+seconds of freshness, radius at most twice existing vision, and a 25-second
+per-hall cooldown following a selected check/release are provisional bounds.
+A selected trip pins its evidence, uses the existing settlement goal/route, and
+may fail if unreachable, moved, absent, depleted or no longer hungry. There is no
+remote reservation or food creation. Carried-food/self-care and alternatives
+remain available. Neither the candidate flag nor an inferred food-stock value
+is a saved preference. An already selected check can finish on a v3 restore.
 
-```powershell
-dotnet $controlTool replay --source $out --trial '000-staged-4317' --arm A --setup $setup --out 'C:\private\pair-000-A'
-dotnet $candidateTool replay --source $out --trial '000-staged-4317' --arm B --setup $setup --out 'C:\private\pair-000-B'
-```
+Run the matched matrix **in a new private directory**, starting with ordinary
+personality cases (multiple prespecified seeds, not selection after outcomes):
 
-Next pair runs B then A. Replay copies identical bytes and preserves source run ID/trial/hash, seed and limits; if source has observed bindings, those must match. Compare both arm manifests, binding hashes, cleanup and completion. If source has no binding evidence, the two observed binding fingerprints must be compared before claiming matched hardware/settings. Do not rerun failed/cancelled arms or interpret different personalities as a treatment contrast. Arm labels alone do not prove implementations differ; compare actual build IDs/source commits. No candidate/policy change in this return. The parity command verifies diagnostic neutrality with scripted decisions, not live model repeatability.
+    $out = 'C:/private/hall-known-matched-01'
+    dotnet $tool prepare --matrix matched --setup $setup --world-defaults $defaults --out $out --seeds 4317,4318,4319,4320 --cases ordinary,self-care --wall 120 --sim 60 --trace-capacity 65536
+    dotnet $tool order $out
+    dotnet $tool report $out
+    # Only after standalone/core acceptance, actual owner setup availability and headroom:
+    dotnet $tool resume --matrix matched --setup $setup --world-defaults $defaults --out $out --seeds 4317,4318,4319,4320 --cases ordinary,self-care --wall 120 --sim 60 --trace-capacity 65536
+
+Each seed/case freezes exactly once. Both arms have byte-identical frozen
+snapshots, IDs, resources, traits, decision schedules, model seed and initial
+personal hall locations (observed/visited in the staged prelude at the exact
+frozen positions/facings, not derived from HomeId). Both arms use the same
+build, exact setup and observed binding fingerprint. The control ignores saved
+hall knowledge during measurement; the candidate uses and refreshes it. Variant
+is bound to the planned trial and fingerprint, not inferred from an arbitrary
+arm name. Matched ordering alternates control→candidate and candidate→control.
+Maximum 32 pairs / 64 trials; select a small prespecified subset first. The same
+resume constraints apply, including no repeat of completed or interrupted arms.
+A preparation failure vetoes both arms; partial, nonconserved or missing-binding
+pairs cannot establish a contrast. Inspect the logged variant and initial
+restored/knowledge hashes; absence of a meal is not unwillingness or adoption.
+There are no private model quality results in the implementation return.
+
+The default --matrix canonical retains single control cohorts for historical
+comparison. Manifest format is now v2: use the earlier tool for older v1
+manifests, never resume them under a new implementation. The existing replay
+command remains available for **canonical** v2 frozen sources with legacy A/B
+labels; those labels alone do not enable a policy. Matched directories already
+contain the two arms and are not eligible for legacy replay. The parity command
+takes the exact trial ID from order and compares trace-on/off within that same
+variant, not control versus candidate.
 
 ## Reporting contracts
 
-Reason counts deliberately have different denominators: per actor/hall sampled stock/gates, per actor queue observations, per captured hall offer admission, per admitted request/offer exposure and response, and physical/event counts. They are not percentages of willingness. No-stock, no observed capture, pending/not due/protected work, scheduler not-admitted, transport/validation failure, stale/invalid response, alternative choice, interrupted/depleted arrival and finite meal debit stay separate. Provision offer absence is **unknown gate reason** because production does not instrument the underlying provision predicate; no inferred generosity refusal. Unobserved queue pass is not a refusal. Prompt label and schema enum must actually appear in the dispatched validated attempt before a model-selected chain is verified. Token counters with missing telemetry remain unknown/subtotals, not zero totals.
+Reason counts deliberately have different denominators: per actor/hall sampled stock/gates, per actor queue observations, per captured hall offer admission, per admitted request/offer exposure and response, and physical/event counts. They are not percentages of willingness. Visible stocked offers and remembered-location/unknown-stock checks are separate. No-stock, remembered expiry/cooldown/range, no observed capture, pending/not due/protected work, scheduler not-admitted, transport/validation failure, stale/invalid response, validated dispatched alternative, blocked travel, absent/moved/depleted arrival and finite meal debit stay separate. Provision offer absence is **unknown gate reason** because production does not instrument the underlying provision predicate; no inferred generosity refusal. Unobserved queue pass is not a refusal. Prompt label and schema enum must actually appear in the dispatched validated attempt before a model-selected chain is verified. Token counters with missing telemetry remain unknown/subtotals, not zero totals.
 
-Strict physical beneficiary: positive actual food deposit from a known donor, later positive actual hall meal for same hall/kind, eater never deposited any actual food in this trial. Order is trace sequence, not merely equal timestamps. A stronger observed chain requires a validated applied provision choice with observed start/completion and finite deposit, and a validated applied meal choice linked to the physical debit. No extra inference or eligibility probes. This is observed matching-kind transaction evidence, not unique portion provenance (other withdrawal paths aren't traced individually). Complete trace, completed trial and global food conservation are required in compact output. Partial counts are observed lower bounds; missing verified choice evidence leaves the physical beneficiary unverified, not unwilling. No adoption, natural dialogue, efficiency or capacity claim from these tests.
+Strict physical beneficiary: positive actual food deposit from a known donor, later positive actual hall meal for same hall/kind, eater never deposited any actual food in this trial. Order is trace sequence, not merely equal timestamps. The count of actual noncontributor meal debits is separately reported; it does not by itself establish an earlier donation. A stronger observed chain requires a validated applied provision choice with observed start/completion and finite deposit, and a validated applied meal choice linked to the physical debit. No extra inference or eligibility probes. This is observed matching-kind transaction evidence, not unique portion provenance (other withdrawal paths aren't traced individually). Complete trace, completed trial and global food conservation are required in compact output. Partial counts are observed lower bounds; missing verified choice evidence leaves the physical beneficiary unverified, not unwilling. No adoption, natural dialogue, efficiency or capacity claim from these tests.

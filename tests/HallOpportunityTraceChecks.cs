@@ -110,10 +110,10 @@ internal static partial class HallOpportunityTraceChecks
             Interlocked.Increment(ref Calls);if(fail)throw new HttpRequestException("isolated scripted dispatch failure");
             using var body=JsonDocument.Parse(await request.Content!.ReadAsStringAsync(token));var root=body.RootElement;
             string action=choice;
-            if(choice is "meal" or "provision")
+            if(choice is "meal" or "provision" or "check")
             {
                 string prompt=string.Join("\n",root.GetProperty("messages").EnumerateArray().Select(m=>m.GetProperty("content").GetString()));
-                var match=Regex.Match(prompt,choice=="meal"?@"(?m)^settle\d+(?=: Eat from the nearby hall's finite food store\r?$)":@"(?m)^settle\d+(?=: Gather [0-9]+ [^\r\n]+ and bring food to the nearby hall; its store is low\r?$)");
+                var match=Regex.Match(prompt,choice=="check"?@"(?m)^settle\d+(?=: Check a remembered hall \(food unknown\); eat one portion only if food is there and I am still hungry\r?$)":choice=="meal"?@"(?m)^settle\d+(?=: Eat from the nearby hall's finite food store\r?$)":@"(?m)^settle\d+(?=: Gather [0-9]+ [^\r\n]+ and bring food to the nearby hall; its store is low\r?$)");
                 if(!match.Success)throw new InvalidOperationException("Actual dispatched hall label missing.");action=match.Value;
             }
             return new(HttpStatusCode.OK){Content=new StringContent(JsonSerializer.Serialize(new{model=root.GetProperty("model").GetString(),choices=new[]{new{finish_reason="stop",message=new{content=JsonSerializer.Serialize(new{action})}}}}),Encoding.UTF8,"application/json")};
@@ -223,8 +223,32 @@ internal static partial class HallOpportunityTraceChecks
         var ids=Regex.Matches(JsonSerializer.Serialize(input.Snapshot),@"(?i)\b[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}\b").Select(m=>m.Value).ToHashSet(StringComparer.OrdinalIgnoreCase);
         var off=await ParityArm(input.Snapshot,ids,false,input);var on=await ParityArm(input.Snapshot,ids,true,input);
         bool equal=off.Contexts==on.Contexts&&off.Results==on.Results&&off.Events==on.Events&&off.State==on.State&&off.RandomState==on.RandomState&&off.Routes==on.Routes&&off.Supply==on.Supply&&off.Consumed==on.Consumed&&off.Produced==on.Produced&&off.Meals==on.Meals&&off.Calls==on.Calls&&off.Calls==off.Queued&&on.Calls==on.Queued&&on.TraceComplete;
-        report(new{input.Case,input.Seed,parity=equal,off.Calls,off.Meals,off.Supply,off.Consumed,off.Produced,on.TraceComplete,note="Deterministic scripted trace parity only, up to 90 simulated seconds; no model acceptance. A meal is not required for parity."});return equal;
+        report(new{input.Case,input.Seed,input.Variant,parity=equal,off.Calls,off.Meals,off.Supply,off.Consumed,off.Produced,on.TraceComplete,note="Deterministic scripted trace parity only, up to 90 simulated seconds; no model acceptance. A meal is not required for parity."});return equal;
     }
+    internal static async Task KnownHallTraceChecks(Action<bool,string> check)
+    {
+        var(w,actor,hall)=HallKnowledgeChecks.Known();var trace=Enable(w);double initial=w.FoodSupplyForDiagnostics();
+        HallKnowledgeChecks.Deposit(w,w.Creatures[1],hall);
+        var alternative=await OneAsync(w,actor,"wait");
+        var selected=await OneAsync(w,actor,"check");
+        check(alternative.Applied&&alternative.Selected==null&&selected.Applied&&selected.Selected?.Action=="check_hall"&&hall.Stock["mushroom"]==1,
+            "Known hall loopback dispatch validates actual remembered option and a legitimate alternative with no remote debit");
+        UntilReleased(w,actor);
+        using var report=JsonDocument.Parse(JsonSerializer.Serialize(HallOpportunityReport.Build(trace.Rows,w.Time)));
+        var root=report.RootElement;var funnel=root.GetProperty("funnels").EnumerateArray().Single(x=>x.GetProperty("actorId").GetGuid()==actor.Id);
+        var outcomes=funnel.GetProperty("resultOutcomes");
+        check(funnel.GetProperty("rememberedUnknownStockOffers").GetInt32()==2&&funnel.GetProperty("visibleStockOffers").GetInt32()==0&&
+            outcomes.GetProperty("validated_alternative_applied").GetInt32()==1&&outcomes.GetProperty("meal_goal_applied").GetInt32()==1,
+            "Known hall trace separately classifies remembered unknown-stock options and validated alternatives");
+        check(root.GetProperty("strictNoncontributorBeneficiaries").EnumerateArray().Single().GetGuid()==actor.Id&&
+            root.GetProperty("noncontributorMealDebits").GetInt32()==1&&root.GetProperty("observedVoluntaryChainBeneficiaries").GetArrayLength()==0&&
+            Math.Abs(initial+w.FoodProducedForDiagnostics-w.FoodConsumedForDiagnostics-w.FoodSupplyForDiagnostics())<.001,
+            "Known hall trace links actual noncontributor meal but does not mislabel scripted deposit as a voluntary model chain");
+        var trip=trace.Rows.Select(r=>r.Data).OfType<HallPhysical>().Where(p=>p.RequestId==selected.RequestId).ToArray();
+        check(trip.Any(p=>p.Stage=="goal_accepted")&&trip.Any(p=>p.Stage=="arrived")&&trip.Any(p=>p.Stage=="hall_meal"&&p.Quantity==1)&&trip.Any(p=>p.Stage=="goal_released"),
+            "Known hall check selected request is correlated through physical arrival, debit and release");
+    }
+
     internal static async Task MatrixChainChecks(Action<bool,string> check)
     {
         var w=Fixture();var donor=w.Creatures[0];var eater=w.Creatures[1];var hall=w.Buildings.Single();var trace=Enable(w);double initial=w.FoodSupplyForDiagnostics();

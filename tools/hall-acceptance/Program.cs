@@ -9,7 +9,7 @@ try
     if(args is ["self-test"])
     {
         int checks=0;void Check(bool ok,string label){if(!ok)throw new InvalidOperationException("FAIL "+label);checks++;Console.WriteLine("PASS "+label);}
-        await HallOpportunityTraceChecks.RunAsync(Check);await HallProvisioningChecks.RunAsync(Check);await HallOpportunityTraceChecks.MatrixChainChecks(Check);await HallAcceptanceChecks.RunAsync(Check);
+        await HallOpportunityTraceChecks.RunAsync(Check);await HallProvisioningChecks.RunAsync(Check);await HallOpportunityTraceChecks.MatrixChainChecks(Check);await HallAcceptanceChecks.RunAsync(Check);await HallKnowledgeChecks.RunAsync(Check);
         Console.WriteLine("HALL ACCEPTANCE CHECKS PASSED "+checks);return 0;
     }
     if(args is ["order",var source])
@@ -31,7 +31,7 @@ try
     else
     {
         var seeds=Required("--seeds").Split(',').Select(int.Parse).ToArray();var cases=Required("--cases").Split(',');
-        options=new(seeds,cases,int.Parse(Required("--wall")),int.Parse(Required("--sim")),int.Parse(Optional("--trace-capacity")??"65536"),"canonical");options.Validate();
+        options=new(seeds,cases,int.Parse(Required("--wall")),int.Parse(Required("--sim")),int.Parse(Optional("--trace-capacity")??"65536"),Optional("--matrix")??"canonical");options.Validate();if(options.Arm is not("canonical" or "matched"))throw new ArgumentException("Use --matrix canonical or matched; A/B labels are legacy replay only.");
         string world=Required("--world-defaults");
         if(world!="standard"&&new FileInfo(world).Length>1024*1024)throw new InvalidDataException("World-defaults file too large.");
         defaults=world=="standard"?new WorldSettings():JsonSerializer.Deserialize<WorldSettings>(File.ReadAllText(world),HallAcceptanceMatrix.Json)??throw new InvalidDataException("Missing world defaults.");defaults.Validate();

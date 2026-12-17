@@ -6,11 +6,11 @@ using Fronglet.Simulation;
 
 // The saved snapshot is the replay authority. Seed labels alone are not: world
 // construction creates GUIDs, and personalities are derived from those identities.
-internal sealed record HallFrozenInput(string Case,int Seed,int? ModelSeed,WorldSave Snapshot,Dictionary<Guid,double> NextDecisions,string Prelude)
+internal sealed record HallFrozenInput(string Case,int Seed,int? ModelSeed,WorldSave Snapshot,Dictionary<Guid,double> NextDecisions,string Prelude,string Variant="control")
 {
     internal SimulationWorld Restore()
     {
-        if(Snapshot.Settings.Seed!=Seed||Snapshot.Settings.Mode!="real"||Snapshot.ModelProfiles!=null)throw new InvalidDataException("Invalid frozen hall input.");
+        if(Variant is not("control" or "candidate")||Snapshot.Settings.Seed!=Seed||Snapshot.Settings.Mode!="real"||Snapshot.ModelProfiles!=null)throw new InvalidDataException("Invalid frozen hall input.");
         var w=WorldSnapshots.Restore(Snapshot);
         if(w.Creatures.Count!=3||w.Buildings.Count(b=>b.Kind=="town_hall")!=1||NextDecisions.Count!=3)throw new InvalidDataException("Invalid hall fixture shape.");
         foreach(var f in w.Creatures)
@@ -18,6 +18,7 @@ internal sealed record HallFrozenInput(string Case,int Seed,int? ModelSeed,World
             if(!NextDecisions.TryGetValue(f.Id,out double due)||!double.IsFinite(due))throw new InvalidDataException("Missing frozen decision schedule.");
             f.NextDecision=due;
         }
+        w.KnownHallAccessForEvaluation=Variant=="candidate";
         return w;
     }
 }
@@ -25,16 +26,16 @@ internal sealed record HallMatrixOptions(int[] Seeds,string[] Cases,int WallSeco
 {
     internal void Validate()
     {
-        if(Seeds.Length is <1 or >8||Seeds.Any(s=>s<=0)||Seeds.Distinct().Count()!=Seeds.Length||Cases.Length is <1 or >4||Cases.Distinct().Count()!=Cases.Length||Cases.Any(c=>c is not("staged" or "ordinary" or "self-care" or "depleted-arrival"))||WallSeconds is <30 or >300||SimSeconds is <15 or >300||TraceCapacity is <1 or >65536||Arm is not("canonical" or "A" or "B"))throw new ArgumentException("Use 1–8 distinct positive seeds, distinct valid cases, 30–300 wall / 15–300 sim seconds, capacity 1–65536 and arm canonical/A/B.");
+        if(Seeds.Length is <1 or >8||Seeds.Any(s=>s<=0)||Seeds.Distinct().Count()!=Seeds.Length||Cases.Length is <1 or >4||Cases.Distinct().Count()!=Cases.Length||Cases.Any(c=>c is not("staged" or "ordinary" or "self-care" or "depleted-arrival"))||WallSeconds is <30 or >300||SimSeconds is <15 or >300||TraceCapacity is <1 or >65536||Arm is not("canonical" or "A" or "B" or "matched"))throw new ArgumentException("Use 1–8 distinct positive seeds, distinct valid cases, 30–300 wall / 15–300 sim seconds, capacity 1–65536 and arm canonical/A/B/matched.");
     }
 }
-internal sealed record HallMatrixTrial(string Id,string Case,int Seed,string? FrozenHash=null,string State="planned",string? Error=null,bool CleanupVerified=false,string? ResultHash=null);
+internal sealed record HallMatrixTrial(string Id,string Case,int Seed,string? FrozenHash=null,string State="planned",string? Error=null,bool CleanupVerified=false,string? ResultHash=null,string Variant="control",string? PairId=null);
 internal sealed record HallMatrixManifest(int Version,Guid RunId,string SetupHash,string DefaultsHash,string Implementation,HallMatrixOptions Options,HallMatrixTrial[] Trials,string? Fingerprint=null,string? BindingHash=null,string? ReplaySource=null);
 
 internal static class HallAcceptanceMatrix
 {
     internal static readonly JsonSerializerOptions Json=new(){PropertyNameCaseInsensitive=true};
-    internal const int Version=1;
+    internal const int Version=2;
     internal static string Hash(byte[] bytes)=>Convert.ToHexString(SHA256.HashData(bytes)).ToLowerInvariant();
     internal static string HashObject<T>(T value)=>Hash(JsonSerializer.SerializeToUtf8Bytes(value));
     private static string FileHash(string path,long cap)
@@ -52,7 +53,7 @@ internal static class HallAcceptanceMatrix
     private static string FrozenPath(string directory,HallMatrixTrial trial)=>Path.Combine(directory,trial.Id+".frozen.json");
     private static string ResultPath(string directory,HallMatrixTrial trial)=>Path.Combine(directory,trial.Id+".jsonl");
     private static void Save(string directory,HallMatrixManifest m)=>NamedSetupStore.WriteAtomic(ManifestPath(directory),m,true);
-    internal static string InputFingerprint(HallMatrixManifest m)=>HashObject(new{m.Version,m.SetupHash,m.DefaultsHash,m.Implementation,m.Options,m.ReplaySource,inputs=m.Trials.Select(t=>new{t.Id,t.Case,t.Seed,t.FrozenHash})});
+    internal static string InputFingerprint(HallMatrixManifest m)=>HashObject(new{m.Version,m.SetupHash,m.DefaultsHash,m.Implementation,m.Options,m.ReplaySource,inputs=m.Trials.Select(t=>new{t.Id,t.Case,t.Seed,t.FrozenHash,t.Variant,t.PairId})});
     internal static string BindingFingerprint(RuntimeBindingObservation[] bindings)=>HashObject(bindings.OrderBy(b=>b.RegistryId).Select(b=>new{b.RegistryId,b.ResourceKey,b.ContextLength,b.BackendSlots,b.Transport,b.Ownership,borrowedIdentity=b.Ownership=="owned"?null:b.InstanceId}));
     internal static string PrivateDirectory(string output)
     {
@@ -71,7 +72,12 @@ internal static class HallAcceptanceMatrix
     }
     internal static HallMatrixTrial[] Plan(HallMatrixOptions options)
     {
-        options.Validate();return options.Seeds.SelectMany(seed=>options.Cases.Select(c=>(seed,c))).Select((x,i)=>new HallMatrixTrial($"{i:D3}-{x.c}-{x.seed}",x.c,x.seed)).ToArray();
+        options.Validate();
+        var pairs=options.Seeds.SelectMany(seed=>options.Cases.Select(c=>(seed,c))).Select((x,i)=>new HallMatrixTrial($"{i:D3}-{x.c}-{x.seed}",x.c,x.seed)).ToArray();
+        if(options.Arm!="matched")return pairs;
+        // One exact frozen prelude per pair. AB, BA, AB, BA across pairs.
+        return pairs.SelectMany((t,i)=>(i%2==0?new[]{"control","candidate"}:new[]{"candidate","control"})
+            .Select(variant=>t with{Id=t.Id+"-"+variant,Variant=variant,PairId=t.Id})).ToArray();
     }
     private static void At(Frong f,Vector2 point,Vector2 facing)
     {f.Position=f.PreviousPosition=f.Target=point;f.FacingDirection=facing;f.FaceTarget=null;f.Velocity=Vector2.Zero;f.Route.Clear();f.Action="wait";}
@@ -93,7 +99,7 @@ internal static class HallAcceptanceMatrix
         w.PlaceFood(w.FindLand(start+new Vector2(100,0)),"mushroom");w.Foods.Single().Portions=2;
         return WorldSnapshots.Capture(w);
     }
-    internal static HallFrozenInput Freeze(WorldSave baseline,string scenario,NamedModelSetup setup,WorldSettings defaults)
+    internal static HallFrozenInput Freeze(WorldSave baseline,string scenario,NamedModelSetup setup,WorldSettings defaults,bool seedKnowledge=false)
     {
         var settings=setup.CopyInto(baseline.Settings with{Mode="real",PersonalityDefaults=defaults.PersonalityDefaults,CreatureDefaultsByType=defaults.CreatureDefaultsByType});
         var w=WorldSnapshots.Restore(baseline with{Settings=settings});
@@ -122,6 +128,16 @@ internal static class HallAcceptanceMatrix
             Require(w.Apply(new(c,new("settle"+i,traveller.Position,"Scripted prelude only"))),"Depletion control goal failed.");Require(w.TakeStoredItem(resident.Id,hall.Id,"mushroom"),"Depletion control withdrawal failed.");
             prelude+=" Depleted-arrival control: actual pre-run deposit, scripted meal selection, and actual pre-run withdrawal; no prelude events count as voluntary evidence, restored trip has no measured request ID.";
         }
+        if(seedKnowledge)
+        {
+            // Capture only sight/physical visit evidence from the exact shared
+            // prelude. Even the control receives identical stored locations;
+            // it neither uses nor refreshes them during the measured arm.
+            w.KnownHallAccessForEvaluation=true;
+            foreach(var f in w.Creatures)w.ObserveHallLocations(f);
+            w.KnownHallAccessForEvaluation=false;
+            prelude+=" Matched prelude: actual local hall locations recorded for visible/visiting actors at these exact positions and facings. No stock knowledge or additional food.";
+        }
         var input=new HallFrozenInput(scenario,w.Settings.Seed,w.Settings.Seed,WorldSnapshots.Capture(w),w.Creatures.ToDictionary(f=>f.Id,f=>f.NextDecision),prelude);
         // Validate the same serialization/restore boundary used by a resumed trial.
         var roundTrip=JsonSerializer.Deserialize<HallFrozenInput>(JsonSerializer.SerializeToUtf8Bytes(input),Json)!;_ = roundTrip.Restore();return roundTrip;
@@ -138,17 +154,39 @@ internal static class HallAcceptanceMatrix
         {
             WorldSave? baseline=null;string? failure=null;
             try{stop.ThrowIfCancellationRequested();baseline=SeededBase(seed,stop);}catch(Exception e){failure=Bounded(e.Message);}
-            for(int i=0;i<m.Trials.Length;i++)if(m.Trials[i].Seed==seed)
+            // Freeze once per seed/case, never regenerate actor IDs, memory
+            // or schedules between arms. Failed preparation is shared too.
+            foreach(string scenario in options.Cases)
             {
-                var t=m.Trials[i];
+                HallFrozenInput? input=null;Exception? preparationError=null;
                 try
                 {
                     stop.ThrowIfCancellationRequested();
                     if(baseline==null)throw new InvalidOperationException("Seeded fixture unavailable: "+failure);
-                    WriteFrozen(directory,t,Freeze(baseline,t.Case,setup,defaults));m.Trials[i]=t with{FrozenHash=FileHash(FrozenPath(directory,t),SnapshotCap)};
+                    input=Freeze(baseline,scenario,setup,defaults,options.Arm=="matched");
                 }
-                catch(Exception e){m.Trials[i]=t with{State=e is OperationCanceledException?"cancelled":"failed",Error="fixture preparation: "+Bounded(e.Message),CleanupVerified=true};}
-                Save(directory,m);
+                catch(Exception e){preparationError=e;}
+                for(int i=0;i<m.Trials.Length;i++)if(m.Trials[i].Seed==seed&&m.Trials[i].Case==scenario)
+                {
+                    var t=m.Trials[i];
+                    try
+                    {
+                        if(preparationError!=null)throw preparationError;
+                        WriteFrozen(directory,t,input!);m.Trials[i]=t with{FrozenHash=FileHash(FrozenPath(directory,t),SnapshotCap)};
+                    }
+                    catch(Exception e){m.Trials[i]=t with{State=e is OperationCanceledException?"cancelled":"failed",Error="fixture preparation: "+Bounded(e.Message),CleanupVerified=true};}
+                    Save(directory,m);
+                }
+                // A failed private write must never leave the other arm
+                // runnable by itself. Retain any written hash for review.
+                if(options.Arm=="matched")
+                {
+                    var indices=Enumerable.Range(0,m.Trials.Length).Where(i=>m.Trials[i].Seed==seed&&m.Trials[i].Case==scenario).ToArray();
+                    if(indices.Any(i=>m.Trials[i].State!="planned"))
+                        foreach(int i in indices)if(m.Trials[i].State=="planned")
+                            m.Trials[i]=m.Trials[i] with{State="failed",Error="Paired input preparation failed; neither arm will run.",CleanupVerified=true};
+                    Save(directory,m);
+                }
             }
         }
         m=m with{Fingerprint=InputFingerprint(m)};Save(directory,m);return m;
@@ -160,12 +198,14 @@ internal static class HallAcceptanceMatrix
         if(m.Version!=Version||m.RunId==Guid.Empty||m.Trials.Length!=plan.Length||m.Fingerprint==null||m.Fingerprint!=InputFingerprint(m))throw new InvalidDataException("Incomplete or changed manifest; do not resume.");
         for(int i=0;i<plan.Length;i++)
         {
-            var t=m.Trials[i];if(t.Id!=plan[i].Id||t.Case!=plan[i].Case||t.Seed!=plan[i].Seed||t.State is not("planned" or "running" or "completed" or "cancelled" or "failed"))throw new InvalidDataException("Invalid trial plan/state.");
+            var t=m.Trials[i];if(t.Id!=plan[i].Id||t.Case!=plan[i].Case||t.Seed!=plan[i].Seed||t.Variant!=plan[i].Variant||t.PairId!=plan[i].PairId||t.State is not("planned" or "running" or "completed" or "cancelled" or "failed"))throw new InvalidDataException("Invalid trial plan/state.");
             if(t.FrozenHash!=null&&FileHash(FrozenPath(directory,t),SnapshotCap)!=t.FrozenHash)throw new InvalidDataException("Frozen input changed: "+t.Id);
             if(t.FrozenHash==null&&(t.State is not("failed" or "cancelled")||!t.CleanupVerified))throw new InvalidDataException("Missing frozen input: "+t.Id);
             if(t.ResultHash!=null&&FileHash(ResultPath(directory,t),ResultCap)!=t.ResultHash)throw new InvalidDataException("Result stream changed: "+t.Id);
             if(t.State=="completed"&&(!t.CleanupVerified||t.ResultHash==null))throw new InvalidDataException("Incomplete completed trial receipt.");
         }
+        if(m.Options.Arm=="matched"&&m.Trials.GroupBy(t=>t.PairId).Any(g=>g.Count()!=2||
+            g.Select(t=>t.FrozenHash).Distinct().Count()!=1&&g.Any(t=>t.State is "planned" or "running" or "completed")))throw new InvalidDataException("Matched arms must share identical frozen bytes.");
         return m;
     }
     internal static HallMatrixManifest Resume(string directory,HallMatrixOptions options,NamedModelSetup setup,WorldSettings defaults)
@@ -182,7 +222,7 @@ internal static class HallAcceptanceMatrix
     internal static HallMatrixManifest PrepareReplay(string directory,string sourceDirectory,string trialId,string arm,NamedModelSetup setup)
     {
         if(arm is not("A" or "B"))throw new ArgumentException("Replay requires explicit A or B arm.");
-        var source=ReadManifest(sourceDirectory);if(source.SetupHash!=SetupHash(setup))throw new InvalidDataException("Replay setup differs from frozen setup.");
+        var source=ReadManifest(sourceDirectory);if(source.Options.Arm=="matched")throw new InvalidDataException("Matched arms are already scheduled; do not replay them as legacy A/B labels.");if(source.SetupHash!=SetupHash(setup))throw new InvalidDataException("Replay setup differs from frozen setup.");
         var original=source.Trials.Single(t=>t.Id==trialId);if(original.FrozenHash==null)throw new InvalidDataException("Trial has no frozen input.");
         var options=source.Options with{Seeds=[original.Seed],Cases=[original.Case],Arm=arm};var t=Plan(options).Single();
         File.Copy(FrozenPath(sourceDirectory,original),FrozenPath(directory,t),false);t=t with{FrozenHash=FileHash(FrozenPath(directory,t),SnapshotCap)};
@@ -191,8 +231,12 @@ internal static class HallAcceptanceMatrix
         m=m with{Fingerprint=InputFingerprint(m)};Save(directory,m);return m;
     }
     internal static HallFrozenInput ReadFrozen(string directory,HallMatrixManifest m,string trialId)
-    {var t=m.Trials.Single(x=>x.Id==trialId);if(t.FrozenHash==null||FileHash(FrozenPath(directory,t),SnapshotCap)!=t.FrozenHash)throw new InvalidDataException("Frozen input absent or changed.");return Read<HallFrozenInput>(FrozenPath(directory,t),SnapshotCap);}
-    internal static object ReplayOrder(HallMatrixManifest m)=>m.Trials.Where(t=>t.FrozenHash!=null).Select((t,i)=>new{t.Id,t.Case,t.Seed,t.FrozenHash,order=i%2==0?new[]{"A","B"}:new[]{"B","A"}}).ToArray();
+    {var t=m.Trials.Single(x=>x.Id==trialId);if(t.FrozenHash==null||FileHash(FrozenPath(directory,t),SnapshotCap)!=t.FrozenHash)throw new InvalidDataException("Frozen input absent or changed.");var input=Read<HallFrozenInput>(FrozenPath(directory,t),SnapshotCap);
+        if(input.Seed!=t.Seed||input.Case!=t.Case||input.Variant!="control")throw new InvalidDataException("Frozen input identity/variant mismatch.");
+        return input with{Variant=t.Variant};}
+    internal static object ReplayOrder(HallMatrixManifest m)=>m.Options.Arm=="matched"?
+        (object)m.Trials.GroupBy(t=>t.PairId).Select(g=>new{pairId=g.Key,order=g.Select(t=>new{t.Id,t.Variant,t.FrozenHash,t.State}).ToArray()}).ToArray():
+        m.Trials.Where(t=>t.FrozenHash!=null).Select((t,i)=>new{t.Id,t.Case,t.Seed,t.FrozenHash,order=i%2==0?new[]{"A","B"}:new[]{"B","A"}}).ToArray();
     internal delegate Task TrialExecutor(HallFrozenInput input,string output,Action<RuntimeBindingObservation[]> observe,Action cleanup,CancellationToken stop);
     internal static async Task<HallMatrixManifest> Execute(string directory,HallMatrixManifest m,TrialExecutor run,CancellationToken stop)
     {
@@ -204,7 +248,7 @@ internal static class HallAcceptanceMatrix
             try
             {
                 if(FileHash(FrozenPath(directory,t),SnapshotCap)!=t.FrozenHash)throw new InvalidDataException("Frozen bytes changed before trial.");
-                var input=Read<HallFrozenInput>(FrozenPath(directory,t),SnapshotCap);if(input.Seed!=t.Seed||input.Case!=t.Case)throw new InvalidDataException("Frozen trial identity mismatch.");
+                var input=ReadFrozen(directory,m,t.Id);
                 await run(input,path,bindings=>
                 {
                     string hash=BindingFingerprint(bindings);
@@ -229,7 +273,7 @@ internal static class HallAcceptanceMatrix
         var trials=new List<object>();
         foreach(var t in m.Trials)
         {
-            JsonElement? counts=null,beneficiaries=null,voluntary=null;bool? complete=null,conserved=null;bool torn=false;string? ended=null;int? captures=null;
+            JsonElement? counts=null,beneficiaries=null,voluntary=null,noncontributorMeals=null;bool? complete=null,conserved=null;bool torn=false;string? ended=null;int? captures=null;
             string path=ResultPath(directory,t);
             if(t.ResultHash!=null&&File.Exists(path))foreach(string line in File.ReadLines(path))
             {
@@ -240,7 +284,7 @@ internal static class HallAcceptanceMatrix
                     if(kind.GetString()=="hall_trace_summary")
                     {
                         complete=r.GetProperty("traceComplete").GetBoolean();ended=r.GetProperty("ended").GetString();var report=r.GetProperty("report");counts=report.GetProperty("reasonCounts").Clone();
-                        beneficiaries=report.GetProperty("strictNoncontributorBeneficiaries").Clone();voluntary=report.GetProperty("observedVoluntaryChainBeneficiaries").Clone();captures=report.GetProperty("funnels").EnumerateArray().Sum(f=>f.GetProperty("captures").GetInt32());
+                        beneficiaries=report.GetProperty("strictNoncontributorBeneficiaries").Clone();voluntary=report.GetProperty("observedVoluntaryChainBeneficiaries").Clone();if(report.TryGetProperty("noncontributorMealDebits",out var debits))noncontributorMeals=debits.Clone();captures=report.GetProperty("funnels").EnumerateArray().Sum(f=>f.GetProperty("captures").GetInt32());
                     }
                     else if(kind.GetString()=="hall_result")conserved=r.GetProperty("conserved").GetBoolean();
                 }
@@ -248,17 +292,17 @@ internal static class HallAcceptanceMatrix
             }
             if(torn)complete=false;
             bool eligible=t.State=="completed"&&complete==true&&conserved==true;
-            trials.Add(new{t.Id,t.Case,t.Seed,t.State,t.Error,t.CleanupVerified,t.FrozenHash,t.ResultHash,traceComplete=complete,conserved,ended,torn,stockedCaptureCount=captures,reasonCounts=counts,strictBeneficiaries=eligible?beneficiaries:null,observedVoluntaryChain=eligible?voluntary:null});
+            trials.Add(new{t.Id,t.Case,t.Seed,t.Variant,t.PairId,t.State,t.Error,t.CleanupVerified,t.FrozenHash,t.ResultHash,traceComplete=complete,conserved,ended,torn,stockedCaptureCount=captures,reasonCounts=counts,strictBeneficiaries=eligible?beneficiaries:null,noncontributorMealDebits=eligible?noncontributorMeals:null,observedVoluntaryChain=eligible?voluntary:null});
         }
-        return new{m.RunId,m.Fingerprint,m.SetupHash,m.BindingHash,m.Options.Arm,states=m.Trials.GroupBy(t=>t.State).ToDictionary(g=>g.Key,g=>g.Count()),trials,note="Separate cohorts, not matched interventions. Stage counts have different denominators. Missing/partial telemetry is unknown; no opportunity or alternative is not unwillingness. Backend seed requested, support unverified. No adoption or efficiency claim."};
+        return new{m.RunId,m.Fingerprint,m.SetupHash,m.BindingHash,m.Options.Arm,matchedPairs=m.Options.Arm=="matched"?m.Trials.GroupBy(t=>t.PairId).Select(g=>new{pairId=g.Key,frozenHash=g.First().FrozenHash,arms=g.Select(t=>new{t.Id,t.Variant,t.State,t.CleanupVerified}).ToArray()}).ToArray():null,states=m.Trials.GroupBy(t=>t.State).ToDictionary(g=>g.Key,g=>g.Count()),trials,note=(m.Options.Arm=="matched"?"Matched control/candidate fixtures, counterbalanced; compare only complete conserved pairs with matching bindings. No reliability or adoption claim. ":"Separate cohorts, not matched interventions. ")+"Stage counts have different denominators. Missing/partial telemetry is unknown; no opportunity or alternative is not unwillingness. Backend seed requested, support unverified. No adoption or efficiency claim."};
     }
     internal static string SummaryTable(object compact)
     {
         using var doc=JsonDocument.Parse(JsonSerializer.Serialize(compact));var root=doc.RootElement;
-        var text=new System.Text.StringBuilder("# Living Hall acceptance (private)\n\nSeparate fixture cohorts; no matched intervention or adoption claim. Counts at different stages have different denominators. Missing or partial observations are not negative evidence.\n\n| Trial | Seed | Case | State | Complete trace | Conserved | Stocked captures | Strict physical beneficiaries | Observed choice/transfer chain |\n|---|---:|---|---|---|---|---:|---:|---:|\n");
+        var text=new System.Text.StringBuilder("# Living Hall acceptance (private)\n\nCounts at different stages have different denominators. Missing or partial observations are not negative evidence.\n\n| Trial | Seed | Case | Variant | State | Complete trace | Conserved | Stocked captures | Strict physical beneficiaries | Noncontributor meal debits | Observed choice/transfer chain |\n|---|---:|---|---|---|---|---|---:|---:|---:|---:|\n");
         string Value(JsonElement r,string name)=>!r.TryGetProperty(name,out var v)||v.ValueKind==JsonValueKind.Null?"unknown":v.ValueKind==JsonValueKind.Array?v.GetArrayLength().ToString():v.ToString();
         foreach(var row in root.GetProperty("trials").EnumerateArray())
-            text.AppendLine("| "+string.Join(" | ",new[]{"Id","Seed","Case","State","traceComplete","conserved","stockedCaptureCount","strictBeneficiaries","observedVoluntaryChain"}.Select(k=>Value(row,k)))+" |");
+            text.AppendLine("| "+string.Join(" | ",new[]{"Id","Seed","Case","Variant","State","traceComplete","conserved","stockedCaptureCount","strictBeneficiaries","noncontributorMealDebits","observedVoluntaryChain"}.Select(k=>Value(row,k)))+" |");
         foreach(var row in root.GetProperty("trials").EnumerateArray())
         {
             text.AppendLine("\n## "+Value(row,"Id"));if(row.GetProperty("reasonCounts").ValueKind!=JsonValueKind.Object){text.AppendLine("No report observed; reason counts unknown.");continue;}
@@ -298,7 +342,7 @@ internal static class HallAcceptanceChecks
             // Persist real frozen inputs without repeating expensive terrain construction in this storage fixture.
             var one=options with{Seeds=[4317]};var trials=HallAcceptanceMatrix.Plan(one);for(int i=0;i<trials.Length;i++)
             {byte[] bytes=JsonSerializer.SerializeToUtf8Bytes(i==0?staged:ordinary);File.WriteAllBytes(Path.Combine(directory,trials[i].Id+".frozen.json"),bytes);trials[i]=trials[i] with{FrozenHash=HallAcceptanceMatrix.Hash(bytes)};}
-            var m=new HallMatrixManifest(1,Guid.NewGuid(),HallAcceptanceMatrix.SetupHash(setup),HallAcceptanceMatrix.HashObject(defaults),HallAcceptanceMatrix.Implementation,one,trials);m=m with{Fingerprint=HallAcceptanceMatrix.InputFingerprint(m)};NamedSetupStore.WriteAtomic(Path.Combine(directory,"manifest.json"),m,false);
+            var m=new HallMatrixManifest(HallAcceptanceMatrix.Version,Guid.NewGuid(),HallAcceptanceMatrix.SetupHash(setup),HallAcceptanceMatrix.HashObject(defaults),HallAcceptanceMatrix.Implementation,one,trials);m=m with{Fingerprint=HallAcceptanceMatrix.InputFingerprint(m)};NamedSetupStore.WriteAtomic(Path.Combine(directory,"manifest.json"),m,false);
             using var cancel=new CancellationTokenSource();int calls=0;
             async Task Execute(HallFrozenInput input,string path,Action<RuntimeBindingObservation[]> observe,Action cleanup,CancellationToken stop)
             {
@@ -346,6 +390,66 @@ internal static class HallAcceptanceChecks
             check(failure.Trials[0].State=="failed"&&!failure.Trials[0].CleanupVerified,"Hall failed trial records unresolved cleanup without retrying");
 
             File.AppendAllText(Path.Combine(directory,m.Trials[0].Id+".frozen.json")," ");mismatch=false;try{HallAcceptanceMatrix.Resume(directory,one,setup,defaults);}catch(InvalidDataException){mismatch=true;}check(mismatch,"Hall matrix detects frozen byte changes before resume");
+        }
+        finally{Directory.Delete(directory,true);}
+        await MatchedChecks(check,setup,defaults);
+    }
+    private static async Task MatchedChecks(Action<bool,string> check,NamedModelSetup setup,WorldSettings defaults)
+    {
+        var options=new HallMatrixOptions([4317],["ordinary","self-care"],30,15,65536,"matched");
+        var plan=HallAcceptanceMatrix.Plan(options);
+        check(plan.Select(t=>t.Variant).SequenceEqual(new[]{"control","candidate","candidate","control"})&&
+            plan.GroupBy(t=>t.PairId).All(g=>g.Count()==2),"Known hall matched plan counterbalances AB then BA within distinct same-case pairs");
+        string directory=Path.Combine(Path.GetTempPath(),"fronglet-hall-matched-"+Guid.NewGuid().ToString("N"));Directory.CreateDirectory(directory);
+        try
+        {
+            var m=HallAcceptanceMatrix.Prepare(directory,options,setup,defaults);
+            check(m.Trials.All(t=>t.State=="planned"&&t.FrozenHash!=null)&&m.Trials.GroupBy(t=>t.PairId).All(g=>g.Select(t=>t.FrozenHash).Distinct().Count()==1),"Known hall actual prepare writes identical frozen bytes per matched pair");
+            m=HallAcceptanceMatrix.ReadManifest(directory);
+            var a=HallAcceptanceMatrix.ReadFrozen(directory,m,m.Trials[0].Id);var b=HallAcceptanceMatrix.ReadFrozen(directory,m,m.Trials[1].Id);
+            var control=a.Restore();var candidate=b.Restore();
+            check(!control.KnownHallAccessForEvaluation&&candidate.KnownHallAccessForEvaluation&&a.ModelSeed==b.ModelSeed&&
+                HallAcceptanceMatrix.HashObject(a.Snapshot)==HallAcceptanceMatrix.HashObject(b.Snapshot)&&
+                HallAcceptanceMatrix.HashObject(a.NextDecisions)==HallAcceptanceMatrix.HashObject(b.NextDecisions)&&
+                HallAcceptanceMatrix.HashObject(WorldSnapshots.Capture(control))==HallAcceptanceMatrix.HashObject(WorldSnapshots.Capture(candidate))&&
+                a.Snapshot.Settlements?.HallKnowledge is {Count:>0},"Known hall paired restores have exact identities, personality, finite resources, memory and schedules; only internal flag differs");
+            var tampered=m.Trials.ToArray();tampered[0]=tampered[0] with{Variant="candidate"};
+            check(HallAcceptanceMatrix.InputFingerprint(m with{Trials=tampered})!=m.Fingerprint,"Known hall variant is bound into the resume fingerprint");
+            tampered=m.Trials.ToArray();tampered[0]=tampered[0] with{FrozenHash=HallAcceptanceMatrix.HashObject(a.Snapshot.Settlements! with{HallKnowledge=null})};
+            check(HallAcceptanceMatrix.InputFingerprint(m with{Trials=tampered})!=m.Fingerprint,"Known hall knowledge-bearing frozen input hash is bound into the resume fingerprint");
+            bool mismatch=false;try{HallAcceptanceMatrix.Resume(directory,options with{Arm="canonical"},setup,defaults);}catch(InvalidDataException){mismatch=true;}
+            check(mismatch,"Known hall resume rejects a different matrix variant plan");
+
+            // Real scheduler/application path, no owner backend. Same initial
+            // queue gates, one pending request per actor, same RNG consumption.
+            async Task<(int Queued,int Calls,ulong Rng)> Requests(SimulationWorld world)
+            {
+                var provider=new WaitProvider();int queued=0;
+                await using var scheduler=new CognitionScheduler(provider,2,8,5){DecisionQueued=_=>queued++};
+                int first=world.QueueDecisions(scheduler),second=world.QueueDecisions(scheduler);
+                if(second!=0||first!=queued||world.Creatures.Count(f=>f.PendingRequest.HasValue)!=first)throw new InvalidOperationException("Unexpected duplicate matched pending request.");
+                int got=0;var timer=System.Diagnostics.Stopwatch.StartNew();
+                while(got<first&&timer.Elapsed.TotalSeconds<5)
+                {while(scheduler.TryTake(out var result)){world.Apply(result!);got++;}if(got<first)await Task.Delay(2);}
+                if(got!=first)throw new InvalidOperationException("Matched mock requests did not complete.");
+                return(queued,got,world.RandomState);
+            }
+            var controlRequests=await Requests(control);var candidateRequests=await Requests(candidate);
+            check(controlRequests==candidateRequests&&controlRequests.Queued>0,"Known hall matched initial ordinary queue retains request count, one pending decision and RNG bounds");
+            using var cancel=new CancellationTokenSource();var variants=new List<string>();
+            Task Execute(HallFrozenInput input,string path,Action<RuntimeBindingObservation[]> observe,Action cleanup,CancellationToken stop)
+            {
+                variants.Add(input.Variant);var world=input.Restore();
+                if(world.KnownHallAccessForEvaluation!=(input.Variant=="candidate"))throw new InvalidOperationException("Incorrect variant runtime flag.");
+                File.WriteAllText(path,JsonSerializer.Serialize(new{kind="scripted_variant_receipt",input.Variant})+"\n");
+                observe([]);cleanup();if(variants.Count==1)cancel.Cancel();return Task.CompletedTask;
+            }
+            m=await HallAcceptanceMatrix.Execute(directory,m,Execute,cancel.Token);check(m.Trials[0].State=="completed"&&m.Trials.Skip(1).All(t=>t.State=="planned"),"Known hall cancellation between matched arms preserves exact remaining order");
+            m=HallAcceptanceMatrix.Resume(directory,options,setup,defaults);m=await HallAcceptanceMatrix.Execute(directory,m,Execute,default);
+            check(m.Trials.All(t=>t.State=="completed")&&variants.SequenceEqual(plan.Select(t=>t.Variant)),"Known hall resumed matched execution runs each variant exactly once in counterbalanced order");
+            File.AppendAllText(Path.Combine(directory,m.Trials[1].Id+".frozen.json")," ");mismatch=false;
+            try{HallAcceptanceMatrix.Resume(directory,options,setup,defaults);}catch(InvalidDataException){mismatch=true;}
+            check(mismatch,"Known hall edited knowledge-bearing snapshot bytes reject resume");
         }
         finally{Directory.Delete(directory,true);}
     }
