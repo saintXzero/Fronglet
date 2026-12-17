@@ -2,6 +2,8 @@
 
 2026-12-17. [Windows, GPU and actual-model acceptance](2026-12-17-dot-return-acceptance.md): eight authored units retained; Windows restart/model-binding repairs committed separately. Final 1,100-core/game suite, focused contracts, actual mixed-life/room/light captures and two-cycle direct llama.cpp + HD2D inference pass. Grounded dialogue remains regressive/mixed; finite surplus delivery works once, but noncontributor hall meals remain zero. Both policies stay default-off. Bionic/original view and v0.03.7 remain defaults; v0.04 is not released. Owner profiles/saves preserved. Further substantial implementation goes through two independent six-Astra-6.2-Max Dot rounds: [gameplay/backend and practical backlog work](agent-briefs/2026-12-17/dot-six-agent-followup.md), and [a coherent HD2D world with real 3D Frongs and grass](agent-briefs/2026-12-17/dot-six-agent-hd2d-world.md). Sam handles review/integration/local tests.
 
+Both handovers are packaged and independently verified: [gameplay/backend ZIP receipt](validation/2026-12-17-dot-return/dot-six-gameplay-backend-package-receipt.json) and [HD2D world ZIP receipt](validation/2026-12-17-dot-return/dot-six-HD2D-world-package-receipt.json). Each contains exact source baseline `7e0dbf0`, six exclusive assignments, checksums and a tested offline Git bootstrap/commit/patch workflow. Canonical source builds with zero warnings/errors; no implementation agents ran in Sam's chat.
+
 ---
 
 # v0.03.7 — first live HD2D preview, experiments measured

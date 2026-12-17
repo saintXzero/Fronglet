@@ -1,0 +1,5 @@
+EXACT_SOURCE_BASELINE_OK 7e0dbf0f12b9b16808c670f59fb5e9898d290cf5
+SHALLOW_SPARSE_TREE_OK f624fc13e4ca041d9e5799558a87b483b736bdcc
+Materialized files: 460
+Omitted historical/report blobs: 2415 (skip-worktree; not a full archival clone)
+No remote configured or contacted. Work only on HANDOVER.md allowed paths.

@@ -1,0 +1,15 @@
+  Determining projects to restore...
+  Restored <canonical>\src\Props\Fronglet.Props.csproj (in 6 ms).
+  Restored <canonical>\Fronglet.csproj (in 18 ms).
+  Restored <canonical>\src\PropWorld\Fronglet.PropWorld.csproj (in 18 ms).
+  1 of 4 projects are up-to-date for restore.
+  Fronglet.Props -> <canonical>\src\Props\bin\Debug\net11.0\Fronglet.Props.dll
+  Fronglet.Core -> <canonical>\src\Simulation\bin\Debug\net11.0\Fronglet.Core.dll
+  Fronglet.PropWorld -> <canonical>\src\PropWorld\bin\Debug\net11.0\Fronglet.PropWorld.dll
+  Fronglet -> <canonical>\.godot\mono\temp\bin\Debug\Fronglet.dll
+
+Build succeeded.
+    0 Warning(s)
+    0 Error(s)
+
+Time Elapsed 00:00:06.34

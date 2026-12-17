@@ -1,0 +1,17 @@
+{
+  "file": "Fronglet-Sam-to-Dot-six-agent-HD2D-world-2026-12-17-verified.zip",
+  "bytes": 9116311,
+  "sha256": "d7ef22fb8fc16a0894b280432073e385a2e7ab8bc15bae0cfea68b8aa494f6b4",
+  "baseline": "7e0dbf0f12b9b16808c670f59fb5e9898d290cf5",
+  "tree": "f624fc13e4ca041d9e5799558a87b483b736bdcc",
+  "release": "790cbace4b1d0825168be8cf4e540c91f7d5b5d9",
+  "agentCount": 6,
+  "disjointOwnershipValidated": true,
+  "archiveCrcAndAllPayloadHashesVerified": true,
+  "sourceBootstrapExact": true,
+  "actualCommitAndPatchWorkflowVerified": true,
+  "automaticGitMaintenanceDisabledForOmittedHistoricalBlobs": true,
+  "sourceFiles": 460,
+  "privateOwnerInputsIncluded": false,
+  "remoteWrites": false
+}

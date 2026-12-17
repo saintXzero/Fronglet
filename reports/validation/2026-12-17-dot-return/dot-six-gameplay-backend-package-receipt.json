@@ -1,0 +1,17 @@
+{
+  "file": "Fronglet-Sam-to-Dot-six-agent-gameplay-backend-2026-12-17-verified.zip",
+  "bytes": 9117278,
+  "sha256": "a1ae32c65496030f0b3d916f2095bef3a6b2c2d0ab787c16611f9075c6115fcb",
+  "baseline": "7e0dbf0f12b9b16808c670f59fb5e9898d290cf5",
+  "tree": "f624fc13e4ca041d9e5799558a87b483b736bdcc",
+  "release": "790cbace4b1d0825168be8cf4e540c91f7d5b5d9",
+  "agentCount": 6,
+  "disjointOwnershipValidated": true,
+  "archiveCrcAndAllPayloadHashesVerified": true,
+  "sourceBootstrapExact": true,
+  "actualCommitAndPatchWorkflowVerified": true,
+  "automaticGitMaintenanceDisabledForOmittedHistoricalBlobs": true,
+  "sourceFiles": 460,
+  "privateOwnerInputsIncluded": false,
+  "remoteWrites": false
+}
