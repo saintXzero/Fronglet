@@ -1,0 +1,2 @@
+# Woven meadow v1
+Original geometry recipe, no image textures. Seven folded leaves, including spreading lower blades, form one clump; two tapered water strokes share a separate mesh. The seed decides origin, size, rotation and muted colour. Large clearings breathe, damp green gives way to exposed loam and blue-green shore. Grass is never a prop, food, pick target or collider. Shaders only offset already-existing vertices. No dependency or external artwork.
