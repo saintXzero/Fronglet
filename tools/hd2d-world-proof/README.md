@@ -13,3 +13,16 @@ Independent engine-only calibration (does NOT run the C# game):
 ```bash
 godot --headless --path tools/hd2d-world-proof/calibration --script probe.gd
 ```
+
+## 3D actor candidate, after units 01 and 02 and Dot registration
+
+Use the normal opt-in preview launcher plus `--hd2d-world-next` for the integrated game. Without the candidate flag the original eight-direction sprite presenter still runs. Ordinary 2D and fallback remain intact. In a disposable checkout, build with the usual matching Godot .NET/SDK. To run the standalone actual-game mixed-state harness:
+
+```powershell
+# CPU-side Godot native mechanics; no framebuffer claim
+powershell -ExecutionPolicy Bypass -File tools/hd2d-world-proof/Run-ActorProof.ps1 -Headless -MeshActors
+# Two real Forward+ windows (960×640 and 1440×900), same frozen mock fixture
+powershell -ExecutionPolicy Bypass -File tools/hd2d-world-proof/Run-ActorProof.ps1 -MeshActors
+```
+
+A mesh pass requires actual presenter counts, distinct posed picks at multiple physical depths, no substituted sprites, native actor operations, accurate projected anchors, and the original agreement/fixture checks; a Forward+ renderer name alone cannot satisfy it. Native proof is staged mock, not naturally occurring speech, performance or artistic acceptance. For visual acceptance inspect both images at normal size: avatar profile, near/far, exact selected ID/outline, speech tails and nearby names. Keep the 40-actor grid (staged) distinct from natural play and use unit 06's combined room/world/motion/persistence proof. Do not retain or share the private fixture save.
