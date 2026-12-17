@@ -1,0 +1,17 @@
+{
+  "file": "Fronglet-Sam-to-Dot-eight-Astra-agents-next-version-2026-12-17.zip",
+  "bytes": 9943867,
+  "sha256": "688fa5f2596f1b991be74952b3da79a781fe10720b3b438896fd1b5094497d11",
+  "baseline": "51623817c9994d2ea04f2469ff6fb6e2a892e7b6",
+  "tree": "c96115360e8cbea1d7deae436ad22076f9d869b9",
+  "release": "790cbace4b1d0825168be8cf4e540c91f7d5b5d9",
+  "agentCount": 8,
+  "disjointOwnershipValidated": true,
+  "archiveCrcAndAllPayloadHashesVerified": true,
+  "sourceBootstrapExact": true,
+  "actualCommitAndPatchWorkflowVerified": true,
+  "automaticGitMaintenanceDisabledForOmittedHistoricalBlobs": true,
+  "sourceFiles": 377,
+  "privateOwnerInputsIncluded": false,
+  "remoteWrites": false
+}

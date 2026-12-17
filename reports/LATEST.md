@@ -2,6 +2,8 @@
 
 2026-12-17. [Acceptance, actual native images, fixes and limits](2026-12-17-v0037-acceptance.md). Three returns integrated with contributor authors; final 1,100-core/Godot regression, 176 hall, 218 dialogue and 14 accounting checks pass. Six exact-size native arms/225 assertions/38 PNGs and a native real-model scene pass with owned cleanup. Task-card and hall policies remain default-off after mixed/regressive live results; zero noncontributor meals. Preview is opt-in and limited to one/two adult woodland worlds; original view is the complete default fallback. Owner settings/saves unchanged. Version0.03.7; v0.04 direct llama.cpp work goes to one eight-agent Dot handover.
 
+The [single Dot eight-agent handover](agent-briefs/2026-12-17/dot-eight-agent-next-version.md) is packaged with exact v0.03.7 source/bootstrap, actual sanitized evidence and disjoint ownership. [ZIP identity and executed package QA](validation/2026-12-17-v0037/dot-package-receipt.json). Dot must return one combined ZIP from all eight; no agents were launched in Sam’s chat.
+
 ---
 
 # Live tests measured; first actual world-view adapter assigned
