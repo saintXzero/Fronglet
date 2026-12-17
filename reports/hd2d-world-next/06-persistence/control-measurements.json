@@ -1,0 +1,63 @@
+{
+  "scope": "unit control pilots; not a matched three-arm verdict or measured hardware-GPU performance. Images not replayed as final candidate evidence.",
+  "cases": {
+    "original": {
+      "engine": "4.7.2-stable (official)",
+      "adapter": "llvmpipe (LLVM 19.1.7, 256 bits)",
+      "worldInputSha256": "6ddba3f4eca680ca3088cc417fed5d18986b4c777beb2a39d6ae60bc0ee5d516",
+      "fullFramebufferPx": [
+        960,
+        640
+      ],
+      "captures": 11,
+      "reload": {
+        "stage": "frozen-reload",
+        "fractionPixelsChannelDeltaAbove12": 0,
+        "meanAbsoluteChannelDelta": 0,
+        "exact": true
+      },
+      "anchorWorstPixels": null,
+      "engineGraphicsBytesAtThreeHubs": [
+        71445776,
+        71445776,
+        71445776
+      ],
+      "observedProviderDrains": [
+        true,
+        true,
+        true
+      ],
+      "modelCalls": 0
+    },
+    "current": {
+      "engine": "4.7.2-stable (official)",
+      "adapter": "llvmpipe (LLVM 19.1.7, 256 bits)",
+      "worldInputSha256": "6ddba3f4eca680ca3088cc417fed5d18986b4c777beb2a39d6ae60bc0ee5d516",
+      "fullFramebufferPx": [
+        960,
+        640
+      ],
+      "captures": 11,
+      "reload": {
+        "stage": "frozen-reload",
+        "fractionPixelsChannelDeltaAbove12": 3.41796875e-05,
+        "meanAbsoluteChannelDelta": 0.000947265625,
+        "exact": false
+      },
+      "anchorWorstPixels": 0.0006417767726816237,
+      "engineGraphicsBytesAtThreeHubs": [
+        112369440,
+        112369440,
+        112369440
+      ],
+      "observedProviderDrains": [
+        true,
+        true,
+        true
+      ],
+      "modelCalls": 0
+    }
+  },
+  "exactProfileOrDeviceVram": null,
+  "artApproval": null
+}
