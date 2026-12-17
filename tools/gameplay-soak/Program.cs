@@ -38,6 +38,7 @@ internal static class Program
         using var stop=new CancellationTokenSource();ConsoleCancelEventHandler handler=(_,e)=>{e.Cancel=true;stop.Cancel();};Console.CancelKeyPress+=handler;
         try
         {
+            if(args is ["boundary-self-test"])return await SelfTests.BoundaryFixture();
             if(args.Length==0||args is ["self-test"])return await SelfTests.Run();
             var o=Options.Parse(args);using var report=new Report(o.Output);
             var runner=new Runner(o,report);return await runner.Run(stop.Token)?0:1;

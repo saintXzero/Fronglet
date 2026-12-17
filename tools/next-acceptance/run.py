@@ -10,7 +10,8 @@ import subprocess
 import sys
 import time
 
-from audit import audit, require, InvalidRun
+from audit import audit, require, InvalidRun, validate_negative, decoded
+from source_identity import effective
 
 ROOT=Path(__file__).resolve().parents[2]
 SOAK=Path("tools/gameplay-soak/bin/Release/net11.0/Fronglet.Tests.dll")
@@ -37,14 +38,12 @@ class Session:
         self.out.mkdir(parents=True,exist_ok=False,mode=0o700)
         self.private=self.out/"private"
         self.private.mkdir(mode=0o700)
-        try:
-            revision=subprocess.run(["git","rev-parse","HEAD"],cwd=ROOT,capture_output=True,check=True,text=True).stdout.strip()
-        except (OSError,subprocess.CalledProcessError): revision=None
-        self.manifest={"schema":1,"gitHead":revision,"backgroundLoad":background,"stages":[],"complete":False,
+        source=effective(ROOT)
+        self.manifest={"schema":2,"gitHead":source["gitHead"],"workingSource":source,"backgroundLoad":background,"stages":[],"complete":False,
                        "pcPreset":None,"includePrivateDirectoryInReturn":False}
         self.background=background
 
-    def step(self,name,command):
+    def step(self,name,command,expected_exit=0):
         start=time.monotonic()
         entry={"stage":name,"utc":datetime.datetime.now(datetime.timezone.utc).isoformat(),"exit":None}
         self.manifest["stages"].append(entry)
@@ -54,7 +53,8 @@ class Session:
                 entry["exit"]=result.returncode
             finally:
                 entry["wallSeconds"]=round(time.monotonic()-start,3)
-        require(entry["exit"]==0,"stage failed: "+name+"; preserve private logs and review cleanup before retry")
+        entry["expectedExit"]=expected_exit
+        require(entry["exit"]==expected_exit,"stage failed: "+name+"; preserve private logs and review cleanup before retry")
 
     def summarize(self,name,path,native,expected):
         result=audit(path,native=native,expected=expected,background=self.background)
@@ -63,31 +63,79 @@ class Session:
         return result
 
 
-def direct_receipts(log,cycles):
-    """Match the integrated adapter's own READY and RELEASE receipts in every native world lifetime. No ports in returned evidence."""
+def process_inventory(path):
+    # Read only exact explicit local sidecar. Paths and IDs never enter public receipts.
+    spec=decoded(Path(path).read_text(encoding="utf-8-sig"))
+    require(isinstance(spec,list) and len(spec)==2,"expected two bound profile specs")
+    ids=set(); ports={}
+    for raw in spec:
+        require(isinstance(raw,dict),"bad profile spec")
+        s={k.lower():v for k,v in raw.items()}
+        require(len(s)==len(raw),"duplicate case-insensitive sidecar field")
+        rid=s.get("registryid");port=s.get("port");mode=s.get("mode")
+        require(isinstance(rid,str) and rid and rid not in ids and type(port) is int and 1024<=port<=65535 and mode in ("owned","borrowed"),"invalid expected private binding")
+        require(ports.get(port,mode)==mode,"same port has conflicting ownership")
+        ids.add(rid);ports[port]=mode
+    return ports
+
+
+def direct_receipts(log,cycles,expected=None):
+    """Match observed lifetime to the explicit starting inventory. Never expose a port or release a process."""
     counts=[]; opened=None;done=set(); released=[]
     with log.open(encoding="utf-8",errors="replace") as f:
         for line in f:
             line=line.strip()
-            if line.startswith("FRONGLET_NEXT_CYCLE_BEGIN "):
-                require(opened is None and int(line.split()[-1])==len(counts)+1,"overlapping native cycle")
-                opened=set();done=set();released=[]
-            elif line.startswith("FRONGLET_DIRECT_LLAMA_READY "):
-                q=re.search(r"port=(\d+) mode=(owned|borrowed) ",line)
-                require(opened is not None and q and q.groups() not in opened,"invalid or duplicate direct readiness")
-                opened.add(q.groups())
-            elif line.startswith("FRONGLET_DIRECT_LLAMA_RELEASE "):
+            if line.startswith("FRONGLET_NEXT_CYCLE_BEGIN"):
+                require(line==f"FRONGLET_NEXT_CYCLE_BEGIN {len(counts)+1}" and opened is None and len(counts)<cycles,"invalid or overlapping native cycle")
+                opened={};done=set();released=[]
+            elif line.startswith("FRONGLET_DIRECT_LLAMA_READY"):
+                q=re.fullmatch(r"FRONGLET_DIRECT_LLAMA_READY port=(\d+) mode=(owned|borrowed) slots=(\d+|unknown) context=(\d+|unknown)",line)
+                require(opened is not None and not done and q,"invalid direct readiness receipt or readiness after release")
+                port=int(q[1]); mode=q[2]
+                require(1024<=port<=65535 and port not in opened,"invalid or duplicate direct port")
+                require(all(s=="unknown" or int(s)>0 for s in (q[3],q[4])),"invalid ready context/slots observation")
+                if expected is not None:require(expected.get(port)==mode,"ready process differs from selected inventory")
+                opened[port]=mode
+            elif line.startswith("FRONGLET_DIRECT_LLAMA_RELEASE"):
                 q=re.fullmatch(r"FRONGLET_DIRECT_LLAMA_RELEASE port=(\d+) mode=(owned|borrowed) outcome=(\S+) remote_quiescence_proven=(True|False)",line)
-                require(opened is not None and q and q.groups()[:2] in opened and q.groups()[:2] not in done,"unpaired direct release")
-                _,mode,outcome,quiescent=q.groups()
+                require(opened is not None and q,"invalid release")
+                port=int(q[1]);mode=q[2];outcome=q[3];quiescent=q[4]
+                require(opened.get(port)==mode and port not in done,"unpaired or duplicate direct release")
                 require((mode,outcome,quiescent) in {("owned","owned-exited","True"),("borrowed","borrowed-untouched","False")},"unverified owned/borrowed outcome")
-                done.add(q.groups()[:2]);released.append(outcome)
-            elif line.startswith("FRONGLET_NEXT_CYCLE_END "):
-                require(opened and opened==done and int(line.split()[-1])==len(counts)+1,"missing direct inventory or release")
+                done.add(port);released.append(outcome)
+            elif line.startswith("FRONGLET_NEXT_CYCLE_END"):
+                require(opened and set(opened)==done and line==f"FRONGLET_NEXT_CYCLE_END {len(counts)+1}","missing direct inventory or release")
+                if expected is not None:require(opened==expected,"entire selected process missing")
                 counts.append({"cycle":len(counts)+1,"ownedExited":released.count("owned-exited"),"borrowedUntouched":released.count("borrowed-untouched")})
                 opened=None
     require(len(counts)==cycles and opened is None,"direct run incomplete")
     return counts
+
+def failed_process_evidence(log,expected):
+    """Diagnostic, not recovery. An unreported partial startup is unknown, never counted as released."""
+    rows=[]; active=None; malformed=0
+    with log.open(encoding="utf-8",errors="replace") as f:
+        for line in f:
+            s=line.strip()
+            if s.startswith("FRONGLET_NEXT_CYCLE_BEGIN"):
+                if active is not None:malformed+=1
+                active=({},set());rows.append(active)
+            elif s.startswith("FRONGLET_DIRECT_LLAMA_READY"):
+                m=re.fullmatch(r"FRONGLET_DIRECT_LLAMA_READY port=(\d+) mode=(owned|borrowed) slots=(?:\d+|unknown) context=(?:\d+|unknown)",s)
+                if not m or active is None or expected.get(int(m[1]))!=m[2] or int(m[1]) in active[0]:malformed+=1
+                else:active[0][int(m[1])]=m[2]
+            elif s.startswith("FRONGLET_DIRECT_LLAMA_RELEASE"):
+                m=re.fullmatch(r"FRONGLET_DIRECT_LLAMA_RELEASE port=(\d+) mode=(owned|borrowed) outcome=(\S+) remote_quiescence_proven=(True|False)",s)
+                if not m or active is None or active[0].get(int(m[1]))!=m[2] or int(m[1]) in active[1] or (m[2],m[3],m[4]) not in {("owned","owned-exited","True"),("borrowed","borrowed-untouched","False")}:malformed+=1
+                else:active[1].add(int(m[1]))
+            elif s.startswith("FRONGLET_NEXT_CYCLE_END"):
+                if active is None:malformed+=1
+                active=None
+    return {"accepted":False,"cleanupProven":None,"invalidMarkers":malformed,
+            "cycles":[{"selectedBindings":len(expected),"readinessObserved":len(ready),"unobservedExpected":len(set(expected)-set(ready)),
+                       "verifiedOwnedExitMarkers":sum(ready[p]=="owned" for p in closed),"verifiedBorrowedUntouchedMarkers":sum(ready[p]=="borrowed" for p in closed),
+                       "observedReadyWithoutVerifiedDisposition":len(set(ready)-closed)} for ready,closed in rows],
+            "note":"Partial evidence only. No observation cannot establish an absent process, a stopped server or successful cleanup."}
 
 
 def native_window(session,a,live):
@@ -97,12 +145,26 @@ def native_window(session,a,live):
              Height=a.height,ExpectPreview=a.preview,Backend=("direct" if a.direct_spec else "bionic") if live else "mock")
     if live:cfg.update(Setup=str(a.setup.resolve()),Snapshot=str(a.snapshot.resolve()))
     if a.direct_spec:cfg["DirectSpecHash"]=file_hash(a.direct_spec)
+    cfg["SourceFingerprint"]=session.manifest["workingSource"]["effectiveSha256"]
+    negative=a.lane=="native-cancel"
+    if negative:cfg["CancelInMeasurement"]=True
     write(plan,cfg)
     flags=["--headless"] if a.headless else ["--rendering-method","forward_plus","--rendering-driver","vulkan","--resolution",f"{a.width}x{a.height}"]
-    session.step("native",[a.godot,*flags,"--path",ROOT,"--",*(["--llama-cpp-spec="+str(a.direct_spec.resolve())] if a.direct_spec else []),*(["--hd2d-world-preview"] if a.preview else []),"--next-endurance="+str(plan)])
-    if a.direct_spec:session.manifest["directProcessReceipts"]=direct_receipts(session.private/"native.log",a.cycles)
+    try:
+        session.step("native",[a.godot,*flags,"--path",ROOT,"--",*(["--llama-cpp-spec="+str(a.direct_spec.resolve())] if a.direct_spec else []),*(["--hd2d-world-preview"] if a.preview else []),"--next-endurance="+str(plan)],expected_exit=3 if negative else 0)
+    except (InvalidRun,OSError):
+        log=session.private/"native.log"
+        if a.direct_spec and log.is_file():
+            try:session.manifest["originalFailureProcessEvidence"]=failed_process_evidence(log,process_inventory(a.direct_spec))
+            except (OSError,ValueError,TypeError):session.manifest["originalFailureProcessEvidence"]={"accepted":False,"cleanupProven":None}
+        raise
+    if negative:
+        result=validate_negative(raw,cfg["SourceFingerprint"])
+        session.manifest["negativeControl"]=result
+        return result
+    if a.direct_spec:session.manifest["directProcessReceipts"]=direct_receipts(session.private/"native.log",a.cycles,process_inventory(a.direct_spec))
     return session.summarize("native",raw,True,dict(mode=cfg["Mode"],ground=a.ground,sun=a.sun,cycles=a.cycles,
-                          seconds=a.seconds,warmup=a.warmup,rendered=not a.headless,expectPreview=a.preview,width=a.width,height=a.height,backend=cfg["Backend"]))
+                          seconds=a.seconds,warmup=a.warmup,rendered=not a.headless,expectPreview=a.preview,width=a.width,height=a.height,backend=cfg["Backend"],evidenceRevision=2,sourceFingerprint=cfg["SourceFingerprint"]))
 
 
 def headless_window(session,a,live):
@@ -132,7 +194,7 @@ def capacity(session,a,preflight):
 
 def parse(argv=None):
     p=argparse.ArgumentParser(description=__doc__)
-    p.add_argument("lane",choices=("smoke","native-mock","native-live","live","host-controls","audit-moving","audit-native"))
+    p.add_argument("lane",choices=("smoke","native-mock","native-cancel","native-live","live","host-controls","audit-moving","audit-native"))
     p.add_argument("out",type=Path,help="new private run folder, must not exist")
     p.add_argument("--raw",type=Path,help="existing private JSONL to audit, only for audit-*")
     p.add_argument("--background",choices=("idle","shared","unknown"),required=True,help="observed conditions, not inferred")
@@ -146,17 +208,20 @@ def parse(argv=None):
     p.add_argument("--direct-spec",type=Path,help="native-live ONLY: explicitly selected trusted local llama.cpp sidecar; no Bionic fallback")
     p.add_argument("--setup",type=Path,help="trusted, disposable selected setup export");p.add_argument("--snapshot",type=Path,help="trusted matching private .sqlite copy")
     p.add_argument("--include-capacity-soak",action="store_true",help="live only; additional 30–120 min selected setup lab before moving/native")
+    p.add_argument("--native-log",type=Path,help="private paired adapter log for a standalone direct-native re-audit")
     a=p.parse_args(argv)
+    if a.lane=="native-cancel" and not(a.headless and a.cycles==1 and not a.preview):p.error("native-cancel requires --headless --cycles 1 and no preview")
+    if a.native_log and (a.lane!="audit-native" or not a.native_log.is_file() or not a.direct_spec):p.error("paired direct re-audit requires --native-log plus --direct-spec")
     if not ((5<=a.seconds<=180 or 1800<=a.seconds<=7200) and 0<=a.warmup<=120 and min(a.ground,a.sun)>=1 and
             a.ground+a.sun<=40 and a.seed>=0 and 320<=a.width<=7680 and 240<=a.height<=4320):p.error("invalid window, mixed population, seed or dimensions")
-    if a.lane in ("native-mock","native-live","live","host-controls") and not a.godot:p.error("--godot required")
+    if a.lane in ("native-mock","native-cancel","native-live","live","host-controls") and not a.godot:p.error("--godot required")
     if a.lane in ("live","native-live"):
         if not (a.setup and a.snapshot and a.setup.is_file() and a.snapshot.is_file() and a.snapshot.suffix.lower()==".sqlite"):p.error("live requires frozen setup and world copy")
         if a.include_capacity_soak and (a.seconds<1800 or a.seconds%60 or a.seed!=4317):p.error("capacity lab CLI fixes seed 4317; choose exact whole minutes 30–120")
     elif a.setup or a.snapshot or a.include_capacity_soak:p.error("private inputs and capacity are live-only")
-    if a.direct_spec and (a.lane!="native-live" or not a.direct_spec.is_file()):p.error("--direct-spec requires native-live and an existing private local config")
+    if a.direct_spec and (a.lane not in ("native-live","audit-native") or not a.direct_spec.is_file()):p.error("--direct-spec requires native-live and an existing private local config")
     if a.include_capacity_soak and a.lane!="live":p.error("capacity lab is available only in the Bionic live suite")
-    if (a.headless and a.lane!="native-mock") or (a.preview and (a.headless or a.lane not in ("native-mock","native-live","live"))):p.error("invalid rendering combination")
+    if (a.headless and a.lane not in ("native-mock","native-cancel")) or (a.preview and (a.headless or a.lane not in ("native-mock","native-live","live"))):p.error("invalid rendering combination")
     if a.lane.startswith("audit-") != bool(a.raw):p.error("--raw is required only for audit-*")
     return a
 
@@ -167,11 +232,16 @@ def main():
     s=Session(a.out,a.background)
     try:
         if a.lane.startswith("audit-"):
-            s.summarize("audit",a.raw,a.lane=="audit-native",None)
+            result=s.summarize("audit",a.raw,a.lane=="audit-native",None)
+            if result.get("backendRequest")=="direct":
+                require(a.native_log and a.direct_spec,"direct re-audit needs its private log and exact spec, not JSONL alone")
+                require(result["directSpecSha256"]==file_hash(a.direct_spec),"wrong direct spec")
+                s.manifest["directProcessReceipts"]=direct_receipts(a.native_log,len(result["cycles"]),process_inventory(a.direct_spec))
+            else:require(not a.native_log and not a.direct_spec,"unexpected direct proof inputs")
         elif a.lane=="smoke":
             s.step("gameplay-self-test",[a.dotnet,SOAK,"self-test"])
             headless_window(s,a,False)
-        elif a.lane in ("native-mock","native-live"):
+        elif a.lane in ("native-mock","native-cancel","native-live"):
             before=[file_hash(p) for p in (a.setup,a.snapshot,a.direct_spec) if p]
             native_window(s,a,a.lane=="native-live")
             require(before==[file_hash(p) for p in (a.setup,a.snapshot,a.direct_spec) if p],"source inputs changed")
@@ -190,6 +260,8 @@ def main():
             n=native_window(s,a,True)
             require((h["setupFingerprint"],h["inputFingerprint"])==(n["setupFingerprint"],n["inputFingerprint"]), "native and headless differ in the effective setup or initial state")
             require(before==(file_hash(a.setup),file_hash(a.snapshot)),"source inputs changed")
+        final_source=effective(ROOT)
+        require(final_source==s.manifest["workingSource"],"runtime source bytes or revision changed during execution")
         s.manifest["complete"]=True
     finally:
         write(s.out/"stages.json",s.manifest)

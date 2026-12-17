@@ -33,6 +33,43 @@ internal static class SelfTests
         }
         finally{Directory.Delete(scratch,true);}
     }
+    // Explicit integration probe, separate from the independent synthetic self-test suite.
+    internal static async Task<int> BoundaryFixture()
+    {
+        var setup=Runner.FixtureSetup();using var fixture=new BoundaryTransport();using var http=new HttpClient(fixture);
+        using var scope=LocalInferenceProvider.StartGameplayBenchmarkScope();
+        var provider=new LocalInferenceProvider(setup.Profiles,http,LocalModelSetup.BindingFor,owns:_=>false);
+        var first=provider.DecideAsync(Context() with{ModelProfile="ground-default"},default);
+        await fixture.First.Task.WaitAsync(TimeSpan.FromSeconds(5));
+        try
+        {
+            var before=provider.ReadGameplayAttemptCounters().Single(x=>x.Profile=="ground-default");
+            Check(before.Started==1&&before.Finished==0,"actual in-flight dispatch at sampled boundary (Dot hook active)");
+        }
+        finally{fixture.Release.TrySetResult();}
+        await first;
+        var end=provider.ReadGameplayAttemptCounters().Single(x=>x.Profile=="ground-default");
+        Check(end.Started==2&&end.Finished==2&&end.RetryStarted==1&&end.HardFailures==0,"actual bounded retry drains to zero");
+        bool blocked=false;try{await provider.DecideAsync(Context() with{ModelProfile="sun-default"},default);}catch(ModelResponseException ex)when(ex.Category=="KvCapacity"){blocked=true;}
+        var sun=provider.ReadGameplayAttemptCounters().Single(x=>x.Profile=="sun-default");
+        Check(blocked&&sun.Started==1&&sun.Finished==1&&sun.HardFailures==1,"actual HTTP KV failure remains attributed to the second selected profile");
+        Console.WriteLine("FRONGLET_ENDURANCE_BOUNDARY_FIXTURE_OK 3");return 0;
+    }
+    private sealed class BoundaryTransport:HttpMessageHandler
+    {
+        internal readonly TaskCompletionSource First=new(TaskCreationOptions.RunContinuationsAsynchronously),Release=new(TaskCreationOptions.RunContinuationsAsynchronously);
+        private int n;
+        protected override async Task<HttpResponseMessage> SendAsync(HttpRequestMessage req,CancellationToken cancel)
+        {
+            int k=Interlocked.Increment(ref n);
+            if(k==1){First.TrySetResult();await Release.Task.WaitAsync(cancel);}
+            if(k==3)return new(System.Net.HttpStatusCode.ServiceUnavailable){Content=new StringContent("KV allocation failed")};
+            using var body=JsonDocument.Parse(await req.Content!.ReadAsStringAsync(cancel));
+            string content=k==1?"{":JsonSerializer.Serialize(new{action="wait"});
+            return new(System.Net.HttpStatusCode.OK){Content=new StringContent(JsonSerializer.Serialize(new{model=body.RootElement.GetProperty("model").GetString(),
+                choices=new[]{new{finish_reason="stop",message=new{content}}}}))};
+        }
+    }
     private static void VerifyReport(string path,int completed,bool canceled,string mode)
     {
         var docs=File.ReadLines(path).Select(line=>JsonDocument.Parse(line)).ToArray();

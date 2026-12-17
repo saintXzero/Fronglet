@@ -1,0 +1,10 @@
+PASS: actual in-flight dispatch at sampled boundary (Dot hook active)
+PASS: actual bounded retry drains to zero
+PASS: actual HTTP KV failure remains attributed to the second selected profile
+FRONGLET_ENDURANCE_BOUNDARY_FIXTURE_OK 3
+Unit 06 independent build: 0 warnings, 0 errors; .NET 11.0.101.
+35 Python tests passed (includes 20 original checks and 15 new checks).
+35 gameplay-soak self-tests passed. Moving loopback: two complete 5 s cycles.
+28 actual fake HTTP / real-child backend checks passed; no actual GGUF inference.
+Real Godot: two mock native cycles passed. Separate deliberate cancellation: game exit 3, harness exit 0 only after mock hub cleanup.
+No Windows, physical GPU, installed GGUF or 30–120 min run on this host.

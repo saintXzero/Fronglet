@@ -89,9 +89,8 @@ class Endurance(unittest.TestCase):
         r=self.run_rows(s);self.assertEqual(r["observedDeviceWideGpuMemoryMiB"]["maximum"],8791);self.assertIsNone(r["deviceMemoryAttribution"])
     def test_archived_pixels_not_internal_pixels(self):
         # Literal, supplied native receipt; previous real subviewport differs from actual target pixel dimensions.
-        r=json.loads((ROOT/"reports/visuals/overhaul/live-world-2026-12-17/960x640/candidate/receipt.json").read_bytes())
-        cap=next(c for c in r["captures"] if c["filename"]=="meadow-normal.png");inside=r["timings"][0]["nodeCounts"]
-        s=copy.deepcopy(NATIVE);s[1][1].update(imageW=cap["width"],imageH=cap["height"],internalWidth=inside["internalWidth"],internalHeight=inside["internalHeight"])
+        r=json.loads((ROOT/"reports/measurements/2026-12-17-dot-return/direct-hd2d.json").read_bytes())["cycles"][0]
+        s=copy.deepcopy(NATIVE);s[1][1].update(imageW=r["outputPixels"][0],imageH=r["outputPixels"][1],internalWidth=r["internalPixels"][0],internalHeight=r["internalPixels"][1])
         result=self.run_rows(s,True)["cycles"][0]
         self.assertEqual((result["outputPixels"],result["internalPixels"]),([960,640],[1440,960]))
         s[1][1]["imageH"]=600
