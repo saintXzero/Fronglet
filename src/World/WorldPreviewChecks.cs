@@ -14,6 +14,7 @@ public partial class FrongletApp
     // and the app's same isolated engine-fixture library; never load the owner's world.
     private async Task RunWorldPreviewProofAsync(string[] args)
     {
+        if(args.Contains("--hd2d-actor-state-proof")){await RunActorStateProof(args);return;}
         const string key="4e47fc26a42749a9a906b6979df36ebd";
         string Arg(string prefix)=>args.Single(a=>a.StartsWith(prefix,StringComparison.Ordinal))[prefix.Length..];
         string root=Path.GetFullPath(ProjectSettings.GlobalizePath("res://work/hd2d-world-proof"))+Path.DirectorySeparatorChar;
@@ -234,8 +235,9 @@ public partial class FrongletApp
             var plot=_world.Terrain.Plots.First(p=>_world.CanPlaceBuilding("house",p.Center));
             var house=_world.PlaceBuilding("house",plot.Center);
             await Frame();
-            Require(house!=null&&!_view.Hd2dActive&&_world.Buildings.Contains(house)&&_view.Hd2dStatus.Contains("rooms"),"whole-view fallback preserves building action");
-            Point(house!.Center);await Shot("unsupported-room-fallback");
+            Require(house!=null&&_world.Buildings.Contains(house)&&(_view.RoomsSupported(_world)
+                ? _view.Hd2dActive : !_view.Hd2dActive&&_view.Hd2dStatus.Contains("rooms")),"room extension or whole-view fallback preserves building action");
+            Point(house!.Center);await Shot(_view.Hd2dActive?"supported-room":"unsupported-room-fallback");
             Require(await SaveCurrentAsync(),"unsupported world checkpoint saves normally");
             var backup=_library.ListBackups(key).First(b=>b.IsValid);
             var restored=_library.RestoreBackup(key,backup.BackupId);
