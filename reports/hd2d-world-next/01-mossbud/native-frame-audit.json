@@ -1,0 +1,188 @@
+[
+  {
+    "renderer": "forward_plus",
+    "window": [
+      960,
+      640
+    ],
+    "ordinaryPixelsPerMetre": 174.3019,
+    "rows": [
+      {
+        "warmCoatPixelsByColumn": [
+          427,
+          367,
+          303,
+          348,
+          392,
+          352,
+          296,
+          359,
+          415,
+          341
+        ],
+        "meanGreenMinusBlueByColumn": [
+          55.1,
+          52.1,
+          53.1,
+          52.1,
+          50.8,
+          49.1,
+          53.6,
+          55.0,
+          53.8,
+          52.4
+        ]
+      },
+      {
+        "warmCoatPixelsByColumn": [
+          418,
+          374,
+          299,
+          345,
+          399,
+          353,
+          299,
+          355,
+          411,
+          352
+        ],
+        "meanGreenMinusBlueByColumn": [
+          107.6,
+          102.7,
+          106.2,
+          107.5,
+          102.9,
+          101.2,
+          108.5,
+          109.8,
+          105.2,
+          104.1
+        ]
+      }
+    ],
+    "changedPixelsFourWalkingRegionsVsStart": [
+      916,
+      985
+    ],
+    "shots": [
+      {
+        "file": "normal-0-960x640.png",
+        "width": 960,
+        "height": 640,
+        "sha256": "f5b8332da2f8816fa39ba7fbaa5577e58c1c801943ca1b6d595dd845b9284fe1"
+      },
+      {
+        "file": "normal-1-960x640.png",
+        "width": 960,
+        "height": 640,
+        "sha256": "77f7bc1cecc087c30979b8e3bb86ba14e8cc9f62c90c5050429b630ea173d51a"
+      },
+      {
+        "file": "normal-2-960x640.png",
+        "width": 960,
+        "height": 640,
+        "sha256": "8612ab998846457ac4037f989f9af2e07b25d87b91ca76902e76845cb7764373"
+      },
+      {
+        "file": "pose-detail-960x640.png",
+        "width": 960,
+        "height": 640,
+        "sha256": "8ffc935ca3a1be4d069a6e1192195d1b99591d4ea12b7362aed621fc480a29b4"
+      }
+    ],
+    "scope": "Actual controlled Forward+ asset pixels. Warm colours are a coarse footprint, not semantic segmentation, aesthetic acceptance, or a full-world test."
+  },
+  {
+    "renderer": "forward_plus",
+    "window": [
+      1440,
+      900
+    ],
+    "ordinaryPixelsPerMetre": 174.3019,
+    "rows": [
+      {
+        "warmCoatPixelsByColumn": [
+          427,
+          367,
+          303,
+          348,
+          392,
+          352,
+          296,
+          359,
+          415,
+          341
+        ],
+        "meanGreenMinusBlueByColumn": [
+          55.1,
+          52.4,
+          53.1,
+          52.2,
+          50.9,
+          49.1,
+          53.6,
+          55.0,
+          53.9,
+          52.6
+        ]
+      },
+      {
+        "warmCoatPixelsByColumn": [
+          418,
+          374,
+          299,
+          345,
+          399,
+          353,
+          299,
+          355,
+          411,
+          352
+        ],
+        "meanGreenMinusBlueByColumn": [
+          107.6,
+          103.0,
+          106.3,
+          107.5,
+          103.0,
+          101.3,
+          108.5,
+          109.8,
+          105.2,
+          104.4
+        ]
+      }
+    ],
+    "changedPixelsFourWalkingRegionsVsStart": [
+      919,
+      971
+    ],
+    "shots": [
+      {
+        "file": "normal-0-1440x900.png",
+        "width": 1440,
+        "height": 900,
+        "sha256": "7c8e5398aaae895eec460305aa0d2f4180e722be7c3359c46600ef1d2daced19"
+      },
+      {
+        "file": "normal-1-1440x900.png",
+        "width": 1440,
+        "height": 900,
+        "sha256": "60547b239b4aa1e891e40adf8a1dfd7d17c234d6f14e6ccd7e9d39665369b9c9"
+      },
+      {
+        "file": "normal-2-1440x900.png",
+        "width": 1440,
+        "height": 900,
+        "sha256": "8b91ca9caf71a452976f86d587be598c5fd73d4897f4ac69ff662e9159810ace"
+      },
+      {
+        "file": "pose-detail-1440x900.png",
+        "width": 1440,
+        "height": 900,
+        "sha256": "6626bdedc96d35b9f4a5bf6b6630f24b57f60ef05bed8e90237de7bc0435c8ee"
+      }
+    ],
+    "scope": "Actual controlled Forward+ asset pixels. Warm colours are a coarse footprint, not semantic segmentation, aesthetic acceptance, or a full-world test."
+  }
+]
