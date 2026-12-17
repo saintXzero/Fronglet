@@ -1,0 +1,28 @@
+Unit 05 • independent Linux mechanical check, .NET SDK 11.0.101
+Base: 7e0dbf0f12b9b16808c670f59fb5e9898d290cf5
+
+Reproduction from a disposable checkout, with project dependencies available:
+  dotnet build Fronglet.csproj
+  dotnet build tests/Fronglet.Tests.csproj -c Release
+  dotnet tests/bin/Release/net11.0/Fronglet.Tests.dll
+  dotnet build tools/plan-acceptance/PlanAcceptance.csproj -c Release
+  dotnet tools/plan-acceptance/bin/Release/net11.0/Fronglet.Tests.dll self-test
+  dotnet tools/plan-acceptance/bin/Release/net11.0/Fronglet.Tests.dll pair-mock NEW.json 12 control-first
+
+Focused staged mechanics: FRONGLET_PRACTICAL_PLEDGES_OK checks=78 model_calls=0.
+These include ordinary summary/choice/transaction dispatch, actual cooker output,
+wrong/declined/unconfirmed outcomes and real SQLite rollback/reopen. Direct
+integration callbacks are invoked explicitly in the isolated unit test; it does
+not substitute a mock economic ledger or claim the standalone checkout has
+Dot's common app/save wiring. mechanical-checks.txt lists the individual checks.
+
+Game build and original regression: zero warnings or errors; 1,100 core checks.
+
+Control-first frozen synthetic pair: see paired-mock.json, including the SHA-256
+of its exact shared input. One Ground and one Sun, two unforced delivered turns
+and four applied decisions in each arm, zero offers/selections/transfers.
+These are rule-based mock profiles and no HTTP model calls were made; provider
+usage is unavailable, not a token-efficiency measurement. No live backend,
+real-model adoption, rendering, Windows UI or long-session gate is claimed.
+See tools/plan-acceptance/README.md for the bounded live comparison and native
+manual route for Sam. Results do not justify enabling the candidate by default.
