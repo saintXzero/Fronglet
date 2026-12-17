@@ -1,0 +1,27 @@
+{
+  "mode": "two-scripted-http-choices",
+  "deposited": 1,
+  "debited": 1,
+  "differentBeneficiaries": 1,
+  "observedChoiceChains": 1,
+  "witness": {
+    "complete": true,
+    "observations": 2,
+    "bystanderObservations": 1,
+    "eligiblePreCommitmentOptions": 1,
+    "retainedOptions": 1,
+    "distinctQueuedRequests": 1,
+    "verifiedExposures": 1,
+    "validatedExposures": 1,
+    "validatedWithCueText": 1,
+    "validatedWithControlText": 0,
+    "responseOutcomes": {
+      "selected_applied": 1
+    },
+    "linkedJourneys": 1,
+    "linkedNoncontributorDebits": 1,
+    "note": "Observed stage counts, not willingness or unique food provenance. Partial traces provide lower bounds, never evidence of absence; compare only complete, conserved pairs. A cue describes a prior witnessed deposit, not current stock."
+  },
+  "conserved": true,
+  "modelAdoptionMeasured": false
+}

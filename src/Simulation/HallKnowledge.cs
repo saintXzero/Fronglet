@@ -1,14 +1,17 @@
 using System.Numerics;
+using System.Text.Json.Serialization;
 
 namespace Fronglet.Simulation;
 
-// Location evidence only. Neither observations nor check goals contain stock,
+// Location evidence; the opt-in deposit cue is a past witnessed event only.
+// Neither observations nor check goals contain current stock,
 // occupancy, a reservation, or a reference to a live BuildingState.
 public sealed record HallLocation(float X,float Y)
 {
     internal Vector2 Point=>new(X,Y);
 }
-public sealed record HallObservation(Guid HallId,HallLocation Location,double ObservedAt,string Source,double? LastCheckAt=null);
+public sealed record HallObservation(Guid HallId,HallLocation Location,double ObservedAt,string Source,double? LastCheckAt=null,
+    [property:JsonIgnore(Condition=JsonIgnoreCondition.WhenWritingNull)] HallDepositCue? LastDeposit=null);
 public sealed record HallActorKnowledge(Guid ActorId,List<HallObservation> Halls);
 
 public sealed partial class SimulationWorld
@@ -16,7 +19,7 @@ public sealed partial class SimulationWorld
     // Private experimental policy; not a world preference and never enabled by
     // normal world construction or restore. A saved selected trip can finish.
     private bool _knownHallEvaluation;
-    internal bool KnownHallAccessForEvaluation {get=>_knownHallEvaluation||DailyLifeCandidateEnabled;set=>_knownHallEvaluation=value;}
+    internal bool KnownHallAccessForEvaluation {get=>_knownHallEvaluation||DailyLifeCandidateEnabled||TrackHallMealWitness;set=>_knownHallEvaluation=value;}
     internal const int HallMemoryLimit=8;
     internal const double HallMemoryLifetime=120,HallCheckCooldown=25;
     private readonly Dictionary<Guid,List<HallObservation>> _knownHalls=[];
@@ -39,7 +42,11 @@ public sealed partial class SimulationWorld
         var active=_settlementGoals.GetValueOrDefault(f.Id);
         Guid? pinned=active?.Action is "check_hall" or ShareSpare?active.TargetId:null;
         if(pinned==hall.Id&&old!=null&&old.Location.Point!=hall.Center)return;
-        var observation=new HallObservation(hall.Id,new(hall.Center.X,hall.Center.Y),Time,source,old?.LastCheckAt);
+        // Do not transplant an old transfer to a relocated hall. Forget a disproved cue
+        // only after an actual visit, never by polling a remote stock or unseen eater.
+        var cue=old?.Location.Point==hall.Center?old.LastDeposit:null;
+        if(cue!=null && (Time-cue.At>HallDepositCueLifetime || source=="visited" && HallFoodCount(hall)==0))cue=null;
+        var observation=new HallObservation(hall.Id,new(hall.Center.X,hall.Center.Y),Time,source,old?.LastCheckAt,cue);
         if(old==observation)return;
         known.RemoveAll(h=>h.HallId==hall.Id);known.Add(observation);
         if(known.Count>HallMemoryLimit)known.RemoveAt(known.FindIndex(h=>h.HallId!=pinned));
@@ -62,9 +69,15 @@ public sealed partial class SimulationWorld
         {
             string? blocked=HallCheckBlocker(f,h);
             var gate=trace?.Halls.Find(g=>g.HallId==h.HallId)??trace?.AddHall(h.HallId);
-            if(gate!=null){gate.RememberedLocation=true;gate.RememberedOutcome=blocked??"remembered_stock_unknown";}
+            var witnessed=RecentHallDepositCue(h);
+            var cue=HallMealWitnessEnabled?witnessed:null;
+            if(gate!=null){gate.RememberedLocation=true;gate.RememberedOutcome=blocked??(cue!=null?"remembered_deposit_seen_stock_unknown":"remembered_stock_unknown");}
             if(offer==null&&blocked==null)
-                offer=new("check_hall",h.HallId,0,0,"Check a remembered hall (food unknown); eat one portion only if food is there and I am still hungry",HallCheckLocation:h.Location);
+            {
+                if(witnessed!=null&&trace!=null)HallOpportunityDiagnostics?.Record("hall_witness_option",
+                    new HallWitnessOption(trace.Id,f.Id,h.HallId,witnessed.OwnTransfer,cue!=null));
+                offer=new("check_hall",h.HallId,0,0,HallCheckLabel(cue),HallCheckLocation:h.Location);
+            }
         }
         return offer;
     }
@@ -126,7 +139,7 @@ public sealed partial class SimulationWorld
         if(knowledge==null)return; // Older v3 worlds do not invent memories.
         if(knowledge.Count>Creatures.Count||knowledge.Any(k=>k==null||k.Halls==null||k.Halls.Count is <1 or >HallMemoryLimit||
             !Creatures.Any(f=>f.Id==k.ActorId)||k.Halls.Any(h=>h==null||h.HallId==Guid.Empty||!ValidHallLocation(h.Location)||
-                h.Source is not("seen" or "visited")||!double.IsFinite(h.ObservedAt)||h.ObservedAt<0||h.ObservedAt>Time||
+                h.Source is not("seen" or "visited")||!ValidHallDepositCue(h)||!double.IsFinite(h.ObservedAt)||h.ObservedAt<0||h.ObservedAt>Time||
                 h.LastCheckAt is {} t&&(!double.IsFinite(t)||t<0||t>Time))||k.Halls.Select(h=>h.HallId).Distinct().Count()!=k.Halls.Count)||
             knowledge.Select(k=>k.ActorId).Distinct().Count()!=knowledge.Count)throw new InvalidDataException("Invalid remembered hall locations.");
         foreach(var k in knowledge)_knownHalls.Add(k.ActorId,k.Halls.ToList());

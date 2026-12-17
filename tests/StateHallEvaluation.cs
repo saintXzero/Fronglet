@@ -357,7 +357,25 @@ internal static class HallOpportunityReport
                     &&ledger.Any(e=>e.Sequence<d.Sequence&&e.Event.Kind==(c.offer=="provision_hall"?"hall_provision_started":"daily_parcel_adopted")&&e.Event.ActorId==donor&&e.Event.TargetId==d.Event.TargetId&&e.Event.Resource==d.Event.Resource&&e.Event.Time==c.result.Time)
                     &&ledger.Any(e=>e.Sequence>=d.Sequence&&e.Sequence<m.Sequence&&e.Event.Kind==(c.offer=="provision_hall"?"hall_provision_completed":"daily_parcel_delivered")&&e.Event.Quantity==d.Event.Quantity&&e.Event.ActorId==donor&&e.Event.TargetId==d.Event.TargetId&&e.Event.Resource==d.Event.Resource&&e.Event.Time==d.Event.Time))))
             .Select(m=>m.Event.ActorId!.Value).Distinct().ToArray();
-        var reasonCounts=new{rememberedKnowledge=Counts(captures.SelectMany(g=>g).SelectMany(c=>c.Halls.Where(h=>h.RememberedLocation==true).Select(h=>h.RememberedOutcome??"remembered_status_unknown"))),stockSamples=Counts(samples.Select(s=>s.Stock>0?"stocked":"no_stock")),
+        // Count only precisely joined ordinary requests. Physical debit requires the same
+        // accepted request, hall and actor; report no global beneficiary from a mere choice.
+        var seen=rows.Select(r=>r.Data).OfType<HallWitnessObserved>().ToArray();
+        var cueOptions=rows.Select(r=>r.Data).OfType<HallWitnessOption>().ToArray();
+        var cueLookup=cueOptions.ToLookup(o=>(o.CaptureId,o.ActorId,o.HallId));
+        var witnessRequests=choices.Where(c=>c.offer=="check_hall"&&c.CaptureId.HasValue)
+            .Select(c=>(choice:c,matched:cueLookup[(c.CaptureId!.Value,c.ActorId,c.TargetId)].Take(2).ToArray()))
+            .Where(x=>x.matched.Length==1).Select(x=>(c:x.choice,o:x.matched[0])).ToArray();
+        var witnessFunnel=new{complete,observations=seen.Length,bystanderObservations=seen.Count(r=>!r.OwnTransfer),
+            eligiblePreCommitmentOptions=cueOptions.Length,
+            retainedOptions=cueOptions.Count(o=>captures[o.ActorId].Any(c=>c.Id==o.CaptureId&&c.Offers.Any(s=>s.Action=="check_hall"&&s.TargetId==o.HallId))),
+            distinctQueuedRequests=witnessRequests.Length,verifiedExposures=witnessRequests.Count(x=>x.c.exposed),
+            validatedExposures=witnessRequests.Count(x=>x.c.validated),validatedWithCueText=witnessRequests.Count(x=>x.o.Presented&&x.c.validated),
+            validatedWithControlText=witnessRequests.Count(x=>!x.o.Presented&&x.c.validated),
+            responseOutcomes=Counts(witnessRequests.Select(x=>x.c.outcome)),
+            linkedJourneys=witnessRequests.Count(x=>x.c.outcome=="selected_applied"&&physical.Any(p=>p.RequestId==x.c.RequestId&&p.HallId==x.c.TargetId&&p.ActorId==x.c.ActorId&&p.Stage=="arrived")),
+            linkedNoncontributorDebits=witnessRequests.Where(x=>x.c.outcome=="selected_applied"&&!contributors.Contains(x.c.ActorId)).Sum(x=>physical.Where(p=>p.RequestId==x.c.RequestId&&p.HallId==x.c.TargetId&&p.ActorId==x.c.ActorId&&p.Stage=="hall_meal").Sum(p=>p.Quantity)),
+            note="Observed stage counts, not willingness or unique food provenance. Partial traces provide lower bounds, never evidence of absence; compare only complete, conserved pairs. A cue describes a prior witnessed deposit, not current stock."};
+        var reasonCounts=new{witnessFunnel,rememberedKnowledge=Counts(captures.SelectMany(g=>g).SelectMany(c=>c.Halls.Where(h=>h.RememberedLocation==true).Select(h=>h.RememberedOutcome??"remembered_status_unknown"))),stockSamples=Counts(samples.Select(s=>s.Stock>0?"stocked":"no_stock")),
             gates=funnels.SelectMany(f=>f.allGateOutcomes).GroupBy(kv=>kv.Key).ToDictionary(g=>g.Key,g=>g.Sum(kv=>kv.Value)),
             noObservedQueuePasses=funnels.Sum(f=>f.allUnobservedQueuePasses),noObservedCapturePasses=funnels.Sum(f=>f.allUnobservedCapturePasses),
             noObservedSettlementCaptureInStockedWindows=funnels.Sum(f=>f.noObservedSettlementCapture),

@@ -10,7 +10,7 @@ internal sealed record HallFrozenInput(string Case,int Seed,int? ModelSeed,World
 {
     internal SimulationWorld Restore()
     {
-        if(Variant is not("control" or "candidate" or "daily-control" or "daily-candidate")||Snapshot.Settings.Seed!=Seed||Snapshot.Settings.Mode!="real"||Snapshot.ModelProfiles!=null)throw new InvalidDataException("Invalid frozen hall input.");
+        if(Variant is not("control" or "candidate" or "daily-control" or "daily-candidate" or "witness-control" or "witness-candidate")||Snapshot.Settings.Seed!=Seed||Snapshot.Settings.Mode!="real"||Snapshot.ModelProfiles!=null)throw new InvalidDataException("Invalid frozen hall input.");
         var w=WorldSnapshots.Restore(Snapshot);
         if(w.Creatures.Count!=3||w.Buildings.Count(b=>b.Kind=="town_hall")!=1||NextDecisions.Count!=3)throw new InvalidDataException("Invalid hall fixture shape.");
         foreach(var f in w.Creatures)
@@ -19,16 +19,18 @@ internal sealed record HallFrozenInput(string Case,int Seed,int? ModelSeed,World
             f.NextDecision=due;
         }
         w.KnownHallAccessForEvaluation=Variant is "candidate" or "daily-control";
-        w.DailyLifeCandidateEnabled=Variant=="daily-candidate";
+        w.DailyLifeCandidateEnabled=Variant is "daily-candidate" or "witness-control" or "witness-candidate";
+        w.HallMealWitnessObserveOnly=Variant=="witness-control";
+        w.HallMealWitnessEnabled=Variant=="witness-candidate";
         return w;
     }
 }
 internal sealed record HallMatrixOptions(int[] Seeds,string[] Cases,int WallSeconds,int SimSeconds,int TraceCapacity,string Arm)
 {
-    internal bool Paired => Arm is "matched" or "daily";
+    internal bool Paired => Arm is "matched" or "daily" or "witness";
     internal void Validate()
     {
-        if(Seeds.Length is <1 or >8||Seeds.Any(s=>s<=0)||Seeds.Distinct().Count()!=Seeds.Length||Cases.Length is <1 or >5||Cases.Distinct().Count()!=Cases.Length||Cases.Any(c=>c is not("staged" or "ordinary" or "self-care" or "depleted-arrival" or "carried-surplus")) || Cases.Contains("carried-surplus") && Arm!="daily"||WallSeconds is <30 or >300||SimSeconds is <15 or >300||TraceCapacity is <1 or >65536||Arm is not("canonical" or "A" or "B" or "matched" or "daily"))throw new ArgumentException("Use 1–8 distinct positive seeds, distinct valid cases, 30–300 wall / 15–300 sim seconds, capacity 1–65536 and arm canonical/A/B/matched/daily.");
+        if(Seeds.Length is <1 or >8||Seeds.Any(s=>s<=0)||Seeds.Distinct().Count()!=Seeds.Length||Cases.Length is <1 or >5||Cases.Distinct().Count()!=Cases.Length||Cases.Any(c=>c is not("staged" or "ordinary" or "self-care" or "depleted-arrival" or "carried-surplus")) || Cases.Contains("carried-surplus") && Arm is not("daily" or "witness")||WallSeconds is <30 or >300||SimSeconds is <15 or >300||TraceCapacity is <1 or >65536||Arm is not("canonical" or "A" or "B" or "matched" or "daily" or "witness"))throw new ArgumentException("Use 1–8 distinct positive seeds, distinct valid cases, 30–300 wall / 15–300 sim seconds, capacity 1–65536 and arm canonical/A/B/matched/daily/witness.");
     }
 }
 internal sealed record HallMatrixTrial(string Id,string Case,int Seed,string? FrozenHash=null,string State="planned",string? Error=null,bool CleanupVerified=false,string? ResultHash=null,string Variant="control",string? PairId=null);
@@ -77,7 +79,8 @@ internal static class HallAcceptanceMatrix
         options.Validate();
         var pairs=options.Seeds.SelectMany(seed=>options.Cases.Select(c=>(seed,c))).Select((x,i)=>new HallMatrixTrial($"{i:D3}-{x.c}-{x.seed}",x.c,x.seed)).ToArray();
         if(!options.Paired)return pairs;
-        string ctrl=options.Arm=="daily"?"daily-control":"control", cand=options.Arm=="daily"?"daily-candidate":"candidate";
+        string ctrl=options.Arm switch{"daily"=>"daily-control","witness"=>"witness-control",_=>"control"};
+        string cand=options.Arm switch{"daily"=>"daily-candidate","witness"=>"witness-candidate",_=>"candidate"};
         // One exact frozen prelude per pair. AB, BA, AB, BA across pairs.
         return pairs.SelectMany((t,i)=>(i%2==0?new[]{ctrl,cand}:new[]{cand,ctrl})
             .Select(variant=>t with{Id=t.Id+"-"+variant,Variant=variant,PairId=t.Id})).ToArray();

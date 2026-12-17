@@ -110,16 +110,16 @@ internal static partial class HallOpportunityTraceChecks
             Interlocked.Increment(ref Calls);if(fail)throw new HttpRequestException("isolated scripted dispatch failure");
             using var body=JsonDocument.Parse(await request.Content!.ReadAsStringAsync(token));var root=body.RootElement;
             string action=choice;
-            if(choice is "meal" or "provision" or "check")
+            if(choice is "meal" or "provision" or "check" or "witness_check" or "parcel")
             {
                 string prompt=string.Join("\n",root.GetProperty("messages").EnumerateArray().Select(m=>m.GetProperty("content").GetString()));
-                var match=Regex.Match(prompt,choice=="check"?@"(?m)^settle\d+(?=: Check a remembered hall \(food unknown\); eat one portion only if food is there and I am still hungry\r?$)":choice=="meal"?@"(?m)^settle\d+(?=: Eat from the nearby hall's finite food store\r?$)":@"(?m)^settle\d+(?=: Gather [0-9]+ [^\r\n]+ and bring food to the nearby hall; its store is low\r?$)");
+                var match=Regex.Match(prompt,choice=="witness_check"?@"(?m)^settle\d+(?=: "+Regex.Escape(SimulationWorld.HallCheckLabel(new(0,"mushroom",false)))+@"\r?$)":choice=="parcel"?@"(?m)^settle\d+(?=: Visit a hall I know; if its store needs food, leave up to 1 of my mushroom and keep at least one\r?$)":choice=="check"?@"(?m)^settle\d+(?=: Check a remembered hall \(food unknown\); eat one portion only if food is there and I am still hungry\r?$)":choice=="meal"?@"(?m)^settle\d+(?=: Eat from the nearby hall's finite food store\r?$)":@"(?m)^settle\d+(?=: Gather [0-9]+ [^\r\n]+ and bring food to the nearby hall; its store is low\r?$)");
                 if(!match.Success)throw new InvalidOperationException("Actual dispatched hall label missing.");action=match.Value;
             }
             return new(HttpStatusCode.OK){Content=new StringContent(JsonSerializer.Serialize(new{model=root.GetProperty("model").GetString(),choices=new[]{new{finish_reason="stop",message=new{content=JsonSerializer.Serialize(new{action})}}}}),Encoding.UTF8,"application/json")};
         }
     }
-    private static async Task<HallResult> OneAsync(SimulationWorld w,Frong actor,string choice,bool fail=false,bool stale=false)
+    internal static async Task<HallResult> OneAsync(SimulationWorld w,Frong actor,string choice,bool fail=false,bool stale=false)
     {
         Due(w,actor);var trace=w.HallOpportunityDiagnostics!;
         using var transport=new Transport(choice,fail);using var http=new HttpClient(transport);
