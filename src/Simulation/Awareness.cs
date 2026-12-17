@@ -79,6 +79,7 @@ public sealed partial class SimulationWorld
         {
             EvaluateEmotion(f);f.ObserverDiscomfort=Math.Max(0,f.ObserverDiscomfort-dt*.025f);
             if(Time<f.NextPerception||f.Held)continue;f.NextPerception=Time+.8;
+            if(KnownHallAccessForEvaluation)ObserveHallLocations(f);
             if(f.Action is not("sleep" or "meditate"))Notice(f,"daylight:"+DayNumber+":"+IsNight,Guid.NewGuid(),"daylight",null,f.Position,.05f,IsNight?"The daylight has faded.":"It is daylight now.");
             // Witnessing death is captured at the actual occurrence; a later glance only discovers a body.
             // Event witnesses were recorded by PublishEvent at occurrence, not from a later view.

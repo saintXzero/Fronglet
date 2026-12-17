@@ -1,9 +1,10 @@
 using System.Numerics;
+using System.Text.Json.Serialization;
 
 namespace Fronglet.Simulation;
 
 // Model-visible offers carry engine-selected identities, never coordinates supplied by a model.
-public sealed record SettlementOffer(string Action,Guid TargetId,int PlotX,int PlotY,string Label,int FoodId=-1,string FoodKind="",float FoodX=0,float FoodY=0,int Quantity=0);
+public sealed record SettlementOffer(string Action,Guid TargetId,int PlotX,int PlotY,string Label,int FoodId=-1,string FoodKind="",float FoodX=0,float FoodY=0,int Quantity=0,[property:JsonIgnore(Condition=JsonIgnoreCondition.WhenWritingNull)] HallLocation? HallCheckLocation=null);
 public sealed record ConstructionSite(Guid Id,Guid SettlementId,Guid FounderId,string Kind,int PlotX,int PlotY,int AccessX,int AccessY,
     int Delivered,float Work,string Status,double ChangedAt)
 {
@@ -12,10 +13,10 @@ public sealed record ConstructionSite(Guid Id,Guid SettlementId,Guid FounderId,s
     public int Required=>SimulationWorld.BuildingTimberCost(Kind);
     public float RequiredWork=>Kind=="town_hall"?12:6;
 }
-public sealed record SettlementGoal(Guid ActorId,string Action,Guid TargetId,Guid? TreeId,float ChopProgress,double Expires);
+public sealed record SettlementGoal(Guid ActorId,string Action,Guid TargetId,Guid? TreeId,float ChopProgress,double Expires,[property:JsonIgnore(Condition=JsonIgnoreCondition.WhenWritingNull)] HallLocation? HallCheckLocation=null);
 public sealed record KnownTimber(Guid TreeId,float X,float Y);
 public sealed record SettlementKnowledge(Guid ActorId,List<KnownTimber> Trees);
-public sealed record SettlementSnapshot(int Version,List<ConstructionSite> Sites,List<SettlementGoal> Goals,List<SettlementKnowledge>? Knowledge=null,long HarvestedTimber=0,long WorkshopTimber=0);
+public sealed record SettlementSnapshot(int Version,List<ConstructionSite> Sites,List<SettlementGoal> Goals,List<SettlementKnowledge>? Knowledge=null,long HarvestedTimber=0,long WorkshopTimber=0,[property:JsonIgnore(Condition=JsonIgnoreCondition.WhenWritingNull)] List<HallActorKnowledge>? HallKnowledge=null);
 public sealed record SettlementEvent(double Time,string Kind,Guid? ActorId,Guid TargetId,string Resource,int Quantity);
 public sealed record SettlementTotals(long Personal,long Shared,long Loose,long Escrow,long Buildings,long Harvested,long WorkshopConsumed)
 {
@@ -155,11 +156,13 @@ public sealed partial class SimulationWorld
         if(f.DeathResponse!=null)return EndHallOffer(observation,[],"death_response");
         if(f.LifeStage!="adult")return EndHallOffer(observation,[],"not_adult");
         if(_settlementGoals.ContainsKey(f.Id))return EndHallOffer(observation,[],"settlement_goal");
+        if(KnownHallAccessForEvaluation)ObserveHallLocations(f);
         var offers=new List<SettlementOffer>();
         var halls=observation==null?Buildings.Where(b=>b.Kind=="town_hall"&&CanSee(f,b.Center)&&Reachable(f.Position,b.Center)).OrderByDescending(b=>SettlementUtility(f,b)).Take(3).ToArray():ObservedRankedHalls(f,observation);
         bool hungry=f.Hunger>35;if(observation!=null)observation.Hungry=hungry;
         if(hungry&&(observation==null?halls.FirstOrDefault(b=>b.Stock.Any(kv=>ItemCatalog.IsFood(kv.Key)&&kv.Value>0)):FirstObservedMeal(halls,observation)) is {} meal)
             offers.Add(new("eat_hall",meal.Id,0,0,"Eat from the nearby hall's finite food store"));
+        else if(hungry&&KnownHallCheckOffer(f,observation) is {} check)offers.Add(check);
         string? commitment=HasActivePlan(f.Id)?"personal_plan":HasActiveHallProvision(f.Id)?"hall_provision":_friendVisits.ContainsKey(f.Id)?"friend_visit":null;
         if(commitment!=null)
         {
@@ -186,11 +189,11 @@ public sealed partial class SimulationWorld
     internal bool AcceptSettlementOffer(Frong f,SettlementOffer offer)
     {
         if(f.IsDead||f.Held||f.ConversationPartnerId!=null||f.DeathResponse!=null||f.LifeStage!="adult"||_settlementGoals.ContainsKey(f.Id))return false;
-        bool urgentMeal=offer.Action=="eat_hall"&&f.Hunger>=85;
+        bool urgentMeal=IsHallMealAction(offer.Action)&&f.Hunger>=85;
         if((HasActivePlan(f.Id)||HasActiveHallProvision(f.Id)||_friendVisits.ContainsKey(f.Id))&&!urgentMeal)return false;
         if(offer.Action=="provision_hall")return StartHallProvision(f,offer);
-        if(offer.Action!="eat_hall"&&!HealthyForConstruction(f))return false;
-        var hall=Buildings.Find(b=>b.Id==offer.TargetId&&b.Kind=="town_hall");
+        if(!IsHallMealAction(offer.Action)&&!HealthyForConstruction(f))return false;
+        var hall=offer.Action=="check_hall"?null:Buildings.Find(b=>b.Id==offer.TargetId&&b.Kind=="town_hall");
         Guid target=offer.TargetId;Guid? treeId=null;
         switch(offer.Action)
         {
@@ -206,6 +209,9 @@ public sealed partial class SimulationWorld
                 var tree=Props.Find(p=>p.Id==target&&p.Kind=="tree");
                 if(tree==null||!KnownTree(f,tree)||!HasTimberRoom(f)||TreeClaimed(target,f.Id)||!Reachable(f.Position,tree.Position))return false;
                 treeId=target;break;
+            case "check_hall":
+                if(!CanAcceptHallCheck(f,offer))return false;
+                MarkHallCheck(f,target);break;
             case "join_hall":case "eat_hall":
                 if(hall==null||!CanSee(f,hall.Center)||!Reachable(f.Position,hall.Center)||offer.Action=="join_hall"&&(f.HomeId!=null||hall.SleepingSlots.All(id=>id!=null))||offer.Action=="eat_hall"&&(f.Hunger<=35||!hall.Stock.Any(kv=>ItemCatalog.IsFood(kv.Key)&&kv.Value>0)))return false;break;
             case "join_house":
@@ -215,15 +221,16 @@ public sealed partial class SimulationWorld
         if(urgentMeal)
         {
             _friendVisits.Remove(f.Id);
-            CancelHallProvision(f.Id,"I stopped the delivery to eat from the hall for my own urgent hunger. My carried food stays mine.");
-            if(_plans.TryGetValue(f.Id,out var promise)&&promise.Status is "active" or "paused")StopPlan(f,promise,"I needed the hall's food for my own urgent hunger.");
+            CancelHallProvision(f.Id,offer.Action=="check_hall"?"I stopped the delivery to check the hall for food. My carried food stays mine.":"I stopped the delivery to eat from the hall for my own urgent hunger. My carried food stays mine.");
+            if(_plans.TryGetValue(f.Id,out var promise)&&promise.Status is "active" or "paused")StopPlan(f,promise,offer.Action=="check_hall"?"I needed to check the remembered hall for food.":"I needed the hall's food for my own urgent hunger.");
         }
-        _settlementGoals.Add(f.Id,new(f.Id,offer.Action,target,treeId,0,Time+180));f.Action="settle";f.ActiveTreeId=null;f.WorkProgress=0;f.Route.Clear();f.LastIntent=offer.Label;f.Revision++;SaveRevision++;return true;
+        _settlementGoals.Add(f.Id,new(f.Id,offer.Action,target,treeId,0,Time+180,offer.Action=="check_hall"?offer.HallCheckLocation:null));f.Action="settle";f.ActiveTreeId=null;f.WorkProgress=0;f.Route.Clear();f.LastIntent=offer.Label;f.Revision++;SaveRevision++;return true;
     }
     private void ReleaseSettlementGoal(Frong f,bool finish=true)
     {
         if(!_settlementGoals.Remove(f.Id,out var goal))return;
-        if(goal.Action=="eat_hall")HallOpportunityDiagnostics?.Physical(Time,f.Id,goal.TargetId,"goal_released");
+        if(IsHallMealAction(goal.Action))HallOpportunityDiagnostics?.Physical(Time,f.Id,goal.TargetId,"goal_released");
+        if(goal.Action=="check_hall")MarkHallCheck(f,goal.TargetId);
         if(finish&&f.Action=="settle")Finish(f);SaveRevision++;
     }
     public bool CancelConstruction(Guid siteId)
@@ -255,9 +262,10 @@ public sealed partial class SimulationWorld
     private bool StepSettlement(Frong f,float dt)
     {
         if(!_settlementGoals.TryGetValue(f.Id,out var goal)){if(f.Action=="settle"){Finish(f);return true;}return false;}
-        string? stop=f.Action!="settle"?"action_interrupted":f.Held?"held":f.IsDead?"dead":f.DeathResponse!=null?"death_response":f.ConversationPartnerId!=null?"conversation":Time>=goal.Expires?"expired":goal.Action!="eat_hall"&&!HealthyForConstruction(f)?"construction_health":null;
+        string? stop=f.Action!="settle"?"action_interrupted":f.Held?"held":f.IsDead?"dead":f.DeathResponse!=null?"death_response":f.ConversationPartnerId!=null?"conversation":Time>=goal.Expires?"expired":!IsHallMealAction(goal.Action)&&!HealthyForConstruction(f)?"construction_health":null;
         if(stop!=null)
-        {if(goal.Action=="eat_hall")HallOpportunityDiagnostics?.Physical(Time,f.Id,goal.TargetId,stop);ReleaseSettlementGoal(f);return false;}
+        {if(IsHallMealAction(goal.Action))HallOpportunityDiagnostics?.Physical(Time,f.Id,goal.TargetId,stop);ReleaseSettlementGoal(f);return false;}
+        if(goal.Action=="check_hall")return StepKnownHallCheck(f,goal,dt);
         if(goal.Action is "join_hall" or "join_house" or "eat_hall")
         {
             var building=Buildings.Find(b=>b.Id==goal.TargetId);if(building==null){if(goal.Action=="eat_hall")HallOpportunityDiagnostics?.Physical(Time,f.Id,goal.TargetId,"target_missing");ReleaseSettlementGoal(f);return true;}
@@ -320,6 +328,7 @@ public sealed partial class SimulationWorld
     {
         int index=Array.IndexOf(b.SleepingSlots,f.Id);return index<0?b.Center:b.Position+new Vector2(0,index*18);
     }
+    internal static bool IsHallMealAction(string action)=>action is "eat_hall" or "check_hall";
     private bool EatHallFood(Frong f,BuildingState hall)
     {
         var food=hall.Stock.FirstOrDefault(kv=>ItemCatalog.IsFood(kv.Key)&&kv.Value>0);
@@ -328,10 +337,10 @@ public sealed partial class SimulationWorld
         if(!At(f.Position,hall.Center)){HallOpportunityDiagnostics?.Physical(Time,f.Id,hall.Id,"arrival_out_of_range");return false;}
         hall.Stock[food.Key]--;FoodConsumedForDiagnostics++;TraceSettlement("hall_meal",f.Id,hall.Id,food.Key,1);f.Hunger=Math.Max(0,f.Hunger-FoodNutrition(food.Key));SaveRevision++;return true;
     }
-    public SettlementSnapshot CaptureSettlements()=>new(1,_constructionSites.ToList(),_settlementGoals.Values.OrderBy(g=>g.ActorId).ToList(),_knownTimber.OrderBy(kv=>kv.Key).Select(kv=>new SettlementKnowledge(kv.Key,kv.Value.ToList())).ToList(),_harvestedTimber,_workshopTimber);
+    public SettlementSnapshot CaptureSettlements()=>new(1,_constructionSites.ToList(),_settlementGoals.Values.OrderBy(g=>g.ActorId).ToList(),_knownTimber.OrderBy(kv=>kv.Key).Select(kv=>new SettlementKnowledge(kv.Key,kv.Value.ToList())).ToList(),_harvestedTimber,_workshopTimber,CaptureHallKnowledge());
     internal void RestoreSettlements(SettlementSnapshot? snapshot)
     {
-        if(snapshot==null){if(Buildings.Any(b=>b.SettlementId!=null||b.Kind=="town_hall"))throw new InvalidDataException("Missing settlement state.");_constructionSites.Clear();_settlementGoals.Clear();_knownTimber.Clear();_harvestedTimber=_workshopTimber=0;if(Creatures.Any(f=>f.Action=="settle"))throw new InvalidDataException("Missing settlement goal.");return;}
+        if(snapshot==null){if(Buildings.Any(b=>b.SettlementId!=null||b.Kind=="town_hall"))throw new InvalidDataException("Missing settlement state.");_constructionSites.Clear();_settlementGoals.Clear();_knownTimber.Clear();RestoreHallKnowledge(null);_harvestedTimber=_workshopTimber=0;if(Creatures.Any(f=>f.Action=="settle"))throw new InvalidDataException("Missing settlement goal.");return;}
         if(snapshot.Version!=1||snapshot.HarvestedTimber<0||snapshot.WorkshopTimber<0||snapshot.Sites==null||snapshot.Goals==null||snapshot.Sites.Count>SiteLimit||snapshot.Goals.Count>Creatures.Count||snapshot.Sites.Any(s=>s==null)||snapshot.Goals.Any(g=>g==null)||snapshot.Sites.Select(s=>s.Id).Distinct().Count()!=snapshot.Sites.Count||snapshot.Goals.Select(g=>g.ActorId).Distinct().Count()!=snapshot.Goals.Count||snapshot.Sites.Count(Active)>ActiveSiteLimit)throw new InvalidDataException("Invalid settlement snapshot.");
         var reserved=new HashSet<Plot>();
         foreach(var s in snapshot.Sites)
@@ -358,12 +367,15 @@ public sealed partial class SimulationWorld
             var f=Creatures.Find(c=>c.Id==g.ActorId);
             if(f==null||f.IsDead||f.Action!="settle"||!double.IsFinite(g.Expires)||g.Expires<=Time||g.Expires>Time+180.001||!float.IsFinite(g.ChopProgress)||g.ChopProgress<0||g.ChopProgress>14||g.TreeId==null&&g.ChopProgress!=0)throw new InvalidDataException("Invalid settlement goal.");
             if(g.TreeId is {} tree&&(!trees.Add(tree)||!Props.Any(p=>p.Id==tree&&p.Kind=="tree")||Creatures.Any(c=>c.ActiveTreeId==tree)))throw new InvalidDataException("Invalid harvest reservation.");
-            bool valid=g.Action switch{"gather_tree"=>g.TreeId==g.TargetId,"found_hall" or "found_house" or "help_site"=>snapshot.Sites.Any(s=>s.Id==g.TargetId&&Active(s)),"eat_hall" or "join_hall"=>g.TreeId==null&&Buildings.Any(b=>b.Id==g.TargetId&&b.Kind=="town_hall"),"join_house"=>g.TreeId==null&&Buildings.Any(b=>b.Id==g.TargetId&&b.Kind=="house"&&b.SettlementId!=null),_=>false};
+            if(g.Action!="check_hall"&&g.HallCheckLocation!=null)throw new InvalidDataException("Unexpected remembered hall goal location.");
+            bool valid=g.Action switch{"check_hall"=>g.TargetId!=Guid.Empty&&g.TreeId==null&&ValidHallLocation(g.HallCheckLocation),"gather_tree"=>g.TreeId==g.TargetId,"found_hall" or "found_house" or "help_site"=>snapshot.Sites.Any(s=>s.Id==g.TargetId&&Active(s)),"eat_hall" or "join_hall"=>g.TreeId==null&&Buildings.Any(b=>b.Id==g.TargetId&&b.Kind=="town_hall"),"join_house"=>g.TreeId==null&&Buildings.Any(b=>b.Id==g.TargetId&&b.Kind=="house"&&b.SettlementId!=null),_=>false};
             if(!valid)throw new InvalidDataException("Unknown settlement target.");
         }
         if(snapshot.Goals.Where(g=>g.Action is "found_hall" or "found_house" or "help_site").GroupBy(g=>g.TargetId).Any(g=>g.Count()>3)||Creatures.Any(f=>f.Action=="settle"&&!snapshot.Goals.Any(g=>g.ActorId==f.Id)))throw new InvalidDataException("Invalid settlement reservations.");
         var knowledge=snapshot.Knowledge??[];
         if(knowledge.Count>Creatures.Count||knowledge.Any(k=>k==null||k.Trees==null||k.Trees.Count>16||!Creatures.Any(f=>f.Id==k.ActorId)||k.Trees.Any(t=>t==null||t.TreeId==Guid.Empty||!float.IsFinite(t.X)||!float.IsFinite(t.Y)||!CanWalk(new(t.X,t.Y)))||k.Trees.Select(t=>t.TreeId).Distinct().Count()!=k.Trees.Count)||knowledge.Select(k=>k.ActorId).Distinct().Count()!=knowledge.Count)throw new InvalidDataException("Invalid remembered tree locations.");
+        RestoreHallKnowledge(snapshot.HallKnowledge);
+        if(snapshot.Goals.Any(g=>g.Action=="check_hall"&&!EvidencedHallGoal(g)))throw new InvalidDataException("Remembered hall goal lacks its selected location evidence.");
         _constructionSites.Clear();_constructionSites.AddRange(snapshot.Sites);_settlementGoals.Clear();foreach(var g in snapshot.Goals)_settlementGoals.Add(g.ActorId,g);
         _knownTimber.Clear();foreach(var k in knowledge)_knownTimber.Add(k.ActorId,k.Trees.ToList());_harvestedTimber=snapshot.HarvestedTimber;_workshopTimber=snapshot.WorkshopTimber;
     }

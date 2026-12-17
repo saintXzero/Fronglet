@@ -39,6 +39,8 @@ internal sealed class HallGateObservation(Guid hallId)
     public bool? Reachable {get;set;}
     public int? RetainedRank {get;set;}
     public bool? StockTest {get;set;}
+    public bool? RememberedLocation {get;set;}
+    public string? RememberedOutcome {get;set;}
 }
 internal sealed class HallOfferObservation(long id,long pass,double time,Frong actor)
 {
@@ -150,7 +152,7 @@ internal sealed class HallOpportunityTrace(int capacity=65536)
         SettlementOffer? selected=action.StartsWith("settle",StringComparison.Ordinal)&&int.TryParse(action[6..],out int i)&&c.SettlementOffers is {} offers&&i>=0&&i<offers.Count?offers[i]:null;
         var outcome=censored?null:world.CognitionDiagnostics.LastOrDefault(d=>d.RequestId==c.RequestId)?.Outcome;
         Record("result",new HallResult(world.Time,c.CreatureId,c.RequestId,action,selected,result.Error,applied,outcome,result.Timing,result.ErrorDetail,result.Decision.Target.X,result.Decision.Target.Y,censored));
-        if(applied&&!censored&&result.Error==null&&selected?.Action=="eat_hall"&&world.SettlementGoals.Any(g=>g.ActorId==c.CreatureId&&g.TargetId==selected.TargetId&&g.Action=="eat_hall"))
+        if(applied&&!censored&&result.Error==null&&selected!=null&&SimulationWorld.IsHallMealAction(selected.Action)&&world.SettlementGoals.Any(g=>g.ActorId==c.CreatureId&&g.TargetId==selected.TargetId&&g.Action==selected.Action))
         {
             _trips[c.CreatureId]=(selected.TargetId,c.RequestId);_travelSeen.RemoveWhere(t=>t.Actor==c.CreatureId);_arrived.Remove(c.CreatureId);
             Physical(world.Time,c.CreatureId,selected.TargetId,"goal_accepted");
