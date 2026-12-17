@@ -26,7 +26,7 @@ internal static class Hd2dWorldCamera
         if (!float.IsFinite(zoom) || zoom <= 0 || !Mathf.IsEqualApprox(canvas.Y.Length(),zoom)
             || Math.Abs(canvas.X.Dot(canvas.Y)) > .001f)
             throw new InvalidOperationException("Preview needs an unskewed uniform canvas camera.");
-        camera.Transform = new Transform3D(CameraBasis, Physical(new(centre.X,centre.Y)) + Back*40);
+        camera.Transform = new Transform3D(CameraBasis, Physical(new(centre.X,centre.Y)) + Back*24);
         camera.Size = viewport.Size.Y / (zoom * PixelsPerMetre);
     }
 

@@ -14,7 +14,9 @@ internal readonly record struct WoodlandPresentationPose(NVector Ground, float L
 
 internal interface IWorldActorPresenter : IDisposable
 {
-    void Show(in ActorPresentationFrame frame, Color tint);
+    int Count {get;}
+    void Show(in ActorPresentationFrame frame, System.Numerics.Vector3 tint);
+    void ReleaseAfterOwnerExit();
     void RetireMissing(IReadOnlySet<Guid> live);
 }
 

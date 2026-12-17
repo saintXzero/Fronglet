@@ -23,7 +23,7 @@ internal sealed class Hd2dWorldBillboards : IWorldActorPresenter
     private readonly Dictionary<Guid,ActorNodes> actors = [];
     // One white pixel for legacy procedural bag, hurt, nibble and alarm accents.
     private readonly ImageTexture white;
-    internal int Count => actors.Count;
+    public int Count => actors.Count;
 
     internal Hd2dWorldBillboards(PixelWorld source, Node3D world)
     {
@@ -51,11 +51,12 @@ internal sealed class Hd2dWorldBillboards : IWorldActorPresenter
         sprite.Modulate=tint; sprite.Visible=true;
     }
 
-    public void Show(in ActorPresentationFrame frame, Color tint)
+    public void Show(in ActorPresentationFrame frame, System.Numerics.Vector3 light)
     {
         var f=frame; // value copy only; presenter owns no simulation entity
+        var tint=new Color(light.X,light.Y,light.Z,1);
         if (!actors.TryGetValue(f.Id,out var actor)) actors[f.Id]=actor=new(world);
-        foreach (var sprite in actor.Layers) sprite.Visible=false;
+        foreach (var sprite in actor.Layers){sprite.Visible=false;sprite.CastShadow=GeometryInstance3D.ShadowCastingSetting.Off;}
         int layer=0;
         void Art(Texture2D tex,NVector xy,NVector size,Color color,float separation,float angle=0)
             => Place(actor.Layers[layer++],tex,f.Ground,f.LiftPixels,xy,size,color,separation,angle);
@@ -75,6 +76,7 @@ internal sealed class Hd2dWorldBillboards : IWorldActorPresenter
             Art(source.PreviewOutline(f.BodyArt),f.TopLeft-pad,f.Size+2*pad,Colors.White,-.001f);
         }
         Art(body,f.TopLeft,f.Size,tint,0);
+        actor.Layers[layer-1].CastShadow=GeometryInstance3D.ShadowCastingSetting.On;
         if(f.Tool.Length>0) Art(source.PreviewArt(f.Tool),new(6,-14-f.LiftPixels),new(9,8),tint,.003f);
         else if(f.Bag){Rect(7,-9,4,5,"#ae8b55");Rect(8,-10,2,1,"#d2b377");}
         if(f.Bleeding){Line(2,-8,4,-5,2,"#a94e48");Rect(3,-3,2,2,"#b9584b");}
@@ -93,7 +95,7 @@ internal sealed class Hd2dWorldBillboards : IWorldActorPresenter
         { actors[id].Root.Free(); actors.Remove(id); }
     }
 
-    internal void ReleaseAfterOwnerExit(){actors.Clear();white.Dispose();}
+    public void ReleaseAfterOwnerExit(){actors.Clear();white.Dispose();}
 
     public void Dispose()
     {

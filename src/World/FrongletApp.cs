@@ -34,7 +34,7 @@ public partial class FrongletApp : Node2D
     private long _savedRevision;
     private readonly CancellationTokenSource _lifetime=new();
     private string? _p6FixtureRoot;
-    private bool _hd2dPreviewRequested,_hd2dLaunchOptIn;
+    private bool _hd2dPreviewRequested,_hd2dLaunchOptIn,_hd2dProofStepping;
     private string BenchmarkDirectory=>_p6FixtureRoot!=null?Path.Combine(_p6FixtureRoot,"reports"):ProjectSettings.GlobalizePath("user://benchmarks");
     private readonly Dictionary<Guid,double> _heard=[];
     private readonly Dictionary<Guid,int> _heardScreams=[];
@@ -285,7 +285,7 @@ public partial class FrongletApp : Node2D
         foreach(var f in _world.Creatures.Where(f=>presentationRunning&&!f.IsDead&&f.FearScreamSerial>_heardScreams.GetValueOrDefault(f.Id)))
         {_heardScreams[f.Id]=f.FearScreamSerial;_voices.Scream(f.Id,PixelWorld.ToScreen(new(f.Position.X,f.Position.Y)));}
         if(presentationRunning&&_cognition!=null)_world.RefreshConversationRequestStages(_cognition);
-        _view.InterpolationAlpha=Math.Clamp((float)(_accumulator/_settings.FixedStepSeconds),0,1);_view.Animate=_started&&!_paused&&!_menu.Visible;
+        _view.InterpolationAlpha=_hd2dProofStepping?1:Math.Clamp((float)(_accumulator/_settings.FixedStepSeconds),0,1);_view.Animate=_hd2dProofStepping||(_started&&!_paused&&!_menu.Visible);
         UpdateDeveloperControl();
         _uiTimer+=delta;if(_uiTimer>.25){SyncEggSelection();UpdateInfo();_uiTimer=0;}
     }

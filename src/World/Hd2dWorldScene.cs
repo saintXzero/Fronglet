@@ -21,16 +21,16 @@ internal sealed class Hd2dWorldScene : IDisposable
         TextureFilter=CanvasItem.TextureFilterEnum.Nearest,ExpandMode=TextureRect.ExpandModeEnum.IgnoreSize,
         StretchMode=TextureRect.StretchModeEnum.Scale};
     private readonly Node3D root=new();
-    private readonly Camera3D camera=new(){Projection=Camera3D.ProjectionType.Orthogonal,Near=.05f,Far=100};
+    private readonly Camera3D camera=new(){Projection=Camera3D.ProjectionType.Orthogonal,Near=.05f,Far=65};
     private readonly Godot.Environment environment=new(){BackgroundMode=Godot.Environment.BGMode.Color,
         BackgroundColor=new("#19352e"),AmbientLightSource=Godot.Environment.AmbientSource.Color,
         AmbientLightColor=new("#a8b8c5"),AmbientLightEnergy=.55f,TonemapMode=Godot.Environment.ToneMapper.Linear};
     private readonly DirectionalLight3D sun=new(){LightColor=new("#ffe4b2"),LightEnergy=1.15f,
-        ShadowEnabled=true,ShadowBias=.02f,ShadowNormalBias=1.0f,DirectionalShadowMaxDistance=75,
-        DirectionalShadowMode=DirectionalLight3D.ShadowMode.Parallel4Splits};
+        ShadowEnabled=true,ShadowBias=.02f,ShadowNormalBias=1.0f,DirectionalShadowMaxDistance=60,
+        DirectionalShadowMode=DirectionalLight3D.ShadowMode.Parallel2Splits};
     private WorldBridge? bridge;
     private Hd2dWorldTerrain? terrain;
-    private Hd2dWorldBillboards? actors;
+    private IWorldActorPresenter? actors;
     private bool disposed;
     private readonly record struct VisualId(byte Domain,Guid Guid,int Number=0);
     private sealed record MeshAsset(ArrayMesh Mesh, Fronglet.Props.Bounds Bounds, string Hash);
@@ -68,7 +68,7 @@ internal sealed class Hd2dWorldScene : IDisposable
         root.AddChild(new WorldEnvironment{Environment=environment});root.AddChild(sun);
         sun.LookAt(sun.Position+new Vector3(1,-.42f,.12f),Vector3.Up);
         layer.AddChild(display);display.Texture=viewport.GetTexture();
-        terrain=new(root);actors=new(source,root);
+        terrain=new(root);actors=new Hd2dWorldBillboards(source,root);
         using var img=Image.CreateEmpty(1,1,false,Image.Format.Rgba8);img.Fill(Colors.White);pixel=ImageTexture.CreateFromImage(img);
     }
 
@@ -174,7 +174,7 @@ internal sealed class Hd2dWorldScene : IDisposable
         foreach(var f in world.Creatures)
         {
             if(!source.TryActorFrame(f,out var frame))throw new InvalidOperationException("Shared pose unavailable.");
-            actorIds.Add(f.Id);actors!.Show(frame,source.Modulate);
+            actorIds.Add(f.Id);var tint=source.Modulate;actors!.Show(frame,new(tint.R,tint.G,tint.B));
         }
         actors!.RetireMissing(actorIds);
         LastSyncMs=Stopwatch.GetElapsedTime(started).TotalMilliseconds;LastSyncBytes=GC.GetAllocatedBytesForCurrentThread()-allocated;

@@ -1,8 +1,6 @@
 using Godot;
 using Fronglet.Persistence;
 using Fronglet.Simulation;
-using Fronglet.Props.Catalogue;
-using Fronglet.PropWorld;
 using System.Diagnostics;
 using System.Security.Cryptography;
 using System.Text.Json;
@@ -145,6 +143,8 @@ public partial class FrongletApp
                 }
             }
             Calibration();
+            var actor=_world.Creatures[0];var body=PixelWorld.ToScreen(new(actor.Position.X,actor.Position.Y))-new Vector2(0,9);
+            Require(_view.Hit(body)==actor.Id,"legacy actor hit agrees with preview anchor");
             var firstScene=Scene();var builds=firstScene.TerrainBuilds;
             Point(centre+new NVector(100,-30),2.1f);await Frame();Calibration();
             Require(Scene()==firstScene&&Scene().TerrainBuilds==builds,"pan and zoom reuse scene and terrain");
@@ -182,7 +182,6 @@ public partial class FrongletApp
             int priorChunks=Scene().ChunkCount;
             Require(_world.Expand(true)!=null,"actual world expansion");await Frame();
             Require(Scene().ChunkCount==priorChunks+1&&Scene().RecipeHash(rock.Id)==rockHash,"expansion reconciles chunks without reroll");
-            var savedAfterMove=Snapshot();
             Require(await SaveCurrentAsync(),"actual checkpoint saved");
             await Open(_library.Load(key));
             Require(Scene().RecipeHash(rock.Id)==rockHash&&Scene().PropPosition(rock.Id)!.Value.DistanceTo(Hd2dWorldCamera.Physical(landing))<.001f,"real save/load preserves stone identity and transform");
@@ -197,13 +196,14 @@ public partial class FrongletApp
                 {X=at.X,Y=at.Y,TargetX=tree.Position.X,TargetY=tree.Position.Y,Action="explore",LastSpeech=null,SpeechUntil=0}:f).ToList()};
             await Open(new WorldSession(_entry!,WorldSnapshots.Restore(walker),_profiles));
             Point(tree.Position,1.45f);_view.Selected=actorId;await Shot("actor-behind-tree");
-            _view.Animate=true;_view.InterpolationAlpha=1;
+            _hd2dProofStepping=true;_view.Animate=true;_view.InterpolationAlpha=1;
             var walkingStart=_world.Creatures[0].Position;var directions=new HashSet<int>();var walkFrames=new HashSet<int>();
             for(int i=0;i<80;i++)
             {
                 _world.Step(.05f,false);await Frame();
                 if(_view.TryActorFrame(_world.Creatures[0],out var f)){directions.Add(f.Direction);walkFrames.Add(f.WalkFrame);}
             }
+            _hd2dProofStepping=false;
             Require(NVector.Distance(_world.Creatures[0].Position,walkingStart)>5&&walkFrames.Any(x=>x!=0),"actual Core walking advances distance-driven sprite frames");
             var ready=WorldSnapshots.Capture(_world);
             var harvest=ready with
@@ -247,6 +247,11 @@ public partial class FrongletApp
                 _view.ConfigureHd2dPreview(key,true);await Frame();
                 Require(_view.Hd2dActive&&Scene().KitCount<=32&&Scene().MaterialCount<=128,"toggle recreates bounded resources "+i);
             }
+            // Exercise the same keyboard handler that the running game uses.
+            _UnhandledInput(new InputEventKey{PhysicalKeycode=Key.F8,Pressed=true});await Frame();
+            Require(!_view.Hd2dActive,"F8 input handler switches to original");
+            _UnhandledInput(new InputEventKey{PhysicalKeycode=Key.F8,Pressed=true});await Frame();
+            Require(_view.Hd2dActive,"F8 input handler restores preview");
             Point(centre+new NVector(35,12));await Measure("after-toggle-and-world-swap");
             ReturnToHub();
             for(int i=0;i<200&&(_entry!=null||_interfaceBusy);i++)await InteractionWait(.05);
