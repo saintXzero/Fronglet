@@ -1,0 +1,83 @@
+  Determining projects to restore...
+  All projects are up-to-date for restore.
+  Fronglet.Props -> <review>\src\Props\bin\Debug\net11.0\Fronglet.Props.dll
+  Fronglet.Core -> <review>\src\Simulation\bin\Debug\net11.0\Fronglet.Core.dll
+  Fronglet.PropWorld -> <review>\src\PropWorld\bin\Debug\net11.0\Fronglet.PropWorld.dll
+  Fronglet -> <review>\.godot\mono\temp\bin\Debug\Fronglet.dll
+
+Build succeeded.
+    0 Warning(s)
+    0 Error(s)
+
+Time Elapsed 00:00:00.17
+[
+  {
+    "stage": "frozen-meadow",
+    "size": "960x640",
+    "frames_each": 60,
+    "control_p95_ms": 6.237,
+    "candidate_p95_ms": 6.3471,
+    "control_engine_tracked_bytes": {
+      "TotalBytes": 180525680,
+      "TextureBytes": 85095936,
+      "BufferBytes": 27949168
+    },
+    "candidate_engine_tracked_bytes": {
+      "TotalBytes": 180734672,
+      "TextureBytes": 85095936,
+      "BufferBytes": 28158140
+    }
+  },
+  {
+    "stage": "after-toggle-and-world-swap",
+    "size": "960x640",
+    "frames_each": 60,
+    "control_p95_ms": 7.9688,
+    "candidate_p95_ms": 7.1379,
+    "control_engine_tracked_bytes": {
+      "TotalBytes": 180380480,
+      "TextureBytes": 84960768,
+      "BufferBytes": 27939212
+    },
+    "candidate_engine_tracked_bytes": {
+      "TotalBytes": 180589472,
+      "TextureBytes": 84960768,
+      "BufferBytes": 28148184
+    }
+  },
+  {
+    "stage": "frozen-meadow",
+    "size": "1440x900",
+    "frames_each": 60,
+    "control_p95_ms": 6.183,
+    "candidate_p95_ms": 6.1983,
+    "control_engine_tracked_bytes": {
+      "TotalBytes": 174797168,
+      "TextureBytes": 88536576,
+      "BufferBytes": 27430768
+    },
+    "candidate_engine_tracked_bytes": {
+      "TotalBytes": 175006160,
+      "TextureBytes": 88536576,
+      "BufferBytes": 27639740
+    }
+  },
+  {
+    "stage": "after-toggle-and-world-swap",
+    "size": "1440x900",
+    "frames_each": 60,
+    "control_p95_ms": 6.9967,
+    "candidate_p95_ms": 7.5869,
+    "control_engine_tracked_bytes": {
+      "TotalBytes": 174651968,
+      "TextureBytes": 88401408,
+      "BufferBytes": 27420812
+    },
+    "candidate_engine_tracked_bytes": {
+      "TotalBytes": 174860960,
+      "TextureBytes": 88401408,
+      "BufferBytes": 27629784
+    }
+  }
+]
+Paired native file integrity and camera controls only. Assess pixels manually. Engine-tracked counters exclude external models; no device/process VRAM or sustained FPS inference.

@@ -1,5 +1,9 @@
 # Roadmap
 
+## Six-agent follow-up — December 17, 2026
+
+The eight-agent return has [local technical acceptance](../reports/2026-12-17-dot-return-acceptance.md), with experiments still opt-in. The owner now directs most implementation to one Dot team of exactly six Astra 6.2 Max agents: backend usability, dialogue grounding, voluntary hall use, autonomous work, persistent plans and resource/lifecycle acceptance. A separate six-agent HD2D round builds actual 3D Frongs, grass/ground cover, improved rooms/lighting and durable native visual identity. Sam reviews and tests; no local substitute team. v0.04 remains the eventual explicit backend-switch target. [Current brief](../reports/agent-briefs/2026-12-17/dot-six-agent-followup.md).
+
 ## v0.03.7 update — 2026-12-17
 
 [The first opt-in playable HD2D woodland presenter now passes native acceptance](../reports/2026-12-17-v0037-acceptance.md). Current priorities for the next candidate: direct llama.cpp lifecycle, grounded dialogue, voluntary daily life, broader live actor presentation, 3D rooms/cutaways, durable visual manifests, restrained terrain/window lighting and measured endurance. The owner requests one Dot handover coordinating eight Astra6.2 Max agents, one unit each, one combined return. v0.04 remains the backend-switch target; no premature promotion/release. The older current-status paragraphs below describe their dated snapshot.

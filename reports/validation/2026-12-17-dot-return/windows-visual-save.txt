@@ -1,0 +1,35 @@
+lifecycle_path=integrated-library
+PASS default off, no asset reads or materialization
+PASS legacy v2 recapture freezes deterministically without changing any v3 gameplay/RNG fields
+PASS enumeration order does not reroll recipes or fingerprint
+PASS only allowlisted existing room cosmetic accepts
+PASS SQLite normal load retains frozen manifest and selected accent
+PASS move: exact destination and exact frozen kit
+PASS removed prop is pruned from the saved identity set
+PASS authoritative placement/removal changes checkpoint fingerprint
+PASS normal gameplay expansion added a real chunk
+PASS expansion preserves existing kits and freezes new prop identities
+PASS exactly three real previous SQLite saves retained
+PASS change cosmetic between saves
+PASS rollback restores earlier recipe, position set, removed prop and accent
+PASS unsaved roll-forward restores latest actual gameplay, accent and removals
+PASS existing manifested worlds remain stable with creation disabled
+PASS reject unknown envelope version
+PASS reject oversized plain declaration before decompression
+PASS reject mismatched actual decompressed size
+PASS reject damaged packed digest
+PASS reject malformed manifest structure
+PASS reject incompatible inner schema
+PASS reject incompatible catalogue revision, never silently regenerate
+PASS reject incomplete identity set
+PASS reject corrupted recipe even when compressed digest is recomputed
+PASS missing semantic codec cannot discard an existing manifest
+PASS reject foreign world
+PASS reject stale checkpoint paired with moved gameplay
+PASS unsupported cosmetic cannot alter geometry/resource state
+PASS invalid normal save fails before replacing world or rotating backups
+PASS failed save preserved current and all three backups
+PASS malformed selected backup rejected before current-world swap
+PASS failed restore preserved current and rotation
+PASS same site identity follows posts/frame/planks/completed room
+PASS count=33 packed_bytes=163850 plain_bytes=729717 model_calls=0

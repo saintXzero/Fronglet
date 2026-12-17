@@ -1,0 +1,29 @@
+PASS reject a trusted mapping for a different selected model
+PASS changed saved profile cannot relabel the old GGUF as its new model
+PASS reject wrong weight bytes before starting
+PASS reject wrong executable before starting
+PASS reject native template mismatch
+PASS reject Bionic port collision
+PASS never adopt or kill an occupied listener
+PASS reject borrowed per-slot context mismatch
+PASS reject borrowed parallel/slot mismatch
+PASS reject borrowed alias mismatch
+PASS borrowed release disclaims remote drain
+PASS borrowed listener survives normal/failed cleanup
+PASS second binding mismatch rolls back first owned child
+PASS same weights share one verified process; partial load port reusable
+PASS runtime endpoint selection preserves saved values and per-profile Thinking
+PASS verified alias restored, unknown reasoning usage not manufactured
+PASS stateless messages, Thinking off, lower cap delivered unchanged
+PASS second actor has independent context and Thinking preference
+PASS known incompatible template reasoning control refused before POST
+PASS reject wrong returned physical alias
+PASS queue expires independently without a POST
+PASS queue refusal counted separately
+PASS cancel real in-flight HTTP
+PASS ambiguous remote cancellation quarantined
+PASS no generation on a quarantined resource
+PASS owned process handle exits after client drain
+PASS idempotent cleanup
+PASS explicit restart same port after cancellation
+FRONGLET_LLAMA_BACKEND_CONTRACT_OK checks=28; fake-server loopback + real child processes, no model inference

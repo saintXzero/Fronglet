@@ -1,0 +1,134 @@
+{
+  "package": "gameplay-next",
+  "agentCount": 6,
+  "noNestedTeams": true,
+  "exclusiveAgentPaths": true,
+  "agents": [
+    {
+      "id": "01",
+      "title": "Usable direct backend setup",
+      "model": "gpt-6.2-astra",
+      "reasoning": "max",
+      "paths": [
+        "src/Inference/Backends/**",
+        "src/UI/DirectBackend*.cs",
+        "src/UI/ModelBootScreen.cs",
+        "src/UI/ModelSettingsWindow.cs",
+        "tools/llama-backend/**",
+        "tests/next/backend/**",
+        "tests/next/backend-ui/**",
+        "reports/gameplay-next/01-*/**"
+      ],
+      "author": "Dot gameplay-next Agent 01 (AI)",
+      "email": "dot-gameplay-next-01-ai@fronglet.invalid"
+    },
+    {
+      "id": "02",
+      "title": "Grounded useful dialogue",
+      "model": "gpt-6.2-astra",
+      "reasoning": "max",
+      "paths": [
+        "src/Inference/DialogueNext/**",
+        "src/Inference/TypedSpeech*.cs",
+        "src/Inference/TaskCardSpeechCandidate.cs",
+        "src/Inference/SpeechQuality.cs",
+        "src/Inference/SpeechLimits.cs",
+        "src/Inference/ConversationPreview.cs",
+        "src/UI/ConversationPreviewPanel.cs",
+        "tools/typed-dialogue-eval/**",
+        "tests/TaskCardSpeechChecks.cs",
+        "tests/TypedSpeechRoutingChecks.cs",
+        "tests/next/dialogue/**",
+        "reports/gameplay-next/02-*/**"
+      ],
+      "author": "Dot gameplay-next Agent 02 (AI)",
+      "email": "dot-gameplay-next-02-ai@fronglet.invalid"
+    },
+    {
+      "id": "03",
+      "title": "Voluntary shared hall use",
+      "model": "gpt-6.2-astra",
+      "reasoning": "max",
+      "paths": [
+        "src/Simulation/HallKnowledge.cs",
+        "src/Simulation/HallProvisioning.cs",
+        "src/Simulation/DailyLife*.cs",
+        "tools/hall-acceptance/**",
+        "tests/Hall*.cs",
+        "tests/StateHallEvaluation.cs",
+        "tests/next/daily-life/**",
+        "reports/gameplay-next/03-*/**"
+      ],
+      "author": "Dot gameplay-next Agent 03 (AI)",
+      "email": "dot-gameplay-next-03-ai@fronglet.invalid"
+    },
+    {
+      "id": "04",
+      "title": "Backlog autonomous practical work",
+      "model": "gpt-6.2-astra",
+      "reasoning": "max",
+      "paths": [
+        "src/Simulation/AutonomousWork*.cs",
+        "src/Simulation/Employment*.cs",
+        "tools/settlement-work/**",
+        "tests/next/work/**",
+        "reports/gameplay-next/04-*/**"
+      ],
+      "author": "Dot gameplay-next Agent 04 (AI)",
+      "email": "dot-gameplay-next-04-ai@fronglet.invalid"
+    },
+    {
+      "id": "05",
+      "title": "Backlog persistent plans and social commitments",
+      "model": "gpt-6.2-astra",
+      "reasoning": "max",
+      "paths": [
+        "src/Simulation/PersonalPlans.cs",
+        "src/Simulation/FriendVisits.cs",
+        "src/Simulation/SocialIntent.cs",
+        "src/Inference/SocialPlanning.cs",
+        "src/Inference/TaskPrompts.cs",
+        "src/UI/PlanningView*.cs",
+        "tools/plan-acceptance/**",
+        "tests/next/plans/**",
+        "reports/gameplay-next/05-*/**"
+      ],
+      "author": "Dot gameplay-next Agent 05 (AI)",
+      "email": "dot-gameplay-next-05-ai@fronglet.invalid"
+    },
+    {
+      "id": "06",
+      "title": "Lifecycle and real capacity accounting",
+      "model": "gpt-6.2-astra",
+      "reasoning": "max",
+      "paths": [
+        "src/Inference/GameplaySoakTelemetry.cs",
+        "tools/gameplay-soak/**",
+        "tools/next-acceptance/**",
+        "tests/next/endurance/**",
+        "reports/gameplay-next/06-*/**"
+      ],
+      "author": "Dot gameplay-next Agent 06 (AI)",
+      "email": "dot-gameplay-next-06-ai@fronglet.invalid"
+    }
+  ],
+  "dotOnlyIntegrationPaths": [
+    "coordination/**",
+    "src/World/FrongletApp.cs",
+    "src/Simulation/Simulation.cs",
+    "src/Simulation/Settlements.cs",
+    "src/Simulation/WorldSave.cs",
+    "src/Inference/Cognition.cs",
+    "src/Inference/LocalInferenceProvider.cs",
+    "src/Inference/ModelRequestPolicy.cs",
+    "src/World/PixelWorld.cs",
+    "src/UI/GameUi.cs",
+    "src/UI/SettingsWindow.cs",
+    "src/UI/CreateWorldWindow.cs",
+    "Fronglet.csproj",
+    "src/Simulation/Fronglet.Core.csproj",
+    "tests/Program.cs",
+    "tests/Fronglet.Tests.csproj"
+  ],
+  "policy": "No edits outside allowlist; request a minimal interface/glue change from Dot. No unreported overlap. Stage explicit owned paths. New global project/test registration is Dot-only. Sam performs local acceptance; do not expand work into the other package."
+}

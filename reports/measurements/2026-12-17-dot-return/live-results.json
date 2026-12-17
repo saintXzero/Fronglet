@@ -1,0 +1,467 @@
+{
+  "source": "Dot development candidate plus Sam Windows/model-pin repairs; version unchanged.",
+  "models": [
+    "qwen2.5-0.5b-instruct",
+    "qwen3.5-2b"
+  ],
+  "context": 2048,
+  "thinking": false,
+  "seed": "Requested 41; exact backend seed support unverified.",
+  "repetitions": 2,
+  "freeTurns": 4,
+  "dialogue": {
+    "rawSha256": "e86d9ef69c16c23b63972554c1ea51163b24aa02b45fb2fbfce61243f4d61938",
+    "coverage": {
+      "expected_pairs": 46,
+      "recorded_fixtures": 46,
+      "explicit_skips": 0,
+      "unstarted_or_unrecorded_pairs": 0
+    },
+    "arms": {
+      "canonical": {
+        "results": 58,
+        "applied": 57,
+        "errors": {
+          "none": 58
+        },
+        "attempts": 58,
+        "http": 58,
+        "outcomes": {
+          "validated": 58
+        },
+        "retries": 0,
+        "input": {
+          "subtotal": 18593,
+          "known": 58,
+          "missing": 0,
+          "total": 18593
+        },
+        "output": {
+          "subtotal": 1948,
+          "known": 58,
+          "missing": 0,
+          "total": 1948
+        },
+        "reasoning": {
+          "subtotal": 0,
+          "known": 58,
+          "missing": 0,
+          "total": 0
+        },
+        "cached": {
+          "subtotal": null,
+          "known": 0,
+          "missing": 58,
+          "total": null
+        },
+        "observedHttpMsSum": 11488.1741,
+        "tokensPerAcceptedAction": 360.36842105263156,
+        "acceptedSpeech": 57,
+        "deliveredToOther": 57,
+        "tokensPerAcceptedSpeech": 360.36842105263156,
+        "tokensPerDeliveredToOther": 360.36842105263156
+      },
+      "grounded": {
+        "results": 58,
+        "applied": 52,
+        "errors": {
+          "none": 57,
+          "InvalidSpeech": 1
+        },
+        "attempts": 61,
+        "http": 61,
+        "outcomes": {
+          "validated": 57,
+          "InvalidSpeech": 4
+        },
+        "retries": 3,
+        "input": {
+          "subtotal": 18142,
+          "known": 61,
+          "missing": 0,
+          "total": 18142
+        },
+        "output": {
+          "subtotal": 2497,
+          "known": 61,
+          "missing": 0,
+          "total": 2497
+        },
+        "reasoning": {
+          "subtotal": 0,
+          "known": 61,
+          "missing": 0,
+          "total": 0
+        },
+        "cached": {
+          "subtotal": null,
+          "known": 0,
+          "missing": 61,
+          "total": null
+        },
+        "observedHttpMsSum": 15723.1441,
+        "tokensPerAcceptedAction": 396.90384615384613,
+        "acceptedSpeech": 52,
+        "deliveredToOther": 52,
+        "tokensPerAcceptedSpeech": 396.90384615384613,
+        "tokensPerDeliveredToOther": 396.90384615384613
+      }
+    },
+    "complete": true,
+    "borrowedPreserved": true,
+    "semanticVerdict": "Targeted review: some preference answers improve, but AI/observer framing, irrelevant answers, invented experience and speaker confusion remain. The grounded arm has fewer accepted responses and higher all-attempt cost. Keep default-off; no semantic or efficiency acceptance."
+  },
+  "privateOwnerInputsAndPromptsOmitted": true,
+  "dailyLife": {
+    "trials": [
+      {
+        "trial": "000-ordinary-4317-daily-candidate",
+        "rawSha256": "fe0b4d07c7378c35da24ef8d5ce09e68d3613e9894e94ebd3f81c4bd9f34a093",
+        "frozenHash": "0314a0a5aeb1326ad21d0cbdc6df79add6b552e3b50dc741f6e12d41d8815736",
+        "results": 56,
+        "usage": {
+          "Completed": 56,
+          "Failed": 1,
+          "HttpRequests": 57,
+          "DiscoveryRequests": 61,
+          "Retries": 0,
+          "SocialPlanRequests": 0,
+          "ReportedInputTokens": 8954,
+          "OutputTokens": 722,
+          "InputTokens": null,
+          "TotalOutputTokens": null,
+          "ReasoningTokens": null,
+          "VisibleOutputTokens": null
+        },
+        "events": {
+          "hall_provision_started": 1,
+          "hall_food_gathered": 1,
+          "hall_food_deposited": 1,
+          "hall_provision_completed": 1
+        },
+        "depositQuantity": 2,
+        "meals": 0,
+        "noncontributorMealDebits": 0,
+        "reasonCounts": {
+          "rememberedKnowledge": {
+            "remembered_location_visible": 1,
+            "remembered_stock_unknown": 36
+          },
+          "stockSamples": {
+            "no_stock": 33,
+            "stocked": 3567
+          },
+          "gates": {
+            "hunger_gate": 2,
+            "not_visible": 18,
+            "offered_remembered_unknown_stock": 36,
+            "no_stock_at_gate": 1
+          },
+          "noObservedQueuePasses": 0,
+          "noObservedCapturePasses": 3543,
+          "noObservedSettlementCaptureInStockedWindows": 3513,
+          "releasedBeforeObservedArrival": 0,
+          "outstandingTrips": 0,
+          "queue": {
+            "queued:ordinary": 57,
+            "skipped:not_due": 3331,
+            "skipped:pending": 206,
+            "skipped:protected_personal_task": 6
+          },
+          "captures": {
+            "capture_observed": 57
+          },
+          "provisionOfferObservation": {
+            "absent_gate_reason_unknown": 54,
+            "observed_offer": 3
+          },
+          "offerAdmission": {
+            "check_hall:queued": 36,
+            "provision_hall:queued": 3
+          },
+          "request": {
+            "check_hall:alternative_applied": 35,
+            "check_hall:censored": 1,
+            "provision_hall:alternative_applied": 2,
+            "provision_hall:selected_applied": 1
+          },
+          "requestErrors": {
+            "check_hall:Cancelled": 1
+          },
+          "attemptOutcomes": {
+            "action:Cancelled": 1,
+            "action:validated": 56
+          },
+          "physical": {
+            "hall_food_deposited": 1
+          },
+          "settlementEvents": {
+            "hall_food_deposited": 1,
+            "hall_food_gathered": 1,
+            "hall_provision_completed": 1,
+            "hall_provision_started": 1
+          }
+        },
+        "traceComplete": true,
+        "conserved": true,
+        "unexplainedFoodDelta": 0,
+        "cleanupVerified": true,
+        "borrowedPreserved": true
+      },
+      {
+        "trial": "000-ordinary-4317-daily-control",
+        "rawSha256": "460849c08a123c4ce0a174c4fe0f883b801c30c5f45b66631ec11ed3673ac0bf",
+        "frozenHash": "0314a0a5aeb1326ad21d0cbdc6df79add6b552e3b50dc741f6e12d41d8815736",
+        "results": 55,
+        "usage": {
+          "Completed": 55,
+          "Failed": 0,
+          "HttpRequests": 55,
+          "DiscoveryRequests": 59,
+          "Retries": 0,
+          "SocialPlanRequests": 0,
+          "ReportedInputTokens": 8799,
+          "OutputTokens": 689,
+          "InputTokens": 8799,
+          "TotalOutputTokens": 689,
+          "ReasoningTokens": 0,
+          "VisibleOutputTokens": 689
+        },
+        "events": {
+          "hall_provision_started": 1,
+          "hall_food_gathered": 1,
+          "hall_food_deposited": 1,
+          "hall_provision_completed": 1
+        },
+        "depositQuantity": 2,
+        "meals": 0,
+        "noncontributorMealDebits": 0,
+        "reasonCounts": {
+          "rememberedKnowledge": {
+            "remembered_location_visible": 1,
+            "remembered_stock_unknown": 34
+          },
+          "stockSamples": {
+            "no_stock": 36,
+            "stocked": 3564
+          },
+          "gates": {
+            "hunger_gate": 2,
+            "not_visible": 18,
+            "offered_remembered_unknown_stock": 34,
+            "no_stock_at_gate": 1
+          },
+          "noObservedQueuePasses": 0,
+          "noObservedCapturePasses": 3545,
+          "noObservedSettlementCaptureInStockedWindows": 3512,
+          "releasedBeforeObservedArrival": 0,
+          "outstandingTrips": 0,
+          "queue": {
+            "queued:ordinary": 55,
+            "skipped:not_due": 3328,
+            "skipped:pending": 211,
+            "skipped:protected_personal_task": 6
+          },
+          "captures": {
+            "capture_observed": 55
+          },
+          "provisionOfferObservation": {
+            "absent_gate_reason_unknown": 52,
+            "observed_offer": 3
+          },
+          "offerAdmission": {
+            "check_hall:queued": 34,
+            "provision_hall:queued": 3
+          },
+          "request": {
+            "check_hall:alternative_applied": 34,
+            "provision_hall:alternative_applied": 2,
+            "provision_hall:selected_applied": 1
+          },
+          "requestErrors": {},
+          "attemptOutcomes": {
+            "action:validated": 55
+          },
+          "physical": {
+            "hall_food_deposited": 1
+          },
+          "settlementEvents": {
+            "hall_food_deposited": 1,
+            "hall_food_gathered": 1,
+            "hall_provision_completed": 1,
+            "hall_provision_started": 1
+          }
+        },
+        "traceComplete": true,
+        "conserved": true,
+        "unexplainedFoodDelta": 0,
+        "cleanupVerified": true,
+        "borrowedPreserved": true
+      },
+      {
+        "trial": "001-carried-surplus-4317-daily-candidate",
+        "rawSha256": "9240f3e76da0509d40bedcdcd31260f832d64745d81d8548d17211b9288a02e7",
+        "frozenHash": "12918d6df2049985cdf32f65521071995d5ecc151a7e34868ef29ff845972760",
+        "results": 52,
+        "usage": {
+          "Completed": 52,
+          "Failed": 0,
+          "HttpRequests": 52,
+          "DiscoveryRequests": 56,
+          "Retries": 0,
+          "SocialPlanRequests": 0,
+          "ReportedInputTokens": 8404,
+          "OutputTokens": 699,
+          "InputTokens": 8404,
+          "TotalOutputTokens": 699,
+          "ReasoningTokens": 0,
+          "VisibleOutputTokens": 699
+        },
+        "events": {
+          "daily_parcel_adopted": 1,
+          "hall_food_deposited": 1,
+          "daily_parcel_delivered": 1
+        },
+        "depositQuantity": 1,
+        "meals": 0,
+        "noncontributorMealDebits": 0,
+        "reasonCounts": {
+          "rememberedKnowledge": {
+            "remembered_location_visible": 1,
+            "remembered_stock_unknown": 15
+          },
+          "stockSamples": {
+            "no_stock": 492,
+            "stocked": 3108
+          },
+          "gates": {
+            "hunger_gate": 20,
+            "offered": 5,
+            "no_stock_at_gate": 1,
+            "not_visible": 11,
+            "offered_remembered_unknown_stock": 15
+          },
+          "noObservedQueuePasses": 0,
+          "noObservedCapturePasses": 3548,
+          "noObservedSettlementCaptureInStockedWindows": 3063,
+          "releasedBeforeObservedArrival": 0,
+          "outstandingTrips": 0,
+          "queue": {
+            "queued:ordinary": 52,
+            "skipped:not_due": 3290,
+            "skipped:pending": 203,
+            "skipped:working_or_friend_visit": 55
+          },
+          "captures": {
+            "capture_observed": 52
+          },
+          "provisionOfferObservation": {
+            "absent_gate_reason_unknown": 52
+          },
+          "offerAdmission": {
+            "check_hall:queued": 15,
+            "eat_hall:queued": 5,
+            "share_spare:queued": 2
+          },
+          "request": {
+            "check_hall:alternative_applied": 15,
+            "eat_hall:alternative_applied": 5,
+            "share_spare:alternative_applied": 1,
+            "share_spare:selected_applied": 1
+          },
+          "requestErrors": {},
+          "attemptOutcomes": {
+            "action:validated": 52
+          },
+          "physical": {
+            "hall_food_deposited": 1
+          },
+          "settlementEvents": {
+            "daily_parcel_adopted": 1,
+            "daily_parcel_delivered": 1,
+            "hall_food_deposited": 1
+          }
+        },
+        "traceComplete": true,
+        "conserved": true,
+        "unexplainedFoodDelta": 0,
+        "cleanupVerified": true,
+        "borrowedPreserved": true
+      },
+      {
+        "trial": "001-carried-surplus-4317-daily-control",
+        "rawSha256": "7ddd4743362d9009e84fe07eeec50f25f2ef74e7344f10458ad20bc9a45ad8ce",
+        "frozenHash": "12918d6df2049985cdf32f65521071995d5ecc151a7e34868ef29ff845972760",
+        "results": 39,
+        "usage": {
+          "Completed": 39,
+          "Failed": 0,
+          "HttpRequests": 39,
+          "DiscoveryRequests": 43,
+          "Retries": 0,
+          "SocialPlanRequests": 0,
+          "ReportedInputTokens": 6706,
+          "OutputTokens": 510,
+          "InputTokens": 6706,
+          "TotalOutputTokens": 510,
+          "ReasoningTokens": 0,
+          "VisibleOutputTokens": 510
+        },
+        "events": {},
+        "depositQuantity": 0,
+        "meals": 0,
+        "noncontributorMealDebits": 0,
+        "reasonCounts": {
+          "rememberedKnowledge": {
+            "remembered_location_visible": 5,
+            "remembered_stock_unknown": 13
+          },
+          "stockSamples": {
+            "no_stock": 3600
+          },
+          "gates": {
+            "hunger_gate": 21,
+            "no_stock_at_gate": 5,
+            "offered_remembered_unknown_stock": 13
+          },
+          "noObservedQueuePasses": 0,
+          "noObservedCapturePasses": 3561,
+          "noObservedSettlementCaptureInStockedWindows": 0,
+          "releasedBeforeObservedArrival": 0,
+          "outstandingTrips": 0,
+          "queue": {
+            "queued:ordinary": 39,
+            "skipped:not_due": 3359,
+            "skipped:pending": 202
+          },
+          "captures": {
+            "capture_observed": 39
+          },
+          "provisionOfferObservation": {
+            "absent_gate_reason_unknown": 39
+          },
+          "offerAdmission": {
+            "check_hall:queued": 13
+          },
+          "request": {
+            "check_hall:alternative_applied": 8,
+            "check_hall:alternative_rejected": 4,
+            "check_hall:stale_application": 1
+          },
+          "requestErrors": {},
+          "attemptOutcomes": {
+            "action:validated": 39
+          },
+          "physical": {},
+          "settlementEvents": {}
+        },
+        "traceComplete": true,
+        "conserved": true,
+        "unexplainedFoodDelta": 0,
+        "cleanupVerified": true,
+        "borrowedPreserved": true
+      }
+    ],
+    "verdict": "One preselected seed; ordinary and staged finite surplus opportunities. Not sustained adoption evidence."
+  }
+}

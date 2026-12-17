@@ -1,0 +1,70 @@
+{
+  "policy": "No full profile or prompt dumps; results retained. Raw logs remain local outside Git.",
+  "files": [
+    {
+      "file": "windows-actors-native.txt",
+      "profileOrSensitiveLinesRemoved": 0,
+      "sha256": "0f4f9ccfbb1cc2c76f8271329d5af6ad1077c12da8f846f8fb913a0a4320e96b"
+    },
+    {
+      "file": "windows-backend-final.txt",
+      "profileOrSensitiveLinesRemoved": 0,
+      "sha256": "b4b8307a14c16775486ae4a5476b7c7f6adbf054f7e96cb034aa78d72847fa42"
+    },
+    {
+      "file": "windows-building-geometry.txt",
+      "profileOrSensitiveLinesRemoved": 0,
+      "sha256": "5752bcde5cc054754586e6d956eda3a4cd59a640265a21dfcc26f98cb1624abd"
+    },
+    {
+      "file": "windows-daily-life.txt",
+      "profileOrSensitiveLinesRemoved": 0,
+      "sha256": "13254eb625e250651f9383ce7ecc0cf7253b398ada0deadbe40e3dc2a3ffbbd0"
+    },
+    {
+      "file": "windows-dialogue-python.txt",
+      "profileOrSensitiveLinesRemoved": 0,
+      "sha256": "c8219df3b2c6c40fadc97a4245989165909c4de99d0d7e3f010b4b9f8285a9f4"
+    },
+    {
+      "file": "windows-dialogue.txt",
+      "profileOrSensitiveLinesRemoved": 0,
+      "sha256": "9716c3e327fb13b472cffd872f5a84098cd636e84f0250f8a1dcdd1a088e0296"
+    },
+    {
+      "file": "windows-endurance-python.txt",
+      "profileOrSensitiveLinesRemoved": 0,
+      "sha256": "9ef80f277b2a0b12a75d6aafba31196c9323ae608d8cc75d4158e0685a3886e4"
+    },
+    {
+      "file": "windows-full-final.txt",
+      "profileOrSensitiveLinesRemoved": 11,
+      "sha256": "1e21782e2916154c873eb15ce144fafee14d24bf45af4588b40df2ffd1e6e6ed"
+    },
+    {
+      "file": "windows-light-native.txt",
+      "profileOrSensitiveLinesRemoved": 0,
+      "sha256": "c06ec8cb35c1555c404d8591f0b9c64e4432fe94abf39f1371d314170533da80"
+    },
+    {
+      "file": "windows-lighting-python.txt",
+      "profileOrSensitiveLinesRemoved": 0,
+      "sha256": "c91b9aabec5d73a4b524825ac4367cc2a723bff7e524f647cbc35de1845f14b1"
+    },
+    {
+      "file": "windows-lighting.txt",
+      "profileOrSensitiveLinesRemoved": 0,
+      "sha256": "1d163d8fdf084ffb437e0b17e38556e83c7d825d5ba1d7f1ba03d9226d74ce02"
+    },
+    {
+      "file": "windows-visual-save.txt",
+      "profileOrSensitiveLinesRemoved": 0,
+      "sha256": "46044338e882b80f7c480a783adcfd4e03891e1d575fe1c9fe55aac6886e4e8d"
+    },
+    {
+      "file": "windows-world-native.txt",
+      "profileOrSensitiveLinesRemoved": 0,
+      "sha256": "31518f7de6ababa3f15d46d8eb21b73db98c494cb75cd2e2a844f4913f04f3ef"
+    }
+  ]
+}

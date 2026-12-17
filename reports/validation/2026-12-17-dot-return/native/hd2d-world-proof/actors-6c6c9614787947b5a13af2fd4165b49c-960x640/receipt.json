@@ -1,0 +1,48 @@
+{
+  "scope": "native Forward\u002B controlled mock, no models or performance claims",
+  "seed": 4317,
+  "engine": "4.7.2-stable (official)",
+  "display": "Windows",
+  "actualRenderer": "forward_plus",
+  "fixtureSha256": "523661193e4eee7fb37102c3e1386e0666808359eea09a868cf23a7d33d41676",
+  "checks": [
+    "fixture actor really owns and equips axe",
+    "mixed forty admitted without hiding eggs, deceased, or juvenile",
+    "equipped tool follows original actor",
+    "selected juvenile has original scaled silhouette",
+    "crushed corpse keeps flat dimensions and dead art",
+    "other corpse keeps distinct dimensions",
+    "actual injury propagates",
+    "eight authoritative ground headings select distinct camera-relative art",
+    "three-person conversation and real next speaker survive normal snapshot restoration",
+    "one delivered group line is present in the existing dialogue presenter",
+    "egg care target remains existing selectable entity",
+    "Forward\u002B main-game alternate engaged",
+    "40 actor identities, one egg and one blood mark reconciled",
+    "stable frames do not rebuild geometry",
+    "mixed view leaves complete gameplay snapshot and turn order unchanged",
+    "source alpha mask selects actual juvenile silhouette",
+    "transparent body corner is not an actor hit",
+    "visible shell has a depth-registered care hit",
+    "catalogue tree triangles block at least one previously pickable juvenile pixel",
+    "removing real occluder restores prior actor coverage",
+    "actual viewport captured",
+    "current next speaker can leave the actual conversation",
+    "nearby actor legally rejoins the group and reserves a real seat",
+    "group membership changes do not replace actors or duplicate a delivered bubble",
+    "juvenile can be picked up through original control",
+    "lift, juvenile art and carry state share pose",
+    "released actor uses gravity/fall pose",
+    "corpse cannot be picked up",
+    "removed actors/eggs/marks retire without world restart",
+    "65th actor requests whole-view fallback, never truncation"
+  ],
+  "shots": [
+    {
+      "name": "mixed-forty.png",
+      "width": 960,
+      "height": 640,
+      "sha256": "509e89b3c47cdc68631cd81b3a0ab4cc67a3953568007e9c86122304149c9299"
+    }
+  ]
+}

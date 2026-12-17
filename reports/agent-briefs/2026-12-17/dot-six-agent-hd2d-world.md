@@ -1,0 +1,73 @@
+# Dot — build the HD2D world with six agents
+
+This is the owner's **second, separate Dot package**: exactly **six Astra 6.2 Max agents**, model `gpt-6.2-astra`, reasoning `max`. Build substantial original assets and functioning game integration, not only research. Report actual worker identities; no silent substitutions, nested teams, extra specialist or twelve-agent combined team. Prefer a separate round after the gameplay/backend package. Return one combined ZIP from all six and stop for Sam's local acceptance.
+
+## The visual problem and target
+
+The owner finds the current world strange: flat empty ground and sprite Frongs do not meet the HD2D vision. Build a coherent small living pixel world with **actual 3D Ground/Sun Frongs rendered through a consistent pixel presentation**, actual grass/ground cover, convincing buildings, useful shadows and restrained sunlight through windows. The world should seem dimensional without heavy textures or expensive always-on volumetrics. Small gameplay readability matters more than a beautiful giant close-up.
+
+Keep the existing isometric/corner-view game, seeded square plots, expandable island, water/navigation, normal camera and save compatibility. Preserve recognizable existing Ground/Sun anatomy and relative size. Branding mascots are not new species. Make original art inspired by the established Fronglet direction; do not copy Netflix/Black Mirror assets. Rendering upgrades do not grant new simulation affordances or change resource locations.
+
+## Start and coordination
+
+Read `BASELINE.json`, `ACCEPTANCE.md`, `OWNERSHIP.json`, then run `python bootstrap_source.py` in a fresh extracted package. It recreates the exact public Git baseline offline. Read source/AGENTS.md and the current acceptance report once; most historical images are intentionally omitted. Current normal play remains Bionic/original 2D; the existing opt-in HD2D preview has real geometry, sprite actors and four rooms, not production 3D Frongs. Do not layer old return patches again.
+
+Dot freezes minimal interfaces in `coordination/HD2D-CONTRACTS.md`: world/unit scale, actor foot/head/pick anchors, material palette/pixel density, rig pose inputs, local-to-world transforms, room/furniture/door apertures, immutable visual identity, quality budget and ownership/disposal. Use existing conventions. Unit 01 + 02 + 04 must agree calibrated actor/door/bed dimensions before generating assets. Each worker gets its own exact-baseline checkout and exclusive allowlist. Dot alone wires scene/frame/camera lifecycle and project/test registration. No concurrent shared-checkout edits or competing renderer rewrites.
+
+The separate gameplay package owns backend, cognition, jobs/plans and app/settings integration. Do not edit those here. This package owns only presentation, neutral visual identity and native proof. Where Dot's minimal registration glue necessarily touches a shared project file, keep it in a separate integration patch and declare it; gameplay and HD2D feature-agent allowlists must remain disjoint. No simulation, navigation, physics, inventory, model, prompt or inference-scheduler change for cosmetic purposes.
+
+## 01 — Original reusable 3D Frong assets and pose system
+
+Build a small deterministic **actual mesh-based** Ground and Sun kit, not another billboard/proxy. Preserve current biped silhouette, compact proportions, feet/arms/head/ears/fur cues and Sun/Ground distinctions. Use low-complexity geometry, a restrained 3–4-value material palette, shared meshes/materials and a consistent pixel-grid authoring scale. A pixel filter is the final presentation, not an excuse for unreadable proportions or a cube with a pasted face.
+
+Provide editable parametric source, stable per-creature cosmetic seeds independent of simulation RNG, calibrated foot/head/hand/bed anchors, truthful bounds and original small pose/animation data. Use a simple rig/segmented-pose approach appropriate for idle, distance-driven walk, turn, talk/listen, sit/meditate, carried/held, sleep and prone dead/crushed/stabbed states. Avoid baking every possible creature into separate heavy files. Keep live deforming motion bounded; no model per actor or expensive procedural remeshing per frame. UV/material face features must read at ordinary gameplay zoom and both target sizes.
+
+Read current PixelArt species anatomy, eight facings, life-stage/render contracts and native crowd shots. Own `src/Actors3D/**`, `assets/actors3d/**`, generation/export/proof files only. Prefer reproducible engine-independent geometry plus Godot importer/adapter contract; offline Blender/GLB is optional, never a hard prerequisite for running the game. Include fallback/export truth if tools are absent. Gate: mesh is genuinely 3D from multiple yaw angles, silhouette/face readability, correct contact/pivots, animation phase continuity, no alpha halos, resource sharing and deterministic regeneration. No copyrighted model reuse or unlicensed dependencies.
+
+## 02 — Integrate real 3D Frongs into the actual preview
+
+Use unit 01's rig in the existing live world. Map authoritative simulation positions, facing, distance-based movement, life stage, injuries, speech/listening/processing, held/drop and sleeping anchors to pose inputs; do not invent movement or alter physics. Smooth turns without walking backward. Keep selection outline, cursor-local names, picked entity identity, conversation members/current speaker and legible bounded overhead bubbles. Match ray/pick bounds to actual visible poses, furniture and rooms; no click-through wall/roof hacks or on-top full-body ghost overlays.
+
+Keep supported sprite/original fallback explicit for unsupported states. Do not silently call a sprite scene a 3D Frong success. Wire new 3D actors through Dot's existing preview lifecycle, cleanly replacing temporary actor nodes and releasing on world/hub/exit. One original/candidate world shares the same simulation trajectory and inputs.
+
+Read Hd2dWorldActorsLife/Billboards/Frame, actor proof, existing interpolation/selection/audio. Own actor presenters/proofs, not core scene orchestration or unit 01's asset code. Gate: eight facings plus intermediate yaw; real movement across furniture/roof occlusion; 1/2/6/40 staged mixed-life actors; held/drop, speaking pairs/groups, selected corpses, all sleep capacities; ordinary gameplay scale at 960×640 and1440×900. Actual native captures and pose/picking/resource assertions, or mark missing runtime acceptance honestly.
+
+## 03 — Grass, ground cover, shores and water
+
+Replace large barren flat areas with restrained coherent ground variation and **actual small 3D grass/ground-cover instances** where appropriate. Retain navigable square plot topology and existing finite props/resources; cosmetic grass does not secretly become gatherable material or a collision obstacle. Use versioned deterministic per-chunk recipes/seeded placement independent of simulation RNG, bounded density, shared meshes/materials and batched instances. Leave visual breathing room near paths, doors, rooms, shorelines and important items.
+
+Improve transitions among grass, soil, water and island edges using low-frequency color/geometry variation and sparse readable detail, not noisy dithering or large downloaded textures. Water should have readable depth/edge contrast and subtle pixel-stable motion while keeping exact existing shoreline/collision. No curved-water/nav rewrite. Avoid per-frame rebuilds; only affected chunks reconcile after expansion/removal. Reduced motion disables cosmetic sway/ripples where needed.
+
+Read current terrain/lighting-rule meshes, plot terrain, woodland prop module and native meadow captures. Own terrain/ground-cover presentation and its tests only. Gate: actual grass visible at normal zoom, no repeated grid/seam artifacts, split shore continuity, correct void edges, camera pan/zoom stability, deterministic expansion/reload, no semantic/RNG mutation, batched resource counts and paired on/off frame/allocation diagnostics. Never call geometry counts a performance gain.
+
+## 04 — Houses and settlements that read as real buildings
+
+Improve the existing procedural four-room/shell system into coherent 3D houses/town hall/workshop/restaurant. Preserve existing footprint, occupants, capacities, furniture anchors and activity locations. Add a clear doorway with real aperture, convincing wall thickness, recessed windows, restrained foundation/roof/floor detail, and interiors whose furniture is recognizable at gameplay scale. Materials should fit grass and 3D Frongs. Version new kits rather than mutating approved/frozen v1 exports.
+
+Implement the owner's roof/wall behavior with existing geometry contracts: smoothly remove the roof when inspected nearby; rotating the view cuts only camera-facing walls, leaving a short sill/base so door/window locations remain readable. Preserve physical shadow/light occlusion independent of the visible cutaway. No rejected semi-transparent ghost solution, no furniture depths that make feet appear on mattresses/lids. Provide actor-compatible standing and sleeping clearances. Furnishing variation is cosmetic and bounded; no invented usable shelves, extra beds or extra storage.
+
+Keep legitimate whole-original fallback for unimplemented construction/room states until a complete supported presenter exists. If implementing active construction, drive visuals from real finite progress and keep original controls; do not change construction rules. Gate: normal/near/far/rotation/moving cutaway boundaries, actual opaque picks vs door/window holes, sleeping/standing/crowded visibility, day/night, windows passing light and correct shadow continuity. Independent asset tests plus actual native comparisons at both target resolutions; no universal visual approval claimed.
+
+## 05 — Lighting, atmospheric depth and world coherence
+
+Work with actual geometry/grass/rooms/Frongs. Improve dimensional depth through stable directional shadows, modest contact cues, consistent upper-left lighting and restrained window sunlight/rays that respond to actual apertures/occlusion. No glowing sealed windows, bright threshold stripes or floating shadows. Keep six-minute day/night behavior authoritative; nighttime inhabitants and speech must remain readable. Use slight distant/cloud depth where useful without blurring foreground pixels or overwhelming the simulation.
+
+Keep materials low texture cost and light counts/buffers bounded. Offer explicit simple/balanced/enhanced presentation controls through Dot, each measured at the same internal pixel resolution; no unannounced quality reduction. Prefer cheap stable effects to always-on volumetrics. Preserve reduced motion and original 2D fallback. Coordinate shadow/cast flags with room and actor owners instead of duplicating baked and runtime shadows.
+
+Read Hd2dWorldLighting, current shader, approved lighting-direction notes and matched controls. Own environment/light/effect shaders/presets only, not terrain placement or house geometry. Gate: open/shut window and roof shadow truth, dawn/day/night, moving actors/pan/rotation, stable pixel edges, sparse/mature settlement contrast and selected/light/dark faces. Pair effects individually on/off for engine-loop/allocation diagnostics. Device VRAM attribution and FPS improvement must remain unclaimed without actual matched evidence.
+
+## 06 — Durable visual identity, native world proof and graphics budget
+
+Integrate the new visual recipes/rig identity through the existing bounded neutral visual-checkpoint pilot. Preserve exact cosmetic choices and registrations across real SQLite save, hub/reload, three backups, rollback with unsaved roll-forward, prop movement/removal, furniture occupancy and chunk expansion. Native appearance parity and actual pose/material/mesh identity matter alongside DTO hashes. Keep legacy/no-flag behavior, exact-catalogue validation and transaction failure preserving old state. No engine objects/caches in saves, personal-world migration, re-keying, weakened validation or new simulation DTO fields without a Dot contract.
+
+Build one actual-world native acceptance scene/runner, not six disconnected beauty galleries. Capture matched original/current/candidate views at both sizes with fixed seed/time/camera, plus moving clips or ordered motion captures. Demonstrate grass, true 3D Frongs, furnished rooms, cutaways, shadows/rays and interactions simultaneously. Verify renderer/preview/internal pixel size rather than relying on a filename. Preserve still-useful original controls and fail clearly on unexpected fallback.
+
+Track shared mesh/material/instance counts, dirty-chunk rebuilds, on/off engine-loop samples, graphics allocations and repeat world/hub/exit plateaus. Distinguish tracked graphics from device-wide VRAM/external LLM memory; keep missing telemetry Unknown. No safe population/leak-free/FPS claim from a short sample. Use staged mock populations before real inference; exact-profile live tests only if host/runtime is available, otherwise give Sam commands and mark partial. Dot alone connects shared scene/frame/project hooks. No backend/cognition changes.
+
+## Acceptance, compatibility and handback
+
+All six should implement within ownership and run meaningful available checks. Research must resolve a specific choice using current primary sources; briefly cite, then build original work. No copied proprietary sprites/models. Don't replace working systems or pad tests to mirror implementation. Preserve source/author attribution and isolate optional changes for rollback. Keep the experiment in the existing opt-in preview; ordinary play and v0.03.7 tag remain unchanged until Sam's acceptance.
+
+Return `Fronglet-Dot-six-agent-HD2D-world-return.zip` containing HANDOVER.md, six independent authored patch stacks and task reports, one ordered compatible integration stack or verified bundle, changed-file fallback, exact baseline/intermediate/final head+tree manifests, SHA256SUMS, actual validation/captures, remaining visual/performance gates and exact Windows commands. Verify clean replay and identical final tree. No private prompts/model exports/saves, credentials, weights, Godot/server binaries or caches. No push/release/version bump. Do not ask Sam to build the substantial missing asset/game systems here.
+
+The owner can relay final matched native images to Vivi later; do not spawn a seventh visual reviewer or treat technical proof as Vivi's artistic acceptance. Sam tests the integrated return locally. Be explicit whether the candidate really contains 3D actors and visible grass in the actual game.

@@ -1,0 +1,22 @@
+  Determining projects to restore...
+  Restored <review>\src\Simulation\Fronglet.Core.csproj (in 1 ms).
+  Restored <review>\src\Props\Fronglet.Props.csproj (in 1 ms).
+  Restored <review>\src\PropWorld\Fronglet.PropWorld.csproj (in 5 ms).
+  1 of 4 projects are up-to-date for restore.
+  Fronglet.Core -> <review>\src\Simulation\bin\Debug\net11.0\Fronglet.Core.dll
+  Fronglet.Props -> <review>\src\Props\bin\Debug\net11.0\Fronglet.Props.dll
+  Fronglet.PropWorld -> <review>\src\PropWorld\bin\Debug\net11.0\Fronglet.PropWorld.dll
+  Fronglet -> <review>\.godot\mono\temp\bin\Debug\Fronglet.dll
+
+Build succeeded.
+    0 Warning(s)
+    0 Error(s)
+
+Time Elapsed 00:00:00.30
+960x640 compatibility actual screenshot: (960, 640) checks: 12
+960x640 forward-control actual screenshot: (960, 640) checks: 8
+960x640 candidate actual screenshot: (960, 640) checks: 94
+1440x900 compatibility actual screenshot: (1440, 900) checks: 9
+1440x900 forward-control actual screenshot: (1440, 900) checks: 8
+1440x900 candidate actual screenshot: (1440, 900) checks: 94
+Matched receipt and PNG integrity audit passed; inspect native captures separately.

@@ -1,0 +1,1 @@
+FRONGLET_LIGHT_RULES_OK checks=724 true_shore_edges=181 shared_endpoints=169 ignored_cell_edges=1773

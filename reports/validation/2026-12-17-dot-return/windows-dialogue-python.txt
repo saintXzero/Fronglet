@@ -1,0 +1,23 @@
+test_blind_clean_adds_all_attempts (test_grounded.Blinded.test_blind_clean_adds_all_attempts) ... ok
+test_free_episodes_not_paired_per_turn (test_grounded.Blinded.test_free_episodes_not_paired_per_turn) ... ok
+test_grounded_labels_all_controls (test_grounded.Blinded.test_grounded_labels_all_controls) ... ok
+test_reject_is_failure_not_missing_or_crash (test_grounded.Blinded.test_reject_is_failure_not_missing_or_crash) ... ok
+test_both_task_card_controls_and_separate_free (test_summarize.Accounting.test_both_task_card_controls_and_separate_free) ... ok
+test_censored_delivery (test_summarize.Accounting.test_censored_delivery) ... ok
+test_latency (test_summarize.Accounting.test_latency) ... ok
+test_missing_discard (test_summarize.Accounting.test_missing_discard) ... ok
+test_missing_usage (test_summarize.Accounting.test_missing_usage) ... ok
+test_no_unknown_label_comparison (test_summarize.Accounting.test_no_unknown_label_comparison) ... ok
+test_observed_latency_and_budget_unknown_are_not_zero (test_summarize.Accounting.test_observed_latency_and_budget_unknown_are_not_zero) ... ok
+test_pair_aggregate_includes_failed_arm_cost (test_summarize.Accounting.test_pair_aggregate_includes_failed_arm_cost) ... ok
+test_predispatch_no_tokens_and_incomplete_trace (test_summarize.Accounting.test_predispatch_no_tokens_and_incomplete_trace) ... ok
+test_schema2_context_mismatch_excludes (test_summarize.Accounting.test_schema2_context_mismatch_excludes) ... ok
+test_schema2_missing_packet_and_changed_binding (test_summarize.Accounting.test_schema2_missing_packet_and_changed_binding) ... ok
+test_total_includes_planner_retry_discard_rejection (test_summarize.Accounting.test_total_includes_planner_retry_discard_rejection) ... ok
+test_unmatched_arm_not_eligible (test_summarize.Accounting.test_unmatched_arm_not_eligible) ... ok
+test_zero_denominator (test_summarize.Accounting.test_zero_denominator) ... ok
+
+----------------------------------------------------------------------
+Ran 18 tests in 0.005s
+
+OK

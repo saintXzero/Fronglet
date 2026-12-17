@@ -1,0 +1,83 @@
+# Dot — six-agent implementation follow-up
+
+The owner now requests **exactly six Astra 6.2 Max agents** for substantial implementation, including real gameplay backlog progress. This is the **gameplay/backend package**, separate from the six-agent HD2D-world package. Use `gpt-6.2-astra` with reasoning `max`; report the actual model/configuration for each worker. No silent substitution, extra specialist, nested teams or eight-agent repeat. If unavailable, report the blocker. Dot coordinates and integrates; Sam reviews, runs Windows/GPU/live acceptance and handles small repairs. Return **one combined ZIP** and stop for Sam. Prefer this package first; do not combine both requests into a twelve-agent team.
+
+## Bootstrap and evidence
+
+Read `BASELINE.json`, `ACCEPTANCE.md`, `OWNERSHIP.json`, then `python bootstrap_source.py` to reconstruct the exact supplied Git source offline. Read `source/AGENTS.md`, the current acceptance report and `docs/NEXT_CANDIDATE_HANDOFF.md` once. Most old report/image blobs are deliberately omitted; do not fetch, scan history or mistake them for corrupt source. Source contains public committed defaults only, not the owner's working profiles or saves.
+
+The preceding eight-agent return is already integrated, including Sam's Windows/model-binding fixes. Do not layer its patches again. Direct owned llama.cpp b13435 with existing Ground 0.5B Q8 and Sun 2B Q4_K_M passed real local readiness and two actual HD2D/inference save/hub/reload cycles. Four owned servers exited. There is no long-run/population certification. Version remains v0.03.7, target remains an eventual v0.04 backend switch; **no automatic release or default activation**.
+
+Read measured failures before proposing changes. `evidence/live-results.json` and `dialogue-targeted-sanitized.json` contain all-attempt accounting and synthetic fixture responses, excluding private owner prompts. Canonical/grounded: 57/52 accepted delivered replies, 58/61 HTTP attempts, 360.4/396.9 tokens per accepted reply; grounded still invents bridge memories and uses AI/observer framing. Daily surplus candidate delivered one existing food item in a staged finite opportunity; ordinary control/candidate each provisioned two portions. All four trials conserved resources, **none had a noncontributor meal**. Do not claim these problems solved.
+
+## Coordination rules
+
+- Freeze only the necessary small shared interfaces in `coordination/CONTRACTS.md` before dispatch. Give each worker its numbered task, allowlist, read map and acceptance targets. Use independent exact-baseline checkouts; never concurrent edits in one checkout. Exchange focused contract messages; do not reread every other unit's source.
+- `OWNERSHIP.json` is exclusive. Dot alone wires shared app menus/lifecycle, main projects/tests registration, common simulation/save DTOs and cross-unit hooks. An agent needing another owner's file returns an interface request/minimal integration patch to Dot, not an overlapping change. Report allowlist exceptions explicitly, never quietly broaden them.
+- Preserve Ground's current model, saved IDs, editable guidance, Thinking, seeds and all existing saves/rollback. Do not silently improve scores by changing models/settings, increasing budgets or supplying answers. Maintain one pending request per creature, bounded queues, inference permits and separate queue/active deadlines.
+- No mandatory donations, hidden cooperation weights, teleportation, invented resources, inferred murderers or omniscient memory. Keep observed, heard and generated claims distinct. Preserve real finite actions, survival priority and local perception.
+- Original Bionic/2D controls remain available. Direct runtime selection is explicit. Never unload borrowed models, kill by PID/name/port, download weights or reconfigure unrelated servers. Trusted paths/executable hashes remain outside save files. Windows `ApiModelId` pin and cancellation quarantine are retained. The separate HD2D package owns actors/terrain/rooms/lighting/visual manifests; do not edit those here.
+- Preserve normal controls, selection/hover labels, conversation turns, audio, pause/save/settings, reduced motion and developer diagnostics. No broad asset redesign, runtime 3D Frongs, navigation/physics changes for decoration, or promotion on compile success. Cosmetic RNG is independent of simulation RNG.
+- Research only a concrete unresolved choice, using current primary sources; briefly cite and explain original implementation. Spend most effort coding and verifying. Record runtime availability honestly; fake/headless results never stand in for live models, pixels or FPS.
+
+## 01 — Make the direct backend usable without hand-editing a sidecar
+
+Implement a bounded game-facing setup flow for choosing an installed llama-server, exact local GGUF per existing profile, owned/borrowed mode, context/slots and validation. Show real preparation/readiness/errors through the existing startup contract. Save trusted machine-local backend setups independently of world files; explicitly bind/apply them to selected saved model IDs. Do not turn executable paths into untrusted world-save content. Preserve unchanged Bionic setups and permit an explicit return to Bionic. No default switch yet.
+
+The existing runtime can transform an embedded GGUF template: Ground's embedded template digest did not equal `/props.chat_template`. Design an explicit trusted verification/pinning flow; **do not simply accept an arbitrary responding daemon or auto-trust a changed template**. Respect original Process ownership, borrowed identity verification, partial load and failed cleanup. Support complete exit/hub cleanup; explain any unsupported Thinking setting without silently disabling it. No large binary download required; keep installed-server selection functional.
+
+Read: `src/Inference/Backends`, `tools/llama-backend`, ModelBootScreen, ModelSettingsWindow, current controls/receipt. Write only unit 01 allowlist; Dot wires app callbacks/common DTO additions. Gate: existing 28 lifecycle checks plus actual setup persistence, model-change invalidation, bad path/hash/template, cancellation/partial load, borrowed preservation, repeated same-port startup and readable UI error tests. Fake proof is mechanical only; provide exact real-model acceptance commands.
+
+## 02 — Improve dialogue by fixing demonstrated grounding/comprehension failures
+
+Investigate actual prompt/request assembly before changing prose. Freeze the failing supplied probes and verify which authoritative fact, open question, speaker and allowed action actually reach each model. Distinguish missing context, attribution/retrieval defects and genuine small-model comprehension failure. Implement a bounded original intervention, independently switchable against canonical, typed, task-card and current grounded controls. Ground 0.5B and Sun 2B remain unchanged. Preserve owner guidance and Thinking; do not manufacture model outputs, add omniscient facts or normalize invented histories into memory.
+
+Aim for relevant answers and natural progression rather than dossier narration, speaker imitation or a generic question every turn. Reject prompt scaffolding safely without creating unbounded repair loops. Keep factual uncertainty and legitimate preference change. Carry delivered group turns to listeners without simultaneous replies. Make changes at the prompt/evidence contract; request shared scheduler changes through Dot only if a proven defect requires them.
+
+Read: sanitized responses, TypedSpeechPacket/Routing, GroundedTurn, TaskCardSpeechCandidate, SpeechQuality, evaluator/accounting. Gate: targeted factual/open/answered/mixed questions, hearsay/reflection, duplicate names, late joining, free pair/group with response attribution. Use counterbalanced frozen A/B tests, actual provider budgets and all attempts/retries/repairs. Report total input/output/reasoning, accepted/delivered cost and latency; unknown cache/seed support stays unknown. No efficiency claim from input reduction, no default promotion without semantic evidence.
+
+## 03 — Complete the voluntary hall provision → another creature eats loop
+
+Use the existing funnel traces to locate why a stocked personally known hall still yields no different consumer. Separate physical visibility, remembered-location knowledge, truthful stock uncertainty, personal need, opportunity/alternative construction, model selection, stale validation, routing and actual finite meal debit. Improve only a verified opportunity/execution defect or a separately measured representation experiment. Keep self-care, refusal, private food and non-hall alternatives real.
+
+Retain the successful finite spare-parcel path, existing construction/resource rules and exactly three town-hall sleep slots. Do not force a donation, hunger, visit, conversation or eat action to make the natural trial pass. Scripted/staged fixtures may prove feasibility, clearly labeled separately. Improve inspection of motives/outcomes without turning hearsay into current stock certainty.
+
+Read: current four-trial result, HallKnowledge/Provisioning, DailyLifeParcel, Settlements and passive queue traces. Gate: cold ordinary, finite carried surplus, hungry/nonhungry noncontributor, blocked/depleted hall, lost/destroyed target, refusal and competing personal task; conservation/rollback each. Include matched uncontrolled model-choice trials with frozen inputs and explicit opportunity→choice→arrival→debit counts. A zero-meal trial remains a failure of adoption, not something to hide or script away.
+
+## 04 — Backlog: autonomous work and useful settlement progression
+
+Audit existing workshop/restaurant/fishing/forestry and building-planning code first. Those mechanics already exist; do not implement a second economy or claim manual jobs as new autonomy. Implement the missing bounded decision opportunities that let Frongs voluntarily seek useful work and advance the existing finite town: gather/chop -> timber/tools, fish -> kitchen -> meals, with a reason to rest or choose another job. Start with one complete existing workshop/restaurant production chain rather than adding many decorative buildings.
+
+Represent available workplace/capacity, tools, stock deficit, real personal need, travel/work cost, reward/consequences and competing alternatives honestly. No compulsory profession, free starter stock, magical inventories or scripted town-wide job allocator. The LLM chooses from legitimate opportunities; existing physical state machines and conservation execute the choice. Keep skill/species affinities as transparent inspectable considerations, not hard bans or hidden forced cooperation. Existing finite hall/house construction remains intact.
+
+Read: current ROADMAP/backlog audit, GameplaySystems, Settlements, PersonalEconomy, PersonalPlans, crafting/fishing/cooking and action contexts. Own a small engine-independent autonomous-work module and focused tests/evaluator. Dot alone wires existing shared Settlements/Simulation/Cognition action contracts. Gate: an unforced decision can select a real available job, perform its finite chain and affect actual food/tool stock; unavailable/depleted/occupied workplaces, hunger/sleep priority, refusal, cancellation, lost tools, save/rollback and no duplication. Distinguish scripted feasibility from natural adoption and return a factual backlog delta.
+
+## 05 — Backlog: persistent practical plans and truthful social commitments
+
+Audit current PersonalPlans, friend visits, promises/outcomes and cached planning; preserve working pieces. Complete a missing bounded multi-step daily plan using those systems, for example obtain enough actual food for self and a friend, return to that specific friend, transfer one item and talk honestly about success/failure. Connect useful settlement/work opportunities through unit 04's interface. A conversation may propose a goal; it cannot fabricate inventory, reserve somebody else's property or assert completion before execution.
+
+Give plans explicit target, finite resources, prerequisites, progress, interruption/replan/failure and completion evidence visible in the existing Planning inspector. Surviving actors can decline, change their mind or prioritize hunger/sleep/safety. Avoid expensive full replanning every tick; use relevant events and existing bounded cache/meditation routes. Store only bounded useful plan state and outcomes; dialogue summaries never become proof of an executed action. Additive persistence, cancel/rollback consistency and one pending inference per actor remain mandatory.
+
+Read: PersonalPlans/FriendVisits/SocialIntent, TaskPrompts/SocialPlanning, observed action outcomes and current Planning UI. Dot owns common save DTOs, task dispatch and inspector wiring; unit 05 provides small hooks and structured view data. Gate: full real-transaction multi-step success, unreachable/dead recipient, insufficient food, recipient no longer wants it, survival interruption/resume, truthful failure dialogue context, no duplicate promise/task, save/reload/rollback. Include a bounded uncontrolled pair-model trial and clearly label staged mechanical fixtures. Do not add political authority, mandatory social behavior or a new general planner framework.
+
+## 06 — Make lifecycle/resource acceptance reliable and actionable
+
+Extend the separate acceptance tools, preserving production model/scheduler policy. Track actual source fingerprint including dirty repairs, explicit backend and actual preview activation; never confuse Forward+ original 2D with an active HD2D viewport. Improve observed/missing telemetry coverage, request boundaries and ownership receipts. Separate engine-tracked graphics allocation, device-wide memory, process heap and external model allocation; a successful short run does not establish a safe PC preset or no leak.
+
+Add meaningful failure/cancellation/partial startup/repeated hub/exit cases, exact original and final cleanup accounting, and owned-versus-borrowed tests. Keep no unrelated-process watchdog. Provide small smoke and staged 30–120-minute protocol with current exact profiles and realistic queued permits; long runs only when that host/hardware is available. If unavailable, return implementation, synthetic/self-test evidence and clear local commands, not fabricated measurements or a blocker-only handback. Use a single shared telemetry contract for unit 01 and Dot's orchestration.
+
+Read: current actual direct-original/direct-hd2d summaries, NextNativeEndurance/run/audit, gameplay-soak, capacity/preflight and graphics sampler. Gate: audit tests must reject missing profile activity, renderer fallback, malformed/duplicate receipts, incomplete drain, borrowed termination, context/KV failure and unknown-as-zero telemetry. Explain all measured sample windows and exact requests/retries. Recommendations require sufficient exact-profile evidence; preserve Unknown where absent.
+
+## Integration and return
+
+Dot alone edits shared integration surfaces listed in OWNERSHIP. Build from the exact baseline, retain individual authors, run available aggregate checks, inspect every result and document unresolved runtime gates. Do not reapply prior returns or rewrite unrelated settings. Keep changes independently reviewable; no global formatting or broad refactoring.
+
+Return `Fronglet-Dot-six-agent-gameplay-backend-return.zip` with:
+
+- HANDOVER.md: implemented vs partial, actual six model identities, baseline/final head+tree, changes/remaining failures, exact acceptance commands.
+- agents/01..06/: authored independent patch stacks from the exact baseline, task notes, focused research, real tests/limitations and a path allowlist audit. No six separate owner responses.
+- integration/: one dependency-ordered compatible patch stack (or verified incremental bundle), minimal Dot-owned glue, exact changed-file fallback, manifest of all intermediate commit/tree IDs and final hashes. Preserve control branches and authors.
+- MANIFEST.json + SHA256SUMS.txt covering payload, baseline/independent/integrated identities, changed files, replay results and runtimes. Verify replay from the supplied baseline and exact final tree, not only patch syntax.
+- Sanitized measured evidence and selected actual captures. No private prompts/guidance/config exports, personal saves, credentials, weights, engines, server binaries, caches or huge build trees.
+
+No push, tag, bump, release, model/default migration or broad roadmap expansion. Stop after the combined handback. Sam performs Windows/GPU/real-model acceptance; do not ask Sam to implement the substantial missing pieces here.

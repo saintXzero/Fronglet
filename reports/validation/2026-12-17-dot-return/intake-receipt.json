@@ -1,0 +1,64 @@
+{
+  "checksumRows": 245,
+  "agents": [
+    {
+      "id": "01",
+      "model": "gpt-6.2-astra",
+      "reasoning": "max",
+      "files": 10,
+      "independentTree": "65b348ff5b288e92771dde5eb47760a3995c4736"
+    },
+    {
+      "id": "02",
+      "model": "gpt-6.2-astra",
+      "reasoning": "max",
+      "files": 16,
+      "independentTree": "112886f0174c2179bfa2e7aa4ed4988001ded36a"
+    },
+    {
+      "id": "03",
+      "model": "gpt-6.2-astra",
+      "reasoning": "max",
+      "files": 14,
+      "independentTree": "8617e0a06e662136251ec46e68289fb638ea26c7"
+    },
+    {
+      "id": "04",
+      "model": "gpt-6.2-astra",
+      "reasoning": "max",
+      "files": 14,
+      "independentTree": "ccfa36de33f88fb4273b6bec02b95ee22f5f8df1"
+    },
+    {
+      "id": "05",
+      "model": "gpt-6.2-astra",
+      "reasoning": "max",
+      "files": 10,
+      "independentTree": "51f887f4584e92e94398e2cd371973e170491a2e"
+    },
+    {
+      "id": "06",
+      "model": "gpt-6.2-astra",
+      "reasoning": "max",
+      "files": 9,
+      "independentTree": "6baeac061ea6224df040defd4b603459df0eb079"
+    },
+    {
+      "id": "07",
+      "model": "gpt-6.2-astra",
+      "reasoning": "max",
+      "files": 13,
+      "independentTree": "c9192d99f3d9081cc971606ae055b2223288c340"
+    },
+    {
+      "id": "08",
+      "model": "gpt-6.2-astra",
+      "reasoning": "max",
+      "files": 8,
+      "independentTree": "64c71cd70531b20f8a57a24d95de25d7177b7bc2"
+    }
+  ],
+  "changedFiles": 98,
+  "originalAgentPathsDisjoint": true,
+  "allFallbackHashesAndBlobsVerified": true
+}

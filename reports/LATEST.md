@@ -1,3 +1,9 @@
+# Dot return integrated; two six-agent Dot packages
+
+2026-12-17. [Windows, GPU and actual-model acceptance](2026-12-17-dot-return-acceptance.md): eight authored units retained; Windows restart/model-binding repairs committed separately. Final 1,100-core/game suite, focused contracts, actual mixed-life/room/light captures and two-cycle direct llama.cpp + HD2D inference pass. Grounded dialogue remains regressive/mixed; finite surplus delivery works once, but noncontributor hall meals remain zero. Both policies stay default-off. Bionic/original view and v0.03.7 remain defaults; v0.04 is not released. Owner profiles/saves preserved. Further substantial implementation goes through two independent six-Astra-6.2-Max Dot rounds: [gameplay/backend and practical backlog work](agent-briefs/2026-12-17/dot-six-agent-followup.md), and [a coherent HD2D world with real 3D Frongs and grass](agent-briefs/2026-12-17/dot-six-agent-hd2d-world.md). Sam handles review/integration/local tests.
+
+---
+
 # v0.03.7 — first live HD2D preview, experiments measured
 
 2026-12-17. [Acceptance, actual native images, fixes and limits](2026-12-17-v0037-acceptance.md). Three returns integrated with contributor authors; final 1,100-core/Godot regression, 176 hall, 218 dialogue and 14 accounting checks pass. Six exact-size native arms/225 assertions/38 PNGs and a native real-model scene pass with owned cleanup. Task-card and hall policies remain default-off after mixed/regressive live results; zero noncontributor meals. Preview is opt-in and limited to one/two adult woodland worlds; original view is the complete default fallback. Owner settings/saves unchanged. Version0.03.7; v0.04 direct llama.cpp work goes to one eight-agent Dot handover.

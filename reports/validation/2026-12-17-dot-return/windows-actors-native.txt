@@ -1,0 +1,13 @@
+  Determining projects to restore...
+  All projects are up-to-date for restore.
+  Fronglet.Core -> <review>\src\Simulation\bin\Debug\net11.0\Fronglet.Core.dll
+  Fronglet.Props -> <review>\src\Props\bin\Debug\net11.0\Fronglet.Props.dll
+  Fronglet.PropWorld -> <review>\src\PropWorld\bin\Debug\net11.0\Fronglet.PropWorld.dll
+  Fronglet -> <review>\.godot\mono\temp\bin\Debug\Fronglet.dll
+
+Build succeeded.
+    0 Warning(s)
+    0 Error(s)
+
+Time Elapsed 00:00:00.16
+FRONGLET_ACTOR_AUDIT_OK mode=pixels receipts=2 fixture=523661193e4eee7fb37102c3e1386e0666808359eea09a868cf23a7d33d41676

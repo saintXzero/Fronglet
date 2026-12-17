@@ -1,0 +1,86 @@
+{
+  "baseline": "51623817c9994d2ea04f2469ff6fb6e2a892e7b6",
+  "independent": [
+    {
+      "agent": 1,
+      "tree": "65b348ff5b288e92771dde5eb47760a3995c4736",
+      "files": 10
+    },
+    {
+      "agent": 2,
+      "tree": "112886f0174c2179bfa2e7aa4ed4988001ded36a",
+      "files": 16
+    },
+    {
+      "agent": 3,
+      "tree": "8617e0a06e662136251ec46e68289fb638ea26c7",
+      "files": 14
+    },
+    {
+      "agent": 4,
+      "tree": "ccfa36de33f88fb4273b6bec02b95ee22f5f8df1",
+      "files": 14
+    },
+    {
+      "agent": 5,
+      "tree": "51f887f4584e92e94398e2cd371973e170491a2e",
+      "files": 10
+    },
+    {
+      "agent": 6,
+      "tree": "6baeac061ea6224df040defd4b603459df0eb079",
+      "files": 9
+    },
+    {
+      "agent": 7,
+      "tree": "c9192d99f3d9081cc971606ae055b2223288c340",
+      "files": 13
+    },
+    {
+      "agent": 8,
+      "tree": "64c71cd70531b20f8a57a24d95de25d7177b7bc2",
+      "files": 8
+    }
+  ],
+  "combined": [
+    {
+      "patch": "integration/001-agent-01-01.patch",
+      "tree": "65b348ff5b288e92771dde5eb47760a3995c4736"
+    },
+    {
+      "patch": "integration/002-agent-02-01.patch",
+      "tree": "f45e91188e27922f8d5a501f3086835490e2ad4c"
+    },
+    {
+      "patch": "integration/003-agent-03-01.patch",
+      "tree": "ea6622ce4e2f58cac3cce437a26ce7e7577f20df"
+    },
+    {
+      "patch": "integration/004-agent-04-01.patch",
+      "tree": "81aeba565c0226d56bae0327822bc98f91489109"
+    },
+    {
+      "patch": "integration/005-agent-05-01.patch",
+      "tree": "1cb4470a76f0d8060649e551a229425cc625993b"
+    },
+    {
+      "patch": "integration/006-agent-06-01.patch",
+      "tree": "e3fc31b7b7041049ce3dc5ce7643780c4a038351"
+    },
+    {
+      "patch": "integration/007-agent-07-01.patch",
+      "tree": "57c18d5ef4fd825799a3c6d258e933b086bdcd8a"
+    },
+    {
+      "patch": "integration/008-agent-08-01.patch",
+      "tree": "8d4bc1f94f21d0000451a35f3f612364344c4797"
+    },
+    {
+      "patch": "integration/009-dot-integration.patch",
+      "tree": "fc78ea60466573cd28af377c0a2782d0a2cd4461"
+    }
+  ],
+  "combinedTree": "fc78ea60466573cd28af377c0a2782d0a2cd4461",
+  "bundleExactTip": "22396f40a3ee69230a2702088aab6cb6c4763429",
+  "all98IncomingBlobsExact": true
+}

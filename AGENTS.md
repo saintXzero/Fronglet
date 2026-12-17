@@ -43,3 +43,7 @@ Powa, Coda/Coda 2/Coda 3/Coda 4, Rese2, Vivi and Asse refer to the owner's separ
 - Use **inference permits** for the weighted client budget: ordinary decisions cost one, meditation costs two. This is separate from conversation participants, population and backend prediction slots.
 - Preserve queued conversation admission, bounded attributed retrieval, observation journals, subjective influence forests and self-review summaries through additive v3 snapshots and rollback. Hierarchy impressions do not grant global political authority or direct control of numeric stats.
 - Calibrate current exact models before recommending presets; distinguish small isolated samples from sustained ecosystem evidence. Loaded small local contexts need the explicit measured client cache guard. Do not silently reload existing models or apply presets to owner saves.
+
+## Owner delegation update — December 17, 2026
+
+Most further implementation should be delegated through the external Dot chat, coordinating exactly six Astra 6.2 Max agents, not eight. Sam focuses on review, integration, local tests and small repairs. Prepare one bounded package with disjoint ownership and await one combined return; do not spawn a substitute local team or nested teams. Preserve original authors.

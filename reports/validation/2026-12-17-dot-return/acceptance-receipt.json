@@ -1,0 +1,216 @@
+{
+  "archiveSha256": "ac3cd929831a2e174ab3365cea090ec6c7075ca294d4b82748cd7e4f3b869a2b",
+  "importedTip": "22396f40a3ee69230a2702088aab6cb6c4763429",
+  "repairCommit": "0c0df437f3032ccabea989cbf8e38bf76291e9a7",
+  "integrationCommit": "63cbf83d68b97e4b6d6aa9ba62f0c084ca36d93b",
+  "sourceMatchesFinalRegression": true,
+  "ownerConfigFilesVerifiedUnchanged": 7,
+  "personalSavesUsed": false,
+  "runtime": {
+    "release": "https://github.com/ggml-org/llama.cpp/releases/tag/b13435",
+    "tag": "b13435",
+    "url": "https://github.com/ggml-org/llama.cpp/releases/download/b13435/llama-b13435-bin-win-vulkan-x64.zip",
+    "size": 30929806,
+    "digest": "sha256:3944d9c22ea564b768eff65086dd701686912b9d4c4f88306dff6fe9c35fffc4",
+    "published": "2026-12-17T19:03:14Z",
+    "name": "llama-b13435-bin-win-vulkan-x64.zip"
+  },
+  "nativeInference": [
+    {
+      "lane": "direct-original-forward",
+      "stages": [
+        {
+          "stage": "native",
+          "utc": "2026-12-17T22:13:27.748232+00:00",
+          "exit": 0,
+          "wallSeconds": 91.785
+        }
+      ],
+      "complete": true,
+      "ownedProcesses": [
+        {
+          "cycle": 1,
+          "ownedExited": 2,
+          "borrowedUntouched": 0
+        },
+        {
+          "cycle": 2,
+          "ownedExited": 2,
+          "borrowedUntouched": 0
+        }
+      ],
+      "rawRecordedGitHead": "22396f40a3ee69230a2702088aab6cb6c4763429",
+      "testedSourceCommit": "0c0df437f3032ccabea989cbf8e38bf76291e9a7",
+      "sourceNote": "Native run recorded pre-commit HEAD plus the exact repair diff subsequently committed as testedSourceCommit.",
+      "selectedInputs": {
+        "setupExport": "c0754059753a80cf68eabb748ab71ecb3cb6d4c7eceb6b469cdc624b0300b634",
+        "worldDb": "1a0201008d6acefea0132285a35bf6c7dcf1de9f62f70a0538e3ed230bd8066f",
+        "directAdapter": "631c3f0bbf80c70d5a6bf3ce752151145bdcadac075e493e18936df9f3571ec5"
+      }
+    },
+    {
+      "lane": "direct-hd2d",
+      "stages": [
+        {
+          "stage": "native",
+          "utc": "2026-12-17T22:24:01.641418+00:00",
+          "exit": 0,
+          "wallSeconds": 91.135
+        }
+      ],
+      "complete": true,
+      "ownedProcesses": [
+        {
+          "cycle": 1,
+          "ownedExited": 2,
+          "borrowedUntouched": 0
+        },
+        {
+          "cycle": 2,
+          "ownedExited": 2,
+          "borrowedUntouched": 0
+        }
+      ],
+      "rawRecordedGitHead": "22396f40a3ee69230a2702088aab6cb6c4763429",
+      "testedSourceCommit": "0c0df437f3032ccabea989cbf8e38bf76291e9a7",
+      "sourceNote": "Native run recorded pre-commit HEAD plus the exact repair diff subsequently committed as testedSourceCommit.",
+      "selectedInputs": {
+        "setupExport": "c0754059753a80cf68eabb748ab71ecb3cb6d4c7eceb6b469cdc624b0300b634",
+        "worldDb": "1a0201008d6acefea0132285a35bf6c7dcf1de9f62f70a0538e3ed230bd8066f",
+        "directAdapter": "631c3f0bbf80c70d5a6bf3ce752151145bdcadac075e493e18936df9f3571ec5"
+      }
+    }
+  ],
+  "nativeReceipts": [
+    {
+      "receipt": "hd2d-building-proof/1440x900-day/receipt.json",
+      "sha256": "3c6af6ccadf82ce5f2724442e15a990f9e86ed97f697d9cd30fcb849ccf73080",
+      "checks": 44,
+      "pngCount": 5
+    },
+    {
+      "receipt": "hd2d-building-proof/1440x900-night/receipt.json",
+      "sha256": "9e0a9921b1d92ba4e40dd0156fe4b79f50bb3f84a4ecfd308d15842029d3c603",
+      "checks": 44,
+      "pngCount": 5
+    },
+    {
+      "receipt": "hd2d-building-proof/960x640-day/receipt.json",
+      "sha256": "cb4a7aafc08532d66d6fd43597664fe04b975f301e19865c5925c8e444b3600c",
+      "checks": 44,
+      "pngCount": 5
+    },
+    {
+      "receipt": "hd2d-building-proof/960x640-night/receipt.json",
+      "sha256": "8fffb2088e724d346bfb879d381773cb43c37a2266b714c2fd92fd7a8c2753df",
+      "checks": 44,
+      "pngCount": 5
+    },
+    {
+      "receipt": "hd2d-world-proof/1440x900/candidate/receipt.json",
+      "sha256": "8e53198688bb88207dba75e2a8910ee1789e755df01e3c19e042710c61051e6c",
+      "checks": 94,
+      "pngCount": 17
+    },
+    {
+      "receipt": "hd2d-world-proof/1440x900/compatibility/receipt.json",
+      "sha256": "6f820368fd7f8e0d1897e811ab1f448802c611accd3746553b253b6a9423aa64",
+      "checks": 9,
+      "pngCount": 1
+    },
+    {
+      "receipt": "hd2d-world-proof/1440x900/forward-control/receipt.json",
+      "sha256": "ec665c6e777c4bee9eba048bc27830f5d0ac23784f419aabfc04e6769052a752",
+      "checks": 8,
+      "pngCount": 1
+    },
+    {
+      "receipt": "hd2d-world-proof/1440x900/light-control/receipt.json",
+      "sha256": "b317899572fd6f3190de091f73c2565286ed5ae35861be8b978b75712adefc8d",
+      "checks": 94,
+      "pngCount": 17
+    },
+    {
+      "receipt": "hd2d-world-proof/1440x900/light-next/receipt.json",
+      "sha256": "79a4727dd0c3fbd94e3e7cc6205cae3eb55a4afd9cb1af2ae6c10bf415fa8f6d",
+      "checks": 94,
+      "pngCount": 17
+    },
+    {
+      "receipt": "hd2d-world-proof/960x640/candidate/receipt.json",
+      "sha256": "bf05d94d18c6e3c02458d0fafa34dcb5d212bdfc70dc12545ff743c7c5acc0d0",
+      "checks": 94,
+      "pngCount": 17
+    },
+    {
+      "receipt": "hd2d-world-proof/960x640/compatibility/receipt.json",
+      "sha256": "f37d70b9219333e5c3a48c9c2792b5560c79f46244fdafa51a46dfa6cd4ca4cd",
+      "checks": 12,
+      "pngCount": 1
+    },
+    {
+      "receipt": "hd2d-world-proof/960x640/forward-control/receipt.json",
+      "sha256": "8c0e7fde3c568552f76957339c2ce3bd16a2ef2eb93c313244dcdcf32ebd3cd8",
+      "checks": 8,
+      "pngCount": 1
+    },
+    {
+      "receipt": "hd2d-world-proof/960x640/light-control/receipt.json",
+      "sha256": "d6fdaed1222c3c68129d666b310506d7904760deda436278880805a400493a4d",
+      "checks": 94,
+      "pngCount": 17
+    },
+    {
+      "receipt": "hd2d-world-proof/960x640/light-next/receipt.json",
+      "sha256": "485ec5aa09d57d0736911f0782bbb25d615ba6ed5b735cd5f6e9cd419b2bb328",
+      "checks": 94,
+      "pngCount": 17
+    },
+    {
+      "receipt": "hd2d-world-proof/actors-6c6c9614787947b5a13af2fd4165b49c-1440x900/receipt.json",
+      "sha256": "bdbecc5f35ab06e1a72cd2e48f79c53e47523a771376fc1ad4331093ae3f09a3",
+      "checks": 30,
+      "pngCount": 1
+    },
+    {
+      "receipt": "hd2d-world-proof/actors-6c6c9614787947b5a13af2fd4165b49c-960x640/receipt.json",
+      "sha256": "8d31359e2705820c4ed4ed655c0f3647cf92d5e1e02856724c8411d9b77d5fbf",
+      "checks": 30,
+      "pngCount": 1
+    }
+  ],
+  "publicImages": [
+    {
+      "path": "mixed-forty-960x640.png",
+      "sha256": "509e89b3c47cdc68631cd81b3a0ab4cc67a3953568007e9c86122304149c9299"
+    },
+    {
+      "path": "rooms-day-1440x900.png",
+      "sha256": "33ce7b6424503aa8cc2ac554e41d175050db48b2789434c9effc5104d392e465"
+    },
+    {
+      "path": "hall-close-1440x900.png",
+      "sha256": "885089f1c0564c7abe8a44389467933e814d805205f607001b95a3b54b4ebc7f"
+    },
+    {
+      "path": "rooms-night-960x640.png",
+      "sha256": "d3550c3bd3c54ccc21f2f6c8f7eea3245da2dd61f1cd0599058d2982236e2050"
+    },
+    {
+      "path": "closed-roofs-1440x900.png",
+      "sha256": "03d34f110b80da605537ebbcfa9fa30ad1528cbcca5686df0d103b6a84db0128"
+    },
+    {
+      "path": "light-control-1440x900.png",
+      "sha256": "74df4a3d01fbe2aece047df51dd10e2d8470256b3b33790d8ca4cfaeca2e5bd5"
+    },
+    {
+      "path": "light-next-1440x900.png",
+      "sha256": "84dc50631a18144f2ed2c6f56585bd40795d607b7527226d09e24ad0c27fdeca"
+    }
+  ],
+  "noVersionBump": true,
+  "noRemoteWrites": true,
+  "defaultBackend": "Bionic",
+  "defaultRenderer": "original2D"
+}

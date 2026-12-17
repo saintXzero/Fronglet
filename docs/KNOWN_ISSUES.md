@@ -1,5 +1,9 @@
 # Known issues and remaining work
 
+## Next candidate — December 17, 2026
+
+Direct llama.cpp works in actual local GPU lifecycle tests, but usable backend setup/migration UI is incomplete and Bionic remains default. HD2D mixed-life actors/four rooms/cutaways/lighting pass controlled native checks; active construction still uses original fallback and native visual-checkpoint appearance parity is pending. Grounded dialogue did not pass semantic/cost acceptance. Voluntary finite surplus delivery succeeded once; noncontributor hall meals and sustained natural town adoption remain unproven. No long-run rendered capacity/leak/preset claim. See [acceptance](../reports/2026-12-17-dot-return-acceptance.md).
+
 ## v0.03.7 current gates — 2026-12-17
 
 [Native/live acceptance and remaining limits](../reports/2026-12-17-v0037-acceptance.md). The first opt-in live 3D woodland view is implemented and tested; the ordinary game still uses its full original renderer. One/two living adults only; rooms, construction, eggs, corpses and larger populations fall back. Authoritative visual recipe persistence, full 3D rooms/Frongs and sustained graphics/inference performance remain open. Task-card speech worsens invalid-output rates in the current small-model test and still fabricates; hall knowledge yields no measured noncontributor meals. Both remain default-off. Older dated waiting/implementation statements below are historical.
