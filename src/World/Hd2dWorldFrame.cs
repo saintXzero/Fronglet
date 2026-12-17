@@ -1,0 +1,52 @@
+using Godot;
+using Fronglet.Simulation;
+using NVector = System.Numerics.Vector2;
+
+namespace Fronglet.World;
+
+// Immutable engine-neutral presentation state. The rig replacement boundary is this
+// frame (rather than a Frong, SimulationWorld, Godot texture or input controller).
+internal readonly record struct ActorPresentationFrame(Guid Id, string Species, NVector Ground,
+    float LiftPixels, int Direction, int WalkFrame, bool Moving, float LifeScale, string Expression,
+    string Action, string BodyArt, NVector Size, NVector TopLeft, bool Selected, string Tool,
+    bool Bag, bool Bleeding, bool Alarm, float SleepRise, float NibbleOffset);
+internal readonly record struct WoodlandPresentationPose(NVector Ground, float LiftPixels);
+
+internal interface IWorldActorPresenter : IDisposable
+{
+    void Show(in ActorPresentationFrame frame, Color tint);
+    void RetireMissing(IReadOnlySet<Guid> live);
+}
+
+public partial class PixelWorld
+{
+    private ActorPresentationFrame ReadActorFrame(Frong f, Pose pose)
+    {
+        float life = LifeScale(f), height = pose.Lift?.Height ?? 0;
+        int frame = WalkFrame(pose.Walk, pose.Moving);
+        Vector2 size = (f.Action == "sleep" ? new Vector2(24,17) :
+            f.Action == "meditate" ? new Vector2(23,20) : new Vector2(23,26)) * life;
+        string state = FrongExpression(f, pose);
+        float breath = !pose.Moving && f.Action != "sleep" ? MathF.Sin((float)_ambienceTime*2.2f+(f.Id.GetHashCode()&31))*.18f : 0;
+        return new(f.Id, f.Species, pose.Position, height, pose.Direction, frame, pose.Moving, life, state,
+            f.Action, state.Length > 0 ? $"{f.Species}:{pose.Direction}:{state}" : $"{f.Species}:{pose.Direction}:{frame}",
+            new(size.X, size.Y+breath), new(-size.X/2, -size.Y-height-breath),
+            Selected == f.Id, _art.ContainsKey(f.Tool ?? "") ? f.Tool! : "",
+            f.PersonalInventory.UsedSlots > 0, f.Bleeding > 0, f.FearScreamUntil > World.Time,
+            (float)(_ambienceTime%2)*2, MathF.Sin((float)_ambienceTime*6)*4);
+    }
+
+    internal bool TryActorFrame(Frong f, out ActorPresentationFrame frame)
+    {
+        if (_poses.TryGetValue(f.Id, out var pose) && !f.IsDead) { frame = ReadActorFrame(f, pose); return true; }
+        frame = default;
+        return false;
+    }
+
+    internal WoodlandPresentationPose ReadWoodlandPose(WorldProp prop)
+        => _poses.TryGetValue(prop.Id, out var pose)
+            ? new(pose.Position, pose.Lift?.Height ?? 0) : new(prop.Position, 0);
+
+    internal Texture2D PreviewArt(string key) => _art[key];
+    internal Texture2D PreviewOutline(string key) => OutlineFor(_art[key]);
+}

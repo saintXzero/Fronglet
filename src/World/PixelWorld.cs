@@ -286,22 +286,20 @@ public partial class PixelWorld : Node2D
         if(f.IsDead)DrawCorpse(f,anchor);
         else
         {
-            int frame=WalkFrame(pose.Walk,pose.Moving);Vector2 size=(f.Action=="sleep"?new Vector2(24,17):f.Action=="meditate"?new Vector2(23,20):new Vector2(23,26))*lifeScale;
+            var frame=ReadActorFrame(f,pose);
             if(f.Action=="meditate")DrawPolyline(Enumerable.Range(0,25).Select(i=>anchor+new Vector2(Mathf.Cos(i*Mathf.Tau/24)*12,Mathf.Sin(i*Mathf.Tau/24)*4)).ToArray(),new Color(.85f,.8f,.55f,.65f),1,true);
-            string state=FrongExpression(f,pose);
-            var texture=state.Length>0?_art[$"{f.Species}:{pose.Direction}:{state}"]:_art[$"{f.Species}:{pose.Direction}:{frame}"];
-            float breath=!pose.Moving&&f.Action!="sleep"?MathF.Sin((float)_ambienceTime*2.2f+(f.Id.GetHashCode()&31))*.18f:0;
-            var bounds=new Rect2(anchor-new Vector2(size.X/2,size.Y+height+breath),size+new Vector2(0,breath));
-            if(Selected==f.Id)DrawSelectionOutline(texture,bounds);
+            var texture=_art[frame.BodyArt];
+            var bounds=new Rect2(anchor+new Vector2(frame.TopLeft.X,frame.TopLeft.Y),new Vector2(frame.Size.X,frame.Size.Y));
+            if(frame.Selected)DrawSelectionOutline(texture,bounds);
             DrawTextureRect(texture,bounds,false);
-            if(!string.IsNullOrEmpty(f.Tool)&&_art.TryGetValue(f.Tool,out var tool))DrawTextureRect(tool,new(anchor+new Vector2(6,-14-height),new(9,8)),false);
-            else if(f.PersonalInventory.UsedSlots>0){DrawRect(new(anchor+new Vector2(7,-9-height),new(4,5)),new Color("#ae8b55"));DrawRect(new(anchor+new Vector2(8,-10-height),new(2,1)),new Color("#d2b377"));}
-            if(f.Bleeding>0){DrawLine(anchor+new Vector2(2,-8-height),anchor+new Vector2(4,-5-height),new Color("#a94e48"),2);DrawRect(new(anchor+new Vector2(3,-3-height),new(2,2)),new Color("#b9584b"));}
-            if(f.Action=="sleep")DrawString(ThemeDB.FallbackFont,anchor+new Vector2(7,-21-height-(float)(_ambienceTime%2)*2),"z",HorizontalAlignment.Left,-1,10,new Color("#fff0bd"));
-            if(f.Action=="eat"&&!pose.Moving){float nibble=(float)_ambienceTime*6;DrawRect(new(anchor+new Vector2(MathF.Sin(nibble)*4,-11-height),new(1,1)),new Color("#e6c594"));}
-            if(f.FearScreamUntil>World.Time)
+            if(frame.Tool.Length>0&&_art.TryGetValue(frame.Tool,out var tool))DrawTextureRect(tool,new(anchor+new Vector2(6,-14-height),new(9,8)),false);
+            else if(frame.Bag){DrawRect(new(anchor+new Vector2(7,-9-height),new(4,5)),new Color("#ae8b55"));DrawRect(new(anchor+new Vector2(8,-10-height),new(2,1)),new Color("#d2b377"));}
+            if(frame.Bleeding){DrawLine(anchor+new Vector2(2,-8-height),anchor+new Vector2(4,-5-height),new Color("#a94e48"),2);DrawRect(new(anchor+new Vector2(3,-3-height),new(2,2)),new Color("#b9584b"));}
+            if(f.Action=="sleep")DrawString(ThemeDB.FallbackFont,anchor+new Vector2(7,-21-height-frame.SleepRise),"z",HorizontalAlignment.Left,-1,10,new Color("#fff0bd"));
+            if(f.Action=="eat"&&!pose.Moving){DrawRect(new(anchor+new Vector2(frame.NibbleOffset,-11-height),new(1,1)),new Color("#e6c594"));}
+            if(frame.Alarm)
             {
-                Vector2 alarm=anchor-new Vector2(0,size.Y+height+4);Color color=new("#f5da8f");
+                Vector2 alarm=anchor-new Vector2(0,(f.Action=="sleep"?17:f.Action=="meditate"?20:26)*lifeScale+height+4);Color color=new("#f5da8f");
                 DrawLine(alarm+new Vector2(-7,2),alarm+new Vector2(-10,-1),color,1);DrawLine(alarm+new Vector2(7,2),alarm+new Vector2(10,-1),color,1);DrawLine(alarm,alarm-new Vector2(0,4),color,1);
             }
         }

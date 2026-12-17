@@ -9,5 +9,6 @@
     <Compile Remove="reports/**/*.cs;src/Props/**/*.cs;src/PropWorld/**/*.cs;tools/**/*.cs" />
     <Compile Remove="tests/**/*.cs;work/**/*.cs;src/Simulation/**/*.cs;src/Inference/**/*.cs;src/Persistence/**/*.cs;src/Audio/*Synth.cs" />
     <ProjectReference Include="src/Simulation/Fronglet.Core.csproj" />
+    <ProjectReference Include="src/PropWorld/Fronglet.PropWorld.csproj" />
   </ItemGroup>
 </Project>
