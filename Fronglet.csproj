@@ -11,4 +11,7 @@
     <ProjectReference Include="src/Simulation/Fronglet.Core.csproj" />
     <ProjectReference Include="src/PropWorld/Fronglet.PropWorld.csproj" />
   </ItemGroup>
+  <ItemGroup>
+    <Compile Include="tools/next-acceptance/NextNativeEndurance.cs" />
+  </ItemGroup>
 </Project>

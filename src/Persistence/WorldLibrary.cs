@@ -23,14 +23,16 @@ public sealed class WorldLibrary
 {
     private static readonly ConcurrentDictionary<string, object> Gates = new(StringComparer.OrdinalIgnoreCase);
     private readonly string _root;
+    private readonly IVisualCheckpointCodec? _visuals;
     public string RootDirectory => _root;
     public string? VocabularyExportWarning {get;private set;}
     public string VocabularyPath(string id)=>Path.Combine(WorldDirectory(id),"frong-language.json");
 
-    public WorldLibrary(string rootDirectory)
+    public WorldLibrary(string rootDirectory,IVisualCheckpointCodec? visuals=null)
     {
         if (string.IsNullOrWhiteSpace(rootDirectory)) throw new ArgumentException("A save directory is required.", nameof(rootDirectory));
         _root = Path.GetFullPath(rootDirectory);
+        _visuals=visuals;
     }
 
     public IReadOnlyList<WorldSaveEntry> List()
@@ -43,7 +45,7 @@ public sealed class WorldLibrary
             if (!IsId(id)) continue;
             string path = DatabasePath(id);
             if (!File.Exists(path)) continue;
-            try { entries.Add(ToEntry(ReadCurrent(id))); }
+            try { entries.Add(ToEntry(ReadCurrent(id,verifyVisuals:false))); }
             catch (Exception error) when (error is IOException or InvalidDataException or JsonException or ArgumentException)
             {
                 DateTimeOffset changed = new(File.GetLastWriteTimeUtc(path));
@@ -91,7 +93,7 @@ public sealed class WorldLibrary
         lock (Gate(id))
         {
             string path = DatabasePath(id);
-            WorldSave? previous = File.Exists(path) ? ReadCurrent(id) : null;
+            WorldSave? previous = File.Exists(path) ? ReadCurrent(id,verifyVisuals:false) : null;
             var now = DateTimeOffset.UtcNow;
             var saved = snapshot with
             {
@@ -99,6 +101,7 @@ public sealed class WorldLibrary
                 SavedUtc = now, ModelProfiles = normalized,
                 LegacyImportKey = snapshot.LegacyImportKey ?? previous?.LegacyImportKey
             };
+            saved=VisualCheckpoints.Prepare(_visuals,id,saved,previous);
             if (previous is not null) WriteBackup(id, previous);
             SqliteWorldStore.Save(path, saved);
             TrimBackups(id);
@@ -142,6 +145,7 @@ public sealed class WorldLibrary
             var selected = SqliteWorldStore.Load(BackupPath(id, backupId));
             WorldSnapshots.ValidateEnvelope(selected);
             ValidateIdentity(selected, id);
+            VisualCheckpoints.Verify(_visuals,id,selected);
             var profiles = RequiredProfiles(selected);
             var world = WorldSnapshots.Restore(selected);
             var current = ReadCurrent(id);
@@ -159,6 +163,7 @@ public sealed class WorldLibrary
                     SavedUtc = now, ModelProfiles = liveProfiles, LegacyImportKey = current.LegacyImportKey
                 };
             }
+            if(currentState is not null)preserved=VisualCheckpoints.Prepare(_visuals,id,preserved,current);
             var restored = selected with { CreatedUtc = current.CreatedUtc, SavedUtc = now };
             WriteBackup(id, preserved);
             SqliteWorldStore.Save(DatabasePath(id), restored);
@@ -172,6 +177,12 @@ public sealed class WorldLibrary
     {
         name = ValidateName(name);
         WorldSave legacy = SqliteWorldStore.Load(Path.GetFullPath(path));
+        if(legacy.Visuals is not null)
+        {
+            if(legacy.SaveId is null)throw new InvalidDataException("This visual checkpoint has no world identity.");
+            VisualCheckpoints.Verify(_visuals,legacy.SaveId,legacy);
+            throw new InvalidDataException("Import cannot re-key a world with a visual checkpoint. Keep it in its existing world directory.");
+        }
         var normalized = NormalizeProfiles(legacy.ModelProfiles ?? profiles);
         string key = Convert.ToHexString(SHA256.HashData(Encoding.UTF8.GetBytes(JsonSerializer.Serialize(legacy))));
         foreach (var entry in List().Where(entry => entry.IsValid))
@@ -183,11 +194,12 @@ public sealed class WorldLibrary
         return new(imported, world, normalized);
     }
 
-    private WorldSave ReadCurrent(string id)
+    private WorldSave ReadCurrent(string id,bool verifyVisuals=true)
     {
         var snapshot = SqliteWorldStore.Load(DatabasePath(id));
         WorldSnapshots.ValidateEnvelope(snapshot);
         ValidateIdentity(snapshot, id); RequiredProfiles(snapshot);
+        if(verifyVisuals)VisualCheckpoints.Verify(_visuals,id,snapshot);
         return snapshot;
     }
 

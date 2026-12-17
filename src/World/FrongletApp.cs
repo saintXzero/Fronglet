@@ -1,7 +1,9 @@
 using Godot;
 using Fronglet.Inference;
+using Fronglet.Inference.Backends;
 using Fronglet.Simulation;
 using Fronglet.Persistence;
+using Fronglet.PropWorld;
 using Fronglet.UI;
 using Fronglet.Audio;
 using Fronglet.Navigation;
@@ -10,6 +12,20 @@ namespace Fronglet.World;
 public partial class FrongletApp : Node2D
 {
     private SimulationWorld _world=null!;
+    private string? _directLlamaSpecPath;
+    private LlamaCppFleet? _directLlamaFleet;
+    private bool _dailyLifeOptIn,_nextLightingOptIn;
+
+    private static LlamaCppLaunchSpec[] ReadExplicitDirectBackend(string path)
+    {
+        if(!Path.IsPathFullyQualified(path))throw new InvalidDataException("Use an absolute local path for the direct backend setup.");
+        using var file=new FileStream(path,FileMode.Open,System.IO.FileAccess.Read,FileShare.Read);
+        if(file.Length is <2 or >65536)throw new InvalidDataException("Direct backend setup is empty or too large.");
+        return System.Text.Json.JsonSerializer.Deserialize<LlamaCppLaunchSpec[]>(file,
+            new System.Text.Json.JsonSerializerOptions{PropertyNameCaseInsensitive=true,
+                UnmappedMemberHandling=System.Text.Json.Serialization.JsonUnmappedMemberHandling.Disallow})
+            ??throw new InvalidDataException("Direct backend setup must be an array of two explicit bindings.");
+    }
     private CognitionScheduler _cognition=null!;
     private IInferenceProvider _provider=null!;
     private ModelProfile[] _profiles=[];
@@ -47,10 +63,19 @@ public partial class FrongletApp : Node2D
             _settings=WorldSettings.Load(ProjectSettings.GlobalizePath("res://config/world.json"));
             _profiles=ModelConfigurationStore.Read(ProjectSettings.GlobalizePath("res://config"));
             _defaults=_settings;_defaultProfiles=_profiles;string preferencesPath=ProjectSettings.GlobalizePath("user://new-world-preferences.json");if(File.Exists(preferencesPath)){try{_defaults=WorldSettings.Load(preferencesPath);}catch(Exception e){GD.PushWarning("New world preferences ignored: "+e.Message);}}
-            var args=OS.GetCmdlineUserArgs();_hd2dPreviewRequested=_hd2dLaunchOptIn=args.Contains("--hd2d-world-preview");bool worldProof=args.Any(a=>a.StartsWith("--hd2d-world-proof=",StringComparison.Ordinal));bool interaction=args.Contains("--interaction-smoke");bool capture=args.Any(a=>a.StartsWith("--capture-"));
+            var args=OS.GetCmdlineUserArgs();
+            const string directPrefix="--llama-cpp-spec=";
+            var directOptions=args.Where(a=>a.StartsWith(directPrefix,StringComparison.Ordinal)).ToArray();
+            if(directOptions.Length>1)throw new InvalidDataException("Specify only one direct backend setup.");
+            _directLlamaSpecPath=directOptions.SingleOrDefault()?[directPrefix.Length..];
+            _dailyLifeOptIn=args.Contains("--daily-life-next");
+            _nextLightingOptIn=args.Contains("--hd2d-light-next");
+            bool nextEndurance=args.Any(a=>a.StartsWith("--next-endurance=",StringComparison.Ordinal));
+            if(nextEndurance) ConfigureNextEnduranceFixture(args);
+            _hd2dPreviewRequested=_hd2dLaunchOptIn=args.Contains("--hd2d-world-preview");bool worldProof=args.Any(a=>a.StartsWith("--hd2d-world-proof=",StringComparison.Ordinal));bool interaction=args.Contains("--interaction-smoke");bool capture=args.Any(a=>a.StartsWith("--capture-"));
             bool backendReview=args.Contains("--backend-review-smoke");
             bool p6World=args.Contains("--p6-menu-smoke")||args.Contains("--capture-p6")||args.Contains("--graphics-memory-check"),p6Hub=args.Contains("--p6-hub-exit-smoke")||args.Contains("--creation-hub-preview-check")||args.Contains("--creation-live-preview-check")||args.Contains("--creation-close-preview-check");
-            _smoke=args.Contains("--smoke-test")||args.Contains("--live-smoke");bool bootLive=args.Contains("--boot-live-check")||args.Contains("--boot-recovery-check");bool fixture=worldProof||_smoke||interaction||capture||args.Contains("--exit-smoke")||bootLive||backendReview||p6World||p6Hub;
+            _smoke=args.Contains("--smoke-test")||args.Contains("--live-smoke");bool bootLive=args.Contains("--boot-live-check")||args.Contains("--boot-recovery-check");bool fixture=nextEndurance||worldProof||_smoke||interaction||capture||args.Contains("--exit-smoke")||bootLive||backendReview||p6World||p6Hub;
             if(args.Contains("--smoke-test")||interaction||capture||args.Contains("--exit-smoke"))_settings=_settings with{Mode="mock",StartWithEgg=false};
             if(worldProof)
             {
@@ -83,7 +108,8 @@ public partial class FrongletApp : Node2D
                 _defaults=_settings;_defaultProfiles=_profiles;_setupStore=new(Path.Combine(_p6FixtureRoot,"setups"));GD.Print("FRONGLET_P6_FIXTURE_ROOT "+_p6FixtureRoot);
             }
             if(args.Contains("--p4-hub-smoke"))_setupStore=new(ProjectSettings.GlobalizePath("res://work/p4-hub-"+Guid.NewGuid().ToString("N")));
-            _library=new(_p6FixtureRoot!=null?Path.Combine(_p6FixtureRoot,"worlds"):ProjectSettings.GlobalizePath((fixture||args.Contains("--p4-hub-smoke"))?"res://work/engine-worlds-"+Guid.NewGuid().ToString("N"):"user://worlds"));
+            _library=new(_p6FixtureRoot!=null?Path.Combine(_p6FixtureRoot,"worlds"):ProjectSettings.GlobalizePath((fixture||args.Contains("--p4-hub-smoke"))?"res://work/engine-worlds-"+Guid.NewGuid().ToString("N"):"user://worlds"),
+                FrozenVisualCheckpoints.Open(relative=>Godot.FileAccess.GetFileAsString("res://"+relative),args.Contains("--next-visual-saves")));
             _voices=new();AddChild(_voices);if(fixture)_voices.Volume=0;
             _camera=new Camera2D{Zoom=Vector2.One*_targetZoom,PositionSmoothingEnabled=true,PositionSmoothingSpeed=8};AddChild(_camera);
             var listener=new AudioListener2D();_camera.AddChild(listener);listener.MakeCurrent();
@@ -91,6 +117,7 @@ public partial class FrongletApp : Node2D
             _hub.Initialize(_library,_settings,_profiles,CreateWorldAsync,LoadWorldAsync,ShowBackups,ImportLegacy,_lifetime.Token);
             _hub.UpdateDefaults(_defaults,_defaultProfiles);_hub.OpenSettings=ShowSettings;_hub.OpenModels=ShowNamedSetups;_hub.OpenCapacityLab=ShowCapacityLab;_hub.ExitRequested=RequestExit;_hub.SetupStore=SetupStore;
             await _hub.RefreshAsync();
+            if(nextEndurance){await RunNextEnduranceAsync(args);return;}
             if(worldProof){await RunWorldPreviewProofAsync(args);return;}
             if(capture)await CaptureVisualAsync("hub");
             if(args.Contains("--creation-hub-preview-check")||args.Contains("--creation-live-preview-check")||args.Contains("--creation-close-preview-check")){await CheckMainMenuChatPreviewAsync(args.Contains("--creation-live-preview-check"));return;}
@@ -123,9 +150,9 @@ public partial class FrongletApp : Node2D
         if(_cognition!=null){await _cognition.DisposeAsync();_cognition=null!;}
         if(_world!=null){string? cleanup=await ReleaseWorldModelsAsync();if(cleanup!=null)throw new InvalidOperationException(cleanup);}
         _voices.StopAll();_heard.Clear();_heardScreams.Clear();foreach(var creature in session.World.Creatures)_heardScreams[creature.Id]=creature.FearScreamSerial;if(_view!=null){_view.ReleaseHd2dPreview();RemoveChild(_view);_view.QueueFree();}
-        _graphicsMemory.ResetPeak();_world=session.World;_settings=_world.Settings;_profiles=session.Profiles;_entry=session.Entry;
+        _graphicsMemory.ResetPeak();_world=session.World;_world.DailyLifeCandidateEnabled=_dailyLifeOptIn;_settings=_world.Settings;_profiles=session.Profiles;_entry=session.Entry;
         _selected=null;_selectedBuilding=null;_pressCandidate=null;_accumulator=0;_lastAutosave=_world.Time;_savedRevision=_world.SaveRevision;
-        _view=new PixelWorld{World=_world,TranslationEnabled=_translation};AddChild(_view);
+        _view=new PixelWorld{World=_world,TranslationEnabled=_translation,NextLighting=_nextLightingOptIn};AddChild(_view);
         _view.ConfigureHd2dPreview(_entry!.Id,_hd2dPreviewRequested);
         _selectedEgg=null;ApplyPresentationPreferences();
         _hub.Visible=false;_gameUi.Visible=true;_menu.Visible=true;SetSavePage(false);SetTool("hand");FocusFrongs();RebuildInspector();
@@ -145,17 +172,29 @@ public partial class FrongletApp : Node2D
             {
                 if(_worldBackendLock!=null){string? cleanup=await ReleaseWorldModelsAsync();if(cleanup!=null)throw new InvalidOperationException(cleanup);}
                 _worldBackendLock=BackendWorkloadLock.Acquire();
-                var exact=NamedModelSetup.From("World preflight",_profiles,_settings);var report=await Task.Run(()=>ModelPreflight.RunAsync(exact,progress,bootStop.Token));
-                try{string path=Path.Combine(BenchmarkDirectory,"preflight-"+Guid.NewGuid().ToString("N")+".json");await Task.Run(()=>ModelPreflight.WriteReport(path,report));}catch(Exception e){GD.PushWarning("Preflight report could not be saved: "+e.Message);}
-                bootStop.Token.ThrowIfCancellationRequested();if(!report.Passed)throw new ModelResponseException(report.Error??"PreflightFailed",report.Stage,report.Detail??"Model readiness was not verified. Retry or review this world's model settings.");
-                var live=new LocalInferenceProvider(_profiles){RequireFullAllowance=true};await live.ValidateAsync(bootStop.Token);_provider=live;
+                if(_directLlamaSpecPath is string specPath)
+                {
+                    progress.Report(new("Direct backend","","Validating explicitly selected local server bindings…"));
+                    _directLlamaFleet=await Task.Run(()=>LlamaCppFleet.OpenAsync(_profiles,ReadExplicitDirectBackend(specPath),bootStop.Token),bootStop.Token);
+                    var live=new LocalInferenceProvider(_directLlamaFleet.RuntimeProfiles,_directLlamaFleet.Client){RequireFullAllowance=true};
+                    await live.ValidateAsync(bootStop.Token);_provider=live;
+                    foreach(var receipt in _directLlamaFleet.Receipts)
+                        GD.Print($"FRONGLET_DIRECT_LLAMA_READY port={receipt.Port} mode={receipt.Mode} slots={receipt.Slots?.ToString()??"unknown"} context={receipt.Context?.ToString()??"unknown"}");
+                }
+                else
+                {
+                    var exact=NamedModelSetup.From("World preflight",_profiles,_settings);var report=await Task.Run(()=>ModelPreflight.RunAsync(exact,progress,bootStop.Token));
+                    try{string path=Path.Combine(BenchmarkDirectory,"preflight-"+Guid.NewGuid().ToString("N")+".json");await Task.Run(()=>ModelPreflight.WriteReport(path,report));}catch(Exception e){GD.PushWarning("Preflight report could not be saved: "+e.Message);}
+                    bootStop.Token.ThrowIfCancellationRequested();if(!report.Passed)throw new ModelResponseException(report.Error??"PreflightFailed",report.Stage,report.Detail??"Model readiness was not verified. Retry or review this world's model settings.");
+                    var live=new LocalInferenceProvider(_profiles){RequireFullAllowance=true};await live.ValidateAsync(bootStop.Token);_provider=live;
+                }
             }
             else{_provider=new MockInferenceProvider();progress.Report(new("Mock","","Development cognition · no model or API loading"));}
             if(_exiting)return;
             _cognition=new(_provider,_settings.Mode=="real"?_settings.Minds.InferencePermits:Math.Min(_settings.Minds.InferencePermits,_settings.MockConcurrency),DecisionQueueCapacity,_profiles.Max(p=>p.RequestTimeoutSeconds)*(_settings.Minds.Planning=="off"?4:6)+15);
             _modelReady=true;_enterButton.Text="Return to world";
-            _menuMode.Text=_settings.Mode=="real"?"Bionic connected · local models":"Mock development cognition";
-            if(LocalModelSetup.RecoveryWarnings.Count>0){string warning="Earlier model leases need review; no uncertain instance was unloaded.";_menuMode.Text+=" | "+warning;GD.PushWarning(warning+" "+string.Join("; ",LocalModelSetup.RecoveryWarnings));}
+            _menuMode.Text=_settings.Mode=="real"?(_directLlamaFleet!=null?"Direct local models · experimental":"Bionic connected · local models"):"Mock development cognition";
+            if(_directLlamaSpecPath==null&&LocalModelSetup.RecoveryWarnings.Count>0){string warning="Earlier model leases need review; no uncertain instance was unloaded.";_menuMode.Text+=" | "+warning;GD.PushWarning(warning+" "+string.Join("; ",LocalModelSetup.RecoveryWarnings));}
             _status.Text=_entry!.Name+" · "+(_settings.Mode=="real"?"local models":"mock cognition");
             if(IsInstanceValid(boot))boot.Complete();
         }
@@ -205,6 +244,8 @@ public partial class FrongletApp : Node2D
     {
         if(_interfaceBusy||_closing||_bootStop!=null||_saveBusy||_benchmarkOpen||(_calibrationOpen&&!_applyingCalibration))throw new InvalidOperationException("Close and drain the backend test before replacing profiles.");
         _interfaceBusy=true;try{
+        if(_directLlamaSpecPath!=null&&_settings.Mode=="real")
+            throw new InvalidOperationException("Restart without the direct backend option before editing saved model bindings.");
         var validated=ModelConfigurationStore.NormalizeAndValidate(profiles);
         var nextSettings=named?.CopyInto(_settings);
         if(_settings.Mode=="real"){var next=new LocalInferenceProvider(validated);await next.ValidateAsync(_lifetime.Token,beforeManagedLoad:true);}
@@ -310,7 +351,7 @@ public partial class FrongletApp : Node2D
             {
                 var projected=GetViewport().GetCanvasTransform().AffineInverse()*mouse.Position;var p=PixelWorld.ToGround(projected);var ground=new System.Numerics.Vector2(p.X,p.Y);
                 var hit=_view.Hit(projected);var f=_world.Creatures.Find(f=>f.Id==hit);_selected=f?.Id;_view.Selected=_selected;_selectedBuilding=null;_view.SelectedBuilding=null;
-                _selectedEgg=_tool=="hand"?_view.HitEgg(projected):null;_view.SelectedEgg=_selectedEgg;
+                _selectedEgg=_tool=="hand"?_view.HitVisibleEgg(projected):null;_view.SelectedEgg=_selectedEgg;
                 if(_tool=="knife"&&f!=null)_world.Stab(f.Id);
                 else if(_tool=="trees"){if(_view.HitTree(projected) is {} tree)_world.DesignateTree(tree);}
                 else if(_food)_status.Text=_world.OfferFood(ground,_foodKind)?"Offered "+_foodKind:"No food in stock, or this plot is unavailable";
@@ -380,10 +421,98 @@ public partial class FrongletApp : Node2D
     private async Task<string?> ReleaseWorldModelsAsync()
     {
         if(_worldBackendLock==null)return null;
-        if(LocalModelSetup.HasPendingCleanup)_menuMode.Text="Releasing this world's local models…";
+        if(_directLlamaSpecPath==null&&LocalModelSetup.HasPendingCleanup)_menuMode.Text="Releasing this world's local models…";
         using var timeout=new CancellationTokenSource(TimeSpan.FromSeconds(35));
-        try{await LocalModelSetup.ReleaseOwnedAsync(timeout.Token);_worldBackendLock.Dispose();_worldBackendLock=null;return null;}
+        try
+        {
+            if(_directLlamaSpecPath!=null)
+            {
+                if(_directLlamaFleet is {} direct)
+                {
+                    var outcomes=await direct.ReleaseAsync(timeout.Token);
+                    foreach(var outcome in outcomes)
+                        GD.Print($"FRONGLET_DIRECT_LLAMA_RELEASE port={outcome.Port} mode={outcome.Mode} outcome={outcome.Outcome} remote_quiescence_proven={outcome.RemoteQuiescenceProven}");
+                    await direct.DisposeAsync();
+                    _directLlamaFleet=null;
+                }
+            }
+            else await LocalModelSetup.ReleaseOwnedAsync(timeout.Token);
+            _worldBackendLock.Dispose();_worldBackendLock=null;return null;
+        }
         catch(Exception error){string message="Model cleanup unresolved (local ledger retained): "+error.Message;GD.PushWarning(message);_status.Text=message;return message;}
     }
     public override void _ExitTree(){_exiting=true;_lifetime.Cancel();if(_cognition!=null)_=_cognition.DisposeAsync();}
+}
+
+// These are optional hooks on the experimental scene, not changes to original input or renderer policy.
+public partial class PixelWorld
+{
+    internal bool NextLighting {get;init;}
+
+    partial void CheckBuildingExtension(SimulationWorld world,ref bool supported)
+    {
+        supported=world.Buildings.Count<=Hd2dWorldBuildings.Limit
+            && world.Buildings.All(Hd2dWorldBuildings.Supports)
+            && !world.ConstructionSites.Any(site=>site.Status=="active");
+    }
+}
+
+internal sealed partial class Hd2dWorldScene
+{
+    private Hd2dWorldBuildings? _nextBuildings;
+    private FrozenVisualBindings? _savedVisuals;
+    private Hd2dWorldLighting? _nextLight;
+
+    partial void BindSavedVisuals(SimulationWorld world,string key)
+        =>_savedVisuals=FrozenVisualCheckpoints.ReadBindings(world.RestoredVisualCheckpoint,key);
+
+    partial void ResolveSavedKit(SourceIdentity identity,string kind,string stage,ref Fronglet.Props.Catalogue.Kit? kit)
+    {
+        if(_savedVisuals is {} saved&&saved.TryKit(identity,kind,stage,out var retained))kit=retained;
+    }
+
+    partial void SyncBuildingExtension(PixelWorld source,Node3D root,Camera3D camera,SimulationWorld world)
+    {
+        if(world.Buildings.Count==0&&_nextBuildings is null)return;
+        _nextBuildings??=new(root,bridge!,world.RoomAccent);
+        _nextBuildings.Sync(world,camera,source.GetCanvasTransform().X.Length(),source.ReducedMotion,source.GetProcessDeltaTime());
+    }
+
+    partial void ResolveSleepExtension(Guid buildingId,Guid actorId,ref bool found,ref System.Numerics.Vector2 ground,ref float risePixels)
+    {
+        if(_nextBuildings is {} presenter&&presenter.TrySleepAnchor(buildingId,actorId,out var now,out float rise))
+        { found=true;ground=now;risePixels=rise; }
+    }
+
+    partial void ReleaseBuildingExtension(bool ownerExiting)
+    {
+        if(ownerExiting)_nextBuildings?.ReleaseAfterOwnerExit();else _nextBuildings?.Dispose();
+        _nextBuildings=null;
+        _savedVisuals=null;
+    }
+
+    partial void TraceBuildingOcclusion(Vector3 rayOrigin,Vector3 rayDirection,ref float nearestDistance)
+    {
+        if(_nextBuildings is {} presenter)presenter.TraceBuildingOcclusion(rayOrigin,rayDirection,ref nearestDistance);
+    }
+
+    private bool NextWindowPane(Guid id,int face,int pane,out Vector3 center,out Vector3 outward,out Vector2 halfSize)
+    {
+        center=default;outward=default;halfSize=default;
+        return _nextBuildings!=null&&_nextBuildings.TryWindowPane(id,(Fronglet.Props.BuildingShells.ShellFace)face,pane,out center,out outward,out halfSize);
+    }
+
+    partial void SyncLightingExtension(PixelWorld source,Node3D root,Camera3D camera,DirectionalLight3D sun,Godot.Environment environment,SimulationWorld world)
+    {
+        terrain?.SetEnhanced(source.NextLighting);
+        if(!source.NextLighting)return;
+        _nextLight??=new(root,source,NextWindowPane);
+        _nextLight.Sync(camera,sun,environment,world,source.ReducedMotion);
+    }
+
+    partial void ReleaseLightingExtension(bool ownerExiting)
+    {
+        _nextLight?.Release(ownerExiting);
+        _nextLight=null;
+    }
 }
