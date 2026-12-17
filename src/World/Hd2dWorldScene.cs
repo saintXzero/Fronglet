@@ -32,6 +32,11 @@ internal sealed partial class Hd2dWorldScene : IDisposable
     private Hd2dWorldTerrain? terrain;
     private IWorldActorPresenter? actors;
     private Hd2dWorldLifeDetails? details;
+    private Hd2dWorldEffectsRig? _worldNextEffects;
+    internal Hd2dEffectsReceipt? WorldEffectsReceipt=>_worldNextEffects?.Receipt;
+    internal Hd2dWorldTerrain? ProofTerrain=>terrain;
+    internal IWorldActorPresenter? ActorPresenter=>actors;
+    internal Hd2dWorldBuildings? ProofRooms=>_nextBuildings;
     // Unimplemented optional partial calls compile away in the isolated unit.
     partial void BindSavedVisuals(SimulationWorld world, string key);
     partial void ResolveSavedKit(SourceIdentity identity, string kind, string stage, ref Kit? kit);
@@ -95,6 +100,11 @@ internal sealed partial class Hd2dWorldScene : IDisposable
     internal Vector3? PropPosition(Guid id)=>placed.GetValueOrDefault(new(0,id))?.Node.Position;
 
     internal Hd2dWorldScene(PixelWorld source,string worldKey){this.source=source;this.worldKey=worldKey;}
+    private bool WorldWindowDepth(Guid id,out float metres)
+    {
+        metres=0;return _nextBuildings?.TryWindowRevealDepth(id,out metres)==true;
+    }
+
     internal void Initialize()
     {
         static T Good<T>(Result<T> result) where T:class=>result.Ok?result.Value!:throw new InvalidDataException(result.Error!.Code+": "+result.Error.Reason);
@@ -102,12 +112,17 @@ internal sealed partial class Hd2dWorldScene : IDisposable
         var controls=paths.Select(p=>Good(Presets.Parse(Godot.FileAccess.GetFileAsString("res://assets/props/presets/"+p)))).ToArray();
         bridge=new WorldBridge(Good(Library.Open(Godot.FileAccess.GetFileAsString("res://art-src/prop-kits/matte.v2.json"),controls)));
         BindSavedVisuals(source.World,worldKey);
+        if(source.Hd2dWorldNext)root.SetMeta("fronglet_hd2d_world_next",true);
         source.AddChild(layer);layer.AddChild(viewport);
         viewport.AddChild(root);root.AddChild(camera);camera.Current=true;
         root.AddChild(new WorldEnvironment{Environment=environment});root.AddChild(sun);
         sun.LookAt(sun.Position+new Vector3(1,-.42f,.12f),Vector3.Up);
         layer.AddChild(display);display.Texture=viewport.GetTexture();
-        terrain=new(root);actors=new Hd2dWorldBillboards(source,root);details=new(source,root);
+        terrain=new(root);
+        actors=source.Hd2dWorldNext?new Hd2dWorldActor3D(source,root):new Hd2dWorldBillboards(source,root);
+        if(source.Hd2dWorldNext)
+            _worldNextEffects=new(root,source,NextWindowPane,Hd2dEffectsOptions.FromArgs(OS.GetCmdlineUserArgs()),WorldWindowDepth);
+        details=new(source,root);
         using var img=Image.CreateEmpty(1,1,false,Image.Format.Rgba8);img.Fill(Colors.White);pixel=ImageTexture.CreateFromImage(img);
     }
 
@@ -199,8 +214,10 @@ internal sealed partial class Hd2dWorldScene : IDisposable
         environment.BackgroundColor=new Color("#14262d").Lerp(new Color("#19352e"),daylight);
         // Current room apertures feed lighting; lighting selects the terrain pass before upload.
         SyncBuildingExtension(source,root,camera,world);
-        SyncLightingExtension(source,root,camera,sun,environment,world);
-        terrain!.Sync(world);
+        if(_worldNextEffects is {} nextLighting)nextLighting.Sync(camera,sun,environment,world,source.ReducedMotion);
+        else SyncLightingExtension(source,root,camera,sun,environment,world);
+        terrain!.ConfigureGroundCover(source.Hd2dWorldNext,source.ReducedMotion);
+        terrain.Sync(world);
         seen.Clear();
         foreach(var prop in world.Props)
         {
@@ -286,6 +303,7 @@ internal sealed partial class Hd2dWorldScene : IDisposable
     internal void ReleaseAfterOwnerExit()
     {
         if(disposed)return;disposed=true;
+        _worldNextEffects?.Release(true);_worldNextEffects=null;
         ReleaseBuildingExtension(true);ReleaseLightingExtension(true);
         details?.ReleaseAfterOwnerExit();terrain?.ReleaseAfterOwnerExit();actors?.ReleaseAfterOwnerExit();ReleaseResources();
     }
@@ -295,6 +313,7 @@ internal sealed partial class Hd2dWorldScene : IDisposable
         if(disposed)return;disposed=true;
         // First detach/free render instances, then drop owned resources. Root/viewport may
         // already be exiting with the old PixelWorld; do not touch freed Godot handles.
+        _worldNextEffects?.Release(false);_worldNextEffects=null;
         ReleaseBuildingExtension(false);ReleaseLightingExtension(false);
         details?.Dispose();terrain?.Dispose();actors?.Dispose();
         if(GodotObject.IsInstanceValid(layer))

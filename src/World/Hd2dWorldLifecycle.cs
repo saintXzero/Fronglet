@@ -10,6 +10,8 @@ public partial class PixelWorld
     private string? _hd2dFailure;
     private string _hd2dWorldKey="";
     private bool _hd2dRequested;
+    internal bool Hd2dWorldNext { get; private set; }
+    private bool _hd2dMechanicsOnly;
     internal bool Hd2dRequested=>_hd2dRequested;
     internal bool Hd2dActive=>_hd2d!=null;
     internal Hd2dWorldScene? Hd2dScene=>_hd2d;
@@ -18,7 +20,11 @@ public partial class PixelWorld
 
     internal void ConfigureHd2dPreview(string worldKey,bool requested)
     {
-        if(_hd2dRequested==requested&&_hd2dWorldKey==worldKey)return;
+        var args=OS.GetCmdlineUserArgs();
+        bool next=requested&&args.Contains("--hd2d-world-next");
+        if(_hd2dRequested==requested&&_hd2dWorldKey==worldKey&&Hd2dWorldNext==next)return;
+        Hd2dWorldNext=next;
+        _hd2dMechanicsOnly=next&&args.Contains("--hd2d-next-mechanics-proof");
         ReleaseHd2dPreview();
         _hd2dRequested=requested;_hd2dWorldKey=worldKey;_hd2dFailure=null;
     }
@@ -52,7 +58,9 @@ public partial class PixelWorld
     }
     private string? PreviewUnsupported()
     {
-        if(DisplayServer.GetName()=="headless"||RenderingServer.GetCurrentRenderingMethod().ToString()!="forward_plus")
+        bool mechanicsOnly=_hd2dMechanicsOnly&&DisplayServer.GetName()=="headless"&&World.Settings.Mode=="mock"
+            &&GetTree().CurrentScene?.Name=="VisualCheckpointProofWorld";
+        if(!mechanicsOnly&&(DisplayServer.GetName()=="headless"||RenderingServer.GetCurrentRenderingMethod().ToString()!="forward_plus"))
             return "requires the Forward+ graphics launcher";
         if(string.IsNullOrWhiteSpace(_hd2dWorldKey))return "missing world identity";
         return PreviewContentUnsupported();
@@ -79,7 +87,9 @@ public partial class PixelWorld
             }
             _hd2d.Sync(World);
             _floor.Visible=false;
-            Hd2dStatus="HD2D preview · F8 original view";
+            Hd2dStatus=Hd2dWorldNext?
+                (_hd2dMechanicsOnly&&DisplayServer.GetName()=="headless"?"HD2D next mechanics only · no rendered proof":"HD2D next preview · F8 original view"):
+                "HD2D preview · F8 original view";
         }
         catch(Exception ex)
         {

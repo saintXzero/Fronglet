@@ -9,7 +9,9 @@ namespace Fronglet.World;
 internal readonly record struct ActorPresentationFrame(Guid Id, string Species, NVector Ground,
     float LiftPixels, int Direction, int WalkFrame, bool Moving, float LifeScale, string Expression,
     string Action, string BodyArt, NVector Size, NVector TopLeft, bool Selected, string Tool,
-    bool Bag, bool Bleeding, bool Alarm, float SleepRise, float NibbleOffset, bool Dead=false, bool Crushed=false);
+    bool Bag, bool Bleeding, bool Alarm, float SleepRise, float NibbleOffset, bool Dead=false, bool Crushed=false,
+    float WalkDistance=0, bool Held=false, bool Speaking=false, bool Listening=false, bool Processing=false,
+    bool Stabbed=false, NVector Facing=default, bool BedAnchored=false);
 internal readonly record struct WoodlandPresentationPose(NVector Ground, float LiftPixels);
 
 internal interface IWorldActorPresenter : IDisposable
@@ -31,12 +33,21 @@ public partial class PixelWorld
             f.Action == "meditate" ? new Vector2(23,20) : new Vector2(23,26)) * life;
         string state = FrongExpression(f, pose);
         float breath = !pose.Moving && f.Action != "sleep" ? MathF.Sin((float)_ambienceTime*2.2f+(f.Id.GetHashCode()&31))*.18f : 0;
+        var session=Hd2dWorldNext?World.ConversationFor(f.Id):null;
+        bool speaking=!f.Held&&(session!=null
+            ? session.PresentationId.HasValue&&session.ActiveSpeakerId==f.Id
+            : f.LastSpeech!=null&&f.SpeechUntil>World.Time);
+        bool listening=session is {Phase:"talk"}&&!session.Joining.Contains(f.Id)&&!speaking;
+        NVector facing=pose.Lift!=null?NVector.Zero:f.FacingDirection;
+        if(pose.Lift==null&&!pose.Moving&&f.FaceTarget is {} target&&NVector.DistanceSquared(target,pose.Position)>4)
+            facing=target-pose.Position;
         return new(f.Id, f.Species, pose.Position, height, pose.Direction, frame, pose.Moving, life, state,
             f.Action, state.Length > 0 ? $"{f.Species}:{pose.Direction}:{state}" : $"{f.Species}:{pose.Direction}:{frame}",
             new(size.X, size.Y+breath), new(-size.X/2, -size.Y-height-breath),
             Selected == f.Id, _art.ContainsKey(f.Tool ?? "") ? f.Tool! : "",
             f.PersonalInventory.UsedSlots > 0, f.Bleeding > 0, f.FearScreamUntil > World.Time,
-            (float)(_ambienceTime%2)*2, MathF.Sin((float)_ambienceTime*6)*4);
+            (float)(_ambienceTime%2)*2, MathF.Sin((float)_ambienceTime*6)*4,
+            WalkDistance:pose.Walk,Held:f.Held,Speaking:speaking,Listening:listening,Processing:f.PendingRequest.HasValue,Facing:facing);
     }
 
     internal bool TryActorFrame(Frong f, out ActorPresentationFrame frame)
@@ -49,7 +60,7 @@ public partial class PixelWorld
             bool crushed=f.DeathCause=="crushed";float life=LifeScale(f);
             NVector size=(crushed?new NVector(25,7):new NVector(24,12))*life;
             frame=new(f.Id,f.Species,pose.Position,0,2,0,false,life,"dead","dead",
-                $"{f.Species}:2:dead",size,new(-size.X/2,-size.Y),Selected==f.Id,"",false,false,false,0,0,true,crushed);
+                $"{f.Species}:2:dead",size,new(-size.X/2,-size.Y),Selected==f.Id,"",false,false,false,0,0,true,crushed,Stabbed:f.DeathCause=="stabbed",Facing:f.FacingDirection);
             return true;
         }
         frame=ReadActorFrame(f,pose);
@@ -62,7 +73,7 @@ public partial class PixelWorld
                 && _hd2d.TrySleepAt(homeId,f.Id,out var ground,out var lift))
             {
                 pose.RoomOffset=ToScreen(new(ground.X,ground.Y))-ToScreen(new(pose.Position.X,pose.Position.Y))-new Vector2(0,lift);
-                frame=frame with {Ground=ground,LiftPixels=lift,TopLeft=frame.TopLeft-new NVector(0,lift)};
+                frame=frame with {Ground=ground,LiftPixels=lift,TopLeft=frame.TopLeft-new NVector(0,lift),BedAnchored=true};
             }
         }
         return true;
