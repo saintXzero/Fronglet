@@ -47,11 +47,19 @@ public partial class FrongletApp : Node2D
             _settings=WorldSettings.Load(ProjectSettings.GlobalizePath("res://config/world.json"));
             _profiles=ModelConfigurationStore.Read(ProjectSettings.GlobalizePath("res://config"));
             _defaults=_settings;_defaultProfiles=_profiles;string preferencesPath=ProjectSettings.GlobalizePath("user://new-world-preferences.json");if(File.Exists(preferencesPath)){try{_defaults=WorldSettings.Load(preferencesPath);}catch(Exception e){GD.PushWarning("New world preferences ignored: "+e.Message);}}
-            var args=OS.GetCmdlineUserArgs();_hd2dPreviewRequested=_hd2dLaunchOptIn=args.Contains("--hd2d-world-preview");bool interaction=args.Contains("--interaction-smoke");bool capture=args.Any(a=>a.StartsWith("--capture-"));
+            var args=OS.GetCmdlineUserArgs();_hd2dPreviewRequested=_hd2dLaunchOptIn=args.Contains("--hd2d-world-preview");bool worldProof=args.Any(a=>a.StartsWith("--hd2d-world-proof=",StringComparison.Ordinal));bool interaction=args.Contains("--interaction-smoke");bool capture=args.Any(a=>a.StartsWith("--capture-"));
             bool backendReview=args.Contains("--backend-review-smoke");
             bool p6World=args.Contains("--p6-menu-smoke")||args.Contains("--capture-p6")||args.Contains("--graphics-memory-check"),p6Hub=args.Contains("--p6-hub-exit-smoke")||args.Contains("--creation-hub-preview-check")||args.Contains("--creation-live-preview-check")||args.Contains("--creation-close-preview-check");
-            _smoke=args.Contains("--smoke-test")||args.Contains("--live-smoke");bool bootLive=args.Contains("--boot-live-check")||args.Contains("--boot-recovery-check");bool fixture=_smoke||interaction||capture||args.Contains("--exit-smoke")||bootLive||backendReview||p6World||p6Hub;
+            _smoke=args.Contains("--smoke-test")||args.Contains("--live-smoke");bool bootLive=args.Contains("--boot-live-check")||args.Contains("--boot-recovery-check");bool fixture=worldProof||_smoke||interaction||capture||args.Contains("--exit-smoke")||bootLive||backendReview||p6World||p6Hub;
             if(args.Contains("--smoke-test")||interaction||capture||args.Contains("--exit-smoke"))_settings=_settings with{Mode="mock",StartWithEgg=false};
+            if(worldProof)
+            {
+                _settings=new WorldSettings{Seed=4317,Mode="mock",StartWithEgg=false,InitialPopulation=2,PopulationCap=2,
+                    ReducedMotion=true,AutosaveEnabled=false,StartingHunger=15,StartingEnergy=90,DayLengthSeconds=360,VoiceVolume=0};
+                _profiles=ModelConfigurationStore.NormalizeAndValidate([new(){RegistryId="ground-default",ApiModelId="preview-mock-ground",DisplayName="Preview Mock Ground"},new(){RegistryId="sun-default",ApiModelId="preview-mock-sun",DisplayName="Preview Mock Sun"}]);
+                _defaults=_settings;_defaultProfiles=_profiles;
+                _setupStore=new(ProjectSettings.GlobalizePath("res://work/hd2d-proof-setups-"+Guid.NewGuid().ToString("N")));
+            }
             if(args.Contains("--capture-hall-planning"))
             {
                 _settings=new WorldSettings{Mode="mock",InitialPopulation=3,PopulationCap=40,Seed=4317,DayLengthSeconds=3600,AutosaveEnabled=false};
@@ -83,6 +91,7 @@ public partial class FrongletApp : Node2D
             _hub.Initialize(_library,_settings,_profiles,CreateWorldAsync,LoadWorldAsync,ShowBackups,ImportLegacy,_lifetime.Token);
             _hub.UpdateDefaults(_defaults,_defaultProfiles);_hub.OpenSettings=ShowSettings;_hub.OpenModels=ShowNamedSetups;_hub.OpenCapacityLab=ShowCapacityLab;_hub.ExitRequested=RequestExit;_hub.SetupStore=SetupStore;
             await _hub.RefreshAsync();
+            if(worldProof){await RunWorldPreviewProofAsync(args);return;}
             if(capture)await CaptureVisualAsync("hub");
             if(args.Contains("--creation-hub-preview-check")||args.Contains("--creation-live-preview-check")||args.Contains("--creation-close-preview-check")){await CheckMainMenuChatPreviewAsync(args.Contains("--creation-live-preview-check"));return;}
             if(p6Hub){await RunP6HubCheckAsync();return;}
