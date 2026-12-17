@@ -1,0 +1,21 @@
+UNIT 07 | Linux x86_64 | .NET SDK 11.0.101 | Godot 4.7.2.stable.mono.official.ed1daf0bf | Python 3.12.16
+Base commit: 51623817c9994d2ea04f2469ff6fb6e2a892e7b6, base tree: c96115360e8cbea1d7deae436ad22076f9d869b9
+All commands from independent unit 07 checkout, isolated user-data. No LLM. No raw saves, prompts, device identifiers or owner settings.
+
+bash ../../run_offline.sh tools/hd2d-light-budget/LightingChecks.csproj -c Release
+  exit 0; isolated offline local package source; no warnings/errors.
+dotnet tools/hd2d-light-budget/bin/Release/net11.0/LightingChecks.dll
+  exit 0; FRONGLET_LIGHT_RULES_OK checks=724 true_shore_edges=181 shared_endpoints=169 ignored_cell_edges=1773
+bash ../../run_offline.sh Fronglet.csproj
+  exit 0; no warnings/errors.
+godot --headless --path . --editor --import
+  exit 0.
+godot --headless --path . res://tools/hd2d-light-budget/lighting-probe.tscn -- --light-proof
+  exit 0; FRONGLET_LIGHT_MESH_CONTROL vertices=29622 candidate=37974 chunks=9 static_frames=60
+  FRONGLET_LIGHT_STRUCTURAL_OK checks=17 renderer=gl_compatibility display=headless pixel_acceptance=not_measured
+python tests/next/lighting/test_receipts.py
+  exit 0; 4 synthetic validator tests passed (well-formed, missing mount, altered PNG, unmatched clock).
+
+Native Windows/Vulkan captures, custom shader pixels and alpha/depth ordering, real room window/roof shadows,
+moving-camera stability, graphics allocation deltas, GPU timings and long-session behavior: NOT MEASURED here.
+No GPU/render device, Vulkan ICD, or Windows PowerShell in this environment. No counter is reported as zero/saved bytes.
