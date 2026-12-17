@@ -1,3 +1,9 @@
+# v0.03.7 — first live HD2D preview, experiments measured
+
+2026-12-17. [Acceptance, actual native images, fixes and limits](2026-12-17-v0037-acceptance.md). Three returns integrated with contributor authors; final 1,100-core/Godot regression, 176 hall, 218 dialogue and 14 accounting checks pass. Six exact-size native arms/225 assertions/38 PNGs and a native real-model scene pass with owned cleanup. Task-card and hall policies remain default-off after mixed/regressive live results; zero noncontributor meals. Preview is opt-in and limited to one/two adult woodland worlds; original view is the complete default fallback. Owner settings/saves unchanged. Version0.03.7; v0.04 direct llama.cpp work goes to one eight-agent Dot handover.
+
+---
+
 # Live tests measured; first actual world-view adapter assigned
 
 2026-12-16. [Real results, exact integration status and three bounded coder follow-ups](2026-12-16-live-and-world-integration.md). Current exact models completed 136 speech + 161 hall requests, no transport/retry errors; owned instances released and borrowed inventory preserved. Typed still fails semantic probes and has no proven total-cost gain. Ordinary hall trial deposited two finite portions but no noncontributor received a meal offer; visibility was the observed blocker. Assets/neutral bridge are ready; playable view is still original. Coda 1 gets known-hall access, Coda 2 answer framing, Coda 3 the first opt-in live 3D woodland/billboard preview with analytical camera registration. No source behavior/default/renderer/save/profile/version change in this step; wait for separate owner-relayed implementation returns.

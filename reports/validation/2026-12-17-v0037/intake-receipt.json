@@ -1,0 +1,350 @@
+{
+  "baseline": "c931ee09ebd18fad91894edde5f0ebc57ba1c34d",
+  "roles": [
+    {
+      "recipient": "Coda",
+      "files": [
+        {
+          "path": "reports/coda-known-hall/IMPLEMENTATION.md",
+          "sha256": "ca64b530918dba41cb27e85d7f12abbf272b5cfa8e635d382696e2b54f1a25f4",
+          "git_blob": "b55fb85806ae9d936c43903f3e7ab6b6d41c510d",
+          "bytes": 5138
+        },
+        {
+          "path": "src/Simulation/Awareness.cs",
+          "sha256": "3e20c17fe93e0da97e23eec23a702239861041d7ff6643f7df2d0205967f797e",
+          "git_blob": "54f0261b702831188bd4fa6e95f93409dacaf09f",
+          "bytes": 15492
+        },
+        {
+          "path": "src/Simulation/FoodAccountingDiagnostics.cs",
+          "sha256": "ea29702bb2734f663b1573ec351e801bb744dd83ee155b640d416a0cf0b886f5",
+          "git_blob": "a75f8aa423ac6b781244f356d42fefc137ffa328",
+          "bytes": 11072
+        },
+        {
+          "path": "src/Simulation/HallKnowledge.cs",
+          "sha256": "ed34450cc59654d8af61960db490795156e48f29282487ceac8e598270362b00",
+          "git_blob": "a928a51819923c8ea9b9a794774f85f1b0ffdbe5",
+          "bytes": 8520
+        },
+        {
+          "path": "src/Simulation/Settlements.cs",
+          "sha256": "1e35b5496d803787c962b11bf06e8a2c3da12bdd43f22745750eedb8b82923f4",
+          "git_blob": "9a0d2420fc88d7588d619e9b35e2c1746d773826",
+          "bytes": 34291
+        },
+        {
+          "path": "tests/HallAcceptanceChecks.cs",
+          "sha256": "3e2d060de10324726d1cc188171254e60700c1c2780460f1dd75270a193e489c",
+          "git_blob": "0754dc70ec7e05873a26fd186490670d99c21f91",
+          "bytes": 46006
+        },
+        {
+          "path": "tests/HallKnowledgeChecks.cs",
+          "sha256": "040548f995d199cad10dc99fcfda9c1592e2b61bad751c40a405c60a8ace5e3f",
+          "git_blob": "5100236e0e0001f867159568fc5186bd2d01fe60",
+          "bytes": 18703
+        },
+        {
+          "path": "tests/HallOpportunityTraceChecks.cs",
+          "sha256": "c6ef3fb1bb26285ab4aa534bd59956f3baf89ef8b9a9d84170b2ef54d6f2da70",
+          "git_blob": "9ef97b30a7bd92c27e06c21ae5ccaaf17513f506",
+          "bytes": 31378
+        },
+        {
+          "path": "tests/StateHallEvaluation.cs",
+          "sha256": "55ca1d8fb780f5892cc644fa91ad640351b6e03528ed6ecc482d5c5f47d60ef2",
+          "git_blob": "01cc43f7611a7a70dc1edb5890467e4ce3c38a39",
+          "bytes": 39070
+        },
+        {
+          "path": "tools/hall-acceptance/HallAcceptance.csproj",
+          "sha256": "454db6609254c8a1d7e2099a91a208c622e977d02439c1df6dd693e8fa933b84",
+          "git_blob": "31ec2d46ce7e9cc88d56eee84d39cf34e9ee002b",
+          "bytes": 1218
+        },
+        {
+          "path": "tools/hall-acceptance/Program.cs",
+          "sha256": "2784f2ad9bf4254d746d3c86c2d1271a4811da65265c52a46594a3228497f426",
+          "git_blob": "978861f81e042ab89ff2c7cc031b07fbf8baf3be",
+          "bytes": 5682
+        },
+        {
+          "path": "tools/hall-acceptance/README.md",
+          "sha256": "b5b2e93e6043cae7f42b01af809349e4aad0c26ba02b410bef1ce820329bfe2f",
+          "git_blob": "b735df06fc1509c2fc84fe14e68f2d310e55511e",
+          "bytes": 12335
+        }
+      ],
+      "patches": [
+        {
+          "name": "0001-Add-opt-in-personal-remembered-hall-checks-with-phys.patch",
+          "sha256": "eb96752137e743b2bad2011be58c559f587674368832c5f9190f04b56759afef"
+        },
+        {
+          "name": "0002-Evaluate-matched-known-hall-control-and-candidate-wi.patch",
+          "sha256": "57606afe31e7f27205a71c91a1241ab4e73b7caded4ce5e0fd737f012520191c"
+        }
+      ],
+      "final_tree": "e64a31ab8f8f458e5a0c28be7ee967538d0b764a",
+      "checksumRows": 0,
+      "allowlistPassed": true
+    },
+    {
+      "recipient": "Coda2",
+      "files": [
+        {
+          "path": "reports/coda2-answer-framing/IMPLEMENTATION.md",
+          "sha256": "4a9f4bb472cf368ccd52c6cb2692c753272d39e11250834ba089434f0fc7c4a1",
+          "git_blob": "09013a2f7a427305e5b8d93f45e85971959fd705",
+          "bytes": 7599
+        },
+        {
+          "path": "src/Inference/TaskCardSpeechCandidate.cs",
+          "sha256": "634a8d2ecd6b836274453563d824e8cf43e0ebc649347a564175414fb47d9ab6",
+          "git_blob": "089fbd55d86fc85b6a2db76fb222963e88e63dbd",
+          "bytes": 6524
+        },
+        {
+          "path": "src/Inference/TypedSpeechRouting.cs",
+          "sha256": "57d36f8c3ab0181555ea3945904dd9e917982f9c51e44a374a7437b07e71cdbe",
+          "git_blob": "f6dc1ef6bf6fc93cb33a9ed737acd313c1dbb407",
+          "bytes": 7664
+        },
+        {
+          "path": "tests/TaskCardSpeechChecks.cs",
+          "sha256": "9738c8c711ced7cf7234439e7dff083c58bd9275c3f1670cd9f4231525e9d100",
+          "git_blob": "9b2b55ff5b61c102d57ea03eca1ebdc82f01718a",
+          "bytes": 5370
+        },
+        {
+          "path": "tests/TypedSpeechRoutingChecks.cs",
+          "sha256": "39efc42a17a27b00ad41ee8d115f46feb911c14eb9ae0e869174f3afdd86b7fe",
+          "git_blob": "9925206448efa2d060c9e5dfee32da399b1fd64a",
+          "bytes": 40082
+        },
+        {
+          "path": "tools/typed-dialogue-eval/EvaluationChecks.cs",
+          "sha256": "7b1923b3aaf0b2f206703771f4248c9b695265c4506fa0141c2baa939b7e31a2",
+          "git_blob": "a1a849c8625ea8dc173adac100d10c0d54444d45",
+          "bytes": 7782
+        },
+        {
+          "path": "tools/typed-dialogue-eval/Fixtures.cs",
+          "sha256": "81828c6e48420d58810c08e5e091049e5cb6ce7a34de2dc2668193165ca4c15f",
+          "git_blob": "3f5ec6c22f85367d35d675ecc5db77809f8c60df",
+          "bytes": 12123
+        },
+        {
+          "path": "tools/typed-dialogue-eval/Program.cs",
+          "sha256": "691f5c558d7dfe9788fc424d820a60923b87e2413f1d2e8b8c5179a692ae4fd0",
+          "git_blob": "2131c23fb76befd71bfaef7788920039c8517a7f",
+          "bytes": 15358
+        },
+        {
+          "path": "tools/typed-dialogue-eval/README.md",
+          "sha256": "c8050dff95684904f1a8d7ffbc56d1a8fd98ccdee5a33eb9357274ada58f17aa",
+          "git_blob": "7aa193249a480000f21a190ce164b252157d0903",
+          "bytes": 13370
+        },
+        {
+          "path": "tools/typed-dialogue-eval/TypedDialogueEval.csproj",
+          "sha256": "c0632031dbac4991bf1e09da2686021a8b31f6a42dbf2f7601ebe05c73657839",
+          "git_blob": "01b7f9584f77a3cc26f0008a3013e22dd5b06331",
+          "bytes": 988
+        },
+        {
+          "path": "tools/typed-dialogue-eval/summarize.py",
+          "sha256": "e52d88fae09e2a65bc7acd77ea1a4e9f0bfd8fac5482c0328bbd329ddc7aedd8",
+          "git_blob": "9fde2e2d23d089206126e62a9457ec97931a1f01",
+          "bytes": 19951
+        },
+        {
+          "path": "tools/typed-dialogue-eval/test_summarize.py",
+          "sha256": "87a8f87942ba33488d669228b7674606501ecbf6380e9d5ae283d8935116f34c",
+          "git_blob": "aec721505c321a894591cb6380a6be6461bcf089",
+          "bytes": 8825
+        }
+      ],
+      "patches": [
+        {
+          "path": "patches/0001-Add-default-off-speech-answer-task-framing-experimen.patch",
+          "sha256": "08a264cbc95f1a42de05cf10409c15668f42368719a01720bcae92b038bd5565",
+          "bytes": 29986
+        },
+        {
+          "path": "patches/0002-Extend-isolated-matched-dialogue-evaluator-for-answe.patch",
+          "sha256": "5e54d62855eafd4b02154f0d97f8b122000ef0ad469c4130b336602595946b91",
+          "bytes": 69766
+        }
+      ],
+      "final_tree": "e3f463cf4af61d1db987fd05b715f8d0cb9f279c",
+      "checksumRows": 14,
+      "allowlistPassed": true
+    },
+    {
+      "recipient": "Coda3",
+      "files": [
+        {
+          "path": "Fronglet.csproj",
+          "sha256": "6303d50ae02a86f2ee104381900f89c40b958fbfbb475dd710ae56efc111a09e",
+          "git_blob": "3eae9093735a6a1c75745c29d8ad1b1dd6b44314",
+          "bytes": 672
+        },
+        {
+          "path": "Launch HD2D Preview.cmd",
+          "sha256": "b8d4221cb1808ad7e0737adc2cd907b99d5e8aea543b564c623cbc22f566dae6",
+          "git_blob": "eb9cf02e47e5043518826c62a0c8f5c5cb13db7c",
+          "bytes": 126
+        },
+        {
+          "path": "reports/coda3-live-world-preview/IMPLEMENTATION.md",
+          "sha256": "d752490a42523d244afc3579dc3816a5feab0b26d03206c874581a8bab97fcd5",
+          "git_blob": "53489babdd682be7890249f64a789ffc4185723d",
+          "bytes": 1982
+        },
+        {
+          "path": "src/PropWorld/LiveWoodland.cs",
+          "sha256": "9a10e32a3c0875f8235ee7aa6a920502540f5cd68f8d94895c9023cc8e8a273a",
+          "git_blob": "1ff21d8e67a5d065598747c8b74f8cba51659471",
+          "bytes": 1688
+        },
+        {
+          "path": "src/World/FrongletApp.cs",
+          "sha256": "884076d88719d278ae2c0861170efd43b8a1db5b80cd619ab7785df8b0eeee29",
+          "git_blob": "a0c440823413a09da2c3311a3b66ef90b3d48b26",
+          "bytes": 33519
+        },
+        {
+          "path": "src/World/Hd2dWorldBillboards.cs",
+          "sha256": "022afb501ea475cb58335d96c8aa3369f1774ac1bf44dbf241757170865e2c7a",
+          "git_blob": "03267ea30e9dbc077cd6df59d2e72a1b9fbcb7f5",
+          "bytes": 5077
+        },
+        {
+          "path": "src/World/Hd2dWorldCamera.cs",
+          "sha256": "eaa66500c1cea02d3a1ca569cb9d591454bcf6f283aa196d6ccfafd12a5737d3",
+          "git_blob": "75758c6f861f1ce89b1f7b87fd52c78c0b4226d7",
+          "bytes": 1942
+        },
+        {
+          "path": "src/World/Hd2dWorldFrame.cs",
+          "sha256": "3569a035fe3ca957dd82839abad629981e12fb9c3910023a9068ad1e38907d96",
+          "git_blob": "5cd17d6d80fe6a5fb22ab964dbaef1c2d155d262",
+          "bytes": 2712
+        },
+        {
+          "path": "src/World/Hd2dWorldLifecycle.cs",
+          "sha256": "c81e5e48e123b33dcdb9eca8082314690d3646118525c3baa6981e70e906a4ef",
+          "git_blob": "6673fe749cc0a05dbda96138e53cba1be06ec370",
+          "bytes": 5847
+        },
+        {
+          "path": "src/World/Hd2dWorldScene.cs",
+          "sha256": "2cabbb857e66485fb16038b4f9be9b616758e22c2d6a5b545076e38fa838b9cf",
+          "git_blob": "17d28322ae82111cecd3a4fb8d206ec6f0cc0fa8",
+          "bytes": 12472
+        },
+        {
+          "path": "src/World/Hd2dWorldTerrain.cs",
+          "sha256": "a6cb22084d5db5e29feddac2894dd24ea258edcff561c0e9fce22f36e7decfe5",
+          "git_blob": "3dd599b6cb387d4ceaa020edcf429bffb0a7e19e",
+          "bytes": 5417
+        },
+        {
+          "path": "src/World/PixelWorld.cs",
+          "sha256": "d7a1123093f51a47f0d05cb02c3650b35ffdcc8bfa4bbfd62727a81006826dd9",
+          "git_blob": "aecc6245cc0cb2a46727319cc553ddc698ed0ac4",
+          "bytes": 23682
+        },
+        {
+          "path": "src/World/WorldPreviewChecks.cs",
+          "sha256": "22bab4ada5b84a387859efb9f9ca4563a62fccb3488935c76b39263d0d61a241",
+          "git_blob": "2c67d421f36d3c3e6738335b1e064c5210d20987",
+          "bytes": 19808
+        },
+        {
+          "path": "tools/Run-Hd2dWorldPreview.ps1",
+          "sha256": "ef862e21aadded4e3d5533dfa31abfb4dc7269def8e86c49d8e8d6677cb32213",
+          "git_blob": "b6043bb2d5285b2fc700072d67543ed1c51d795c",
+          "bytes": 643
+        },
+        {
+          "path": "tools/hd2d-world-proof/.gdignore",
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "git_blob": "e69de29bb2d1d6434b8b29ae775ad8c2e48c5391",
+          "bytes": 0
+        },
+        {
+          "path": "tools/hd2d-world-proof/README.md",
+          "sha256": "550890c1f5cc799fa4cf7ece7189a844d980fcc4495e7c81c8c1638f49ebb197",
+          "git_blob": "e62f33cdfdf34cc9b87029d65f487c255e7fab34",
+          "bytes": 1604
+        },
+        {
+          "path": "tools/hd2d-world-proof/Run-Proof.ps1",
+          "sha256": "29fafce6d89f156aea3ec58e20636aaf2674c1649ece291cee7b68221e996c16",
+          "git_blob": "2d3ebbd9b4d7250f8d07717c569cbe222fb19f6a",
+          "bytes": 1562
+        },
+        {
+          "path": "tools/hd2d-world-proof/audit_receipts.py",
+          "sha256": "89917bd75482c90d5a10089820912578190459deb9e31f0c63e28004ccfda67e",
+          "git_blob": "ff60dd521d443c590c0c8bf2a033527d6820da42",
+          "bytes": 2590
+        },
+        {
+          "path": "tools/hd2d-world-proof/calibration/probe.gd",
+          "sha256": "ad427b9c6bdba7c8d3ed2b8981b373a900737dcd19383ca97133fdd811604ce8",
+          "git_blob": "7e8d502ee3b74e0702e636ca38c9a45d8d5154a8",
+          "bytes": 3316
+        },
+        {
+          "path": "tools/hd2d-world-proof/calibration/project.godot",
+          "sha256": "07fbb0bddcb198ad84bda268dffb28c68e2cabff71a9346a901d592cb021bff5",
+          "git_blob": "4938f6edf8850b323b643e3e2b69d19d50db8f66",
+          "bytes": 144
+        }
+      ],
+      "patches": [
+        {
+          "filename": "0001-Expose-live-catalogue-identity-selection-and-share-n.patch",
+          "sha256": "ac2ebb1bef7dfd1106169820ece836b3b91d68004a1b8da6935cbcb57e768a11"
+        },
+        {
+          "filename": "0002-Implement-orthographic-calibration-chunk-terrain-and.patch",
+          "sha256": "d3adc32e29ddc2ecf3bcea3cf30e4606e3c341f8a54bfcdf82159504389d93ac"
+        },
+        {
+          "filename": "0003-Build-one-disposable-live-viewport-with-bounded-shar.patch",
+          "sha256": "f7acedeea800b66215a7105059f18250d441f7104f3c3b5cb973cd1a28445304"
+        },
+        {
+          "filename": "0004-Gate-the-alternate-view-behind-launch-developer-opt-.patch",
+          "sha256": "f5c69d65631f81f852781281f18f77a48016a688b60337b2f57d0ce258db7231"
+        },
+        {
+          "filename": "0005-Separate-owner-exit-cleanup-from-active-view-removal.patch",
+          "sha256": "1304edf776f08a91007a1fb83abde36fd008f91542b0fa936799d7f52d99535d"
+        },
+        {
+          "filename": "0006-Add-isolated-native-matched-arm-proof-and-moving-wor.patch",
+          "sha256": "7a00c66081127060e8998d74f9fb67d645fa4b4865d0c513a78503f6a9881e10"
+        },
+        {
+          "filename": "0007-Exercise-shared-animation-during-fixed-proof-steps-a.patch",
+          "sha256": "38b33f4a9ae8f4c4730ee6340a54d451dc18f9e0c1e548428dff3ba7aff91a43"
+        },
+        {
+          "filename": "0008-Add-reproducible-native-proof-runner-independent-cam.patch",
+          "sha256": "a13d4245e03e67488d54245b55d66c485f52d5f44b1ec508588e8b0c3ca9069a"
+        }
+      ],
+      "final_tree": "3eddcb356e901395b042a1c4025d9a965fd82880",
+      "checksumRows": 0,
+      "allowlistPassed": true
+    }
+  ],
+  "disjointFiles": 44
+}

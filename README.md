@@ -12,7 +12,7 @@ A local artificial-life sandbox about small creatures, shared memories, and the 
 
 [Get started](#get-started) · [Explore](#a-world-with-a-memory) · [Player guide](docs/PLAY_GUIDE.md) · [Contribute](CONTRIBUTING.md)
 
-**v0.03.6 maintenance prototype** &nbsp; / &nbsp; Windows &nbsp; / &nbsp; Godot .NET &nbsp; / &nbsp; Local models
+**v0.03.7 maintenance prototype** &nbsp; / &nbsp; Windows &nbsp; / &nbsp; Godot .NET &nbsp; / &nbsp; Local models
 
 </div>
 
@@ -78,6 +78,12 @@ Run the launcher with your actual Godot console executable:
 The save menu opens before a world or model context is initialized. Existing worlds retain their own profiles. See the [player guide](docs/PLAY_GUIDE.md) for controls, care, model configuration, saves, and rollback.
 
 </details>
+
+## Experimental HD2D world preview
+
+Open **Launch HD2D Preview.cmd** for the first live 3D woodland view with generated props, shadows and the original Frong sprites. Use a world with **one or two adult Ground/Sun Frongs** and no buildings, eggs or corpses. Press **F8** to switch views. Unsupported content automatically returns to the complete original view and displays the reason. Normal launch retains the original renderer.
+
+This is an opt-in preview. Larger populations, 3D buildings, roof/window lighting, 3D Frong assets and authoritative saved visual recipes remain later work. The dialogue task-card and remembered-hall policies are evaluation-only; live results do not justify enabling them by default. See the [v0.03.7 acceptance report](reports/2026-12-17-v0037-acceptance.md).
 
 ## Where development stands
 

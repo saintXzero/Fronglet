@@ -1,0 +1,62 @@
+{
+  "arms": 6,
+  "checks": 225,
+  "pngs": 38,
+  "actualSizes": [
+    [
+      960,
+      640
+    ],
+    [
+      1440,
+      900
+    ]
+  ],
+  "scope": "Native matching mock fixtures. Final visual pass overlapped independent model evaluations; timing is diagnostic, not controlled speed comparison.",
+  "visualsSha256": {
+    "960x640/candidate/actor-behind-tree.png": "d7b8b2e843ba6f0cb46767ba821fbd2300c9270b6816ee615456da6e90b1b9b3",
+    "960x640/candidate/direction-0.png": "45e4fc75ce22c932cc4b0c4c86fa18b2015102be6c3a8bd3f3f899fff1a2e51d",
+    "960x640/candidate/direction-1.png": "ae30eea95ad374e4a7d41df54086db2107f09ff1761bbadf7e3f5325ba282ec2",
+    "960x640/candidate/direction-2.png": "5de4425e542b0c6b9d7881f46453d9156a37d4ffee5e74765f0c1ee749b657c7",
+    "960x640/candidate/direction-3.png": "0a2d4d63f3cf87d6cbec98c6044dca1366acb8d03f50b69fabfb16a6221e5b02",
+    "960x640/candidate/direction-4.png": "bf794716ecd107e2268df8f8194b56e90ac04f6e117c6b7700c3f8ff93ee192f",
+    "960x640/candidate/direction-5.png": "bcc5392f23807d0d119532c93c19c024563a6654f70600c67396b4d2c3123d7e",
+    "960x640/candidate/direction-6.png": "d88d71b13fa11c5091d6add320973e517c73ed850ecc50038d7af5a40c700b55",
+    "960x640/candidate/direction-7.png": "6687bee593d0c3edb52434d057d2fe5c5822fcc752741efc1a75a75f74d1043b",
+    "960x640/candidate/hub-cleanup.png": "4316aa83e627f315506d3714dd9fbbb21e9320838bb8fd570b7d64164e0002e7",
+    "960x640/candidate/meadow-normal.png": "6e40bc5542dd579ccb1761a704a9373309e5befdc96ef8bb706a5fcc3b4565ed",
+    "960x640/candidate/night.png": "3af6ac8a77d10fbc6c2ebda0fbd1d8ad7d47a964f30eaf78cd493bce5730d123",
+    "960x640/candidate/pan-zoom.png": "34866ca3a589887f3200fd8f77c0c6babf7bf9f3f46186c857474fac0a3f7cf9",
+    "960x640/candidate/receipt.json": "269dfd60f1b93d26198b8f8eb3e1b65b8733e8184d0b5995c7a5ba35e83c0b90",
+    "960x640/candidate/stone-landed.png": "cf489ef99dbde298e24d3f76806d9068f90d75deac33f106cbca71fc80822f10",
+    "960x640/candidate/stone-lift.png": "83516cce2b8fd14a3e36c093fa17d91de95c91f1ad6ecf4e9ec669ea6f81cc91",
+    "960x640/candidate/tree-removed.png": "0e2dab0e0288412c5c85010b0f8893b61141d2589dc6420391c9765f6649fb14",
+    "960x640/candidate/unsupported-room-fallback.png": "01898012167096b48715c4b493921dc22a558a4fb9d60d0a63214def4e7b8931",
+    "960x640/compatibility/meadow-normal.png": "b5ec9ba1dfdd6ab1d8c16ae03dd7372390717aec14ad94092ebefa5e777d6532",
+    "960x640/compatibility/receipt.json": "3c52097b69865e5b4ec81151826f0fdc14f2240df451305c1fb3116dfb9cfa81",
+    "960x640/forward-control/meadow-normal.png": "53d871a65e5181ee337e2f71c962d2a9f66152da0eb9e7d6c81805b7bc2f53b6",
+    "960x640/forward-control/receipt.json": "7b97eedfed4e0336943c614faac772215c8c87093c9620ce3186a0680dc30d0a",
+    "1440x900/candidate/actor-behind-tree.png": "0f888725eef8c0a7e7a82afda89e6c6ba8f5630f7ed47d0ee9982f3475786522",
+    "1440x900/candidate/direction-0.png": "341dbffebe89ba964190e8ee1d5df006e9ddbc7fa1118bae80ebf2d8a0743c12",
+    "1440x900/candidate/direction-1.png": "222d2185367f8d910f323f1ddc0303b866142b1c8c1bceeb0b491354e2fa6c61",
+    "1440x900/candidate/direction-2.png": "b62b29e36faf05123431a94ac0d9501c3a0272fee06a66fe0b9f4439c71196f9",
+    "1440x900/candidate/direction-3.png": "72d3b998f5073968957d4fe2a508c0fdaf5770f9d9e5e39027662cff29175cd8",
+    "1440x900/candidate/direction-4.png": "5c6ca08e99e18a90ecac5cca5d4db7e46db15325c159ac7fe7bb5b6f2bdb6b94",
+    "1440x900/candidate/direction-5.png": "6d105c9e90e16ecc06600e5dac524cb2f7581450bd7dba2c7cb38a4525e4ef8d",
+    "1440x900/candidate/direction-6.png": "a3918a7b9ee2cb8a3195accf237ebc196711c0df79feef8ee7a506e44f2f64eb",
+    "1440x900/candidate/direction-7.png": "ab226212bca6b961cff4d7679e597534b083fcf0569ce75cb4520e3344169171",
+    "1440x900/candidate/hub-cleanup.png": "3320f5ee476609ba4840ee1bdf21ed8c8947014c9c0a5662d2ae48937889bfe7",
+    "1440x900/candidate/meadow-normal.png": "321fe0d8349557dca027eb7f5cc7ff905b5f00a81614851d34b54ac384b099fe",
+    "1440x900/candidate/night.png": "f591f716e095148ced1e54932d5ba16bca16fccf3ff928d330987fb02d7e122c",
+    "1440x900/candidate/pan-zoom.png": "350ea0fe64b258c8764ae4b1de41830e9445159628a6606520c2641c8c1e99d0",
+    "1440x900/candidate/receipt.json": "4aa14035682c196ac300bf563c8a7bd9542a6a4b1740c14bba185f4269b25ebe",
+    "1440x900/candidate/stone-landed.png": "4e5e6b47c5730b247b24184285199eaab2b4a4500f00e9d14aa255c09ed10380",
+    "1440x900/candidate/stone-lift.png": "69d89523eb61fbdde5e0dde72b6e0900556496cbf4debcaa929d69f6a8db3064",
+    "1440x900/candidate/tree-removed.png": "c990ce993b59983a61fca5b4a08372e303d8cdc2c8e7f0d445399d54948f3ad9",
+    "1440x900/candidate/unsupported-room-fallback.png": "8560edbb5b95e7cd1e31afa248a612e03f391d21882160ed6460edacdde16596",
+    "1440x900/compatibility/meadow-normal.png": "6279f8ebb7ce0b443abc6e1cafba036cf0572b9e31448c22d4282dd13abf2189",
+    "1440x900/compatibility/receipt.json": "e2ce8b23d1b28a78fb11a072e23635ad1c0625ecd27b77375c65b80d4822f61a",
+    "1440x900/forward-control/meadow-normal.png": "de6cadc712eab2f7be2ea1b81f8c9c8ffc9e3fdcb86e65746ba36374e56952ca",
+    "1440x900/forward-control/receipt.json": "04120491584631f386dcc8268afe87e8cdc9d3b58fdbb8f5259333909e1e08c2"
+  }
+}

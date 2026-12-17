@@ -1,0 +1,42 @@
+{
+  "sourceBaseline": "c931ee09ebd18fad91894edde5f0ebc57ba1c34d",
+  "currentBase": "d3f5c00a7af6bfe4d99ffa4c858ed7c6c8731618",
+  "roles": [
+    {
+      "recipient": "Coda",
+      "replayedCommits": [
+        "7f95d25119d76d62d7afb43a396b7597e5ab3f1b",
+        "dde58ff3fc998116ef5e512000a979ee113a0824"
+      ],
+      "exactTree": "e64a31ab8f8f458e5a0c28be7ee967538d0b764a",
+      "fallbackBlobsVerified": 12
+    },
+    {
+      "recipient": "Coda2",
+      "replayedCommits": [
+        "f853543cac3bd6ca272948d1d58f9c1321319bbc",
+        "c7c455068274e2ec5fcec53e8aa4c7d95dbf9591"
+      ],
+      "exactTree": "e3f463cf4af61d1db987fd05b715f8d0cb9f279c",
+      "fallbackBlobsVerified": 12
+    },
+    {
+      "recipient": "Coda3",
+      "replayedCommits": [
+        "b09b4bcd8d615e8c5b49ec712e6e18c1c242e8dc",
+        "b3a2abb953866cc1e7b4567dd7353f94230b2017",
+        "1d062410b3bcd53397cdabe52bc801d74ab048c6",
+        "a8367488c69a7285f437ad15bee022681cc2771d",
+        "0547f45636010b1fc1558de67856702a81af3c52",
+        "ade6b321f04fd3a07babc254eea4ffee08254b5e",
+        "68f1d15bced0161644a9ded4f810f440e469c03c",
+        "e89f01f66faeb3303c2becc62f7c685334b89c59"
+      ],
+      "exactTree": "3eddcb356e901395b042a1c4025d9a965fd82880",
+      "fallbackBlobsVerified": 20
+    }
+  ],
+  "combinedHead": "a0932b96f7242c108d6e86843aa1d96bde6dc97d",
+  "combinedTree": "8c7ccfbf46911f82118482da01a669b7a8be5b70",
+  "all44IncomingFileBlobsExact": true
+}

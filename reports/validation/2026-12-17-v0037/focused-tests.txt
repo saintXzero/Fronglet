@@ -1,0 +1,236 @@
+PASS Hall trace hunger exactly 35 stops before stock predicate
+PASS Hall trace hunger >35 observes real visible reachable stocked meal offer
+PASS Hall trace unvisited early gates remain unknown
+PASS Hall trace invisible hall does not evaluate route or stock
+PASS Hall trace real route failure is distinct from invisibility
+PASS Hall trace observes top-three exclusion and first-stocked short circuit without ranking again
+PASS Hall trace commitment fixture starts real personal plan
+PASS Hall trace observes committed actor meal suppression below 85
+PASS Hall trace observes urgent commitment override at 85
+PASS Hall trace real full queue leaves captured offers without successful admission, never model refusals
+PASS Hall queue observes every actual admission attempt and its exact request ID
+PASS Hall trace pending actor has stocked sample but no settlement capture on next queue pass
+PASS Hall queue pending skip points to the existing request without inventing another attempt
+PASS Hall trace report keeps missing queue admissions and pending/no-capture stages separate
+PASS Hall queue funnel separates observed admission, rejection and pending skips in stocked windows
+PASS Hall queue missing historical observations stay unknown rather than reconstructing skip predicates
+PASS Hall trace ambiguity fixture queues one actual request
+PASS Hall trace refuses ambiguous same-pass actor/revision join even when duplicate capture follows queue callback
+PASS Hall queue actual first branch: death before held
+PASS Hall queue actual first branch: held before pending
+PASS Hall queue actual first branch: death response before routine
+PASS Hall queue actual first branch: pending before next-decision time
+PASS Hall queue actual first branch: not due before sleeping
+PASS Hall queue actual first branch: sleeping while due
+PASS Hall queue actual first branch: eating above five hunger
+PASS Hall queue actual first branch: eating at five hunger can decide
+PASS Hall queue actual first branch: exploring below sixty-five hunger
+PASS Hall queue actual first branch: exploring at sixty-five hunger can decide
+PASS Hall queue actual first branch: physical work before pending
+PASS Hall queue actual first branch: protected food plan below urgent hunger
+PASS Hall queue actual first branch: urgent food plan pauses before capturing
+PASS Hall queue actual first branch: meditation rejected with one permit
+PASS Hall queue actual first branch: meditation queued with two permits
+PASS Hall queue observes the real ready speaker and listener skip without queuing a listener
+PASS Hall queue records actual delivered-conversation summaries separately from settlement captures
+PASS Hall trace records actual dispatch failure without attributing a choice
+PASS Hall trace verifies real prompt label and schema enum, distinguishes valid alternative action from refusal
+PASS Hall trace stale applied revision rejects a validated meal choice without debit
+PASS Hall trace report separates failed, alternative and stale outcomes
+PASS Hall trace missing token telemetry stays unknown
+PASS Hall trace depleted-arrival fixture starts actual meal goal
+PASS Hall trace competing resident physically withdraws remaining portion
+PASS Hall trace actual travel and depleted arrival are not rejected decisions or meal debits
+PASS Hall trace finite donor collects two existing portions
+PASS Hall trace observes real finite hall deposit
+PASS Hall trace joins two real request-linked meal debits and conserves food
+PASS Hall trace excludes contributor's own meal from strict noncontributor beneficiaries
+PASS Hall trace incomplete evidence cannot classify beneficiaries
+PASS Hall trace off/on frozen script preserves actual offered/chosen order, targets, apply outcomes and settlement event sequence
+PASS Hall trace off/on frozen script preserves normalized full save, RNG, route work and food balance
+PASS Hall trace off/on frozen script has no extra Capture/requests and complete trace
+PASS Hall trace is transient and absent from world saves/reload
+PASS Hall trace disabled path does not allocate diagnostic records or modify held fixture state
+PASS Hall trace disabled allocation probe and bounded overflow are explicit (not an FPS benchmark)
+PASS Hall trace sink failure propagates from private writer, not a gameplay fallback
+PASS Hall trace accounting does not double-count nonhall stock already in shared aggregate inventory
+PASS Living Hall ordinary decision queue gathers, walks, deposits and feeds another resident without forced physical steps
+PASS Living Hall food remains finite and delivery memory describes only the actual transaction
+PASS completed hall contributors have a bounded cooldown instead of constant donations
+PASS Living Hall shortage exposes a typed model-selected provision offer
+PASS Living Hall reload before gathering resumes travel and finite collection
+PASS Living Hall reload after gathering deposits its owned portions once
+PASS manual work cannot silently replace a carried hall goal
+PASS ordinary and developer friend visits cannot replace a committed hall delivery or corrupt its save
+PASS injury pauses delivery before the next tick and preserves an immediately reloadable save
+PASS Living Hall completed reload cannot duplicate collection or deposit
+PASS older v3 saves without hall tasks load without inventing goals
+PASS impossible hall provisioning quantities fail snapshot validation
+PASS two captured hall contributors may reserve intentions but not duplicate food ownership
+PASS competing hall gatherers revalidate the one finite source; the loser gains no food
+PASS depleted sources invalidate the captured hall goal before admission
+PASS hall provisioning cannot discover an unseen source or hall through global world state
+PASS a full personal inventory cannot accept a hall collection goal
+PASS possessive personality may decline to expose a contribution rather than enforcing universal donors
+PASS exhaustion pauses hall delivery without losing carried food
+PASS a safe interrupted hall delivery can resume without another inference request
+PASS urgent hunger uses an actually gathered portion before donating and preserves food conservation
+PASS observer pickup terminates the hall task safely while actual food remains owned
+PASS urgent meal fixture begins with one ordinary hall provision goal
+PASS urgent hunger may replace a paused hall delivery with the sole visible stocked-hall meal goal
+PASS the urgent hall meal consumes one actual portion and releases its goal
+PASS urgent personal promise fixture starts from a real visible food source
+PASS an unfulfilled personal promise cannot starve its actor by suppressing the urgent hall meal
+PASS survival replacement after a personal promise remains a finite physical meal
+PASS a remembered source depleted during travel fails without fabricating food
+PASS a hall stocked by another contributor does not force excess donations or erase carried food
+PASS SQLite rollback replays one physical hall transfer without duplicating portions
+PASS SQLite roll-forward preserves the already completed hall deposit
+PASS Hall matrix loopback validates an actual offered provision through the production scheduler and Apply
+PASS Hall matrix loopback completes actual finite deposit before beneficiary request
+PASS Hall matrix loopback records a complete selected provision/meal chain and conserved food; scripted not live evidence
+PASS Hall matrix missing actual dispatch/validation evidence cannot upgrade physical beneficiary into a model-selected chain
+PASS Hall matrix preserves every seed/case and declared iteration order
+PASS Hall frozen ordinary traits derive from defaults; staged bias explicit, same initial identities
+PASS Hall exact frozen restores preserve RNG, actor identities, positions and explicit schedules
+PASS Hall self-care prelude transfers real existing food without duplication
+PASS Hall frozen depleted-arrival control uses actual saved goal, no measured request or meal, finite supply conserved
+PASS Hall strict beneficiaries reject pre-deposit, own, wrong hall/kind and zero-quantity events
+PASS Hall strict beneficiary requires matching earlier finite deposit
+PASS Hall contributor later in trial is excluded retrospectively
+PASS Hall incomplete zero-opportunity trace is unknown, not failure to cooperate
+PASS Hall matrix cancellation between trials persists completed and unstarted rows
+PASS Hall matrix resumes only unstarted trials, never repeats completed run
+PASS Hall matrix rejects changed setup on resume
+PASS Hall matrix rejects changed world defaults on resume
+PASS Hall matrix rejects changed trial limits on resume
+PASS Hall replay uses byte-identical frozen input with independent run identity
+PASS Hall active cancellation drains actual scheduler provider and preserves partial terminal receipt
+PASS Hall cancelled torn stream remains censored, not a negative result
+PASS Hall failed trial records unresolved cleanup without retrying
+PASS Hall matrix detects frozen byte changes before resume
+PASS Known hall matched plan counterbalances AB then BA within distinct same-case pairs
+PASS Known hall actual prepare writes identical frozen bytes per matched pair
+PASS Known hall paired restores have exact identities, personality, finite resources, memory and schedules; only internal flag differs
+PASS Known hall variant is bound into the resume fingerprint
+PASS Known hall knowledge-bearing frozen input hash is bound into the resume fingerprint
+PASS Known hall resume rejects a different matrix variant plan
+PASS Known hall matched initial ordinary queue retains request count, one pending decision and RNG bounds
+PASS Known hall cancellation between matched arms preserves exact remaining order
+PASS Known hall resumed matched execution runs each variant exactly once in counterbalanced order
+PASS Known hall edited knowledge-bearing snapshot bytes reject resume
+PASS Known hall HomeId and unseen world hall do not invent personal knowledge
+PASS Known hall personal sight records only the observed location/source
+PASS Known hall retains exact hunger threshold
+PASS Known hall cannot offer unfamiliar activity to a sleeping actor
+PASS Known hall offers an explicit conditional meal check with unknown stock
+PASS Known hall restored memory does not enable default production control
+PASS Known hall unseen actual deposit cannot change the remembered-location offer or RNG
+PASS Known hall equal unseen-stock admissions reserve no food and select the identical physical goal
+PASS Known hall movement cannot eat before arrival
+PASS Known hall physically arrives and debits one actual portion
+PASS Known hall empty arrival is a legitimate failure, not a meal or fabricated resource
+PASS Known hall fresh empty visit suppresses immediate repeat checks
+PASS Known hall finite cooldown permits uncertain revisit after enough time
+PASS Known hall old unrefreshed memory expires rather than granting permanent knowledge
+PASS Known hall depletion fixture chooses a real remembered option
+PASS Known hall another resident physically withdraws remaining portion during travel
+PASS Known hall stock lost during a real selected trip fails on arrival and remains conserved
+PASS Known hall commitment fixture starts actual provisioning
+PASS Known hall protected nonurgent contribution still suppresses meal checks
+PASS Known hall only existing urgent survival threshold can replace contribution with a conditional check
+PASS Known hall offered action may be legitimately declined via ordinary wait
+PASS Known hall self-care fixture collects remaining real world portion
+PASS Known hall carried-food self-care remains legitimate and consumes only the actor's food
+PASS Known hall full-inventory fixture has no free food slot
+PASS Known hall simultaneous checks, including a full personal inventory, do not reserve the single actual portion
+PASS Known hall competing arrivals cannot overdraw finite hall stock
+PASS Known hall unnoticed removal does not reveal the hall's absence at offer/claim time
+PASS Known hall missing location is physically discovered and forgotten without food
+PASS Known hall moved target fixture has a different location
+PASS Known hall unseen relocation does not redirect remembered check
+PASS Known hall old-location arrival cannot eat from a moved remote hall
+PASS Known hall route failure fixture starts a valid goal
+PASS Known hall failed travel terminates rather than remotely eating
+PASS Known hall interruption fixture admits captured goal
+PASS Known hall additive v3 snapshot preserves selected physical goal and cooldown without persistent flag
+PASS Known hall saved in-flight check finishes once under default restore
+PASS Known hall pickup cancels active trip and preserves stock/valid save
+PASS Known hall death releases selected goal without a meal
+PASS Known hall existing work assignment authority cannot replace a committed check
+PASS Known hall an interrupted physical action releases the goal before reassignment without a debit
+PASS Known hall invalid future observations rejected
+PASS Known hall duplicated observation IDs rejected
+PASS Known hall selected check without location rejected
+PASS Known hall restored conditional goal cannot invent a location without matching personal evidence
+PASS Known hall older v3 snapshot restores without inventing memories
+PASS Known hall legacy visible-stock active goals remain compatible
+PASS Known hall directly visited location refreshes and deduplicates prior sight evidence
+PASS Known hall location memory is bounded and deduplicated across repeated observations
+PASS Known hall SQLite rollback restores pre-arrival memory and stock
+PASS Known hall rollback replays one finite physical debit, not duplicate food
+PASS Known hall roll-forward does not replay a completed goal
+PASS Known hall loopback dispatch validates actual remembered option and a legitimate alternative with no remote debit
+PASS Known hall trace separately classifies remembered unknown-stock options and validated alternatives
+PASS Known hall trace links actual noncontributor meal but does not mislabel scripted deposit as a voluntary model chain
+PASS Known hall check selected request is correlated through physical arrival, debit and release
+HALL ACCEPTANCE CHECKS PASSED 176
+PASS: typed request uses one ordinary speech call and p1 still resolves to the exact third GUID
+PASS: same-name self is the only assistant turn and its historical private recipient is preserved
+PASS: duplicate peer names and equal text retain separate GUID roles; literal pipes, colons and quotes survive one record each
+PASS: per-request aliases are stable, and internal GUIDs are not exposed as names
+PASS: typed routing does not change the strict speech schema or recipient enum
+PASS: unavailable recipient code is rejected by the existing parser without another request
+PASS: default-off current builder serializes exactly the same request with or without a packet
+PASS: explicit null packet uses the original string-only fixture path
+PASS: legacy control is byte-equal with typed switch off or on
+PASS: previous control is byte-equal with typed switch off or on
+PASS: v034 control is byte-equal with typed switch off or on
+PASS: v035 control is byte-equal with typed switch off or on
+PASS: typed opt-in has no effect on the action-only request
+PASS: owner guidance, Thinking, sampling, output limit and schema are preserved in an ample matched context
+PASS: same delivered ID deduplicates; distinct null-ID ordinals retain equal text and latest ordinal appears once
+PASS: last-own fallback and the window share one packet ordinal instead of duplicating an assistant turn
+PASS: question and third-party fact derive from real delivered line identities, independently of the latest speaker
+PASS: fact from questioner and equal text from latest third speaker remain attributed; open question is rendered once
+PASS: competing-question fixture exercises existing optional planner policy
+PASS: optional existing planner sees identical legacy input and no new call or repair is introduced
+PASS: selected addressed question outside the six-line window remains the exact current reference
+PASS: unaddressed audible history does not become current question; pending, interrupted and unheard lines never serialize
+PASS: typed labels frame delimiter/control/code-like names without changing ordinary Unicode or recipient identities
+PASS: framed typed labels survive request serialization and preserve the existing recipient mapping
+PASS: delimiter name framing has no effect on the default builder
+PASS: empty packet is authoritative absence, not permission to fall back to stale strings
+PASS: projection copies observed delivery provenance without retaining mutable audience lists
+PASS: tight context evicts whole history records, retains the exact earlier question and obeys the existing context allowance
+PASS: real fixture opens a paired conversation
+PASS: headless presentation delivered the opening to the original pair
+PASS: real late join enters the session
+PASS: late join packet cannot read a prejoin line, even if an observer had heard it
+PASS: late join physically reaches its seat
+PASS: actual accepted but pending speech is absent from capture
+PASS: actual pending line was submitted for presentation
+PASS: actual interrupted presentation remains absent from capture
+PASS: departing speaker leaves behind only actual delivered history
+PASS: Capture retains departed speaker history without treating them as current active addressee
+PASS: departed speaker serializes as user history and cannot be selected as active recipient
+PASS: v3 save/reload reconstructs the delivered packet from existing ledger, with no saved packet field
+PASS: ordinary scheduler still reserves one request for the active turn
+PASS: one queued typed turn makes one actual loopback POST and is accepted through unchanged game admission
+PASS: preview 2 participants retains accepted turns and existing explicit summary path, with no extra speech call
+PASS: preview 2 turn 0 uses accepted addressed speech and exact pN recipient
+PASS: preview 2 turn 1 uses accepted addressed speech and exact pN recipient
+PASS: preview 2 turn 2 uses accepted addressed speech and exact pN recipient
+PASS: preview 2 turn 3 uses accepted addressed speech and exact pN recipient
+PASS: preview 2 retains own accepted turns as assistant roles
+PASS: preview 3 participants retains accepted turns and existing explicit summary path, with no extra speech call
+PASS: preview 3 turn 0 uses accepted addressed speech and exact pN recipient
+PASS: preview 3 turn 1 uses accepted addressed speech and exact pN recipient
+PASS: preview 3 turn 2 uses accepted addressed speech and exact pN recipient
+PASS: preview 3 turn 3 uses accepted addressed speech and exact pN recipient
+PASS: preview 3 turn 4 uses accepted addressed speech and exact pN recipient
+PASS: preview 3 retains own accepted turns as assistant roles
+PASS: own expression separate from partner report; change allowed
+PASS: latest expressed preference is available as a quote, not forced to old preference
+PASS: questioner report, not respondent preference, is the answer subject
+InvalidOperationException: FAIL: shared premise stays a question; no fabricated evidence or forced answer

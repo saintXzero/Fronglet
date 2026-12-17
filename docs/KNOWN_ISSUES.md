@@ -1,5 +1,9 @@
 # Known issues and remaining work
 
+## v0.03.7 current gates — 2026-12-17
+
+[Native/live acceptance and remaining limits](../reports/2026-12-17-v0037-acceptance.md). The first opt-in live 3D woodland view is implemented and tested; the ordinary game still uses its full original renderer. One/two living adults only; rooms, construction, eggs, corpses and larger populations fall back. Authoritative visual recipe persistence, full 3D rooms/Frongs and sustained graphics/inference performance remain open. Task-card speech worsens invalid-output rates in the current small-model test and still fabricates; hall knowledge yields no measured noncontributor meals. Both remain default-off. Older dated waiting/implementation statements below are historical.
+
 ## Actual world integration and live findings — 2026-12-16
 
 The generated assets and neutral bridge are ready, but the live world still uses the original renderer and has no production visual-manifest save wiring. [Current measured evidence and next three implementation units](../reports/2026-12-16-live-and-world-integration.md). Exact current models pass transport/cleanup but still misattribute/fabricate/deny in controlled dialogue; typed remains default-off. A real ordinary hall contribution deposited two portions, but both noncontributors had no meal offer and observed `not_visible` gates. Do not call these actors unwilling. The owner freed the GPU; small dialogue/hall trials and two short real 40-actor moving-world cycles ran. Queues, selected snapshot fields and owned cleanup pass, with application rejections/cancellations explicitly accounted for. Sustained capacity, semantic reliability, leak absence and rendered/shared-GPU headroom remain unproven. Coda 3's next real-world preview uses temporary sprite billboards; actual 3D Frongs, rooms/roof/window rays and default promotion remain later gates.

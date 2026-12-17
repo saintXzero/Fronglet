@@ -1,5 +1,9 @@
 # Architecture
 
+## v0.03.7 opt-in live world adapter
+
+PixelWorld retains simulation/input/poses and original rendering. Its guarded Hd2dWorldScene consumes read-only live identities and shared ActorPresentationFrame values, references PropWorld/Props, and owns one disposable depth-consistent 3D viewport with bounded meshes/materials and dirty-chunk terrain. Unsupported content releases that view and restores the whole original path. No Core-to-PropWorld/Godot dependency or saved visual manifest was introduced. Future 3D actor rigs can replace the billboard presenter through the existing interface. [Acceptance and scope](../reports/2026-12-17-v0037-acceptance.md). Older module-isolation statements below precede this adapter.
+
 ## Independent procedural props
 
 `src/Props/Fronglet.Props.csproj` owns versioned preset validation, stable named seed streams, resolved immutable mesh/descriptor data, bounded per-queue caching and protected cosmetic interior recipes. It depends on neither Godot nor simulation/inference. `assets/props/presets` holds the six v1 tree/stone/bush and template-only building presets. Resolved descriptors freeze the parameters/palette; they are not yet fields in actual world snapshots. Simulation continues to own placement, resources, jobs, occupancy and gameplay construction.

@@ -1,0 +1,52 @@
+{
+  "arm": "forward-control",
+  "renderer": "forward_plus",
+  "fixtureSha256": "d696c72cc76cb5a4eeb46f0176cf838a64f49172e34d27f0dc670b79f1e4a216",
+  "scope": "Actual existing-app native mock presentation only; staged disposable snapshots, no live inference or owner save.",
+  "checks": [
+    "requested engine renderer is actual renderer",
+    "explicit preview flag matches proof arm",
+    "only controlled two-adult mock fixture",
+    "matched arm active/inactive",
+    "capture is clear of the loading transition",
+    "paused presentation leaves world snapshot, RNG and timber identical",
+    "legacy dialogue remains available",
+    "selected overhead name remains visible"
+  ],
+  "captures": [
+    {
+      "filename": "meadow-normal.png",
+      "width": 1440,
+      "height": 900,
+      "sha256": "de6cadc712eab2f7be2ea1b81f8c9c8ffc9e3fdcb86e65746ba36374e56952ca",
+      "actualRenderer": "forward_plus",
+      "preview": false,
+      "status": "",
+      "zoom": 1.45,
+      "cameraX": 911.8,
+      "cameraY": 561.04,
+      "worldTime": 0
+    }
+  ],
+  "timings": [
+    {
+      "stage": "frozen-meadow",
+      "frames": 60,
+      "warmup": 30,
+      "frameMsAverage": 7.589054999999999,
+      "frameMsP95": 9.1771,
+      "legacyCanvasDrawMsAverage": 1.7220833333333325,
+      "canvasDrawBytes": 660280,
+      "previewSyncMsAverage": null,
+      "previewSyncBytes": null,
+      "graphics": {
+        "Available": true,
+        "TotalBytes": 84100432,
+        "TextureBytes": 25225216,
+        "BufferBytes": 7185836,
+        "Renderer": "forward_plus"
+      },
+      "nodeCounts": null
+    }
+  ]
+}

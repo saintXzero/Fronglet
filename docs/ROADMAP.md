@@ -1,5 +1,9 @@
 # Roadmap
 
+## v0.03.7 update — 2026-12-17
+
+[The first opt-in playable HD2D woodland presenter now passes native acceptance](../reports/2026-12-17-v0037-acceptance.md). Current priorities for the next candidate: direct llama.cpp lifecycle, grounded dialogue, voluntary daily life, broader live actor presentation, 3D rooms/cutaways, durable visual manifests, restrained terrain/window lighting and measured endurance. The owner requests one Dot handover coordinating eight Astra6.2 Max agents, one unit each, one combined return. v0.04 remains the backend-switch target; no premature promotion/release. The older current-status paragraphs below describe their dated snapshot.
+
 ## Current status — 2026-12-16
 
 Use the [v0.03.6 backlog and prop-research audit](../reports/2026-12-14-backlog-and-prop-research-audit.md) for current implementation and acceptance status. Natural dialogue, voluntary shared-hall use, sustainable autonomous town progression, live prop integration and sustained capacity remain open. The independent tree/stone/bush generator and isolated reviewed 3D lighting lab now exist; the game still uses its existing 2D renderer. Egg care/growth, finite hall/house construction and current-setup capacity tools also exist. Older milestone statements below are historical. Direct llama.cpp remains reserved for v0.04.
