@@ -31,7 +31,7 @@ try
     else
     {
         var seeds=Required("--seeds").Split(',').Select(int.Parse).ToArray();var cases=Required("--cases").Split(',');
-        options=new(seeds,cases,int.Parse(Required("--wall")),int.Parse(Required("--sim")),int.Parse(Optional("--trace-capacity")??"65536"),Optional("--matrix")??"canonical");options.Validate();if(options.Arm is not("canonical" or "matched"))throw new ArgumentException("Use --matrix canonical or matched; A/B labels are legacy replay only.");
+        options=new(seeds,cases,int.Parse(Required("--wall")),int.Parse(Required("--sim")),int.Parse(Optional("--trace-capacity")??"65536"),Optional("--matrix")??"canonical");options.Validate();if(options.Arm is not("canonical" or "matched" or "daily"))throw new ArgumentException("Use --matrix canonical, matched or daily; A/B labels are legacy replay only.");
         string world=Required("--world-defaults");
         if(world!="standard"&&new FileInfo(world).Length>1024*1024)throw new InvalidDataException("World-defaults file too large.");
         defaults=world=="standard"?new WorldSettings():JsonSerializer.Deserialize<WorldSettings>(File.ReadAllText(world),HallAcceptanceMatrix.Json)??throw new InvalidDataException("Missing world defaults.");defaults.Validate();

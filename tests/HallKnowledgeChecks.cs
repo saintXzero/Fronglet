@@ -169,5 +169,6 @@ internal static class HallKnowledgeChecks
         }
         finally{Directory.Delete(directory,true);}
         await HallOpportunityTraceChecks.KnownHallTraceChecks(check);
+        DailyLifeParcelChecks.Run(check);
     }
 }

@@ -7,6 +7,7 @@
     <ProjectReference Include="../../src/Simulation/Fronglet.Core.csproj" />
     <Compile Include="../../tests/StateHallEvaluation.cs" Link="StateHallEvaluation.cs" />
     <Compile Include="../../tests/HallAcceptanceChecks.cs" Link="HallAcceptanceChecks.cs" />
+    <Compile Include="../../tests/next/daily-life/DailyLifeParcelChecks.cs" Link="DailyLifeParcelChecks.cs" />
     <Compile Include="../../tests/HallKnowledgeChecks.cs" Link="HallKnowledgeChecks.cs" />
     <Compile Include="../../tests/HallOpportunityTraceChecks.cs" Link="HallOpportunityTraceChecks.cs" />
     <Compile Include="../../tests/HallQueueGateChecks.cs" Link="HallQueueGateChecks.cs" />
