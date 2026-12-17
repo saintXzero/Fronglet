@@ -8,7 +8,7 @@ using Fronglet.Inference;
 using Fronglet.Simulation;
 
 // Mechanical checks only. Loopback replies are scripted, not semantic/model evidence.
-internal static class TypedSpeechRoutingChecks
+internal static partial class TypedSpeechRoutingChecks
 {
     private static readonly Guid Self=Guid.Parse("10000000-0000-0000-0000-000000000001");
     private static readonly Guid Peer=Guid.Parse("10000000-0000-0000-0000-000000000002");
@@ -46,10 +46,10 @@ internal static class TypedSpeechRoutingChecks
     private static string Role(JsonElement message)=>message.GetProperty("role").GetString()!;
     private static string SchemaName(JsonElement request)=>request.GetProperty("response_format").GetProperty("json_schema").GetProperty("name").GetString()!;
     private static int Count(string text,string value)=>text.Split(value,StringSplitOptions.None).Length-1;
-    private static async Task<Sent> Send(Loopback server,HttpClient http,DecisionContext context,bool typed,ModelProfile[]? profiles=null,string control="current",bool taskCard=false)
+    private static async Task<Sent> Send(Loopback server,HttpClient http,DecisionContext context,bool typed,ModelProfile[]? profiles=null,string control="current",bool taskCard=false,bool grounded=false)
     {
         int before=server.Posts.Count;
-        var provider=new LocalInferenceProvider(profiles??server.Profiles,http){TypedSpeechForEvaluation=typed,TaskCardSpeechForEvaluation=taskCard,
+        var provider=new LocalInferenceProvider(profiles??server.Profiles,http){TypedSpeechForEvaluation=typed,TaskCardSpeechForEvaluation=taskCard,GroundedSpeechForEvaluation=grounded,
             LegacyPromptsForEvaluation=control=="legacy",PreviousSpeechForEvaluation=control=="previous",V034SpeechForEvaluation=control=="v034",V035SpeechForEvaluation=control=="v035"};
         var decision=await provider.DecideAsync(context with{RequestId=Guid.NewGuid()},default);
         return new(decision,server.Posts.ToArray().Skip(before).ToArray(),provider.HttpRequests,provider.Retries,provider.SocialPlanRequests,provider.LastRequestBudget);

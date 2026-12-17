@@ -34,18 +34,28 @@ public partial class PixelWorld
 
     private void ExitHd2dPreview(){_hd2d?.ReleaseAfterOwnerExit();_hd2d=null;_hd2dWorld=null;}
 
+    internal const int PreviewActorLimit=64, PreviewEggLimit=64;
+    partial void CheckBuildingExtension(SimulationWorld world, ref bool supported);
+    internal bool RoomsSupported(SimulationWorld world)
+    {
+        bool supported=false;CheckBuildingExtension(world,ref supported);return supported;
+    }
+    internal string? PreviewContentUnsupported()
+    {
+        if((World.Buildings.Count!=0||World.ConstructionSites.Any(s=>s.Status=="active"))&&!RoomsSupported(World))return "rooms or construction";
+        if(World.Creatures.Count>PreviewActorLimit||World.Eggs.Count>PreviewEggLimit||World.BloodMarks.Count>256)return "actor, egg or mark budget";
+        foreach(var f in World.Creatures)
+            if(f.LifeStage is not ("adult" or "juvenile")||f.Species is not ("ground" or "sun"))return "unsupported life stage or species";
+        foreach(var e in World.Eggs)if(e.Species is not ("ground" or "sun"))return "unsupported egg species";
+        if(World.Props.Count>30000||World.Terrain.Plots.Count>40000||World.Foods.Count+World.DroppedItems.Count>4096)return "preview scene budget";
+        return null;
+    }
     private string? PreviewUnsupported()
     {
         if(DisplayServer.GetName()=="headless"||RenderingServer.GetCurrentRenderingMethod().ToString()!="forward_plus")
             return "requires the Forward+ graphics launcher";
         if(string.IsNullOrWhiteSpace(_hd2dWorldKey))return "missing world identity";
-        if(World.Buildings.Count!=0||World.ConstructionSites.Any(s=>s.Status=="active"))return "rooms or construction";
-        if(World.Eggs.Count!=0)return "egg care";
-        if(World.BloodMarks.Count!=0||World.Creatures.Any(f=>f.IsDead))return "corpse or blood presentation";
-        if(World.Creatures.Count is <1 or >2||World.Creatures.Any(f=>f.LifeStage!="adult"||f.Species is not ("ground" or "sun")))
-            return "requires one or two living adult Frongs";
-        if(World.Props.Count>30000||World.Terrain.Plots.Count>40000)return "preview scene budget";
-        return null;
+        return PreviewContentUnsupported();
     }
 
     private void SyncHd2dPreview()
@@ -67,7 +77,6 @@ public partial class PixelWorld
                 _hd2dWorld=World;
                 _hd2d.Initialize();
             }
-            foreach(var f in World.Creatures)if(_poses.TryGetValue(f.Id,out var pose))pose.RoomOffset=Vector2.Zero;
             _hd2d.Sync(World);
             _floor.Visible=false;
             Hd2dStatus="HD2D preview · F8 original view";
@@ -107,7 +116,7 @@ public partial class PixelWorld
         }
         foreach(var f in World.Creatures)
         {
-            if(!TryActorFrame(f,out var frame))continue;
+            if(f.IsDead||!TryActorFrame(f,out var frame))continue;
             var a=ToScreen(new(frame.Ground.X,frame.Ground.Y));
             if(frame.Action=="sleep")DrawString(ThemeDB.FallbackFont,a+new Vector2(7,-21-frame.LiftPixels-frame.SleepRise),"z",
                 HorizontalAlignment.Left,-1,10,new Color("#fff0bd"));

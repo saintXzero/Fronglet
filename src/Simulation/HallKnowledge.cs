@@ -15,7 +15,8 @@ public sealed partial class SimulationWorld
 {
     // Private experimental policy; not a world preference and never enabled by
     // normal world construction or restore. A saved selected trip can finish.
-    internal bool KnownHallAccessForEvaluation {get;set;}
+    private bool _knownHallEvaluation;
+    internal bool KnownHallAccessForEvaluation {get=>_knownHallEvaluation||DailyLifeCandidateEnabled;set=>_knownHallEvaluation=value;}
     internal const int HallMemoryLimit=8;
     internal const double HallMemoryLifetime=120,HallCheckCooldown=25;
     private readonly Dictionary<Guid,List<HallObservation>> _knownHalls=[];
@@ -36,7 +37,7 @@ public sealed partial class SimulationWorld
         // Keep a selected trip's personally evidenced destination pinned until
         // release. A newly seen relocation must not silently redirect it.
         var active=_settlementGoals.GetValueOrDefault(f.Id);
-        Guid? pinned=active?.Action=="check_hall"?active.TargetId:null;
+        Guid? pinned=active?.Action is "check_hall" or ShareSpare?active.TargetId:null;
         if(pinned==hall.Id&&old!=null&&old.Location.Point!=hall.Center)return;
         var observation=new HallObservation(hall.Id,new(hall.Center.X,hall.Center.Y),Time,source,old?.LastCheckAt);
         if(old==observation)return;

@@ -30,6 +30,7 @@ public partial class PixelWorld : Node2D
     private readonly Dictionary<string,Texture2D> _art=[];
     private readonly Dictionary<Guid,Pose> _poses=[];
     private readonly HashSet<Guid> _previewPoseIds=[];
+    private readonly List<Guid> _stalePreviewPoses=[];
     private readonly List<RenderItem> _entities=[];
     private PlotGround _floor=null!;
     private SimulationWorld? _renderedWorld;
@@ -95,13 +96,14 @@ public partial class PixelWorld : Node2D
         if(_hd2dRequested)
         {
             _previewPoseIds.Clear();foreach(var f in World.Creatures)_previewPoseIds.Add(f.Id);foreach(var prop in World.Props)_previewPoseIds.Add(prop.Id);
-            foreach(var id in _poses.Keys.Where(id=>!_previewPoseIds.Contains(id)).ToArray())_poses.Remove(id);
+            _stalePreviewPoses.Clear();foreach(var id in _poses.Keys)if(!_previewPoseIds.Contains(id))_stalePreviewPoses.Add(id);
+            foreach(var id in _stalePreviewPoses)_poses.Remove(id);
         }
         float sun=MathF.Cos(((float)World.DayPhase-.5f)*Mathf.Tau);
         float night=Math.Clamp((-sun+.08f)/.8f,0,1);
         float dusk=Math.Clamp(1-Math.Abs(sun)*4,0,1);
         Modulate=new Color(1-.34f*night,1-.38f*night-.04f*dusk,1-.21f*night-.1f*dusk);
-        UpdateDialogue(delta);SyncHd2dPreview();QueueRedraw();
+        SyncHd2dPreview();UpdateDialogue(delta);QueueRedraw();
     }
     private static int Direction(NVector delta)
     {
@@ -126,10 +128,12 @@ public partial class PixelWorld : Node2D
         pose.Moving=Animate && distance.LengthSquared()>.00005f && !held;
         if(pose.Moving){pose.Walk+=distance.Length();pose.Direction=Direction(distance);}
     }
+    internal Guid? HitVisibleEgg(Vector2 screen)=>_hd2d==null?HitEgg(screen):_hd2d.PickEgg(screen);
     public Guid? Hit(Vector2 screen)
     {
         Guid? closest=null;float distance=225;
-        foreach(var f in World.Creatures)
+        if(_hd2d!=null){if(_hd2d.PickActor(screen) is {} hit)return hit;}
+        else foreach(var f in World.Creatures)
         {
             if(f.IsDead)continue;
             float d=BodyPoint(f.Id,f.Position).DistanceSquaredTo(screen);
@@ -145,7 +149,7 @@ public partial class PixelWorld : Node2D
             float d=BodyPoint(prop.Id,prop.Position).DistanceSquaredTo(screen);
             if(d<distance){distance=d;closest=prop.Id;}
         }
-        if(closest!=null)return closest;
+        if(closest!=null||_hd2d!=null)return closest;
         foreach(var f in World.Creatures)
         {
             if(!f.IsDead)continue;

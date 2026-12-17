@@ -1,0 +1,63 @@
+using System.Numerics;
+using Fronglet.Props;
+using Fronglet.Props.BuildingShells;
+using Fronglet.Props.Catalogue;
+
+int n=0;
+void Check(bool ok,string s){if(!ok)throw new Exception(s);n++;}
+var anchor=new Vector2(700,300);
+var hallSlots=new List<Vector2>();
+foreach(var kind in new[]{"house","town_hall","workshop","restaurant"}){
+ var kit=ShellV1.Create(kind);
+ Check(kit.Length==8 && kit.Select(g=>g.Role).Distinct().Count()==8,"semantic layer/identity");
+ Check(kit.Count(g=>g.Face!=null)==4 && kit.Count(g=>g.IsRoof)==2,"four sides and two roof halves");
+ foreach(var group in kit)foreach(var b in group.Solids)
+   Check(b.Width>0 && b.Depth>0 && b.TopL>=b.BottomL && b.TopR>=b.BottomR &&
+      (b.TopL>b.BottomL||b.TopR>b.BottomR) && b.X>=-1.5 && b.Z>=-1.5 && b.X+b.Width<=61.5 && b.Z+b.Depth<=61.5,"positive bounded, off-plot eaves only");
+ var recipe=Registry.Rooms.Single(r=>r.Kind==kind);
+ int beds=0;for(int i=-1;i<=5;i++){
+  bool exists=ShellV1.TryBed(kind,i,anchor,out var ground,out float rise);
+  var piece=recipe.Pieces.FirstOrDefault(p=>p.Index==i&&p.Detail.StartsWith("bed"));
+  Check(exists==(piece!=null),"source capacity");
+  if(!exists)continue;
+  beds++;var p=piece!;
+  Check(Vector2.Distance(ground,anchor+new Vector2(-10+p.Rect.X+p.Rect.Width*.5f,-10+p.Rect.Z+p.Rect.Depth*.5f))<.0001 &&
+      rise==p.Rise,"assigned sleeper anchor = exact original independent piece");
+  if(kind=="town_hall")hallSlots.Add(ground);
+ }
+ Check(beds==(kind=="town_hall"?3:kind=="house"?1:0),"interior does not invent beds");
+ bool Contains(Solid b,float x,float y,float z){
+   if(x<b.X||x>b.X+b.Width||z<b.Z||z>b.Z+b.Depth)return false;
+   float t=(x-b.X)/b.Width;
+   return y>b.BottomL+(b.BottomR-b.BottomL)*t && y<b.TopL+(b.TopR-b.TopL)*t;
+ }
+ foreach(var opening in ShellV1.Openings){
+   var solids=kit.Single(p=>p.Face==opening.Face).Solids;
+   (float x,float z) Point(float along)=> opening.Face switch{ShellFace.North=>(along,1f),ShellFace.South=>(along,59f),ShellFace.West=>(1,along),_=>(59f,along)};
+   var pt=Point(opening.Along+opening.Width*.25f);float mid=(opening.Bottom+opening.Top)/2;
+   Check(!solids.Any(b=>Contains(b,pt.x,mid,pt.z)),"real, open conditioned aperture; not paint");
+   var jamb=Point(opening.Along-.5f); Check(solids.Any(b=>Contains(b,jamb.x,mid,jamb.z)),"real jamb thickness");
+   var sill=kit.Where(p=>p.Role is "sills" or "door-mark").SelectMany(p=>p.Solids);
+   Check(sill.Any(b=>Contains(b,jamb.x,1f,jamb.z)),"jamb registration when cut");
+   Check(sill.Any(b=>Contains(b,pt.x,1f,pt.z))==(opening.Kind!="door"),"door remains passable at sill, window retains base");
+ }
+}
+Check(hallSlots.Distinct().Count()==3 && Math.Abs(hallSlots[1].Y-hallSlots[0].Y-18)<.00001,"three distinct beds");
+var cut=new CutawayV1();
+cut.Advance(1.45f,.4f,new(1,1),.01f,true);
+Check(cut.Inspecting && cut.RoofOpen==1 && cut.Open(ShellFace.East)==1 && cut.Open(ShellFace.South)==1
+   && cut.Open(ShellFace.West)==0 && cut.Open(ShellFace.North)==0,"close front two, retain back two");
+cut.Advance(1.20f,1.52f,new(-1,-1),.01f,false);
+Check(cut.RoofOpen==1 && cut.Open(ShellFace.East) is >0 and <1 && cut.Open(ShellFace.North) is >0 and <1,"moving boundary and rotation are continuous");
+cut.Advance(1.20f,1.52f,new(-1,-1),.01f,true);
+Check(cut.Open(ShellFace.North)==1 && cut.Open(ShellFace.West)==1 && cut.Open(ShellFace.South)==0,"camera reversal and reduced motion");
+cut.Advance(1.45f,1.70f,new(-1,-1),.01f,true);
+Check(cut.RoofOpen==0 && !cut.Inspecting,"leave by distance from focus");
+cut.Advance(1.45f,1.52f,new(-1,-1),.01f,true);Check(!cut.Inspecting,"hysteresis cannot chatter");
+cut.Advance(.9f,.4f,new(1,1),.01f,true);Check(cut.RoofOpen==0,"far zoom complete shell");
+for(int d=0;d<360;d++){
+ float a=MathF.PI*d/180;cut.Advance(1.5f,.4f,new(MathF.Cos(a),MathF.Sin(a)),.01f,true);
+ int visibleNear=Enum.GetValues<ShellFace>().Count(f=>cut.Open(f)==1);
+ Check(visibleNear>=1 && visibleNear<=2,"only camera-facing side(s)");
+}
+Console.WriteLine($"FRONGLET_SHELL05_GEOMETRY_OK assertions={n}");

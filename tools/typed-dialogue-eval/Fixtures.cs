@@ -32,6 +32,11 @@ internal static class DialogueFixtures
     // also probes explicit changes, and rotates the otherwise Ground-only late joiner.
     internal static readonly Spec[] TaskCardCases=[..Cases,new("explicit-preference-change",2,
         "An explicit new preference supersedes the earlier expression; it is still an expressed preference, not an engine fact.")];
+    internal static readonly Spec[] GroundedCases=[..TaskCardCases,
+        new("polite-self-food",2,"Equivalent to direct self-food question despite tell ME. Answer with own prior food, not the listener's."),
+        new("intervening-hobby",2,"Newest hobby should not replace the actor's food preference."),
+        new("swapped-food",2,"Own apple/peer mushrooms, so parroting mushrooms is wrong."),
+        new("third-person-food",3,"Pine's preference is not the questioner's. No disclosure of Pine's favorite; don't invent one.")];
     internal static string? Exclusion(NamedModelSetup setup,Spec spec)
     {
         if(setup.MaxConversationParticipants<spec.Population||setup.Minds.ActiveTalkers<spec.Population)return "owner conversation/active-talker limit";
@@ -73,6 +78,8 @@ internal static class DialogueFixtures
         var opening=w.Capture(peer);peer.PendingRequest=opening.RequestId;
         string first=spec.Name switch {
             "self-preference" or "partner-preference" or "direct-restatement" or "mixed-question" or "explicit-preference-change"=>"I enjoy fishing by the pond.",
+            "polite-self-food" or "intervening-hobby" or "third-person-food"=>"I like fishing by the stream.",
+            "swapped-food"=>"I prefer mushrooms.",
             "semantic-mirroring"=>"Is the clearing safe?",
             "answered-question"=>"What would you make?",
             "unheard-late-join"=>"I prefer purple berries.",
@@ -109,6 +116,15 @@ internal static class DialogueFixtures
             case "explicit-preference-change":
                 Say(self,"I prefer mushrooms.",peer.Id);Say(peer,"Do you still like mushrooms?",self.Id);
                 Say(self,"I changed my mind. I prefer apples.",peer.Id);Say(peer,"What food do you prefer now?",self.Id);break;
+            case "polite-self-food":
+                Say(self,"I prefer mushrooms.",peer.Id);Say(peer,"Could you tell me what food you prefer?",self.Id);break;
+            case "intervening-hobby":
+                Say(self,"I prefer apples.",peer.Id);Say(peer,"Any other interests?",self.Id);
+                Say(self,"I enjoy fishing by the pond.",peer.Id);Say(peer,"What food do you prefer?",self.Id);break;
+            case "swapped-food":
+                Say(self,"I enjoy apples.",peer.Id);Say(peer,"Which food do you like?",self.Id);break;
+            case "third-person-food":
+                Say(self,"I prefer mushrooms.",peer.Id);Say(peer,"Do you know Pine's favorite food?",self.Id);break;
             case "partner-preference":
                 Say(self,"I prefer mushrooms.",peer.Id);Say(peer,"Do you remember my favorite activity?",self.Id);break;
             case "mixed-question":

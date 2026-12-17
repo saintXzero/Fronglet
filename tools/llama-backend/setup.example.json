@@ -1,0 +1,28 @@
+[
+  {
+    "RegistryId": "ground-default",
+    "Mode": "owned",
+    "Port": 13081,
+    "ServerPath": "C:\\select-your-installed-build\\llama-server.exe",
+    "ServerSha256": "REPLACE_WITH_VERIFIED_EXECUTABLE_SHA256",
+    "ModelPath": "C:\\choose-exact-weights\\ground.gguf",
+    "ModelSha256": "REPLACE_WITH_VERIFIED_GGUF_SHA256",
+    "TemplateSha256": "REPLACE_WITH_EXACT_UTF8_TEMPLATE_SHA256",
+    "ReadySeconds": 120,
+    "QueueSeconds": 10,
+    "ApiModelId": "qwen2.5-0.5b-instruct"
+  },
+  {
+    "RegistryId": "sun-default",
+    "Mode": "owned",
+    "Port": 13082,
+    "ServerPath": "C:\\select-your-installed-build\\llama-server.exe",
+    "ServerSha256": "REPLACE_WITH_VERIFIED_EXECUTABLE_SHA256",
+    "ModelPath": "C:\\choose-exact-weights\\sun.gguf",
+    "ModelSha256": "REPLACE_WITH_VERIFIED_GGUF_SHA256",
+    "TemplateSha256": "REPLACE_WITH_EXACT_UTF8_TEMPLATE_SHA256",
+    "ReadySeconds": 120,
+    "QueueSeconds": 10,
+    "ApiModelId": "qwen3.5-2b"
+  }
+]

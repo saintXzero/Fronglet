@@ -10,7 +10,7 @@ using NVector3=System.Numerics.Vector3;
 namespace Fronglet.World;
 
 /// <summary>One disposable alternate presentation of the current PixelWorld. No model or save ownership.</summary>
-internal sealed class Hd2dWorldScene : IDisposable
+internal sealed partial class Hd2dWorldScene : IDisposable
 {
     private readonly PixelWorld source;
     private readonly string worldKey;
@@ -31,11 +31,49 @@ internal sealed class Hd2dWorldScene : IDisposable
     private WorldBridge? bridge;
     private Hd2dWorldTerrain? terrain;
     private IWorldActorPresenter? actors;
+    private Hd2dWorldLifeDetails? details;
+    // Unimplemented optional partial calls compile away in the isolated unit.
+    partial void BindSavedVisuals(SimulationWorld world, string key);
+    partial void ResolveSavedKit(SourceIdentity identity, string kind, string stage, ref Kit? kit);
+    partial void TraceBuildingOcclusion(Vector3 rayOrigin, Vector3 rayDirection, ref float nearestDistance);
+    partial void SyncBuildingExtension(PixelWorld source, Node3D root, Camera3D camera, SimulationWorld world);
+    partial void ReleaseBuildingExtension(bool ownerExiting);
+    partial void SyncLightingExtension(PixelWorld source, Node3D root, Camera3D camera, DirectionalLight3D sun, Godot.Environment environment, SimulationWorld world);
+    partial void ReleaseLightingExtension(bool ownerExiting);
+    partial void ResolveSleepExtension(Guid buildingId, Guid actorId, ref bool found, ref NVector ground, ref float risePixels);
+    internal bool TrySleepAt(Guid building, Guid actor, out NVector ground, out float lift)
+    {
+        bool found=false;ground=default;lift=0;
+        ResolveSleepExtension(building,actor,ref found,ref ground,ref lift);return found;
+    }
+    internal int EggCount=>details?.EggCount??0;
+    internal int BloodCount=>details?.BloodCount??0;
     private bool disposed;
     private readonly record struct VisualId(byte Domain,Guid Guid,int Number=0);
-    private sealed record MeshAsset(ArrayMesh Mesh, Fronglet.Props.Bounds Bounds, string Hash);
+    private sealed record MeshAsset(ArrayMesh Mesh, Kit Kit, Fronglet.Props.Bounds Bounds, string Hash)
+    {
+        // Built on a click, at most once per actual shared mesh/immutable recipe.
+        internal TriangleMesh? PickMesh;
+        internal TriangleMesh Picker()
+        {
+            if(PickMesh!=null)return PickMesh;
+            // Keep the exact immutable input geometry. Headless dummy renderers can discard mesh
+            // server data, so do not read vertices back from a GPU RID to implement input.
+            var surfaces=Kit.Parts[0].Surfaces;Vector3[] faces=new Vector3[surfaces.Sum(surface=>surface.Indices.Length)];int k=0;
+            foreach(var surface in surfaces)
+                for(int i=0;i<surface.Indices.Length;i+=3)
+                    for(int j=0;j<3;j++)
+                    {
+                        var v=surface.Positions[surface.Indices[i+(j==0?0:3-j)]];faces[k++]=new(v.X,v.Y,v.Z);
+                    }
+            var tree=new TriangleMesh();
+            if(!tree.CreateFromFaces(faces)){tree.Dispose();throw new InvalidDataException("Invalid catalogue picking triangles.");}
+            return PickMesh=tree;
+        }
+    }
     private sealed record Placed(string Kind,Selection Selection,MeshAsset Asset,MeshInstance3D Node,Sprite3D? Quantity);
     private readonly Dictionary<Selection,MeshAsset> meshes=[];
+    private readonly Dictionary<string,MeshAsset> restoredMeshes=new(StringComparer.Ordinal);
     private readonly Dictionary<string,StandardMaterial3D> materials=new(StringComparer.Ordinal);
     private readonly Dictionary<VisualId,Placed> placed=[];
     private readonly HashSet<VisualId> seen=[];
@@ -43,7 +81,7 @@ internal sealed class Hd2dWorldScene : IDisposable
     private readonly List<VisualId> removed=[];
     private ImageTexture? pixel;
     internal int InstanceCount=>placed.Count;
-    internal int KitCount=>meshes.Count;
+    internal int KitCount=>meshes.Count+restoredMeshes.Count;
     internal int MaterialCount=>materials.Count;
     internal int ActorCount=>actors?.Count??0;
     internal int ChunkCount=>terrain?.Count??0;
@@ -63,12 +101,13 @@ internal sealed class Hd2dWorldScene : IDisposable
         string[] paths=["trees/small-deciduous.v1.json","stones/fieldstone.v1.json","bushes/leafy.v1.json"];
         var controls=paths.Select(p=>Good(Presets.Parse(Godot.FileAccess.GetFileAsString("res://assets/props/presets/"+p)))).ToArray();
         bridge=new WorldBridge(Good(Library.Open(Godot.FileAccess.GetFileAsString("res://art-src/prop-kits/matte.v2.json"),controls)));
+        BindSavedVisuals(source.World,worldKey);
         source.AddChild(layer);layer.AddChild(viewport);
         viewport.AddChild(root);root.AddChild(camera);camera.Current=true;
         root.AddChild(new WorldEnvironment{Environment=environment});root.AddChild(sun);
         sun.LookAt(sun.Position+new Vector3(1,-.42f,.12f),Vector3.Up);
         layer.AddChild(display);display.Texture=viewport.GetTexture();
-        terrain=new(root);actors=new Hd2dWorldBillboards(source,root);
+        terrain=new(root);actors=new Hd2dWorldBillboards(source,root);details=new(source,root);
         using var img=Image.CreateEmpty(1,1,false,Image.Format.Rgba8);img.Fill(Colors.White);pixel=ImageTexture.CreateFromImage(img);
     }
 
@@ -80,16 +119,25 @@ internal sealed class Hd2dWorldScene : IDisposable
         return materials[key]=new StandardMaterial3D{AlbedoColor=new Color(paint.Color),
             Roughness=paint.RoughnessPermille/1000f,Metallic=0,CullMode=BaseMaterial3D.CullModeEnum.Back};
     }
-    private MeshAsset Asset(Selection selection)
+    private MeshAsset Asset(Selection selection, Kit? saved)
     {
-        if(meshes.TryGetValue(selection,out var asset))return asset;
-        // Current slice has at most 9 woodland + 13 fixed item selections; hard guard on expansion.
-        if(meshes.Count>=32)throw new InvalidOperationException("Preview kit budget exceeded.");
-        var resolved=bridge!.ResolveLive(selection);
-        if(!resolved.Ok)throw new InvalidDataException(resolved.Error!.Code);
-        var kit=resolved.Value!;
+        Kit kit;
+        if(saved==null)
+        {
+            if(meshes.TryGetValue(selection,out var existing))return existing;
+            if(meshes.Count>=32)throw new InvalidOperationException("Preview kit budget exceeded.");
+            var resolved=bridge!.ResolveLive(selection);
+            if(!resolved.Ok)throw new InvalidDataException(resolved.Error!.Code);
+            kit=resolved.Value!;
+        }
+        else kit=saved;
         var frozen=Codec.Freeze(kit);
         if(!frozen.Ok)throw new InvalidDataException(frozen.Error!.Code);
+        if(saved!=null)
+        {
+            if(restoredMeshes.TryGetValue(frozen.Value!.Sha256,out var existing))return existing;
+            if(restoredMeshes.Count>=32)throw new InvalidOperationException("Restored recipe mesh budget exceeded.");
+        }
         if(kit.Parts.Length!=1||kit.Parts[0].Offset!=NVector3.Zero)throw new InvalidDataException("Preview only supports single grounded prop/item kits.");
         var mesh=new ArrayMesh();
         try
@@ -108,7 +156,9 @@ internal sealed class Hd2dWorldScene : IDisposable
                 {build.AddIndex(surface.Indices[i]);build.AddIndex(surface.Indices[i+2]);build.AddIndex(surface.Indices[i+1]);}
                 build.Commit(mesh);
             }
-            return meshes[selection]=new(mesh,kit.Bounds,frozen.Value!.Sha256);
+            var result=new MeshAsset(mesh,kit,kit.Bounds,frozen.Value!.Sha256);
+            if(saved==null)meshes.Add(selection,result);else restoredMeshes.Add(result.Hash,result);
+            return result;
         }
         catch{mesh.Dispose();throw;}
     }
@@ -123,8 +173,10 @@ internal sealed class Hd2dWorldScene : IDisposable
         }
         string domain=id.Domain switch{0=>"prop",1=>"food",_=>"drop"};
         string key=id.Domain==1?id.Number.ToString(System.Globalization.CultureInfo.InvariantCulture):id.Guid.ToString("N");
-        var selection=WorldBridge.SelectLive(new(new(worldKey,domain,key),kind))??throw new InvalidDataException("Unsupported binding: "+kind);
-        var asset=Asset(selection);var node=new MeshInstance3D{Mesh=asset.Mesh};root.AddChild(node);
+        var identity=new SourceIdentity(worldKey,domain,key);
+        var selection=WorldBridge.SelectLive(new(identity,kind))??throw new InvalidDataException("Unsupported binding: "+kind);
+        Kit? saved=null;ResolveSavedKit(identity,kind,domain,ref saved);
+        var asset=Asset(selection,saved);var node=new MeshInstance3D{Mesh=asset.Mesh};root.AddChild(node);
         var badge=id.Domain==2?Hd2dWorldBillboards.MakeSprite():null;
         if(badge!=null)root.AddChild(badge);
         return placed[id]=new(kind,selection,asset,node,badge);
@@ -145,6 +197,9 @@ internal sealed class Hd2dWorldScene : IDisposable
         sun.LightColor=new Color("#b5c8ef").Lerp(new Color("#ffe4b2"),daylight);
         environment.AmbientLightEnergy=.3f+.25f*daylight;
         environment.BackgroundColor=new Color("#14262d").Lerp(new Color("#19352e"),daylight);
+        // Current room apertures feed lighting; lighting selects the terrain pass before upload.
+        SyncBuildingExtension(source,root,camera,world);
+        SyncLightingExtension(source,root,camera,sun,environment,world);
         terrain!.Sync(world);
         seen.Clear();
         foreach(var prop in world.Props)
@@ -174,10 +229,44 @@ internal sealed class Hd2dWorldScene : IDisposable
         foreach(var f in world.Creatures)
         {
             if(!source.TryActorFrame(f,out var frame))throw new InvalidOperationException("Shared pose unavailable.");
-            actorIds.Add(f.Id);var tint=source.Modulate;actors!.Show(frame,new(tint.R,tint.G,tint.B));
+            if (!actorIds.Add(f.Id))throw new InvalidDataException("Duplicate actor identity.");var tint=source.Modulate;actors!.Show(frame,new(tint.R,tint.G,tint.B));
         }
         actors!.RetireMissing(actorIds);
+        details!.Sync(world.Eggs,world.BloodMarks,source.Modulate);
         LastSyncMs=Stopwatch.GetElapsedTime(started).TotalMilliseconds;LastSyncBytes=GC.GetAllocatedBytesForCurrentThread()-allocated;
+    }
+
+    internal Guid? PickActor(Vector2 projected)
+    {
+        if(actors==null || !actors.TryHit(projected,out var id,out var hit))return null;
+        if(details!=null&&details.TryHit(projected,out _,out var eggHit)&&eggHit.Dot(Hd2dWorldCamera.Back)>hit.Dot(Hd2dWorldCamera.Back))return null;
+        return IsOccluded(hit)?null:id;
+    }
+    internal Guid? PickEgg(Vector2 projected)
+    {
+        if(details==null||!details.TryHit(projected,out var id,out var hit))return null;
+        if(actors!=null&&actors.TryHit(projected,out _,out var body)&&body.Dot(Hd2dWorldCamera.Back)>=hit.Dot(Hd2dWorldCamera.Back))return null;
+        return IsOccluded(hit)?null:id;
+    }
+    private bool IsOccluded(Vector3 hit)
+    {
+        // Exact rendered prop triangles only when an actor or egg silhouette is clicked. No physics
+        // colliders, GPU depth readback or per-frame triangle rebuild. Leaves real gaps pickable.
+        var ray=-Hd2dWorldCamera.Back;const float nearSpan=64;
+        var origin=hit-ray*nearSpan;float nearest=nearSpan;
+        TraceBuildingOcclusion(origin,ray,ref nearest);
+        if(nearest<nearSpan-.001f)return true;
+        foreach(var p in placed.Values)
+        {
+            var node=p.Node;var local=origin-node.Position;
+            var bbox=p.Asset.Bounds;var lo=bbox.Min;var span=bbox.Max-lo;
+            var bounds=new Aabb(new(lo.X,lo.Y,lo.Z),new(span.X,span.Y,span.Z));
+            if(!bounds.IntersectsSegment(local,hit-node.Position))continue;
+            var triangles=p.Asset.Picker();
+            using var crossing=triangles.IntersectRay(local,ray);
+            if(crossing.TryGetValue("position",out var position)&&local.DistanceTo(position.AsVector3())<nearSpan-.001f)return true;
+        }
+        return false;
     }
 
     internal bool TryBounds(Guid id,out Rect2 bounds)
@@ -197,7 +286,8 @@ internal sealed class Hd2dWorldScene : IDisposable
     internal void ReleaseAfterOwnerExit()
     {
         if(disposed)return;disposed=true;
-        terrain?.ReleaseAfterOwnerExit();actors?.ReleaseAfterOwnerExit();ReleaseResources();
+        ReleaseBuildingExtension(true);ReleaseLightingExtension(true);
+        details?.ReleaseAfterOwnerExit();terrain?.ReleaseAfterOwnerExit();actors?.ReleaseAfterOwnerExit();ReleaseResources();
     }
 
     public void Dispose()
@@ -205,7 +295,8 @@ internal sealed class Hd2dWorldScene : IDisposable
         if(disposed)return;disposed=true;
         // First detach/free render instances, then drop owned resources. Root/viewport may
         // already be exiting with the old PixelWorld; do not touch freed Godot handles.
-        terrain?.Dispose();actors?.Dispose();
+        ReleaseBuildingExtension(false);ReleaseLightingExtension(false);
+        details?.Dispose();terrain?.Dispose();actors?.Dispose();
         if(GodotObject.IsInstanceValid(layer))
         {
             if(layer.GetParent()!=null)layer.GetParent().RemoveChild(layer);
@@ -217,7 +308,9 @@ internal sealed class Hd2dWorldScene : IDisposable
     }
     private void ReleaseResources()
     {
-        foreach(var asset in meshes.Values)asset.Mesh.Dispose();
+        foreach(var asset in meshes.Values){asset.PickMesh?.Dispose();asset.Mesh.Dispose();}
+        foreach(var asset in restoredMeshes.Values){asset.PickMesh?.Dispose();asset.Mesh.Dispose();}
+        restoredMeshes.Clear();
         foreach(var mat in materials.Values)mat.Dispose();
         pixel?.Dispose();environment.Dispose();placed.Clear();meshes.Clear();materials.Clear();bridge=null;
     }

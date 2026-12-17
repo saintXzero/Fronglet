@@ -1,0 +1,1518 @@
+{
+  "schema": 1,
+  "lane": "moving-headless",
+  "mode": "loopback",
+  "synthetic": true,
+  "rendered": false,
+  "secondsPerCycle": 5,
+  "ground": 1,
+  "sun": 1,
+  "warmup": 0,
+  "cycles": [
+    {
+      "cycle": 1,
+      "wallSeconds": 5.010438,
+      "simulatedSeconds": 4.950000073760748,
+      "weightedPeak": 2,
+      "managedHeapBytes": {
+        "observed": 3,
+        "missing": 0,
+        "first": 8196464,
+        "last": 7103640,
+        "maximum": 8196464
+      },
+      "processPrivateBytes": {
+        "observed": 3,
+        "missing": 0,
+        "first": 99840000,
+        "last": 117833728,
+        "maximum": 117833728
+      },
+      "gen2Collections": {
+        "observed": 3,
+        "missing": 0,
+        "first": 0,
+        "last": 0,
+        "maximum": 0
+      },
+      "socialPlanCacheEntries": {
+        "observed": 3,
+        "missing": 0,
+        "first": 0,
+        "last": 0,
+        "maximum": 0
+      },
+      "queued": 3,
+      "taken": 3,
+      "steps": 99,
+      "observedDeliveredLowerBound": 0,
+      "observedPairDeliveredLowerBound": 0,
+      "observedGroupDeliveredLowerBound": 0,
+      "checkpointMs": 19.3577,
+      "maxTickMs": 47.3439,
+      "byCompletionPhase": {
+        "warmup": [
+          {
+            "profile": "profile-c1deb3268b977bb9",
+            "httpAttempts": 0,
+            "retryHttpAttempts": 0,
+            "preDispatchFailures": 0,
+            "decisionsReceived": 0,
+            "accepted": 0,
+            "cancelled": 0,
+            "drainedAfterWindow": 0,
+            "queue": {
+              "samples": 0,
+              "p50": null,
+              "p95": null,
+              "p99": null
+            },
+            "modelWait": {
+              "samples": 0,
+              "p50": null,
+              "p95": null,
+              "p99": null
+            },
+            "permitWait": {
+              "samples": 0,
+              "p50": null,
+              "p95": null,
+              "p99": null
+            },
+            "http": {
+              "samples": 0,
+              "p50": null,
+              "p95": null,
+              "p99": null
+            },
+            "logical": {
+              "samples": 0,
+              "p50": null,
+              "p95": null,
+              "p99": null
+            },
+            "reaction": {
+              "samples": 0,
+              "p50": null,
+              "p95": null,
+              "p99": null
+            },
+            "input": {
+              "knownTokens": 0,
+              "coveredAttempts": 0,
+              "dispatchedAttempts": 0,
+              "total": null
+            },
+            "cached": {
+              "knownTokens": 0,
+              "coveredAttempts": 0,
+              "dispatchedAttempts": 0,
+              "total": null
+            },
+            "output": {
+              "knownTokens": 0,
+              "coveredAttempts": 0,
+              "dispatchedAttempts": 0,
+              "total": null
+            },
+            "reasoning": {
+              "knownTokens": 0,
+              "coveredAttempts": 0,
+              "dispatchedAttempts": 0,
+              "total": null
+            },
+            "visible": {
+              "knownTokens": 0,
+              "coveredAttempts": 0,
+              "dispatchedAttempts": 0,
+              "total": null
+            },
+            "activeGenerationMs": null
+          },
+          {
+            "profile": "ground-default",
+            "httpAttempts": 0,
+            "retryHttpAttempts": 0,
+            "preDispatchFailures": 0,
+            "decisionsReceived": 0,
+            "accepted": 0,
+            "cancelled": 0,
+            "drainedAfterWindow": 0,
+            "queue": {
+              "samples": 0,
+              "p50": null,
+              "p95": null,
+              "p99": null
+            },
+            "modelWait": {
+              "samples": 0,
+              "p50": null,
+              "p95": null,
+              "p99": null
+            },
+            "permitWait": {
+              "samples": 0,
+              "p50": null,
+              "p95": null,
+              "p99": null
+            },
+            "http": {
+              "samples": 0,
+              "p50": null,
+              "p95": null,
+              "p99": null
+            },
+            "logical": {
+              "samples": 0,
+              "p50": null,
+              "p95": null,
+              "p99": null
+            },
+            "reaction": {
+              "samples": 0,
+              "p50": null,
+              "p95": null,
+              "p99": null
+            },
+            "input": {
+              "knownTokens": 0,
+              "coveredAttempts": 0,
+              "dispatchedAttempts": 0,
+              "total": null
+            },
+            "cached": {
+              "knownTokens": 0,
+              "coveredAttempts": 0,
+              "dispatchedAttempts": 0,
+              "total": null
+            },
+            "output": {
+              "knownTokens": 0,
+              "coveredAttempts": 0,
+              "dispatchedAttempts": 0,
+              "total": null
+            },
+            "reasoning": {
+              "knownTokens": 0,
+              "coveredAttempts": 0,
+              "dispatchedAttempts": 0,
+              "total": null
+            },
+            "visible": {
+              "knownTokens": 0,
+              "coveredAttempts": 0,
+              "dispatchedAttempts": 0,
+              "total": null
+            },
+            "activeGenerationMs": null
+          },
+          {
+            "profile": "sun-default",
+            "httpAttempts": 0,
+            "retryHttpAttempts": 0,
+            "preDispatchFailures": 0,
+            "decisionsReceived": 0,
+            "accepted": 0,
+            "cancelled": 0,
+            "drainedAfterWindow": 0,
+            "queue": {
+              "samples": 0,
+              "p50": null,
+              "p95": null,
+              "p99": null
+            },
+            "modelWait": {
+              "samples": 0,
+              "p50": null,
+              "p95": null,
+              "p99": null
+            },
+            "permitWait": {
+              "samples": 0,
+              "p50": null,
+              "p95": null,
+              "p99": null
+            },
+            "http": {
+              "samples": 0,
+              "p50": null,
+              "p95": null,
+              "p99": null
+            },
+            "logical": {
+              "samples": 0,
+              "p50": null,
+              "p95": null,
+              "p99": null
+            },
+            "reaction": {
+              "samples": 0,
+              "p50": null,
+              "p95": null,
+              "p99": null
+            },
+            "input": {
+              "knownTokens": 0,
+              "coveredAttempts": 0,
+              "dispatchedAttempts": 0,
+              "total": null
+            },
+            "cached": {
+              "knownTokens": 0,
+              "coveredAttempts": 0,
+              "dispatchedAttempts": 0,
+              "total": null
+            },
+            "output": {
+              "knownTokens": 0,
+              "coveredAttempts": 0,
+              "dispatchedAttempts": 0,
+              "total": null
+            },
+            "reasoning": {
+              "knownTokens": 0,
+              "coveredAttempts": 0,
+              "dispatchedAttempts": 0,
+              "total": null
+            },
+            "visible": {
+              "knownTokens": 0,
+              "coveredAttempts": 0,
+              "dispatchedAttempts": 0,
+              "total": null
+            },
+            "activeGenerationMs": null
+          }
+        ],
+        "measurement": [
+          {
+            "profile": "profile-c1deb3268b977bb9",
+            "httpAttempts": 3,
+            "retryHttpAttempts": 0,
+            "preDispatchFailures": 0,
+            "decisionsReceived": 3,
+            "accepted": 3,
+            "cancelled": 0,
+            "drainedAfterWindow": 0,
+            "queue": {
+              "samples": 3,
+              "p50": 5.4444,
+              "p95": 11.838,
+              "p99": null
+            },
+            "modelWait": {
+              "samples": 3,
+              "p50": 0,
+              "p95": 0,
+              "p99": null
+            },
+            "permitWait": {
+              "samples": 3,
+              "p50": 0,
+              "p95": 0,
+              "p99": null
+            },
+            "http": {
+              "samples": 3,
+              "p50": 36.4648,
+              "p95": 36.5107,
+              "p99": null
+            },
+            "logical": {
+              "samples": 3,
+              "p50": 62.4213,
+              "p95": 74.4077,
+              "p99": null
+            },
+            "reaction": {
+              "samples": 3,
+              "p50": 87.2102,
+              "p95": 93.6355,
+              "p99": null
+            },
+            "input": {
+              "knownTokens": 300,
+              "coveredAttempts": 3,
+              "dispatchedAttempts": 3,
+              "total": 300
+            },
+            "cached": {
+              "knownTokens": 0,
+              "coveredAttempts": 0,
+              "dispatchedAttempts": 3,
+              "total": null
+            },
+            "output": {
+              "knownTokens": 60,
+              "coveredAttempts": 3,
+              "dispatchedAttempts": 3,
+              "total": 60
+            },
+            "reasoning": {
+              "knownTokens": 0,
+              "coveredAttempts": 3,
+              "dispatchedAttempts": 3,
+              "total": 0
+            },
+            "visible": {
+              "knownTokens": 60,
+              "coveredAttempts": 3,
+              "dispatchedAttempts": 3,
+              "total": 60
+            },
+            "activeGenerationMs": null
+          },
+          {
+            "profile": "ground-default",
+            "httpAttempts": 1,
+            "retryHttpAttempts": 0,
+            "preDispatchFailures": 0,
+            "decisionsReceived": 1,
+            "accepted": 1,
+            "cancelled": 0,
+            "drainedAfterWindow": 0,
+            "queue": {
+              "samples": 1,
+              "p50": 5.4444,
+              "p95": 5.4444,
+              "p99": null
+            },
+            "modelWait": {
+              "samples": 1,
+              "p50": 0,
+              "p95": 0,
+              "p99": null
+            },
+            "permitWait": {
+              "samples": 1,
+              "p50": 0,
+              "p95": 0,
+              "p99": null
+            },
+            "http": {
+              "samples": 1,
+              "p50": 36.5107,
+              "p95": 36.5107,
+              "p99": null
+            },
+            "logical": {
+              "samples": 1,
+              "p50": 74.4077,
+              "p95": 74.4077,
+              "p99": null
+            },
+            "reaction": {
+              "samples": 1,
+              "p50": 93.6355,
+              "p95": 93.6355,
+              "p99": null
+            },
+            "input": {
+              "knownTokens": 100,
+              "coveredAttempts": 1,
+              "dispatchedAttempts": 1,
+              "total": 100
+            },
+            "cached": {
+              "knownTokens": 0,
+              "coveredAttempts": 0,
+              "dispatchedAttempts": 1,
+              "total": null
+            },
+            "output": {
+              "knownTokens": 20,
+              "coveredAttempts": 1,
+              "dispatchedAttempts": 1,
+              "total": 20
+            },
+            "reasoning": {
+              "knownTokens": 0,
+              "coveredAttempts": 1,
+              "dispatchedAttempts": 1,
+              "total": 0
+            },
+            "visible": {
+              "knownTokens": 20,
+              "coveredAttempts": 1,
+              "dispatchedAttempts": 1,
+              "total": 20
+            },
+            "activeGenerationMs": null
+          },
+          {
+            "profile": "sun-default",
+            "httpAttempts": 2,
+            "retryHttpAttempts": 0,
+            "preDispatchFailures": 0,
+            "decisionsReceived": 2,
+            "accepted": 2,
+            "cancelled": 0,
+            "drainedAfterWindow": 0,
+            "queue": {
+              "samples": 2,
+              "p50": 4.2799,
+              "p95": 11.838,
+              "p99": null
+            },
+            "modelWait": {
+              "samples": 2,
+              "p50": 0,
+              "p95": 0,
+              "p99": null
+            },
+            "permitWait": {
+              "samples": 2,
+              "p50": 0,
+              "p95": 0,
+              "p99": null
+            },
+            "http": {
+              "samples": 2,
+              "p50": 26.3188,
+              "p95": 36.4648,
+              "p99": null
+            },
+            "logical": {
+              "samples": 2,
+              "p50": 27.2668,
+              "p95": 62.4213,
+              "p99": null
+            },
+            "reaction": {
+              "samples": 2,
+              "p50": 39.3658,
+              "p95": 87.2102,
+              "p99": null
+            },
+            "input": {
+              "knownTokens": 200,
+              "coveredAttempts": 2,
+              "dispatchedAttempts": 2,
+              "total": 200
+            },
+            "cached": {
+              "knownTokens": 0,
+              "coveredAttempts": 0,
+              "dispatchedAttempts": 2,
+              "total": null
+            },
+            "output": {
+              "knownTokens": 40,
+              "coveredAttempts": 2,
+              "dispatchedAttempts": 2,
+              "total": 40
+            },
+            "reasoning": {
+              "knownTokens": 0,
+              "coveredAttempts": 2,
+              "dispatchedAttempts": 2,
+              "total": 0
+            },
+            "visible": {
+              "knownTokens": 40,
+              "coveredAttempts": 2,
+              "dispatchedAttempts": 2,
+              "total": 40
+            },
+            "activeGenerationMs": null
+          }
+        ],
+        "drain": [
+          {
+            "profile": "profile-c1deb3268b977bb9",
+            "httpAttempts": 0,
+            "retryHttpAttempts": 0,
+            "preDispatchFailures": 0,
+            "decisionsReceived": 0,
+            "accepted": 0,
+            "cancelled": 0,
+            "drainedAfterWindow": 0,
+            "queue": {
+              "samples": 0,
+              "p50": null,
+              "p95": null,
+              "p99": null
+            },
+            "modelWait": {
+              "samples": 0,
+              "p50": null,
+              "p95": null,
+              "p99": null
+            },
+            "permitWait": {
+              "samples": 0,
+              "p50": null,
+              "p95": null,
+              "p99": null
+            },
+            "http": {
+              "samples": 0,
+              "p50": null,
+              "p95": null,
+              "p99": null
+            },
+            "logical": {
+              "samples": 0,
+              "p50": null,
+              "p95": null,
+              "p99": null
+            },
+            "reaction": {
+              "samples": 0,
+              "p50": null,
+              "p95": null,
+              "p99": null
+            },
+            "input": {
+              "knownTokens": 0,
+              "coveredAttempts": 0,
+              "dispatchedAttempts": 0,
+              "total": null
+            },
+            "cached": {
+              "knownTokens": 0,
+              "coveredAttempts": 0,
+              "dispatchedAttempts": 0,
+              "total": null
+            },
+            "output": {
+              "knownTokens": 0,
+              "coveredAttempts": 0,
+              "dispatchedAttempts": 0,
+              "total": null
+            },
+            "reasoning": {
+              "knownTokens": 0,
+              "coveredAttempts": 0,
+              "dispatchedAttempts": 0,
+              "total": null
+            },
+            "visible": {
+              "knownTokens": 0,
+              "coveredAttempts": 0,
+              "dispatchedAttempts": 0,
+              "total": null
+            },
+            "activeGenerationMs": null
+          },
+          {
+            "profile": "ground-default",
+            "httpAttempts": 0,
+            "retryHttpAttempts": 0,
+            "preDispatchFailures": 0,
+            "decisionsReceived": 0,
+            "accepted": 0,
+            "cancelled": 0,
+            "drainedAfterWindow": 0,
+            "queue": {
+              "samples": 0,
+              "p50": null,
+              "p95": null,
+              "p99": null
+            },
+            "modelWait": {
+              "samples": 0,
+              "p50": null,
+              "p95": null,
+              "p99": null
+            },
+            "permitWait": {
+              "samples": 0,
+              "p50": null,
+              "p95": null,
+              "p99": null
+            },
+            "http": {
+              "samples": 0,
+              "p50": null,
+              "p95": null,
+              "p99": null
+            },
+            "logical": {
+              "samples": 0,
+              "p50": null,
+              "p95": null,
+              "p99": null
+            },
+            "reaction": {
+              "samples": 0,
+              "p50": null,
+              "p95": null,
+              "p99": null
+            },
+            "input": {
+              "knownTokens": 0,
+              "coveredAttempts": 0,
+              "dispatchedAttempts": 0,
+              "total": null
+            },
+            "cached": {
+              "knownTokens": 0,
+              "coveredAttempts": 0,
+              "dispatchedAttempts": 0,
+              "total": null
+            },
+            "output": {
+              "knownTokens": 0,
+              "coveredAttempts": 0,
+              "dispatchedAttempts": 0,
+              "total": null
+            },
+            "reasoning": {
+              "knownTokens": 0,
+              "coveredAttempts": 0,
+              "dispatchedAttempts": 0,
+              "total": null
+            },
+            "visible": {
+              "knownTokens": 0,
+              "coveredAttempts": 0,
+              "dispatchedAttempts": 0,
+              "total": null
+            },
+            "activeGenerationMs": null
+          },
+          {
+            "profile": "sun-default",
+            "httpAttempts": 0,
+            "retryHttpAttempts": 0,
+            "preDispatchFailures": 0,
+            "decisionsReceived": 0,
+            "accepted": 0,
+            "cancelled": 0,
+            "drainedAfterWindow": 0,
+            "queue": {
+              "samples": 0,
+              "p50": null,
+              "p95": null,
+              "p99": null
+            },
+            "modelWait": {
+              "samples": 0,
+              "p50": null,
+              "p95": null,
+              "p99": null
+            },
+            "permitWait": {
+              "samples": 0,
+              "p50": null,
+              "p95": null,
+              "p99": null
+            },
+            "http": {
+              "samples": 0,
+              "p50": null,
+              "p95": null,
+              "p99": null
+            },
+            "logical": {
+              "samples": 0,
+              "p50": null,
+              "p95": null,
+              "p99": null
+            },
+            "reaction": {
+              "samples": 0,
+              "p50": null,
+              "p95": null,
+              "p99": null
+            },
+            "input": {
+              "knownTokens": 0,
+              "coveredAttempts": 0,
+              "dispatchedAttempts": 0,
+              "total": null
+            },
+            "cached": {
+              "knownTokens": 0,
+              "coveredAttempts": 0,
+              "dispatchedAttempts": 0,
+              "total": null
+            },
+            "output": {
+              "knownTokens": 0,
+              "coveredAttempts": 0,
+              "dispatchedAttempts": 0,
+              "total": null
+            },
+            "reasoning": {
+              "knownTokens": 0,
+              "coveredAttempts": 0,
+              "dispatchedAttempts": 0,
+              "total": null
+            },
+            "visible": {
+              "knownTokens": 0,
+              "coveredAttempts": 0,
+              "dispatchedAttempts": 0,
+              "total": null
+            },
+            "activeGenerationMs": null
+          }
+        ]
+      }
+    },
+    {
+      "cycle": 2,
+      "wallSeconds": 5.01368,
+      "simulatedSeconds": 4.950000073760748,
+      "weightedPeak": 2,
+      "managedHeapBytes": {
+        "observed": 3,
+        "missing": 0,
+        "first": 7935176,
+        "last": 9107504,
+        "maximum": 9107504
+      },
+      "processPrivateBytes": {
+        "observed": 3,
+        "missing": 0,
+        "first": 119320576,
+        "last": 119398400,
+        "maximum": 119398400
+      },
+      "gen2Collections": {
+        "observed": 3,
+        "missing": 0,
+        "first": 0,
+        "last": 0,
+        "maximum": 0
+      },
+      "socialPlanCacheEntries": {
+        "observed": 3,
+        "missing": 0,
+        "first": 0,
+        "last": 0,
+        "maximum": 0
+      },
+      "queued": 3,
+      "taken": 3,
+      "steps": 99,
+      "observedDeliveredLowerBound": 0,
+      "observedPairDeliveredLowerBound": 0,
+      "observedGroupDeliveredLowerBound": 0,
+      "checkpointMs": 11.9655,
+      "maxTickMs": 6.7203,
+      "byCompletionPhase": {
+        "warmup": [
+          {
+            "profile": "profile-c1deb3268b977bb9",
+            "httpAttempts": 0,
+            "retryHttpAttempts": 0,
+            "preDispatchFailures": 0,
+            "decisionsReceived": 0,
+            "accepted": 0,
+            "cancelled": 0,
+            "drainedAfterWindow": 0,
+            "queue": {
+              "samples": 0,
+              "p50": null,
+              "p95": null,
+              "p99": null
+            },
+            "modelWait": {
+              "samples": 0,
+              "p50": null,
+              "p95": null,
+              "p99": null
+            },
+            "permitWait": {
+              "samples": 0,
+              "p50": null,
+              "p95": null,
+              "p99": null
+            },
+            "http": {
+              "samples": 0,
+              "p50": null,
+              "p95": null,
+              "p99": null
+            },
+            "logical": {
+              "samples": 0,
+              "p50": null,
+              "p95": null,
+              "p99": null
+            },
+            "reaction": {
+              "samples": 0,
+              "p50": null,
+              "p95": null,
+              "p99": null
+            },
+            "input": {
+              "knownTokens": 0,
+              "coveredAttempts": 0,
+              "dispatchedAttempts": 0,
+              "total": null
+            },
+            "cached": {
+              "knownTokens": 0,
+              "coveredAttempts": 0,
+              "dispatchedAttempts": 0,
+              "total": null
+            },
+            "output": {
+              "knownTokens": 0,
+              "coveredAttempts": 0,
+              "dispatchedAttempts": 0,
+              "total": null
+            },
+            "reasoning": {
+              "knownTokens": 0,
+              "coveredAttempts": 0,
+              "dispatchedAttempts": 0,
+              "total": null
+            },
+            "visible": {
+              "knownTokens": 0,
+              "coveredAttempts": 0,
+              "dispatchedAttempts": 0,
+              "total": null
+            },
+            "activeGenerationMs": null
+          },
+          {
+            "profile": "ground-default",
+            "httpAttempts": 0,
+            "retryHttpAttempts": 0,
+            "preDispatchFailures": 0,
+            "decisionsReceived": 0,
+            "accepted": 0,
+            "cancelled": 0,
+            "drainedAfterWindow": 0,
+            "queue": {
+              "samples": 0,
+              "p50": null,
+              "p95": null,
+              "p99": null
+            },
+            "modelWait": {
+              "samples": 0,
+              "p50": null,
+              "p95": null,
+              "p99": null
+            },
+            "permitWait": {
+              "samples": 0,
+              "p50": null,
+              "p95": null,
+              "p99": null
+            },
+            "http": {
+              "samples": 0,
+              "p50": null,
+              "p95": null,
+              "p99": null
+            },
+            "logical": {
+              "samples": 0,
+              "p50": null,
+              "p95": null,
+              "p99": null
+            },
+            "reaction": {
+              "samples": 0,
+              "p50": null,
+              "p95": null,
+              "p99": null
+            },
+            "input": {
+              "knownTokens": 0,
+              "coveredAttempts": 0,
+              "dispatchedAttempts": 0,
+              "total": null
+            },
+            "cached": {
+              "knownTokens": 0,
+              "coveredAttempts": 0,
+              "dispatchedAttempts": 0,
+              "total": null
+            },
+            "output": {
+              "knownTokens": 0,
+              "coveredAttempts": 0,
+              "dispatchedAttempts": 0,
+              "total": null
+            },
+            "reasoning": {
+              "knownTokens": 0,
+              "coveredAttempts": 0,
+              "dispatchedAttempts": 0,
+              "total": null
+            },
+            "visible": {
+              "knownTokens": 0,
+              "coveredAttempts": 0,
+              "dispatchedAttempts": 0,
+              "total": null
+            },
+            "activeGenerationMs": null
+          },
+          {
+            "profile": "sun-default",
+            "httpAttempts": 0,
+            "retryHttpAttempts": 0,
+            "preDispatchFailures": 0,
+            "decisionsReceived": 0,
+            "accepted": 0,
+            "cancelled": 0,
+            "drainedAfterWindow": 0,
+            "queue": {
+              "samples": 0,
+              "p50": null,
+              "p95": null,
+              "p99": null
+            },
+            "modelWait": {
+              "samples": 0,
+              "p50": null,
+              "p95": null,
+              "p99": null
+            },
+            "permitWait": {
+              "samples": 0,
+              "p50": null,
+              "p95": null,
+              "p99": null
+            },
+            "http": {
+              "samples": 0,
+              "p50": null,
+              "p95": null,
+              "p99": null
+            },
+            "logical": {
+              "samples": 0,
+              "p50": null,
+              "p95": null,
+              "p99": null
+            },
+            "reaction": {
+              "samples": 0,
+              "p50": null,
+              "p95": null,
+              "p99": null
+            },
+            "input": {
+              "knownTokens": 0,
+              "coveredAttempts": 0,
+              "dispatchedAttempts": 0,
+              "total": null
+            },
+            "cached": {
+              "knownTokens": 0,
+              "coveredAttempts": 0,
+              "dispatchedAttempts": 0,
+              "total": null
+            },
+            "output": {
+              "knownTokens": 0,
+              "coveredAttempts": 0,
+              "dispatchedAttempts": 0,
+              "total": null
+            },
+            "reasoning": {
+              "knownTokens": 0,
+              "coveredAttempts": 0,
+              "dispatchedAttempts": 0,
+              "total": null
+            },
+            "visible": {
+              "knownTokens": 0,
+              "coveredAttempts": 0,
+              "dispatchedAttempts": 0,
+              "total": null
+            },
+            "activeGenerationMs": null
+          }
+        ],
+        "measurement": [
+          {
+            "profile": "profile-c1deb3268b977bb9",
+            "httpAttempts": 3,
+            "retryHttpAttempts": 0,
+            "preDispatchFailures": 0,
+            "decisionsReceived": 3,
+            "accepted": 3,
+            "cancelled": 0,
+            "drainedAfterWindow": 0,
+            "queue": {
+              "samples": 3,
+              "p50": 11.392,
+              "p95": 11.5122,
+              "p99": null
+            },
+            "modelWait": {
+              "samples": 3,
+              "p50": 0,
+              "p95": 0,
+              "p99": null
+            },
+            "permitWait": {
+              "samples": 3,
+              "p50": 0,
+              "p95": 0,
+              "p99": null
+            },
+            "http": {
+              "samples": 3,
+              "p50": 26.1962,
+              "p95": 27.1508,
+              "p99": null
+            },
+            "logical": {
+              "samples": 3,
+              "p50": 26.8444,
+              "p95": 27.7242,
+              "p99": null
+            },
+            "reaction": {
+              "samples": 3,
+              "p50": 58.2615,
+              "p95": 58.4176,
+              "p99": null
+            },
+            "input": {
+              "knownTokens": 300,
+              "coveredAttempts": 3,
+              "dispatchedAttempts": 3,
+              "total": 300
+            },
+            "cached": {
+              "knownTokens": 0,
+              "coveredAttempts": 0,
+              "dispatchedAttempts": 3,
+              "total": null
+            },
+            "output": {
+              "knownTokens": 60,
+              "coveredAttempts": 3,
+              "dispatchedAttempts": 3,
+              "total": 60
+            },
+            "reasoning": {
+              "knownTokens": 0,
+              "coveredAttempts": 3,
+              "dispatchedAttempts": 3,
+              "total": 0
+            },
+            "visible": {
+              "knownTokens": 60,
+              "coveredAttempts": 3,
+              "dispatchedAttempts": 3,
+              "total": 60
+            },
+            "activeGenerationMs": null
+          },
+          {
+            "profile": "ground-default",
+            "httpAttempts": 1,
+            "retryHttpAttempts": 0,
+            "preDispatchFailures": 0,
+            "decisionsReceived": 1,
+            "accepted": 1,
+            "cancelled": 0,
+            "drainedAfterWindow": 0,
+            "queue": {
+              "samples": 1,
+              "p50": 11.5122,
+              "p95": 11.5122,
+              "p99": null
+            },
+            "modelWait": {
+              "samples": 1,
+              "p50": 0,
+              "p95": 0,
+              "p99": null
+            },
+            "permitWait": {
+              "samples": 1,
+              "p50": 0,
+              "p95": 0,
+              "p99": null
+            },
+            "http": {
+              "samples": 1,
+              "p50": 26.1799,
+              "p95": 26.1799,
+              "p99": null
+            },
+            "logical": {
+              "samples": 1,
+              "p50": 26.8444,
+              "p95": 26.8444,
+              "p99": null
+            },
+            "reaction": {
+              "samples": 1,
+              "p50": 58.4176,
+              "p95": 58.4176,
+              "p99": null
+            },
+            "input": {
+              "knownTokens": 100,
+              "coveredAttempts": 1,
+              "dispatchedAttempts": 1,
+              "total": 100
+            },
+            "cached": {
+              "knownTokens": 0,
+              "coveredAttempts": 0,
+              "dispatchedAttempts": 1,
+              "total": null
+            },
+            "output": {
+              "knownTokens": 20,
+              "coveredAttempts": 1,
+              "dispatchedAttempts": 1,
+              "total": 20
+            },
+            "reasoning": {
+              "knownTokens": 0,
+              "coveredAttempts": 1,
+              "dispatchedAttempts": 1,
+              "total": 0
+            },
+            "visible": {
+              "knownTokens": 20,
+              "coveredAttempts": 1,
+              "dispatchedAttempts": 1,
+              "total": 20
+            },
+            "activeGenerationMs": null
+          },
+          {
+            "profile": "sun-default",
+            "httpAttempts": 2,
+            "retryHttpAttempts": 0,
+            "preDispatchFailures": 0,
+            "decisionsReceived": 2,
+            "accepted": 2,
+            "cancelled": 0,
+            "drainedAfterWindow": 0,
+            "queue": {
+              "samples": 2,
+              "p50": 6.2008,
+              "p95": 11.392,
+              "p99": null
+            },
+            "modelWait": {
+              "samples": 2,
+              "p50": 0,
+              "p95": 0,
+              "p99": null
+            },
+            "permitWait": {
+              "samples": 2,
+              "p50": 0,
+              "p95": 0,
+              "p99": null
+            },
+            "http": {
+              "samples": 2,
+              "p50": 26.1962,
+              "p95": 27.1508,
+              "p99": null
+            },
+            "logical": {
+              "samples": 2,
+              "p50": 26.7936,
+              "p95": 27.7242,
+              "p99": null
+            },
+            "reaction": {
+              "samples": 2,
+              "p50": 37.7148,
+              "p95": 58.2615,
+              "p99": null
+            },
+            "input": {
+              "knownTokens": 200,
+              "coveredAttempts": 2,
+              "dispatchedAttempts": 2,
+              "total": 200
+            },
+            "cached": {
+              "knownTokens": 0,
+              "coveredAttempts": 0,
+              "dispatchedAttempts": 2,
+              "total": null
+            },
+            "output": {
+              "knownTokens": 40,
+              "coveredAttempts": 2,
+              "dispatchedAttempts": 2,
+              "total": 40
+            },
+            "reasoning": {
+              "knownTokens": 0,
+              "coveredAttempts": 2,
+              "dispatchedAttempts": 2,
+              "total": 0
+            },
+            "visible": {
+              "knownTokens": 40,
+              "coveredAttempts": 2,
+              "dispatchedAttempts": 2,
+              "total": 40
+            },
+            "activeGenerationMs": null
+          }
+        ],
+        "drain": [
+          {
+            "profile": "profile-c1deb3268b977bb9",
+            "httpAttempts": 0,
+            "retryHttpAttempts": 0,
+            "preDispatchFailures": 0,
+            "decisionsReceived": 0,
+            "accepted": 0,
+            "cancelled": 0,
+            "drainedAfterWindow": 0,
+            "queue": {
+              "samples": 0,
+              "p50": null,
+              "p95": null,
+              "p99": null
+            },
+            "modelWait": {
+              "samples": 0,
+              "p50": null,
+              "p95": null,
+              "p99": null
+            },
+            "permitWait": {
+              "samples": 0,
+              "p50": null,
+              "p95": null,
+              "p99": null
+            },
+            "http": {
+              "samples": 0,
+              "p50": null,
+              "p95": null,
+              "p99": null
+            },
+            "logical": {
+              "samples": 0,
+              "p50": null,
+              "p95": null,
+              "p99": null
+            },
+            "reaction": {
+              "samples": 0,
+              "p50": null,
+              "p95": null,
+              "p99": null
+            },
+            "input": {
+              "knownTokens": 0,
+              "coveredAttempts": 0,
+              "dispatchedAttempts": 0,
+              "total": null
+            },
+            "cached": {
+              "knownTokens": 0,
+              "coveredAttempts": 0,
+              "dispatchedAttempts": 0,
+              "total": null
+            },
+            "output": {
+              "knownTokens": 0,
+              "coveredAttempts": 0,
+              "dispatchedAttempts": 0,
+              "total": null
+            },
+            "reasoning": {
+              "knownTokens": 0,
+              "coveredAttempts": 0,
+              "dispatchedAttempts": 0,
+              "total": null
+            },
+            "visible": {
+              "knownTokens": 0,
+              "coveredAttempts": 0,
+              "dispatchedAttempts": 0,
+              "total": null
+            },
+            "activeGenerationMs": null
+          },
+          {
+            "profile": "ground-default",
+            "httpAttempts": 0,
+            "retryHttpAttempts": 0,
+            "preDispatchFailures": 0,
+            "decisionsReceived": 0,
+            "accepted": 0,
+            "cancelled": 0,
+            "drainedAfterWindow": 0,
+            "queue": {
+              "samples": 0,
+              "p50": null,
+              "p95": null,
+              "p99": null
+            },
+            "modelWait": {
+              "samples": 0,
+              "p50": null,
+              "p95": null,
+              "p99": null
+            },
+            "permitWait": {
+              "samples": 0,
+              "p50": null,
+              "p95": null,
+              "p99": null
+            },
+            "http": {
+              "samples": 0,
+              "p50": null,
+              "p95": null,
+              "p99": null
+            },
+            "logical": {
+              "samples": 0,
+              "p50": null,
+              "p95": null,
+              "p99": null
+            },
+            "reaction": {
+              "samples": 0,
+              "p50": null,
+              "p95": null,
+              "p99": null
+            },
+            "input": {
+              "knownTokens": 0,
+              "coveredAttempts": 0,
+              "dispatchedAttempts": 0,
+              "total": null
+            },
+            "cached": {
+              "knownTokens": 0,
+              "coveredAttempts": 0,
+              "dispatchedAttempts": 0,
+              "total": null
+            },
+            "output": {
+              "knownTokens": 0,
+              "coveredAttempts": 0,
+              "dispatchedAttempts": 0,
+              "total": null
+            },
+            "reasoning": {
+              "knownTokens": 0,
+              "coveredAttempts": 0,
+              "dispatchedAttempts": 0,
+              "total": null
+            },
+            "visible": {
+              "knownTokens": 0,
+              "coveredAttempts": 0,
+              "dispatchedAttempts": 0,
+              "total": null
+            },
+            "activeGenerationMs": null
+          },
+          {
+            "profile": "sun-default",
+            "httpAttempts": 0,
+            "retryHttpAttempts": 0,
+            "preDispatchFailures": 0,
+            "decisionsReceived": 0,
+            "accepted": 0,
+            "cancelled": 0,
+            "drainedAfterWindow": 0,
+            "queue": {
+              "samples": 0,
+              "p50": null,
+              "p95": null,
+              "p99": null
+            },
+            "modelWait": {
+              "samples": 0,
+              "p50": null,
+              "p95": null,
+              "p99": null
+            },
+            "permitWait": {
+              "samples": 0,
+              "p50": null,
+              "p95": null,
+              "p99": null
+            },
+            "http": {
+              "samples": 0,
+              "p50": null,
+              "p95": null,
+              "p99": null
+            },
+            "logical": {
+              "samples": 0,
+              "p50": null,
+              "p95": null,
+              "p99": null
+            },
+            "reaction": {
+              "samples": 0,
+              "p50": null,
+              "p95": null,
+              "p99": null
+            },
+            "input": {
+              "knownTokens": 0,
+              "coveredAttempts": 0,
+              "dispatchedAttempts": 0,
+              "total": null
+            },
+            "cached": {
+              "knownTokens": 0,
+              "coveredAttempts": 0,
+              "dispatchedAttempts": 0,
+              "total": null
+            },
+            "output": {
+              "knownTokens": 0,
+              "coveredAttempts": 0,
+              "dispatchedAttempts": 0,
+              "total": null
+            },
+            "reasoning": {
+              "knownTokens": 0,
+              "coveredAttempts": 0,
+              "dispatchedAttempts": 0,
+              "total": null
+            },
+            "visible": {
+              "knownTokens": 0,
+              "coveredAttempts": 0,
+              "dispatchedAttempts": 0,
+              "total": null
+            },
+            "activeGenerationMs": null
+          }
+        ]
+      }
+    }
+  ],
+  "backgroundLoad": "shared",
+  "setupFingerprint": "316c381fb00c1d578cec6bbcde6a4ff6ebed97ef82b8b130ce52b1350d350231",
+  "inputFingerprint": "e2eb8034802ea71d461c9b9531a5178eba9b4712a1232d7423c9a4c5b0682fee",
+  "observedRenderer": null,
+  "backendRequest": "loopback",
+  "directSpecSha256": null,
+  "observedDeviceWideGpuMemoryMiB": {
+    "observed": 0,
+    "missing": 0,
+    "first": null,
+    "last": null,
+    "maximum": null
+  },
+  "deviceMemoryAttribution": null,
+  "activeGenerationMs": null,
+  "recommendedPcPreset": null,
+  "leakFree": null,
+  "evidenceClass": "synthetic-transport",
+  "rawSha256": "55d70eab32ad22821e0a97307fe8c14e239151bb2d2933620da3b9ef0e929930"
+}

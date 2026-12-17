@@ -71,7 +71,7 @@ def summarize_arm(rows):
     complete_input,complete_output = token['InputTokens']['complete_total'],token['OutputTokens']['complete_total']
     total = complete_input+complete_output if complete and complete_input is not None and complete_output is not None else None
     accepted = [r for r in results if r.get('applied') is True]
-    accepted_speech = [r for r in accepted if r.get('Decision',{}).get('Action')=='speak']
+    accepted_speech = [r for r in accepted if (r.get('Decision') or {}).get('Action')=='speak']
     known_delivery = [r for r in accepted_speech if r['RequestId'] in deliveries]
     delivered = [r for r in known_delivery if deliveries[r['RequestId']].get('deliveredToOther') is True]
     # A missing delivery row is censored, not a failed meal/speech. Explicit
@@ -90,18 +90,18 @@ def summarize_arm(rows):
     # Exact lexical comparisons only; a valid direct answer can repeat an own report.
     review = []
     for r in results:
-        c = contexts.get(r['RequestId'],{}); context=c.get('context',{}); text=r.get('Decision',{}).get('Message') or ''
+        c = contexts.get(r['RequestId'],{}); context=c.get('context',{}); text=(r.get('Decision') or {}).get('Message') or ''
         heard=c.get('knownDelivered',[]); norm=normalize(text)
         same = [l.get('Id') for l in heard if len(norm)>=20 and normalize(l.get('Text'))==norm]
         d=deliveries.get(r['RequestId'],{}); question=context.get('TurnState') or {}; packet=context.get('SpeechPacket') or {}
         review.append({'run':r['run'],'turn':r['turn'],'request_id':r['RequestId'],'actor_id':r['CreatureId'],
                        'actor_name':context.get('Name'),'participants':context.get('GroupMembers'),'model_profile':context.get('ModelProfile'),
-                       'message_id':r.get('messageId'),'recipient_id':r.get('Decision',{}).get('RecipientId'),
+                       'message_id':r.get('messageId'),'recipient_id':(r.get('Decision') or {}).get('RecipientId'),
                        'applied':r.get('applied'),'delivered_to_other':d.get('deliveredToOther'),
                        'delivery':(d.get('line') or {}).get('Delivery'),'audience':(d.get('line') or {}).get('HeardBy'),
                        'error':r.get('Error'),'reply':text,'question_id':question.get('QuestionId'),
                        'questioner_id':question.get('QuestionerId'),'question':question.get('QuestionText'),
-                       'response_attempted':question.get('ResponseAttempted'),'retrieval_need':question.get('RetrievalNeed'),'facts':question.get('Facts'),
+                       'response_attempted':question.get('ResponseAttempted'),'retrieval_need':question.get('RetrievalNeed'),'grounded_binding':c.get('groundedBinding'),'facts':question.get('Facts'),
                        'packet_open_question':packet.get('OpenQuestion'),'packet_latest_other':packet.get('LatestOther'),'packet_last_own':packet.get('LastOwn'),
                        'heard_message_ids':[l.get('Id') for l in heard],'heard_ledger':heard,
                        'actor_journal':c.get('actorJournal'),'offered_evidence':context.get('Evidence'),'reflection':c.get('MeditationSummary'),
@@ -178,7 +178,7 @@ def report(rows):
     config=next((r for r in rows if r['kind']=='configuration'),{})
     schema2=config.get('schema')==2
     labels=(config.get('controlArm'),config.get('candidateArm')) if schema2 else ('canonical','typed')
-    valid_labels=labels in (('canonical','typed'),('canonical','task-card'),('typed','task-card'))
+    valid_labels=labels in (('canonical','typed'),('canonical','task-card'),('typed','task-card'),('canonical','grounded'),('typed','grounded'),('task-card','grounded'))
     if not valid_labels:
         # Keep individual arm evidence visible; never guess a comparison.
         labels=('canonical','typed')
@@ -213,7 +213,7 @@ def report(rows):
                 starts.append(start)
                 if not start or start.get('sameBindings') is not True or start.get('arm')!=label or start.get('snapshotHash')!=f.get('snapshotHash') or start.get('requestedSeed')!=f.get('requestedSeed'):
                     reasons.append(label+': unmatched snapshot, requested seed or binding')
-                if labels[1]=='task-card' and (not a or a['initial_packet_present'] is not True or a['contexts_missing_packet']):
+                if labels[1] in ('task-card','grounded') and (not a or a['initial_packet_present'] is not True or a['contexts_missing_packet']):
                     reasons.append(label+': missing speech packet (would use fallback)')
             if any(not start.get('bindings') for start in starts) or starts[0].get('bindings')!=starts[1].get('bindings'):
                 reasons.append('missing or unequal observed initial runtime bindings')

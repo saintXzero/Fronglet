@@ -21,7 +21,7 @@ for size in ("960x640", "1440x900"):
         required = {"meadow-normal.png"}
         if arm == "candidate":
             required |= {"pan-zoom.png", "stone-lift.png", "stone-landed.png", "actor-behind-tree.png", "tree-removed.png",
-                         "night.png", "unsupported-room-fallback.png", "hub-cleanup.png"} | {f"direction-{i}.png" for i in range(8)}
+                         "night.png", "hub-cleanup.png"} | {f"direction-{i}.png" for i in range(8)}
         assert required <= images.keys()
         for name, cap in images.items():
             path = folder / name
@@ -35,7 +35,11 @@ for size in ("960x640", "1440x900"):
         meadow = images["meadow-normal.png"]
         assert meadow["preview"] == (arm == "candidate")
         if arm == "candidate":
-            assert not images["unsupported-room-fallback.png"]["preview"] and not images["hub-cleanup.png"]["preview"]
+            room_paths = {"supported-room.png", "unsupported-room-fallback.png"} & images.keys()
+            assert len(room_paths) == 1
+            room = next(iter(room_paths))
+            assert images[room]["preview"] == (room == "supported-room.png")
+            assert not images["hub-cleanup.png"]["preview"]
         match = tuple(meadow[k] for k in ("width", "height", "zoom", "cameraX", "cameraY", "worldTime"))
         if baseline is None:
             baseline = match

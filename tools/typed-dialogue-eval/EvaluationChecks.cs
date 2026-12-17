@@ -12,7 +12,24 @@ internal static class EvaluationChecks
         int passed=0;void Check(bool ok,string name){if(!ok)throw new InvalidOperationException("FAIL: "+name);passed++;Console.WriteLine("PASS: "+name);}
         await TypedSpeechRoutingChecks.RunAsync(Check);
         await TaskCardSpeechChecks.RunAsync(Check);
+        await TypedSpeechRoutingChecks.RunGroundedAsync(Check);
         var setup=Setup();
+        foreach(var spec in DialogueFixtures.GroundedCases.Except(DialogueFixtures.TaskCardCases))
+        for(int rep=0;rep<2;rep++)
+        {
+            var w=DialogueFixtures.Build(setup,spec,4317,rep,true);var snap=WorldSnapshots.Capture(w);
+            var first=DialogueFixtures.RestoreReady(snap);var second=DialogueFixtures.RestoreReady(snap);
+            DecisionContext Capture(SimulationWorld x)=>x.Capture(x.Creatures.Single(f=>f.Id==x.Conversations.Single().NextSpeakerId));
+            var a=Capture(first);var b=Capture(second);var g=GroundedTurn.From(a);
+            Check(TypedDialogueEval.ContextHash(a)==TypedDialogueEval.ContextHash(b)&&g==GroundedTurn.From(b),spec.Name+": exact matched input and deterministic evidence after restore");
+            bool correct=spec.Name switch {
+                "polite-self-food"=>g.Subject==a.CreatureId&&g.Quote=="I prefer mushrooms.",
+                "intervening-hobby"=>g.Subject==a.CreatureId&&g.Quote=="I prefer apples.",
+                "swapped-food"=>g.Subject==a.CreatureId&&g.Quote=="I enjoy apples.",
+                "third-person-food"=>g.Subject==null&&g.Quote==null&&g.Move=="answer",
+                _=>false};
+            Check(correct,spec.Name+": expected rubric marker for real captured preference and role (not a model score)");
+        }
         for(int i=0;i<DialogueFixtures.Cases.Length;i++)
         {
             var spec=DialogueFixtures.Cases[i];var order=TypedDialogueEval.Order(i,0);var reverse=TypedDialogueEval.Order(i,1);

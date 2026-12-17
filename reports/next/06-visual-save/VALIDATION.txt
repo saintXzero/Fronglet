@@ -1,0 +1,44 @@
+Source: supplied offline v0.03.7 baseline 51623817c9994d2ea04f2469ff6fb6e2a892e7b6
+Test environment: installed SDK 11.0.101, runtime 11.0.1, Linux x64; existing System SQLite compatibility alias. No remote sources, real owner data, weights, Godot or GPU.
+Executable command (runtime directory variable): python3 tools/visual-save-proof/run-offline.py --dotnet-root "$RUNTIME/sdk" --sqlite-dir "$RUNTIME/dbshim"
+Exit: 0. Method: direct local Roslyn/reference-pack compilation, not a claim of MSBuild/Windows acceptance. Disposable known public profiles loaded for SQLite schema only (zero POSTs).
+Output:
+src/Simulation/FoodAccountingDiagnostics.cs(23,95): info CS9236: Compiling requires binding the lambda expression at least 100 times. Consider declaring the lambda expression with explicit parameter types, or if the containing method call is generic, consider using explicit type arguments.
+src/Simulation/FoodAccountingDiagnostics.cs(26,106): info CS9236: Compiling requires binding the lambda expression at least 100 times. Consider declaring the lambda expression with explicit parameter types, or if the containing method call is generic, consider using explicit type arguments.
+src/Inference/CapacityLab.cs(216,282): info CS9236: Compiling requires binding the lambda expression at least 100 times. Consider declaring the lambda expression with explicit parameter types, or if the containing method call is generic, consider using explicit type arguments.
+PASS build Fronglet.Core
+PASS build Fronglet.Props
+PASS build Fronglet.PropWorld
+PASS build VisualSaveProof
+PASS compile_sdk=11.0.101 runtime_target=11.0.1 sqlite_compatibility_dir=True; no model/GPU
+lifecycle_path=explicit-codec-plus-real-library
+PASS default off, no asset reads or materialization
+PASS legacy v2 recapture freezes deterministically without changing any v3 gameplay/RNG fields
+PASS enumeration order does not reroll recipes or fingerprint
+PASS only allowlisted existing room cosmetic accepts
+PASS SQLite normal load retains frozen manifest and selected accent
+PASS move: exact destination and exact frozen kit
+PASS removed prop is pruned from the saved identity set
+PASS authoritative placement/removal changes checkpoint fingerprint
+PASS normal gameplay expansion added a real chunk
+PASS expansion preserves existing kits and freezes new prop identities
+PASS exactly three real previous SQLite saves retained
+PASS change cosmetic between saves
+PASS rollback restores earlier recipe, position set, removed prop and accent
+PASS unsaved roll-forward restores latest actual gameplay, accent and removals
+PASS existing manifested worlds remain stable with creation disabled
+PASS reject unknown envelope version
+PASS reject oversized plain declaration before decompression
+PASS reject mismatched actual decompressed size
+PASS reject damaged packed digest
+PASS reject malformed manifest structure
+PASS reject incompatible inner schema
+PASS reject incompatible catalogue revision, never silently regenerate
+PASS reject incomplete identity set
+PASS reject corrupted recipe even when compressed digest is recomputed
+PASS missing semantic codec cannot discard an existing manifest
+PASS reject foreign world
+PASS reject stale checkpoint paired with moved gameplay
+PASS unsupported cosmetic cannot alter geometry/resource state
+PASS same site identity follows posts/frame/planks/completed room
+PASS count=29 packed_bytes=163849 plain_bytes=729717 model_calls=0

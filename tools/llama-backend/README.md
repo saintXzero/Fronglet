@@ -1,0 +1,46 @@
+# Direct llama.cpp candidate: explicit local setup
+
+Bionic remains the default. This is a separate, local, opt-in adapter; copying a world/save or opening the hub must never start an executable named by that save. Select the backend and its **trusted local** setup independently. No downloads, model substitutions, startup-generation warmups, network model catalog, service installation, remote hosts, or automatic Bionic shutdown.
+
+## Install / verify locally
+
+Use an already installed genuine single-model llama-server from an owner-selected official [llama.cpp release](https://github.com/ggml-org/llama.cpp/releases); verify its distribution against the publisher's checksum/signature when available, keep all matching runtime libraries in place, record the release/build and pin the **extracted executable** digest. Hashing a file identifies its bytes; by itself that does not authenticate its publisher. The adapter does not download the binary or weights. Select a single local GGUF per exact logical API model. Split sets, routers, proxy/load-balancers, remote HTTP, multimodal adapters and arbitrary CLI flags are not supported. An unsupported build is a visible failure, never permission to substitute a model. Each model's own license must permit the intended use.
+
+Copy setup.example.json to a **private** file outside the repository. Use absolute native paths. Each entry must pin both the world's Ground/Sun RegistryId and its exact selected ApiModelId; a different saved model fails before loading the pinned GGUF. The saved profiles remain authoritative; the saved profiles supply model aliases, per-slot context, native parallel count, client limits, prompts, sampling, response mode, Thinking and output allowances. Pins must be exactly 64 hex digits. Obtain verified SHA-256 values yourself, e.g.:
+
+~~~powershell
+(Get-FileHash -Algorithm SHA256 'C:\my-verified-build\llama-server.exe').Hash
+(Get-FileHash -Algorithm SHA256 'C:\my-models\exact-model.gguf').Hash
+~~~
+
+For the **template bytes**, either hash the exact UTF-8 Jinja template known for that GGUF (do not add a BOM/newline), or inspect a *trusted instance you personally started with that build and model* before pinning. Never treat an unidentified service at a port as a source of trust:
+
+~~~powershell
+$p = Invoke-RestMethod 'http://127.0.0.1:13081/props'
+if (-not $p.chat_template) { throw 'No reported native template' }
+$utf8 = [System.Text.UTF8Encoding]::new($false)
+$sha = [System.Security.Cryptography.SHA256]::Create()
+try { ([BitConverter]::ToString($sha.ComputeHash($utf8.GetBytes([string]$p.chat_template)))).Replace('-','') } finally { $sha.Dispose() }
+~~~
+
+Owned mode requires an unused chosen loopback port per distinct weight and an installed executable of the expected platform name. When two profiles use identical GGUF bytes, use the same path, hash, port, model alias and same process/timeout settings. Distinct creature conversations still send independent message histories; each profile retains its own prompts, sampling and Thinking. Reject conflicting dimensions; never silently adjust saved concurrency. The candidate requires client concurrency at or below verified native parallel slots. Native context is specified per slot; the launch sets total context = per-slot context × slots, then refuses readiness if reported native values disagree. Memory and practical performance still need real acceptance.
+
+Borrowed mode is deliberately narrower: an explicitly trusted, already running single-model loopback server without a custom credential, same machine **and accessible absolute model path**, saved alias, exact reported slots/context and template. Use Mode=borrowed; ServerPath/ServerSha256 are unused. The caller hashes the local GGUF and cross-checks the service path. This is not cryptographic proof of an existing daemon's mapped bytes: if its provenance or time of loading is uncertain, use an unused port and an owned launch. Never adopt an existing process by calling it owned. Borrowed services are never shut down or reconfigured; any remaining remote work is unknown following HTTP cancellation. After uncertainty, explicitly drain/inspect on the server before starting another borrowed session.
+
+## Checks / native follow-up
+
+~~~powershell
+dotnet run -c Release --project tools/llama-backend/BackendChecks.csproj -- self-test
+dotnet run -c Release --project tools/llama-backend/BackendChecks.csproj -- probe C:\private\profiles-array.json C:\private\direct-specs.json
+~~~
+
+The second command is an explicit real **readiness + release** probe, not a generation, quality or sustained capacity benchmark. profiles-array.json contains the exact two ModelProfile objects, not a wrapper or a save file. Never publish private config or prompts. Once readiness succeeds, use the integrated game selection with the same private setup. First validate one actual visible response per species via existing provider logic; then simulate a model timeout and close the world; verify an owned daemon exited and an existing borrowed daemon still responds. Compare output modes/Thinking and reported usage in separate matched trials. Keep the two-server Windows/GPU speed, semantic quality and long mixed-population gates pending until actually run.
+
+## Host contract and technical limits
+
+- Call LlamaCppFleet.OpenAsync(worldProfiles, trustedSpecs, token), construct LocalInferenceProvider(fleet.RuntimeProfiles, fleet.Client), use its existing validation/decision pipeline, await fleet.ReleaseAsync after scheduler drain, then DisposeAsync. Release is idempotent and reports each owned/borrowed outcome. Do not mix Bionic setup, managed inventory or release with direct sessions. Never serialize RuntimeProfiles into the world; no source profile is mutated. Re-selecting Bionic uses the original stored profiles untouched.
+- A per-child ephemeral API key and random native model alias are scoped to the process. Aliases are translated only after upstream identity validation; readiness requires a single exact native alias, GGUF path, native slots, per-slot context and template digest. Discovery in the fleet client returns **verified logical** identity, not a false claim of an arbitrary loaded alias.
+- Non-streaming /v1/chat/completions and /v1/completions are the only generation routes; incoming messages, schema mode, lower cap, owner guidance and template kwargs pass through intact. The generated envelope must have the verified model identity. Only its alias is restored. cache_prompt=false per request; no append-to-conversation, saved slot or KV file API. Serialized prompt/output content and weights are not logged. The supplied profile controls response parsing as before; no extra inference policy or judge.
+- A known rejection in native template caps for a requested reasoning effort fails before generation; absent capability/usage data is unknown. A forwarded preference is not proof the GGUF obeys it. The game still constrains the combined generation budget; it does not promise a separate hard thinking allotment, reasoning trace, GPU concurrency or semantic result. Local provider retains reported input/output counts, unknown missing reasoning/visible totals, and exact model-match parsing.
+- Receipts distinguish ready metadata, active client requests (including queued/discovery), actual dispatches, queue refusals and ambiguous post-dispatch cancellations/disconnects. The own startup deadline begins after explicit file checking; admission wait and generation each have upper bounds, and caller cancellation applies throughout. Existing provider already reserves per-instance admission **before** its HTTP deadline; direct test callers also have a bounded guard. A client timeout is not remote drain. Any uncertain dispatched generation quarantines that binding until explicit release/restart. Release stops admission, cancels and drains local request tasks, and terminates/waits solely for the exact Process handle it started; no name/PID/port scans or persistent kill rights. A borrowed server's remote quiescence is never claimed. Crash-orphan ports remain occupied and untouched until the owner resolves them.
+- No agents, model router, in-game tools or shell execution by Frongs. The adapter uses explicit process arguments (no shell), strips ambient LLAMA_* overrides, binds loopback and requests offline mode. It intentionally does not expose server slot dumps or raw server errors in player-facing logs; safe context/KV classifications survive. It doesn't measure native VRAM or per-process throughput.

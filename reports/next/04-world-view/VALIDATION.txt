@@ -1,0 +1,22 @@
+UNIT 04 | normalized local evidence | exact v0.03.7 input
+HEAD 51623817c9994d2ea04f2469ff6fb6e2a892e7b6, TREE c96115360e8cbea1d7deae436ad22076f9d869b9
+Linux x86_64; .NET 11.0.101; Godot 4.7.2.stable.mono.official.ed1daf0bf; no model, owner profile or personal save.
+R denotes the supplied unpacked toolchain under the scratch workspace. G denotes its Godot .NET executable.
+Environment: disposable HOME, XDG data/config/cache/runtime and DOTNET_CLI_HOME; DOTNET_ROOT=$R/sdk; PATH prefixed with that SDK; LD_LIBRARY_PATH=$R/dbshim; NUGET_PACKAGES=$R/home/packages; DOTNET_CLI_DO_NOT_USE_MSBUILD_SERVER=1; MSBUILDDISABLENODEREUSE=1.
+Commands executed from unit repo root. state09/state10 and round09 must be replaced with fresh names when repeating.
+$ dotnet build Fronglet.csproj -m:1 --disable-build-servers -p:RestoreConfigFile=$R/NuGet.Config -p:NuGetAudit=false -p:UseSharedCompilation=false
+exit=0; Build succeeded. 0 Warning(s), 0 Error(s).
+$ "$G" --headless --path . --editor --import --quit
+exit=0, resource imports generated locally only; no import outputs included.
+$ "$G" --headless --audio-driver Dummy --path . -- --hd2d-world-proof=state09 --hd2d-actor-state-proof --hd2d-actor-fixture=round09 --hd2d-actor-create-fixture
+exit=0; FRONGLET_ACTOR_STATE_OK checks=28 shots=0
+$ "$G" --headless --audio-driver Dummy --path . -- --hd2d-world-proof=state10 --hd2d-actor-state-proof --hd2d-actor-fixture=round09
+exit=0; FRONGLET_ACTOR_STATE_OK checks=28 shots=0
+Both ran the actual engine with dummy/headless display (reported renderer gl_compatibility). The existing hub issued two branding warnings about Image.LoadFromFile on banner/logo on both runs; no script/runtime error. No screenshot was taken. Full sanitized first receipt is headless-proof.json. Repeated check lists, scope and fixture hash match.
+$ python tests/next/world-view/audit_actor_proof.py mechanics work/hd2d-world-proof/state09/receipt.json work/hd2d-world-proof/state10/receipt.json --fixture work/hd2d-world-proof/round09.mock.json
+exit=0; FRONGLET_ACTOR_AUDIT_OK mode=mechanics receipts=2 fixture=23231b2503160ad9457b7441537bf27bd7a4b506dec3ca528b96a645ad0a3afa
+$ python tests/next/world-view/audit_actor_proof.py pixels work/hd2d-world-proof/state09/receipt.json work/hd2d-world-proof/state10/receipt.json
+exit=1 EXPECTED; FRONGLET_ACTOR_AUDIT_FAIL: not a native Forward+ viewport.
+$ "$G" --headless --path tools/hd2d-world-proof/calibration --script res://probe.gd
+exit=0; CALIBRATION_NATIVE_MATH checks=288 failures=0 largest_ground_px=0.0008301679045 largest_rise_px=0.00003051757812
+This separate historical math probe uses real native Godot Camera3D, not the C# gameplay framebuffer. No GPU/rendered Windows result or performance estimate. See HANDOVER.md for Windows gates.

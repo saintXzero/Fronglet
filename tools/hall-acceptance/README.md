@@ -113,3 +113,33 @@ variant, not control versus candidate.
 Reason counts deliberately have different denominators: per actor/hall sampled stock/gates, per actor queue observations, per captured hall offer admission, per admitted request/offer exposure and response, and physical/event counts. They are not percentages of willingness. Visible stocked offers and remembered-location/unknown-stock checks are separate. No-stock, remembered expiry/cooldown/range, no observed capture, pending/not due/protected work, scheduler not-admitted, transport/validation failure, stale/invalid response, validated dispatched alternative, blocked travel, absent/moved/depleted arrival and finite meal debit stay separate. Provision offer absence is **unknown gate reason** because production does not instrument the underlying provision predicate; no inferred generosity refusal. Unobserved queue pass is not a refusal. Prompt label and schema enum must actually appear in the dispatched validated attempt before a model-selected chain is verified. Token counters with missing telemetry remain unknown/subtotals, not zero totals.
 
 Strict physical beneficiary: positive actual food deposit from a known donor, later positive actual hall meal for same hall/kind, eater never deposited any actual food in this trial. Order is trace sequence, not merely equal timestamps. The count of actual noncontributor meal debits is separately reported; it does not by itself establish an earlier donation. A stronger observed chain requires a validated applied provision choice with observed start/completion and finite deposit, and a validated applied meal choice linked to the physical debit. No extra inference or eligibility probes. This is observed matching-kind transaction evidence, not unique portion provenance (other withdrawal paths aren't traced individually). Complete trace, completed trial and global food conservation are required in compact output. Partial counts are observed lower bounds; missing verified choice evidence leaves the physical beneficiary unverified, not unwilling. No adoption, natural dialogue, efficiency or capacity claim from these tests.
+
+## Daily life: carried surplus, separate opt-in arm
+
+Use `--matrix daily` to compare the existing remembered-hall policy alone against
+that same policy plus a conditional delivery from a Frong's own pack. This matrix
+does **not** pre-seed personal hall sightings. Both arms share frozen bytes,
+schedules, effective model bindings, ordinary alternatives and real stored food.
+`carried-surplus` is an explicit opportunity control: before freezing, the
+donor collects the two already-existing mushrooms; the hall starts empty. It is
+not evidence that actors tend to accumulate food naturally. `ordinary` does
+not stage that transfer. Self-care and depleted-arrival retain their meanings.
+
+    dotnet build tools/hall-acceptance/HallAcceptance.csproj -c Release
+    $tool = 'tools/hall-acceptance/bin/Release/net11.0/Fronglet.Tests.dll'
+    dotnet $tool self-test
+    # Use your own existing setup/defaults and a new private run directory.
+    dotnet $tool prepare --matrix daily --setup $setup --world-defaults $defaults --out $out --seeds 4317,4318 --cases ordinary,carried-surplus,self-care,depleted-arrival --wall 120 --sim 60 --trace-capacity 65536
+    dotnet $tool resume --matrix daily --setup $setup --world-defaults $defaults --out $out --seeds 4317,4318 --cases ordinary,carried-surplus,self-care,depleted-arrival --wall 120 --sim 60 --trace-capacity 65536
+    dotnet $tool report $out
+
+The first pair runs daily-control then daily-candidate; the next reverses.
+Compare full conserved pairs only. Trace the option `share_spare` in captured,
+queued and actually dispatched choices; a validated alternative is not refusal.
+The original legacy `offered/selected/accepted` fields still describe *gather*
+provisioning. Use the per-action choice and settlement-event tables for parcels:
+`daily_parcel_adopted` is not a debit. Only `hall_food_deposited` proves a
+transfer; `daily_parcel_delivered` is its matching termination, not a second
+transfer. A noncontributor meal requires actual `hall_meal` after deposit.
+An empty/depleted hall, no opportunity, or an interrupted trip is not a meal.
+Never publish private trial JSONL or profiles; export de-identified aggregates.
