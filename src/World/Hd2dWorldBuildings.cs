@@ -2,15 +2,22 @@ using Godot;
 using Fronglet.PropWorld;
 using Fronglet.Props.BuildingShells;
 using Fronglet.Props.Catalogue;
+using Fronglet.Props.RoomsV2;
 using Fronglet.Simulation;
 using N2=System.Numerics.Vector2;
 
 namespace Fronglet.World;
 
 // View-local render instances. No world tick, collision, nav or inference ownership.
-internal sealed class Hd2dWorldBuildings(Node3D root,WorldBridge bridge,Func<Guid,string>? accentForRoom=null):IDisposable
+internal sealed class Hd2dWorldBuildings(Node3D root,WorldBridge bridge,Func<Guid,string>? accentForRoom=null,bool? worldNext=null):IDisposable
 {
     internal const int Limit=128;
+    // Freeze the selector on presenter creation. No view, model or setting is mutated by a flag.
+    internal bool CandidateActive { get; }=worldNext ?? (root.HasMeta("fronglet_hd2d_world_next") && root.GetMeta("fronglet_hd2d_world_next").AsBool());
+    internal string GeometryRevision=>CandidateActive?ShellV2.Revision:ShellV1.Revision;
+    internal string InteriorRevision=>CandidateActive?WorkedRoom.Revision:"catalogue.v1";
+    internal int VisiblePartCount=>live.Values.Sum(v=>v.VisibleGeometry.Count(n=>n.Visible));
+    internal int ShadowCasterCount=>live.Values.Sum(v=>v.Moving.Count); // permanent shadow-only shell instances
     internal const float FloorClearance=.002f; // metres; prevents ground and floor being coplanar
     sealed class RoomView(BuildingState b)
     {
@@ -25,7 +32,7 @@ internal sealed class Hd2dWorldBuildings(Node3D root,WorldBridge bridge,Func<Gui
     }
     readonly Hd2dBuildingMeshes meshes=new();
     readonly Dictionary<Mesh,TriangleMesh> hitMeshes=[];
-    static readonly Aabb roomEnvelope=new(new Vector3(-.016f,-.05f,-.016f),new Vector3(.632f,.40f,.632f));
+    static readonly Aabb roomEnvelope=new(new Vector3(-.017f,-.05f,-.017f),new Vector3(.634f,.54f,.634f)); // includes v1/v2 roof/ridge/restaurant chimney
     readonly Dictionary<string,StandardMaterial3D> accents=[];
     readonly Dictionary<Guid,RoomView> live=[];
     readonly Dictionary<string,System.Collections.Immutable.ImmutableArray<ShellGroup>> shellSpecs=[];
@@ -44,9 +51,12 @@ internal sealed class Hd2dWorldBuildings(Node3D root,WorldBridge bridge,Func<Gui
 
     void Mount(RoomView v)
     {
+        // Lighting only queries marked, bounded rooms. The immutable ShadowsOnly meshes and
+        // fixed opaque furniture cast; the moving CastShadow.Off draw-only meshes do not.
+        if(CandidateActive)v.Node.SetMeta("fronglet_physical_light_root",v.State.Id.ToString("N"));
         root.AddChild(v.Node);
         if(!shellSpecs.TryGetValue(v.State.Kind,out var groups))
-            shellSpecs[v.State.Kind]=groups=ShellV1.Create(v.State.Kind);
+            shellSpecs[v.State.Kind]=groups=CandidateActive?ShellV2.Create(v.State.Kind):ShellV1.Create(v.State.Kind);
         foreach(var group in groups){
             var mesh=meshes.Shell(v.State.Kind,group);
             bool moves=group.Face.HasValue||group.IsRoof;
@@ -73,7 +83,12 @@ internal sealed class Hd2dWorldBuildings(Node3D root,WorldBridge bridge,Func<Gui
             if(part.Index==null && part.Name is not ("floor" or "foundation"))continue;
             int variant=part.Id.Contains("furniture.bed.",StringComparison.Ordinal)
                 ? (mask>>(part.Index??0))&1 : part.Id.Contains("furniture.table.",StringComparison.Ordinal)&&food?1:0;
-            var mesh=meshes.Interior(kind,part,variant);
+            if(CandidateActive && part.Name=="foundation")continue; // built into the v2 floor's closed plinth.
+            ArrayMesh mesh;
+            if(CandidateActive){
+                var piece=part.Index is {} ix?Registry.Rooms.Single(q=>q.Kind==kind).Pieces.Single(p=>p.Index==ix):null;
+                mesh=meshes.Worked(kind,part.Name,piece,variant);
+            }else mesh=meshes.Interior(kind,part,variant);
             if(!r.Parts.TryGetValue(part.Name,out var old)){
                 r.Parts[part.Name]=old=Place(r.Node,mesh,GeometryInstance3D.ShadowCastingSetting.On,part.Name);
                 old.Position=Hd2dBuildingMeshes.V(part.Offset);r.VisibleGeometry.Add(old);
@@ -170,10 +185,11 @@ internal sealed class Hd2dWorldBuildings(Node3D root,WorldBridge bridge,Func<Gui
     {
         centre=default;outward=default;halfSize=default;
         if(paneIndex is not (0 or 1)||!live.TryGetValue(buildingId,out var room))return false;
-        foreach(var a in ShellV1.Openings){
+        foreach(var a in CandidateActive?ShellV2.Openings(room.State.Kind):ShellV1.Openings){
             if(a.Face!=face||a.Kind!="window")continue;
             float mid=a.Along+a.Width*.5f;
-            float from=paneIndex==0?a.Along:mid+.55f,to=paneIndex==0?mid-.55f:a.Along+a.Width;
+            float halfPost=CandidateActive?ShellV2.Mullion*.5f:.55f;
+            float from=paneIndex==0?a.Along:mid+halfPost,to=paneIndex==0?mid-halfPost:a.Along+a.Width;
             float along=(from+to)*.5f,y=(a.Bottom+a.Top)*.5f;
             var p=face switch{ShellFace.North=>Registry.Local(along,y,0),ShellFace.West=>Registry.Local(0,y,along),
                 ShellFace.East=>Registry.Local(60,y,along),_=>Registry.Local(along,y,60)};
@@ -183,6 +199,13 @@ internal sealed class Hd2dWorldBuildings(Node3D root,WorldBridge bridge,Func<Gui
             return true;
         }
         return false;
+    }
+
+    internal bool TryWindowRevealDepth(Guid buildingId,out float metres)
+    {
+        metres=0;if(!live.ContainsKey(buildingId))return false;
+        metres=CandidateActive?ShellV2.Skin*.01f:.02f;
+        return true;
     }
 
     internal bool TrySleepAnchor(Guid buildingId,Guid actorId,out N2 ground,out float risePixels)
