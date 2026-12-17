@@ -93,6 +93,8 @@ internal sealed class Hd2dWorldBillboards : IWorldActorPresenter
         { actors[id].Root.Free(); actors.Remove(id); }
     }
 
+    internal void ReleaseAfterOwnerExit(){actors.Clear();white.Dispose();}
+
     public void Dispose()
     {
         foreach(var actor in actors.Values) if(GodotObject.IsInstanceValid(actor.Root)) actor.Root.Free();

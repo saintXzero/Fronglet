@@ -32,6 +32,8 @@ public partial class PixelWorld
         QueueRedraw();
     }
 
+    private void ExitHd2dPreview(){_hd2d?.ReleaseAfterOwnerExit();_hd2d=null;_hd2dWorld=null;}
+
     private string? PreviewUnsupported()
     {
         if(DisplayServer.GetName()=="headless"||RenderingServer.GetCurrentRenderingMethod().ToString()!="forward_plus")
@@ -65,6 +67,7 @@ public partial class PixelWorld
                 _hd2dWorld=World;
                 _hd2d.Initialize();
             }
+            foreach(var f in World.Creatures)if(_poses.TryGetValue(f.Id,out var pose))pose.RoomOffset=Vector2.Zero;
             _hd2d.Sync(World);
             _floor.Visible=false;
             Hd2dStatus="HD2D preview · F8 original view";

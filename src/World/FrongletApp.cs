@@ -352,7 +352,7 @@ public partial class FrongletApp : Node2D
             {
                 _cleanupExitAcknowledged=true;_closing=false;_menuMode.Text=cleanup+". Exit again to leave the unresolved ledger for review.";return;
             }
-            _view?.ReleaseHd2dPreview();_voices.StopAll();await ToSignal(GetTree().CreateTimer(.15),SceneTreeTimer.SignalName.Timeout);GetTree().Quit();
+            _view?.ConfigureHd2dPreview(_entry!.Id,false);_voices.StopAll();await ToSignal(GetTree().CreateTimer(.15),SceneTreeTimer.SignalName.Timeout);GetTree().Quit();
         }
         catch(Exception error){_closing=false;_menuMode.Text="Exit incomplete: "+error.Message;if(OS.GetCmdlineUserArgs().Contains("--exit-smoke")||_p6FixtureRoot!=null)GetTree().Quit(1);}
     }

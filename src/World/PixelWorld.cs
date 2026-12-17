@@ -55,10 +55,10 @@ public partial class PixelWorld : Node2D
         foreach(var art in PixelArt.Create())_art[art.Key]=art.Value;
         _floor=new PlotGround{ZIndex=-1};AddChild(_floor);Refresh();
     }
-    public override void _ExitTree(){ReleaseHd2dPreview();foreach(var texture in _art.Values.Distinct())texture.Dispose();_art.Clear();DisposeSelectionArt();}
+    public override void _ExitTree(){ExitHd2dPreview();foreach(var texture in _art.Values.Distinct())texture.Dispose();_art.Clear();DisposeSelectionArt();}
     private void Refresh()
     {
-        if(_renderedWorld!=World){_poses.Clear();_dialogue.Clear();_held=null;_renderedWorld=World;}
+        if(_renderedWorld!=World){if(_hd2dRequested){ReleaseHd2dPreview();_hd2dFailure=null;}_poses.Clear();_dialogue.Clear();_held=null;_renderedWorld=World;}
         _floor.Sync(World,ShowGrid);
         _waterGlints.Clear();
         foreach(var tile in World.Terrain.Plots)

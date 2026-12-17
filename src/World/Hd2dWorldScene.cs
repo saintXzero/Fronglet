@@ -194,6 +194,12 @@ internal sealed class Hd2dWorldScene : IDisposable
         bounds=new(min,max-min);return true;
     }
 
+    internal void ReleaseAfterOwnerExit()
+    {
+        if(disposed)return;disposed=true;
+        terrain?.ReleaseAfterOwnerExit();actors?.ReleaseAfterOwnerExit();ReleaseResources();
+    }
+
     public void Dispose()
     {
         if(disposed)return;disposed=true;
@@ -207,6 +213,10 @@ internal sealed class Hd2dWorldScene : IDisposable
         }
         // Initialize can fail before parenting. Free unattached nodes too.
         foreach(Node n in new Node[]{display,viewport,root,camera,sun})if(GodotObject.IsInstanceValid(n))n.Free();
+        ReleaseResources();
+    }
+    private void ReleaseResources()
+    {
         foreach(var asset in meshes.Values)asset.Mesh.Dispose();
         foreach(var mat in materials.Values)mat.Dispose();
         pixel?.Dispose();environment.Dispose();placed.Clear();meshes.Clear();materials.Clear();bridge=null;

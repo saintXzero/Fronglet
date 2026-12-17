@@ -92,5 +92,6 @@ internal sealed class Hd2dWorldTerrain : IDisposable
     }
     private void Retire(ChunkCoordinate id)
     {if(chunks.Remove(id,out var old)){if(GodotObject.IsInstanceValid(old.Node))old.Node.Free();old.Mesh.Dispose();}}
+    internal void ReleaseAfterOwnerExit(){foreach(var c in chunks.Values)c.Mesh.Dispose();chunks.Clear();surface.Dispose();}
     public void Dispose(){foreach(var id in chunks.Keys.ToArray())Retire(id);surface.Dispose();}
 }
