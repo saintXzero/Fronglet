@@ -1,0 +1,108 @@
+# Dot — Fronglet next-version research and implementation round
+
+You are Dot, the coordinator. The owner explicitly requests **eight Astra 6.2 Max agents**, extensive research and real implementation, and **one combined return ZIP**. These are your agents, not eight additional owner-relayed conversations. Use the exact requested model/configuration if available. If unavailable, identify that blocker and complete independent setup; do not silently substitute or pretend agents ran. Do not spawn nested teams or a ninth specialist. You own coordination and integration, not a ninth feature workstream.
+
+## Start here
+
+1. Read `BASELINE.json`, `ACCEPTANCE.md`, `OWNERSHIP.json`, and this brief. Bootstrap the exact supplied source with `python bootstrap_source.py`. Read source/AGENTS.md and the current source report once. Do not scan years of historical reports. Omitted reports are deliberately absent Git blobs, not source corruption.
+2. Before dispatch, freeze small shared interfaces in `coordination/CONTRACTS.md`: backend lifecycle/ownership, immutable visual inputs, actor presentation, camera projection/picking, building/terrain presenters, visual snapshot payload, and benchmark events. Prefer existing contracts. Dot alone edits shared integration files and registrations.
+3. Give each agent its numbered task, read map, write allowlist, interface contract, and acceptance gates. Use independent checkouts/branches from the same exact baseline. Agents must never edit the same checkout concurrently. Exchange only contract changes and focused findings. Read the other units through their agreed interfaces, not through speculative rewrites.
+4. Each agent researches relevant current primary sources, explains the philosophy and implements an original bounded system. Research must resolve a specific design choice; cite links and distinguish observations from proposals. No copied proprietary art/code. Check licenses for any adopted dependency; llama.cpp's license does not license the selected model weights or grant rights to the Black Mirror game.
+5. After their independent commits/tests, integrate the eight units on a separate integration branch, resolve real interface conflicts, run available aggregate checks, and return the single ZIP specified below. Do not stop after plans or eight research essays. Missing native/model runtimes must be reported as partial acceptance, never invented passes.
+
+**Target:** the next v0.04 development candidate. The owner reserved v0.04 for the llama.cpp switch. Keep v0.03.7's Bionic path and existing renderer as working controls/fallbacks during development. Do not bump/tag/publish the next version yourself; Sam accepts the return on the owner's Windows machine. No remote writes or owner-save modifications.
+
+## Shared design boundaries
+
+- Godot 4.7.2 .NET / .NET 11; engine-independent Core remains separate from Godot rendering and asynchronous inference. No synchronous inference on the render thread. Native tests use actual supported runtime or remain pending.
+- Preserve Ground/Sun anatomy, independent contexts on shared weights, one pending decision per actor, stale-result rejection, bounded queues, weighted **inference permits**, Thinking preferences, owner guidance, lower output allowances, cancellation and ownership-safe unload. Ground's current small model and Sun's model are not silently replaced. One to three short sentences is a goal, not a sentence-count rejection. Native reasoning and token usage remain unknown unless actually exposed.
+- Finite personal/shared resources, real travel, construction, meals, memories and task arbitration remain authoritative. Generated speech/reflection is not a witnessed event or completed action. Location memory does not expose unseen stock, actors or guilt. No compulsory donations, scripted cooperation, fabricated resources, universal obedience or numeric state controlled by an LLM.
+- Preserve v3 saves, rollback/roll-forward, exact plot footprints/legacy geography, moved identities, per-save profiles, egg care, corpses, wounds, audio and input. Migrations are additive and validated. Keep Core save payloads engine-neutral; do not introduce a Core-to-PropWorld/Godot dependency cycle. No destructive repair of personal saves. Fixtures are disposable; never embed an owner's prompt/profile/save in a public return.
+- Original assets and frozen recipes stay complete controls. Cosmetic RNG is independent of simulation RNG. No new species. Do not overwrite approved frozen art. Roof/near-wall variants require explicit versioned identity. Real 3D Frong assets are future work; keep an interchangeable presenter contract now.
+- Avoid per-frame snapshot serialization/generation/mesh rebuilds; reconcile stable identities and dirty chunks, share bounded resources and release them on view/world/hub/exit. Engine graphics allocations and device-wide NVIDIA VRAM are different measurements. Never claim safe population, leak absence or FPS gains from short samples or different renderer pacing.
+- Preserve normal controls, tiny cursor-local names, selected outline, conversation members/turn order, overhead readability, pause/save/settings, reduced motion and developer diagnostics. The GUI is a game interface; avoid implementation details in ordinary player flows.
+- Candidates without measured acceptance stay opt-in. Do not promote the current speech/hall experiments because the code compiles. Backend choice and settings changes must be explicit, never silent model/config replacement.
+
+## Eight non-overlapping implementation units
+
+### 01 — Direct llama.cpp backend and lifecycle
+
+Research current official llama.cpp server API, templates/reasoning controls, slots/context/KV allocation, health/readiness, metrics and license. Implement an owned-process backend adapter plus a fake-server contract suite. Reuse shared weights, exact GGUF selection, bounded readiness/admission, separate queue/inference deadlines and proven process ownership. Borrowed/external servers must survive cleanup; ambiguous crash instances must not be killed. Cancellation/drain and partial-load failure must be observable. Provide a pinned, checksum-verified setup path or explicit installed-server selection; no weights/engine/server binaries in the ZIP and no automatic large downloads. Propose migration of explicit Bionic setups without losing any saved values; Dot wires backend selection/settings. Preserve the Bionic control. Do not optimize prompts or change game scheduling here.
+
+Read: src/Inference/LocalModelSetup*, LocalInferenceProvider*, BackendWorkloadLock, ModelPreflight*, ModelConfigurationStore; docs/BACKEND_STABILITY.md and MODEL_COMPATIBILITY.md.
+Own: `src/Inference/Backends/**`, `tools/llama-backend/**`, `tests/next/backend/**`, `reports/next/01-backend/**`.
+Gate: fake and real-if-available readiness, exact identity/template/settings, borrowed protection, restart/cancel/drain/failed cleanup, usage coverage; explicit unknown unsupported options. Dot alone hooks existing provider/profile/UI files.
+
+### 02 — Grounded dialogue, useful follow-ups and measured inference cost
+
+Research practical actor-attributed conversational state and topic progression in published/open NPC systems, adapting ideas rather than copying implementations. Inspect the supplied actual counterexamples first: relevant facts can already be in the prompt while the model answers incorrectly. Implement one inspectable candidate that improves answer subject, unresolved questions, claims versus proof, semantic repetition and pair/group progression. Keep canonical/typed/task-card controls available and the same exact models/guidance/Thinking/budgets. Reuse delivered ledger/evidence and cached state; no per-reply judge call or unbounded repair chain. Do not turn model hallucinations into factual memories. Include frozen self/partner/unknown/changed-preference and free pair/group evaluation with total attempts, failures, retries, prompt/output/reasoning coverage, latency and accepted-response cost. No efficiency claim from input-token savings alone.
+
+Read: TaskCardSpeechCandidate.cs, TypedSpeechRouting.cs, TypedSpeechPacket*, TaskPrompts*, Cognition*, tools/typed-dialogue-eval and targeted sanitized dialogue evidence.
+Own: `src/Inference/TaskCardSpeechCandidate.cs`, `src/Inference/TypedSpeechRouting.cs`, `src/Inference/DialogueNext/**`, `tools/typed-dialogue-eval/**`, `tests/TaskCardSpeechChecks.cs`, `tests/TypedSpeechRoutingChecks.cs`, `tests/next/dialogue/**`, `reports/next/02-dialogue/**`.
+Gate: actual attribution, relevant answers, fewer semantic repeats, no more fabricated experiences, natural group listener knowledge and no extra inference policy by default. Keep candidate off unless matched live evidence meets an explicit promotion rubric; unavailable inference means pending.
+
+### 03 — Voluntary daily life and settlement progression
+
+Research utility/goal arbitration and resource-aware autonomous settlement systems. Extend the existing finite town hall/house/personal task system into a bounded daily-life candidate: observed needs/opportunities, meaningful alternatives, remembered hall checks, harvesting/delivery/construction, meals/rest and truthful plan outcomes. Resolve opportunity discovery versus comprehension/choice/execution separately. The owner wants Frongs to build a town through tools/hints and their own decisions. Implement progress through existing physical transactions; no donated items from nowhere, forced charity or hidden cooperative action weighting. Keep friendship/species preferences subjective rather than mandatory zoning. Self-care/refusal remains legitimate. Politics, murder, authority and an entire economy are research/roadmap proposals unless supported by existing scoped mechanics; do not add them indiscriminately.
+
+Read: HallKnowledge.cs, Settlements.cs, Gameplay.cs, PersonalEconomy*, task/food accounting, StateHallEvaluation.cs, tools/hall-acceptance and current hall funnel evidence.
+Own: `src/Simulation/HallKnowledge.cs`, `src/Simulation/Settlements.cs`, `src/Simulation/DailyLife*.cs`, `tests/HallKnowledgeChecks.cs`, `tests/HallAcceptanceChecks.cs`, `tests/HallOpportunityTraceChecks.cs`, `tests/StateHallEvaluation.cs`, `tools/hall-acceptance/**`, `tests/next/daily-life/**`, `reports/next/03-daily-life/**`.
+Gate: matched conserved ordinary/self-care/stale/missing/depleted trials, actual noncontributor meal debits and complete plan execution/abandonment. Agent 06 owns shared save adapters; Dot owns shared awareness/scheduler hooks. No new all-knowing task ledger.
+
+### 04 — Playable HD2D world and actor presentation
+
+Expand the first two-adult woodland slice into a robust opt-in live-world presenter. Research Godot depth/picking and sprite/3D actor presentation. Implement bounded many-actor support plus existing life stages, held items, wounds/corpses and clear conversation/selection feedback using current art. Keep a clean rig-replacement boundary for future pixel-rendered 3D Frongs. Use one consistent 3D depth view and actual authoritative poses; no overlay bodies that ignore occlusion. Preserve smooth movement/pickup and camera/input registration. If extending camera orientation, define project/unproject/picking/relative-facing contracts first; do not rotate scenery while input or labels still use the old projection. Do not invent 3D Frong assets or redesign anatomy. Agents 05/07 supply room/terrain presenters; consume their agreed interfaces rather than editing their files.
+
+Read: PixelWorld.cs, Hd2dWorldFrame/Camera/Billboards/Lifecycle/Scene, WorldPreviewChecks.cs, PropWorld LiveWoodland.
+Own: `src/World/PixelWorld.cs`, `src/World/Hd2dWorldFrame.cs`, `src/World/Hd2dWorldCamera.cs`, `src/World/Hd2dWorldBillboards.cs`, `src/World/Hd2dWorldLifecycle.cs`, `src/World/Hd2dWorldScene.cs`, `src/World/Hd2dWorldActors*.cs`, `src/World/WorldPreviewChecks.cs`, `src/PropWorld/LiveWoodland.cs`, `tools/hd2d-world-proof/**`, `tests/next/world-view/**`, `reports/next/04-world-view/**`.
+Gate: all supported life/interaction states, 8 directions, coherent occlusion/picking, panning/zoom, actual group conversations, bounded caches and view/world/hub/exit retirement. No save-schema or asset edits here. Dot owns FrongletApp and input/UI wiring.
+
+### 05 — HD2D buildings, interiors and view cutaways
+
+Research restrained HD2D building presentation using the existing pixel-grid/shared-source geometry. Implement an independent building/furniture presenter for current house, town hall, workshop and restaurant; preserve floors, wall thickness, doors/windows, sleeping/occupant anchors and furniture depth. Add separately versioned complete-shell/roof geometry if needed. A close view should smoothly reveal the roof/interior; camera-facing walls may retreat to a short sill that still communicates door/window layout. Honor reduced motion. Do not resurrect rejected 45% ghosting/detached-head furniture cutaways as an approved solution. Prove standing/sleeping readability and selectable occupants. Keep lighting integration via Agent 07 contracts; no different baked cast shadow competing with runtime light. A local rotating-house proof may precede world camera adoption.
+
+Read: src/Props/Catalogue rooms/furniture/frozen recipes, docs/BUILDING_VISIBILITY_PLAN.md, approved house/lighting contracts, current generated-kit anchors and Agent 04 presenter interface.
+Own: `src/World/Hd2dWorldBuildings*.cs`, `src/World/Hd2dBuilding*.cs`, `src/Props/BuildingShells/**`, `assets/props/experimental-buildings/**`, `tools/hd2d-building-proof/**`, `tests/next/buildings/**`, `reports/next/05-buildings/**`.
+Gate: all four building kinds at normal zoom 960x640/1440x900, full hall occupancy and exact capacities, independent furniture sorting, moving/camera-boundary transitions, day/night and original fallback. Approved existing exports/presets stay frozen. Dot wires optional project references/registrations.
+
+### 06 — Durable visual identity, recipes and save lifecycle
+
+Research deterministic content descriptors, versioning and robust migration. Implement authoritative per-world visual identity/manifests using the existing neutral WorldBridge/frozen recipes, with additive validated v3 storage and lifecycle wiring. Expansion, moved/removed props, construction transitions, visual variation and future builder-chosen cosmetic interiors must retain identity on save/load/rollback/roll-forward. A builder can choose only constrained cosmetic parameters; geometry/occupancy/jobs/resources cannot be rewritten by model output. Do not yet add an extra automatic model inference just to decorate a room. Old saves need an explicit deterministic visual fallback, not rerolled identities. Reject malformed/oversized/version-incompatible descriptors before replacing the live world.
+
+Read: src/PropWorld/{Manifest,Resolve,Projection,Rooms}*, WorldSave.cs, src/Persistence, WorldLibrary, catalogue Codec/Frozen contracts.
+Own: `src/PropWorld/Manifest.cs`, `src/PropWorld/VisualPersistence*.cs`, `src/Simulation/WorldSave.cs`, `src/Persistence/Visual*.cs`, `tests/next/visual-save/**`, `tools/visual-save-proof/**`, `reports/next/06-visual-save/**`.
+Gate: legacy migration without changing game state/RNG, exact recipe+placement retention, normal save/three backups/unsaved roll-forward, invalid payloads, removed props, expansion and selected custom cosmetics. Agent 03 retains settlement snapshot fields in Settlements.cs; coordinate schema contracts before coding. Dot alone changes shared persistence/store orchestration.
+
+### 07 — Restrained terrain, light and pixel presentation
+
+Research official Godot shading/shadow/texture-filter guidance and lightweight HD2D techniques. Improve the current flat ground/water appearance with deterministic, low-frequency material/plot variation, readable shoreline/island edges and restrained pixel-consistent lighting. Add cheap contact cues and optional sunlight/window rays through the building interface; avoid heavy textures, always-on volumetrics, visual noise and fake baked shadows. Keep terrain/water collision and navigation exactly unchanged. Honor day/night and reduced motion. Provide explicit quality/fallback controls through Dot, budgeted resource sharing and transparent tracked-graphics measurements. Do not claim that engine counters measure external models or exact GPU ownership. No model backend work here.
+
+Read: Hd2dWorldTerrain.cs, current scene environment/light values, src/Props material contracts, graphics memory sampler, supplied lighting lab reference and native comparisons.
+Own: `src/World/Hd2dWorldTerrain.cs`, `src/World/Hd2dWorldLighting*.cs`, `src/World/Hd2dWorldEffects*.cs`, `assets/shaders/hd2d/**`, `tools/hd2d-light-budget/**`, `tests/next/lighting/**`, `reports/next/07-lighting/**`.
+Gate: matched seed/camera/time/size, stable shoreline seams, readable actors/items/rooms, moving shadow/pixel stability and memory/frame diagnostics. Agent 04 owns scene orchestration; Agent 05 owns geometry. Neither should edit the other's files; Dot performs final hooks.
+
+### 08 — Endurance, performance and integration acceptance tools
+
+Research useful sustained NPC inference/render test methodology. Build a standalone acceptance runner that composes existing current-setup preflight, capacity, moving-world soak, native proof and saved-state checks without changing their production policy. Cover sustained mixed models, weighted permits, cache/memory trends, live graphics plus inference, partial loads, cancellation/recovery and owned cleanup across repeated world/hub/exit cycles. Separate PC-safe presets from short successes; recommend only from sufficient exact-profile evidence. Preserve unknown telemetry and distinguish queue time, active generation, visible delivery, usage and graphics/device-wide memory. Add regression reproduction for discovered real failures, not tests that merely mirror implementation. Never fabricate a 30-120 minute run in an environment without the runtimes/hardware.
+
+Read: tools/gameplay-soak, capacity lab/preflight, graphics sampler, current native receipts, tools/Test-Fronglet.ps1 (read-only shared entrypoint).
+Own: `tools/gameplay-soak/**`, `tools/next-acceptance/**`, `tests/next/endurance/**`, `reports/next/08-acceptance/**`.
+Gate: runner self-tests and actual small run first, then authorized real/native sustained commands where possible. Captures/claims must expose background load, actual viewport dimensions, input/setup fingerprints, missing data and cleanup proof. No public raw prompts/profiles/saves. Dot owns full shared suite registration.
+
+## Dot's integration ownership
+
+Dot alone may change shared project references/compile exclusions, tests/Program.cs registration, FrongletApp.cs, existing provider/loader hooks, central UI/backend/settings wiring, shared scheduler/awareness hooks, central persistence/store orchestration, launchers, top-level docs and coordination contracts. These are integration edits, not permission to rewrite the project. Keep each shared edit in a separately authored integration commit, with the corresponding module owner reviewing its interface.
+
+Do not silently expand any agent's allowlist. Resolve a real shared-file requirement centrally before it is edited. Do not edit owner config files, personal libraries, engine/weights, frozen art or historical evidence. Agent 03 and 06 must agree settlement/visual save ownership; Agent 04/05/07 must agree scene/building/light ownership before starting. Compare the union of changed paths with OWNERSHIP.json and report any exception explicitly.
+
+## Required single return ZIP
+
+Return `Fronglet-Dot-eight-agent-next-version-return.zip` containing:
+
+- `HANDOVER.md`: achieved behavior, current controls/launch commands, defaults/candidates, exact tests and remaining gates. Lead with concrete results, not eight acknowledgements.
+- `agents/01` through `agents/08`: each agent's short cited research/design decisions, implementation summary, exact full-index binary patches, final commit/tree, changed-file SHA256 fallback, actual commands/results and blockers. Preserve distinct author identity, e.g. `Dot Agent 01 (AI) <dot-agent01-ai@fronglet.invalid>`; do not impersonate a human or invent an account.
+- `integration/`: ordered compatible patch series from the exact supplied baseline to the final combined tree, separate Dot integration fixes, source fallback for every changed path, changed-path ownership audit, final commit/tree, migration/defaults notes and revert instructions. No duplicate integration application; explain clearly how the independent stacks relate to the combined series.
+- `validation/`: source/replay/CRC/hash checks; compiler and meaningful runtime output if available; normalized aggregate inference/resource/performance results; labeled real native captures. No generated illustration represented as gameplay. Include commands for missing native/LLM acceptance and explicitly mark them pending.
+- `MANIFEST.json` and `SHA256SUMS.txt`: baseline, each independent head/tree, integrated head/tree, all changed files/patch hashes, expected dependency order, actual model/runtime identities and unexecuted requirements. Exact final-tree replay must be verified before sending.
+
+No credentials, personal save/setup exports, raw owner prompts, engine binaries, weights, caches or huge build trees. Keep the return compact by excluding unchanged historical images. One ZIP from all eight; do not require the owner to collect eight separate responses. Stop after the return. Sam reviews and executes Windows/native/live acceptance before any promotion or release.

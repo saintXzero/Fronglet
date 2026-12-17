@@ -1,0 +1,161 @@
+{
+  "agents": [
+    {
+      "id": "01",
+      "title": "Direct llama.cpp backend and lifecycle",
+      "model": "Astra 6.2 Max",
+      "paths": [
+        "src/Inference/Backends/**",
+        "tools/llama-backend/**",
+        "tests/next/backend/**",
+        "reports/next/01-backend/**"
+      ],
+      "author": "Dot Agent 01 (AI)",
+      "email": "dot-agent01-ai@fronglet.invalid"
+    },
+    {
+      "id": "02",
+      "title": "Grounded dialogue, useful follow-ups and measured inference cost",
+      "model": "Astra 6.2 Max",
+      "paths": [
+        "src/Inference/TaskCardSpeechCandidate.cs",
+        "src/Inference/TypedSpeechRouting.cs",
+        "src/Inference/DialogueNext/**",
+        "tools/typed-dialogue-eval/**",
+        "tests/TaskCardSpeechChecks.cs",
+        "tests/TypedSpeechRoutingChecks.cs",
+        "tests/next/dialogue/**",
+        "reports/next/02-dialogue/**"
+      ],
+      "author": "Dot Agent 02 (AI)",
+      "email": "dot-agent02-ai@fronglet.invalid"
+    },
+    {
+      "id": "03",
+      "title": "Voluntary daily life and settlement progression",
+      "model": "Astra 6.2 Max",
+      "paths": [
+        "src/Simulation/HallKnowledge.cs",
+        "src/Simulation/Settlements.cs",
+        "src/Simulation/DailyLife*.cs",
+        "tests/HallKnowledgeChecks.cs",
+        "tests/HallAcceptanceChecks.cs",
+        "tests/HallOpportunityTraceChecks.cs",
+        "tests/StateHallEvaluation.cs",
+        "tools/hall-acceptance/**",
+        "tests/next/daily-life/**",
+        "reports/next/03-daily-life/**"
+      ],
+      "author": "Dot Agent 03 (AI)",
+      "email": "dot-agent03-ai@fronglet.invalid"
+    },
+    {
+      "id": "04",
+      "title": "Playable HD2D world and actor presentation",
+      "model": "Astra 6.2 Max",
+      "paths": [
+        "src/World/PixelWorld.cs",
+        "src/World/Hd2dWorldFrame.cs",
+        "src/World/Hd2dWorldCamera.cs",
+        "src/World/Hd2dWorldBillboards.cs",
+        "src/World/Hd2dWorldLifecycle.cs",
+        "src/World/Hd2dWorldScene.cs",
+        "src/World/Hd2dWorldActors*.cs",
+        "src/World/WorldPreviewChecks.cs",
+        "src/PropWorld/LiveWoodland.cs",
+        "tools/hd2d-world-proof/**",
+        "tests/next/world-view/**",
+        "reports/next/04-world-view/**"
+      ],
+      "author": "Dot Agent 04 (AI)",
+      "email": "dot-agent04-ai@fronglet.invalid"
+    },
+    {
+      "id": "05",
+      "title": "HD2D buildings, interiors and view cutaways",
+      "model": "Astra 6.2 Max",
+      "paths": [
+        "src/World/Hd2dWorldBuildings*.cs",
+        "src/World/Hd2dBuilding*.cs",
+        "src/Props/BuildingShells/**",
+        "assets/props/experimental-buildings/**",
+        "tools/hd2d-building-proof/**",
+        "tests/next/buildings/**",
+        "reports/next/05-buildings/**"
+      ],
+      "author": "Dot Agent 05 (AI)",
+      "email": "dot-agent05-ai@fronglet.invalid"
+    },
+    {
+      "id": "06",
+      "title": "Durable visual identity, recipes and save lifecycle",
+      "model": "Astra 6.2 Max",
+      "paths": [
+        "src/PropWorld/Manifest.cs",
+        "src/PropWorld/VisualPersistence*.cs",
+        "src/Simulation/WorldSave.cs",
+        "src/Persistence/Visual*.cs",
+        "tests/next/visual-save/**",
+        "tools/visual-save-proof/**",
+        "reports/next/06-visual-save/**"
+      ],
+      "author": "Dot Agent 06 (AI)",
+      "email": "dot-agent06-ai@fronglet.invalid"
+    },
+    {
+      "id": "07",
+      "title": "Restrained terrain, light and pixel presentation",
+      "model": "Astra 6.2 Max",
+      "paths": [
+        "src/World/Hd2dWorldTerrain.cs",
+        "src/World/Hd2dWorldLighting*.cs",
+        "src/World/Hd2dWorldEffects*.cs",
+        "assets/shaders/hd2d/**",
+        "tools/hd2d-light-budget/**",
+        "tests/next/lighting/**",
+        "reports/next/07-lighting/**"
+      ],
+      "author": "Dot Agent 07 (AI)",
+      "email": "dot-agent07-ai@fronglet.invalid"
+    },
+    {
+      "id": "08",
+      "title": "Endurance, performance and integration acceptance tools",
+      "model": "Astra 6.2 Max",
+      "paths": [
+        "tools/gameplay-soak/**",
+        "tools/next-acceptance/**",
+        "tests/next/endurance/**",
+        "reports/next/08-acceptance/**"
+      ],
+      "author": "Dot Agent 08 (AI)",
+      "email": "dot-agent08-ai@fronglet.invalid"
+    }
+  ],
+  "coordinator": {
+    "name": "Dot",
+    "role": "Contracts, integration and final single ZIP",
+    "sharedFiles": [
+      "Fronglet.csproj",
+      "src/Simulation/Fronglet.Core.csproj",
+      "src/Props/Fronglet.Props.csproj",
+      "src/PropWorld/Fronglet.PropWorld.csproj",
+      "tests/Program.cs",
+      "src/World/FrongletApp.cs",
+      "src/Inference/LocalInferenceProvider*.cs",
+      "src/Inference/LocalModelSetup*.cs",
+      "src/Inference/ModelConfigurationStore.cs",
+      "src/Simulation/Simulation.cs",
+      "src/Simulation/Awareness.cs",
+      "src/Simulation/CognitionTuning.cs",
+      "src/Persistence/SqliteWorldStore.cs",
+      "src/Persistence/WorldLibrary.cs",
+      "src/UI/**",
+      "docs/**",
+      "coordination/**",
+      "reports/next/integration/**"
+    ],
+    "excludesAgentOwnedPaths": true
+  },
+  "policy": "No silent allowlist expansion. Dot resolves real shared-file requirements before editing. Owner configuration, saved worlds, weights and frozen art remain outside this round."
+}
