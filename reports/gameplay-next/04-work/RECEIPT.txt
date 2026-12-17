@@ -1,0 +1,113 @@
+Fronglet gameplay-next unit 04 | normalized local receipt
+Base 7e0dbf0f12b9b16808c670f59fb5e9898d290cf5 / f624fc13e4ca041d9e5799558a87b483b736bdcc.
+Linux x64, .NET SDK 11.0.101, native SQLite compatibility adapter. No personal save, GPU or model.
+Commands run (offline NuGet sources, single build node, UseSharedCompilation=false); paths normalized.
+1. Independent module: restore and dotnet build tools/settlement-work/SettlementWork.csproj -c Release; exit 0, 0 warnings, 0 errors.
+   dotnet tools/settlement-work/bin/Release/net11.0/Fronglet.Tests.dll self-test
+PASS default/control has no one-meal offer
+PASS one distinct optional choice appended after all control options
+PASS job identifies actual kitchen, catch prerequisite, time cost and one-meal consequence
+PASS inspection shows observed vacancy, empty raw store and estimated travel
+PASS inspecting work does not advance RNG, add memories or mutate world state
+PASS declining by waiting does not enroll anyone, change stock or reserve a job
+PASS accept reserves exactly one specific vacancy without teleportation or producing resources
+PASS physical catch adds one raw fish, counted once despite aggregate allocation
+PASS actor walked to shore, worked, retained its actual single rod
+PASS mid-shift snapshot preserves worker, progress phase and finite input
+PASS one existing physical cook transaction debits raw and creates one real served Food
+PASS single shift releases place; net supply is exactly the one fish caught
+PASS former temporary employee never restarts generic work on its own
+PASS served food is accessible through ordinary finite pickup by a different actor
+PASS ordinary consumption debits the other actor's real portion
+PASS survival hunger suppresses offer and invalidates snapshot choice
+PASS tired actor can rest rather than accept
+PASS unseen kitchen and nonlocal stock do not leak a job
+PASS newly filled 3/3 workplace cannot overbook
+PASS a loose or lost rod is not somebody's equipped rod
+PASS existing self-care action is not stolen by work
+PASS sleep is protected even with sufficient energy
+PASS fixture moves its existing rod into the actual kitchen store
+PASS separate offer discloses collection from that specific visible kitchen
+PASS selected finite rod transfer debits the exact communal quantity once
+PASS cancel does not mint a return or teleport the collected tool
+PASS taken kitchen rod invalidates the offer without a fallback to someone else's tool
+PASS tool lost in flight aborts with no free catch or stuck vacancy
+PASS hunger interrupts an accepted shift and releases its vacancy
+PASS fatigue interrupts work rather than forcing production
+PASS pickup cannot keep a kitchen job or complete its output remotely
+PASS night home rest competes with work before acceptance
+PASS missing workplace fails without retargeting another
+PASS loss of assigned workplace seat cancels without production
+PASS idempotent cancellation after catching never refunds or deletes actual stock
+PASS loading without candidate opts out of unfinished shift without stock change
+PASS a locally stocked kitchen can offer cook-only work without a rod
+PASS stocked shift starts cook, not a gratuitous extra catch
+PASS depleted input while en route stops without creating a meal
+PASS cook-only shift converts one pre-existing input; no new fish counted
+PASS a visible plated meal removes the empty-counter opportunity
+PASS manual/service roles remain distinct and cannot be cancelled by temporary-shift API
+PASS SQLite reload resumes only the exact pending transaction
+PASS actual SQLite rollback replaces completed meal with its prior input, not both
+PASS replaying rolled-back shift produces exactly one serving and zero raw fish
+FRONGLET_KITCHEN_SHIFT_OK checks=45 integration=False synthetic=True
+
+2. Disposable exact source copy + 04 + precisely the four requested integration callsites (see HANDOVER).
+   dotnet build tools/settlement-work/SettlementWork.csproj -c Release; exit 0, 0 warnings, 0 errors.
+   dotnet tools/settlement-work/bin/Release/net11.0/Fronglet.Tests.dll integrated
+PASS default/control has no one-meal offer
+PASS one distinct optional choice appended after all control options
+PASS job identifies actual kitchen, catch prerequisite, time cost and one-meal consequence
+PASS inspection shows observed vacancy, empty raw store and estimated travel
+PASS inspecting work does not advance RNG, add memories or mutate world state
+PASS declining by waiting does not enroll anyone, change stock or reserve a job
+PASS accept reserves exactly one specific vacancy without teleportation or producing resources
+PASS physical catch adds one raw fish, counted once despite aggregate allocation
+PASS actor walked to shore, worked, retained its actual single rod
+PASS mid-shift snapshot preserves worker, progress phase and finite input
+PASS one existing physical cook transaction debits raw and creates one real served Food
+PASS single shift releases place; net supply is exactly the one fish caught
+PASS former temporary employee never restarts generic work on its own
+PASS served food is accessible through ordinary finite pickup by a different actor
+PASS ordinary consumption debits the other actor's real portion
+PASS survival hunger suppresses offer and invalidates snapshot choice
+PASS tired actor can rest rather than accept
+PASS unseen kitchen and nonlocal stock do not leak a job
+PASS newly filled 3/3 workplace cannot overbook
+PASS a loose or lost rod is not somebody's equipped rod
+PASS existing self-care action is not stolen by work
+PASS sleep is protected even with sufficient energy
+PASS fixture moves its existing rod into the actual kitchen store
+PASS separate offer discloses collection from that specific visible kitchen
+PASS selected finite rod transfer debits the exact communal quantity once
+PASS cancel does not mint a return or teleport the collected tool
+PASS taken kitchen rod invalidates the offer without a fallback to someone else's tool
+PASS tool lost in flight aborts with no free catch or stuck vacancy
+PASS hunger interrupts an accepted shift and releases its vacancy
+PASS fatigue interrupts work rather than forcing production
+PASS pickup cannot keep a kitchen job or complete its output remotely
+PASS night home rest competes with work before acceptance
+PASS missing workplace fails without retargeting another
+PASS loss of assigned workplace seat cancels without production
+PASS idempotent cancellation after catching never refunds or deletes actual stock
+PASS loading without candidate opts out of unfinished shift without stock change
+PASS a locally stocked kitchen can offer cook-only work without a rod
+PASS stocked shift starts cook, not a gratuitous extra catch
+PASS depleted input while en route stops without creating a meal
+PASS cook-only shift converts one pre-existing input; no new fish counted
+PASS a visible plated meal removes the empty-counter opportunity
+PASS manual/service roles remain distinct and cannot be cancelled by temporary-shift API
+PASS SQLite reload resumes only the exact pending transaction
+PASS actual SQLite rollback replaces completed meal with its prior input, not both
+PASS replaying rolled-back shift produces exactly one serving and zero raw fish
+FRONGLET_KITCHEN_SHIFT_OK checks=45 integration=True synthetic=True
+
+3. Same integrated copy: dotnet tools/settlement-work/bin/Release/net11.0/Fronglet.Tests.dll mock-paired
+{"arm":"control","actor":"ground","eligible":false,"action":"speak","applied":true}
+{"arm":"candidate","actor":"ground","eligible":true,"action":"speak","applied":true}
+{"arm":"candidate","actor":"sun","eligible":true,"action":"speak","applied":true}
+{"arm":"control","actor":"sun","eligible":false,"action":"speak","applied":true}
+FRONGLET_KITCHEN_MOCK_PAIRED_OK synthetic=True fixtureSha256=C3A85E03B34B487F45F3206E08969B379208254733F5C5C00932CF7054FC911B offered=2 selected=0 modelRequests=0
+
+Real GGUF observation, native gameplay/GPU, natural adoption, and 30–120 minute endurance: NOT RUN.
+The optional real trial uses a staged chance to work but leaves both models' choices unforced; no claim it passed.
+Source ownership matches 04; standalone tests are not silently included in baseline 1,100 core check count.
