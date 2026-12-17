@@ -44,7 +44,7 @@ public static class FakeLlamaServer
         object body;int code=200;
         if(secret!=null&&auth!="Bearer "+secret){code=401;body=new{error="Test auth"};}
         else if(route=="/health")body=new{status="ok"};
-        else if(route=="/props")body=new{model_path=path,total_slots=slots,default_generation_settings=new{n_ctx=ctx},chat_template=Template,chat_template_caps=new{reasoning_effort_rejected=new[]{"synthetic-rejected"}},build_info="fixture-not-a-llama-build",is_sleeping=false};
+        else if(route=="/props")body=new{model_path=path,total_slots=slots,default_generation_settings=new{n_ctx=ctx},chat_template=Template,chat_template_caps=new{reasoning_effort_rejected=Path.GetFileName(path)=="reject-low.fixture.gguf"?new[]{"synthetic-rejected","low"}:new[]{"synthetic-rejected"}},build_info="fixture-not-a-llama-build",is_sleeping=false};
         else if(route=="/v1/models")body=new{data=new[]{new{id=alias}}};
         else if(method=="POST"&&route is "/v1/chat/completions" or "/v1/completions")
         {

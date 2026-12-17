@@ -25,6 +25,15 @@ public sealed record LlamaCppReceipt(int Port,string Mode,string Phase,string Mo
     string TemplateSha256,string? Build,int? Slots,int? Context,int Active,long Dispatched,long QueueRejected,long CancelledAfterDispatch);
 public sealed record LlamaCppRelease(int Port,string Mode,string Outcome,bool RemoteQuiescenceProven);
 
+/// <summary>Startup failed and some owned resources could not be retired. Keep this exact fleet and
+/// its workload lease until a later ReleaseAsync succeeds. Never find or kill anything by PID/port.</summary>
+public sealed class LlamaCppStartupCleanupException : AggregateException
+{
+    public LlamaCppFleet Fleet {get;}
+    internal LlamaCppStartupCleanupException(LlamaCppFleet fleet,Exception startup,Exception cleanup)
+        :base("Direct setup failed and rollback was incomplete. Retain the workload lease and retry original-handle cleanup.",startup,cleanup)=>Fleet=fleet;
+}
+
 /// <summary>One non-router daemon per unique explicitly selected weight; no PID adoption, downloads or save edits.</summary>
 public sealed class LlamaCppFleet : IAsyncDisposable
 {
@@ -40,26 +49,9 @@ public sealed class LlamaCppFleet : IAsyncDisposable
         profiles=runtime;
         Client=new HttpClient(new Gateway(bindings)){Timeout=Timeout.InfiniteTimeSpan,MaxResponseContentBufferSize=2*1024*1024};
     }
-    public static async Task<LlamaCppFleet> OpenAsync(IReadOnlyList<ModelProfile> worldProfiles,LlamaCppLaunchSpec[] specs,CancellationToken token)
+    public static async Task<LlamaCppFleet> OpenAsync(IReadOnlyList<ModelProfile> worldProfiles,LlamaCppLaunchSpec[] specs,CancellationToken token,IProgress<ModelLoadProgress>? progress=null)
     {
-        ArgumentNullException.ThrowIfNull(worldProfiles); ArgumentNullException.ThrowIfNull(specs);
-        if(worldProfiles.Count!=2||specs.Length!=2)throw new InvalidDataException("Select exactly one explicit direct configuration for each Ground/Sun profile.");
-        var plans=worldProfiles.Select(p=>{
-            p.Validate();
-            var spec=specs.SingleOrDefault(s=>s.RegistryId==p.RegistryId)??throw new InvalidDataException("No direct setup for "+p.RegistryId);
-            ValidateSpec(p,spec);
-            return (P:p,S:spec);
-        }).ToArray();
-        if(plans.Select(x=>x.P.RegistryId).Distinct().Count()!=2)throw new InvalidDataException("Repeated registry profile.");
-        foreach(var peers in plans.GroupBy(x=>x.S.ModelSha256.ToUpperInvariant()))
-            if(peers.Select(x=>x.S.Port).Distinct().Count()!=1)throw new InvalidDataException("Explicit identical weights must share one port; do not load a duplicate.");
-        foreach(var g in plans.GroupBy(x=>x.S.Port))
-        {
-            var a=g.First();
-            foreach(var b in g.Skip(1))
-                if(a.S with {RegistryId=b.S.RegistryId}!=b.S || a.P.ApiModelId!=b.P.ApiModelId || a.P.ContextLength!=b.P.ContextLength || a.P.RequestedBackendParallel!=b.P.RequestedBackendParallel || a.P.RequestTimeoutSeconds!=b.P.RequestTimeoutSeconds)
-                    throw new InvalidDataException("Conflicting shared binding. Use the same model identity, context, slots, timeout and launch settings.");
-        }
+        var plans=Plan(worldProfiles,specs);
         // Freeze endpoint-dependent 'auto' behavior before changing the runtime endpoint. Never persist these clones.
         var fleet=new LlamaCppFleet(plans.Select(x=>x.P with {Endpoint=$"http://127.0.0.1:{x.S.Port}/v1",ResponseMode=ModelRequestPolicy.ResponseModeFor(x.P)}).ToArray());
         try
@@ -70,14 +62,15 @@ public sealed class LlamaCppFleet : IAsyncDisposable
                 var (profile,spec)=group.First();
                 var binding=new LlamaCppBinding(profile,spec);
                 fleet.bindings.Add(spec.Port,binding); // record before starting, including partial load
-                await binding.OpenAsync(token).ConfigureAwait(false);
+                await binding.OpenAsync(token,progress).ConfigureAwait(false);
+                foreach(var member in group)binding.RequireCompatibleThinking(member.P);
             }
             return fleet;
         }
         catch(Exception startup)
         {
             try{await fleet.DisposeAsync().ConfigureAwait(false);}
-            catch(Exception cleanup){throw new AggregateException("Direct setup failed; rollback also reported incomplete cleanup. Do not kill unknown processes.",startup,cleanup);}
+            catch(Exception cleanup){throw new LlamaCppStartupCleanupException(fleet,startup,cleanup);}
             throw;
         }
     }
@@ -102,7 +95,29 @@ public sealed class LlamaCppFleet : IAsyncDisposable
         await ReleaseAsync(CancellationToken.None).ConfigureAwait(false);
         Client.Dispose();
     }
-    private static void ValidateSpec(ModelProfile p,LlamaCppLaunchSpec s)
+    internal static (ModelProfile P,LlamaCppLaunchSpec S)[] Plan(IReadOnlyList<ModelProfile> worldProfiles,LlamaCppLaunchSpec[] specs)
+    {
+        ArgumentNullException.ThrowIfNull(worldProfiles); ArgumentNullException.ThrowIfNull(specs);
+        if(worldProfiles.Count!=2||specs.Length!=2)throw new InvalidDataException("Select exactly one explicit direct configuration for each Ground/Sun profile.");
+        var plans=worldProfiles.Select(p=>{
+            p.Validate();
+            var spec=specs.SingleOrDefault(s=>s.RegistryId==p.RegistryId)??throw new InvalidDataException("No direct setup for "+p.RegistryId);
+            ValidateSpec(p,spec);
+            return (P:p,S:spec);
+        }).ToArray();
+        if(plans.Select(x=>x.P.RegistryId).Distinct().Count()!=2)throw new InvalidDataException("Repeated registry profile.");
+        foreach(var peers in plans.GroupBy(x=>x.S.ModelSha256.ToUpperInvariant()))
+            if(peers.Select(x=>x.S.Port).Distinct().Count()!=1)throw new InvalidDataException("Explicit identical weights must share one port; do not load a duplicate.");
+        foreach(var g in plans.GroupBy(x=>x.S.Port))
+        {
+            var a=g.First();
+            foreach(var b in g.Skip(1))
+                if(a.S with {RegistryId=b.S.RegistryId}!=b.S || a.P.ApiModelId!=b.P.ApiModelId || a.P.ContextLength!=b.P.ContextLength || a.P.RequestedBackendParallel!=b.P.RequestedBackendParallel || a.P.RequestTimeoutSeconds!=b.P.RequestTimeoutSeconds)
+                    throw new InvalidDataException("Conflicting shared binding. Use the same model identity, context, slots, timeout and launch settings.");
+        }
+        return plans;
+    }
+    internal static void ValidateSpec(ModelProfile p,LlamaCppLaunchSpec s)
     {
         static bool Digest(string x)=>x is {Length:64} && x.All(Uri.IsHexDigit);
         if(!string.Equals(s.ApiModelId,p.ApiModelId,StringComparison.Ordinal))
