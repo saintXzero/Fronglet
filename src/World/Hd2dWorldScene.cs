@@ -16,7 +16,7 @@ internal sealed class Hd2dWorldScene : IDisposable
     private readonly string worldKey;
     private readonly CanvasLayer layer=new(){Layer=-1};
     private readonly SubViewport viewport=new(){OwnWorld3D=true,RenderTargetUpdateMode=SubViewport.UpdateMode.Always,
-        Msaa3D=Viewport.Msaa.Disabled,Msaa2D=Viewport.Msaa.Disabled,UseTaa=false,UseDebanding=false,DisableInput=true};
+        Msaa3D=Viewport.Msaa.Disabled,Msaa2D=Viewport.Msaa.Disabled,UseTaa=false,UseDebanding=false};
     private readonly TextureRect display=new(){MouseFilter=Control.MouseFilterEnum.Ignore,
         TextureFilter=CanvasItem.TextureFilterEnum.Nearest,ExpandMode=TextureRect.ExpandModeEnum.IgnoreSize,
         StretchMode=TextureRect.StretchModeEnum.Scale};

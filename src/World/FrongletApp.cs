@@ -34,6 +34,7 @@ public partial class FrongletApp : Node2D
     private long _savedRevision;
     private readonly CancellationTokenSource _lifetime=new();
     private string? _p6FixtureRoot;
+    private bool _hd2dPreviewRequested,_hd2dLaunchOptIn;
     private string BenchmarkDirectory=>_p6FixtureRoot!=null?Path.Combine(_p6FixtureRoot,"reports"):ProjectSettings.GlobalizePath("user://benchmarks");
     private readonly Dictionary<Guid,double> _heard=[];
     private readonly Dictionary<Guid,int> _heardScreams=[];
@@ -46,7 +47,7 @@ public partial class FrongletApp : Node2D
             _settings=WorldSettings.Load(ProjectSettings.GlobalizePath("res://config/world.json"));
             _profiles=ModelConfigurationStore.Read(ProjectSettings.GlobalizePath("res://config"));
             _defaults=_settings;_defaultProfiles=_profiles;string preferencesPath=ProjectSettings.GlobalizePath("user://new-world-preferences.json");if(File.Exists(preferencesPath)){try{_defaults=WorldSettings.Load(preferencesPath);}catch(Exception e){GD.PushWarning("New world preferences ignored: "+e.Message);}}
-            var args=OS.GetCmdlineUserArgs();bool interaction=args.Contains("--interaction-smoke");bool capture=args.Any(a=>a.StartsWith("--capture-"));
+            var args=OS.GetCmdlineUserArgs();_hd2dPreviewRequested=_hd2dLaunchOptIn=args.Contains("--hd2d-world-preview");bool interaction=args.Contains("--interaction-smoke");bool capture=args.Any(a=>a.StartsWith("--capture-"));
             bool backendReview=args.Contains("--backend-review-smoke");
             bool p6World=args.Contains("--p6-menu-smoke")||args.Contains("--capture-p6")||args.Contains("--graphics-memory-check"),p6Hub=args.Contains("--p6-hub-exit-smoke")||args.Contains("--creation-hub-preview-check")||args.Contains("--creation-live-preview-check")||args.Contains("--creation-close-preview-check");
             _smoke=args.Contains("--smoke-test")||args.Contains("--live-smoke");bool bootLive=args.Contains("--boot-live-check")||args.Contains("--boot-recovery-check");bool fixture=_smoke||interaction||capture||args.Contains("--exit-smoke")||bootLive||backendReview||p6World||p6Hub;
@@ -112,10 +113,11 @@ public partial class FrongletApp : Node2D
         _modelReady=false;_started=false;EndPickup();
         if(_cognition!=null){await _cognition.DisposeAsync();_cognition=null!;}
         if(_world!=null){string? cleanup=await ReleaseWorldModelsAsync();if(cleanup!=null)throw new InvalidOperationException(cleanup);}
-        _voices.StopAll();_heard.Clear();_heardScreams.Clear();foreach(var creature in session.World.Creatures)_heardScreams[creature.Id]=creature.FearScreamSerial;if(_view!=null){RemoveChild(_view);_view.QueueFree();}
+        _voices.StopAll();_heard.Clear();_heardScreams.Clear();foreach(var creature in session.World.Creatures)_heardScreams[creature.Id]=creature.FearScreamSerial;if(_view!=null){_view.ReleaseHd2dPreview();RemoveChild(_view);_view.QueueFree();}
         _graphicsMemory.ResetPeak();_world=session.World;_settings=_world.Settings;_profiles=session.Profiles;_entry=session.Entry;
         _selected=null;_selectedBuilding=null;_pressCandidate=null;_accumulator=0;_lastAutosave=_world.Time;_savedRevision=_world.SaveRevision;
         _view=new PixelWorld{World=_world,TranslationEnabled=_translation};AddChild(_view);
+        _view.ConfigureHd2dPreview(_entry!.Id,_hd2dPreviewRequested);
         _selectedEgg=null;ApplyPresentationPreferences();
         _hub.Visible=false;_gameUi.Visible=true;_menu.Visible=true;SetSavePage(false);SetTool("hand");FocusFrongs();RebuildInspector();
         await InitializeInferenceAsync();if(_modelReady&&!_closing){_started=true;if(resume)ResumeWorld();else{PauseForInterface();SetSavePage(true);}}
@@ -179,7 +181,7 @@ public partial class FrongletApp : Node2D
         string? cleanup=await ReleaseWorldModelsAsync();
         if(cleanup!=null){_menuMode.Text=cleanup+". Retry leaving or exit to review the retained ledger.";return;}
         if(IsInstanceValid(_boot))_boot!.QueueFree();_boot=null;
-        _voices.StopAll();RemoveChild(_view);_view.QueueFree();_view=null!;_world=null!;_entry=null;
+        _voices.StopAll();_view.ReleaseHd2dPreview();RemoveChild(_view);_view.QueueFree();_view=null!;_world=null!;_entry=null;
         _settings=_defaults;_profiles=_defaultProfiles;_hub.UpdateDefaults(_defaults,_defaultProfiles);
         _gameUi.Visible=false;_hub.Visible=true;await _hub.RefreshAsync();}
         finally{_interfaceBusy=false;}
@@ -285,6 +287,8 @@ public partial class FrongletApp : Node2D
         {
             var code=key.PhysicalKeycode==Key.None?key.Keycode:key.PhysicalKeycode;
             if(code==Key.Escape){if(_menu.Visible)ToggleMenu();else if(_tool!="hand")SetTool("hand");else ToggleMenu();GetViewport().SetInputAsHandled();return;}
+            if(code==Key.F8&&(_hd2dLaunchOptIn||_settings.DevMode)&&!_menu.Visible)
+            {_hd2dPreviewRequested=!_hd2dPreviewRequested;_view.ConfigureHd2dPreview(_entry!.Id,_hd2dPreviewRequested);GetViewport().SetInputAsHandled();return;}
             if(code==Key.F3&&_settings.DevMode){_showDiagnostics=!_showDiagnostics;_diagnostics.Visible=_showDiagnostics;}
             if(code==Key.Space)TogglePause();if(code==Key.F&&!_menu.Visible)SetFood(!_food);if(code==Key.Home)FocusFrongs();
         }
@@ -348,7 +352,7 @@ public partial class FrongletApp : Node2D
             {
                 _cleanupExitAcknowledged=true;_closing=false;_menuMode.Text=cleanup+". Exit again to leave the unresolved ledger for review.";return;
             }
-            _voices.StopAll();await ToSignal(GetTree().CreateTimer(.15),SceneTreeTimer.SignalName.Timeout);GetTree().Quit();
+            _view?.ReleaseHd2dPreview();_voices.StopAll();await ToSignal(GetTree().CreateTimer(.15),SceneTreeTimer.SignalName.Timeout);GetTree().Quit();
         }
         catch(Exception error){_closing=false;_menuMode.Text="Exit incomplete: "+error.Message;if(OS.GetCmdlineUserArgs().Contains("--exit-smoke")||_p6FixtureRoot!=null)GetTree().Quit(1);}
     }

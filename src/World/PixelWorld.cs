@@ -29,6 +29,7 @@ public partial class PixelWorld : Node2D
     public static Vector2 ToGround(Vector2 point)=>Projection.AffineInverse()*point;
     private readonly Dictionary<string,Texture2D> _art=[];
     private readonly Dictionary<Guid,Pose> _poses=[];
+    private readonly HashSet<Guid> _previewPoseIds=[];
     private readonly List<RenderItem> _entities=[];
     private PlotGround _floor=null!;
     private SimulationWorld? _renderedWorld;
@@ -54,7 +55,7 @@ public partial class PixelWorld : Node2D
         foreach(var art in PixelArt.Create())_art[art.Key]=art.Value;
         _floor=new PlotGround{ZIndex=-1};AddChild(_floor);Refresh();
     }
-    public override void _ExitTree(){foreach(var texture in _art.Values.Distinct())texture.Dispose();_art.Clear();DisposeSelectionArt();}
+    public override void _ExitTree(){ReleaseHd2dPreview();foreach(var texture in _art.Values.Distinct())texture.Dispose();_art.Clear();DisposeSelectionArt();}
     private void Refresh()
     {
         if(_renderedWorld!=World){_poses.Clear();_dialogue.Clear();_held=null;_renderedWorld=World;}
@@ -91,11 +92,16 @@ public partial class PixelWorld : Node2D
             if(!_poses.TryGetValue(prop.Id,out var pose))_poses[prop.Id]=pose=new(prop.Position);
             UpdatePose(prop.Id,pose,prop.Position,(float)delta,prop.Held);
         }
+        if(_hd2dRequested)
+        {
+            _previewPoseIds.Clear();foreach(var f in World.Creatures)_previewPoseIds.Add(f.Id);foreach(var prop in World.Props)_previewPoseIds.Add(prop.Id);
+            foreach(var id in _poses.Keys.Where(id=>!_previewPoseIds.Contains(id)).ToArray())_poses.Remove(id);
+        }
         float sun=MathF.Cos(((float)World.DayPhase-.5f)*Mathf.Tau);
         float night=Math.Clamp((-sun+.08f)/.8f,0,1);
         float dusk=Math.Clamp(1-Math.Abs(sun)*4,0,1);
         Modulate=new Color(1-.34f*night,1-.38f*night-.04f*dusk,1-.21f*night-.1f*dusk);
-        UpdateDialogue(delta);QueueRedraw();
+        UpdateDialogue(delta);SyncHd2dPreview();QueueRedraw();
     }
     private static int Direction(NVector delta)
     {
@@ -134,7 +140,8 @@ public partial class PixelWorld : Node2D
         {
             if(prop.Kind!="rock")continue;
             Vector2 anchor=BodyPoint(prop.Id,prop.Position)+new Vector2(0,9);
-            if(!new Rect2(anchor-new Vector2(9.5f,13),new Vector2(19,13)).HasPoint(screen))continue;
+            var bounds=_hd2d!=null&&_hd2d.TryBounds(prop.Id,out var previewBounds)?previewBounds.Grow(2):new Rect2(anchor-new Vector2(9.5f,13),new Vector2(19,13));
+            if(!bounds.HasPoint(screen))continue;
             float d=BodyPoint(prop.Id,prop.Position).DistanceSquaredTo(screen);
             if(d<distance){distance=d;closest=prop.Id;}
         }
@@ -154,7 +161,8 @@ public partial class PixelWorld : Node2D
         {
             if(p.Kind!="tree")continue;
             Vector2 anchor=ToScreen(new(p.Position.X,p.Position.Y));
-            if(new Rect2(anchor-new Vector2(25,62),new Vector2(50,63)).HasPoint(screen) && p.Position.X+p.Position.Y>depth){result=p.Id;depth=p.Position.X+p.Position.Y;}
+            var bounds=_hd2d!=null&&_hd2d.TryBounds(p.Id,out var previewBounds)?previewBounds.Grow(2):new Rect2(anchor-new Vector2(25,62),new Vector2(50,63));
+            if(bounds.HasPoint(screen) && p.Position.X+p.Position.Y>depth){result=p.Id;depth=p.Position.X+p.Position.Y;}
         }
         return result;
     }
@@ -202,6 +210,8 @@ public partial class PixelWorld : Node2D
         if(_art.Count==0)return;
         long reviewStart=MeasureDrawing?System.Diagnostics.Stopwatch.GetTimestamp():0;
         long reviewBytes=MeasureDrawing?GC.GetAllocatedBytesForCurrentThread():0;
+        if(!Hd2dActive)
+        {
         DrawWaterAndSettlement();
         foreach(var mark in World.BloodMarks)
         {
@@ -244,6 +254,8 @@ public partial class PixelWorld : Node2D
             if(entity.Creature is {} f)DrawFrong(f,pose,anchor+pose.RoomOffset,height);else DrawProp(entity.Prop!,anchor,height);
         }
         DrawAtmosphere();
+        }
+        else DrawHd2dAnnotations();
         PrepareOverheadLayout();
         DrawConversationActivity();
         DrawNearbyNames();
@@ -260,6 +272,7 @@ public partial class PixelWorld : Node2D
             var p=GetGlobalMousePosition();var ground=ToGround(p);
             DrawArc(p,8,0,Mathf.Tau,24,World.CanWalk(new(ground.X,ground.Y))?new Color("#fff0ae"):new Color("#e78a6c"),1);
         }
+        DrawPreviewStatus();
         if(MeasureDrawing){LastEntityDrawMilliseconds=System.Diagnostics.Stopwatch.GetElapsedTime(reviewStart).TotalMilliseconds;LastEntityDrawAllocatedBytes=GC.GetAllocatedBytesForCurrentThread()-reviewBytes;}
     }
     private void DrawProp(WorldProp prop,Vector2 anchor,float height)
