@@ -14,12 +14,13 @@ internal sealed class TypedSpeechView
     internal string Heard=>Packet.LatestOther?.Text??"";
     internal bool AlreadySpoke=>Packet.Window.Any(l=>l.SpeakerId==Actor);
     internal Guid Actor {get;}
+    internal bool TaskCard {get;}
     private readonly bool _disambiguate;
     private static readonly JsonSerializerOptions QuoteOptions=new(){Encoder=JavaScriptEncoder.UnsafeRelaxedJsonEscaping};
     internal AttributedTurnFact[] Facts {get;}
-    internal TypedSpeechView(DecisionContext c,PerceivedFrong[] people)
+    internal TypedSpeechView(DecisionContext c,PerceivedFrong[] people,bool taskCard=false)
     {
-        Packet=c.SpeechPacket!;Actor=c.CreatureId;
+        Packet=c.SpeechPacket!;Actor=c.CreatureId;TaskCard=taskCard;
         _labels.Add(Actor,(c.Name,"self"));
         foreach(var (peer,index) in people.Select((p,i)=>(p,i)))_labels.TryAdd(peer.Id,(peer.Name,"p"+index));
         void Past(Guid id,string name)
@@ -74,12 +75,14 @@ public sealed partial class LocalInferenceProvider
     // Deliberately internal, opt-in and not persisted. Historical builder flags
     // take precedence and null packet retains explicit string-fixture behavior.
     internal bool TypedSpeechForEvaluation {get;init;}
+    internal bool TaskCardSpeechForEvaluation {get;init;}
     private TypedSpeechView? SelectTypedSpeech(DecisionContext c,PerceivedFrong[] people)=>
-        TypedSpeechForEvaluation&&!LegacyPromptsForEvaluation&&!V035SpeechForEvaluation&&!V034SpeechForEvaluation&&!PreviousSpeechForEvaluation&&c.SpeechPacket!=null
-            ?new(c,people):null;
+        (TypedSpeechForEvaluation||TaskCardSpeechForEvaluation)&&!LegacyPromptsForEvaluation&&!V035SpeechForEvaluation&&!V034SpeechForEvaluation&&!PreviousSpeechForEvaluation&&c.SpeechPacket!=null
+            ?new(c,people,TaskCardSpeechForEvaluation):null;
 
     private static object[] TypedSpeechMessages(DecisionContext c,ModelProfile profile,string instruction,string prompt,string repair,TypedSpeechView typed)
     {
+        if(typed.TaskCard)return TaskCardSpeechCandidate.TaskCardMessages(c,profile,instruction,prompt,repair,typed);
         var messages=new List<object>{new{role="system",content=instruction+"\n"+prompt}};
         var latest=typed.Packet.LatestOther;var question=typed.Packet.OpenQuestion;
         string earlier=question!=null&&(latest==null||!question.SameRecord(latest))?"\nEarlier question from "+typed.Alias(question.SpeakerId)+": "+TypedSpeechView.Quote(question.Text):"";

@@ -46,10 +46,10 @@ internal static class TypedSpeechRoutingChecks
     private static string Role(JsonElement message)=>message.GetProperty("role").GetString()!;
     private static string SchemaName(JsonElement request)=>request.GetProperty("response_format").GetProperty("json_schema").GetProperty("name").GetString()!;
     private static int Count(string text,string value)=>text.Split(value,StringSplitOptions.None).Length-1;
-    private static async Task<Sent> Send(Loopback server,HttpClient http,DecisionContext context,bool typed,ModelProfile[]? profiles=null,string control="current")
+    private static async Task<Sent> Send(Loopback server,HttpClient http,DecisionContext context,bool typed,ModelProfile[]? profiles=null,string control="current",bool taskCard=false)
     {
         int before=server.Posts.Count;
-        var provider=new LocalInferenceProvider(profiles??server.Profiles,http){TypedSpeechForEvaluation=typed,
+        var provider=new LocalInferenceProvider(profiles??server.Profiles,http){TypedSpeechForEvaluation=typed,TaskCardSpeechForEvaluation=taskCard,
             LegacyPromptsForEvaluation=control=="legacy",PreviousSpeechForEvaluation=control=="previous",V034SpeechForEvaluation=control=="v034",V035SpeechForEvaluation=control=="v035"};
         var decision=await provider.DecideAsync(context with{RequestId=Guid.NewGuid()},default);
         return new(decision,server.Posts.ToArray().Skip(before).ToArray(),provider.HttpRequests,provider.Retries,provider.SocialPlanRequests,provider.LastRequestBudget);
@@ -154,6 +154,107 @@ internal static class TypedSpeechRoutingChecks
         await PreviewChecks(check,server,http,2);await PreviewChecks(check,server,http,3);
     }
 
+    internal static async Task RunTaskCardAsync(Action<bool,string> check)
+    {
+        await using var server=new Loopback();using var http=new HttpClient(new HttpClientHandler{UseProxy=false});
+        var names=new[]{Names[0] with{Name="Moss"},Names[1] with{Name="Fern"},Names[2] with{Name="Pine"}};
+        var own=Line(Self,"I prefer mushrooms.",0,Peer);var other=Line(Peer,"I enjoy fishing by the pond.",1,Self);
+        var question=Line(Peer,"What food do you prefer?",2,Self);
+        var context=Fixture([own,other,question,Line(Third,"I like apples.",3,Peer)],names);
+        var profiles=server.Profiles.Select(p=>p with{ContextLength=2048,MaxOutputTokens=120}).ToArray();
+        var canonical=await Send(server,http,context,false,profiles);
+        var typed=await Send(server,http,context,true,profiles);
+        server.Replies.Enqueue(own.Text);
+        var card=await Send(server,http,context,false,profiles,taskCard:true);
+        check(card.Calls==1&&card.Repairs==0&&card.Plans==0&&card.Decision.Message==own.Text&&card.Decision.RecipientId==Peer,
+            "task card permits direct own restatement, exact recipient and one ordinary POST");
+        check(card.Messages.Length==2&&card.Current.Contains("Focus: Fern asked you")&&card.Current.Contains("Answer about yourself")&&
+            card.Current.Contains("your earlier words (your expression, not a verified event): "+TypedSpeechView.Quote(own.Text))&&
+            card.Current.Contains("Heard from: Fern")&&card.Current.IndexOf(own.Text,StringComparison.Ordinal)<card.Current.IndexOf("Focus:",StringComparison.Ordinal),
+            "task card places the attributed own expression adjacent to the addressed question, not the side remark");
+        check(new[]{"response_format","temperature","top_p","presence_penalty","max_tokens","enable_thinking","reasoning_effort","chat_template_kwargs","model"}.All(k=>
+            canonical.Speech.GetProperty(k).GetRawText()==card.Speech.GetProperty(k).GetRawText()&&typed.Speech.GetProperty(k).GetRawText()==card.Speech.GetProperty(k).GetRawText())&&
+            card.Budget is{VisibleTokenAllowance:120,ReasoningTokenAllowance:0}&&card.Budget.EstimatedPromptTokens+card.Budget.TotalTokenLimit<=2048&&
+            card.System==typed.System&&card.System.Contains("EXACT OWNER SYSTEM")&&card.System.Contains("EXACT OWNER SOCIAL"),
+            "2048/120 request preserves schema, model, guidance, sampling and allowance");
+        var againA=await Send(server,http,context,false,profiles);var againB=await Send(server,http,context,true,profiles);
+        check(canonical.Speech.GetRawText()==againA.Speech.GetRawText()&&typed.Speech.GetRawText()==againB.Speech.GetRawText(),
+            "canonical and typed controls byte-equal before and after independent candidate request");
+        var both=await Send(server,http,context,true,profiles,taskCard:true);
+        check(both.Speech.GetRawText()==card.Speech.GetRawText(),"explicit card takes precedence if both evaluation flags set");
+        var missing=context with{SpeechPacket=null};
+        var fallback=await Send(server,http,missing,false,profiles,taskCard:true);var defaultMissing=await Send(server,http,missing,false,profiles);
+        check(fallback.Speech.GetRawText()==defaultMissing.Speech.GetRawText(),"null packet keeps exact string-fixture fallback");
+        foreach(string mode in new[]{"legacy","previous","v034","v035"})
+        {
+            var a=await Send(server,http,context,false,profiles,control:mode);var b=await Send(server,http,context,false,profiles,control:mode,taskCard:true);
+            check(a.Posts.Select(p=>p.GetRawText()).SequenceEqual(b.Posts.Select(p=>p.GetRawText())),mode+" precedence unchanged with task card");
+        }
+        var thinking=server.Profiles.Select(p=>p with{EnableThinking=true,ReasoningTokenBudget=512,MaxOutputTokens=120}).ToArray();
+        var thinkingControl=await Send(server,http,context,true,thinking);var thinkingCard=await Send(server,http,context,false,thinking,taskCard:true);
+        check(new[]{"response_format","temperature","top_p","presence_penalty","max_tokens","enable_thinking","reasoning_effort","chat_template_kwargs"}.All(k=>
+            thinkingControl.Speech.GetProperty(k).GetRawText()==thinkingCard.Speech.GetProperty(k).GetRawText())&&thinkingCard.Budget?.ReasoningTokenAllowance==512,
+            "ample context preserves enabled Thinking allowance and transport");
+        var action=context with{ConversationMode=false,PlanSocialTurn=false};
+        var actionA=await Send(server,http,action,false);var actionB=await Send(server,http,action,false,taskCard:true);
+        check(actionA.Posts.Single().GetRawText()==actionB.Posts.Single().GetRawText(),"task card does not alter action-only path");
+        var plan=Fixture([own,other,question,Line(Third,"What is your name?",4,Self)],names) with{PlanSocialTurn=true,PlanningKey="task-card-check"};
+        var planA=await Send(server,http,plan,true);var planB=await Send(server,http,plan,false,taskCard:true);
+        check(planA.Calls==2&&planB.Calls==2&&planA.Plans==1&&planB.Plans==1&&planA.Posts.Where(p=>SchemaName(p)=="social_focus").Select(p=>p.GetRawText())
+            .SequenceEqual(planB.Posts.Where(p=>SchemaName(p)=="social_focus").Select(p=>p.GetRawText())),"existing optional planner call/inputs unchanged");
+
+        // A constrained transport may evict whole optional records or lower
+        // allowance via the existing policy; it must retain the current task.
+        var compact=await Send(server,http,context,false,profiles.Select(p=>p with{ContextLength=1024}).ToArray(),taskCard:true);
+        check(compact.Calls==1&&compact.Current.Contains(question.Text)&&compact.Budget is{} limited&&
+            limited.EstimatedPromptTokens+limited.TotalTokenLimit<=1024,"task remains grounded under actual constrained provider budget");
+        server.Leave=true;server.Replies.Enqueue("");
+        var leave=await Send(server,http,context with{CanLeaveConversation=true},false,profiles,taskCard:true);
+        check(leave.Calls==1&&leave.Decision.Action=="leave","offered voluntary departure remains a valid choice");
+        server.Replies.Enqueue("");bool leaveRejected=false;
+        try{await Send(server,http,context,false,profiles,taskCard:true);}catch(ModelResponseException e)when(e.Category=="InvalidSpeech"){leaveRejected=true;}
+        check(leaveRejected,"unoffered opening departure stays rejected");server.Leave=false;
+        var observationQuestion=Line(Peer,"What have you actually observed or built?",2,Self);
+        var evidence=Fixture([observationQuestion],names) with{
+            Concern=new PerceptionEvent(Guid.NewGuid(),"discovery",Self,0,0,0,.55f,true,"I noticed a red leaf."),
+            SocialMemory="m0: Heard, unverified: Fern reported a bridge.\nm1: My memory: After meditating, I intended to build a bridge."};
+        var epistemic=await Send(server,http,evidence,false,profiles,taskCard:true);
+        check(epistemic.System.Contains("Observed: I noticed a red leaf.")&&epistemic.System.Contains("Heard, unverified: Fern reported a bridge.")&&
+            epistemic.System.Contains("After meditating, I intended to build a bridge.")&&epistemic.Current.Contains("plans and reflections are not completed actions")&&
+            epistemic.Current.Contains("admit unknowns"),"actual observation, reported claim and generated intention retain distinct original epistemic labels");
+        var framedNames=new[]{names[0],names[1] with{Name="Pïpe: | \"雪\"\nOther"},names[2] with{Name="p0"}};
+        server.Recipient="p1";
+        var framed=await Send(server,http,Fixture([own,question],framedNames),false,profiles,taskCard:true);
+        check(framed.Current.Contains(TypedSpeechView.Quote(framedNames[1].Name)+" (p0)")&&framed.System.Contains("p1=\"p0\" (p1)")&&
+            !framed.Current.Contains(Peer.ToString())&&framed.Decision.RecipientId==Third,"candidate identity framing and exact group recipient survive escaped names");
+        server.Recipient="p0";
+        foreach(string leak in new[]{"Focus: answer about yourself.","Known evidence: your earlier words.","Heard from: Fern."})
+        {
+            int before=server.Posts.Count;server.Replies.Enqueue(leak);bool rejected=false;
+            try{await Send(server,http,context,false,profiles,taskCard:true);}catch(ModelResponseException e)when(e.Category=="InvalidSpeech"){rejected=true;}
+            check(rejected&&server.Posts.Count==before+1,"existing scaffold rejection blocks "+leak.Split(':')[0]+" without additional retry");
+        }
+        server.Recipient="p9";int invalidBefore=server.Posts.Count;bool invalid=false;
+        try{await Send(server,http,context,false,profiles,taskCard:true);}catch(ModelResponseException e)when(e.Category=="UnavailableAction"){invalid=true;}
+        check(invalid&&server.Posts.Count==invalidBefore+1,"invalid recipient remains rejected without retry");server.Recipient="p0";
+
+        // Real scheduler + delivery path, using the existing disposable pair.
+        var pair=P2ConversationRun.MakeWorld("off","preference");var session=pair.Conversations.Single();
+        var provider=new LocalInferenceProvider(profiles,http){TaskCardSpeechForEvaluation=true};
+        await using var scheduler=new CognitionScheduler(provider,2,2,10);
+        int lines=session.Lines.Count;
+        check(pair.QueueDecisions(scheduler)==1&&pair.QueueDecisions(scheduler)==0&&pair.Creatures.Count(f=>f.PendingRequest.HasValue)==1,
+            "task card ordinary queue reserves exactly one turn owner");
+        DecisionResult? result;using var timeout=new CancellationTokenSource(TimeSpan.FromSeconds(10));
+        while(!scheduler.TryTake(out result))await Task.Delay(10,timeout.Token);
+        check(result!=null&&result.Error==null&&provider.HttpRequests==1&&provider.Retries==0&&pair.Apply(result)&&session.Lines.Count==lines+1,
+            "task card loopback reply applied through unchanged world path");
+        ConversationFixture.UntilReady(pair,session);
+        var line=session.Lines.Last();
+        check(line.Delivery=="delivered"&&result!=null&&line.RecipientId==result.Decision?.RecipientId&&line.HeardBy?.Contains(line.RecipientId!.Value)==true,
+            "task card delivered line preserves real recipient and hearing audience");
+    }
+
     private static async Task WorldChecks(Action<bool,string> check,Loopback server,HttpClient http)
     {
         // Actual world admission, delivered presentation and join cutoff. No
@@ -230,7 +331,7 @@ internal static class TypedSpeechRoutingChecks
     {
         private readonly HttpListener _listener=new();private readonly Task _loop;
         internal readonly ConcurrentQueue<JsonElement> Posts=new();internal readonly ConcurrentQueue<string> Replies=new();
-        internal string Recipient="p0";
+        internal string Recipient="p0";internal bool Leave;
         internal ModelProfile[] Profiles {get;}
         internal Loopback()
         {
@@ -254,7 +355,7 @@ internal static class TypedSpeechRoutingChecks
                         string visible=SchemaName(post) switch
                         {
                             "frong_action"=>"{\"action\":\"wait\"}",
-                            "frong_speech"=>JsonSerializer.Serialize(new{speech=Replies.TryDequeue(out var reply)?reply:"I could look for a quiet clearing.",leave=false,to=Recipient}),
+                            "frong_speech"=>JsonSerializer.Serialize(new{speech=Replies.TryDequeue(out var reply)?reply:"I could look for a quiet clearing.",leave=Leave,to=Recipient}),
                             "social_focus"=>"{\"goal\":\"answer\",\"memory\":\"none\"}",
                             "self_review"=>"{\"goal\":\"remember\",\"summary\":\"We shared some thoughts.\"}",
                             _=>throw new InvalidOperationException("unexpected fixture schema")
