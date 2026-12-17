@@ -1,0 +1,16 @@
+Independent v0.03.7 source c96115360e8cbea1d7deae436ad22076f9d869b9, baseline revision 51623817c9994d2ea04f2469ff6fb6e2a892e7b6
+Runtime: .NET SDK 11.0.101; Godot v4.7.2.stable.mono.official.ed1daf0bf; Linux x64; noninteractive headless/dummy graphics, no live model.
+Restore source: local GodotSharp/Tools/nupkgs; no internet or downloads required to compile or run tests.
+Observed trimmed commands/results (absolute tool paths deliberately normalized):
+dotnet msbuild Fronglet.csproj -t:Restore -m:1 -nr:false -p:NuGetAudit=false -p:RestoreConfigFile=$OfflineNuGetConfig -p:RestoreSources=$LocalGodotNuget
+  Restored Fronglet, Props, PropWorld and Core.
+dotnet msbuild Fronglet.csproj -t:Build -m:1 -nr:false -p:UseSharedCompilation=false -v:q
+  exit 0; no warnings or errors printed.
+dotnet msbuild tools/hd2d-building-proof/BuildingGeometry.csproj -t:Restore -m:1 -nr:false -p:NuGetAudit=false -p:RestoreConfigFile=$OfflineNuGetConfig -p:RestoreSources=$LocalGodotNuget
+dotnet msbuild tools/hd2d-building-proof/BuildingGeometry.csproj -t:Build -m:1 -nr:false -p:UseSharedCompilation=false -v:q
+dotnet tools/hd2d-building-proof/bin/Debug/net11.0/BuildingGeometry.dll
+  FRONGLET_SHELL05_GEOMETRY_OK assertions=759
+godot --headless --path . tools/hd2d-building-proof/BuildingProof.tscn --audio-driver Dummy --quit-after 600
+  Godot Engine v4.7.2.stable.mono.official.ed1daf0bf
+  FRONGLET_SHELL05_NATIVE_OK assertions=33 display=headless renderer=gl_compatibility
+  exit 0. No rendering, camera screenshot, throughput or FPS inferred from this result.
