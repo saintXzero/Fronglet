@@ -1,3 +1,5 @@
+using System.Text.Json.Serialization;
+using Fronglet.Persistence;
 using System.Numerics;
 using Fronglet.Inference;
 
@@ -16,7 +18,46 @@ public sealed record WorldSave(int Version, WorldSettings Settings, double Time,
     List<Plot>? Plots = null, List<PropSave>? Props = null, GameplaySnapshot? Gameplay = null,
     ModelProfile[]? ModelProfiles = null, string? SaveId = null, string? SaveName = null,
     DateTimeOffset? CreatedUtc = null, DateTimeOffset? SavedUtc = null, int TerrainVersion = 1,
-    string? LegacyImportKey = null, AwarenessSnapshot? Awareness = null,EconomySnapshot? Economy=null,LifecycleSnapshot? Lifecycle=null,VocalLanguageSnapshot? VocalLanguage=null,SettlementSnapshot? Settlements=null,List<HallProvisionPlan>? HallProvisions=null);
+    string? LegacyImportKey = null, AwarenessSnapshot? Awareness = null,EconomySnapshot? Economy=null,LifecycleSnapshot? Lifecycle=null,VocalLanguageSnapshot? VocalLanguage=null,SettlementSnapshot? Settlements=null,List<HallProvisionPlan>? HallProvisions=null)
+{
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public VisualCheckpoint? Visuals { get; init; }
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public RoomStyle[]? RoomStyles { get; init; }
+}
+
+[JsonUnmappedMemberHandling(JsonUnmappedMemberHandling.Disallow)]
+public sealed record RoomStyle(Guid RoomId,string Accent);
+
+public sealed partial class SimulationWorld
+{
+    // This immutable reference belongs to the loaded checkpoint. Future captures never copy a
+    // stale checkpoint onto changed gameplay; the save worker reconciles with the committed row.
+    public VisualCheckpoint? RestoredVisualCheckpoint {get;internal set;}
+    private readonly Dictionary<Guid,string> _roomAccents=[];
+    public string RoomAccent(Guid roomId) => _roomAccents.GetValueOrDefault(roomId,"original");
+    public bool TrySetRoomAccent(Guid roomId,string accent)
+    {
+        if(!IsApprovedAccent(accent)||!Buildings.Any(b=>b.Id==roomId))return false;
+        if(RoomAccent(roomId)==accent)return true;
+        if(accent=="original")_roomAccents.Remove(roomId);
+        else if(_roomAccents.ContainsKey(roomId)||_roomAccents.Count<128)_roomAccents[roomId]=accent;
+        else return false;
+        SaveRevision++;return true;
+    }
+    internal static bool IsApprovedAccent(string? accent) => accent is "original" or "sage" or "ochre" or "indigo";
+    internal RoomStyle[]? CaptureRoomStyles()
+    {
+        if(_roomAccents.Count==0)return null;
+        var ids=Buildings.Select(b=>b.Id).ToHashSet();
+        var result=_roomAccents.Where(p=>ids.Contains(p.Key)).OrderBy(p=>p.Key).Select(p=>new RoomStyle(p.Key,p.Value)).ToArray();
+        return result.Length==0?null:result;
+    }
+    internal void RestoreRoomStyles(RoomStyle[]? styles)
+    {
+        foreach(var style in styles??[])_roomAccents.Add(style.RoomId,style.Accent);
+    }
+}
 
 public static class WorldSnapshots
 {
@@ -37,7 +78,7 @@ public static class WorldSnapshots
         world.Foods.Select(f => new FoodSave(f.Id, f.Position.X, f.Position.Y, f.Portions, f.Kind)).ToList(),
         world.Terrain.Plots.OrderBy(p => p.X).ThenBy(p => p.Y).ToList(),
         world.Props.Select(p => new PropSave(p.Id, p.Kind, p.Position.X, p.Position.Y)).ToList(),
-        world.CaptureGameplay(), TerrainVersion: world.Terrain.AlgorithmVersion, Awareness:world.CaptureAwareness(),Economy:world.CaptureEconomy(),Lifecycle:world.CaptureLifecycle(),VocalLanguage:world.Language.Capture(),Settlements:world.CaptureSettlements(),HallProvisions:world.CaptureHallProvisions());
+        world.CaptureGameplay(), TerrainVersion: world.Terrain.AlgorithmVersion, Awareness:world.CaptureAwareness(),Economy:world.CaptureEconomy(),Lifecycle:world.CaptureLifecycle(),VocalLanguage:world.Language.Capture(),Settlements:world.CaptureSettlements(),HallProvisions:world.CaptureHallProvisions()) { RoomStyles=world.CaptureRoomStyles() };
 
     public static SimulationWorld Restore(WorldSave save)
     {
@@ -98,6 +139,8 @@ public static class WorldSnapshots
         world.Language.Restore(save.Version>=3?save.VocalLanguage:null);
         world.RestoreSettlements(save.Version>=3?save.Settlements:null);
         world.RestoreHallProvisions(save.Version>=3?save.HallProvisions:null);
+        world.RestoreRoomStyles(save.RoomStyles);
+        world.RestoredVisualCheckpoint=save.Visuals;
         return world;
     }
 
@@ -105,6 +148,21 @@ public static class WorldSnapshots
     {
         if (save.Settings is null || save.Chunks is null || save.Creatures is null || save.Foods is null)
             throw new InvalidDataException("World save is missing required state.");
+        if(save.Visuals!=null || save.RoomStyles!=null)
+        {
+            if(save.Version!=3)throw new InvalidDataException("Visual descriptors require a v3 snapshot.");
+            save.Visuals?.ValidateEnvelope(save.SaveId);
+            if(save.RoomStyles is {} styles)
+            {
+                if(styles.Length>128 || save.Gameplay?.Buildings==null)throw new InvalidDataException("Invalid cosmetic room list.");
+                var ids=save.Gameplay.Buildings.Where(b=>b!=null).Select(b=>b.Id).ToHashSet();
+                var seen=new HashSet<Guid>();
+                foreach(var e in styles)
+                    if(e==null||e.RoomId==Guid.Empty||!ids.Contains(e.RoomId)||!seen.Add(e.RoomId)||
+                        !SimulationWorld.IsApprovedAccent(e.Accent)||e.Accent=="original")
+                        throw new InvalidDataException("Invalid, duplicated, or unbound cosmetic room accent.");
+            }
+        }
         save.Settings.Validate();
         VocalLanguage.Validate(save.VocalLanguage);
         if (save.Version is not (1 or 2 or 3) || !double.IsFinite(save.Time) || save.Time < 0
