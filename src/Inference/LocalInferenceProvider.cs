@@ -240,6 +240,7 @@ public sealed partial class LocalInferenceProvider : IInferenceProvider,IInferen
         _requestStages[c.RequestId]="generating";
         var people=(c.GroupMembers??new[]{c.Nearby!}).Where(p=>p!=null&&p.Id!=c.CreatureId).ToArray();string[] recipients=new[]{"all"}.Concat(people.Select((p,i)=>"p"+i)).ToArray();
         var typed=SelectTypedSpeech(c,people);
+        if(typed?.Witness==true)typed.WitnessPlanGoal=plan?.Goal;
         string prompt=LegacyPromptsForEvaluation?"You are "+c.Name+", a "+c.Species+" Frong, speaking to "+c.Nearby!.Name+".\n"+(c.ConversationMessage is {} heard?"Recent audible turns (speaker names label each turn): "+heard+"\nReply to the most recent other speaker. Answer their question before asking one of your own. Do not repeat the greeting or your earlier sentence.\n":"Start a friendly conversation.\n")+
             (c.RecentMemory is {} memory?"Your memory: "+memory+"\n":"")+(c.Awareness.Length==0?"":"What you know: "+c.Awareness+"\n")+c.Personality+"\n"+
             "Recipients: all = whole group; "+string.Join(", ",people.Select((p,i)=>"p"+i+" = "+p.Name))+".\n"+(c.ConversationMode&&c.CanLeaveConversation?"You may leave if uninterested, hungry, tired or afraid: leave true with empty speech. Otherwise leave false.\n":"This exchange is beginning. Give one brief response and set leave false.\n")+
@@ -298,7 +299,7 @@ public sealed partial class LocalInferenceProvider : IInferenceProvider,IInferen
                 if(ModelRequestPolicy.ResponseModeFor(profile)=="prompt_json")_warningReasons.AddOrUpdate("PromptValidatedJsonTransport",1,(_,count)=>count+1);
                 if(ModelRequestPolicy.ResponseModeFor(profile)=="qwen_direct")_warningReasons.AddOrUpdate("DirectQwenTemplateTransport",1,(_,count)=>count+1);
                 var prepared=ModelRequestPolicy.PrepareRequest(profile,body(allowance.TotalTokenLimit,attempt>0));prepared["model"]=binding.InstanceId;if(EvaluationSeed is{} evaluationSeed)prepared["seed"]=evaluationSeed;
-                tracedOutcome="dispatched";Interlocked.Increment(ref _httpRequests);dispatched=httpActive=true;attemptTimer=Stopwatch.StartNew();BeginLabHttp(profile.RegistryId);
+                tracedOutcome="dispatched";Interlocked.Increment(ref _httpRequests);dispatched=httpActive=true;attemptTimer=Stopwatch.StartNew();BeginLabHttp(profile.RegistryId);BenchmarkDispatch(profile.RegistryId,attempt+1);
                 using var deadline=CancellationTokenSource.CreateLinkedTokenSource(token);deadline.CancelAfter(TimeSpan.FromSeconds(profile.RequestTimeoutSeconds));
                 var httpTimer=Stopwatch.StartNew();
                 using var response=await _http.PostAsJsonAsync(profile.Endpoint.TrimEnd('/')+ModelRequestPolicy.RequestPath(profile),prepared,deadline.Token);
@@ -352,6 +353,7 @@ public sealed partial class LocalInferenceProvider : IInferenceProvider,IInferen
             finally
             {
                 if(httpActive)EndLabHttp(profile.RegistryId);
+                BenchmarkFinish(profile.RegistryId,attempt+1,dispatched,tracedOutcome);
                 EvaluationTrace?.Invoke(new(requestId,profile.RegistryId,stage,attempt+1,tracedPrompt,tracedSchema,tracedBudget,tracedFinish,tracedUsage.Input,tracedUsage.Output,tracedUsage.Reasoning,tracedUsage.Cached,tracedMs,tracedVisible,tracedOutcome,dispatched,attemptTimer?.Elapsed.TotalMilliseconds,tracedOutcome=="validated"?null:rejectedVisible));
             }
         }

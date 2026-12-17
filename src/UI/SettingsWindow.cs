@@ -31,6 +31,7 @@ public partial class SettingsWindow : Window
     private readonly List<Label> _profileLabels=[];
     private readonly Dictionary<HSlider,(double Shown,double Original)> _sliderOriginals=[];
     private TabContainer _pages=null!;
+    private GridContainer? _modelActions;
     private ModelProfile[] _profiles=[];
     private Func<SettingsDraft,Task> _apply=null!;
     private CancellationTokenSource _life=null!;
@@ -75,7 +76,7 @@ public partial class SettingsWindow : Window
         }
         var actions=new GridContainer{Columns=2,SizeFlagsHorizontal=Control.SizeFlags.ExpandFill};actions.AddThemeConstantOverride("h_separation",10);actions.AddThemeConstantOverride("v_separation",10);minds.AddChild(actions);
         Button ModelAction(string text,string icon,Action action){var button=GameUi.Button(text,action);button.Icon=GameIcons.Ui(icon);button.IconAlignment=HorizontalAlignment.Left;button.ExpandIcon=true;button.AddThemeConstantOverride("icon_max_width",19);button.SizeFlagsHorizontal=Control.SizeFlags.ExpandFill;actions.AddChild(button);return button;}
-        ModelAction("Edit models and prompts","models",openModels);
+        _modelActions=actions;ModelAction("Edit models and prompts","models",openModels);
         if(namedSetups!=null)ModelAction("Named model setups","load",namedSetups);
         if(mindLimits!=null)ModelAction("Inference permits and reflection","mind",mindLimits);
         frame.Resized+=()=>{cards.Columns=frame.Size.X<860?1:2;actions.Columns=frame.Size.X<700?1:2;};
@@ -113,6 +114,13 @@ public partial class SettingsWindow : Window
     }
     private float SliderValue(HSlider slider)=> (float)(slider.Value==_sliderOriginals[slider].Shown?_sliderOriginals[slider].Original:slider.Value);
     private SettingsDraft Read()=>new(SliderValue(_speed),_dayValues[_day.Selected],(int)_population.Value,_autosave.ButtonPressed,_autosaveValues[_autosaveInterval.Selected],SliderValue(_zoom),SliderValue(_observation),_translation.ButtonPressed,(int)_voiceLimit.Value,SliderValue(_volume),_reducedMotion.ButtonPressed,_devMode.ButtonPressed,_creatureDefaults.Personality,_creatureDefaults.Hunger,_creatureDefaults.Energy,_creatureDefaults.Health,_typeDefaults,_soundVersion.Selected==1?"2.0":"1.0",_graphicsMemory.ButtonPressed);
+    public void SetDirectBackendSetupAction(Action open)
+    {
+        if(_modelActions==null||_modelActions.GetNodeOrNull("DirectBackendSetup")!=null)return;
+        var button=GameUi.Button("Direct backend setup",open);button.Name="DirectBackendSetup";
+        button.TooltipText="Select an installed llama.cpp setup on this machine, or explicitly return to Bionic. World model assignments stay unchanged.";
+        button.SizeFlagsHorizontal=Control.SizeFlags.ExpandFill;_modelActions.AddChild(button);
+    }
     public void SelectCategory(int category){if(category<0||category>=_pages.GetTabCount())throw new ArgumentOutOfRangeException(nameof(category));_pages.CurrentTab=category;}
     private async void Apply()
     {

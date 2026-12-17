@@ -248,7 +248,7 @@ public sealed partial class SimulationWorld
         var concern=creature.Perceptions.LastOrDefault(p=>p.Direct&&p.Severity>=.5f&&Time-p.Time<90);
         return new(creature.Id, Guid.NewGuid(), creature.Revision, creature.Hunger, creature.Energy, creature.Position, food?.Position, target,
             nearby == null ? null : new PerceivedFrong(nearby.Id, nearby.Name, nearby.Species), Time >= creature.NextSocialTime, nearby==null?creature.Memories.LastOrDefault()?.Text:creature.Memories.LastOrDefault(m=>m.OtherId==nearby.Id)?.Text, creature.ModelProfile, creature.Name, creature.Species,
-            session?.Phase=="talk", session==null?null:string.Join(" | ",heardLines.TakeLast(6).Select(l=>(Creatures.Find(f=>f.Id==l.SpeakerId)?.Name??"Someone")+": "+l.Text)), WorkAvailable(creature), IsNight,AwarenessSummary(creature,session?.Phase=="talk"),$"Greed {creature.Personality.Greed:0.0}; sociability {creature.Personality.Sociability:0.0}; curiosity {creature.Personality.Curiosity:0.0}; empathy {creature.Personality.Empathy:0.0}; trust {creature.Personality.Trust:0.0}; mood {creature.Mood:0}; fear {creature.Fear:0}; sadness {creature.Sadness:0}",GetEconomyOptions(creature).Take(6).ToArray(),EconomySummary(creature),nearbyGroup?.Id,ConversationFor(creature.Id)?.Id,session?.Participants.Where(id=>!session.Joining.Contains(id)).Select(id=>Creatures.First(f=>f.Id==id)).Select(f=>new PerceivedFrong(f.Id,f.Name,f.Species)).ToArray(),listening,concern,dossier,string.Join(" | ",session==null?creature.RecentOwnSpeech.TakeLast(3):heardLines.Where(l=>l.SpeakerId==creature.Id).TakeLast(3).Select(l=>l.Text)),SocialNovelty(creature,nearby?.Id),creature.RetrievedMemories.ToArray(),nearby!=null&&(Settings.Minds.Planning=="important"&&concern!=null||Settings.Minds.Planning=="social"&&(concern!=null||latestOther!=null&&PersonalNoteKind(latestOther.Text)=="feelings"&&heardLines.Count(l=>PersonalNoteKind(l.Text)=="feelings")<=1||session!=null&&session.Lines.Count<=1)), $"{creature.Id}:{session?.Id}:{nearby?.Id}:{concern?.Id}:{(latestOther!=null&&PersonalNoteKind(latestOther.Text)=="feelings"?"feeling":"exchange")}",CanLeaveConversation:MayLeaveConversation(creature,nearby,session,latestOther),ConversationRevision:session?.TurnRevision??0,SocialIntent:socialIntent,SettlementOffers:session==null?GetSettlementOffers(creature):null,FriendToVisit:session==null?ChooseFriendVisit(creature):null,CanGatherFood:food?.Portions>=2,ActionOutcome:_plans.TryGetValue(creature.Id,out var plan)&&plan.Status=="completed"&&Time-plan.Created<240?plan.Note:"",TurnState:turnState,SpeechPacket:TypedSpeechPacket.Project(creature.Id,heardLines,latestOther,turnState,id=>Creatures.Find(f=>f.Id==id)?.Name));
+            session?.Phase=="talk", session==null?null:string.Join(" | ",heardLines.TakeLast(6).Select(l=>(Creatures.Find(f=>f.Id==l.SpeakerId)?.Name??"Someone")+": "+l.Text)), WorkAvailable(creature), IsNight,AwarenessSummary(creature,session?.Phase=="talk"),$"Greed {creature.Personality.Greed:0.0}; sociability {creature.Personality.Sociability:0.0}; curiosity {creature.Personality.Curiosity:0.0}; empathy {creature.Personality.Empathy:0.0}; trust {creature.Personality.Trust:0.0}; mood {creature.Mood:0}; fear {creature.Fear:0}; sadness {creature.Sadness:0}",GetEconomyOptions(creature).Take(6).ToArray(),EconomySummary(creature),nearbyGroup?.Id,ConversationFor(creature.Id)?.Id,session?.Participants.Where(id=>!session.Joining.Contains(id)).Select(id=>Creatures.First(f=>f.Id==id)).Select(f=>new PerceivedFrong(f.Id,f.Name,f.Species)).ToArray(),listening,concern,dossier,string.Join(" | ",session==null?creature.RecentOwnSpeech.TakeLast(3):heardLines.Where(l=>l.SpeakerId==creature.Id).TakeLast(3).Select(l=>l.Text)),SocialNovelty(creature,nearby?.Id),creature.RetrievedMemories.ToArray(),nearby!=null&&(Settings.Minds.Planning=="important"&&concern!=null||Settings.Minds.Planning=="social"&&(concern!=null||latestOther!=null&&PersonalNoteKind(latestOther.Text)=="feelings"&&heardLines.Count(l=>PersonalNoteKind(l.Text)=="feelings")<=1||session!=null&&session.Lines.Count<=1)), $"{creature.Id}:{session?.Id}:{nearby?.Id}:{concern?.Id}:{(latestOther!=null&&PersonalNoteKind(latestOther.Text)=="feelings"?"feeling":"exchange")}",CanLeaveConversation:MayLeaveConversation(creature,nearby,session,latestOther),ConversationRevision:session?.TurnRevision??0,SocialIntent:socialIntent,SettlementOffers:session==null?WithAutonomousWorkOffer(creature,GetSettlementOffers(creature)):null,FriendToVisit:session==null?ChooseFriendVisit(creature):null,CanGatherFood:food?.Portions>=2,ActionOutcome:PlanOutcomeFor(creature.Id,nearby?.Id),TurnState:turnState,SpeechPacket:TypedSpeechPacket.Project(creature.Id,heardLines,latestOther,turnState,id=>Creatures.Find(f=>f.Id==id)?.Name,journal:SpeechWitnessEvidenceEnabled&&session?.Phase=="talk"?creature.EventJournal:null));
     }
     public sealed record CognitionDiagnostic(Guid ActorId,Guid RequestId,string Profile,string Outcome,DecisionTiming? Timing);
     private readonly Queue<CognitionDiagnostic> _cognitionDiagnostics=new();
@@ -302,7 +302,7 @@ public sealed partial class SimulationWorld
         }
         if(d.Action.StartsWith("item")&&int.TryParse(d.Action[4..],out int choice)&&response.Context.Economy is {} options&&choice>=0&&choice<options.Count)
         {
-            bool applied=ApplyEconomyOption(f.Id,options[choice]);f.NextDecision=Time+Math.Max(Settings.DecisionIntervalSeconds,Settings.Minds.RoutineInterval);if(!applied)RejectedActions++;return applied;
+            bool applied=ApplyEconomyOption(f.Id,options[choice]);if(applied)ObservePracticalOfferDecision(options[choice]);f.NextDecision=Time+Math.Max(Settings.DecisionIntervalSeconds,Settings.Minds.RoutineInterval);if(!applied)RejectedActions++;return applied;
         }
         if(f.ConversationPartnerId!=null)
             return ApplyConversationSpeech(f,d);
@@ -426,6 +426,7 @@ public sealed partial class SimulationWorld
         foreach(var f in Creatures.Where(f=>_settlementGoals.ContainsKey(f.Id)&&(f.IsDead||f.Held||f.Action!="settle"||f.DeathResponse!=null||f.ConversationPartnerId!=null)).ToArray())ReleaseSettlementGoal(f,false);
         foreach (var f in Creatures)
         {
+            CheckAutonomousWorkInterruption(f);
             if(f.IsDead)continue;
             if(f.Bleeding>0)
             {
@@ -445,7 +446,7 @@ public sealed partial class SimulationWorld
             if(StepPersonalPlan(f,dt))continue;
             if(StepFriendVisit(f,dt))continue;
             if(StepSettlement(f,dt))continue;
-            if(StepWork(f,dt))continue;
+            if(StepAutonomousWork(f,dt)||StepWork(f,dt))continue;
             if(f.Action=="wait" && f.PendingRequest==null && IsNight && f.HomeId!=null && f.Energy<85){StartHomeRest(f);continue;}
             if (f.Action is not ("explore" or "eat")) continue;
             float distance = Vector2.Distance(f.Position, f.Target);
