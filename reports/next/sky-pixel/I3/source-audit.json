@@ -1,0 +1,44 @@
+{
+  "kind": "source-art/independent PNG-to-mask auditor controls; NOT a render",
+  "artSha256": {
+    "field-notes.pixels": "6beb9310c0567415b422da00be34b6bfef5998dc63dac80661491a44bcf7426b",
+    "field-notes-atlas.png": "b9df7d6544bd621d5b104c038066ba5ddbfab9371be417e70615b76015f93957",
+    "FieldNoteGlyphs.cs": "a4249ef18cba14daa03ac7a400de8776e5be23194008e203667b7802cd58c516",
+    "aliases.tsv": "59fbb5ddb8d67fd3993bbedc7bd3ddb0865ff9d3eccfce6ff96b207b2c28d667"
+  },
+  "decodedRgbaSha256": "c2c0fe03077c2fc6df0810f34057587ca2c520506c217073c7b71bf663f9a9d8",
+  "alphaSilhouetteComparisons": {
+    "apple/mushroom": {
+      "differentAlphaLocations": 38,
+      "union": 174
+    },
+    "raw_fish/cooked_fish": {
+      "differentAlphaLocations": 67,
+      "union": 166
+    },
+    "knife/weapon": {
+      "differentAlphaLocations": 40,
+      "union": 124
+    }
+  },
+  "positiveAndNegativeControls": [
+    {
+      "size": [
+        960,
+        640
+      ],
+      "compared": 145408,
+      "maxChannelError": 0,
+      "mutationErrors": 5
+    },
+    {
+      "size": [
+        1440,
+        900
+      ],
+      "compared": 145408,
+      "maxChannelError": 0,
+      "mutationErrors": 5
+    }
+  ]
+}

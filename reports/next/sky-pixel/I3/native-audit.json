@@ -1,0 +1,54 @@
+[
+  {
+    "size": [
+      960,
+      640
+    ],
+    "decodedSprites": 71,
+    "surfaces": [
+      "legacy dark 1x",
+      "cloud 1x",
+      "honey 1x",
+      "sky 1x",
+      "paper 2x"
+    ],
+    "comparedPixels": 145408,
+    "maxChannelError": 0,
+    "pixelsOver2": 0,
+    "tileStateChecks": {
+      "focusedHouseHasBracket": true,
+      "selectedHallNotFocus": true,
+      "selectedHallHasCheck": true,
+      "equippedAxeHasCheck": true,
+      "futureNameInkOnDisabledFill": true,
+      "appleNameHasInk": true,
+      "visibleFiniteCount": true
+    }
+  },
+  {
+    "size": [
+      1440,
+      900
+    ],
+    "decodedSprites": 71,
+    "surfaces": [
+      "legacy dark 1x",
+      "cloud 1x",
+      "honey 1x",
+      "sky 1x",
+      "paper 2x"
+    ],
+    "comparedPixels": 145408,
+    "maxChannelError": 0,
+    "pixelsOver2": 0,
+    "tileStateChecks": {
+      "focusedHouseHasBracket": true,
+      "selectedHallNotFocus": true,
+      "selectedHallHasCheck": true,
+      "equippedAxeHasCheck": true,
+      "futureNameInkOnDisabledFill": true,
+      "appleNameHasInk": true,
+      "visibleFiniteCount": true
+    }
+  }
+]

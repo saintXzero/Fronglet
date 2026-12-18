@@ -1,0 +1,46 @@
+{
+  "lane": "I3",
+  "modelRequested": "gpt-6.2-astra",
+  "reasoningEffortRequested": "max",
+  "featureCommit": "6a635eb5394d8166e7120af2e92d0a0f6bda51a0",
+  "baseCommit": "b1f6d349cae9e1ed88b83504031682c4a5fc0f34",
+  "dependencyProof": "I1 production files from c766b0e4cfca11d821dec76cefecb12e1efafc68; F2 PixelFontLoader.cs SHA256 3f9390ab15deda839cecd3c004c773aaa8c7f60eef67ffca31f5b0728686d073. Disposable fixture tree. Not final integrated/GPU/Windows evidence.",
+  "godot": "4.7.2.stable.mono.official.ed1daf0bf",
+  "dotnet": "11.0.101",
+  "backend": "X11, OpenGL Compatibility, Mesa llvmpipe 25.0.7, software; dummy audio",
+  "build": "0 warnings, 0 errors",
+  "pythonBaseline": "5/5 icon tests; inventory 71 symbols, 29 aliases, 23 source routes, 11 nonliteral expressions",
+  "negativeControl": "Wiping only the equipped axe seal in a temporary copy of the real 960 native plate kept every icon pixel correct and failed only equippedAxeHasCheck. No file in the game was modified.",
+  "fixtureLogs": {
+    "design-headless-1440x900.log": {
+      "receipt": "FRONGLET_PIXEL_ICONS_STRUCTURE_OK layout=1440x900 keys=71 aliases=29 items=13 buildings=4 misses=1000 nativePixels=not-read",
+      "sha256": "cb0c164112e0f0a17891077d252561939c4550339437fae8b8063f3953836d6a"
+    },
+    "design-headless-960x640.log": {
+      "receipt": "FRONGLET_PIXEL_ICONS_STRUCTURE_OK layout=960x640 keys=71 aliases=29 items=13 buildings=4 misses=1000 nativePixels=not-read",
+      "sha256": "3ef51b5b28b7e829d469630d524e26cacc868b44eb48303986301b143ada2fd5"
+    },
+    "design-native-1440x900-project.log": {
+      "receipt": "FRONGLET_PIXEL_ICONS_OK actual=1440x900 window=1440x900 projectScale=True keys=71 aliases=29 misses=1000 items=13 buildings=4 sha256=c2c0fe03077c2fc6df0810f34057587ca2c520506c217073c7b71bf663f9a9d8",
+      "sha256": "d85822f2d992206d8cf88a3f3481de5910954548cdec70b235d2efdae93b28eb"
+    },
+    "design-native-1440x900.log": {
+      "receipt": "FRONGLET_PIXEL_ICONS_OK actual=1440x900 window=1440x900 projectScale=False keys=71 aliases=29 misses=1000 items=13 buildings=4 sha256=c2c0fe03077c2fc6df0810f34057587ca2c520506c217073c7b71bf663f9a9d8",
+      "sha256": "50107ee6408780886cd6fdf2c6ff60b375100a37e3e7a9d68a701f36014a87d1"
+    },
+    "design-native-960x640-project.log": {
+      "receipt": "FRONGLET_PIXEL_ICONS_OK actual=960x600 window=960x640 projectScale=True keys=71 aliases=29 misses=1000 items=13 buildings=4 sha256=c2c0fe03077c2fc6df0810f34057587ca2c520506c217073c7b71bf663f9a9d8",
+      "sha256": "b866cdd177a722ff883a328f53759d88384cbd959c492c4748f275f871ddb6e0"
+    },
+    "design-native-960x640.log": {
+      "receipt": "FRONGLET_PIXEL_ICONS_OK actual=960x640 window=960x640 projectScale=False keys=71 aliases=29 misses=1000 items=13 buildings=4 sha256=c2c0fe03077c2fc6df0810f34057587ca2c520506c217073c7b71bf663f9a9d8",
+      "sha256": "9e6e66ecf0af9a9c9910c948f079bcd48871c380941420f51f404b7be269941d"
+    }
+  },
+  "curatedScreenshots": {
+    "native-plate-1440x900.png": "90992d84f7b7324d8469c091909b94bad4f420b41ee599452480653c89e3e8f9",
+    "native-plate-960x640.png": "fe08267d38361b18e5d0632cebf117fbdb2031cd3a414debc332a8b01686e5dc",
+    "native-project-960x600.png": "072be3c9ba4947ec5902880675730f02df94a2c5af7851324df62143c1597597"
+  },
+  "projectScaleAt1440MatchesUnscaled": true
+}
