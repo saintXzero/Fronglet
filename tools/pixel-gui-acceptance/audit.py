@@ -11,6 +11,8 @@ def inspect(folder, require_client=False):
     r=json.loads((folder/"receipt.json").read_text(encoding="utf-8"))
     if r["mode"]!="mock" or not r["nativePixels"] or r["realModelLoads"]!=0 or r["stages"]!=STAGES:
         raise ValueError("Missing or non-native mock route.")
+    if r.get("crtPixelGuard") is not True or r.get("offscreenAudience") is not True:
+        raise ValueError("Missing visual CRT or offscreen audience control.")
     native=(r["imageWidth"],r["imageHeight"])
     if require_client and (native!=(r["width"],r["height"]) or r["captureMethod"]!="dedicated X11 client rectangle"):
         raise ValueError("Different client/viewport framing.")

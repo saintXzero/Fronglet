@@ -5,16 +5,26 @@ public partial class FrongletApp
 {
     private void BuildObservationJournal(Frong f)
     {
-        var recent=_view.RecentCaptionLines(f.Id);
-        if(recent.Count>0)
+        var panel=new VBoxContainer{Name="RecentSpeechTranscript"};_inspectorContents.AddChild(panel);
+        panel.AddChild(Fronglet.UI.PixelForms.Section("Recent speech · observed or heard"));
+        var labels=Enumerable.Range(0,3).Select(_=>{var l=Fronglet.UI.GameUi.Label("",14);l.AutowrapMode=TextServer.AutowrapMode.WordSmart;l.CustomMinimumSize=new(0,0);panel.AddChild(l);return l;}).ToArray();
+        IReadOnlyList<ConversationLine>? shown=null;bool translated=false;var observedWorld=_world;
+        void SyncCaptions()
         {
-            _inspectorContents.AddChild(Fronglet.UI.PixelForms.Section("Recent on-screen captions"));
-            foreach(var line in recent)
+            if(!ReferenceEquals(_world,observedWorld)||!IsInstanceValid(_view))return;
+            var recent=_view.RecentCaptionLines(f.Id);if(ReferenceEquals(shown,recent)&&translated==_translation)return;
+            shown=recent;translated=_translation;panel.Visible=recent.Count>0;
+            for(int i=0;i<labels.Length;i++)
             {
-                var speaker=_world.Creatures.Find(actor=>actor.Id==line.SpeakerId);
-                AddWrapped((speaker?.Name??"Frong")+": "+(_translation?line.Text:"♪  mrr-iaow"),14);
+                labels[i].Visible=i<recent.Count;if(i>=recent.Count)continue;
+                var line=recent[i];var speaker=observedWorld.Creatures.Find(actor=>actor.Id==line.SpeakerId);
+                labels[i].Text=(speaker?.Name??"Frong")+": "+(translated?line.Text:"♪  mrr-iaow");
             }
         }
+        // Only the open inspector owns this tiny timer. Updating the three published labels,
+        // rather than rebuilding the whole inspector, preserves scrolling/keyboard focus.
+        // its parent can be hidden when there is no speech; Timer processing is independent.
+        var refresh=new Godot.Timer{WaitTime=.2,Autostart=true};panel.AddChild(refresh);refresh.Timeout+=SyncCaptions;SyncCaptions();
         _inspectorContents.AddChild(Fronglet.UI.GameUi.Eyebrow($"Remembered events · {f.EventJournal.Count}/160"));
         AddWrapped("Observed events and things heard remain distinct. Important death proof also stays in Bonds.",12);
         foreach(var entry in f.EventJournal.TakeLast(35).Reverse())AddWrapped($"Day {(int)(entry.Time/_world.Settings.DayLengthSeconds)+1} · "+(entry.Direct?"Observed":"Heard / uncertain")+" · "+entry.Description,12);

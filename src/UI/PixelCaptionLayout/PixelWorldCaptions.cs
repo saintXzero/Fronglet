@@ -32,7 +32,8 @@ public partial class PixelWorld
     internal IReadOnlyList<ConversationLine> RecentCaptionLines(Guid actor)=>
         _recentByActor.TryGetValue(actor,out var lines)?lines:Array.Empty<ConversationLine>();
     internal int DrawnCaptionCount=>_visibleCues.Count;
-    internal float WidestCaptionPixels=>_visibleCues.Count==0?0:_visibleCues.Max(c=>c.Box.Size.X)*GetGlobalTransformWithCanvas().Scale.X;
+    private float ClientStretch=>Math.Max(.05f,GetWindow().GetStretchTransform().Scale.X);
+    internal float WidestCaptionPixels=>_visibleCues.Count==0?0:_visibleCues.Max(c=>c.Box.Size.X)*GetGlobalTransformWithCanvas().Scale.X*ClientStretch;
 
     private void KeepCaptionTranscript(Guid key,DialogueStack stack)
     {
@@ -45,6 +46,24 @@ public partial class PixelWorld
         foreach(var line in state.Lines)_recentByActor[line.SpeakerId]=state.Lines;
         if(conversation!=null)foreach(var member in conversation.Participants)_recentByActor[member]=state.Lines;
     }
+    // Panning must not lose a line we were inspecting. Never add a remote utterance to an
+    // unobserved bystander's inspector: off camera, only the followed speaker's own output
+    // or a line with an explicit positive delivery receipt is eligible.
+    private void KeepSelectedOffscreenCaption(Guid key,DialogueStack stack)
+    {
+        if(Selected is not {} id||stack.Entries.Count==0)return;
+        var conversation=World.Conversations.Find(c=>c.Id==key);
+        if(conversation?.Includes(id)!=true&&stack.Entries.All(e=>e.Line.SpeakerId!=id))return;
+        var old=RecentCaptionLines(id);List<ConversationLine>? next=null;
+        foreach(var entry in stack.Entries)
+        {
+            var line=entry.Line;
+            if(line.SpeakerId!=id&&!(line.Delivery=="delivered"&&line.HeardBy?.Contains(id)==true))continue;
+            if(old.Any(x=>line.Id is {} mid?x.Id==mid:x==line))continue;
+            (next??=old.ToList()).Add(line);
+        }
+        if(next!=null)_recentByActor[id]=next.OrderBy(x=>x.Time).TakeLast(3).ToArray();
+    }
     private void PreparePixelCaptions()
     {
         _overheadOccupied.Clear();_visibleCues.Clear();
@@ -52,12 +71,15 @@ public partial class PixelWorld
         {var (_,sign,width)=RoomCaptionLayout(building);_overheadOccupied.Add(new Rect2(sign-new Vector2(width/2+4,11),new(width+8,15)).Grow(2));break;}
         if(!ReferenceEquals(_captionSource,World)){_recentByActor.Clear();_captionSource=World;}
         if(_dialogue.Count==0)return;
-        var canvas=GetGlobalTransformWithCanvas();float zoom=Math.Max(.05f,canvas.Scale.X);var inverse=canvas.AffineInverse();
+        var canvas=GetGlobalTransformWithCanvas();float zoom=Math.Max(.05f,canvas.Scale.X),physicalZoom=zoom*ClientStretch;var inverse=canvas.AffineInverse();
         var viewport=GetViewportRect();Vector2 low=inverse*viewport.Position,high=inverse*viewport.End;
         float blend=ReducedMotion?1:1-Mathf.Exp(-12*Math.Min(.1f,(float)GetProcessDeltaTime()));
         foreach(var (key,stack) in _dialogue)
         {
 
+            // Cull before font metrics/layout: distant actors should not keep creating GUI allocations.
+            if(stack.Anchor.X<low.X-48/zoom||stack.Anchor.X>high.X+48/zoom||stack.Anchor.Y<low.Y-48/zoom||stack.Anchor.Y>high.Y+48/zoom)
+            {KeepSelectedOffscreenCaption(key,stack);continue;}
             float offset=0,top=0,half=0;int first=_visibleCues.Count;
             for(int i=stack.Entries.Count-1;i>=0;i--)
             {
@@ -75,12 +97,12 @@ public partial class PixelWorld
                     float widest=nameW+(c.More?54:0);for(int j=0;j<c.Count;j++)widest=Math.Max(widest,GameUi.Font.GetStringSize(e.TextLines[j],fontSize:10).X);
                     c.Width=Math.Clamp(Mathf.Ceil(widest)+12,40,180);c.Height=15+c.Count*13;c.LaidOut=true;
                 }
-                c.Unit=Math.Clamp(zoom*e.Scale,1.02f,1.45f)/zoom;
+                // Include the 1440-wide project's downsampling at a 960-wide window, so
+                // physical glyphs remain at least ~11 px instead of shrinking to 7 px.
+                c.Unit=Math.Clamp(physicalZoom*e.Scale,1.12f,1.45f)/physicalZoom;
                 c.Offset=Mathf.Lerp(c.Offset,offset,blend);offset+=(c.Height*c.Unit)+3/zoom;
                 half=Math.Max(half,c.Width*c.Unit/2);top=Math.Max(top,c.Offset+c.Height*c.Unit);_visibleCues.Add(c);
             }
-            // Never project an off-camera conversation back onto an unrelated edge of the scene.
-            if(stack.Anchor.X<low.X-48/zoom||stack.Anchor.X>high.X+48/zoom||stack.Anchor.Y<low.Y-48/zoom||stack.Anchor.Y>high.Y+48/zoom){_visibleCues.RemoveRange(first,_visibleCues.Count-first);continue;}
             KeepCaptionTranscript(key,stack);
             Vector2 anchor=new(Mathf.Clamp(stack.Anchor.X,low.X+half+4/zoom,Math.Max(low.X+half+4/zoom,high.X-half-4/zoom)),
                 Mathf.Clamp(stack.Anchor.Y,low.Y+top+4/zoom,Math.Max(low.Y+top+4/zoom,high.Y-10/zoom)));

@@ -22,7 +22,7 @@ class PixelAudit(unittest.TestCase):
     def setUp(self):
         self.temp=tempfile.TemporaryDirectory();self.addCleanup(self.temp.cleanup);self.p=Path(self.temp.name)
         self.r=dict(mode="mock",nativePixels=True,realModelLoads=0,stages=audit.STAGES,imageWidth=12,imageHeight=8,width=12,height=8,
-                    captureMethod="dedicated X11 client rectangle",closeWidth=200,normalWidth=150,usedMesh=False)
+                    captureMethod="dedicated X11 client rectangle",closeWidth=200,normalWidth=150,usedMesh=False,crtPixelGuard=True,offscreenAudience=True)
         self.write();self.img=[self.p/(s+".png") for s in audit.STAGES]
         for n,f in enumerate(self.img):f.write_bytes(png(12,8,n))
     def write(self): (self.p/"receipt.json").write_text(json.dumps(self.r))
@@ -46,6 +46,11 @@ class PixelAudit(unittest.TestCase):
             saved=dict(self.r);self.r.update(changes);self.write()
             with self.assertRaises(ValueError):audit.inspect(self.p)
             self.r=saved
+    def test_bare_unique_frames_do_not_verify_crt(self):
+        for key in ("crtPixelGuard","offscreenAudience"):
+            self.r[key]=False;self.write()
+            with self.assertRaisesRegex(ValueError,"control"):audit.inspect(self.p)
+            self.r[key]=True
     def test_oversize_caption(self):
         self.r.update(closeWidth=1000);self.write()
         with self.assertRaisesRegex(ValueError,"width"):audit.inspect(self.p)
