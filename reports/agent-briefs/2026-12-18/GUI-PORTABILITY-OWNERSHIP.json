@@ -1,13 +1,66 @@
 {
-  "task": "bounded pixel-icon PNG verification portability",
+  "task": "two bounded pixel-GUI portability repairs",
   "agentCount": 2,
   "ownerException": "Owner requests 2-4 Astra workers for GUI; two workers suffice for this tooling-only follow-up.",
   "agents": [
-    {"id":"01","model":"gpt-6.2-astra","reasoning":"max","task":"Bounded content-based PNG verification and original regression repair","paths":["tools/pixel-icon-kit/bake.py","tests/next/pixel-icons/test_icons.py","reports/next/pixel-gui-portability/01/*"]},
-    {"id":"02","model":"gpt-6.2-astra","reasoning":"max","task":"Independent corruption/compression negative controls and documentation","paths":["tests/next/pixel-icon-portability/*","tools/pixel-icon-kit/README.md","reports/next/pixel-gui-portability/02/*"]}
+    {
+      "id": "01",
+      "model": "gpt-6.2-astra",
+      "reasoning": "max",
+      "task": "Bounded content-based PNG verification and original regression repair",
+      "paths": [
+        "tools/pixel-icon-kit/bake.py",
+        "tests/next/pixel-icons/test_icons.py",
+        "reports/next/pixel-gui-portability/01/*",
+        "tests/next/pixel-icon-portability/*",
+        "tools/pixel-icon-kit/README.md"
+      ]
+    },
+    {
+      "id": "02",
+      "model": "gpt-6.2-astra",
+      "reasoning": "max",
+      "task": "Cold-source pixel font loading, warm-path regression and independent review",
+      "paths": [
+        "src/UI/GameUi.cs",
+        "tests/next/pixel-font/*",
+        "tools/pixel-font-proof/*",
+        "assets/gui/pixel-theme/README.md",
+        "reports/next/pixel-gui-portability/02/*"
+      ]
+    }
   ],
-  "reviews":{"selfReview":true,"crossReview":[["01","02"]],"sameWorkersOnly":true},
-  "dotOnly":{"paths":["coordination/PIXEL-ICON-PORTABILITY.md","reports/next/pixel-gui-portability/integration/*"],"scope":"Minimal verifier API agreement and evidence/integration only."},
-  "forbiddenWrites":["src/*","assets/*","config/*","project.godot","Fronglet.csproj","personal saves","release tags"],
-  "invariants":["No artwork/font/runtime/generated managed-source changes","Byte-exact managed-source check retained","PNG pixel/format/corruption drift must still fail","Stdlib-only tool path","No extra/local/nested agents","No version/default/push changes"]
+  "reviews": {
+    "selfReview": true,
+    "crossReview": [
+      [
+        "01",
+        "02"
+      ]
+    ],
+    "sameWorkersOnly": true
+  },
+  "dotOnly": {
+    "paths": [
+      "coordination/PIXEL-ICON-PORTABILITY.md",
+      "reports/next/pixel-gui-portability/integration/*"
+    ],
+    "scope": "Minimal contracts and essential isolated font proof registration only; no broad app integration."
+  },
+  "forbiddenWrites": [
+    "src/* except GameUi.LoadReed and necessary font-loading helpers owned by02",
+    "assets/* except existing pixel-theme README owned by02",
+    "config/*",
+    "project.godot",
+    "personal saves",
+    "release tags"
+  ],
+  "invariants": [
+    "No art/font asset/icon data changes; only bounded PNG check and GameUi font loader",
+    "Byte-exact managed-source check retained",
+    "PNG pixel/format/corruption drift must still fail",
+    "Stdlib-only tool path",
+    "No extra/local/nested agents",
+    "No version/default/push changes"
+  ]
 }

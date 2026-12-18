@@ -1,6 +1,6 @@
 # Pixel GUI integrated; native Windows checks pass
 
-2026-12-18. [GUI acceptance and one tooling limit](2026-12-18-pixel-gui-acceptance.md): native cottage-island menu with two authored-speaking Frongs, editable pixel font, complete icons, forms/HUD and compact captions. All1,100 core/game checks, three native14-stage routes, theme/resize/menu/active-audio-exit and exact icon pixels pass. No LLM or saved world in the menu. PNG-byte reproducibility tooling fails on Windows zlib-ng despite exact decoded pixels; external Dot repair remains open. Existing models/Thinking/config/saves, original/Bionic defaults and v0.03.7 retained.
+2026-12-18. [GUI acceptance and two portability limits](2026-12-18-pixel-gui-acceptance.md): native cottage-island menu with two authored-speaking Frongs, editable pixel font, complete icons, forms/HUD and compact captions. All1,100 core/game checks, three native14-stage routes, theme/resize/menu/active-audio-exit and exact icon pixels pass. No LLM or saved world in the menu. PNG-byte reproducibility tooling fails on Windows zlib-ng despite exact decoded pixels; a fresh source launch also needs its pixel-font import cache. The current folder has been prepared and passes44 native theme assertions. Two bounded Dot repairs remain open. Existing models/Thinking/config/saves, original/Bionic defaults and v0.03.7 retained.
 
 ---
 

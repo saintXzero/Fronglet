@@ -2,7 +2,7 @@
 
 ## Pixel GUI acceptance — December 18, 2026
 
-The new native island menu/pixel GUI passes Windows runtime, save/rollback, resize, audio cleanup and icon-render checks. One developer-tool issue remains: icon bake check/unit compare PNG compressed bytes across differing zlib implementations; actual pixels and managed glyph data match. Delegate a content-based, corruption-sensitive check to Dot. Full Events transcript is retained behind compact captions. Packaged export, physical speakers, exhaustive DPI/accessibility, final owner visual preference and long-run memory remain unverified. [Current evidence](../reports/2026-12-18-pixel-gui-acceptance.md).
+The new native island menu/pixel GUI passes Windows runtime, save/rollback, resize, audio cleanup and icon-render checks. Two portability issues remain. A fresh source launch falls back without the new font import cache; current folder is prepared, permanent loader repair is delegated to Dot. The other issue: icon bake check/unit compare PNG compressed bytes across differing zlib implementations; actual pixels and managed glyph data match. Delegate a content-based, corruption-sensitive check to Dot. Full Events transcript is retained behind compact captions. Packaged export, physical speakers, exhaustive DPI/accessibility, final owner visual preference and long-run memory remain unverified. [Current evidence](../reports/2026-12-18-pixel-gui-acceptance.md).
 
 ## HD2D world and GUI gate — December 18, 2026
 

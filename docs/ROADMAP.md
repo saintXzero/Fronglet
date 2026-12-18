@@ -2,7 +2,7 @@
 
 ## Pixel interface integrated — December 18, 2026
 
-The four-agent GUI return now has [Windows runtime acceptance](../reports/2026-12-18-pixel-gui-acceptance.md). Native scripted island menu, pixel font/controls, complete icons and forms/captions are implemented; no menu LLM or generated background picture. The small PNG-verification portability repair goes back to external Dot with two workers under the owner's GUI2–4-agent exception. No world/cognition/backend redesign or version bump. Longer real-model/mesh endurance, natural dialogue/town adoption and explicit v0.04 backend-default migration remain separate gates.
+The four-agent GUI return now has [Windows runtime acceptance](../reports/2026-12-18-pixel-gui-acceptance.md). Native scripted island menu, pixel font/controls, complete icons and forms/captions are implemented; no menu LLM or generated background picture. The small PNG-verification and cold-source font-loading repairs goes back to external Dot with two workers under the owner's GUI2–4-agent exception. No world/cognition/backend redesign or version bump. Longer real-model/mesh endurance, natural dialogue/town adoption and explicit v0.04 backend-default migration remain separate gates.
 
 ## Accepted HD2D foundation; next pixel interface — December 18, 2026
 

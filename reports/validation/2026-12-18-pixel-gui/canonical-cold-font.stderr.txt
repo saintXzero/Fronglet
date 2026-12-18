@@ -1,0 +1,12 @@
+ERROR: Bundled Reed must load through the Godot importer
+   at: push_error (core/variant/variant_utility.cpp:1023)
+   GDScript backtrace (most recent call first):
+       [0] check (res://tests/next/pixel-theme/native.gd:10)
+       [1] inspect (res://tests/next/pixel-theme/native.gd:72)
+       [2] frames (res://tests/next/pixel-theme/native.gd:17)
+ERROR: Accented names fall back when not in Reed
+   at: push_error (core/variant/variant_utility.cpp:1023)
+   GDScript backtrace (most recent call first):
+       [0] check (res://tests/next/pixel-theme/native.gd:10)
+       [1] inspect (res://tests/next/pixel-theme/native.gd:74)
+       [2] frames (res://tests/next/pixel-theme/native.gd:17)

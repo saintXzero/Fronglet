@@ -47,7 +47,7 @@
   "guiFrames": 42,
   "menuSamplesPerSize": 617,
   "actualModelCalls": 0,
-  "allRuntimeChecksPassed": true,
+  "allRuntimeChecksPassed": false,
   "allNewPythonTestsPassed": false,
   "newPythonPassed": 15,
   "newPythonTotal": 16,
@@ -239,5 +239,12 @@
       ],
       "rawLogPublic": false
     }
+  ],
+  "importedRuntimeChecksPassed": true,
+  "cacheColdNativeFontPassed": false,
+  "locallyPreparedCanonicalFontPassed": true,
+  "nativeColdFontFailures": [
+    "Reed Pixel resource unavailable before editor import",
+    "accented-name font fallback missing"
   ]
 }
