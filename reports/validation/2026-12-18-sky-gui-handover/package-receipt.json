@@ -1,0 +1,23 @@
+{
+  "phaseAgentCounts": {
+    "followUp": 2,
+    "research": 2,
+    "newVisualImplementation": 4,
+    "newReviewAndPackaging": 2
+  },
+  "file": "Fronglet-Sam-to-Dot-phased-sky-pixel-GUI-2026-12-18.zip",
+  "bytes": 9879109,
+  "sha256": "db91b55e5875e955b4fb1f5dfd9fca3843e74653ab236b67321650b806e1b0e2",
+  "baseline": "b1f6d349cae9e1ed88b83504031682c4a5fc0f34",
+  "tree": "562d220372e9d85e048e4f04afd49e5133856536",
+  "release": "790cbace4b1d0825168be8cf4e540c91f7d5b5d9",
+  "agentCount": 10,
+  "disjointOwnershipValidated": true,
+  "archiveCrcAndAllPayloadHashesVerified": true,
+  "sourceBootstrapExact": true,
+  "actualCommitAndPatchWorkflowVerified": true,
+  "automaticGitMaintenanceDisabledForOmittedHistoricalBlobs": true,
+  "sourceFiles": 541,
+  "privateOwnerInputsIncluded": false,
+  "remoteWrites": false
+}
