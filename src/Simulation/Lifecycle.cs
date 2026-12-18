@@ -18,7 +18,11 @@ public sealed class EggState(Guid id,Guid childId,Vector2 position,string specie
 }
 public sealed record EggSave(Guid Id,Guid ChildId,float X,float Y,string Species,float Nourishment,float Cleanliness,float Stimulation,float Warmth,float Incubation,float Health);
 public sealed record FrongLifeSave(Guid Id,double AgeSeconds,string LifeStage,float GrowthProgress,Guid? BirthEggId,float Cleanliness,float Stimulation);
-public sealed record LifecycleSnapshot(int Version,List<EggSave> Eggs,List<FrongLifeSave> Frongs,List<Guid> HatchedEggIds);
+public sealed record LifecycleSnapshot(int Version,List<EggSave> Eggs,List<FrongLifeSave> Frongs,List<Guid> HatchedEggIds)
+{
+    [System.Text.Json.Serialization.JsonIgnore(Condition=System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
+    public Guid? WelcomedGroundVisitorId {get;init;}
+}
 
 public sealed partial class Frong
 {
@@ -137,12 +141,12 @@ public sealed partial class SimulationWorld
     }
     public LifecycleSnapshot CaptureLifecycle()=>new(1,
         _eggs.Select(e=>new EggSave(e.Id,e.ChildId,e.Position.X,e.Position.Y,e.Species,e.Nourishment,e.Cleanliness,e.Stimulation,e.Warmth,e.Incubation,e.Health)).ToList(),
-        Creatures.Select(f=>new FrongLifeSave(f.Id,f.AgeSeconds,f.LifeStage,f.GrowthProgress,f.BirthEggId,f.Cleanliness,f.Stimulation)).ToList(),_hatchedEggIds.ToList());
+        Creatures.Select(f=>new FrongLifeSave(f.Id,f.AgeSeconds,f.LifeStage,f.GrowthProgress,f.BirthEggId,f.Cleanliness,f.Stimulation)).ToList(),_hatchedEggIds.ToList()){WelcomedGroundVisitorId=_welcomedGroundVisitorId};
     public void RestoreLifecycle(LifecycleSnapshot? snapshot)
     {
         if(snapshot==null)
         {
-            _eggs.Clear();_hatchedEggIds.Clear();_lifecycleInitialized=true;
+            _eggs.Clear();_hatchedEggIds.Clear();_welcomedGroundVisitorId=null;_lifecycleInitialized=true;
             foreach(var f in Creatures){f.AgeSeconds=180;f.LifeStage="adult";f.GrowthProgress=180;f.BirthEggId=null;f.Cleanliness=80;f.Stimulation=60;}
             return;
         }
@@ -168,6 +172,9 @@ public sealed partial class SimulationWorld
                 throw new InvalidDataException("Invalid saved life stage.");
         }
         if(snapshot.Frongs.Where(f=>f.BirthEggId!=null).Select(f=>f.BirthEggId).Distinct().Count()!=snapshot.Frongs.Count(f=>f.BirthEggId!=null))throw new InvalidDataException("Two Frongs share one birth egg.");
+        if(snapshot.WelcomedGroundVisitorId is {} guest && (guest==Guid.Empty||!Creatures.Any(f=>f.Id==guest&&f.Species=="ground")||!snapshot.Frongs.Any(f=>f.Id==guest&&f.BirthEggId==null&&f.LifeStage=="adult")))
+            throw new InvalidDataException("Invalid first-visitor receipt.");
+        _welcomedGroundVisitorId=snapshot.WelcomedGroundVisitorId;
         // Commit only after every record validates, preserving existing live state on rejection.
         _eggs.Clear();_eggs.AddRange(restoredEggs);_hatchedEggIds.Clear();_hatchedEggIds.UnionWith(snapshot.HatchedEggIds);_lifecycleInitialized=true;
         foreach(var egg in _eggs)egg.Status=DescribeEgg(egg);

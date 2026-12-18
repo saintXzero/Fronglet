@@ -47,6 +47,7 @@ if(args.Length==1&&args[0]=="--landscape-ui-core"){int count=0;await LandscapeFi
 
 int checks = 0;
 void Check(bool condition, string label) { if (!condition) throw new Exception("FAIL " + label); checks++; Console.WriteLine("PASS " + label); }
+if(args.Length==1&&args[0]=="--egg-onboarding"){LifecycleChecks.Run(Check);Console.WriteLine($"EGG ONBOARDING CHECKS PASSED {checks}");return;}
 await DialogueEfficiencyChecks.RunAsync(Check);
 await ConversationStateChecks.RunAsync(Check);
 await TypedSpeechRoutingChecks.RunAsync(Check);

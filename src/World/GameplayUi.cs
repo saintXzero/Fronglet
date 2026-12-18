@@ -144,6 +144,7 @@ public partial class FrongletApp
                 _liveDetails=GameUi.Label("",14);_liveDetails.AutowrapMode=TextServer.AutowrapMode.WordSmart;_liveDetails.CustomMinimumSize=new(365,60);_inspectorContents.AddChild(_liveDetails);
                 if(!f.IsDead){var care=new HBoxContainer();_inspectorContents.AddChild(care);foreach(string kind in new[]{"feed","clean","play"}){string action=kind;care.AddChild(GameUi.Button(char.ToUpper(kind[0])+kind[1..],()=>{_world!.CareFrong(f.Id,action);RebuildInspector();}));}}
                 if(f.LastSpeech is {} speech&&f.SpeechUntil>_world!.Time){var speaking=GameUi.Panel(Vector2.Zero,new(0,0),SkyPalette.Paper);_inspectorContents.AddChild(speaking);var line=GameUi.Label(_translation?"“"+speech+"”":"mrr-iaow?",14,GameUi.Teal);line.AutowrapMode=TextServer.AutowrapMode.WordSmart;line.CustomMinimumSize=new(340,0);speaking.AddChild(line);}
+                AddEggVisitorControl(f);
                 _inspectorContents.AddChild(GameUi.Eyebrow("A moment remembered"));if(f.Memories.Count==0)AddWrapped("A quiet beginning. There are stories still to make.",13);foreach(var memory in f.Memories.TakeLast(2).Reverse())AddWrapped(_translation?memory.Text:"A memory · turn Translation on to read it.",13);break;
             case "relationships":
                 BuildInfluenceTree(f);
@@ -203,7 +204,7 @@ public partial class FrongletApp
         _inspectorContents.AddChild(GameUi.Eyebrow("Their feelings about you"));AddWrapped($"Affinity {f.ObserverAffinity:0}  ·  Trust {f.ObserverTrust:0}\nDiscomfort {f.ObserverDiscomfort:0}",13);
         _inspectorContents.AddChild(GameUi.Eyebrow("What they noticed"));foreach(var perception in f.Perceptions.TakeLast(3).Reverse())AddWrapped((perception.Direct?"Saw: ":"Heard: ")+perception.Description,12);
     }
-    private void AddWrapped(string text,int size=15){var label=GameUi.Label(text,size);label.CustomMinimumSize=new(365,0);label.AutowrapMode=TextServer.AutowrapMode.WordSmart;_inspectorContents.AddChild(label);}
+    private Label AddWrapped(string text,int size=15){var label=GameUi.Label(text,size);label.CustomMinimumSize=new(365,0);label.AutowrapMode=TextServer.AutowrapMode.WordSmart;_inspectorContents.AddChild(label);return label;}
     private Label? _settlementDetails;
     private string SiteDetails(ConstructionSite site)=>$"Timber: {site.Delivered}/{site.Required}\nWork: {site.Work:0.0}/{site.RequiredWork:0}\nWorkers: "+string.Join(", ",_world.SettlementGoals.Where(g=>g.TargetId==site.Id).Select(g=>_world.Creatures.Find(f=>f.Id==g.ActorId)?.Name));
     private string HallDetails(BuildingState hall)=>"Sleeping places: "+hall.SleepingSlots.Count(id=>id!=null)+"/3\n"+string.Join("\n",hall.SleepingSlots.Select((id,i)=>$"Bed {i+1}: "+(_world.Creatures.Find(f=>f.Id==id)?.Name??"Vacant")))+"\nFood: "+(hall.Stock.Any(kv=>kv.Value>0)?string.Join(", ",hall.Stock.Where(kv=>kv.Value>0).Select(kv=>kv.Value+" "+kv.Key.Replace('_',' '))):"Empty");

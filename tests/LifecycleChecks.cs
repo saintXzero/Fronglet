@@ -44,6 +44,7 @@ public static class LifecycleChecks
         Grow(world,181);Grow(youngCopy,181);
         Check(juvenile.LifeStage=="adult"&&copied.LifeStage=="adult"&&juvenile.PersonalInventory.Capacity==6&&juvenile.PersonalInventory.Count("apple")==2&&juvenile.PersonalInventory.Count("timber")==3&&world.Creatures.Count==1,"well-cared juvenile matures once and expands inventory without duplicating possessions");
         Check(juvenile.Memories.Any(m=>m.Text.Contains("grew into an adult"))&&world.LocalEvents.Any(e=>e.Type=="growth"),"maturation becomes a persistent memory and local awareness event");
+        EggVisitorChecks.Run(Check,world);
         var limited=NewEgg(0);Tend(limited);Tick(limited,76);
         Check(limited.Creatures.Count==0&&limited.Eggs.Single().Status.Contains("limit"),"a ready egg waits for its species population cap instead of bypassing it");
         limited.UpdateSpeciesLimits(1,40);limited.Step(.05f);Check(limited.Creatures.Count==1&&limited.Eggs.Count==0,"raising the species cap allows one already-ready cared egg to hatch");

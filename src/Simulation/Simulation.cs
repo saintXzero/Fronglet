@@ -24,6 +24,8 @@ public sealed record WorldSettings
     public float SettlementRadius {get;init;}=160;
     public int MaxConversationParticipants { get; init; } = 5;
     public bool StartWithEgg {get;init;}
+    [System.Text.Json.Serialization.JsonIgnore(Condition=System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingDefault)]
+    public bool AllowEggVisitor {get;init;}
     public float DayLengthSeconds {get;init;}=360;
     public float SimulationSpeed {get;init;}=1;
     public bool AutosaveEnabled {get;init;}=true;

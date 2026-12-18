@@ -20,6 +20,8 @@ public partial class FrongletApp
             _world.CancelCognition();
             await InteractionWait(.15);
 
+            if(OS.GetCmdlineUserArgs().Contains("--egg-onboarding-check")){await CheckEggOnboardingAsync();return;}
+
             if(OS.GetCmdlineUserArgs().Contains("--coda-preview-smoke"))
             {
                 _voices.StopAll();_voices.Volume=.5f;_menu.Visible=true;ShowAudioSettings();await InteractionWait(.05);
