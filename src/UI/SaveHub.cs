@@ -10,23 +10,23 @@ public partial class SaveHub : Control
     private WorldLibrary _library=null!;private WorldSettings _defaults=null!;private ModelProfile[] _profiles=[];
     private Func<NewWorldDraft,Task> _create=null!;private Func<string,Task> _load=null!;private Action<string> _backups=null!;private Action _importLegacy=null!;
     private VBoxContainer _saves=null!;private Label _message=null!;private Button _continue=null!;private string? _latest;
-    private bool _busy;private CancellationToken _stop;private MenuBackdrop? _backdrop;
+    private bool _busy;private CancellationToken _stop;private MenuBackdrop? _backdrop;private MenuIsland? _island;
     public Action? OpenSettings {get;set;}
     public Action? OpenModels {get;set;}
     public Action? OpenCapacityLab {get;set;}
     public Action? ExitRequested {get;set;}
     public NamedSetupStore? SetupStore {get;set;}
-    public void UpdateDefaults(WorldSettings settings,ModelProfile[]? profiles=null){_defaults=settings;if(profiles!=null)_profiles=ModelConfigurationStore.NormalizeAndValidate(profiles);if(_backdrop!=null)_backdrop.ReducedMotion=settings.ReducedMotion;}
+    public void UpdateDefaults(WorldSettings settings,ModelProfile[]? profiles=null){_defaults=settings;if(profiles!=null)_profiles=ModelConfigurationStore.NormalizeAndValidate(profiles);if(_backdrop!=null)_backdrop.ReducedMotion=settings.ReducedMotion;_island?.Preferences(settings.ReducedMotion,settings.VoiceVolume,settings.VoiceSoundVersion);}
     public void Initialize(WorldLibrary library,WorldSettings defaults,ModelProfile[] profiles,Func<NewWorldDraft,Task> create,Func<string,Task> load,Action<string> backups,Action importLegacy,CancellationToken stop)
     {
         _library=library;_defaults=defaults;_profiles=profiles;_create=create;_load=load;_backups=backups;_importLegacy=importLegacy;_stop=stop;Theme=GameUi.CreateTheme();
         SetAnchorsAndOffsetsPreset(LayoutPreset.FullRect);MouseFilter=MouseFilterEnum.Stop;
         _backdrop=new MenuBackdrop{Size=new(1440,900),MouseFilter=MouseFilterEnum.Ignore,ReducedMotion=defaults.ReducedMotion};AddChild(_backdrop);
-        AddChild(new MenuIsland{Position=new(405,0),Size=new(985,620),MouseFilter=MouseFilterEnum.Ignore});
+        _island=new MenuIsland{Name="LivingIsland",Position=new(408,31),Size=new(975,572),MouseFilter=MouseFilterEnum.Ignore};_island.Preferences(defaults.ReducedMotion,defaults.VoiceVolume,defaults.VoiceSoundVersion);AddChild(_island);
         AddChild(new MenuWordmark{Position=new(42,22),Size=new(336,150),MouseFilter=MouseFilterEnum.Ignore});
         var navPanel=GameUi.Panel(new(42,189),new(336,648),"#14382eea");AddChild(navPanel);var nav=new VBoxContainer();nav.AddThemeConstantOverride("separation",9);navPanel.AddChild(nav);
         Button Nav(string caption,string icon,Action action,bool light=false){var button=new MenuNavButton{Text=caption,IconKind=icon,Light=light};button.Pressed+=action;nav.AddChild(button);return button;}
-        Nav("New World","new",()=>OpenNew(),true);_continue=Nav("Continue","continue",()=>{if(_latest!=null)Run(()=>_load(_latest));});_continue.Disabled=true;
+        var first=Nav("New World","new",()=>OpenNew(),true);first.CallDeferred(Control.MethodName.GrabFocus);_continue=Nav("Continue","continue",()=>{if(_latest!=null)Run(()=>_load(_latest));});_continue.Disabled=true;
         Nav("Load Save","load",OpenLibrary);var models=Nav("Model Setups","models",()=>OpenModels?.Invoke());models.TooltipText="Reusable named model setups; saved worlds keep their own assignments.";Nav("Capacity lab","lab",()=>OpenCapacityLab?.Invoke());
         var settings=Nav("Settings","settings",()=>OpenSettings?.Invoke());settings.TooltipText="Gameplay, graphics, audio, models and accessibility defaults.";Nav("Exit","exit",()=>ExitRequested?.Invoke());
         _message=GameUi.Label("",12,GameUi.Muted);_message.AutowrapMode=TextServer.AutowrapMode.WordSmart;_message.CustomMinimumSize=new(300,63);nav.AddChild(_message);
@@ -40,7 +40,6 @@ public partial class SaveHub : Control
         var recent=GameUi.Panel(new(892,633),new(498,204),"#173d31f5");AddChild(recent);var recentBox=new VBoxContainer();recentBox.AddThemeConstantOverride("separation",8);recent.AddChild(recentBox);
         var heading=new HBoxContainer();recentBox.AddChild(heading);var title=GameUi.Label("Recent Saves",20,GameUi.Gold);title.SizeFlagsHorizontal=SizeFlags.ExpandFill;heading.AddChild(title);var all=GameUi.Button("See all →",OpenLibrary);all.AddThemeFontSizeOverride("font_size",12);heading.AddChild(all);
         _saves=new VBoxContainer();_saves.AddThemeConstantOverride("separation",5);recentBox.AddChild(_saves);
-        var footer=GameUi.Label("A small beginning. An unwritten story.",12,GameUi.Muted);footer.Position=new(884,861);AddChild(footer);
     }
     public async Task RefreshAsync()
     {
@@ -51,7 +50,7 @@ public partial class SaveHub : Control
             _latest=entries.FirstOrDefault(e=>e.IsValid)?.Id;_continue.Disabled=_latest==null;_continue.TooltipText=_latest==null?"Begin or import a world first.":"Return to your most recently saved world.";
             foreach(var entry in entries.Take(3))
             {
-                var button=GameUi.Button(entry.Name,()=>Run(()=>_load(entry.Id)));button.Alignment=HorizontalAlignment.Left;button.ClipText=true;button.CustomMinimumSize=new(0,38);button.Disabled=!entry.IsValid;button.TooltipText=$"{entry.Name}\nDay {1+(int)(entry.SimulationTime/entry.DayLengthSeconds+1.0/3)} · {entry.LivingFrongs} living Frongs\n{entry.SavedUtc.ToLocalTime():g}";button.AddThemeFontSizeOverride("font_size",14);
+                var button=GameUi.Button(entry.Name,()=>Run(()=>_load(entry.Id)));button.Alignment=HorizontalAlignment.Left;button.FocusMode=FocusModeEnum.All;button.ClipText=true;button.CustomMinimumSize=new(0,38);button.Disabled=!entry.IsValid;button.TooltipText=$"{entry.Name}\nDay {1+(int)(entry.SimulationTime/entry.DayLengthSeconds+1.0/3)} · {entry.LivingFrongs} living Frongs\n{entry.SavedUtc.ToLocalTime():g}";button.AddThemeFontSizeOverride("font_size",14);
                 foreach(string state in new[]{"normal","hover","pressed"}){var box=GameUi.Box(state=="hover"?"#3e6048":"#244936",7);box.ContentMarginLeft=40;box.ContentMarginRight=121;button.AddThemeStyleboxOverride(state,box);}
                 var glyph=new SaveMarker{Seed=entry.Seed,Position=new(9,8),Size=new(24,21),MouseFilter=MouseFilterEnum.Ignore};button.AddChild(glyph);var date=GameUi.Label(entry.SavedUtc.ToLocalTime().ToString("dd MMM  HH:mm"),11,GameUi.Muted);date.MouseFilter=MouseFilterEnum.Ignore;button.AddChild(date);button.Resized+=()=>date.Position=new(button.Size.X-111,11);_saves.AddChild(button);
             }
