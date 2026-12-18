@@ -1,0 +1,240 @@
+{
+  "solarCommit": "180d3a73d6ac7aff6223b627b580f1f8b8c6c156",
+  "windSourceSha256": "5e4478e271bd6988b2a21a722fdaf3364ab39889f9bf3ab18ad9c7c11f074609",
+  "engine": "Godot 4.7.2 .NET, SDK 11.0.101, Linux X11 llvmpipe, Dummy audio, seed 4317",
+  "buildWarnings": 0,
+  "buildErrors": 0,
+  "coreChecks": 1100,
+  "solarMathChecks": 7212,
+  "headlessChecks": 25,
+  "otherChecks": {
+    "control": {
+      "candidate": false,
+      "mesh": false,
+      "pixels": true,
+      "renderer": "gl_compatibility",
+      "display": "X11",
+      "checks": 32,
+      "rows": [
+        {
+          "stage": "morning",
+          "phase": 0.32,
+          "shaderCover": 0.23220997,
+          "sunEast": 0.89108074,
+          "sunUp": 0.4222531,
+          "sunSouth": 0.16636568,
+          "direct": 0.88195837,
+          "ambient": 0.6108989,
+          "frame": "71f6e78d874499f8b5870cfe4a6eb1701ac7b94b3b69459559deb2cdde5c7a6f",
+          "pngSha256": "abfab82cbfd0c27db28652a65db9d03e35f9d7e36ca3fea4bbaf36e23a251e5f"
+        },
+        {
+          "stage": "noon",
+          "phase": 0.5,
+          "shaderCover": 0.4175295,
+          "sunEast": 0,
+          "sunUp": 0.8290376,
+          "sunSouth": 0.55919296,
+          "direct": 0.9513229,
+          "ambient": 0.62757766,
+          "frame": "71f6e78d874499f8b5870cfe4a6eb1701ac7b94b3b69459559deb2cdde5c7a6f",
+          "pngSha256": "abfab82cbfd0c27db28652a65db9d03e35f9d7e36ca3fea4bbaf36e23a251e5f"
+        },
+        {
+          "stage": "evening",
+          "phase": 0.68,
+          "shaderCover": 0.5157723,
+          "sunEast": -0.89108074,
+          "sunUp": 0.4222531,
+          "sunSouth": 0.16636568,
+          "direct": 0.71737057,
+          "ambient": 0.63641953,
+          "frame": "71f6e78d874499f8b5870cfe4a6eb1701ac7b94b3b69459559deb2cdde5c7a6f",
+          "pngSha256": "abfab82cbfd0c27db28652a65db9d03e35f9d7e36ca3fea4bbaf36e23a251e5f"
+        },
+        {
+          "stage": "night",
+          "phase": 0.96,
+          "shaderCover": 0.5131869,
+          "sunEast": -0.24491173,
+          "sunUp": -0.5655292,
+          "sunSouth": -0.7875246,
+          "direct": 0,
+          "ambient": 0.36,
+          "frame": "66dfc170839b5965870e68bdbcd90bd5b94abf6fbbac30c000174126c973e4ff",
+          "pngSha256": "2a186d606197164a22d61c213f751d31c84d47a0e42a7c5f77b23d3de53ed2ab"
+        },
+        {
+          "stage": "morning-reload",
+          "phase": 0.32,
+          "shaderCover": 0.23220997,
+          "sunEast": 0.89108074,
+          "sunUp": 0.4222531,
+          "sunSouth": 0.16636568,
+          "direct": 0.88195837,
+          "ambient": 0.6108989,
+          "frame": "71f6e78d874499f8b5870cfe4a6eb1701ac7b94b3b69459559deb2cdde5c7a6f",
+          "pngSha256": "abfab82cbfd0c27db28652a65db9d03e35f9d7e36ca3fea4bbaf36e23a251e5f"
+        }
+      ],
+      "viewportDimensions": [
+        960,
+        600
+      ]
+    },
+    "candidate": {
+      "candidate": true,
+      "mesh": false,
+      "pixels": true,
+      "renderer": "gl_compatibility",
+      "display": "X11",
+      "checks": 38,
+      "rows": [
+        {
+          "stage": "morning",
+          "phase": 0.32,
+          "shaderCover": 0.23220997,
+          "sunEast": 0.89108074,
+          "sunUp": 0.4222531,
+          "sunSouth": 0.16636568,
+          "direct": 0.88195837,
+          "ambient": 0.6108989,
+          "frame": "2e07a7f1fa27344cb83a4c9c69b6aee86c54d4e755f399422ce7588f1c1f0764",
+          "pngSha256": "d6af7edfaac97e902e18021013e0bce7dca12f4642d6888242d26b19caf34a8d"
+        },
+        {
+          "stage": "noon",
+          "phase": 0.5,
+          "shaderCover": 0.4175295,
+          "sunEast": 0,
+          "sunUp": 0.8290376,
+          "sunSouth": 0.55919296,
+          "direct": 0.9513229,
+          "ambient": 0.62757766,
+          "frame": "0e22852fb43f367ce8b73621efd462bc1589267c91a7e489fa27480af5909bbe",
+          "pngSha256": "59eb6ab2d6a1785a06e5a71864cc23a5a979a663b97887d76b7625baa6a22032"
+        },
+        {
+          "stage": "evening",
+          "phase": 0.68,
+          "shaderCover": 0.5157723,
+          "sunEast": -0.89108074,
+          "sunUp": 0.4222531,
+          "sunSouth": 0.16636568,
+          "direct": 0.71737057,
+          "ambient": 0.63641953,
+          "frame": "e53f6910e27bf7832ded6a3aa6659619fab3c38618ee3e4eaa818a88df3d8b4d",
+          "pngSha256": "9db1f5bf1190c56cde2e4b5c1c607225b3708b23b52983bc0be43d0df8168232"
+        },
+        {
+          "stage": "night",
+          "phase": 0.96,
+          "shaderCover": 0.5131869,
+          "sunEast": -0.24491173,
+          "sunUp": -0.5655292,
+          "sunSouth": -0.7875246,
+          "direct": 0,
+          "ambient": 0.36,
+          "frame": "3721b8056b7c90336f029e72a2e4d05e8173e9e3f219caa38c5f545bd037f02e",
+          "pngSha256": "66f20337362cf44120e0b203f487467f4d36155ba5b13c2f06f540c4e55e4501"
+        },
+        {
+          "stage": "morning-reload",
+          "phase": 0.32,
+          "shaderCover": 0.23220997,
+          "sunEast": 0.89108074,
+          "sunUp": 0.4222531,
+          "sunSouth": 0.16636568,
+          "direct": 0.88195837,
+          "ambient": 0.6108989,
+          "frame": "2e07a7f1fa27344cb83a4c9c69b6aee86c54d4e755f399422ce7588f1c1f0764",
+          "pngSha256": "d6af7edfaac97e902e18021013e0bce7dca12f4642d6888242d26b19caf34a8d"
+        }
+      ],
+      "viewportDimensions": [
+        960,
+        600
+      ]
+    },
+    "mesh": {
+      "candidate": true,
+      "mesh": true,
+      "pixels": true,
+      "renderer": "forward_plus",
+      "display": "X11",
+      "checks": 48,
+      "rows": [
+        {
+          "stage": "morning",
+          "phase": 0.32,
+          "shaderCover": 0.23220997,
+          "sunEast": 0.89108074,
+          "sunUp": 0.4222531,
+          "sunSouth": 0.16636568,
+          "direct": 0.88195837,
+          "ambient": 0.6108989,
+          "frame": "500b36e718b750cbbae59c12e8f9e35edec4799e5b770840e07eafcd976576b5",
+          "pngSha256": "490265070eb36c5c5c5e72fe06466d3943653980b105c2906119649a68e567d7"
+        },
+        {
+          "stage": "noon",
+          "phase": 0.5,
+          "shaderCover": 0.4175295,
+          "sunEast": 0,
+          "sunUp": 0.8290376,
+          "sunSouth": 0.55919296,
+          "direct": 0.9513229,
+          "ambient": 0.62757766,
+          "frame": "740e7595fa99d5a33086d0b4704335a4c25a67f7957456619b09b65ffbc19af7",
+          "pngSha256": "03c93eb98681af1365eb07fe9c7a7640ff5c73d945c2f70e2fe33cf4e86e01a8"
+        },
+        {
+          "stage": "evening",
+          "phase": 0.68,
+          "shaderCover": 0.5157723,
+          "sunEast": -0.89108074,
+          "sunUp": 0.4222531,
+          "sunSouth": 0.16636568,
+          "direct": 0.71737057,
+          "ambient": 0.63641953,
+          "frame": "7cee1930a19d7b03a73299f2d3dde8dc9ae2d3c56a76f02b08bf2d1873322137",
+          "pngSha256": "6cc76e4b2b72da98f5001ff8043ef0dc5086a37ccc8b393b8c43f342c8144f61"
+        },
+        {
+          "stage": "night",
+          "phase": 0.96,
+          "shaderCover": 0.5131869,
+          "sunEast": -0.24491173,
+          "sunUp": -0.5655292,
+          "sunSouth": -0.7875246,
+          "direct": 0,
+          "ambient": 0.36,
+          "frame": "223439165591b870c82d2fb6556de99805bc9c67ccf73aa837224b55794910bb",
+          "pngSha256": "83658dbcdced2ff92b751bea153d8601912751b4e7ea24655672199a5645fea0"
+        },
+        {
+          "stage": "morning-reload",
+          "phase": 0.32,
+          "shaderCover": 0.23220997,
+          "sunEast": 0.89108074,
+          "sunUp": 0.4222531,
+          "sunSouth": 0.16636568,
+          "direct": 0.88195837,
+          "ambient": 0.6108989,
+          "frame": "500b36e718b750cbbae59c12e8f9e35edec4799e5b770840e07eafcd976576b5",
+          "pngSha256": "490265070eb36c5c5c5e72fe06466d3943653980b105c2906119649a68e567d7"
+        }
+      ],
+      "viewportDimensions": [
+        960,
+        600
+      ]
+    }
+  },
+  "limits": [
+    "Native viewport readbacks; not screenshots of a Windows desktop.",
+    "Individual arms each create one seeded fixture then restore those same IDs for all stages in the arm.",
+    "Fixed local equinoctial-style day with +10 degree declination; no seasonal/retail PBR or performance claim.",
+    "This scope tested real source render paths on Linux; not a Windows/GPU/packaged acceptance."
+  ]
+}
