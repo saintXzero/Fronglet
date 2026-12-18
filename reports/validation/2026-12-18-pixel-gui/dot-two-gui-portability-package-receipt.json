@@ -1,0 +1,17 @@
+{
+  "file": "Fronglet-Sam-to-Dot-two-agent-GUI-portability-2026-12-18.zip",
+  "bytes": 9865861,
+  "sha256": "1338ad1fff52db6e4370818f40bba8803bf1f00d4e52a8dc2ab198b0d33809f4",
+  "baseline": "d5b4f7ba8431c3b913663cdfdcc244d23ae425fc",
+  "tree": "b94f3caba200405fe2e5109370e0d335e01c8df6",
+  "release": "790cbace4b1d0825168be8cf4e540c91f7d5b5d9",
+  "agentCount": 2,
+  "disjointOwnershipValidated": true,
+  "archiveCrcAndAllPayloadHashesVerified": true,
+  "sourceBootstrapExact": true,
+  "actualCommitAndPatchWorkflowVerified": true,
+  "automaticGitMaintenanceDisabledForOmittedHistoricalBlobs": true,
+  "sourceFiles": 540,
+  "privateOwnerInputsIncluded": false,
+  "remoteWrites": false
+}
