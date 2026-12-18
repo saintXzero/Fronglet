@@ -143,3 +143,46 @@ transfer; `daily_parcel_delivered` is its matching termination, not a second
 transfer. A noncontributor meal requires actual `hall_meal` after deposit.
 An empty/depleted hall, no opportunity, or an interrupted trip is not a meal.
 Never publish private trial JSONL or profiles; export de-identified aggregates.
+
+## Gameplay-next: a personally witnessed deposit, not a stock notification
+
+Use `--matrix witness` for the split from the two validated daily-life arms.
+Both **witness-control** and **witness-candidate** keep the exact finite parcel option and track
+the same receipts: a successful positive hall deposit and, for another actor, actual sight of
+both the actor and hall *at the instant of transfer*. The control hides the past-food sentence;
+the candidate shows it in the existing remembered-hall option for up to 45 simulated seconds.
+A sleeping Frong, a listener, or one facing away is not a witness. No dispatch, extra hint about
+current stock, priority, change in alternatives, auto-visit, automatic meal or donation results.
+Existing hunger, cooldown, physical path and inventory debit rules still decide feasibility.
+This is a candidate representation, **not** evidence of adoption.
+
+From the delivered checkout (standalone tests can also exercise the caller-independent part):
+
+    dotnet build tools/hall-acceptance/HallAcceptance.csproj -c Release
+    $tool = 'tools/hall-acceptance/bin/Release/net11.0/Fronglet.Tests.dll'
+    dotnet $tool self-test
+    dotnet $tool witness-wiring-test
+
+`witness-wiring-test` requires the coordinator's actual post-transaction event hook. It
+runs the real queue, prompt/schema and transaction code with explicitly scripted HTTP
+responses; it fails rather than manually invoking a missing event hook. This is not a model trial.
+
+Before looking at outcomes predeclare seeds/cases. Keep both arms and failures.
+Use the same trusted setup export, exact profiles, world defaults, budgets and safe private directory.
+The example prespecifies two seeds and two cases (= eight trial rows, not independent samples
+within each pair). Providers decide freely; do not retry failed adoption until it looks positive.
+
+    $out = 'C:/private/fronglet-hall-witness-matched-01'
+    dotnet $tool prepare --matrix witness --setup $setup --world-defaults $defaults --out $out --seeds 4317,4318 --cases ordinary,carried-surplus --wall 120 --sim 60 --trace-capacity 65536
+    dotnet $tool order $out
+    # Inspect exact frozen inputs, verify current real runtime and both selected profiles.
+    dotnet $tool resume --matrix witness --setup $setup --world-defaults $defaults --out $out --seeds 4317,4318 --cases ordinary,carried-surplus --wall 120 --sim 60 --trace-capacity 65536
+    dotnet $tool report $out
+
+The compact result's `reasonCounts.witnessFunnel` separates acquisition,
+candidate opportunities, retained options, admitted and exposed requests, validated choices/
+alternatives, actual arrivals and noncontributor meal debits. A prior food deposit does not
+identify a unique consumed portion. Inspect the existing strict-beneficiary/verified chain and
+conservation/torn/censor/cleanup flags before interpreting a pair. With no witnessed opportunity,
+no measured contrast is possible; with zero meals, adoption is **not demonstrated**, even
+if the scripted gate passes. No raw trial streams, setup exports or saves belong in the return.

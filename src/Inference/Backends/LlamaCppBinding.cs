@@ -58,9 +58,11 @@ internal sealed class LlamaCppBinding
         }
         catch{await f.DisposeAsync();throw;}
     }
-    public async Task OpenAsync(CancellationToken ct)
+    internal async Task OpenAsync(CancellationToken ct,IProgress<ModelLoadProgress>? progress=null,Action<string>? inspectOwnedTemplate=null)
     {
-        phase="checking-files";
+        if(inspectOwnedTemplate!=null && spec.Mode!="owned")throw new InvalidOperationException("Borrowed servers cannot establish a trusted template pin.");
+        void Stage(string detail)=>progress?.Report(new("Direct preparation",profile.ApiModelId,detail));
+        phase="checking-files";Stage("Hashing and pinning the selected local files…");
         modelLock=await PinAsync(spec.ModelPath,spec.ModelSha256,true,ct);
         if(spec.Mode=="owned")serverLock=await PinAsync(spec.ServerPath,spec.ServerSha256,false,ct);
         using var limit=CancellationTokenSource.CreateLinkedTokenSource(ct);limit.CancelAfter(TimeSpan.FromSeconds(spec.ReadySeconds));
@@ -103,7 +105,7 @@ internal sealed class LlamaCppBinding
                 child=proc; // retain original Process object through verified termination; never adopt by PID
                 _=DrainDiscardAsync(proc.StandardError.BaseStream);_=DrainDiscardAsync(proc.StandardOutput.BaseStream);
             }
-            phase="waiting-ready";
+            phase="waiting-ready";Stage(spec.Mode=="owned"?"Started the selected binary; waiting for its own binding…":"Waiting on the explicitly selected borrowed binding…");
             while(true)
             {
                 limit.Token.ThrowIfCancellationRequested();RequireChild();
@@ -114,7 +116,10 @@ internal sealed class LlamaCppBinding
                 }catch(HttpRequestException e)when(e.StatusCode is null or HttpStatusCode.ServiceUnavailable){}
                 await Task.Delay(100,limit.Token);
             }
-            await VerifyAsync(limit.Token);RequireChild();lock(sync)phase="ready";
+            Stage("Checking exact alias, path, context, slots and effective template…");
+            await VerifyAsync(limit.Token,inspectOwnedTemplate);RequireChild();
+            lock(sync)phase=inspectOwnedTemplate==null?"ready":"template-inspected";
+            progress?.Report(new(inspectOwnedTemplate==null?"Verified":"Pin observed",profile.ApiModelId,inspectOwnedTemplate==null?"Selected binding verified.":"Owned pin measured; awaiting explicit approval."));
         }
         catch(OperationCanceledException)when(!ct.IsCancellationRequested)
         {throw new TimeoutException("Direct server readiness deadline expired.");}
@@ -130,7 +135,7 @@ internal sealed class LlamaCppBinding
         using var req=new HttpRequestMessage(HttpMethod.Get,route);using var res=await wire.SendAsync(req,HttpCompletionOption.ResponseHeadersRead,ct);
         res.EnsureSuccessStatusCode();return JsonDocument.Parse(await BoundedAsync(res.Content,MaxReply,ct));
     }
-    async Task VerifyAsync(CancellationToken ct)
+    async Task VerifyAsync(CancellationToken ct,Action<string>? inspectOwnedTemplate=null)
     {
         using var models=await GetAsync("v1/models",ct);
         var data=models.RootElement.GetProperty("data");
@@ -143,14 +148,26 @@ internal sealed class LlamaCppBinding
         int n=v.GetProperty("total_slots").GetInt32(),ctx=v.GetProperty("default_generation_settings").GetProperty("n_ctx").GetInt32();
         if(n!=profile.RequestedBackendParallel||ctx!=profile.ContextLength)throw new InvalidDataException("Observed slot count/per-slot context differs from explicit settings.");
         string template=v.GetProperty("chat_template").GetString()??"";
-        if(template.Length==0||!Convert.ToHexString(SHA256.HashData(Encoding.UTF8.GetBytes(template))).Equals(spec.TemplateSha256,StringComparison.OrdinalIgnoreCase))
+        string effectiveDigest=Convert.ToHexString(SHA256.HashData(Encoding.UTF8.GetBytes(template)));
+        if(template.Length==0||(inspectOwnedTemplate==null&&!effectiveDigest.Equals(spec.TemplateSha256,StringComparison.OrdinalIgnoreCase)))
             throw new InvalidDataException("Declared native prompt template digest mismatch.");
         if(v.TryGetProperty("is_sleeping",out var sleeping)&&sleeping.ValueKind==JsonValueKind.True)throw new InvalidDataException("Expected a loaded model, not a sleeping server.");
         var no=new HashSet<string>(StringComparer.Ordinal);
         if(v.TryGetProperty("chat_template_caps",out var caps)&&caps.ValueKind==JsonValueKind.Object&&
            caps.TryGetProperty("reasoning_effort_rejected",out var incompatible)&&incompatible.ValueKind==JsonValueKind.Array)
             foreach(var e in incompatible.EnumerateArray())if(e.ValueKind==JsonValueKind.String)no.Add(e.GetString()!);
+        if(ModelRequestPolicy.ResponseModeFor(profile)!="qwen_direct" && no.Contains(profile.EnableThinking?"low":"none"))
+            throw new ModelResponseException("UnsupportedSetting","transport","This template rejects the selected Thinking setting; the saved preference was not changed.");
+        // Only a private freshly owned process may provide an initial pin. Checks above include random
+        // per-process alias, exact local file, boot flags, context and liveness. No client escapes this path.
+        if(inspectOwnedTemplate!=null){RequireChild();inspectOwnedTemplate(effectiveDigest);}
         lock(sync){slotEvidence=n;contextEvidence=ctx;rejectedEfforts=no;build=v.TryGetProperty("build_info",out var b)?b.GetString():null;}
+    }
+    internal void RequireCompatibleThinking(ModelProfile selected)
+    {
+        if(ModelRequestPolicy.ResponseModeFor(selected)!="qwen_direct")
+            lock(sync)if(rejectedEfforts.Contains(selected.EnableThinking?"low":"none"))
+                throw new ModelResponseException("UnsupportedSetting","transport","This template rejects the selected Thinking setting; the saved preference was not changed.");
     }
     static async Task<byte[]> BoundedAsync(HttpContent content,int cap,CancellationToken ct)
     {

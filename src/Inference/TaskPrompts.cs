@@ -81,6 +81,8 @@ public sealed partial class LocalInferenceProvider
     private static string QuoteSpeech(string value)=>"\""+FlattenEvidence(value).Replace("\"","'")+"\"";
     private static readonly Dictionary<string,string> StyleActions=new(StringComparer.OrdinalIgnoreCase){["curious"]="explore new ideas",["reserved"]="keep to familiar interests",["sociable"]="enjoy company",["solitary"]="prefer quiet",["empathetic"]="notice their feelings",["detached"]="be matter-of-fact",["trusting"]="give them the benefit of doubt",["cautious"]="take time to trust",["ambitious"]="look for a next step",["content"]="enjoy simple things",["possessive"]="value your belongings",["generous"]="be willing to share",["easily frightened"]="be wary of danger"};
     private static string BehavioralStyle(string traits)=>string.Join("; ",traits.Split(',',StringSplitOptions.TrimEntries|StringSplitOptions.RemoveEmptyEntries).Where(StyleActions.ContainsKey).Take(2).Select(t=>StyleActions[t]));
+    internal static string FormatCurrentActionOutcome(string outcome)=>outcome.StartsWith("Pledge outcome: ",StringComparison.Ordinal)
+        ? outcome : "Actually done: "+outcome;
     private static string CompactSpeechPrompt(DecisionContext c,ModelProfile profile,PerceivedFrong[] people,SocialPlan? plan,int evidenceCount,bool includeExtras,TypedSpeechView? typed=null)
     {
         var intent=c.SocialIntent;var heard=typed==null?LatestSpeech(c).Speech:typed.Heard;
@@ -98,7 +100,7 @@ public sealed partial class LocalInferenceProvider
             string emotion=intent.Emotion;if(c.Concern!=null&&SimulationWorld.ContainsSpeechCopy(emotion,c.Concern.Description))emotion=emotion.Split(" Your appraisal: ",2,StringSplitOptions.None)[0];text.AppendLine(emotion);
         }
         if(intent is{Needs.Length:>0})text.AppendLine(intent.Needs);
-        if(c.ActionOutcome.Length>0)text.AppendLine("Actually done: "+c.ActionOutcome);
+        if(c.ActionOutcome.Length>0)text.AppendLine(FormatCurrentActionOutcome(c.ActionOutcome));
         if(c.CanGatherFood&&Regex.IsMatch(heard,@"\b(food|hungry|eat|berries)\b",RegexOptions.IgnoreCase|RegexOptions.CultureInvariant))text.AppendLine("You could gather and share food. A promise is not a completed action.");
         if(c.Concern is{} concern)text.AppendLine((concern.Direct?"Observed: ":"Unverified report: ")+FlattenEvidence(concern.Description));
         foreach(var fact in typed?.Facts??PromptTurnFacts(c))text.AppendLine(typed==null?(fact.SpeakerId==c.CreatureId?"Earlier you said: ":"They earlier said: ")+QuoteSpeech(fact.Text):(fact.SpeakerId==c.CreatureId?"Earlier you said: ":typed.Alias(fact.SpeakerId)+" earlier said (self-report): ")+TypedSpeechView.Quote(fact.Text));

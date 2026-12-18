@@ -1,0 +1,117 @@
+{
+  "evidence": "Synthetic loopback only. Real provider, simulation, queue and disposable handoff capture glue; no weights or live semantics.",
+  "arms": [
+    {
+      "command": "--live-witness canonical [synthetic setup] [private path] 2 2 5 41",
+      "endpoint": "in-process loopback HTTP stub, no model weights",
+      "semantic_result": null,
+      "matched_frozen_pairs": 42,
+      "matched_free_pairs": 4,
+      "artifacts_for_blind_rating": 92,
+      "totals": {
+        "canonical": {
+          "eligible_arms": 46,
+          "logical_results": 50,
+          "accepted_actions": 46,
+          "delivered_to_other": 46,
+          "dispatched_attempts": 54,
+          "retry_attempt_rows": 4,
+          "missing_reasoning_usage": 54
+        },
+        "witness": {
+          "eligible_arms": 46,
+          "logical_results": 50,
+          "accepted_actions": 46,
+          "delivered_to_other": 46,
+          "dispatched_attempts": 54,
+          "retry_attempt_rows": 4,
+          "missing_reasoning_usage": 54
+        }
+      }
+    },
+    {
+      "command": "--live-witness typed [synthetic setup] [private path] 1 2 5 41",
+      "endpoint": "in-process loopback HTTP stub, no model weights",
+      "semantic_result": null,
+      "matched_frozen_pairs": 21,
+      "matched_free_pairs": 2,
+      "artifacts_for_blind_rating": 46,
+      "totals": {
+        "typed": {
+          "eligible_arms": 23,
+          "logical_results": 25,
+          "accepted_actions": 23,
+          "delivered_to_other": 23,
+          "dispatched_attempts": 27,
+          "retry_attempt_rows": 2,
+          "missing_reasoning_usage": 27
+        },
+        "witness": {
+          "eligible_arms": 23,
+          "logical_results": 25,
+          "accepted_actions": 23,
+          "delivered_to_other": 23,
+          "dispatched_attempts": 27,
+          "retry_attempt_rows": 2,
+          "missing_reasoning_usage": 27
+        }
+      }
+    },
+    {
+      "command": "--live-witness task-card [synthetic setup] [private path] 1 2 5 41",
+      "endpoint": "in-process loopback HTTP stub, no model weights",
+      "semantic_result": null,
+      "matched_frozen_pairs": 21,
+      "matched_free_pairs": 2,
+      "artifacts_for_blind_rating": 46,
+      "totals": {
+        "task-card": {
+          "eligible_arms": 23,
+          "logical_results": 25,
+          "accepted_actions": 23,
+          "delivered_to_other": 23,
+          "dispatched_attempts": 27,
+          "retry_attempt_rows": 2,
+          "missing_reasoning_usage": 27
+        },
+        "witness": {
+          "eligible_arms": 23,
+          "logical_results": 25,
+          "accepted_actions": 23,
+          "delivered_to_other": 23,
+          "dispatched_attempts": 27,
+          "retry_attempt_rows": 2,
+          "missing_reasoning_usage": 27
+        }
+      }
+    },
+    {
+      "command": "--live-witness grounded [synthetic setup] [private path] 1 2 5 41",
+      "endpoint": "in-process loopback HTTP stub, no model weights",
+      "semantic_result": null,
+      "matched_frozen_pairs": 21,
+      "matched_free_pairs": 2,
+      "artifacts_for_blind_rating": 46,
+      "totals": {
+        "grounded": {
+          "eligible_arms": 23,
+          "logical_results": 25,
+          "accepted_actions": 23,
+          "delivered_to_other": 23,
+          "dispatched_attempts": 27,
+          "retry_attempt_rows": 2,
+          "missing_reasoning_usage": 27
+        },
+        "witness": {
+          "eligible_arms": 23,
+          "logical_results": 25,
+          "accepted_actions": 23,
+          "delivered_to_other": 23,
+          "dispatched_attempts": 27,
+          "retry_attempt_rows": 2,
+          "missing_reasoning_usage": 27
+        }
+      }
+    }
+  ]
+}

@@ -41,6 +41,7 @@ public sealed partial class SimulationWorld
         _settlementEventCounts[kind]=_settlementEventCounts.GetValueOrDefault(kind)+1;
         if(_settlementEvents.Count>=256)_settlementEvents.Dequeue();var entry=new SettlementEvent(Time,kind,actor,target,resource,quantity);_settlementEvents.Enqueue(entry);
         var trace=HallOpportunityDiagnostics;if(trace!=null){trace.Record("settlement_event",entry);if(kind is "hall_meal" or "hall_food_deposited")trace.Physical(Time,actor,target,kind,resource,quantity);}
+        if(kind=="hall_food_deposited")ObserveHallMealDeposit(actor,target,resource,quantity);
     }
     public SettlementTotals TimberTotals()=>new(Creatures.Sum(f=>(long)f.PersonalInventory.Count("timber")),Inventory.GetValueOrDefault("timber"),DroppedItems.Where(i=>i.Kind=="timber").Sum(i=>(long)i.Quantity),_constructionSites.Sum(s=>(long)s.Delivered),Buildings.Sum(b=>(long)b.ConsumedTimber),_harvestedTimber,_workshopTimber);
     private float HallSeparation=>Settings.SettlementSpacing;
@@ -192,6 +193,7 @@ public sealed partial class SimulationWorld
     }
     internal bool AcceptSettlementOffer(Frong f,SettlementOffer offer)
     {
+        if(offer.Action==AutonomousKitchenAction)return TryAcceptAutonomousWork(f,offer);
         if(f.IsDead||f.Held||f.ConversationPartnerId!=null||f.DeathResponse!=null||f.LifeStage!="adult"||_settlementGoals.ContainsKey(f.Id))return false;
         bool urgentMeal=IsHallMealAction(offer.Action)&&f.Hunger>=85;
         if((HasActivePlan(f.Id)||HasActiveHallProvision(f.Id)||_friendVisits.ContainsKey(f.Id))&&!urgentMeal)return false;

@@ -1,0 +1,240 @@
+{
+  "independentBase": "7e0dbf0f12b9b16808c670f59fb5e9898d290cf5",
+  "workingSource": {
+    "gitHead": "7e0dbf0f12b9b16808c670f59fb5e9898d290cf5",
+    "effectiveSha256": "e6f7d7638cd0fe335cfc877ab1711a8bacc4902982d24c8f3bc48f49bb611753",
+    "runtimeInputCount": 272,
+    "dirtyRuntimeInputs": true,
+    "untrackedRuntimeInputCount": 2,
+    "method": "sorted-path+sha256-bytes:v1; source/assets/test/acceptance; owner config and reports excluded"
+  },
+  "engine": "Godot 4.7.2 .NET Linux headless (real process)",
+  "sdk": "11.0.101",
+  "nativeSummary": {
+    "schema": 1,
+    "lane": "native",
+    "mode": "mock",
+    "synthetic": true,
+    "rendered": false,
+    "secondsPerCycle": 5,
+    "ground": 1,
+    "sun": 1,
+    "warmup": 0,
+    "cycles": [
+      {
+        "cycle": 1,
+        "wallSeconds": 5.0074049,
+        "simulatedSeconds": 5.15000007674098,
+        "weightedPeak": 2,
+        "managedHeapBytes": {
+          "observed": 2,
+          "missing": 0,
+          "first": 8935872,
+          "last": 11852152,
+          "maximum": 11852152
+        },
+        "engineGraphicsBytes": {
+          "observed": 0,
+          "missing": 2,
+          "first": null,
+          "last": null,
+          "maximum": null
+        },
+        "gen2Collections": {
+          "observed": 2,
+          "missing": 0,
+          "first": 2,
+          "last": 2,
+          "maximum": 2
+        },
+        "socialPlanCacheEntries": {
+          "observed": 0,
+          "missing": 2,
+          "first": null,
+          "last": null,
+          "maximum": null
+        },
+        "actualPresentation": "original-2d",
+        "actualBackend": "mock",
+        "processPrivateBytes": {
+          "observed": 2,
+          "missing": 0,
+          "first": 272486400,
+          "last": 279658496,
+          "maximum": 279658496
+        },
+        "externalModelAllocationBytes": {
+          "observed": 0,
+          "missing": 2,
+          "first": null,
+          "last": null,
+          "maximum": null
+        },
+        "outputPixels": [
+          null,
+          null
+        ],
+        "canvasSize": [
+          1440,
+          1440
+        ],
+        "internalPixels": [
+          null,
+          null
+        ],
+        "frameCount": 713,
+        "engineLoopMilliseconds": {
+          "p50LoopMs": 6.9,
+          "p95LoopMs": 9.7,
+          "p99LoopMs": 17.3
+        },
+        "deliveredLowerBound": 0,
+        "measuredHttpAttempts": null,
+        "measuredCompleted": null,
+        "profilesObservedInFlight": null,
+        "externalServerStillWorking": null
+      },
+      {
+        "cycle": 2,
+        "wallSeconds": 5.0032665,
+        "simulatedSeconds": 5.000000074505806,
+        "weightedPeak": 2,
+        "managedHeapBytes": {
+          "observed": 2,
+          "missing": 0,
+          "first": 16135424,
+          "last": 17840728,
+          "maximum": 17840728
+        },
+        "engineGraphicsBytes": {
+          "observed": 0,
+          "missing": 2,
+          "first": null,
+          "last": null,
+          "maximum": null
+        },
+        "gen2Collections": {
+          "observed": 2,
+          "missing": 0,
+          "first": 3,
+          "last": 3,
+          "maximum": 3
+        },
+        "socialPlanCacheEntries": {
+          "observed": 0,
+          "missing": 2,
+          "first": null,
+          "last": null,
+          "maximum": null
+        },
+        "actualPresentation": "original-2d",
+        "actualBackend": "mock",
+        "processPrivateBytes": {
+          "observed": 2,
+          "missing": 0,
+          "first": 293699584,
+          "last": 294383616,
+          "maximum": 294383616
+        },
+        "externalModelAllocationBytes": {
+          "observed": 0,
+          "missing": 2,
+          "first": null,
+          "last": null,
+          "maximum": null
+        },
+        "outputPixels": [
+          null,
+          null
+        ],
+        "canvasSize": [
+          1440,
+          1440
+        ],
+        "internalPixels": [
+          null,
+          null
+        ],
+        "frameCount": 725,
+        "engineLoopMilliseconds": {
+          "p50LoopMs": 6.9,
+          "p95LoopMs": 7.8,
+          "p99LoopMs": 10.5
+        },
+        "deliveredLowerBound": 0,
+        "measuredHttpAttempts": null,
+        "measuredCompleted": null,
+        "profilesObservedInFlight": null,
+        "externalServerStillWorking": null
+      }
+    ],
+    "backgroundLoad": "shared",
+    "setupFingerprint": "1a44bf7d84cef6d1881202e548d32f00a8fc3bde3870e577bebfe369d2b22c1c",
+    "inputFingerprint": "22a5d2d6041e2c670dfd6815de9110d6a7483371bed516adfe6563a27a9c8fb3",
+    "observedRenderer": null,
+    "effectiveSourceSha256": "e6f7d7638cd0fe335cfc877ab1711a8bacc4902982d24c8f3bc48f49bb611753",
+    "runtimeAssemblySha256": "2260a699cdc0d996658b5828733a817b91d484c0d2e2766c6741bbd209a9ea92",
+    "coreAssemblySha256": "7a9f7490e7f3da64192d582bad99d5f1b57a878def23be0c70457eaa2501b5a5",
+    "backendRequest": "mock",
+    "directSpecSha256": null,
+    "observedDeviceWideGpuMemoryMiB": {
+      "observed": 0,
+      "missing": 0,
+      "first": null,
+      "last": null,
+      "maximum": null
+    },
+    "deviceMemoryAttribution": null,
+    "activeGenerationMs": null,
+    "recommendedPcPreset": null,
+    "leakFree": null,
+    "evidenceClass": "headless-lifecycle",
+    "rawSha256": "5c6d0a1523146aab7570293f0841feecdaf5c73948d7fb816a8dda0500321e57"
+  },
+  "nativeStages": [
+    {
+      "stage": "native",
+      "utc": "2026-12-17T22:58:38.098517+00:00",
+      "exit": 0,
+      "wallSeconds": 12.012,
+      "expectedExit": 0
+    }
+  ],
+  "negativeCancel": {
+    "originalSucceeded": false,
+    "observedCleanup": true,
+    "mockOnly": true,
+    "stage": {
+      "stage": "native",
+      "utc": "2026-12-17T22:58:50.216415+00:00",
+      "exit": 3,
+      "wallSeconds": 1.965,
+      "expectedExit": 3
+    }
+  },
+  "movingSynthetic": {
+    "sourceFingerprint": "c94f889bd3166b76338db20b7d91598dc8e59212642534ace8b72c713cf53c4e",
+    "cycles": [
+      {
+        "cycle": 1,
+        "wallSeconds": 5.0238795,
+        "simulatedSeconds": 4.950000073760748,
+        "queued": 3,
+        "taken": 3,
+        "weightedPeak": 2
+      },
+      {
+        "cycle": 2,
+        "wallSeconds": 5.0031957,
+        "simulatedSeconds": 4.950000073760748,
+        "queued": 3,
+        "taken": 3,
+        "weightedPeak": 2
+      }
+    ]
+  },
+  "importedEarlierWindowsEvidenceNotNew": true,
+  "realModelsTested": false,
+  "renderedFramesTested": false,
+  "sustainedRun": false
+}

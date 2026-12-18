@@ -78,3 +78,31 @@ Per replicate: **21 frozen cases + 2 free trajectories**, including self/partner
 A human blind rating is 1=yes, 0=no or blank=uncertain/unreviewed. Frozen: correct owner (or no unwarranted attribution), responds to the actual question/turn, supported by personally accessible evidence, and no fabricated experiences. Newly expressed preferences/feelings can legitimately change. Grade semantic literal sameness in context: restating a requested fact is not a failure, an unsolicited paraphrase loop is. Free: evaluate genuine uptake/progression and absence of semantic loops across the episode; for an actual exit, rate whether it was natural, otherwise leave natural-exit blank. Write the evidence/message IDs and short justification in notes. Missing ratings, trace data and zero useful answers do not turn into numeric successes. Ideally run two blinded reviewers with different shuffles and review disagreement (scores are not ground truth). Only compare matched starts/bindings, separate model species and case families using the private per-run output.
 
 See `reports/next/02-dialogue/HANDOVER.md` for promotion gates, where the candidate is deliberately conservative, and how the supplied measured v0.03.7 task-card result differs from the new *untested-on-live-models* design.
+
+## Gameplay-next witness comparison (off unless explicitly selected)
+Run in the integrated candidate: `--live-witness <canonical|typed|task-card|grounded>`. Both arms capture the **same actor-local** sparse journal window after joining; only the witness arm renders it. A missing capture is a wiring error, not empty memory; the runner and accounting reject scoring it. The standalone `--self-test` works without the one-line world capture integration.
+
+For one **mechanical** dry run using the real scheduler/provider/HTTP path and a synthetic loopback server:
+
+```powershell
+dotnet build tools/typed-dialogue-eval/TypedDialogueEval.csproj -c Release
+dotnet tools/typed-dialogue-eval/bin/Release/net11.0/Fronglet.Tests.dll --self-test
+python -B -m unittest discover -s tools/typed-dialogue-eval -p 'test_*.py'
+python -B tools/typed-dialogue-eval/loopback_grounded.py tools/typed-dialogue-eval/bin/Release/net11.0/Fronglet.Tests.dll --candidate witness --control canonical --repeats 2
+```
+
+For **real** inference use each exact authorized owner profile export without changing caps, guidance or Thinking. Have Sam verify that the two expected local models are active. Run on a quiet host, one comparison at a time; each output filename must be new:
+
+```powershell
+$dll = 'tools/typed-dialogue-eval/bin/Release/net11.0/Fronglet.Tests.dll'
+foreach ($arm in @('canonical','typed','task-card','grounded')) {
+  $trace = "C:\private\witness-$arm.jsonl"
+  dotnet $dll --live-witness $arm 'C:\private\current-setup.json' $trace 2 4 60 41
+  if ($LASTEXITCODE) { throw 'Incomplete trial. Keep the receipt and check cleanup.' }
+  python -B tools/typed-dialogue-eval/summarize.py $trace --out "C:\private\summary-$arm"
+  python -B tools/typed-dialogue-eval/audit_witness.py $trace "C:\private\wire-$arm.json"
+  python -B tools/typed-dialogue-eval/blind_grounded.py prepare $trace "C:\private\blind-$arm" --shuffle-seed 913
+}
+```
+
+Keep raw traces, exports and blind keys private. Rate frozen items and full free episodes before opening each key; use `blind_grounded.py score` as above. Summarize all attempts, not just deliveries. The wire audit is a marker check, not a linguistic grader or a substitute for actually reading the blinded answers. Seed support and unreported cache/reasoning usage are unknown. See `reports/gameplay-next/02-dialogue/HANDOVER.md` for predeclared promotion gates, scope and omissions.

@@ -1,0 +1,57 @@
+Source: 7e0dbf0f12b9b16808c670f59fb5e9898d290cf5; independent unit 03 and temporary copy plus the documented coordinator post-deposit hook.
+Policy: Linux x64; .NET 11.0.101; no GPU, external inference service or owner configuration. Disposable SQLite and synthetic model profiles only.
+All paths below are relative to the relevant checkout. Builds used installed offline SDK/Godot nupkgs with NuGet audit off, one MSBuild worker, shared compilation off; SQLite native shim on library path.
+> dotnet build tools/hall-acceptance/HallAcceptance.csproj -c Release
+Independent: exit 0; build 0 warnings, 0 errors.
+> dotnet tools/hall-acceptance/bin/Release/net11.0/Fronglet.Tests.dll self-test
+Independent: exit 0. Existing checks + new:
+PASS Witness: cold initial state has no historical food claim
+PASS Witness: the scene contains an actual sighted and a non-sighted bystander
+PASS Witness: only the physical donor and actual bystander record the positive transfer
+PASS Witness: acquisition does not change sleep slots, resources or transaction cost
+PASS Witness: an unseen remembered hall can mention its past deposit but never asserts present stock
+PASS Witness: candidate changes only one label; action IDs/order, wait and every competing offer stay intact
+PASS Witness: v3 restores dated evidence, not the experimental switch
+PASS Witness: restoring pre-deposit checkpoint does not invent a future memory
+PASS Witness: observation never schedules an inference, selects a goal, or reserves stock
+PASS Witness: a fake-provider wait passes real dispatch/Apply without a visit
+PASS Witness: the exact conditional option reaches provider prompt + schema and commits only to walking
+PASS Witness: different consumer actually arrives and debits one existing portion; no bonus food
+PASS Witness: matched observation, two dispatches, alternative, real arrival and noncontributor debit stay separate
+PASS Witness: another creature can withdraw food unseen; full and depleted hidden halls still send identical offers
+PASS Witness: no food on actual arrival is recorded honestly and old evidence is cleared
+PASS Witness: destroyed target is discovered at the remembered destination, never replaced by another hall
+PASS Witness: lost hunger on a real trip leaves the hall food untouched
+PASS Witness: personally observed food does not manufacture a meal offer below the existing appetite threshold
+PASS Witness: remembering a transfer cannot interrupt meditation
+PASS Witness: ordinary hunger cannot replace the existing personal food commitment
+PASS Witness: after the bounded sighting interval only the ordinary location remains eligible
+PASS Witness: malformed or impossible saved food sighting rejected
+PASS Witness: malformed or impossible saved food sighting rejected
+PASS Witness: malformed or impossible saved food sighting rejected
+PASS Witness: malformed or impossible saved food sighting rejected
+PASS Witness: disabled route does not create food facts or diagnostic events
+PASS Witness: navigation failure terminates the real journey without a remote meal
+PASS Witness: actual SQLite rollback removes both post-checkpoint evidence and deposit
+PASS Witness: unsaved roll-forward restores the actual withdrawal without re-deposit or double debit
+PASS Witness: matched ordinary and finite-surplus matrix counterbalances AB then BA
+PASS Witness: exact bytes/IDs, cold evidence, alternatives, both original parcel policies matched; presentation differs
+PASS Witness: exact bytes/IDs, cold evidence, alternatives, both original parcel policies matched; presentation differs
+HALL ACCEPTANCE CHECKS PASSED 237
+> dotnet build tests/Fronglet.Tests.csproj -c Release
+Independent: exit 0; build 0 warnings, 0 errors.
+> dotnet tests/bin/Release/net11.0/Fronglet.Tests.dll
+Independent: exit 0; ALL 1100 CORE CHECKS PASSED
+> dotnet tools/hall-acceptance/bin/Release/net11.0/Fronglet.Tests.dll witness-wiring-test
+Independent without event hook: expected exit 1, missing observed transaction, not a pass.
+Disposable copy with exact post-transfer coordinator hook: game code and standalone evaluator built with 0 warnings/errors, exit 0:
+PASS Wiring: surplus is two existing mushrooms, not test-generated stock
+PASS Wiring: real queued request may choose the ordinary surplus offer; selection transfers nothing
+PASS Wiring: parcel physical arrival transfers exactly once and only then creates witness evidence
+PASS Wiring: both scripted provider choices join actual adopted parcel, deposit, distinct consumer arrival and finite meal
+PASS Wiring: second visibility fixture begins with actual collected food
+PASS Wiring: actor can hear a nearby donor, but only sees the destination
+PASS Wiring: hearing, proximity or sleeping by the hall acquires no witnessed food claim
+PASS Wiring: a range-valid depositor facing away cannot invent a direct sighting or visit
+HALL_WITNESS_WIRING_OK 40
+The structured outcome from that same proof is in scripted-funnel.json. This covers two scripted choices using real provider/request wiring, not uncontrolled real-model adoption.

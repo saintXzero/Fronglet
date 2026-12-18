@@ -24,6 +24,66 @@ def opaque(value):
     return value.lower()
 
 
+def strict_object(items):
+    result={}
+    for k,v in items:
+        require(k not in result,"duplicate JSON key")
+        result[k]=v
+    return result
+
+def decoded(line):
+    return json.loads(line,object_pairs_hook=strict_object,parse_constant=lambda _:(_ for _ in ()).throw(InvalidRun("nonfinite JSON value")))
+
+def nonnegative(v):return type(v) is int and v>=0
+
+def bounded_profiles(values):
+    require(isinstance(values,list) and len(values)==2,"exactly two distinct profile observations required")
+    result={opaque(v) for v in values}
+    require(len(result)==2,"duplicate selected profile")
+    return result
+
+def request_rows(values,profiles):
+    require(isinstance(values,list) and len(values)==2,"incomplete request boundaries")
+    seen={}
+    for value in values:
+        key=opaque(value.get("profile"))
+        counts=tuple(value.get(k) for k in ("started","finished","retryStarted","hardFailures"))
+        require(key in profiles and key not in seen and all(nonnegative(n) for n in counts),"unknown, duplicate or invalid profile counter")
+        require(counts[0]>=counts[1] and counts[0]>=counts[2] and counts[3]==0,"hard context/KV failure or impossible request accounting")
+        seen[key]=counts
+    return seen
+
+def boundaries(begin,end,retired,profiles):
+    b,e,r=[request_rows(x,profiles) for x in (begin,end,retired)]
+    out=[]
+    for pid in sorted(profiles):
+        x,y,z=b[pid],e[pid],r[pid]
+        require(all(a<=b<=c for a,b,c in zip(x,y,z)),"cumulative request counters reversed")
+        require(z[0]==z[1],"incomplete HTTP drain")
+        starts=y[0]-x[0];finished=y[1]-x[1];retries=y[2]-x[2]
+        require(starts>0 and finished>0 and retries<=starts,"no actual mixed-profile dispatch or completion")
+        out.append({"profile":pid,"inFlightAtStart":x[0]-x[1],"started":starts,"finished":finished,"retryStarted":retries,
+                    "inFlightAtEnd":y[0]-y[1],"startedDuringDrain":z[0]-y[0],"finishedDuringDrain":z[1]-y[1],"inFlightAfterDrain":z[0]-z[1]})
+    return out
+
+def validate_negative(path,source):
+    allowed=("header","window","sample","failure","negative_cleanup","footer")
+    kinds=[];data={}
+    with path.open(encoding="utf-8-sig") as src:
+        for i,line in enumerate(src,1):
+            require(i<=256 and len(line)<100000,"unexpected negative run size")
+            rec=decoded(line);k=rec.get("kind")
+            require(rec.get("version")==1 and rec.get("seq")==i and k in allowed,"invalid negative receipt")
+            if k!="sample":require(k not in data,"duplicate negative receipt")
+            data[k]=rec.get("data",{});kinds.append(k)
+    require([k for k in kinds if k!="sample"]==["header","window","failure","negative_cleanup","footer"],"negative lifecycle out of order")
+    require(all(k=="sample" for k in kinds[2:-3]),"sample outside negative window")
+    h=data["header"];f=data["footer"];fail=data["failure"];ret=data["negative_cleanup"]
+    require(h.get("sourceFingerprint")==source and h.get("evidenceRevision")==2 and h.get("backend")=="mock" and h.get("mode")=="mock" and h.get("synthetic") is True and h.get("rendered") is False,"wrong negative fixture")
+    require(fail.get("error")=="OperationCanceledException" and fail.get("worldMayNeedCleanup") is True and fail.get("complete") is False and ret=={"expected":"cancel-in-measurement","observed":True,"scope":"mock-client-hub","borrowedTermination":False},"original cancellation or final mock cleanup not observed")
+    require(f.get("canceled") is True and f.get("complete") is False and f.get("success") is False,"negative control incorrectly marked normal success")
+    return {"kind":"expected-cancel","originalRunSucceeded":False,"cleanupObserved":True,"liveModelsLoaded":False}
+
 def group_rows(path, native):
     groups = defaultdict(list)
     seqkey = "seq" if native else "sequence"
@@ -32,12 +92,15 @@ def group_rows(path, native):
         last = None
         for line_no, line in enumerate(src, 1):
             require(len(line) <= 16_000_000, "oversize record")
-            row = json.loads(line)
+            row = decoded(line)
             require(row.get(verkey) == 1 and row.get(seqkey) == line_no, "sequence or schema mismatch")
             kind, data = row.get("kind"), row.get("data")
             require(isinstance(kind, str) and isinstance(data, dict), "invalid envelope")
             require(last != "footer" and (line_no != 1 or kind == "header"), "bad envelope order")
             last = kind
+            if native:
+                require(kind in ("header","window","sample","measured","retired","footer","failure","negative_cleanup"),"unexpected native row")
+                groups["order"].append((kind,data.get("cycle")))
             # Only retain the bounded rows used by the summary, never historical prompts/actor records.
             if kind in {"header", "input", "preflight", "cleanup", "cycle_summary", "window_end",
                         "window", "measured", "retired", "footer", "failure", "gpu", "sample"}:
@@ -55,7 +118,8 @@ def group_rows(path, native):
                     groups["observations"].append((data["cycle"], sched.get("activePermits"), sched.get("peakPermits"),
                         sched.get("permitLimit"), m.get("managedHeapBytes" if native else "managedBytes"),
                         m.get("graphicsBytes" if native else "privateBytes"), m.get("gen2Collections" if native else "gen2"),
-                        data.get("socialPlanCacheEntries") if native else data.get("provider",{}).get("socialPlanCacheEntries") if isinstance(data.get("provider"),dict) else None))
+                        data.get("socialPlanCacheEntries") if native else data.get("provider",{}).get("socialPlanCacheEntries") if isinstance(data.get("provider"),dict) else None,
+                        data.get("graphicsObserved"),data.get("processPrivateBytes"),data.get("externalModelAllocationBytes")))
                 else:
                     groups[kind].append(data)
         require(last == "footer", "partial run; missing terminal footer")
@@ -86,6 +150,7 @@ def clean_metrics(metrics):
         role = role if role in ("ground-default","sun-default") else "profile-"+hashlib.sha256(role.encode()).hexdigest()[:16]
         dest = {"profile":role}
         for k in ("httpAttempts","retryHttpAttempts","preDispatchFailures","decisionsReceived","accepted","cancelled","drainedAfterWindow"):
+            require(r.get(k) is None or nonnegative(r[k]),"negative or non-integral request count")
             dest[k] = r.get(k) if type(r.get(k)) is int else None
         for k in ("queue","modelWait","permitWait","http","logical","reaction"):
             src = r.get(k) or {}
@@ -95,7 +160,7 @@ def clean_metrics(metrics):
             for p in ("knownTokens","coveredAttempts","dispatchedAttempts"):
                 require(type(src.get(p)) is int and src[p]>=0, "missing or invalid attempt coverage")
             covered, dispatched = src["coveredAttempts"], src["dispatchedAttempts"]
-            require(covered<=dispatched, "coverage exceeds requests")
+            require(covered<=dispatched and (covered>0 or src["knownTokens"]==0), "coverage exceeds requests or missing tokens treated as observed")
             dest[k] = {p:src[p] for p in ("knownTokens","coveredAttempts","dispatchedAttempts")}
             dest[k]["total"] = src["knownTokens"] if covered==dispatched and dispatched>0 else None
         dest["activeGenerationMs"] = None
@@ -121,7 +186,18 @@ def audit(path, *, native=False, expected=None, background="unknown"):
     require(not native or h.get("backgroundLoad")==background,"declared background mismatch")
     rendered = h.get("rendered") is True if native else False
     require(not (native and mode=="live" and not rendered), "live combined gate requires actual frames")
+    v2=native and h.get("evidenceRevision")==2
     if native:
+        # Legacy summaries without working-source/binary identity or request boundaries cannot be re-certified as live.
+        require(mode!="live" or v2,"historical native receipt lacks independent source, profiles, and drain evidence")
+        require(isinstance(h.get("expectPreview"),bool),"unknown requested presentation")
+        expected_order=[("header",None)]
+        for c in range(1,cycles+1):
+            expected_order+=[("window",c)]+[("sample",c)]*sum(1 for k,ci in g["order"] if (k,ci)==("sample",c))+[("measured",c),("retired",c)]
+        expected_order.append(("footer",None))
+        require(g["order"]==expected_order,"native stages not chronologically nested")
+        if v2:
+            source=opaque(h.get("sourceFingerprint")); executable=opaque(h.get("assemblySha256"));core_binary=opaque(h.get("coreAssemblySha256"));profiles=bounded_profiles(h.get("selectedProfiles"))
         backend=h.get("backend")
         require(backend in (("bionic","direct") if mode=="live" else ("mock",)), "unverified backend selection")
         if backend=="direct":opaque(h.get("directSpecSha256"))
@@ -144,11 +220,25 @@ def audit(path, *, native=False, expected=None, background="unknown"):
         row={"cycle":c,"wallSeconds":elapsed,"simulatedSeconds":sim,"weightedPeak":max(a[2] for a in obs),
              "managedHeapBytes":trend([a[4] for a in obs]), ("engineGraphicsBytes" if native else "processPrivateBytes"):trend([a[5] for a in obs]),
              "gen2Collections":trend([a[6] for a in obs]),"socialPlanCacheEntries":trend([a[7] for a in obs])}
+        if v2:
+            view="hd2d" if h["expectPreview"] else "original-2d"
+            require(w.get("observedBackend")==backend and w.get("actualPresentation")==view and m.get("actualPresentation")==view,"fallback, unknown backend or changed actual presentation")
+            require(not (view=="hd2d" and not rendered),"HD2D cannot be certified without an actual framebuffer")
+            require(all(type(a[8]) is bool and (nonnegative(a[5]) if a[8] else a[5] is None) and (a[9] is None or nonnegative(a[9])) and a[10] is None for a in obs),"unknown graphics/process scope misreported as a measured value")
+            require(m.get("validGraphicsSamples")==sum(1 for a in obs if a[8]),"graphics sample coverage mismatch")
+            row["actualPresentation"]=view;row["actualBackend"]=backend;row["processPrivateBytes"]=trend([a[9] for a in obs]);row["externalModelAllocationBytes"]=trend([a[10] for a in obs])
+            if mode=="live":
+                observed=m.get("observedProfileDigests")
+                require(isinstance(observed,list) and len(observed)<=2 and len({opaque(v) for v in observed})==len(observed) and set(observed)<=profiles and len(observed)==m.get("profilesObservedInFlight"),"invalid instantaneous profile sample")
+                row["httpByProfile"]=boundaries(w.get("requestBoundary"),m.get("requestBoundary"),retired[c].get("requestBoundary"),profiles)
+                require(sum(p["started"] for p in row["httpByProfile"])==m.get("measuredHttpAttempts"),"total HTTP attempts differ from exact boundaries")
+            else:
+                require(all(ev.get("requestBoundary") is None for ev in (w,m,retired[c])),"mock lane fabricated real request counters")
         if native:
             require(all(retired[c].get(k) is True for k in ("worldReturnedToHub","schedulerGone","clientLockReleased","saveReload")), "unverified save/reload or cleanup")
             require(m.get("rendered") is rendered and m.get("frames",0)>0 and w.get("preview") is h.get("expectPreview"),"missing frame/mode")
             if mode=="live":
-                require(m.get("profilesObservedInFlight",0)>=2 and m.get("measuredHttpAttempts",0)>0 and m.get("measuredCompleted",0)>0,"no verified mixed inference window")
+                require(m.get("measuredHttpAttempts",0)>0 and m.get("measuredCompleted",0)>0,"no verified mixed inference window")
             if rendered:
                 require((w.get("imageW"),w.get("imageH"))==(h.get("width"),h.get("height")),"capture dimension mismatch")
             row.update(outputPixels=[w.get("imageW"),w.get("imageH")],canvasSize=[w.get("canvasWidth"),w.get("canvasHeight")],
@@ -161,6 +251,11 @@ def audit(path, *, native=False, expected=None, background="unknown"):
                     and m["queued"]==m["taken"],"unverified drain/checkpoint")
             for key in ("queued","taken","steps","observedDeliveredLowerBound","observedPairDeliveredLowerBound","observedGroupDeliveredLowerBound","checkpointMs","maxTickMs"):
                 row[key]=m[key] if number(m.get(key)) else None
+            for phase in m["metricsAtCompletionPhase"].values():
+                for metric in phase:
+                    for tags in ("attemptOutcomes","decisionOutcomes"):
+                        for k,v in (metric.get(tags) or {}).items():
+                            require(not (k.removeprefix("after-window:") in ("ContextExceeded","ContextBudget","KvCapacity","ContextMismatch") and v!=0),"hard capacity failure present in attempt/decision evidence")
             row["byCompletionPhase"]={ph:clean_metrics(m["metricsAtCompletionPhase"][ph]) for ph in ("warmup","measurement","drain")}
             if mode=="live":
                 clean=retired[c]
@@ -172,6 +267,7 @@ def audit(path, *, native=False, expected=None, background="unknown"):
     return {"schema":1,"lane":"native" if native else "moving-headless","mode":mode,"synthetic":mode!="live","rendered":rendered,"secondsPerCycle":secs,
             "ground":h["ground"],"sun":h["sun"],"warmup":h["warmup"],"cycles":out,"backgroundLoad":background,
             "setupFingerprint":sf,"inputFingerprint":wf,"observedRenderer":h.get("renderer") if native else None,
+            "effectiveSourceSha256":source if v2 else None,"runtimeAssemblySha256":executable if v2 else None,"coreAssemblySha256":core_binary if v2 else None,
             "backendRequest":h.get("backend") if native else "selected-Bionic" if mode=="live" else mode,"directSpecSha256":h.get("directSpecSha256") if native else None,"observedDeviceWideGpuMemoryMiB":trend([a.get("usedMemoryMiB") for a in g["gpu"]]),
             "deviceMemoryAttribution":None,"activeGenerationMs":None,"recommendedPcPreset":None,"leakFree":None,
             "evidenceClass":("headless-lifecycle" if native and not rendered else "rendered-mock" if native and mode=="mock"

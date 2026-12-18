@@ -178,7 +178,7 @@ def report(rows):
     config=next((r for r in rows if r['kind']=='configuration'),{})
     schema2=config.get('schema')==2
     labels=(config.get('controlArm'),config.get('candidateArm')) if schema2 else ('canonical','typed')
-    valid_labels=labels in (('canonical','typed'),('canonical','task-card'),('typed','task-card'),('canonical','grounded'),('typed','grounded'),('task-card','grounded'))
+    valid_labels=labels in (('canonical','typed'),('canonical','task-card'),('typed','task-card'),('canonical','grounded'),('typed','grounded'),('task-card','grounded')) or (labels[0] in ('canonical','typed','task-card','grounded') and labels[1]=='witness')
     if not valid_labels:
         # Keep individual arm evidence visible; never guess a comparison.
         labels=('canonical','typed')
@@ -213,8 +213,10 @@ def report(rows):
                 starts.append(start)
                 if not start or start.get('sameBindings') is not True or start.get('arm')!=label or start.get('snapshotHash')!=f.get('snapshotHash') or start.get('requestedSeed')!=f.get('requestedSeed'):
                     reasons.append(label+': unmatched snapshot, requested seed or binding')
-                if labels[1] in ('task-card','grounded') and (not a or a['initial_packet_present'] is not True or a['contexts_missing_packet']):
+                if labels[1] in ('task-card','grounded','witness') and (not a or a['initial_packet_present'] is not True or a['contexts_missing_packet']):
                     reasons.append(label+': missing speech packet (would use fallback)')
+                if labels[1]=='witness' and any(r['kind']=='turn_context' and not isinstance(((r.get('context') or {}).get('SpeechPacket') or {}).get('WitnessEvidence'),list) for r in arms.get(pair+'/'+label,[])):
+                    reasons.append(label+': missing witness capture')
             if any(not start.get('bindings') for start in starts) or starts[0].get('bindings')!=starts[1].get('bindings'):
                 reasons.append('missing or unequal observed initial runtime bindings')
         eligible=not reasons

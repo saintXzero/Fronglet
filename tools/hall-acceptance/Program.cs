@@ -12,6 +12,11 @@ try
         await HallOpportunityTraceChecks.RunAsync(Check);await HallProvisioningChecks.RunAsync(Check);await HallOpportunityTraceChecks.MatrixChainChecks(Check);await HallAcceptanceChecks.RunAsync(Check);await HallKnowledgeChecks.RunAsync(Check);
         Console.WriteLine("HALL ACCEPTANCE CHECKS PASSED "+checks);return 0;
     }
+    if(args is ["witness-wiring-test"])
+    {
+        int n=0;HallWitnessChecks.Run((ok,label)=>{if(!ok)throw new InvalidOperationException("FAIL "+label);Console.WriteLine("PASS "+label);n++;},true);
+        Console.WriteLine("HALL_WITNESS_WIRING_OK "+n);return 0;
+    }
     if(args is ["order",var source])
     {Console.WriteLine(JsonSerializer.Serialize(HallAcceptanceMatrix.ReplayOrder(HallAcceptanceMatrix.ReadManifest(source))));return 0;}
     if(args is ["parity",var frozenDirectory,var trial])
@@ -31,7 +36,7 @@ try
     else
     {
         var seeds=Required("--seeds").Split(',').Select(int.Parse).ToArray();var cases=Required("--cases").Split(',');
-        options=new(seeds,cases,int.Parse(Required("--wall")),int.Parse(Required("--sim")),int.Parse(Optional("--trace-capacity")??"65536"),Optional("--matrix")??"canonical");options.Validate();if(options.Arm is not("canonical" or "matched" or "daily"))throw new ArgumentException("Use --matrix canonical, matched or daily; A/B labels are legacy replay only.");
+        options=new(seeds,cases,int.Parse(Required("--wall")),int.Parse(Required("--sim")),int.Parse(Optional("--trace-capacity")??"65536"),Optional("--matrix")??"canonical");options.Validate();if(options.Arm is not("canonical" or "matched" or "daily" or "witness"))throw new ArgumentException("Use --matrix canonical, matched, daily or witness; A/B labels are legacy replay only.");
         string world=Required("--world-defaults");
         if(world!="standard"&&new FileInfo(world).Length>1024*1024)throw new InvalidDataException("World-defaults file too large.");
         defaults=world=="standard"?new WorldSettings():JsonSerializer.Deserialize<WorldSettings>(File.ReadAllText(world),HallAcceptanceMatrix.Json)??throw new InvalidDataException("Missing world defaults.");defaults.Validate();

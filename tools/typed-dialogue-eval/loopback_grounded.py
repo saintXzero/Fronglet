@@ -7,7 +7,8 @@ from pathlib import Path
 from blind_grounded import load_lines, prepare
 from summarize import report
 
-def run(dotnet,dll):
+def run(dotnet,dll,*,candidate="grounded",control="typed",repeats=1):
+    if candidate not in ("grounded","witness") or control not in (("canonical","typed","task-card","grounded") if candidate=="witness" else ("canonical","typed","task-card")) or repeats not in (1,2): raise ValueError("Invalid fixture comparison.")
     profiles=['ground-default','sun-default'];models=['mechanical-'+v for v in profiles]
     class Stub(BaseHTTPRequestHandler):
         def log_message(self,*_):pass
@@ -39,22 +40,22 @@ def run(dotnet,dll):
             cfg.write_text(json.dumps({'version':1,'setup':{'id':str(uuid.uuid4()),'name':'Synthetic mechanical loopback only','revision':0,
                 'profiles':[{'registryId':p,'displayName':p,'apiModelId':m,'endpoint':endpoint,'maxFrongs':4,'responseMode':'schema','contextLength':2048,'maxOutputTokens':120,'systemPrompt':'Synthetic test.','socialPrompt':'Synthetic speech.'} for p,m in zip(profiles,models)],
                 'minds':{'planning':'off'},'decisionIntervalSeconds':3,'maxConversationParticipants':4}}),encoding='utf-8')
-            subprocess.run([dotnet,str(dll.resolve()),'--live-grounded','typed',str(cfg),str(log),'1','2','5','41'],cwd=Path(__file__).resolve().parent,check=True,stdout=subprocess.DEVNULL)
+            subprocess.run([dotnet,str(dll.resolve()),'--live-'+candidate,control,str(cfg),str(log),str(repeats),'2','5','41'],cwd=Path(__file__).resolve().parent,check=True,stdout=subprocess.DEVNULL)
             rows=load_lines(log);s,_=report(rows);k,items=prepare(rows,41)
             assert s['run_end']['complete'] and s['inventory_after']['preserved'] and not k['excluded'] and not s['skipped_pairs']
-            assert s['coverage']['expected_pairs']==23==s['coverage']['recorded_fixtures'] and len(items)==46
+            assert s['coverage']['expected_pairs']==23*repeats==s['coverage']['recorded_fixtures'] and len(items)==46*repeats
             totals={}
-            for arm in ('typed','grounded'):
+            for arm in (control,candidate):
                 r=[v for n,v in s['arms'].items() if n.endswith('/'+arm)]
                 totals[arm]={'eligible_arms':len(r),'logical_results':sum(i['results'] for i in r),'accepted_actions':sum(i['accepted_actions'] for i in r),
                     'delivered_to_other':sum(i['delivered_to_other'] for i in r),'dispatched_attempts':sum(i['http_attempts'] for i in r),
                     'retry_attempt_rows':sum(i['retry_attempt_rows'] for i in r),'missing_reasoning_usage':sum(i['tokens']['ReasoningTokens']['missing_attempts'] for i in r)}
             assert all(v['delivered_to_other']>0 and v['dispatched_attempts']>0 for v in totals.values())
-            return {'command':'--live-grounded typed [synthetic setup] [private path] 1 2 5 41','endpoint':'in-process loopback HTTP stub, no model weights',
+            return {'command':f'--live-{candidate} {control} [synthetic setup] [private path] {repeats} 2 5 41','endpoint':'in-process loopback HTTP stub, no model weights',
                 'semantic_result':None,'matched_frozen_pairs':s['paired_aggregates']['frozen']['eligible_pairs'],
                 'matched_free_pairs':s['paired_aggregates']['free']['eligible_pairs'],'artifacts_for_blind_rating':len(items),'totals':totals}
     finally:server.shutdown();server.server_close();t.join()
 
 if __name__=='__main__':
-    cli=argparse.ArgumentParser(description=__doc__);cli.add_argument('built_dll',type=Path);cli.add_argument('--dotnet',default='dotnet')
-    a=cli.parse_args();print(json.dumps(run(a.dotnet,a.built_dll),indent=2))
+    cli=argparse.ArgumentParser(description=__doc__);cli.add_argument('built_dll',type=Path);cli.add_argument('--candidate',choices=['grounded','witness'],default='grounded');cli.add_argument('--control',default='typed');cli.add_argument('--repeats',type=int,choices=[1,2],default=1);cli.add_argument('--dotnet',default='dotnet')
+    a=cli.parse_args();print(json.dumps(run(a.dotnet,a.built_dll,candidate=a.candidate,control=a.control,repeats=a.repeats),indent=2))

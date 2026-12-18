@@ -10,7 +10,7 @@ if(args.Length>0 && args[0]=="--host")
 }
 if(args.SequenceEqual(new[]{"self-test"}))
 {
-    try{await ContractChecks.RunAsync();return 0;}
+    try{await ContractChecks.RunAsync();await DirectSetupChecks.RunAsync();return 0;}
     catch(Exception e){Console.Error.WriteLine(e);return 1;}
 }
 if(args.Length==3 && args[0]=="probe")

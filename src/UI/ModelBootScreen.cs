@@ -15,7 +15,13 @@ public partial class ModelBootScreen : Control
     private bool _working=true;
     private ShaderMaterial _filter=null!;
     public Action? CancelLoading,Retry,OpenModels,Back,UseFastMode;
-    private bool _canUseFastMode;
+    private bool _canUseFastMode,_directRecovery;
+    public void SetDirectSetupRecovery(bool enabled)
+    {
+        _directRecovery=enabled;
+        if(_settings!=null)_settings.Text=enabled?"Direct backend setup":"Model setup";
+        if(_fast!=null)_fast.Visible=!_working&&!enabled&&_canUseFastMode;
+    }
     public bool ReducedMotion {get;set;}
     public bool HasKnownProgress=>!_progress.Indeterminate;
     public int ReadyModels=>_ready.Count;
@@ -39,7 +45,7 @@ public partial class ModelBootScreen : Control
         var terminal=new VBoxContainer();terminal.AddThemeConstantOverride("separation",12);margin.AddChild(terminal);
         Label Text(string text,int size=17){var label=new Label{Text=text,AutowrapMode=TextServer.AutowrapMode.WordSmart};label.AddThemeFontOverride("font",GameUi.DisplayFont);label.AddThemeFontSizeOverride("font_size",size);label.AddThemeColorOverride("font_color",new("#8df5a5"));return label;}
         terminal.AddChild(Text("FRONGLET / LOCAL MIND SYSTEM",27));terminal.AddChild(Text("BOOT WORLD: "+worldName,16));
-        _stage=Text("CONNECTING TO BIONIC...",19);terminal.AddChild(_stage);
+        _stage=Text("PREPARING SELECTED BACKEND...",19);terminal.AddChild(_stage);
         foreach(var profile in profiles)
         {
             string kind=profile.RegistryId=="ground-default"?"GROUND":"SUN";
@@ -49,7 +55,7 @@ public partial class ModelBootScreen : Control
         _progress=new ProgressBar{ShowPercentage=false,Indeterminate=true,CustomMinimumSize=new(0,9)};_progress.AddThemeStyleboxOverride("background",GameUi.Surface("#10271a",0,0));_progress.AddThemeStyleboxOverride("fill",GameUi.Surface("#68d98a",0,0));terminal.AddChild(_progress);
         _elapsed=Text("Waiting for loader events. No estimated percentage.",13);terminal.AddChild(_elapsed);
         var actions=new HBoxContainer();actions.AddThemeConstantOverride("separation",10);shell.AddChild(actions);
-        _back=GameUi.Button("Back to worlds",()=>Back?.Invoke());_back.Disabled=true;actions.AddChild(_back);_settings=GameUi.Button("Model setup",()=>OpenModels?.Invoke());_settings.Disabled=true;actions.AddChild(_settings);actions.AddChild(new Control{SizeFlagsHorizontal=SizeFlags.ExpandFill});
+        _back=GameUi.Button("Back to worlds",()=>Back?.Invoke());_back.Disabled=true;actions.AddChild(_back);_settings=GameUi.Button(_directRecovery?"Direct backend setup":"Model setup",()=>OpenModels?.Invoke());_settings.Disabled=true;actions.AddChild(_settings);actions.AddChild(new Control{SizeFlagsHorizontal=SizeFlags.ExpandFill});
         _retry=GameUi.Button("Retry startup",()=>Retry?.Invoke());_retry.Visible=false;actions.AddChild(_retry);_cancel=GameUi.Button("Cancel loading",()=>{_cancel.Disabled=true;CancelLoading?.Invoke();});actions.AddChild(_cancel);
         _fast=GameUi.Button("Use Thinking off and retry",()=>UseFastMode?.Invoke(),true);_fast.Visible=false;actions.AddChild(_fast);
     }
@@ -64,7 +70,7 @@ public partial class ModelBootScreen : Control
         _progress.Indeterminate=!update.Fraction.HasValue;if(update.Fraction is {} fraction)_progress.Value=Math.Clamp(fraction,0,1)*100;
     }
     public void Failed(string message)
-    {_working=false;Report(new("Startup stopped","",message));_progress.Indeterminate=false;_progress.Value=0;_retry.Visible=true;_settings.Disabled=_back.Disabled=false;_cancel.Visible=false;_fast.Visible=_canUseFastMode;}
+    {_working=false;Report(new("Startup stopped","",message));_progress.Indeterminate=false;_progress.Value=0;_retry.Visible=true;_settings.Disabled=_back.Disabled=false;_cancel.Visible=false;_fast.Visible=_canUseFastMode&&!_directRecovery;}
     public void Complete()
     {_working=false;Report(new("Ready","","Models checked. Entering the world."));_progress.Indeterminate=false;_progress.Value=100;var tween=CreateTween();tween.TweenProperty(this,"modulate:a",0f,.2);tween.TweenCallback(Callable.From(QueueFree));}
     public override void _Process(double delta)

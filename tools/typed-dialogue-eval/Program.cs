@@ -19,11 +19,12 @@ internal static class TypedDialogueEval
             if(args is ["--self-test"]){await EvaluationChecks.RunAsync();return 0;}
             bool taskCard=args.Length==8&&args[0]=="--live-task-card"&&(args[1] is "canonical" or "typed");
             bool grounded=args.Length==8&&args[0]=="--live-grounded"&&(args[1] is "canonical" or "typed" or "task-card");
-            if(!taskCard&&!grounded&&(args.Length!=7||args[0]!="--live"))throw new ArgumentException("--self-test OR --live OR --live-task-card <canonical|typed> OR --live-grounded <canonical|typed|task-card>, followed by <named-setup-export.json> <new-private.jsonl> <replicates 1-4> <free-turns 2-12, up to 16 only for grounded> <minutes 1-90> <model-seed-base>");
-            string control=taskCard||grounded?args[1]:"canonical",candidate=grounded?"grounded":taskCard?"task-card":"typed";
-            if(taskCard||grounded)args=args.Skip(1).ToArray();
+            bool witness=args.Length==8&&args[0]=="--live-witness"&&(args[1] is "canonical" or "typed" or "task-card" or "grounded");
+            if(!taskCard&&!grounded&&!witness&&(args.Length!=7||args[0]!="--live"))throw new ArgumentException("--self-test OR --live OR --live-task-card <canonical|typed> OR --live-grounded <canonical|typed|task-card> OR --live-witness <canonical|typed|task-card|grounded>, followed by <named-setup-export.json> <new-private.jsonl> <replicates 1-4> <free-turns 2-12, up to 16 for grounded/witness> <minutes 1-90> <model-seed-base>");
+            string control=taskCard||grounded||witness?args[1]:"canonical",candidate=witness?"witness":grounded?"grounded":taskCard?"task-card":"typed";
+            if(taskCard||grounded||witness)args=args.Skip(1).ToArray();
             int repeats=int.Parse(args[3]),turns=int.Parse(args[4]),minutes=int.Parse(args[5]),seed=int.Parse(args[6]);
-            if(repeats is <1 or >4||(turns<2||turns>(grounded?16:12))||minutes is <1 or >90||seed<0||seed>int.MaxValue-4)throw new ArgumentOutOfRangeException(nameof(args));
+            if(repeats is <1 or >4||(turns<2||turns>(grounded||witness?16:12))||minutes is <1 or >90||seed<0||seed>int.MaxValue-4)throw new ArgumentOutOfRangeException(nameof(args));
             await Live(args[1],args[2],repeats,turns,minutes,seed,control,candidate);return 0;
         }
         catch(Exception e){Console.Error.WriteLine(e.GetType().Name+": "+e.Message);return 1;}
@@ -45,7 +46,7 @@ internal static class TypedDialogueEval
     }
     private static async Task Live(string config,string output,int repeats,int turns,int minutes,int seedBase,string control,string candidate)
     {
-        bool grounded=candidate=="grounded",taskCard=candidate=="task-card";var cases=grounded?DialogueFixtures.GroundedCases:taskCard?DialogueFixtures.TaskCardCases:DialogueFixtures.Cases;
+        bool witness=candidate=="witness",grounded=candidate=="grounded",taskCard=candidate=="task-card";var cases=grounded||witness?DialogueFixtures.GroundedCases:taskCard?DialogueFixtures.TaskCardCases:DialogueFixtures.Cases;
         string Which(bool variant)=>Arm(variant,control,candidate);
         var setup=NamedSetupStore.ReadExport(config);string path=Path.GetFullPath(output);CheckPrivatePath(path);
         using var workload=BackendWorkloadLock.Acquire();
@@ -61,23 +62,23 @@ internal static class TypedDialogueEval
         try
         {
             before=await Inventory(stop.Token);inventoryRead=true;
-            Row(new{kind="configuration",schema=2,control, candidate,controlArm=control,candidateArm=candidate,baseline=grounded?"51623817c9994d2ea04f2469ff6fb6e2a892e7b6":"c931ee09ebd18fad91894edde5f0ebc57ba1c34d",taskCardComparison=taskCard,groundedComparison=grounded,expectedPairs=cases.Length*repeats,expectedFrozenPairs=cases.Count(s=>!s.Free)*repeats,expectedFreePairs=cases.Count(s=>s.Free)*repeats,startedUtc=DateTimeOffset.UtcNow,setup,setupFingerprint=SetupFingerprint.Compute(setup.Profiles,setup.Minds),repeats,freeTurns=turns,minutes,seedBase,modelSeedEffectiveSupport="unknown: request field is sent; no host verification API",before,managed});
+            Row(new{kind="configuration",schema=2,control, candidate,controlArm=control,candidateArm=candidate,baseline=witness?"7e0dbf0f12b9b16808c670f59fb5e9898d290cf5":grounded?"51623817c9994d2ea04f2469ff6fb6e2a892e7b6":"c931ee09ebd18fad91894edde5f0ebc57ba1c34d",taskCardComparison=taskCard,groundedComparison=grounded,witnessComparison=witness,expectedPairs=cases.Length*repeats,expectedFrozenPairs=cases.Count(s=>!s.Free)*repeats,expectedFreePairs=cases.Count(s=>s.Free)*repeats,startedUtc=DateTimeOffset.UtcNow,setup,setupFingerprint=SetupFingerprint.Compute(setup.Profiles,setup.Minds),repeats,freeTurns=turns,minutes,seedBase,modelSeedEffectiveSupport="unknown: request field is sent; no host verification API",before,managed});
             await LocalModelSetup.EnsureLoadedAsync(setup.Profiles,stop.Token);
             for(int rep=0;rep<repeats;rep++)for(int index=0;index<cases.Length;index++)
             {
                 stop.Token.ThrowIfCancellationRequested();var spec=cases[index];string pair=$"{spec.Name}/{rep}";int requestedSeed=seedBase+rep;
                 if(DialogueFixtures.Exclusion(setup,spec) is {} reason){Row(new{kind="pair_skipped",pair,scenario=spec.Name,rep,reason});continue;}
                 WorldSave snapshot;
-                try{snapshot=WorldSnapshots.Capture(DialogueFixtures.Build(setup,spec,4317,rep,taskCard||grounded));}
+                try{snapshot=WorldSnapshots.Capture(DialogueFixtures.Build(setup,spec,4317,rep,taskCard||grounded||witness));}
                 catch(InvalidOperationException e){Row(new{kind="pair_skipped",pair,scenario=spec.Name,rep,reason="fixture not achieved: "+e.Message});continue;}
                 bool[] order=Order(index,rep);string snapshotHash=Hash(snapshot);
                 Row(new{kind="fixture",pair,scenario=spec.Name,rep,free=spec.Free,spec.Rubric,snapshotHash,snapshot,requestedSeed,order=order.Select(Which),controlArm=control,candidateArm=candidate,provenance="scripted disposable setup; raw snapshot is not owner save"});
                 string? firstContext=null;RuntimeBindingObservation[]? firstBindings=null;bool pairComplete=true;var exclusions=new List<string>();int completedArms=0;
                 foreach(bool variant in order)
                 {
-                    var w=DialogueFixtures.RestoreReady(snapshot);var session=w.Conversations.Single();string arm=Which(variant);string run=pair+"/"+arm;
+                    var w=DialogueFixtures.RestoreReady(snapshot);w.SpeechWitnessEvidenceEnabled=witness;var session=w.Conversations.Single();string arm=Which(variant);string run=pair+"/"+arm;
                     var attempts=new ConcurrentQueue<PromptAttempt>();var queued=new List<DecisionContext>();
-                    var provider=new LocalInferenceProvider(setup.Profiles){TypedSpeechForEvaluation=arm=="typed",TaskCardSpeechForEvaluation=arm=="task-card",GroundedSpeechForEvaluation=arm=="grounded",EvaluationSeed=requestedSeed,CaptureRejectedSpeechForEvaluation=true,EvaluationTrace=attempts.Enqueue};
+                    var provider=new LocalInferenceProvider(setup.Profiles){TypedSpeechForEvaluation=arm=="typed",TaskCardSpeechForEvaluation=arm=="task-card",GroundedSpeechForEvaluation=arm=="grounded",WitnessSpeechCandidate=arm=="witness",EvaluationSeed=requestedSeed,CaptureRejectedSpeechForEvaluation=true,EvaluationTrace=attempts.Enqueue};
                     await provider.ValidateAsync(stop.Token);var bindings=provider.ObserveBindings();
                     bool sameBindings=firstBindings==null||firstBindings.SequenceEqual(bindings);firstBindings??=bindings;
                     Row(new{kind="arm_start",run,pair,arm,free=spec.Free,snapshotHash,requestedSeed,bindings,sameBindings});
@@ -95,7 +96,7 @@ internal static class TypedDialogueEval
                             var actor=w.Creatures.Single(f=>f.Id==session.NextSpeakerId);int start=queued.Count;
                             var clock=Stopwatch.StartNew();int admitted=w.QueueDecisions(scheduler);
                             if(admitted!=1||queued.Count!=start+1||queued[^1].CreatureId!=actor.Id||!queued[^1].ConversationMode||w.Creatures.Count(f=>f.PendingRequest.HasValue)!=1)throw new InvalidOperationException("Normal queue did not admit exactly the active conversation turn.");
-                            var c=queued[^1];if(turn==0)contextHash=ContextHash(c);
+                            var c=queued[^1];if(witness&&c.SpeechPacket?.WitnessEvidence==null)throw new InvalidOperationException("Missing witness capture wiring; do not score fallback data.");if(turn==0)contextHash=ContextHash(c);
                             Row(new{kind="turn_context",run,pair,turn,contextHash=ContextHash(c),context=c,groundedBinding=arm=="grounded"&&c.SpeechPacket!=null?GroundedTurn.From(c):null,sessionId=session.Id,knownDelivered=session.Lines.Skip(session.HeardFrom.GetValueOrDefault(actor.Id,0)).Where(l=>l.WasHeardBy(actor.Id)).ToArray(),actorJournal=actor.EventJournal.ToArray(),actorPerceptions=actor.Perceptions.ToArray(),actor.MeditationSummary,actor.ConsideredGoal});
                             DecisionResult? result;while(!scheduler.TryTake(out result))await Task.Delay(20,stop.Token);
                             if(result==null||result.Context.RequestId!=c.RequestId)throw new InvalidOperationException("Unmatched result.");

@@ -6,13 +6,16 @@ namespace Fronglet.Inference;
 public sealed partial class LocalInferenceProvider
 {
     private static readonly Regex DossierSpeech=new(@"\bperceived identity\b|\b(?:affinity|trust|sociability|curiosity|empathy|greed|mood|fear|sadness|hunger|energy)\s*(?:[:=]\s*)?\d+\s*(?:/\s*100|%|(?=;|$))|(?:^|[.!?;]\s*)\s*(?:latest heard speech|recent audible turns|my recent sentences(?: to avoid| \(do not repeat\))?|personal relationship and retrieved evidence|own feeling|personal appraisal|focus|(?:your )?traits|recipients|earlier evidence(?: \(not new speech\))?|optional approach|your appraisal|intention for this exchange|relevant memory|m\d+|known evidence|heard from|other speaker|system|assistant|user)\s*:|(?:^|[.!?;]\s*)\s*about [^:]{1,60}\(perceived identity\)\s*:",RegexOptions.IgnoreCase|RegexOptions.CultureInvariant);
-    private static void ValidateSpeechQuality(string speech,DecisionContext context,IEnumerable<PerceivedFrong> people)
+    private void ValidateSpeechQuality(string speech,DecisionContext context,IEnumerable<PerceivedFrong> people)
     {
+        bool witness=UseWitness(context);
+        if(witness&&Regex.IsMatch(speech,@"^\s*(?:(?:as an? (?:ai|language model)\b)|(?:i (?:am|was)|i['’]m) an? (?:ai|language model)\b|(?:you directly noticed|only a report(?: from [^:]{1,60})?|pledge outcome|your earlier preference|your plan[’']s recorded outcome(?: \(possibly unsuccessful\))?|your last contribution on this topic|personally noticed)\s*:)",RegexOptions.IgnoreCase|RegexOptions.CultureInvariant|RegexOptions.NonBacktracking))
+            throw new ModelResponseException("InvalidSpeech","speech","Spoken reply contains an assistant disclaimer or private evidence label.");
         var (_,heard)=LatestSpeech(context);
         if(Regex.IsMatch(speech,@"\b(?:I can fly|I flew|my wings|my shell)\b",RegexOptions.IgnoreCase|RegexOptions.CultureInvariant))
             throw new ModelResponseException("InvalidSpeech","speech","The response claims a physical ability this creature does not have.",repairable:true);
         var otherNames=people.Where(p=>p.Id!=context.CreatureId).Select(p=>p.Name).ToArray();
-        foreach(string name in otherNames)
+        foreach(string name in otherNames.Where(n=>!witness||!n.Equals(context.Name,StringComparison.OrdinalIgnoreCase)))
             if(Regex.IsMatch(speech,@"\b(?:my name is|I am|I'm|I’m)\s+"+Regex.Escape(name)+@"(?=$|[\s.,!?])",RegexOptions.IgnoreCase|RegexOptions.CultureInvariant))
                 throw new ModelResponseException("InvalidSpeech","speech","The reply adopts another participant's name. Answer as "+context.Name+".",repairable:true);
         bool copiedRecent=(context.ConversationMessage??"").Split(" | ",StringSplitOptions.RemoveEmptyEntries).Any(line=>otherNames.Any(name=>line.StartsWith(name+": ",StringComparison.Ordinal)&&(SimulationWorld.IsSpeechEcho(speech,line[(name.Length+2)..])||CopiesLongPassage(speech,line[(name.Length+2)..]))));

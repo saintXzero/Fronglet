@@ -134,6 +134,7 @@ public static class WorldSnapshots
 
         if (save.Gameplay is not null) world.RestoreGameplay(save.Gameplay);
         world.RestoreEconomy(save.Version>=3?save.Economy:null);
+        world.ValidatePracticalOffersAfterLoad();
         if(save.Version>=3)world.RestoreAwareness(save.Awareness);
         world.RestoreLifecycle(save.Version>=3?save.Lifecycle:null);
         world.Language.Restore(save.Version>=3?save.VocalLanguage:null);

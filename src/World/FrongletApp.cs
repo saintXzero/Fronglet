@@ -14,6 +14,11 @@ public partial class FrongletApp : Node2D
     private SimulationWorld _world=null!;
     private string? _directLlamaSpecPath;
     private LlamaCppFleet? _directLlamaFleet;
+    private DirectBackendSetupStore? _machineBackendSetups;
+    private DirectBackendSetupWindow? _machineBackendWindow;
+    private bool _allowMachineBackendSelection,_worldBackendDirect;
+    private bool _practicalPlansOptIn,_autonomousWorkOptIn,_witnessDialogueOptIn;
+    private DirectBackendSetupStore MachineBackendSetups=>_machineBackendSetups??=new(ProjectSettings.GlobalizePath("user://direct-backend"));
     private bool _dailyLifeOptIn,_nextLightingOptIn;
 
     private static LlamaCppLaunchSpec[] ReadExplicitDirectBackend(string path)
@@ -69,13 +74,24 @@ public partial class FrongletApp : Node2D
             if(directOptions.Length>1)throw new InvalidDataException("Specify only one direct backend setup.");
             _directLlamaSpecPath=directOptions.SingleOrDefault()?[directPrefix.Length..];
             _dailyLifeOptIn=args.Contains("--daily-life-next");
+            _practicalPlansOptIn=args.Contains("--practical-plans-next");
+            _witnessDialogueOptIn=args.Contains("--witness-dialogue-next");
+            _autonomousWorkOptIn=args.Contains("--autonomous-work-next");
             _nextLightingOptIn=args.Contains("--hd2d-light-next");
             bool nextEndurance=args.Any(a=>a.StartsWith("--next-endurance=",StringComparison.Ordinal));
+            bool directSetupUi=args.Contains("--direct-setup-ui-smoke");
+            if(directSetupUi)
+            {
+                _p6FixtureRoot=ProjectSettings.GlobalizePath("res://work/direct-setup-"+Guid.NewGuid().ToString("N"));
+                _machineBackendSetups=new(Path.Combine(_p6FixtureRoot,"direct-backend"));
+                _setupStore=new(Path.Combine(_p6FixtureRoot,"setups"));
+            }
             if(nextEndurance) ConfigureNextEnduranceFixture(args);
             _hd2dPreviewRequested=_hd2dLaunchOptIn=args.Contains("--hd2d-world-preview");bool worldProof=args.Any(a=>a.StartsWith("--hd2d-world-proof=",StringComparison.Ordinal));bool interaction=args.Contains("--interaction-smoke");bool capture=args.Any(a=>a.StartsWith("--capture-"));
             bool backendReview=args.Contains("--backend-review-smoke");
             bool p6World=args.Contains("--p6-menu-smoke")||args.Contains("--capture-p6")||args.Contains("--graphics-memory-check"),p6Hub=args.Contains("--p6-hub-exit-smoke")||args.Contains("--creation-hub-preview-check")||args.Contains("--creation-live-preview-check")||args.Contains("--creation-close-preview-check");
             _smoke=args.Contains("--smoke-test")||args.Contains("--live-smoke");bool bootLive=args.Contains("--boot-live-check")||args.Contains("--boot-recovery-check");bool fixture=nextEndurance||worldProof||_smoke||interaction||capture||args.Contains("--exit-smoke")||bootLive||backendReview||p6World||p6Hub;
+            _allowMachineBackendSelection=directSetupUi||!fixture&&!args.Contains("--p4-hub-smoke")&&!args.Contains("--hub-smoke");
             if(args.Contains("--smoke-test")||interaction||capture||args.Contains("--exit-smoke"))_settings=_settings with{Mode="mock",StartWithEgg=false};
             if(worldProof)
             {
@@ -115,8 +131,9 @@ public partial class FrongletApp : Node2D
             var listener=new AudioListener2D();_camera.AddChild(listener);listener.MakeCurrent();
             _hud=new();AddChild(_hud);BuildGameUi();_hub=new();_hud.AddChild(_hub);
             _hub.Initialize(_library,_settings,_profiles,CreateWorldAsync,LoadWorldAsync,ShowBackups,ImportLegacy,_lifetime.Token);
-            _hub.UpdateDefaults(_defaults,_defaultProfiles);_hub.OpenSettings=ShowSettings;_hub.OpenModels=ShowNamedSetups;_hub.OpenCapacityLab=ShowCapacityLab;_hub.ExitRequested=RequestExit;_hub.SetupStore=SetupStore;
+            _hub.UpdateDefaults(_defaults,_defaultProfiles);_hub.OpenSettings=ShowHubSettings;_hub.OpenModels=ShowNamedSetups;_hub.OpenCapacityLab=ShowCapacityLab;_hub.ExitRequested=RequestExit;_hub.SetupStore=SetupStore;
             await _hub.RefreshAsync();
+            if(directSetupUi){await RunDirectBackendSetupUiSmokeAsync();return;}
             if(nextEndurance){await RunNextEnduranceAsync(args);return;}
             if(worldProof){await RunWorldPreviewProofAsync(args);return;}
             if(capture)await CaptureVisualAsync("hub");
@@ -135,6 +152,56 @@ public partial class FrongletApp : Node2D
         }
         catch(Exception error){GD.PushError(error.ToString());GetTree().Quit(1);}
     }
+    private async Task RunDirectBackendSetupUiSmokeAsync()
+    {
+        if(_directLlamaSpecPath!=null||_entry!=null||_worldBackendLock!=null||MachineBackendSetups.DirectSelected)
+            throw new InvalidOperationException("The direct-setup UI fixture must begin in a clean local hub.");
+        ShowHubSettings();
+        var menu=_settingsWindow??throw new InvalidOperationException("Hub settings did not open.");
+        menu.SelectCategory(3);
+        var control=menu.FindChild("DirectBackendSetup",true,false) as Button
+            ??throw new InvalidOperationException("Direct backend setup is missing from Models settings.");
+        control.EmitSignal(Button.SignalName.Pressed);
+        await ToSignal(GetTree(),SceneTree.SignalName.ProcessFrame);
+        if(!IsInstanceValid(_machineBackendWindow)||!_machineBackendWindow!.Visible||_world!=null||_worldBackendLock!=null||MachineBackendSetups.DirectSelected)
+            throw new InvalidOperationException("Opening the editor must not load a world, activate a backend or run validation.");
+        GD.Print("FRONGLET_DIRECT_SETUP_UI_OK lazy=True no_activation=True");
+        _machineBackendWindow!.QueueFree();menu.QueueFree();GetTree().Quit();
+    }
+    private void ShowHubSettings()
+    {
+        ShowSettings();
+        if(_allowMachineBackendSelection&&_entry==null&&IsInstanceValid(_settingsWindow))
+            _settingsWindow!.SetDirectBackendSetupAction(()=>ShowDirectBackendSetup(_defaultProfiles));
+    }
+    private void ShowDirectBackendSetup(ModelProfile[] profiles)
+    {
+        if(MenuOperationBusy||_worldBackendLock!=null||IsInstanceValid(_machineBackendWindow))return;
+        if(_directLlamaSpecPath!=null)
+        {
+            const string reminder="This launch pins a command-line setup. Restart without --llama-cpp-spec before changing the machine selection.";
+            if(_entry==null)_hub.SetMessage(reminder);else if(IsInstanceValid(_boot))_boot!.Failed(reminder);
+            return;
+        }
+        try
+        {
+            var window=new DirectBackendSetupWindow();_machineBackendWindow=window;AttachSettingsChild(window);
+            window.Initialize(MachineBackendSetups,profiles,_lifetime.Token);
+            window.PopupCentered();
+        }
+        catch(Exception error)
+        {
+            if(IsInstanceValid(_machineBackendWindow))_machineBackendWindow!.QueueFree();
+            _machineBackendWindow=null;
+            string message="Direct backend setup could not open: "+error.Message;
+            if(_entry==null)_hub.SetMessage(message);else if(IsInstanceValid(_boot))_boot!.Failed(message);
+        }
+    }
+    private void SelectDirectBootRecovery(ModelBootScreen boot)
+    {
+        boot.SetDirectSetupRecovery(true);
+        boot.OpenModels=()=>ShowDirectBackendSetup(_profiles);
+    }
     private bool _hubTransitionBusy;
     private async Task FromHubAsync(Func<WorldSession> prepare)
     {
@@ -150,7 +217,7 @@ public partial class FrongletApp : Node2D
         if(_cognition!=null){await _cognition.DisposeAsync();_cognition=null!;}
         if(_world!=null){string? cleanup=await ReleaseWorldModelsAsync();if(cleanup!=null)throw new InvalidOperationException(cleanup);}
         _voices.StopAll();_heard.Clear();_heardScreams.Clear();foreach(var creature in session.World.Creatures)_heardScreams[creature.Id]=creature.FearScreamSerial;if(_view!=null){_view.ReleaseHd2dPreview();RemoveChild(_view);_view.QueueFree();}
-        _graphicsMemory.ResetPeak();_world=session.World;_world.DailyLifeCandidateEnabled=_dailyLifeOptIn;_settings=_world.Settings;_profiles=session.Profiles;_entry=session.Entry;
+        _graphicsMemory.ResetPeak();_world=session.World;_world.DailyLifeCandidateEnabled=_dailyLifeOptIn;_world.HallMealWitnessEnabled=OS.GetCmdlineUserArgs().Contains("--hall-meal-witness");_world.PracticalPlansEnabled=_practicalPlansOptIn;_world.SpeechWitnessEvidenceEnabled=_witnessDialogueOptIn;_world.AutonomousWorkCandidateEnabled=_autonomousWorkOptIn;_settings=_world.Settings;_profiles=session.Profiles;_entry=session.Entry;
         _selected=null;_selectedBuilding=null;_pressCandidate=null;_accumulator=0;_lastAutosave=_world.Time;_savedRevision=_world.SaveRevision;
         _view=new PixelWorld{World=_world,TranslationEnabled=_translation,NextLighting=_nextLightingOptIn};AddChild(_view);
         _view.ConfigureHd2dPreview(_entry!.Id,_hd2dPreviewRequested);
@@ -172,11 +239,26 @@ public partial class FrongletApp : Node2D
             {
                 if(_worldBackendLock!=null){string? cleanup=await ReleaseWorldModelsAsync();if(cleanup!=null)throw new InvalidOperationException(cleanup);}
                 _worldBackendLock=BackendWorkloadLock.Acquire();
-                if(_directLlamaSpecPath is string specPath)
+                _worldBackendDirect=_directLlamaSpecPath!=null;
+                if(!_worldBackendDirect&&_allowMachineBackendSelection)
                 {
+                    // A corrupt saved selection is an explicit startup error, never a Bionic fallback.
+                    _worldBackendDirect=true;
+                    try{_worldBackendDirect=MachineBackendSetups.DirectSelected;}
+                    catch{SelectDirectBootRecovery(boot);throw;}
+                }
+                if(_worldBackendDirect)
+                {
+                    SelectDirectBootRecovery(boot);
                     progress.Report(new("Direct backend","","Validating explicitly selected local server bindings…"));
-                    _directLlamaFleet=await Task.Run(()=>LlamaCppFleet.OpenAsync(_profiles,ReadExplicitDirectBackend(specPath),bootStop.Token),bootStop.Token);
-                    var live=new LocalInferenceProvider(_directLlamaFleet.RuntimeProfiles,_directLlamaFleet.Client){RequireFullAllowance=true};
+                    _directLlamaFleet=await Task.Run(async ()=>
+                    {
+                        if(_directLlamaSpecPath is string specPath)
+                            return await LlamaCppFleet.OpenAsync(_profiles,ReadExplicitDirectBackend(specPath),bootStop.Token,progress);
+                        var mapping=MachineBackendSetups.ResolveRuntime(_profiles);
+                        return await LlamaCppFleet.OpenAsync(mapping.Profiles,mapping.Specs,bootStop.Token,progress);
+                    },bootStop.Token);
+                    var live=new LocalInferenceProvider(_directLlamaFleet.RuntimeProfiles,_directLlamaFleet.Client){RequireFullAllowance=true,WitnessSpeechCandidate=_witnessDialogueOptIn};
                     await live.ValidateAsync(bootStop.Token);_provider=live;
                     foreach(var receipt in _directLlamaFleet.Receipts)
                         GD.Print($"FRONGLET_DIRECT_LLAMA_READY port={receipt.Port} mode={receipt.Mode} slots={receipt.Slots?.ToString()??"unknown"} context={receipt.Context?.ToString()??"unknown"}");
@@ -186,7 +268,7 @@ public partial class FrongletApp : Node2D
                     var exact=NamedModelSetup.From("World preflight",_profiles,_settings);var report=await Task.Run(()=>ModelPreflight.RunAsync(exact,progress,bootStop.Token));
                     try{string path=Path.Combine(BenchmarkDirectory,"preflight-"+Guid.NewGuid().ToString("N")+".json");await Task.Run(()=>ModelPreflight.WriteReport(path,report));}catch(Exception e){GD.PushWarning("Preflight report could not be saved: "+e.Message);}
                     bootStop.Token.ThrowIfCancellationRequested();if(!report.Passed)throw new ModelResponseException(report.Error??"PreflightFailed",report.Stage,report.Detail??"Model readiness was not verified. Retry or review this world's model settings.");
-                    var live=new LocalInferenceProvider(_profiles){RequireFullAllowance=true};await live.ValidateAsync(bootStop.Token);_provider=live;
+                    var live=new LocalInferenceProvider(_profiles){RequireFullAllowance=true,WitnessSpeechCandidate=_witnessDialogueOptIn};await live.ValidateAsync(bootStop.Token);_provider=live;
                 }
             }
             else{_provider=new MockInferenceProvider();progress.Report(new("Mock","","Development cognition · no model or API loading"));}
@@ -194,12 +276,13 @@ public partial class FrongletApp : Node2D
             _cognition=new(_provider,_settings.Mode=="real"?_settings.Minds.InferencePermits:Math.Min(_settings.Minds.InferencePermits,_settings.MockConcurrency),DecisionQueueCapacity,_profiles.Max(p=>p.RequestTimeoutSeconds)*(_settings.Minds.Planning=="off"?4:6)+15);
             _modelReady=true;_enterButton.Text="Return to world";
             _menuMode.Text=_settings.Mode=="real"?(_directLlamaFleet!=null?"Direct local models · experimental":"Bionic connected · local models"):"Mock development cognition";
-            if(_directLlamaSpecPath==null&&LocalModelSetup.RecoveryWarnings.Count>0){string warning="Earlier model leases need review; no uncertain instance was unloaded.";_menuMode.Text+=" | "+warning;GD.PushWarning(warning+" "+string.Join("; ",LocalModelSetup.RecoveryWarnings));}
+            if(!_worldBackendDirect&&LocalModelSetup.RecoveryWarnings.Count>0){string warning="Earlier model leases need review; no uncertain instance was unloaded.";_menuMode.Text+=" | "+warning;GD.PushWarning(warning+" "+string.Join("; ",LocalModelSetup.RecoveryWarnings));}
             _status.Text=_entry!.Name+" · "+(_settings.Mode=="real"?"local models":"mock cognition");
             if(IsInstanceValid(boot))boot.Complete();
         }
         catch(Exception error)
         {
+            if(error is LlamaCppStartupCleanupException retained){_directLlamaFleet=retained.Fleet;_worldBackendDirect=true;}
             string message=error is OperationCanceledException?"Model startup cancelled.":error is ModelResponseException response?"Model readiness failed ("+response.Category+"): "+response.Message:"Model startup failed: "+error.Message;
             string? cleanup=await ReleaseWorldModelsAsync();if(cleanup!=null)message+=" | "+cleanup;
             _menuMode.Text=message;if(IsInstanceValid(boot))boot.Failed(message);GD.PushWarning(message);_enterButton.Text="Return to world";if(_smoke)GetTree().Quit(1);
@@ -244,8 +327,8 @@ public partial class FrongletApp : Node2D
     {
         if(_interfaceBusy||_closing||_bootStop!=null||_saveBusy||_benchmarkOpen||(_calibrationOpen&&!_applyingCalibration))throw new InvalidOperationException("Close and drain the backend test before replacing profiles.");
         _interfaceBusy=true;try{
-        if(_directLlamaSpecPath!=null&&_settings.Mode=="real")
-            throw new InvalidOperationException("Restart without the direct backend option before editing saved model bindings.");
+        if(_settings.Mode=="real"&&(_directLlamaSpecPath!=null||_worldBackendDirect||_allowMachineBackendSelection&&MachineBackendSetups.DirectSelected))
+            throw new InvalidOperationException("Return to worlds, choose Bionic in Direct backend setup, then reopen before changing saved model bindings.");
         var validated=ModelConfigurationStore.NormalizeAndValidate(profiles);
         var nextSettings=named?.CopyInto(_settings);
         if(_settings.Mode=="real"){var next=new LocalInferenceProvider(validated);await next.ValidateAsync(_lifetime.Token,beforeManagedLoad:true);}
@@ -382,6 +465,17 @@ public partial class FrongletApp : Node2D
     private async void RequestExit()
     {
         if(_closing)return;if(_interfaceBusy||(_hubTransitionBusy&&_bootStop==null)){if(_entry!=null)_menuMode.Text="Finish the current operation before exiting.";else _hub.SetMessage("Finish the current operation before exiting.");return;}_closing=true;_bootStop?.Cancel();
+        if(IsInstanceValid(_machineBackendWindow))
+        {
+            try{await _machineBackendWindow!.CloseAndDrainAsync();}
+            catch(Exception error)
+            {
+                _closing=false;
+                string message="Exit paused: the direct setup probe has not fully cleaned up. Retry exit to check it again. "+error.Message;
+                if(_entry==null)_hub.SetMessage(message);else _menuMode.Text=message;
+                return;
+            }
+        }
         if(_entry==null){await ExitHubAsync();return;}
         PauseForInterface();
         try
@@ -398,9 +492,11 @@ public partial class FrongletApp : Node2D
             _modelReady=false;
             if(_cognition!=null){await _cognition.DisposeAsync();_cognition=null!;}
             string? cleanup=await ReleaseWorldModelsAsync();
-            if(cleanup!=null&&!_cleanupExitAcknowledged)
+            if(cleanup!=null&&(_worldBackendDirect||!_cleanupExitAcknowledged))
             {
-                _cleanupExitAcknowledged=true;_closing=false;_menuMode.Text=cleanup+". Exit again to leave the unresolved ledger for review.";return;
+                _cleanupExitAcknowledged=!_worldBackendDirect;_closing=false;
+                _menuMode.Text=cleanup+(_worldBackendDirect?". Retry exit to confirm cleanup; the original process handles are retained.":". Exit again to leave the unresolved ledger for review.");
+                return;
             }
             _view?.ConfigureHd2dPreview(_entry!.Id,false);_voices.StopAll();await ToSignal(GetTree().CreateTimer(.15),SceneTreeTimer.SignalName.Timeout);GetTree().Quit();
         }
@@ -421,11 +517,11 @@ public partial class FrongletApp : Node2D
     private async Task<string?> ReleaseWorldModelsAsync()
     {
         if(_worldBackendLock==null)return null;
-        if(_directLlamaSpecPath==null&&LocalModelSetup.HasPendingCleanup)_menuMode.Text="Releasing this world's local models…";
+        if(!_worldBackendDirect&&LocalModelSetup.HasPendingCleanup)_menuMode.Text="Releasing this world's local models…";
         using var timeout=new CancellationTokenSource(TimeSpan.FromSeconds(35));
         try
         {
-            if(_directLlamaSpecPath!=null)
+            if(_worldBackendDirect)
             {
                 if(_directLlamaFleet is {} direct)
                 {
@@ -437,7 +533,7 @@ public partial class FrongletApp : Node2D
                 }
             }
             else await LocalModelSetup.ReleaseOwnedAsync(timeout.Token);
-            _worldBackendLock.Dispose();_worldBackendLock=null;return null;
+            _worldBackendLock.Dispose();_worldBackendLock=null;_worldBackendDirect=false;return null;
         }
         catch(Exception error){string message="Model cleanup unresolved (local ledger retained): "+error.Message;GD.PushWarning(message);_status.Text=message;return message;}
     }

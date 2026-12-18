@@ -1,4 +1,6 @@
 using System.Diagnostics;
+using System.Reflection.Metadata;
+using System.Reflection.PortableExecutable;
 using System.Security.Cryptography;
 using System.Text.Json;
 using System.Text.Json.Serialization;
@@ -15,7 +17,7 @@ public partial class FrongletApp
 {
     private sealed record NextRunPlan(string Mode,string Output,int Seconds,int Warmup,int Cycles,int Ground,int Sun,int Seed,
         string BackgroundLoad,string? Setup=null,string? Snapshot=null,bool Headless=false,int Width=960,int Height=640,
-        bool ExpectPreview=false,string? Backend=null,string? DirectSpecHash=null);
+        bool ExpectPreview=false,string? Backend=null,string? DirectSpecHash=null,string? SourceFingerprint=null,bool CancelInMeasurement=false);
     private sealed class FrameHistogram
     {
         private readonly long[] bins=new long[10001]; // 0.1 ms bins to one second; overflow is unknown.
@@ -25,6 +27,24 @@ public partial class FrongletApp
             for(int i=0;i<bins.Length;i++)if((sum+=bins[i])>=n)return i==bins.Length-1?null:i/10d;return null;}
     }
     private static string NextDigest<T>(T value)=>Convert.ToHexString(SHA256.HashData(JsonSerializer.SerializeToUtf8Bytes(value))).ToLowerInvariant();
+    private static string NextAssemblyHash(System.Reflection.Assembly module)
+    {
+        // Godot can load managed assemblies from memory and return an empty Location.
+        var moduleId=module.ManifestModule.ModuleVersionId;
+        var candidates=new List<string>();
+        if(!string.IsNullOrEmpty(module.Location))candidates.Add(module.Location);
+        foreach(var config in new[]{"Debug","Release","ExportDebug","ExportRelease"})candidates.Add(ProjectSettings.GlobalizePath("res://.godot/mono/temp/bin/"+config+"/"+module.GetName().Name+".dll"));
+        foreach(var path in candidates.Distinct())
+        {
+            if(!File.Exists(path))continue;
+            using var file=File.OpenRead(path);
+            using(var pe=new PEReader(file,PEStreamOptions.LeaveOpen)){var metadata=pe.GetMetadataReader();if(metadata.GetGuid(metadata.GetModuleDefinition().Mvid)!=moduleId)continue;}
+            file.Position=0;return Convert.ToHexString(SHA256.HashData(file)).ToLowerInvariant();
+        }
+        throw new InvalidDataException("A matching on-disk build for the executing module MVID was not found. Rebuild before certifying.");
+    }
+    private static long? NextProcessBytes(){try{using var p=Process.GetCurrentProcess();return p.PrivateMemorySize64;}catch(PlatformNotSupportedException){return null;}catch(System.ComponentModel.Win32Exception){return null;}}
+    private static object NextBoundary(GameplayAttemptCounter[] counts)=>counts.Select(c=>new{profile=NextDigest(c.Profile),c.Started,c.Finished,c.RetryStarted,c.HardFailures}).ToArray();
     private void ConfigureNextEnduranceFixture(string[] args)
     {
         const string prefix="--next-endurance=";
@@ -51,6 +71,8 @@ public partial class FrongletApp
         if(!Path.IsPathFullyQualified(plan.Output)||Path.GetFullPath(plan.Output)==config)throw new InvalidDataException("Expected new absolute report path.");
         if(isLive && (plan.Snapshot==null||plan.Setup==null))throw new InvalidDataException("Explicit frozen setup and world copy are required for live inference.");
         if(!isLive && (plan.Snapshot!=null||plan.Setup!=null))throw new InvalidDataException("Synthetic lane cannot read private inputs.");
+        if(plan.SourceFingerprint is not {Length:64} || !plan.SourceFingerprint.All(Uri.IsHexDigit))throw new InvalidDataException("A verified working-source fingerprint from the acceptance runner is required.");
+        if(plan.CancelInMeasurement&&(isLive||display||plan.Cycles!=1))throw new InvalidDataException("Injected cancellation is restricted to one isolated mock/headless cycle.");
         string backend=plan.Backend??(isLive?"bionic":"mock");
         const string directPrefix="--llama-cpp-spec=";
         string? directPath=args.SingleOrDefault(a=>a.StartsWith(directPrefix,StringComparison.Ordinal))?[directPrefix.Length..];
@@ -98,7 +120,9 @@ public partial class FrongletApp
             if(restored.Creatures.Count(f=>!f.IsDead&&f.Species=="ground")!=plan.Ground||restored.Creatures.Count(f=>!f.IsDead&&f.Species=="sun")!=plan.Sun)
                 throw new InvalidDataException("Actual mixed population differs from requested.");
             var fingerprint=SetupFingerprint.Compute(profiles,snapshot.Settings.Minds);
-            Row("header",new{plan.Mode,backend,directSpecSha256=plan.DirectSpecHash,synthetic=!isLive,rendered=display,plan.Seconds,plan.Warmup,plan.Cycles,plan.Ground,plan.Sun,plan.BackgroundLoad,
+            Row("header",new{evidenceRevision=2,sourceFingerprint=plan.SourceFingerprint,assemblySha256=NextAssemblyHash(typeof(FrongletApp).Assembly),
+                coreAssemblySha256=NextAssemblyHash(typeof(SimulationWorld).Assembly),selectedProfiles=profiles.Select(p=>NextDigest(p.RegistryId)).Order().ToArray(),
+                plan.Mode,backend,directSpecSha256=plan.DirectSpecHash,synthetic=!isLive,rendered=display,plan.Seconds,plan.Warmup,plan.Cycles,plan.Ground,plan.Sun,plan.BackgroundLoad,
                 plan.ExpectPreview,setupFingerprint=fingerprint,inputFingerprint=NextDigest(snapshot),plan.Width,plan.Height,
                 version=Engine.GetVersionInfo()["string"].AsString(),renderer=display?RenderingServer.GetCurrentRenderingMethod().ToString():null,
                 graphicsScope="Godot tracked only; excludes external runtime",deviceWideVram=(long?)null});
@@ -108,10 +132,12 @@ public partial class FrongletApp
                 GD.Print($"FRONGLET_NEXT_CYCLE_BEGIN {cycle}");
                 await Task.Run(()=>_library.Save(worldId,"Endurance fixture",snapshot,profiles));
                 activeCopy=copyId;
-                await LoadWorldAsync(worldId);
+                using(LocalInferenceProvider.StartGameplayBenchmarkScope()){await LoadWorldAsync(worldId);}
                 if(!_started||!_modelReady||_cognition==null||(_provider is MockInferenceProvider)==isLive||!_profiles.SequenceEqual(profiles))
                     throw new InvalidOperationException("Mode, readiness or saved profile not verified.");
                 if(display&&RenderingServer.GetCurrentRenderingMethod().ToString()!="forward_plus")throw new InvalidOperationException("Rendered endurance requires actual Forward+.");
+                string observedBackend=_provider is MockInferenceProvider?"mock":_directLlamaFleet!=null?"direct":"bionic";
+                if(observedBackend!=backend)throw new InvalidOperationException("Actual loaded backend differs from explicit selection.");
                 var born=wall.Elapsed.TotalSeconds;
                 while(wall.Elapsed.TotalSeconds-born<plan.Warmup)await Frame();
                 await Frame();
@@ -126,12 +152,14 @@ public partial class FrongletApp
                 var sessionTotals=new Dictionary<Guid,int>();
                 foreach(var c in _world.Conversations)sessionTotals[c.Id]=c.Lines.Count(l=>l.Delivery=="delivered");
                 var live=_provider as LocalInferenceProvider;var activeProfiles=new HashSet<string>();double nextObservation=0;
-                long attempts0=live?.HttpRequests??0,complete0=live?.Completed??0;
-                Row("window",new{cycle,imageW,imageH,canvasWidth=GetViewportRect().Size.X,canvasHeight=GetViewportRect().Size.Y,
+                long complete0=live?.Completed??0;
+                var boundary0=live?.ReadGameplayAttemptCounters();
+                Row("window",new{cycle,observedBackend,actualPresentation=_view.Hd2dActive?"hd2d":"original-2d",requestBoundary=boundary0==null?null:NextBoundary(boundary0),imageW,imageH,canvasWidth=GetViewportRect().Size.X,canvasHeight=GetViewportRect().Size.Y,
                     internalWidth=_view.Hd2dScene?.InternalSize.X,internalHeight=_view.Hd2dScene?.InternalSize.Y,preview=_view.Hd2dActive,simStart=sim});
                 while(wall.Elapsed.TotalSeconds-start<plan.Seconds)
                 {
                     await Frame();double now=wall.Elapsed.TotalSeconds;frames.Add((now-prev)*1000);prev=now;
+                    if(plan.CancelInMeasurement&&now-start>=.5)throw new OperationCanceledException("Deliberate disposable cancellation test.");
                     if(_view.Hd2dActive!=plan.ExpectPreview||!_started||_paused||_menu.Visible||_cognition.PeakPermits>_cognition.PermitLimit)throw new InvalidOperationException("View, motion or permit contract no longer matches.");
                     if(live!=null&&now-start>=nextObservation&&activeProfiles.Count<profiles.Length)
                     {
@@ -148,18 +176,22 @@ public partial class FrongletApp
                         if(graphics.Available)frozenKnown++;var providerSample=live?.ObserveGameplaySoakTelemetry();
                         Row("sample",new{cycle,elapsed=now-start,simSeconds=_world.Time-sim,alive=_world.Creatures.Count(x=>!x.IsDead),_cognition.ActivePermits,_cognition.PeakPermits,
                             _cognition.PermitLimit,_cognition.Active,_cognition.Pending,_cognition.PeakPending,oldestQueueAgeMs=(double?)null,
-                            managedHeapBytes=GC.GetTotalMemory(false),gen2Collections=GC.CollectionCount(2),socialPlanCacheEntries=providerSample?.SocialPlanCacheEntries,graphicsBytes=graphics.Available?(ulong?)graphics.TotalBytes:null,
-                            deviceWideVram=(ulong?)null,attempts=live?.HttpRequests,completed=live?.Completed,retries=live?.Retries,inputTokens=live?.HttpRequests>0?live.InputTokens:null,outputTokens=live?.HttpRequests>0?live.TotalOutputTokens:null,
+                            processPrivateBytes=NextProcessBytes(),externalModelAllocationBytes=(long?)null,managedHeapBytes=GC.GetTotalMemory(false),gen2Collections=GC.CollectionCount(2),socialPlanCacheEntries=providerSample?.SocialPlanCacheEntries,graphicsBytes=graphics.Available?(ulong?)graphics.TotalBytes:null,
+                            deviceWideVram=(ulong?)null,graphicsObserved=graphics.Available,attempts=live?.HttpRequests,completed=live?.Completed,retries=live?.Retries,inputTokens=live?.HttpRequests>0?live.InputTokens:null,outputTokens=live?.HttpRequests>0?live.TotalOutputTokens:null,
                             reasoningTokens=live?.HttpRequests>0?live.ReasoningTokens:null,visibleTokens=live?.HttpRequests>0?live.VisibleOutputTokens:null,activeGenerationMs=(double?)null,deliveredLowerBound=delivered});
                     }
                 }
                 double elapsed=wall.Elapsed.TotalSeconds-start;
-                if(_world.Time<=sim||_world.Creatures.All(f=>f.IsDead)||isLive&&(live==null||live.HttpRequests-attempts0<1||live.Completed-complete0<1||!profiles.All(p=>activeProfiles.Contains(p.RegistryId))))
+                var boundary1=live?.ReadGameplayAttemptCounters();
+                if(boundary1!=null&&boundary1.Any(b=>b.HardFailures!=0))throw new InvalidOperationException("Context/KV capacity failure during readiness, warmup or measurement.");
+                long? dispatched=boundary0==null||boundary1==null?null:boundary1.Sum(b=>b.Started)-boundary0.Sum(b=>b.Started);
+                bool both=boundary0!=null&&boundary1!=null&&boundary1.All(b=>{var before=boundary0.Single(x=>x.Profile==b.Profile);return b.Started>before.Started&&b.Finished>before.Finished;});
+                if(_world.Time<=sim||_world.Creatures.All(f=>f.IsDead)||isLive&&(live==null||live.Completed-complete0<1||!both))
                     throw new InvalidOperationException("No moving/live workload established, on both selected profiles, or all actors died.");
                 var beforeClose=_world.Time;PauseForInterface();var known=WorldSnapshots.Capture(_world);
-                Row("measured",new{cycle,seconds=elapsed,simulatedSeconds=beforeClose-sim,frames=frames.Count,p50LoopMs=frames.Percentile(.5),p95LoopMs=frames.Percentile(.95),
+                Row("measured",new{cycle,actualPresentation=_view.Hd2dActive?"hd2d":"original-2d",requestBoundary=boundary1==null?null:NextBoundary(boundary1),observedProfileDigests=activeProfiles.Select(id=>NextDigest(id)).Order().ToArray(),seconds=elapsed,simulatedSeconds=beforeClose-sim,frames=frames.Count,p50LoopMs=frames.Percentile(.5),p95LoopMs=frames.Percentile(.95),
                     p99LoopMs=frames.Percentile(.99),rendered=display,frameTimesAreGpuTimes=false,deliveredLowerBound=delivered,validGraphicsSamples=frozenKnown,
-                    measuredHttpAttempts=live==null?(long?)null:live.HttpRequests-attempts0,measuredCompleted=live==null?(long?)null:live.Completed-complete0,profilesObservedInFlight=live==null?(int?)null:activeProfiles.Count});
+                    measuredHttpAttempts=dispatched,measuredCompleted=live==null?(long?)null:live.Completed-complete0,profilesObservedInFlight=live==null?(int?)null:activeProfiles.Count});
                 closeAttempted=true;ReturnToHub();
                 double until=wall.Elapsed.TotalSeconds+120;
                 while((_entry!=null||_interfaceBusy)&&wall.Elapsed.TotalSeconds<until)await Frame();
@@ -169,7 +201,9 @@ public partial class FrongletApp
                 if(copy.World.Time!=beforeClose||!copy.Profiles.SequenceEqual(profiles)||copy.World.RandomState!=known.RandomState||
                     !copy.World.Creatures.Select(f=>f.Id).SequenceEqual(known.Creatures.Select(f=>f.Id)))throw new InvalidDataException("Saved time, actors, RNG or profiles differ after hub return.");
                 activeCopy=null;closeAttempted=false;GD.Print($"FRONGLET_NEXT_CYCLE_END {cycle}");
-                Row("retired",new{cycle,worldReturnedToHub=true,schedulerGone=true,clientLockReleased=true,saveReload=true,untrackedServerActivity=(bool?)null});
+                var drained=live?.ReadGameplayAttemptCounters();
+                if(drained!=null&&drained.Any(b=>b.HardFailures!=0||b.Started!=b.Finished))throw new InvalidOperationException("Client reads still outstanding, or hard capacity failure during drain.");
+                Row("retired",new{cycle,requestBoundary=drained==null?null:NextBoundary(drained),worldReturnedToHub=true,schedulerGone=true,clientLockReleased=true,saveReload=true,untrackedServerActivity=(bool?)null});
             }
             Row("footer",new{success=true,complete=true,plan.Cycles});GD.Print("FRONGLET_NEXT_NATIVE_ENDURANCE_OK");GetTree().Quit();
         }
@@ -177,6 +211,14 @@ public partial class FrongletApp
         {
             // Do not print raw profile, speech, model file, or private snapshot fields to the shareable report.
             Row("failure",new{error=ex.GetType().Name,complete=false,worldMayNeedCleanup=activeCopy.HasValue});GD.PushWarning("Next endurance stopped: "+ex.Message);
+            if(plan.CancelInMeasurement&&ex is OperationCanceledException&&!closeAttempted&&_cognition!=null)
+            {
+                closeAttempted=true;ReturnToHub();double deadline=wall.Elapsed.TotalSeconds+120;
+                while((_entry!=null||_interfaceBusy)&&wall.Elapsed.TotalSeconds<deadline)await Frame();
+                bool retired=_entry==null&&_world==null&&_cognition==null&&_worldBackendLock==null&&_hub.Visible&&!_interfaceBusy;
+                Row("negative_cleanup",new{expected="cancel-in-measurement",observed=retired,scope="mock-client-hub",borrowedTermination=false});
+                Row("footer",new{success=false,complete=false,canceled=true});GetTree().Quit(retired?3:1);return;
+            }
             if(!closeAttempted&&_cognition!=null){try{await _cognition.DisposeAsync();_cognition=null!;}catch{GD.PushWarning("Unresolved scheduler drain; preserving owned lease for review.");}}
             if(!closeAttempted&&_cognition==null&&_worldBackendLock!=null){var unresolved=await ReleaseWorldModelsAsync();if(unresolved!=null)GD.PushWarning("Model cleanup unresolved.");}
             GetTree().Quit(1);
