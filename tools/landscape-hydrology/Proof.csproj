@@ -1,0 +1,6 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup><TargetFramework>net11.0</TargetFramework><OutputType>Exe</OutputType><Nullable>enable</Nullable><ImplicitUsings>enable</ImplicitUsings></PropertyGroup>
+  <PropertyGroup Condition="'$(CorePath)'==''"><CorePath>../../src/Simulation/Fronglet.Core.csproj</CorePath></PropertyGroup>
+  <PropertyGroup Condition="'$(BaselineOnly)'=='true'"><DefineConstants>$(DefineConstants);BASELINE_ONLY</DefineConstants></PropertyGroup>
+  <ItemGroup><Compile Remove="NativeShoreProof.cs" /><ProjectReference Include="$(CorePath)" /></ItemGroup>
+</Project>

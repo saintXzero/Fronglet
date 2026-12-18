@@ -1,0 +1,43 @@
+{
+  "asRunCode": "2185d1a08ecc741def401d2433fe4db18e7500f5",
+  "runtime": "Linux .NET SDK 11.0.101, Godot 4.7.2 .NET, software OpenGL Compatibility llvmpipe, isolated private X11 and dummy audio",
+  "nativeTerrainViews": [
+    "REEDWATER_NATIVE seed=130228936 v=3 polygons=444 oldAbsoluteFailures=1 localFailures=0 chunks=9 size=960x640",
+    "REEDWATER_NATIVE seed=4317 v=2 polygons=348 oldAbsoluteFailures=0 localFailures=0 chunks=9 size=960x640",
+    "REEDWATER_NATIVE seed=4317 v=3 polygons=397 oldAbsoluteFailures=0 localFailures=0 chunks=9 size=960x640"
+  ],
+  "scope": "Production PlotGround, not a graphics hardware benchmark. The full route is a separate actual mock world UI and SQLite save/rollback run.",
+  "earlierRun": "An earlier native 960 UI run hit the inherited weak normal-zoom caption ellipsis check; the terrain-only repair does not purport to fix that typography.",
+  "gameRoute": {
+    "captureMethod": "dedicated X11 client rectangle",
+    "width": 960,
+    "height": 640,
+    "stages": [
+      "01-menu",
+      "02-world-form",
+      "03-model-form",
+      "04-personality",
+      "05-preview-empty",
+      "06-preview-result",
+      "07-graphics",
+      "08-actual-mock-boot",
+      "09-world-events",
+      "10-world-captions",
+      "10b-close-captions",
+      "11-pause",
+      "12-backups",
+      "13-returned-menu"
+    ],
+    "realModelLoads": 0
+  },
+  "guiSeed": 516395281,
+  "guiSaveTerrainVersion": 3,
+  "guiReturnedToHub": true,
+  "guiRollback": true,
+  "guiKeyboard": true,
+  "nativeSavedFileHashes": {
+    "native-4317-v2.png": "af59fcd09dc59c775a7678ba07319ea0add3ef08b8a253e6465af561c49fe587",
+    "native-4317-v3.png": "712dbf2ad3a475e5a18213020938a92129a0d1cac31e972ca9219b07c29d1aa6",
+    "native-960-water-creation.png": "093e359f86b5d157c22f391642cb0a65d069f246977f57b1892b92ca31712c02"
+  }
+}

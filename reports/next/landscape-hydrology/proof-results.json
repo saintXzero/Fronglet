@@ -1,0 +1,80 @@
+{
+  "seeds": [
+    {
+      "seed": 4317,
+      "tiles": 4265,
+      "shorePairs": 166,
+      "nonMidpoint": 164,
+      "angles": 56,
+      "bra": 65,
+      "nar": 53,
+      "sharedChunkEndpoints": 6,
+      "connectedLakeCells": 158
+    },
+    {
+      "seed": -83,
+      "tiles": 4222,
+      "shorePairs": 184,
+      "nonMidpoint": 184,
+      "angles": 54,
+      "bra": 70,
+      "nar": 57,
+      "sharedChunkEndpoints": 8,
+      "connectedLakeCells": 201
+    },
+    {
+      "seed": 0,
+      "tiles": 4247,
+      "shorePairs": 159,
+      "nonMidpoint": 158,
+      "angles": 47,
+      "bra": 73,
+      "nar": 32,
+      "sharedChunkEndpoints": 6,
+      "connectedLakeCells": 227
+    },
+    {
+      "seed": 9,
+      "tiles": 4256,
+      "shorePairs": 168,
+      "nonMidpoint": 167,
+      "angles": 55,
+      "bra": 71,
+      "nar": 54,
+      "sharedChunkEndpoints": 8,
+      "connectedLakeCells": 224
+    },
+    {
+      "seed": 15091,
+      "tiles": 4266,
+      "shorePairs": 189,
+      "nonMidpoint": 189,
+      "angles": 61,
+      "bra": 100,
+      "nar": 42,
+      "sharedChunkEndpoints": 8,
+      "connectedLakeCells": 190
+    }
+  ],
+  "legacyHash": "8ccac20f7c22ec643b4ce3860bd6273def211e670e42550dd8da3e15791345ba",
+  "assertions": 47917,
+  "totalPairs": 866,
+  "totalTests": 42512,
+  "wetSamples": 3742,
+  "drySamples": 38770,
+  "pinnedShoreSeams": 36,
+  "broad": 379,
+  "narrow": 238,
+  "sqliteVersions": [
+    1,
+    2,
+    3
+  ],
+  "crossBinary": 47927,
+  "legacyDbInputs": "Two synthetic slots written by untouched Core; file bytes, footprints, props, food, actors, clock and RNG unchanged after loading.",
+  "oldBinary": [
+    "legacy=8ccac20f7c22ec643b4ce3860bd6273def211e670e42550dd8da3e15791345ba",
+    "oldReaderRefusesV3=True"
+  ],
+  "independentBaselineCoreTree": "c59575b1d35a354da48f91f1fc984e6003cd4468"
+}
