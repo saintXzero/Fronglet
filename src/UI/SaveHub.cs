@@ -23,6 +23,7 @@ public partial class SaveHub : Control
         SetAnchorsAndOffsetsPreset(LayoutPreset.FullRect);MouseFilter=MouseFilterEnum.Stop;
         _backdrop=new MenuBackdrop{Size=new(1440,900),MouseFilter=MouseFilterEnum.Ignore,ReducedMotion=defaults.ReducedMotion};AddChild(_backdrop);
         _island=new MenuIsland{Name="LivingIsland",Position=new(408,31),Size=new(975,572),MouseFilter=MouseFilterEnum.Ignore};_island.Preferences(defaults.ReducedMotion,defaults.VoiceVolume,defaults.VoiceSoundVersion);AddChild(_island);
+        AddChild(new MenuDreamFrame{Name="IslandDreamBorder",Surround=new(SkyPalette.Sky),CloudLight=new("#f2fbff"),CloudShade=new("#b2deef")});
         AddChild(new MenuWordmark{Position=new(42,22),Size=new(336,150),MouseFilter=MouseFilterEnum.Ignore});
         var navPanel=GameUi.Panel(new(42,189),new(336,648),SkyPalette.Cloud);AddChild(navPanel);
         var nav=new VBoxContainer();nav.AddThemeConstantOverride("separation",7);navPanel.AddChild(nav);

@@ -9,12 +9,6 @@ public partial class MenuBackdrop : Control
     public override void _Ready(){MouseFilter=MouseFilterEnum.Ignore;SetAnchorsAndOffsetsPreset(LayoutPreset.FullRect);}
     private static Color C(string value)=>new(value);
 
-    // Flat stepped rectangles leave real cut corners, rather than a smoothed outline.
-    private void Sheet(Rect2 r, int step, Color ink)
-    {
-        DrawRect(new(r.Position + new Vector2(step,0),r.Size-new Vector2(step*2,0)),ink);
-        DrawRect(new(r.Position + new Vector2(0,step),r.Size-new Vector2(0,step*2)),ink);
-    }
     private void Cloud(int x,int y,int u,int length)
     {
         var top=C("#ECF8FE");var shade=C("#C6E9FB");
@@ -31,10 +25,7 @@ public partial class MenuBackdrop : Control
         // A two-pixel stitch stops before the title, like a page in the field journal.
         DrawRect(new(42,172,332,3),C("#81B4D3"));DrawRect(new(42,172,46,3),edge);
         // Keep the accepted camera, native actors and screen bounds. Only the static plane behind them changes.
-        Sheet(new(401,29,991,586),10,C("#80B0CB"));
-        Sheet(new(401,23,991,586),10,edge);
-        Sheet(new(404,26,985,580),8,C(SkyPalette.Paper));
-        Sheet(new(409,31,975,570),5,C("#ACDFFA"));
+        DrawRect(new(401,23,991,586),C("#ACDFFA"));
         Cloud(490,88,3,14);Cloud(1226,71,3,20);Cloud(1002,84,2,15);
         // Separate distant land/water by value. Flats, not gradients: every seam is a real pixel edge.
         for(int bank=0;bank<2;bank++){
