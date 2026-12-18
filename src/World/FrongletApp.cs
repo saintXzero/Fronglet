@@ -318,6 +318,8 @@ public partial class FrongletApp : Node2D
         catch(Exception error){_menuMode.Text="Cannot leave: cognition has not drained. "+error.Message;return;}
         string? cleanup=await ReleaseWorldModelsAsync();
         if(cleanup!=null){_menuMode.Text=cleanup+". Retry leaving or exit to review the retained ledger.";return;}
+        // Leave the per-world provider and its caches behind, but keep ownership intact on a failed drain.
+        _provider=null!;
         if(IsInstanceValid(_boot))_boot!.QueueFree();_boot=null;
         _voices.StopAll();_view.ReleaseHd2dPreview();RemoveChild(_view);_view.QueueFree();_view=null!;_world=null!;_entry=null;
         _settings=_defaults;_profiles=_defaultProfiles;_hub.UpdateDefaults(_defaults,_defaultProfiles);

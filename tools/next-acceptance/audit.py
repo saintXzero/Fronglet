@@ -66,7 +66,7 @@ def boundaries(begin,end,retired,profiles):
                     "inFlightAtEnd":y[0]-y[1],"startedDuringDrain":z[0]-y[0],"finishedDuringDrain":z[1]-y[1],"inFlightAfterDrain":z[0]-z[1]})
     return out
 
-def validate_negative(path,source):
+def validate_negative(path,source,*,require_provider_detach=False):
     allowed=("header","window","sample","failure","negative_cleanup","footer")
     kinds=[];data={}
     with path.open(encoding="utf-8-sig") as src:
@@ -79,10 +79,18 @@ def validate_negative(path,source):
     require([k for k in kinds if k!="sample"]==["header","window","failure","negative_cleanup","footer"],"negative lifecycle out of order")
     require(all(k=="sample" for k in kinds[2:-3]),"sample outside negative window")
     h=data["header"];f=data["footer"];fail=data["failure"];ret=data["negative_cleanup"]
-    require(h.get("sourceFingerprint")==source and h.get("evidenceRevision")==2 and h.get("backend")=="mock" and h.get("mode")=="mock" and h.get("synthetic") is True and h.get("rendered") is False,"wrong negative fixture")
-    require(fail.get("error")=="OperationCanceledException" and fail.get("worldMayNeedCleanup") is True and fail.get("complete") is False and ret=={"expected":"cancel-in-measurement","observed":True,"scope":"mock-client-hub","borrowedTermination":False},"original cancellation or final mock cleanup not observed")
+    rev=h.get("evidenceRevision")
+    require(type(rev) is int and rev in (2,3) and (not require_provider_detach or rev==3),"missing required cancellation evidence revision")
+    require(h.get("sourceFingerprint")==source and h.get("backend")=="mock" and h.get("mode")=="mock" and h.get("synthetic") is True and h.get("rendered") is False,"wrong negative fixture")
+    cleanup_keys={"expected","observed","scope","borrowedTermination"}
+    if rev==3:cleanup_keys.add("hubProviderDetached")
+    require(fail.get("error")=="OperationCanceledException" and fail.get("worldMayNeedCleanup") is True and fail.get("complete") is False,
+            "original mock cancellation not observed")
+    if rev==3:require(ret.get("hubProviderDetached") is True,"retired provider still held or not observed after cancellation")
+    require(set(ret)==cleanup_keys and ret.get("expected")=="cancel-in-measurement" and ret.get("observed") is True
+            and ret.get("scope")=="mock-client-hub" and ret.get("borrowedTermination") is False,"final mock cleanup not observed")
     require(f.get("canceled") is True and f.get("complete") is False and f.get("success") is False,"negative control incorrectly marked normal success")
-    return {"kind":"expected-cancel","originalRunSucceeded":False,"cleanupObserved":True,"liveModelsLoaded":False}
+    return {"kind":"expected-cancel","originalRunSucceeded":False,"cleanupObserved":True,"hubProviderDetached":True if rev==3 else None,"liveModelsLoaded":False}
 
 def group_rows(path, native):
     groups = defaultdict(list)
@@ -186,8 +194,10 @@ def audit(path, *, native=False, expected=None, background="unknown"):
     require(not native or h.get("backgroundLoad")==background,"declared background mismatch")
     rendered = h.get("rendered") is True if native else False
     require(not (native and mode=="live" and not rendered), "live combined gate requires actual frames")
-    v2=native and h.get("evidenceRevision")==2
+    rev=h.get("evidenceRevision")
+    v2=native and rev in (2,3)  # v3 extends v2 source, workload and request-boundary checks.
     if native:
+        require(rev is None or (type(rev) is int and rev in (1,2,3)),"unsupported native evidence revision")
         # Legacy summaries without working-source/binary identity or request boundaries cannot be re-certified as live.
         require(mode!="live" or v2,"historical native receipt lacks independent source, profiles, and drain evidence")
         require(isinstance(h.get("expectPreview"),bool),"unknown requested presentation")
@@ -236,6 +246,8 @@ def audit(path, *, native=False, expected=None, background="unknown"):
                 require(all(ev.get("requestBoundary") is None for ev in (w,m,retired[c])),"mock lane fabricated real request counters")
         if native:
             require(all(retired[c].get(k) is True for k in ("worldReturnedToHub","schedulerGone","clientLockReleased","saveReload")), "unverified save/reload or cleanup")
+            if rev==3:require(retired[c].get("hubProviderDetached") is True,"retired provider still held or not observed at hub")
+            row["hubProviderDetached"]=True if rev==3 else None
             require(m.get("rendered") is rendered and m.get("frames",0)>0 and w.get("preview") is h.get("expectPreview"),"missing frame/mode")
             if mode=="live":
                 require(m.get("measuredHttpAttempts",0)>0 and m.get("measuredCompleted",0)>0,"no verified mixed inference window")
@@ -264,7 +276,7 @@ def audit(path, *, native=False, expected=None, background="unknown"):
                 row["managedInventoryParity"]=clean.get("managedInventoryParity")
                 row["externalOwnershipUnverified"]=clean.get("externalOwnershipUnverified")
         out.append(row)
-    return {"schema":1,"lane":"native" if native else "moving-headless","mode":mode,"synthetic":mode!="live","rendered":rendered,"secondsPerCycle":secs,
+    return {"schema":1,"lane":"native" if native else "moving-headless","mode":mode,"synthetic":mode!="live","rendered":rendered,"secondsPerCycle":secs,"nativeEvidenceRevision":rev if native else None,
             "ground":h["ground"],"sun":h["sun"],"warmup":h["warmup"],"cycles":out,"backgroundLoad":background,
             "setupFingerprint":sf,"inputFingerprint":wf,"observedRenderer":h.get("renderer") if native else None,
             "effectiveSourceSha256":source if v2 else None,"runtimeAssemblySha256":executable if v2 else None,"coreAssemblySha256":core_binary if v2 else None,

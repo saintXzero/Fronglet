@@ -34,6 +34,19 @@ class Evidence(unittest.TestCase):
         self.temp=tempfile.TemporaryDirectory();self.addCleanup(self.temp.cleanup);self.p=Path(self.temp.name)
     def audit(self,rows):
         p=self.p/"s.jsonl";write(p,rows);return audit(p,native=True,background="shared")
+    def test_provider_detach_in_every_native_cycle_not_inferred_from_scheduler(self):
+        rows=sample();rows[0][1].update(evidenceRevision=3,cycles=2);rows[-1][1]["cycles"]=2
+        rows[4][1]["hubProviderDetached"]=True
+        second=copy.deepcopy(rows[1:-1])
+        for _,fields in second:fields["cycle"]=2
+        rows[-1:-1]=second
+        self.assertEqual([r["hubProviderDetached"] for r in self.audit(rows)["cycles"]],[True,True])
+        for bad in (False,None,1,"true"):
+            rows[-2][1]["hubProviderDetached"]=bad
+            with self.assertRaisesRegex(InvalidRun,"retired provider"):self.audit(rows)
+        del rows[-2][1]["hubProviderDetached"]
+        with self.assertRaisesRegex(InvalidRun,"retired provider"):self.audit(rows)
+        self.assertIsNone(self.audit(sample())["cycles"][0]["hubProviderDetached"])  # historical v2 is unmeasured
     def test_exact_boundaries_count_crossing_requests_and_retries(self):
         row=self.audit(sample())["cycles"][0]
         self.assertEqual(row["httpByProfile"][0],dict(profile=A,inFlightAtStart=1,started=3,finished=4,retryStarted=1,inFlightAtEnd=0,startedDuringDrain=0,finishedDuringDrain=0,inFlightAfterDrain=0))
@@ -113,3 +126,17 @@ class Evidence(unittest.TestCase):
         for idx,key,v in ((2,"error","IOException"),(3,"observed",False),(4,"success",True)):
             bad=copy.deepcopy(rows);bad[idx][1][key]=v;write(p,bad)
             with self.assertRaises(InvalidRun):validate_negative(p,A)
+
+    def test_canceled_hub_requires_actual_detach_for_new_runs(self):
+        h=sample()[0][1];h.update(evidenceRevision=3,mode="mock",backend="mock",synthetic=True,rendered=False);p=self.p/"neg3"
+        cleanup=dict(expected="cancel-in-measurement",observed=True,scope="mock-client-hub",borrowedTermination=False)
+        rows=[("header",h),("window",{}),("failure",dict(error="OperationCanceledException",complete=False,worldMayNeedCleanup=True)),
+              ("negative_cleanup",cleanup),("footer",dict(success=False,complete=False,canceled=True))]
+        for value in (None,False,1,True):
+            if value is not None:cleanup["hubProviderDetached"]=value
+            write(p,rows)
+            if value is True:self.assertIs(validate_negative(p,A,require_provider_detach=True)["hubProviderDetached"],True)
+            else:
+                with self.assertRaisesRegex(InvalidRun,"retired provider"):validate_negative(p,A,require_provider_detach=True)
+        h["evidenceRevision"]=2;del cleanup["hubProviderDetached"];write(p,rows)
+        with self.assertRaisesRegex(InvalidRun,"evidence revision"):validate_negative(p,A,require_provider_detach=True)

@@ -159,12 +159,12 @@ def native_window(session,a,live):
             except (OSError,ValueError,TypeError):session.manifest["originalFailureProcessEvidence"]={"accepted":False,"cleanupProven":None}
         raise
     if negative:
-        result=validate_negative(raw,cfg["SourceFingerprint"])
+        result=validate_negative(raw,cfg["SourceFingerprint"],require_provider_detach=True)
         session.manifest["negativeControl"]=result
         return result
     if a.direct_spec:session.manifest["directProcessReceipts"]=direct_receipts(session.private/"native.log",a.cycles,process_inventory(a.direct_spec))
     return session.summarize("native",raw,True,dict(mode=cfg["Mode"],ground=a.ground,sun=a.sun,cycles=a.cycles,
-                          seconds=a.seconds,warmup=a.warmup,rendered=not a.headless,expectPreview=a.preview,width=a.width,height=a.height,backend=cfg["Backend"],evidenceRevision=2,sourceFingerprint=cfg["SourceFingerprint"]))
+                          seconds=a.seconds,warmup=a.warmup,rendered=not a.headless,expectPreview=a.preview,width=a.width,height=a.height,backend=cfg["Backend"],evidenceRevision=3,sourceFingerprint=cfg["SourceFingerprint"]))
 
 
 def headless_window(session,a,live):

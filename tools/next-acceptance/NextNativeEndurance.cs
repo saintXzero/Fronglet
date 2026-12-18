@@ -120,7 +120,7 @@ public partial class FrongletApp
             if(restored.Creatures.Count(f=>!f.IsDead&&f.Species=="ground")!=plan.Ground||restored.Creatures.Count(f=>!f.IsDead&&f.Species=="sun")!=plan.Sun)
                 throw new InvalidDataException("Actual mixed population differs from requested.");
             var fingerprint=SetupFingerprint.Compute(profiles,snapshot.Settings.Minds);
-            Row("header",new{evidenceRevision=2,sourceFingerprint=plan.SourceFingerprint,assemblySha256=NextAssemblyHash(typeof(FrongletApp).Assembly),
+            Row("header",new{evidenceRevision=3,sourceFingerprint=plan.SourceFingerprint,assemblySha256=NextAssemblyHash(typeof(FrongletApp).Assembly),
                 coreAssemblySha256=NextAssemblyHash(typeof(SimulationWorld).Assembly),selectedProfiles=profiles.Select(p=>NextDigest(p.RegistryId)).Order().ToArray(),
                 plan.Mode,backend,directSpecSha256=plan.DirectSpecHash,synthetic=!isLive,rendered=display,plan.Seconds,plan.Warmup,plan.Cycles,plan.Ground,plan.Sun,plan.BackgroundLoad,
                 plan.ExpectPreview,setupFingerprint=fingerprint,inputFingerprint=NextDigest(snapshot),plan.Width,plan.Height,
@@ -197,26 +197,29 @@ public partial class FrongletApp
                 while((_entry!=null||_interfaceBusy)&&wall.Elapsed.TotalSeconds<until)await Frame();
                 if(_entry!=null||_world!=null||_cognition!=null||_worldBackendLock!=null||!_hub.Visible||_interfaceBusy)
                     throw new InvalidOperationException("Ordinary return/cleanup unresolved; do not retry automatically.");
+                bool hubProviderDetached=_provider==null;
+                if(!hubProviderDetached)throw new InvalidOperationException("Hub still holds the retired world's inference provider.");
                 var copy=await Task.Run(()=>_library.Load(worldId));
                 if(copy.World.Time!=beforeClose||!copy.Profiles.SequenceEqual(profiles)||copy.World.RandomState!=known.RandomState||
                     !copy.World.Creatures.Select(f=>f.Id).SequenceEqual(known.Creatures.Select(f=>f.Id)))throw new InvalidDataException("Saved time, actors, RNG or profiles differ after hub return.");
                 activeCopy=null;closeAttempted=false;GD.Print($"FRONGLET_NEXT_CYCLE_END {cycle}");
                 var drained=live?.ReadGameplayAttemptCounters();
                 if(drained!=null&&drained.Any(b=>b.HardFailures!=0||b.Started!=b.Finished))throw new InvalidOperationException("Client reads still outstanding, or hard capacity failure during drain.");
-                Row("retired",new{cycle,requestBoundary=drained==null?null:NextBoundary(drained),worldReturnedToHub=true,schedulerGone=true,clientLockReleased=true,saveReload=true,untrackedServerActivity=(bool?)null});
+                Row("retired",new{cycle,requestBoundary=drained==null?null:NextBoundary(drained),worldReturnedToHub=true,schedulerGone=true,hubProviderDetached,clientLockReleased=true,saveReload=true,untrackedServerActivity=(bool?)null});
             }
             Row("footer",new{success=true,complete=true,plan.Cycles});GD.Print("FRONGLET_NEXT_NATIVE_ENDURANCE_OK");GetTree().Quit();
         }
         catch(Exception ex)
         {
             // Do not print raw profile, speech, model file, or private snapshot fields to the shareable report.
-            Row("failure",new{error=ex.GetType().Name,complete=false,worldMayNeedCleanup=activeCopy.HasValue});GD.PushWarning("Next endurance stopped: "+ex.Message);
+            Row("failure",new{error=ex.GetType().Name,complete=false,worldMayNeedCleanup=activeCopy.HasValue,hubProviderDetached=_world==null&&_entry==null&&_hub.Visible?(bool?)(_provider==null):null});GD.PushWarning("Next endurance stopped: "+ex.Message);
             if(plan.CancelInMeasurement&&ex is OperationCanceledException&&!closeAttempted&&_cognition!=null)
             {
                 closeAttempted=true;ReturnToHub();double deadline=wall.Elapsed.TotalSeconds+120;
                 while((_entry!=null||_interfaceBusy)&&wall.Elapsed.TotalSeconds<deadline)await Frame();
-                bool retired=_entry==null&&_world==null&&_cognition==null&&_worldBackendLock==null&&_hub.Visible&&!_interfaceBusy;
-                Row("negative_cleanup",new{expected="cancel-in-measurement",observed=retired,scope="mock-client-hub",borrowedTermination=false});
+                bool hubProviderDetached=_provider==null;
+                bool retired=hubProviderDetached&&_entry==null&&_world==null&&_cognition==null&&_worldBackendLock==null&&_hub.Visible&&!_interfaceBusy;
+                Row("negative_cleanup",new{expected="cancel-in-measurement",observed=retired,hubProviderDetached,scope="mock-client-hub",borrowedTermination=false});
                 Row("footer",new{success=false,complete=false,canceled=true});GetTree().Quit(retired?3:1);return;
             }
             if(!closeAttempted&&_cognition!=null){try{await _cognition.DisposeAsync();_cognition=null!;}catch{GD.PushWarning("Unresolved scheduler drain; preserving owned lease for review.");}}
