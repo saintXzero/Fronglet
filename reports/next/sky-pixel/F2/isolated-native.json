@@ -1,0 +1,76 @@
+{
+  "source": "13609c1dd027d8bca61bcaf5d89a669ac39723ac",
+  "arms": [
+    {
+      "arm": "cold",
+      "assertions": 13,
+      "display": "X11",
+      "failures": [],
+      "family": "Reed Pixel",
+      "imported_available": false,
+      "loose_source": true
+    },
+    {
+      "arm": "missing",
+      "assertions": 6,
+      "display": "X11",
+      "failures": [],
+      "family": "Open Sans SemiBold",
+      "imported_available": false,
+      "loose_source": false
+    },
+    {
+      "arm": "corrupt",
+      "assertions": 6,
+      "display": "X11",
+      "failures": [],
+      "family": "Open Sans SemiBold",
+      "imported_available": false,
+      "loose_source": true
+    },
+    {
+      "arm": "oversize",
+      "assertions": 6,
+      "display": "X11",
+      "failures": [],
+      "family": "Open Sans SemiBold",
+      "imported_available": false,
+      "loose_source": true
+    },
+    {
+      "arm": "warm",
+      "assertions": 13,
+      "display": "X11",
+      "failures": [],
+      "family": "Reed Pixel",
+      "imported_available": true,
+      "loose_source": true
+    },
+    {
+      "arm": "warm-no-source",
+      "assertions": 13,
+      "display": "X11",
+      "failures": [],
+      "family": "Reed Pixel",
+      "imported_available": true,
+      "loose_source": false
+    }
+  ],
+  "engine": "4.7.2.stable.mono.official.ed1daf0bf",
+  "sdk": "11.0.101",
+  "ttf_sha256": "e4e2c8e8dfb4822f2026996deb9b849c7d00e103330e3c8fbca0aeda26276a55",
+  "theme": {
+    "cold": {
+      "assertions": 44,
+      "failures": [],
+      "renderer": "gl_compatibility",
+      "window": "(1440, 900)"
+    },
+    "warm": {
+      "assertions": 44,
+      "failures": [],
+      "renderer": "gl_compatibility",
+      "window": "(1440, 900)"
+    }
+  }
+}

@@ -1,0 +1,21 @@
+{
+  "application_base": "b1f6d349cae9e1ed88b83504031682c4a5fc0f34",
+  "proving_head": "53915f817ddf15811e9fb778bac902334c6d0e23",
+  "proving_tree": "f64d59736fcb58b88a4e8128b744d61ef859f231",
+  "expected_negative": true,
+  "unmodified_application": true,
+  "probe": {
+    "arm": "cold",
+    "assertions": 12,
+    "display": "headless",
+    "failures": [
+      "Primary face is not the engine fallback",
+      "Native engine resolves Reed family",
+      "Disabled subpixel positioning preserved",
+      "Accented-name fallback preserved"
+    ],
+    "family": "Open Sans SemiBold",
+    "imported_available": false,
+    "loose_source": true
+  }
+}
