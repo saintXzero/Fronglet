@@ -1,0 +1,53 @@
+{
+  "seed": 4317,
+  "candidate": true,
+  "mesh": false,
+  "renderer": "gl_compatibility",
+  "pixels": [
+    1440,
+    900
+  ],
+  "centre": [
+    1290,
+    330
+  ],
+  "realPropCount": 187,
+  "recipes": {
+    "Saltbrush/0": 14,
+    "SilverAlder/3": 10,
+    "RidgeFir/1": 7,
+    "HeathCushion/0": 4,
+    "SilverAlder/0": 8,
+    "SilverAlder/1": 7,
+    "Saltbrush/2": 6,
+    "CrownOak/2": 13,
+    "HeathCushion/1": 5,
+    "RidgeFir/3": 8,
+    "CrownOak/3": 13,
+    "HeathCushion/2": 3,
+    "CrownOak/0": 11,
+    "RidgeFir/0": 8,
+    "RidgeFir/2": 8,
+    "Saltbrush/1": 9,
+    "SpindleFan/2": 5,
+    "HeathCushion/3": 4,
+    "Saltbrush/3": 10,
+    "SpindleFan/1": 9,
+    "SpindleFan/3": 2,
+    "SilverAlder/2": 10,
+    "SpindleFan/0": 7,
+    "CrownOak/1": 6
+  },
+  "checks": [
+    "explicit fixture flag",
+    "real display",
+    "real grove framebuffer",
+    "actual selected renderer",
+    "six families naturally occupied",
+    "real close framebuffer",
+    "rendering never changes gameplay or RNG",
+    "relocation and restore preserve recipe",
+    "real specimen-plate framebuffer"
+  ],
+  "scope": "production PixelWorld scene with a fixed mock world, no provider, actual framebuffer, not hardware performance"
+}
