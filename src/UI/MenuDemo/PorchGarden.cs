@@ -33,7 +33,7 @@ public partial class PorchGarden : Control
         return Task.Run(()=>{try{return VoiceSynth.SynthesizeWord(id,note,soundVersion:version);}finally{Interlocked.Exchange(ref _synthesisActive,0);}});
     }
     private Task<byte[]>? _synthesis;private (int Turn,int Generation,string Version) _requested;
-    private int _turn=-1,_generation;private bool _blocked;
+    private int _turn=-1,_generation;private bool _blocked,_closing,_submittedPcm;
     private float _time,_debt;private string _version="1.0";private float _volume=.85f;private bool _still;
     public void Preferences(bool reduce,float volume,string version)
     {if(_volume!=volume||_version!=version||_still!=reduce){_generation++;CutVoice();}_still=reduce;_volume=Math.Clamp(volume,0,1);_version=version;if(IsNodeReady())Pose(false);}
@@ -70,8 +70,14 @@ public partial class PorchGarden : Control
         _screen.Size=d.Round();_screen.Position=((Size-_screen.Size)*.5f).Round();
     }
     private void CutVoice(){if(_voice!=null&&IsInstanceValid(_voice)){_voice.Stop();_voice.Stream=null;}_stream?.Dispose();_stream=null;}
+    // A normal hub exit may occur between real audio-mixer callbacks. Stop
+    // before SceneTree shutdown, never queue another note while closing, and
+    // let the normal exit drain give the mixer its release callback.
+    internal bool BeginExitSilence(){_closing=true;_generation++;CutVoice();return _submittedPcm;}
+    internal void ResumeAfterExitError()=>_closing=false;
     public override void _Process(double delta)
     {
+        if(_closing)return;
         bool blocked=GetLastExclusiveWindow()!=GetWindow()||!IsVisibleInTree();if(blocked){if(!_blocked){_blocked=true;_generation++;CutVoice();}return;}_blocked=false;
         _time=(_time+Math.Min((float)delta,.15f))%Period;
         if(_synthesis is {IsCompleted:true} job){
@@ -79,7 +85,7 @@ public partial class PorchGarden : Control
             if(job.IsCompletedSuccessfully&&_requested.Turn==_turn&&_requested.Generation==_generation&&_volume>0&&_requested.Version==_version)
             {
                 CutVoice();_stream=new AudioStreamWav{Format=AudioStreamWav.FormatEnum.Format16Bits,MixRate=VoiceSynth.DefaultSampleRate,Stereo=false,Data=job.Result};
-                _voice.Stream=_stream;_voice.VolumeDb=Mathf.LinearToDb(_volume*.28f);_voice.Play();
+                _voice.Stream=_stream;_voice.VolumeDb=Mathf.LinearToDb(_volume*.28f);_submittedPcm=true;_voice.Play();
             }else if(job.IsFaulted)GD.PushWarning("Porch cue unavailable: "+job.Exception!.GetBaseException().Message);
         }
         // Render at at most 12 pose updates per second; a still menu redraws its
@@ -135,6 +141,15 @@ public partial class MenuIsland : Control
 {
     private PorchGarden? _garden;private bool _ready,_reduce;private float _volume;private string _version="1.0";
     public void Preferences(bool reduce,float volume,string version){_reduce=reduce;_volume=volume;_version=version;_garden?.Preferences(reduce,volume,version);}
+    internal async Task DrainForExitAsync()
+    {
+        if(_garden?.BeginExitSilence()!=true)return;
+        // Renderer clocks can be accelerated, but Godot's audio server releases
+        // playback on real mixer blocks. Only a stage that submitted PCM waits.
+        double seconds=Math.Clamp(AudioServer.GetTimeToNextMix()+AudioServer.GetOutputLatency()+.08,.16,.35);
+        await Task.Delay(TimeSpan.FromSeconds(seconds));
+    }
+    internal void ResumeAfterExitError()=>_garden?.ResumeAfterExitError();
     public override void _Ready(){_ready=true;MouseFilter=MouseFilterEnum.Ignore;VisibilityChanged+=Sync;Sync();}
     private void Sync()
     {

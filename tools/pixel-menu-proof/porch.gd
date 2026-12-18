@@ -14,7 +14,9 @@ func check(ok: bool, message: String) -> void:
 		errors.append(message)
 
 func _ready() -> void:
-	call_deferred("probe")
+	if OS.get_cmdline_user_args().has("--porch-exit-active"):
+		call_deferred("probe_active_exit")
+	else: call_deferred("probe")
 
 func capture(label: String) -> void:
 	if evidence.is_empty() or DisplayServer.get_name() == "headless":
@@ -187,3 +189,25 @@ func probe() -> void:
 		OS.delay_msec(7)
 		await get_tree().process_frame
 	get_tree().quit(0 if errors.is_empty() else 1)
+
+# Exercise the PRODUCT Exit button specifically while audio is playing. With
+# --verbose also inspect the engine shutdown diagnostics, which follow this
+# marker. A fixture calling SceneTree.quit() directly bypasses the real gate.
+func probe_active_exit() -> void:
+	if not empty_world_dir(ProjectSettings.globalize_path("user://worlds")):
+		push_error("Fresh fixture required");get_tree().quit(2);return
+	for _i in 220:
+		give_audio_thread_time();await get_tree().process_frame
+		var player:=find_child("PorchMew",true,false) as AudioStreamPlayer
+		if player==null or not player.playing: continue
+		for button in find_children("*","Button",true,false):
+			if button.text!="Exit": continue
+			button.pressed.emit()
+			if player.playing or player.stream!=null:
+				push_error("Product Exit did not stop and detach its live stream");get_tree().quit(1);return
+			print("FRONGLET_PORCH_ACTIVE_EXIT_OK pressed=true stopped=true")
+			var deadline:=Time.get_ticks_msec()+5000
+			while Time.get_ticks_msec()<deadline:
+				give_audio_thread_time();await get_tree().process_frame
+			push_error("Real Exit did not finish");get_tree().quit(1);return
+	push_error("No active menu cue during Exit probe");get_tree().quit(1)

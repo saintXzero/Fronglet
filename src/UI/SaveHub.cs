@@ -64,13 +64,20 @@ public partial class SaveHub : Control
     {
         if(_busy)return;var window=new CreateWorldWindow();AddChild(window);window.Initialize(preset??(_defaults with{Seed=Random.Shared.Next(1,int.MaxValue)}),_profiles,async draft=>{await _create(draft);await RefreshAsync();},_stop,SetupStore,new WorldCreationSetupStore(Path.Combine(_library.RootDirectory,".setups")));GameUi.Popup(window,new(1000,780));
     }
-    public async Task DrainCreationPreviewsAsync(){foreach(var window in GetChildren().OfType<CreateWorldWindow>().ToArray())await window.Preview.StopAndDrainAsync();}
+    public async Task DrainCreationPreviewsAsync()
+    {
+        // This is the existing hub shutdown gate. Retire our local cue before
+        // the application's normal exit destroys the audio mixing server.
+        var porchDrain=_island?.DrainForExitAsync()??Task.CompletedTask;
+        try{foreach(var window in GetChildren().OfType<CreateWorldWindow>().ToArray())await window.Preview.StopAndDrainAsync();}
+        finally{await porchDrain;}
+    }
     private void OpenLibrary()
     {
         if(_busy)return;var window=new SaveBrowserWindow();AddChild(window);window.Initialize(_library,id=>Run(()=>_load(id)),id=>{window.QueueFree();_backups(id);},()=>{window.QueueFree();_importLegacy();},_stop);GameUi.Popup(window,new(920,690));
     }
     private async void Run(Func<Task> action){if(_busy)return;_busy=true;_message.Text="Waking the clearing…";try{await action();}catch(Exception error){_message.Text=error.Message;}finally{_busy=false;}}
-    public void SetMessage(string message)=>_message.Text=message;
+    public void SetMessage(string message){_message.Text=message;_island?.ResumeAfterExitError();}
 }
 
 public partial class SaveBrowserWindow : Window
