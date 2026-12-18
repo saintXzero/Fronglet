@@ -70,17 +70,7 @@ public partial class PixelWorld
     private const int CueSize=10;
     private const string EventsHint="› Events";
     private static float RunWidth(string text)=>GameUi.Font.GetStringSize(text,fontSize:CueSize).X;
-    private static Font? _crispCaptionHint;
-    private static Font CaptionHintFace()
-    {
-        if(_crispCaptionHint!=null)return _crispCaptionHint;
-        var source=GameUi.Font;
-        if(source is not FontFile face||face.Duplicate() is not FontFile copy)return _crispCaptionHint=source;
-        copy.Antialiasing=TextServer.FontAntialiasing.None;
-        copy.SubpixelPositioning=TextServer.SubpixelPositioning.Disabled;
-        return _crispCaptionHint=copy;
-    }
-    private static float HintWidth(string text)=>CaptionHintFace().GetStringSize(text,fontSize:CueSize).X;
+    private const float HintOversampling=4f;
     private (Vector2 Origin,float Scale) CuePixelBasis(CompactCue c)
     {
         var canvas=GetGlobalTransformWithCanvas();
@@ -149,7 +139,7 @@ public partial class PixelWorld
                     c.Entry=e;c.Name=speaker.Name;c.Text=e.Line.Text;c.Translated=TranslationEnabled;c.Newest=newest;
                     c.Count=Math.Min(newest?2:1,e.TextLines.Length);c.More=c.Count<e.TextLines.Length;
                     float bodyMax=CueMax-CueLeft-CueRight-2;
-                    float hintAdvance=c.More?HintWidth(EventsHint):0,hintSlot=c.More?Mathf.Ceil(hintAdvance)+2:0;
+                    float hintAdvance=c.More?RunWidth(EventsHint):0,hintSlot=c.More?Mathf.Ceil(hintAdvance)+2:0;
                     c.By=FitCueText(c.Name,Math.Min(110,bodyMax-(c.More?CueGap+hintSlot:0)),false);
                     float widest=RunWidth(c.By)+(c.More?CueGap+hintSlot:0);
                     c.Preview=new string[c.Count];
@@ -169,7 +159,7 @@ public partial class PixelWorld
                     c.Width=Math.Clamp(Mathf.Ceil(widest)+CueLeft+CueRight+2,40,CueMax);
                     c.Height=15+c.Count*13;
                     if(c.More){
-                        c.HintX=c.Width-CueRight-hintSlot;c.HintLastX=c.HintX+HintWidth(EventsHint[..^1]);c.HintEndX=c.HintX+hintAdvance;
+                        c.HintX=c.Width-CueRight-hintSlot;c.HintLastX=c.HintX+RunWidth(EventsHint[..^1]);c.HintEndX=c.HintX+hintAdvance;
                         c.MarksX=CueLeft+Mathf.Ceil(RunWidth(c.Preview[^1]))+MarkGap;
                     }
                     c.LaidOut=true;
@@ -204,7 +194,7 @@ public partial class PixelWorld
             var conversation=World.ConversationFor(e.Line.SpeakerId);
             DrawRect(new Rect2(3,3,2,c.Height-6),conversation==null?Lit(CaptionAccent,a):Lit(ConversationColor(conversation.Id),a));
             DrawString(GameUi.Font,new(CueLeft,11),c.By,HorizontalAlignment.Left,-1,CueSize,ink);
-            if(c.More)DrawString(CaptionHintFace(),new(c.HintX,11),EventsHint,HorizontalAlignment.Left,-1,CueSize,ink);
+            if(c.More)DrawString(GameUi.Font,new(c.HintX,11),EventsHint,HorizontalAlignment.Left,-1,CueSize,ink,oversampling:HintOversampling);
             for(int j=0;j<c.Count;j++)DrawString(GameUi.Font,new(CueLeft,24+j*13),c.Preview[j],HorizontalAlignment.Left,-1,CueSize,ink);
             if(c.More){
                 var (origin,scale)=CuePixelBasis(c);
