@@ -1,0 +1,27 @@
+{
+  "checks": 15,
+  "method": "gl_compatibility",
+  "render": true,
+  "seed": 4317,
+  "terrainAlgorithm": 3,
+  "triangleCount": 1584,
+  "escaped": 0,
+  "calm": 92,
+  "lake": 67,
+  "wetVertices": 923,
+  "wetBatches": 5,
+  "chunks": 9,
+  "builds": 9,
+  "changedMovingPixels": 50427,
+  "changedReducedPixels": 0,
+  "ablatedPixels": 187580,
+  "shoreShift": 177,
+  "shoreSamples": 278,
+  "dryChanged": 0,
+  "drySamples": 3154,
+  "shaReduced": "26f8dc66f240f2e3a09add6aa2ed704cfb3cb610176a87a4c3c390f967263eec",
+  "focal": {
+    "X": 1193.3119,
+    "Y": 633.9291
+  }
+}

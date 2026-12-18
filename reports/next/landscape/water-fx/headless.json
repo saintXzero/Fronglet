@@ -1,0 +1,27 @@
+{
+  "checks": 10,
+  "method": "gl_compatibility",
+  "render": false,
+  "seed": 4317,
+  "terrainAlgorithm": 3,
+  "triangleCount": 1584,
+  "escaped": 0,
+  "calm": 92,
+  "lake": 67,
+  "wetVertices": 923,
+  "wetBatches": 5,
+  "chunks": 9,
+  "builds": 9,
+  "changedMovingPixels": 0,
+  "changedReducedPixels": 0,
+  "ablatedPixels": 0,
+  "shoreShift": 0,
+  "shoreSamples": 0,
+  "dryChanged": 0,
+  "drySamples": 0,
+  "shaReduced": null,
+  "focal": {
+    "X": 1193.3119,
+    "Y": 633.9291
+  }
+}
