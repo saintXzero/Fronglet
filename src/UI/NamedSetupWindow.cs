@@ -14,7 +14,7 @@ public partial class NamedSetupWindow : Window
     {
         _store=store;_source=source.Validated();_token=token;Title="Fronglet · Model Setups";Theme=GameUi.CreateTheme();Transient=true;Exclusive=true;CloseRequested+=()=>{if(!_busy)QueueFree();};
         var panel=GameUi.Panel(Vector2.Zero,Vector2.Zero,SkyPalette.Sky);AddChild(panel);panel.SetAnchorsAndOffsetsPreset(Control.LayoutPreset.FullRect);
-        var shell=new VBoxContainer();shell.AddThemeConstantOverride("separation",10);panel.AddChild(shell);shell.AddChild(PixelForms.Heading("Model Setups","models"));
+        var shell=new VBoxContainer();shell.AddThemeConstantOverride("separation",10);panel.AddChild(shell);shell.AddChild(PixelForms.Heading("Model Setups","model_setup"));
         var intro=GameUi.Label("Reusable local copies. Saved worlds keep their own profiles and rollback settings. No model loads while editing.",13,GameUi.Muted);intro.AutowrapMode=TextServer.AutowrapMode.WordSmart;shell.AddChild(intro);
         _list=new OptionButton{SizeFlagsHorizontal=Control.SizeFlags.ExpandFill,ClipText=true,FitToLongestItem=false};shell.AddChild(_list);_list.ItemSelected+=index=>Select((int)index);
         var scroll=new ScrollContainer{SizeFlagsVertical=Control.SizeFlags.ExpandFill,FollowFocus=true,HorizontalScrollMode=ScrollContainer.ScrollMode.Disabled};shell.AddChild(scroll);var box=new VBoxContainer{SizeFlagsHorizontal=Control.SizeFlags.ExpandFill};box.AddThemeConstantOverride("separation",8);scroll.AddChild(box);

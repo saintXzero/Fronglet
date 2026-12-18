@@ -17,7 +17,7 @@ public partial class PorchGarden : Control
         new(20.3f,23.5f,0,"One more cup?",0x6109),
         new(24.4f,27.7f,1,"Leave one on the step.",0x36ce)];
     private const float Period=31f;private const int W=360,H=228;
-    private SubViewport _view=null!;private Camera3D _camera=null!;private TextureRect _screen=null!;
+    private SubViewport _view=null!;private Camera3D _camera=null!;private TextureRect _screen=null!;private ShaderMaterial? _aperture;
     private FrongRigBank? _bank;private FrongRigInstance? _ground,_sun;
     private CylinderMesh? _shadowMesh; private StandardMaterial3D? _shadowInk; private MeshInstance3D _gShade=null!,_sShade=null!;
     private ArrayMesh? _stageMesh;private StandardMaterial3D? _stageInk;
@@ -57,7 +57,8 @@ public partial class PorchGarden : Control
         MeshInstance3D Footprint(){var stamp=new MeshInstance3D{Mesh=_shadowMesh,Scale=new(1,1,.65f),CastShadow=GeometryInstance3D.ShadowCastingSetting.Off};stage.AddChild(stamp);return stamp;}
         _gShade=Footprint();_sShade=Footprint();
         _ground.Root.Name="Ground";_sun.Root.Name="Sun";_ground.Root.Scale=_sun.Root.Scale=Vector3.One*5.8f;
-        _screen=new TextureRect{Name="NearestDisplay",Texture=_view.GetTexture(),MouseFilter=MouseFilterEnum.Ignore,ExpandMode=TextureRect.ExpandModeEnum.IgnoreSize,TextureFilter=TextureFilterEnum.Nearest};AddChild(_screen);
+        _screen=new TextureRect{Name="NearestDisplay",Texture=_view.GetTexture(),MouseFilter=MouseFilterEnum.Ignore,ExpandMode=TextureRect.ExpandModeEnum.IgnoreSize,TextureFilter=TextureFilterEnum.Nearest};
+        _aperture=MenuDreamCloud.CreateAperture();_screen.Material=_aperture;AddChild(_screen);
         _tail=new ColorRect{Color=new Color(SkyPalette.Outline),Size=new(8,8),MouseFilter=MouseFilterEnum.Ignore};AddChild(_tail);
         _panel=new PanelContainer{Name="ScriptBubble",MouseFilter=MouseFilterEnum.Ignore};var box=GameUi.Surface(SkyPalette.Paper,7,0,true);box.BorderColor=new Color(SkyPalette.Outline);box.SetBorderWidthAll(3);box.ShadowSize=0;_panel.AddThemeStyleboxOverride("panel",box);AddChild(_panel);
         _line=GameUi.Label("",19,new Color(SkyPalette.Ink));_line.Name="AuthoredLine";_panel.AddChild(_line);
@@ -68,6 +69,7 @@ public partial class PorchGarden : Control
     {
         if(_screen==null)return;float fit=Math.Min(Size.X/W,Size.Y/H);var d=new Vector2(W,H)*fit;
         _screen.Size=d.Round();_screen.Position=((Size-_screen.Size)*.5f).Round();
+        if(_aperture!=null)MenuDreamCloud.FitAperture(_aperture,new(_screen.Position,_screen.Size),Size);
     }
     private void CutVoice(){if(_voice!=null&&IsInstanceValid(_voice)){_voice.Stop();_voice.Stream=null;}_stream?.Dispose();_stream=null;}
     // A normal hub exit may occur between real audio-mixer callbacks. Stop
@@ -131,7 +133,8 @@ public partial class PorchGarden : Control
         // Children have already exited: release immutable shared mesh handles
         // without freeing nodes while their owning viewport is being detached.
         _ground?.ReleaseAfterOwnerExit();_sun?.ReleaseAfterOwnerExit();_bank?.ReleaseAfterOwnerExit();_bank=null;
-        if(_screen!=null)_screen.Texture=null;
+        if(_screen!=null){_screen.Texture=null;_screen.Material=null;}
+        _aperture?.Dispose();_aperture=null;
         _shadowMesh?.Dispose();_shadowInk?.Dispose();
         _stageMesh?.Dispose();_stageInk?.Dispose();_environment?.Dispose();
     }
@@ -150,7 +153,7 @@ public partial class MenuIsland : Control
         await Task.Delay(TimeSpan.FromSeconds(seconds));
     }
     internal void ResumeAfterExitError()=>_garden?.ResumeAfterExitError();
-    public override void _Ready(){_ready=true;MouseFilter=MouseFilterEnum.Ignore;VisibilityChanged+=Sync;Sync();}
+    public override void _Ready(){_ready=true;MouseFilter=MouseFilterEnum.Ignore;AddChild(new MenuDreamCloud());VisibilityChanged+=Sync;Sync();}
     private void Sync()
     {
         if(!_ready||!IsInsideTree())return;

@@ -26,6 +26,12 @@ Worlds live under `%APPDATA%\Godot\app_userdata\Fronglet\worlds\<world-id>\world
 
 Autosave occurs after 60 simulated seconds, or after important gameplay changes with an eight-second coalescing interval. Menus/pause stop simulated time. Save and return / Save and exit explicitly persist current progress. Closing the native window now waits for a checkpoint, and leaves the world open if saving fails.
 
+### Delete or recover a save
+
+Open **Load Save**, then choose **Delete save** on the world you want to remove. The confirmation names the world and defaults to **Cancel**. Confirming moves that world's complete directory, including its previous saves, into `.deleted-worlds` inside the saves folder. Nothing is permanently erased and no disk space is freed.
+
+To restore it, close Fronglet and move the world's 32-character ID folder out of `.deleted-worlds` back into the parent saves folder. Do not merge or overwrite another folder. Relaunch Fronglet and open **Load Save**.
+
 ## Controls
 
 Only Menu remains at the top. Five bottom icons open:

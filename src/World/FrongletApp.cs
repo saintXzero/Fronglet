@@ -89,7 +89,7 @@ public partial class FrongletApp : Node2D
             if(nextEndurance) ConfigureNextEnduranceFixture(args);
             _hd2dPreviewRequested=_hd2dLaunchOptIn=args.Contains("--hd2d-world-preview");bool worldProof=args.Any(a=>a.StartsWith("--hd2d-world-proof=",StringComparison.Ordinal));bool interaction=args.Contains("--interaction-smoke");bool capture=args.Any(a=>a.StartsWith("--capture-"));
             bool backendReview=args.Contains("--backend-review-smoke");
-            bool p6World=args.Contains("--p6-menu-smoke")||args.Contains("--capture-p6")||args.Contains("--graphics-memory-check"),p6Hub=args.Contains("--p6-hub-exit-smoke")||args.Contains("--creation-hub-preview-check")||args.Contains("--creation-live-preview-check")||args.Contains("--creation-close-preview-check")||args.Contains("--pixel-gui-route");
+            bool p6World=args.Contains("--p6-menu-smoke")||args.Contains("--capture-p6")||args.Contains("--graphics-memory-check"),p6Hub=args.Contains("--landscape-ui-proof")||args.Contains("--p6-hub-exit-smoke")||args.Contains("--creation-hub-preview-check")||args.Contains("--creation-live-preview-check")||args.Contains("--creation-close-preview-check")||args.Contains("--pixel-gui-route");
             _smoke=args.Contains("--smoke-test")||args.Contains("--live-smoke");bool bootLive=args.Contains("--boot-live-check")||args.Contains("--boot-recovery-check");bool fixture=nextEndurance||worldProof||_smoke||interaction||capture||args.Contains("--exit-smoke")||bootLive||backendReview||p6World||p6Hub;
             _allowMachineBackendSelection=directSetupUi||!fixture&&!args.Contains("--p4-hub-smoke")&&!args.Contains("--hub-smoke");
             if(args.Contains("--smoke-test")||interaction||capture||args.Contains("--exit-smoke"))_settings=_settings with{Mode="mock",StartWithEgg=false};
@@ -139,6 +139,7 @@ public partial class FrongletApp : Node2D
             if(capture)await CaptureVisualAsync("hub");
             if(args.Contains("--creation-hub-preview-check")||args.Contains("--creation-live-preview-check")||args.Contains("--creation-close-preview-check")){await CheckMainMenuChatPreviewAsync(args.Contains("--creation-live-preview-check"));return;}
             if(args.Contains("--pixel-gui-route")){await RunPixelGuiRouteAsync();return;}
+            if(args.Contains("--landscape-ui-proof")){await RunLandscapeUiProofAsync();return;}
             if(p6Hub){await RunP6HubCheckAsync();return;}
             if(args.Contains("--p4-hub-smoke")){await RunP4HubSmokeAsync();return;}
             if(args.Contains("--hub-smoke")){bool lazy=_world==null&&_entry==null&&!_modelReady&&_hub.Visible;GD.Print("FRONGLET_HUB_"+(lazy?"OK":"FAILED")+" world_loaded=False");GetTree().Quit(lazy?0:1);return;}
@@ -325,7 +326,7 @@ public partial class FrongletApp : Node2D
     }
     private async void ImportLegacy()
     {
-        try{await FromHubAsync(()=>_library.ImportLegacy(ProjectSettings.GlobalizePath("user://saves/world.sqlite"),"Imported clearing",_profiles));}
+        try{await FromHubAsync(()=>_library.ImportLegacy(ProjectSettings.GlobalizePath("user://saves/world.sqlite"),"Imported world",_profiles));}
         catch(Exception error){_hub.SetMessage("Import failed: "+error.Message);}
     }
     private Task ApplyProfilesAsync(ModelProfile[] profiles)=>ApplyProfilesAsync(profiles,null);

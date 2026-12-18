@@ -52,11 +52,22 @@ public static class GameUi
     }
     public static Label Eyebrow(string text)=>Label(text.ToUpperInvariant(),15,Teal);
 
+    private static void AllowTransparentBackground(Window window)
+    {
+        window.TransparentBg=true;
+        window.Transparent=true;
+    }
+
     public static void Popup(Window window,Vector2I preferred)
     {
         window.Borderless=true;
-        // Let the parent canvas show through the skin’s cut corners, not a black viewport clear.
-        window.TransparentBg=true;
+        // A stepped StyleBox has intentional alpha at its corners. Do not clear
+        // the embedded viewport to the project's opaque 3D background behind it.
+        AllowTransparentBackground(window);
+        foreach(var option in window.FindChildren("*","OptionButton",true,false).OfType<OptionButton>())
+            AllowTransparentBackground(option.GetPopup());
+        foreach(var menu in window.FindChildren("*","MenuButton",true,false).OfType<MenuButton>())
+            AllowTransparentBackground(menu.GetPopup());
         // Enter and Esc stay with the native modal, including the owner's busy/drain guard.
         if(!window.HasMeta("pixel_popup_bound")){
             window.SetMeta("pixel_popup_bound",true);

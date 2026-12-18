@@ -43,13 +43,17 @@ public sealed class WorldLibrary
         {
             string id = Path.GetFileName(directory);
             if (!IsId(id)) continue;
-            string path = DatabasePath(id);
-            if (!File.Exists(path)) continue;
-            try { entries.Add(ToEntry(ReadCurrent(id,verifyVisuals:false))); }
-            catch (Exception error) when (error is IOException or InvalidDataException or JsonException or ArgumentException)
+            lock (Gate(id))
             {
-                DateTimeOffset changed = new(File.GetLastWriteTimeUtc(path));
-                entries.Add(new(id, "Unreadable saved world", changed, changed, 0, 0, 0, 0, 0, false, error.Message));
+                string path = DatabasePath(id);
+                if (!File.Exists(path)) continue;
+                try { entries.Add(ToEntry(ReadCurrent(id,verifyVisuals:false))); }
+                catch (Exception error) when (error is IOException or InvalidDataException or JsonException or ArgumentException)
+                {
+                    if (!File.Exists(path)) continue;
+                    DateTimeOffset changed = new(File.GetLastWriteTimeUtc(path));
+                    entries.Add(new(id, "Unreadable saved world", changed, changed, 0, 0, 0, 0, 0, false, error.Message));
+                }
             }
         }
         return entries.OrderByDescending(entry => entry.SavedUtc).ToArray();
@@ -94,6 +98,7 @@ public sealed class WorldLibrary
         if (snapshot.Version != 3) throw new InvalidDataException("Capture or import this world into the current schema before saving it.");
         lock (Gate(id))
         {
+            if (Directory.Exists(DeletedWorldDirectory(id))) throw new IOException("This world was deleted. Restore it before saving again.");
             string path = DatabasePath(id);
             WorldSave? previous = File.Exists(path) ? ReadCurrent(id,verifyVisuals:false) : null;
             var now = DateTimeOffset.UtcNow;
@@ -110,6 +115,45 @@ public sealed class WorldLibrary
             ExportVocabulary(id,saved);
             return ToEntry(saved);
         }
+    }
+
+    public const string DeletedDirectoryName = ".deleted-worlds";
+    private string DeletedWorldDirectory(string id) => Path.Combine(_root, DeletedDirectoryName, id);
+
+    /// <summary>
+    /// Move only an existing managed world and its backups out of the active library.
+    /// No recursive delete, copy, overwrite, cross-volume fallback, or merging.
+    /// Keep a same-root tombstone so a queued save cannot accidentally recreate the world.
+    /// </summary>
+    public void MoveToDeleted(string id)
+    {
+        ValidateId(id);
+        lock (Gate(id))
+        {
+            string source = WorldDirectory(id);
+            string database = DatabasePath(id);
+            RejectLinkedPath(_root);
+            RejectLinkedPath(source);
+            RejectLinkedPath(database);
+            if (!File.Exists(database)) throw new IOException("This saved world no longer exists.");
+            string trash = Path.Combine(_root, DeletedDirectoryName);
+            // Reject a pre-existing link before CreateDirectory, even if dangling.
+            RejectLinkedPath(trash);
+            Directory.CreateDirectory(trash);
+            RejectLinkedPath(trash);
+            Directory.Move(source,DeletedWorldDirectory(id));
+        }
+    }
+
+    private static void RejectLinkedPath(string path)
+    {
+        try
+        {
+            if ((File.GetAttributes(path) & FileAttributes.ReparsePoint) != 0)
+                throw new IOException("Deleting a linked save or using a linked saves folder is not supported.");
+        }
+        catch (FileNotFoundException) { }
+        catch (DirectoryNotFoundException) { }
     }
 
     public IReadOnlyList<WorldBackupEntry> ListBackups(string id)

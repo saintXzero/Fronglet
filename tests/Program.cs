@@ -43,6 +43,8 @@ if(args.Any(a=>a.StartsWith("--soak"))){await EcosystemRun.RunAsync(args.Contain
 
 if(args.Length==1&&args[0]=="--promise-outcome-checks"){PromiseOutcomeChecks.Run((ok,label)=>{if(!ok)throw new Exception("FAIL "+label);Console.WriteLine("PASS "+label);});return;}
 
+if(args.Length==1&&args[0]=="--landscape-ui-core"){int count=0;await LandscapeFinishChecks.RunAsync((ok,label)=>{if(!ok)throw new Exception("FAIL "+label);count++;Console.WriteLine("PASS "+label);});Console.WriteLine("LANDSCAPE UI CORE CHECKS PASSED "+count);return;}
+
 int checks = 0;
 void Check(bool condition, string label) { if (!condition) throw new Exception("FAIL " + label); checks++; Console.WriteLine("PASS " + label); }
 await DialogueEfficiencyChecks.RunAsync(Check);
@@ -257,6 +259,7 @@ await LocalProviderChecks.RunAsync(Check);
 await ModelRuntimeChecks.RunAsync(Check);
 await BackendStabilityChecks.RunAsync(Check);
 SaveLibraryChecks.Run(Check);
+await LandscapeFinishChecks.RunAsync(Check);
 await BenchmarkProtocolChecks.RunAsync(Check);
 Console.WriteLine($"ALL {checks} CORE CHECKS PASSED");
 

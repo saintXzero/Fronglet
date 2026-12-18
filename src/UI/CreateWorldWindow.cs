@@ -19,13 +19,13 @@ public partial class CreateWorldWindow : Window
     {
         _defaults=defaults;_store=worldSetups;Title="New world";Size=new(1000,780);MinSize=new(620,560);Theme=GameUi.CreateTheme();Transient=true;Exclusive=true;CloseRequested+=Close;
         var panel=GameUi.Panel(Vector2.Zero,Vector2.Zero,SkyPalette.Sky);AddChild(panel);panel.SetAnchorsAndOffsetsPreset(Control.LayoutPreset.FullRect);
-        var shell=new VBoxContainer();shell.AddThemeConstantOverride("separation",8);panel.AddChild(shell);shell.AddChild(PixelForms.Heading("New world","world"));
+        var shell=new VBoxContainer();shell.AddThemeConstantOverride("separation",8);panel.AddChild(shell);shell.AddChild(PixelForms.Heading("New world","new_world"));
         Tabs=new TabContainer{SizeFlagsVertical=Control.SizeFlags.ExpandFill};shell.AddChild(Tabs);
-        var world=Page("World");world.AddChild(PixelForms.Section("Clearing"));var modelHost=new Control{Name="Models"};Tabs.AddChild(modelHost);var personality=new Control{Name="Personality"};Tabs.AddChild(personality);
+        var world=Page("World");world.AddChild(PixelForms.Section("World details"));var modelHost=new Control{Name="Models"};Tabs.AddChild(modelHost);var personality=new Control{Name="Personality"};Tabs.AddChild(personality);
         _preview=new ConversationPreviewPanel{Name="Conversation"};Tabs.AddChild(_preview);
         Tabs.TabsVisible=true;Tabs.GetTabBar().FocusMode=Control.FocusModeEnum.All;
         SpinBox Number(string label,int minimum,int maximum,int value){var field=new SpinBox{MinValue=minimum,MaxValue=maximum,Value=value,Step=1,SizeFlagsHorizontal=Control.SizeFlags.ExpandFill};Row(world,label,field);return field;}
-        _name=new LineEdit{Name="WorldName",Text="New clearing",MaxLength=64,ClearButtonEnabled=true};Row(world,"World name",_name);
+        _name=new LineEdit{Name="WorldName",Text="New world",MaxLength=64,ClearButtonEnabled=true};Row(world,"World name",_name);
         var presets=new HBoxContainer();presets.AddThemeConstantOverride("separation",8);world.AddChild(presets);_setups=new OptionButton{SizeFlagsHorizontal=Control.SizeFlags.ExpandFill,FitToLongestItem=false,ClipText=true};presets.AddChild(_setups);
         _saveSetup=GameUi.Button("Save setup",SaveSetup);presets.AddChild(_saveSetup);_loadSetup=GameUi.Button("Load setup",LoadSetup);presets.AddChild(_loadSetup);_saveSetup.Disabled=_store==null;
         world.AddChild(PixelForms.Section("Population & terrain"));_seed=Number("Seed",0,int.MaxValue,defaults.Seed);_cap=Number("Population limit",1,1000,defaults.PopulationCap);

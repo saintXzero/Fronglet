@@ -73,7 +73,13 @@
     "sadness",
     "anger",
     "curiosity",
-    "calm"
+    "calm",
+    "new_world",
+    "benchmark",
+    "model_setup",
+    "preset_meadow",
+    "preset_woodland",
+    "preset_island"
   ],
   "publicAliases": {
     "buildings": "house",
@@ -212,12 +218,12 @@
       "source": "src/UI/SaveHub.cs",
       "route": "Nav(caption, icon, callback) \u2192 MenuNavButton.IconKind",
       "keys": [
+        "benchmark",
         "continue",
         "exit",
-        "lab",
         "load",
-        "models",
-        "new",
+        "model_setup",
+        "new_world",
         "settings"
       ]
     },
@@ -264,14 +270,14 @@
       "source": "src/UI/CapacityLabWindow.cs",
       "route": "PixelForms.Heading(title, icon) \u2192 TextureRect.Texture",
       "keys": [
-        "lab"
+        "benchmark"
       ]
     },
     {
       "source": "src/UI/CreateWorldWindow.cs",
       "route": "PixelForms.Heading(title, icon) \u2192 TextureRect.Texture",
       "keys": [
-        "world"
+        "new_world"
       ]
     },
     {
@@ -289,6 +295,15 @@
       ]
     },
     {
+      "source": "src/UI/MenuArtwork.cs",
+      "route": "literal Get/Ui call",
+      "keys": [
+        "preset_island",
+        "preset_meadow",
+        "preset_woodland"
+      ]
+    },
+    {
       "source": "src/UI/ModelSettingsWindow.cs",
       "route": "PixelForms.Heading(title, icon) \u2192 TextureRect.Texture",
       "keys": [
@@ -299,7 +314,7 @@
       "source": "src/UI/NamedSetupWindow.cs",
       "route": "PixelForms.Heading(title, icon) \u2192 TextureRect.Texture",
       "keys": [
-        "models"
+        "model_setup"
       ]
     },
     {

@@ -9,39 +9,12 @@ public partial class MenuBackdrop : Control
     public override void _Ready(){MouseFilter=MouseFilterEnum.Ignore;SetAnchorsAndOffsetsPreset(LayoutPreset.FullRect);}
     private static Color C(string value)=>new(value);
 
-    private void Cloud(int x,int y,int u,int length)
-    {
-        var top=C("#ECF8FE");var shade=C("#C6E9FB");
-        DrawRect(new(x+3*u,y+2*u,length*u,3*u),top);
-        DrawRect(new(x+7*u,y,u*6,u*4),top);
-        DrawRect(new(x+13*u,y+u,u*5,u*4),top);
-        DrawRect(new(x,y+5*u,(length+6)*u,u*2),top);
-        DrawRect(new(x+3*u,y+7*u,length*u,u),shade);
-    }
     public override void _Draw()
     {
         var ink=C(SkyPalette.Ink);var edge=C(SkyPalette.Outline);var secondary=C(SkyPalette.Secondary);
         DrawRect(new(Vector2.Zero,Size),C(SkyPalette.Sky));
         // A two-pixel stitch stops before the title, like a page in the field journal.
         DrawRect(new(42,172,332,3),C("#81B4D3"));DrawRect(new(42,172,46,3),edge);
-        // Keep the accepted camera, native actors and screen bounds. Only the static plane behind them changes.
-        DrawRect(new(401,23,991,586),C("#ACDFFA"));
-        Cloud(490,88,3,14);Cloud(1226,71,3,20);Cloud(1002,84,2,15);
-        // Separate distant land/water by value. Flats, not gradients: every seam is a real pixel edge.
-        for(int bank=0;bank<2;bank++){
-            var pts=new System.Collections.Generic.List<Vector2>();
-            for(int x=409;x<1384;x+=12){float t=(x-409)/975f;
-                float y=207+bank*38+6*Mathf.Round(Mathf.Sin(t*10+bank*1.6f)*2+Mathf.Sin(t*21)*1.3f);
-                pts.Add(new(x,y));pts.Add(new(Math.Min(x+12,1384),y));}
-            pts.Add(new(1384,291));pts.Add(new(409,291));
-            DrawColoredPolygon(pts.ToArray(),C(bank==0?"#9DCDE1":"#8BBCCF"));
-        }
-        DrawRect(new(409,282,975,3),C("#D4EDFA"));
-        DrawRect(new(409,285,975,309),C("#92CEEB"));
-        DrawRect(new(414,594,965,7),C("#92CEEB"));
-        var rand=new Random(774);
-        for(int i=0;i<48;i++){int x=rand.Next(418,1331),y=rand.Next(292,590);
-            DrawRect(new(x,y,rand.Next(3,13)*3,3),C(i%4==0?"#C9EDFA":"#A8DDF3"));}
         DrawRect(new(42,852,1348,3),C("#81B4D3"));DrawRect(new(42,852,58,3),edge);
         DrawString(GameUi.Font,new(43,881),"FRONGLET - LANDSCAPE UPDATE",HorizontalAlignment.Left,-1,15,secondary);
         DrawString(GameUi.Font,new(1230,881),"v"+ProjectSettings.GetSetting("application/config/version","0.01").AsString(),HorizontalAlignment.Right,159,17,ink);
@@ -102,18 +75,8 @@ public partial class WorldPresetButton : Button
     public override void _Draw()
     {
         base._Draw();Color ink=new(SkyPalette.Ink);
-        var o=new Vector2(Mathf.Round((Size.X-64)/2),13);
-        void Stamp(int x,int y,int w,int h,string tint)=>DrawRect(new(o+new Vector2(2*x,2*y),new Vector2(2*w,2*h)),new Color(tint));
-        void Pine(int x,int y){Stamp(x+3,y+11,3,7,"#725d40");Stamp(x+2,y,4,4,"#9fbd70");Stamp(x,y+3,8,6,"#85a65e");Stamp(x-2,y+7,12,5,"#5d894f");Stamp(x-1,y+10,9,3,"#628a50");Stamp(x+1,y+6,3,2,"#a4bf6c");}
-        if(Kind=="small"){
-            Stamp(3,19,25,4,"#608e8a");Stamp(0,17,30,4,"#89b9a2");Stamp(5,15,20,5,"#ad8256");Stamp(7,12,16,6,"#9eb660");Stamp(3,15,23,2,"#a7c373");
-            Stamp(11,10,9,4,"#5c8956");Stamp(14,7,5,5,"#85a95d");Stamp(16,6,2,2,"#b8c76f");Stamp(5,23,7,1,"#b8d2b2");Stamp(22,21,6,1,"#b8d2b2");
-        }else if(Kind=="woodland"){
-            Stamp(2,20,29,3,"#547446");Pine(3,6);Pine(19,5);Pine(11,0);
-        }else{
-            Stamp(2,21,27,3,"#8d9f51");Stamp(5,19,19,3,"#88a655");
-            foreach(var q in new[]{(5,12),(15,6),(23,11)}){int x=q.Item1,y=q.Item2;Stamp(x+1,y+2,1,18-y,"#607947");Stamp(x-1,y+6,3,2,"#80a04e");Stamp(x,y+1,4,2,"#A75A35");Stamp(x+1,y,2,4,"#9A5937");Stamp(x+1,y+1,2,2,"#F5C776");}
-        }
+        var icon=Kind switch{"woodland"=>GameIcons.Ui("preset_woodland"),"small"=>GameIcons.Ui("preset_island"),_=>GameIcons.Ui("preset_meadow")};
+        DrawTextureRect(icon,new(new Vector2(Mathf.Round((Size.X-64)/2),10),new Vector2(64,64)),false);
         DrawString(GameUi.Font,new(0,Size.Y-17),Caption,HorizontalAlignment.Center,Size.X,18,ink);
     }
 }
