@@ -11,6 +11,8 @@
 
 **Core verification.** App and tests built with zero warnings/errors. The focused run passed 44 checks, including old JSON defaults, adult-start/wrong/held-host suppression, total and Ground caps, four blocked neighbor tiles, retained host possessions/needs, no granted relationship, repeated clicks, repeatable identity, and invalid-receipt rejection.
 
+**Broader regression.** All **1,114** C# core checks passed. The broad native `--interaction-smoke` (without the focused selector) stopped at the earlier sprite-facing assertion `visual facing waits for displacement` on both the unmodified base and this lane, at 1440×900. It therefore supplies no whole-game green verdict; the focused native egg route above passed on both sizes.
+
 **Replay on an isolated test profile** (Godot .NET 4.7.2 + .NET SDK 11.0.101, platform's SQLite loader):
 ```sh
 dotnet build Fronglet.csproj
