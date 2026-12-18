@@ -23,6 +23,7 @@ internal sealed class Hd2dWorldTerrain : IDisposable
     private bool requestedEnhanced,builtEnhanced,nextCover,builtNext,reducedMotion;
     private Hd2dWorldGroundCover? cover;
     private LandscapeWaterSurface? beach;
+    internal LandscapeWaterSurface? ProofWater=>beach;
     internal GroundCoverReceipt GroundCoverStats=>cover?.Stats??default;
     internal void ConfigureGroundCover(bool enabled,bool reduced){nextCover=enabled;reducedMotion=reduced;}
     private bool RichSurface=>requestedEnhanced||nextCover;

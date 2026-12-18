@@ -39,7 +39,7 @@ internal sealed class LandscapeWaterSurface : IDisposable
         // Missing shore in the 60-unit disk while actually on an interior wet
         // vertex means this is open water, not that every small stream has fetch.
         float depth=Math.Clamp(-s.SignedDistance,0,60);
-        float exposure=s.HasShore?Unit(32,85,s.Fetch):(depth>59?1:0);
+        float exposure=s.HasShore?Unit(68,115,s.Fetch):(depth>59?1:0);
         return new(depth,exposure);
     }
     internal static double Phase(double seconds,bool reduced)=>
@@ -138,6 +138,7 @@ public partial class PixelWorld
 public partial class PlotGround
 {
     private LandscapeWaterSurface? _beach;
+    internal LandscapeWaterSurface? ProofWater=>_beach;
     private Node2D? _wetIsland;
     // In the default camera this node sits at the *floor's* Z and after its
     // own cached terrain children; it can never paint over an actor or a HUD.
