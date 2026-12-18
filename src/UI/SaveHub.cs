@@ -30,16 +30,16 @@ public partial class SaveHub : Control
         VisibilityChanged+=()=>{if(IsVisibleInTree())(_continue.Disabled?first:_continue).CallDeferred(Control.MethodName.GrabFocus);};
         Nav("Load Save","load",OpenLibrary);var models=Nav("Model Setups","models",()=>OpenModels?.Invoke());models.TooltipText="Reusable named model setups; saved worlds keep their own assignments.";Nav("Capacity lab","lab",()=>OpenCapacityLab?.Invoke());
         var settings=Nav("Settings","settings",()=>OpenSettings?.Invoke());settings.TooltipText="Gameplay, graphics, audio, models and accessibility defaults.";Nav("Exit","exit",()=>ExitRequested?.Invoke());
-        _message=GameUi.Label("",12,GameUi.Muted);_message.AutowrapMode=TextServer.AutowrapMode.WordSmart;_message.CustomMinimumSize=new(300,63);nav.AddChild(_message);
+        _message=GameUi.Label("",17,GameUi.Muted);_message.AutowrapMode=TextServer.AutowrapMode.WordSmart;_message.CustomMinimumSize=new(300,63);nav.AddChild(_message);
         var presets=GameUi.Panel(new(410,633),new(462,204),"#173d31f5");AddChild(presets);var presetBox=new VBoxContainer();presetBox.AddThemeConstantOverride("separation",10);presets.AddChild(presetBox);
-        presetBox.AddChild(GameUi.Label("World Presets",20,GameUi.Gold));var choices=new HBoxContainer();choices.AddThemeConstantOverride("separation",9);presetBox.AddChild(choices);
+        presetBox.AddChild(GameUi.Label("World Presets",22,GameUi.Gold));var choices=new HBoxContainer();choices.AddThemeConstantOverride("separation",9);presetBox.AddChild(choices);
         foreach(var preset in new[]{("Meadow","meadow",4317,3,3),("Woodland","woodland",9401,3,3),("Tiny island","small",77,2,2)})
         {
             var selected=preset;var button=new WorldPresetButton{Caption=preset.Item1,Kind=preset.Item2,SizeFlagsHorizontal=SizeFlags.ExpandFill};button.TooltipText=$"Seed {preset.Item3} · {preset.Item4} × {preset.Item5} chunks. Customize before starting.";
             button.Pressed+=()=>OpenNew(_defaults with{Seed=selected.Item3,InitialChunkColumns=selected.Item4,InitialChunkRows=selected.Item5,StartWithEgg=true});choices.AddChild(button);
         }
         var recent=GameUi.Panel(new(892,633),new(498,204),"#173d31f5");AddChild(recent);var recentBox=new VBoxContainer();recentBox.AddThemeConstantOverride("separation",8);recent.AddChild(recentBox);
-        var heading=new HBoxContainer();recentBox.AddChild(heading);var title=GameUi.Label("Recent Saves",20,GameUi.Gold);title.SizeFlagsHorizontal=SizeFlags.ExpandFill;heading.AddChild(title);var all=GameUi.Button("See all →",OpenLibrary);all.AddThemeFontSizeOverride("font_size",12);heading.AddChild(all);
+        var heading=new HBoxContainer();recentBox.AddChild(heading);var title=GameUi.Label("Recent Saves",22,GameUi.Gold);title.SizeFlagsHorizontal=SizeFlags.ExpandFill;heading.AddChild(title);var all=GameUi.Button("See all →",OpenLibrary);all.AddThemeFontSizeOverride("font_size",17);heading.AddChild(all);
         _saves=new VBoxContainer();_saves.AddThemeConstantOverride("separation",5);recentBox.AddChild(_saves);
     }
     public async Task RefreshAsync()
@@ -51,11 +51,11 @@ public partial class SaveHub : Control
             _latest=entries.FirstOrDefault(e=>e.IsValid)?.Id;_continue.Disabled=_latest==null;_continue.TooltipText=_latest==null?"Begin or import a world first.":"Return to your most recently saved world.";
             foreach(var entry in entries.Take(3))
             {
-                var button=GameUi.Button(entry.Name,()=>Run(()=>_load(entry.Id)));button.Alignment=HorizontalAlignment.Left;button.FocusMode=FocusModeEnum.All;button.ClipText=true;button.CustomMinimumSize=new(0,38);button.Disabled=!entry.IsValid;button.TooltipText=$"{entry.Name}\nDay {1+(int)(entry.SimulationTime/entry.DayLengthSeconds+1.0/3)} · {entry.LivingFrongs} living Frongs\n{entry.SavedUtc.ToLocalTime():g}";button.AddThemeFontSizeOverride("font_size",14);
+                var button=GameUi.Button(entry.Name,()=>Run(()=>_load(entry.Id)));button.Alignment=HorizontalAlignment.Left;button.FocusMode=FocusModeEnum.All;button.ClipText=true;button.CustomMinimumSize=new(0,38);button.Disabled=!entry.IsValid;button.TooltipText=$"{entry.Name}\nDay {1+(int)(entry.SimulationTime/entry.DayLengthSeconds+1.0/3)} · {entry.LivingFrongs} living Frongs\n{entry.SavedUtc.ToLocalTime():g}";button.AddThemeFontSizeOverride("font_size",17);
                 foreach(string state in new[]{"normal","hover","pressed"}){var box=GameUi.Box(state=="hover"?"#3e6048":"#244936",7);box.ContentMarginLeft=40;box.ContentMarginRight=121;button.AddThemeStyleboxOverride(state,box);}
-                var glyph=new SaveMarker{Seed=entry.Seed,Position=new(9,8),Size=new(24,21),MouseFilter=MouseFilterEnum.Ignore};button.AddChild(glyph);var date=GameUi.Label(entry.SavedUtc.ToLocalTime().ToString("dd MMM  HH:mm"),11,GameUi.Muted);date.MouseFilter=MouseFilterEnum.Ignore;button.AddChild(date);button.Resized+=()=>date.Position=new(button.Size.X-111,11);_saves.AddChild(button);
+                var glyph=new SaveMarker{Seed=entry.Seed,Position=new(9,8),Size=new(24,21),MouseFilter=MouseFilterEnum.Ignore};button.AddChild(glyph);var date=GameUi.Label(entry.SavedUtc.ToLocalTime().ToString("dd MMM  HH:mm"),15,GameUi.Muted);date.MouseFilter=MouseFilterEnum.Ignore;button.AddChild(date);button.Resized+=()=>date.Position=new(button.Size.X-111,9);_saves.AddChild(button);
             }
-            if(entries.Count==0){var empty=GameUi.Label("No worlds yet.\nBegin with one small egg.",14,GameUi.Muted);empty.CustomMinimumSize=new(0,90);_saves.AddChild(empty);}
+            if(entries.Count==0){var empty=GameUi.Label("No worlds yet.\nBegin with one small egg.",17,GameUi.Muted);empty.CustomMinimumSize=new(0,90);_saves.AddChild(empty);}
             _message.Text=_latest==null?"Your first clearing is waiting.":"Your worlds rest until you return.";
         }
         catch(Exception error){if(!_stop.IsCancellationRequested)_message.Text="Could not read saves: "+error.Message;}

@@ -26,7 +26,7 @@ public partial class MenuBackdrop : Control
         foreach(var p in new[]{new Vector2(466,93),new(1216,117),new(1060,85),new(524,159)}){DrawRect(new(p,new(39,3)),C("#85a18a"));DrawRect(new(p+new Vector2(18,-3),new(34,3)),C("#85a18a"));}
         // Framed title plate and quiet page folio.
         DrawRect(new(42,172,332,2),C("#668269"));DrawRect(new(40,850,1350,2),C("#486657"));
-        DrawString(GameUi.Font,new(1230,877),"v"+ProjectSettings.GetSetting("application/config/version","0.01").AsString(),HorizontalAlignment.Right,159,15,GameUi.Muted);
+        DrawString(GameUi.Font,new(1230,877),"v"+ProjectSettings.GetSetting("application/config/version","0.01").AsString(),HorizontalAlignment.Right,159,17,GameUi.Muted);
     }
 }
 
@@ -73,7 +73,7 @@ public partial class WorldPresetButton : Button
             Stamp(2,21,27,3,"#8d9f51");Stamp(5,19,19,3,"#88a655");
             foreach(var q in new[]{(5,12),(15,6),(23,11)}){int x=q.Item1,y=q.Item2;Stamp(x+1,y+2,1,18-y,"#607947");Stamp(x-1,y+6,3,2,"#80a04e");Stamp(x,y+1,4,2,"#f2e6b9");Stamp(x+1,y,2,4,"#f4df9b");Stamp(x+1,y+1,2,2,"#c27e4b");}
         }
-        DrawString(GameUi.Font,new(0,Size.Y-17),Caption,HorizontalAlignment.Center,Size.X,15,ink);
+        DrawString(GameUi.Font,new(0,Size.Y-17),Caption,HorizontalAlignment.Center,Size.X,17,ink);
     }
 }
 public partial class SaveMarker : Control
