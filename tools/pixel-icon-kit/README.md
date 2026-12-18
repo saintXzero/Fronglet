@@ -6,9 +6,16 @@ All art is original and editable under `assets/gui/icons`. Generating and inspec
 python -B tools/pixel-icon-kit/bake.py --check
 python -B tools/pixel-icon-kit/inventory.py
 python -B -m unittest discover -s tests/next/pixel-icons -v
+python -B -m unittest discover -s tests/next/pixel-icon-portability -v
 ```
 
 `inventory.py --write` refreshes the source-backed usage map after a reviewed caller change. It lists dynamic call expressions separately. Missing literal/known producer keys fail; this scanner is not a full C# data-flow analyzer.
+
+## What the bake check verifies
+
+`--check` is read-only. It derives dimensions and RGBA from the editable masks, and compares every channel (even RGB underneath alpha 0), not PNG file bytes. A different valid compressor, level, PNG row filter (0–4), or split into consecutive IDAT chunks is fine. The generated C# export still must match **byte for byte**, including line endings. There is no list of blessed atlas hashes: when intentionally revising art, regenerate once without `--check`, inspect the art diff, then run all checks.
+
+The verifier is deliberately for our bare 8-bit, non-interlaced RGBA atlas, **not** a general-purpose PNG importer. It accepts a dimension-matched IHDR, one or more consecutive IDAT chunks and a final empty IEND, with valid CRCs and exactly one complete zlib stream. Color/profile metadata is not emitted or accepted. File input is limited to expected scanline bytes + 64 KiB; the expected scanline buffer is at most 4 MiB; at most 512 chunks are examined. Inflated bytes are limited by trusted mask dimensions, not the file header. See the [PNG scanline filters](https://www.w3.org/TR/png-3/#9Filters) and [Python incremental decompression](https://docs.python.org/3/library/zlib.html#zlib.Decompress.decompress). No Pillow dependency for the bake or portability suite.
 
 For runtime validation use the repository's Godot .NET **4.7.2**, .NET **11** and a disposable copy. The production project excludes C# files under tools. The fixture target adds its own script only for the test build. Example for PowerShell, with the correct Godot executable already in `$G`:
 

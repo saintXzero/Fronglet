@@ -35,7 +35,7 @@ def png(data,width,height):
     def chunk(t,x):return struct.pack('>I',len(x))+t+x+struct.pack('>I',zlib.crc32(t+x)&0xffffffff)
     filtered=b''.join(b'\0'+data[y*width*4:(y+1)*width*4] for y in range(height))
     return b'\x89PNG\r\n\x1a\n'+chunk(b'IHDR',struct.pack('>2I5B',width,height,8,6,0,0,0))+chunk(b'IDAT',zlib.compress(filtered,9))+chunk(b'IEND',b'')
-def generate():
+def _editable_art():
     palette,tiles=read_masks(); aliases=read_aliases(tiles)
     columns=8; rows=(len(tiles)+columns-1)//columns; w=columns*CELL; h=rows*CELL; rgba=bytearray(w*h*4)
     for i,rr in enumerate(tiles.values()):
@@ -71,12 +71,135 @@ internal static class FieldNoteGlyphs
 {coded};
 }}
 '''
-    return {ART/'FieldNoteGlyphs.cs':code.encode(),ART/'field-notes-atlas.png':png(rgba,w,h)},rgba
+    return code.encode(), rgba, w, h
+
+
+def generate():
+    """Preserve the exporter API for callers that want actual new artifacts."""
+    code, rgba, w, h = _editable_art()
+    return {ART/'FieldNoteGlyphs.cs': code, ART/'field-notes-atlas.png': png(rgba,w,h)}, rgba
+
+
+PNG_SIGNATURE = b'\x89PNG\r\n\x1a\n'
+MAX_FILTERED_BYTES = 4 * 1024 * 1024  # independent of dimensions declared by the file
+ENCODED_SLACK = 64 * 1024             # allows stored (uncompressed) DEFLATE plus framing
+MAX_CHUNKS = 512
+
+
+def _paeth(left, above, upper_left):
+    p = left + above - upper_left
+    a, b, c = abs(p-left), abs(p-above), abs(p-upper_left)
+    return left if a <= b and a <= c else (above if b <= c else upper_left)
+
+
+def _check_scanlines(raw, rgba, w, h):
+    # Filter type belongs to the encoding, not the artwork. Re-filter trusted RGBA
+    # bytes with the input row's predictor: for fixed preceding pixels the transform
+    # is reversible modulo 256, so equality proves exact *decoded* RGBA equality.
+    stride = 4*w
+    for y in range(h):
+        k, row = y*(stride+1), y*stride
+        f = raw[k]
+        if f == 0:
+            matches = raw[k+1:k+1+stride] == rgba[row:row+stride]
+        elif f <= 4:
+            matches = True
+            for x in range(stride):
+                i = row+x
+                left = rgba[i-4] if x >= 4 else 0
+                above = rgba[i-stride] if y else 0
+                if f == 1: predictor = left
+                elif f == 2: predictor = above
+                elif f == 3: predictor = (left+above)//2
+                else: predictor = _paeth(left, above, rgba[i-stride-4] if y and x >= 4 else 0)
+                if ((rgba[i]-predictor) & 255) != raw[k+1+x]:
+                    matches = False
+                    break
+        else:
+            raise ValueError(f'unknown scanline filter on row {y}')
+        if not matches:
+            raise ValueError(f'RGBA pixel drift on row {y}')
+
+
+def _check_atlas(path, rgba, w, h):
+    # This is intentionally a verifier for the project's own bare non-interlaced
+    # RGBA8 artifact, not an image importer. Nothing here runs in the game.
+    size = (4*w+1)*h
+    if not (w > 0 and h > 0 and size <= MAX_FILTERED_BYTES and len(rgba) == 4*w*h):
+        raise ValueError('unsupported editable atlas size')
+    encoded_limit = size + ENCODED_SLACK
+    with path.open('rb') as f:
+        data = f.read(encoded_limit+1)
+    if len(data) > encoded_limit:
+        raise ValueError('PNG exceeds encoded size limit')
+    if not data.startswith(PNG_SIGNATURE):
+        raise ValueError('missing PNG signature')
+
+    header = struct.pack('>2I5B', w, h, 8, 6, 0, 0, 0)
+    pos = len(PNG_SIGNATURE)
+    compressed = bytearray()
+    for chunk_index in range(MAX_CHUNKS):
+        if len(data)-pos < 12:
+            raise ValueError('truncated PNG or missing IEND')
+        length, kind = struct.unpack_from('>I4s', data, pos)
+        if length > len(data)-pos-12:
+            raise ValueError('truncated PNG chunk')
+        payload = memoryview(data)[pos+8:pos+8+length]
+        crc, = struct.unpack_from('>I', data, pos+8+length)
+        if zlib.crc32(payload, zlib.crc32(kind)) != crc:
+            raise ValueError('PNG chunk CRC mismatch')
+        pos += 12+length
+        if chunk_index == 0:
+            if kind != b'IHDR' or payload != header:
+                raise ValueError('wrong PNG header: expected matching dimensions and RGBA8')
+        elif kind == b'IDAT':
+            compressed.extend(payload)
+        elif kind == b'IEND':
+            if not compressed or length or pos != len(data):
+                raise ValueError('invalid PNG end or trailing bytes')
+            break
+        else:
+            raise ValueError('unexpected chunk in generated atlas')
+    else:
+        raise ValueError('too many PNG chunks')
+
+    inflater = zlib.decompressobj()
+    try:
+        # Never call unbounded flush(). One spare byte distinguishes exact output
+        # from excess. A successful stream must consume its checksum and all IDAT.
+        raw = inflater.decompress(compressed, size+1)
+    except zlib.error as exc:
+        raise ValueError('invalid IDAT stream') from exc
+    if len(raw) != size or not inflater.eof or inflater.unconsumed_tail or inflater.unused_data:
+        raise ValueError('wrong IDAT size, truncated stream, or trailing stream data')
+    _check_scanlines(raw, rgba, w, h)
+
+
+def check():
+    """Check both artifacts without re-encoding, rewriting or importing an image."""
+    code, rgba, w, h = _editable_art()
+    path = ART/'FieldNoteGlyphs.cs'
+    with path.open('rb') as f:
+        if f.read(len(code)+1) != code:
+            raise ValueError(f'{path.name}: managed source differs byte-for-byte')
+    path = ART/'field-notes-atlas.png'
+    try:
+        _check_atlas(path, rgba, w, h)
+    except ValueError as exc:
+        raise ValueError(f'{path.name}: {exc}') from exc
+    return rgba
+
+
 if __name__=='__main__':
-    check=argparse.ArgumentParser(description=__doc__);check.add_argument('--check',action='store_true');args=check.parse_args()
-    outputs,rgba=generate()
-    for path,b in outputs.items():
-        if args.check:
-            if not path.exists() or path.read_bytes()!=b:raise SystemExit(f'STALE: {path.name}')
-        else:path.write_bytes(b)
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument('--check', action='store_true')
+    if parser.parse_args().check:
+        try:
+            rgba = check()
+        except (ValueError, OSError) as exc:
+            raise SystemExit(f'STALE: {exc}') from None
+    else:
+        outputs, rgba = generate()
+        for path, content in outputs.items():
+            path.write_bytes(content)
     print(f'PIXEL_ICON_BAKE_OK atlas-rgba-sha256={hashlib.sha256(rgba).hexdigest()}')

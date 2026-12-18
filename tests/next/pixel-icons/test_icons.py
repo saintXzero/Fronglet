@@ -1,13 +1,13 @@
 """Pure data checks. Run: python -m unittest discover -s tests/next/pixel-icons -v"""
-import hashlib,sys,unittest
+import sys,unittest
 from pathlib import Path
 root=Path(__file__).resolve().parents[3];sys.path.insert(0,str(root/'tools/pixel-icon-kit'))
-from bake import generate, read_masks, read_aliases
+from bake import check, read_masks, read_aliases
 from inventory import build
 class IconData(unittest.TestCase):
     def setUp(self):self.palette,self.tiles=read_masks()
     def test_art_identity_and_bakes(self):
-        for path,expected in generate()[0].items():self.assertEqual(path.read_bytes(),expected,path.name)
+        check()  # exact generated managed source and decoded RGBA, not compressor bytes
     def test_all_item_and_building_ids(self):
         d=build()
         self.assertEqual(len(next(g['keys'] for g in d['routes'] if 'ItemCatalog.Kinds' in g['route'])),13)
