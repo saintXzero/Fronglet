@@ -136,7 +136,8 @@ public sealed partial class SimulationWorld
     private readonly DeterministicRandom _random;
     public ulong RandomState => _random.State;
     internal void RestoreRandom(ulong state) => _random.State = state;
-    public SimulationWorld(WorldSettings settings, int terrainVersion=2)
+    public SimulationWorld(WorldSettings settings):this(settings,2){}
+    public SimulationWorld(WorldSettings settings, int terrainVersion)
     {
         settings.Validate(); Settings = settings; _random = new DeterministicRandom(unchecked((uint)settings.Seed) + 1UL);
         Terrain=new(settings.Seed){AlgorithmVersion=terrainVersion};
@@ -150,7 +151,10 @@ public sealed partial class SimulationWorld
             Vector2 spawn = FindLand(new(760 + i % 8 * 30, 490 + i / 8 * 26));
             Creatures.Add(new Frong(Guid.NewGuid(), i == 0 ? "Bii-kru-pi" : i == 1 ? "Wop-tik" : $"Mrr-{i + 1}-bii", species, spawn));
         }
-        PlaceFood(new Vector2(370, 320)); PlaceFood(new Vector2(580, 440)); PlaceFood(new Vector2(780, 350));
+        // Keep each in-footprint starter food on land if the new shoreline passes through its old anchor.
+        // Old terrain versions keep their exact previous placement behavior.
+        void StartFood(Vector2 p)=>PlaceFood(terrainVersion==PlotTerrain.NaturalWaterVersion && Terrain.Plots.Contains(PlotTerrain.At(p)) ? FindLand(p) : p);
+        StartFood(new(370,320)); StartFood(new(580,440)); StartFood(new(780,350));
         PlaceFood(FindLand(new(730,530)),"berries"); PlaceFood(FindLand(new(850,460)),"mushroom"); GenerateProps();InitializeEconomy(applyStartingNeeds:true);InitializeLifecycle();
     }
     public bool CanWalk(Vector2 p) => Terrain.CanWalk(p);

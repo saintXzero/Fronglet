@@ -55,7 +55,9 @@ public sealed class WorldLibrary
         return entries.OrderByDescending(entry => entry.SavedUtc).ToArray();
     }
 
-    public WorldSession Create(string name, WorldSettings settings, ModelProfile[] profiles, int terrainVersion=2)
+    public WorldSession Create(string name, WorldSettings settings, ModelProfile[] profiles)=>Create(name,settings,profiles,2);
+
+    public WorldSession Create(string name, WorldSettings settings, ModelProfile[] profiles, int terrainVersion)
     {
         name = ValidateName(name);
         var normalized = NormalizeProfiles(profiles);
