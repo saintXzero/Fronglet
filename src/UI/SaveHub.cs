@@ -27,6 +27,7 @@ public partial class SaveHub : Control
         var navPanel=GameUi.Panel(new(42,189),new(336,648),"#14382eea");AddChild(navPanel);var nav=new VBoxContainer();nav.AddThemeConstantOverride("separation",9);navPanel.AddChild(nav);
         Button Nav(string caption,string icon,Action action,bool light=false){var button=new MenuNavButton{Text=caption,IconKind=icon,Light=light};button.Pressed+=action;nav.AddChild(button);return button;}
         var first=Nav("New World","new",()=>OpenNew(),true);first.CallDeferred(Control.MethodName.GrabFocus);_continue=Nav("Continue","continue",()=>{if(_latest!=null)Run(()=>_load(_latest));});_continue.Disabled=true;
+        VisibilityChanged+=()=>{if(IsVisibleInTree())(_continue.Disabled?first:_continue).CallDeferred(Control.MethodName.GrabFocus);};
         Nav("Load Save","load",OpenLibrary);var models=Nav("Model Setups","models",()=>OpenModels?.Invoke());models.TooltipText="Reusable named model setups; saved worlds keep their own assignments.";Nav("Capacity lab","lab",()=>OpenCapacityLab?.Invoke());
         var settings=Nav("Settings","settings",()=>OpenSettings?.Invoke());settings.TooltipText="Gameplay, graphics, audio, models and accessibility defaults.";Nav("Exit","exit",()=>ExitRequested?.Invoke());
         _message=GameUi.Label("",12,GameUi.Muted);_message.AutowrapMode=TextServer.AutowrapMode.WordSmart;_message.CustomMinimumSize=new(300,63);nav.AddChild(_message);

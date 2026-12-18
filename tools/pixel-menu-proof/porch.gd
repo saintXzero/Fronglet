@@ -46,6 +46,12 @@ func capture(label: String) -> void:
 				check(verify != null and verify.get_size()==expected,"physical X11 dimensions")
 				screens.append(full)
 
+# --fixed-fps is virtual time. A fast headless renderer can advance an
+# entire authored beat before a worker even receives real CPU time. Allow a
+# small wall-clock slice (only in this fixture) to exercise actual playback.
+func give_audio_thread_time() -> void:
+	if DisplayServer.get_name()=="headless": OS.delay_msec(6)
+
 func nframes(n: int) -> void:
 	for i in n:
 		await get_tree().process_frame
@@ -70,6 +76,12 @@ func probe() -> void:
 	if island == null:
 		push_error("Native hub unavailable"); get_tree().quit(2);return
 	var hub := island.get_parent() as Control
+	var focused:=get_viewport().gui_get_focus_owner() as Button
+	check(focused!=null and focused.text=="New World","initial native keyboard focus")
+	var presets_found: Array[String] = []
+	for b in hub.find_children("*","Button",true,false):
+		if b.accessibility_name in ["Meadow","Woodland","Tiny island"]: presets_found.append(b.accessibility_name)
+	check(presets_found.size()==3,"all preset buttons have meaningful accessible names")
 	var garden := island.get_node("PorchGarden")
 	var stage := garden.get_node("PorchStage") as SubViewport
 	var ground := stage.get_node("Diorama/Ground") as Node3D
@@ -82,6 +94,7 @@ func probe() -> void:
 	var start_position := ground.position
 	var travel := 0.0
 	for i in 354:
+		give_audio_thread_time()
 		await get_tree().process_frame
 		travel=maxf(travel,start_position.distance_to(ground.position))
 		if voice.playing:
@@ -130,12 +143,22 @@ func probe() -> void:
 	island.call("Preferences",false,0.6,"2.0")
 	var heard_advanced:=false
 	for i in 71:
+		give_audio_thread_time()
 		await get_tree().process_frame
 		heard_advanced=heard_advanced or voice.playing
 	check(heard_advanced,"Sound 2.0 was not observed on unmute")
+	var active_cut := false
 	for i in 4:
+		if i==0:
+			# Retire one real *playing* stream, not just an idle slot.
+			for wait_i in 80:
+				if voice.playing: break
+				give_audio_thread_time()
+				await get_tree().process_frame
+		var was_playing := i==0 and voice.playing
 		var old_id := garden.get_instance_id()
 		hub.hide()
+		if was_playing: active_cut=not voice.playing and voice.stream==null
 		check(island.get_child_count()==0,"stage removed synchronously when hidden")
 		await nframes(2)
 		check(not is_instance_id_valid(old_id),"old menu scene did not release")
@@ -143,15 +166,24 @@ func probe() -> void:
 		await nframes(2)
 		garden=island.get_node("PorchGarden")
 		check(garden.get_instance_id()!=old_id and island.get_child_count()==1,"exactly one new menu stage")
+		var returned:=get_viewport().gui_get_focus_owner() as Button
+		check(returned!=null and returned.text=="New World","keyboard focus restored to visible navigation")
 		cycles+=1
+	check(active_cut,"retiring an active menu cue must stop and detach its stream immediately")
 	check(empty_world_dir(world_dir),"menu created a world save")
 	var sensor := $TransportObserver
 	check(sensor.get_meta("http")==0 and sensor.get_meta("socket")==0 and sensor.get_meta("dns")==0, "observed managed network activity")
 	check(sensor.get_meta("samples")>350 and sensor.get_meta("non_lazy")==0,"world, session, cognition, provider, model readiness or backend lease active")
-	var receipt := {"managed_http_started":sensor.get_meta("http"),"managed_socket_connect_started":sensor.get_meta("socket"),"managed_dns_started":sensor.get_meta("dns"),"lazy_state_samples":sensor.get_meta("samples"),"non_lazy_samples":sensor.get_meta("non_lazy"),"test":"real menu idle / one loop / four hide-show cycles","engine":Engine.get_version_info().string,"display":DisplayServer.get_name(),"viewport":str(get_viewport().size),"source_rigs":2,"rig_parts_each":11,"stage":str(stage.size) if is_instance_valid(stage) else "360x228","seen":seen,"max_motion_local_m":travel,"frames_meow_playing":audible,"observed_active_voice_limit":max_active,"cycles":cycles,"exclusive_load_modal_paused":true,"reduced_motion_and_mute_passed":still_ok,"sound_2_reached_player":heard_advanced,"failures":errors,"captures":screens}
+	var receipt := {"managed_http_started":sensor.get_meta("http"),"managed_socket_connect_started":sensor.get_meta("socket"),"managed_dns_started":sensor.get_meta("dns"),"lazy_state_samples":sensor.get_meta("samples"),"non_lazy_samples":sensor.get_meta("non_lazy"),"test":"real menu idle / one loop / four hide-show cycles","engine":Engine.get_version_info().string,"display":DisplayServer.get_name(),"viewport":str(get_viewport().size),"source_rigs":2,"rig_parts_each":11,"stage":str(stage.size) if is_instance_valid(stage) else "360x228","seen":seen,"max_motion_local_m":travel,"frames_meow_playing":audible,"observed_active_voice_limit":max_active,"cycles":cycles,"active_cue_stopped_on_hide":active_cut,"exclusive_load_modal_paused":true,"reduced_motion_and_mute_passed":still_ok,"sound_2_reached_player":heard_advanced,"failures":errors,"captures":screens}
 	print("FRONGLET_PORCH_PROOF ",JSON.stringify(receipt))
 	if not evidence.is_empty():
 		var f := FileAccess.open(evidence.path_join("porch.json"),FileAccess.WRITE)
 		if f:
 			f.store_string(JSON.stringify(receipt,"  ")+"\n")
+	# In fixed-clock/Headless runs explicitly let the real audio-mixing
+	# thread retire the final stream before tearing down the SceneTree.
+	hub.hide()
+	for _drain in 15:
+		OS.delay_msec(7)
+		await get_tree().process_frame
 	get_tree().quit(0 if errors.is_empty() else 1)

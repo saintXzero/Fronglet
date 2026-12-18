@@ -24,6 +24,14 @@ public partial class PorchGarden : Control
     private Godot.Environment? _environment;
     private ColorRect _tail=null!;private PanelContainer _panel=null!;private Label _line=null!;
     private AudioStreamPlayer _voice=null!;private AudioStreamWav? _stream;
+    // A retired stage may have one short CPU-only waveform finishing. Drop
+    // any overlapping menu request rather than queueing work across lifetimes.
+    private static int _synthesisActive;
+    private static Task<byte[]>? TryNote(Guid id,uint note,string version)
+    {
+        if(Interlocked.CompareExchange(ref _synthesisActive,1,0)!=0)return null;
+        return Task.Run(()=>{try{return VoiceSynth.SynthesizeWord(id,note,soundVersion:version);}finally{Interlocked.Exchange(ref _synthesisActive,0);}});
+    }
     private Task<byte[]>? _synthesis;private (int Turn,int Generation,string Version) _requested;
     private int _turn=-1,_generation;private bool _blocked;
     private float _time,_debt;private string _version="1.0";private float _volume=.85f;private bool _still;
@@ -45,7 +53,7 @@ public partial class PorchGarden : Control
         stage.AddChild(_camera);_camera.Position=new(5.2f,7.15f,12.4f);_camera.LookAt(new(0,.60f,0));
         _bank=new FrongRigBank();_ground=_bank.Add(stage,GroundId,"ground");_sun=_bank.Add(stage,SunId,"sun");
         _shadowInk=new StandardMaterial3D{ShadingMode=BaseMaterial3D.ShadingModeEnum.Unshaded,AlbedoColor=new Color("#818d55")};
-        _shadowMesh=new CylinderMesh{TopRadius=.38f,BottomRadius=.38f,Height=.006f,RadialSegments=12,Rings=0,Material=_shadowInk}; 
+        _shadowMesh=new CylinderMesh{TopRadius=.38f,BottomRadius=.38f,Height=.006f,RadialSegments=12,Rings=0,Material=_shadowInk};
         MeshInstance3D Footprint(){var stamp=new MeshInstance3D{Mesh=_shadowMesh,Scale=new(1,1,.65f),CastShadow=GeometryInstance3D.ShadowCastingSetting.Off};stage.AddChild(stamp);return stamp;}
         _gShade=Footprint();_sShade=Footprint();
         _ground.Root.Name="Ground";_sun.Root.Name="Sun";_ground.Root.Scale=_sun.Root.Scale=Vector3.One*5.8f;
@@ -98,7 +106,7 @@ public partial class PorchGarden : Control
             _turn=next;_generation++;CutVoice();
             if(next>=0){var c=Script[next];_line.Text=c.Text;_panel.ResetSize();
                 if(sound&&_volume>0&&_synthesis==null){var id=c.Who==0?GroundId:SunId;var version=_version;_requested=(next,_generation,version);
-                    _synthesis=Task.Run(()=>VoiceSynth.SynthesizeWord(id,c.Note,soundVersion:version));}}
+                    _synthesis=TryNote(id,c.Note,version);}}
         }
         _panel.Visible=_tail.Visible=next>=0;
         if(next>=0){

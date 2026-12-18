@@ -57,10 +57,10 @@ public partial class MenuNavButton : RetroButton
 public partial class WorldPresetButton : Button
 {
     public string Caption {get;set;}="Meadow";public string Kind {get;set;}="meadow";
-    public override void _Ready(){CustomMinimumSize=new(129,123);FocusMode=FocusModeEnum.All;AddThemeStyleboxOverride("focus",GameUi.FocusRing());MouseDefaultCursorShape=CursorShape.PointingHand;AddThemeStyleboxOverride("normal",GameUi.Box(Kind=="meadow"?"#dcc68f":"#244c36",8));AddThemeStyleboxOverride("hover",GameUi.Box("#54744c",8));}
+    public override void _Ready(){AccessibilityName=Caption;CustomMinimumSize=new(129,123);FocusMode=FocusModeEnum.All;AddThemeStyleboxOverride("focus",GameUi.FocusRing());MouseDefaultCursorShape=CursorShape.PointingHand;AddThemeStyleboxOverride("normal",GameUi.Box(Kind=="meadow"?"#dcc68f":"#244c36",8));AddThemeStyleboxOverride("hover",GameUi.Box("#54744c",8));}
     public override void _Draw()
     {
-        base._Draw();Color ink=Kind=="meadow"&&!IsHovered()?GameUi.Ink:GameUi.Cream;
+        base._Draw();Color ink=Kind=="meadow"&&!IsHovered()&&!ButtonPressed?GameUi.Ink:GameUi.Cream;
         var o=new Vector2(Mathf.Round((Size.X-64)/2),13);
         void Stamp(int x,int y,int w,int h,string tint)=>DrawRect(new(o+new Vector2(2*x,2*y),new Vector2(2*w,2*h)),new Color(tint));
         void Pine(int x,int y){Stamp(x+3,y+11,3,7,"#725d40");Stamp(x+2,y,4,4,"#9fbd70");Stamp(x,y+3,8,6,"#85a65e");Stamp(x-2,y+7,12,5,"#5d894f");Stamp(x-1,y+10,9,3,"#628a50");Stamp(x+1,y+6,3,2,"#a4bf6c");}
