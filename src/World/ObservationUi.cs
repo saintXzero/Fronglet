@@ -5,13 +5,19 @@ public partial class FrongletApp
 {
     private void BuildObservationJournal(Frong f)
     {
+        // The entire world canvas is scaled from 1440 to 960 on the small target. A
+        // transcript is a reading surface: let paragraphs wrap and scroll instead of
+        // shrinking 14pt text to ~9 device pixels. Leave world geometry/HUD size alone.
+        int ReadingSize(int normal)=>Math.Clamp(Mathf.CeilToInt(normal/Math.Max(.05f,GetWindow().GetStretchTransform().Scale.X)),normal,normal+6);
         var panel=new VBoxContainer{Name="RecentSpeechTranscript"};_inspectorContents.AddChild(panel);
         panel.AddChild(Fronglet.UI.PixelForms.Section("Recent speech · observed or heard"));
-        var labels=Enumerable.Range(0,3).Select(_=>{var l=Fronglet.UI.GameUi.Label("",14);l.AutowrapMode=TextServer.AutowrapMode.WordSmart;l.CustomMinimumSize=new(0,0);panel.AddChild(l);return l;}).ToArray();
-        IReadOnlyList<ConversationLine>? shown=null;bool translated=false;var observedWorld=_world;
+        var labels=Enumerable.Range(0,3).Select(_=>{var l=Fronglet.UI.GameUi.Label("",ReadingSize(14));l.AutowrapMode=TextServer.AutowrapMode.WordSmart;l.CustomMinimumSize=new(0,0);panel.AddChild(l);return l;}).ToArray();
+        IReadOnlyList<ConversationLine>? shown=null;bool translated=false;int lastSize=0;var observedWorld=_world;
         void SyncCaptions()
         {
             if(!ReferenceEquals(_world,observedWorld)||!IsInstanceValid(_view))return;
+            int size=ReadingSize(14);
+            if(lastSize!=size){foreach(var l in labels)l.AddThemeFontSizeOverride("font_size",size);lastSize=size;}
             var recent=_view.RecentCaptionLines(f.Id);if(ReferenceEquals(shown,recent)&&translated==_translation)return;
             shown=recent;translated=_translation;panel.Visible=recent.Count>0;
             for(int i=0;i<labels.Length;i++)
@@ -23,11 +29,11 @@ public partial class FrongletApp
         }
         // Only the open inspector owns this tiny timer. Updating the three published labels,
         // rather than rebuilding the whole inspector, preserves scrolling/keyboard focus.
-        // its parent can be hidden when there is no speech; Timer processing is independent.
+        // Its parent can be hidden when there is no speech; Timer processing is independent.
         var refresh=new Godot.Timer{WaitTime=.2,Autostart=true};panel.AddChild(refresh);refresh.Timeout+=SyncCaptions;SyncCaptions();
         _inspectorContents.AddChild(Fronglet.UI.GameUi.Eyebrow($"Remembered events · {f.EventJournal.Count}/160"));
-        AddWrapped("Observed events and things heard remain distinct. Important death proof also stays in Bonds.",12);
-        foreach(var entry in f.EventJournal.TakeLast(35).Reverse())AddWrapped($"Day {(int)(entry.Time/_world.Settings.DayLengthSeconds)+1} · "+(entry.Direct?"Observed":"Heard / uncertain")+" · "+entry.Description,12);
+        AddWrapped("Observed events and things heard remain distinct. Important death proof also stays in Bonds.",ReadingSize(12));
+        foreach(var entry in f.EventJournal.TakeLast(35).Reverse())AddWrapped($"Day {(int)(entry.Time/_world.Settings.DayLengthSeconds)+1} · "+(entry.Direct?"Observed":"Heard / uncertain")+" · "+entry.Description,ReadingSize(12));
     }
     private void BuildInfluenceTree(Frong f)
     {

@@ -105,6 +105,9 @@ public partial class FrongletApp
         var exact=view.RecentCaptionLines(actor.Id);
         InteractionAssert(exact.Count==3&&exact[1].Text==full&&exact[1].SpeakerId==actor.Id&&exact[0].SpeakerId==friend.Id,"full latest-three attribution");
         await P6Until(()=>_inspectorContents.FindChildren("*","Label",true,false).OfType<Label>().Any(l=>l.Text.Contains(full)),"long line not readable in open Events");
+        var openLine=_inspectorContents.FindChildren("*","Label",true,false).OfType<Label>().Single(l=>l.Text.Contains(full));
+        float inspectorTextPixels=openLine.GetThemeFontSize("font_size")*GetWindow().GetStretchTransform().Scale.X;
+        if(pixels)InteractionAssert(inspectorTextPixels>=12.5f,"full speech below the native reading size");
         await Shot("09-world-events");_selected=null;view.Selected=null;RebuildInspector();await Shot("10-world-captions");
         InteractionAssert(view.DrawnCaptionCount>=3&&view.WidestCaptionPixels<=263,"compact caption bounds at camera zoom");
         float normalWidth=view.WidestCaptionPixels;
@@ -135,7 +138,7 @@ public partial class FrongletApp
         await P6Until(()=>_world==null&&_hub.Visible&&!_interfaceBusy,"hub return");
         InteractionAssert(_cognition==null&&!_modelReady&&_worldBackendLock==null,"retained world backend");
         await Shot("13-returned-menu");
-        string result=System.Text.Json.JsonSerializer.Serialize(new{mode="mock",nativePixels=pixels,width=DisplayServer.WindowGetSize().X,height=DisplayServer.WindowGetSize().Y,imageWidth,imageHeight,captureMethod=privateX?"dedicated X11 client rectangle":"Godot viewport",stages,realModelLoads=0,usedMesh,normalWidth,closeWidth,crtPixelGuard=pixels,offscreenAudience=true,lifecycle=new{initialHub=initialCounts,world=worldCounts,returnedHub=Counts()},
+        string result=System.Text.Json.JsonSerializer.Serialize(new{mode="mock",nativePixels=pixels,width=DisplayServer.WindowGetSize().X,height=DisplayServer.WindowGetSize().Y,imageWidth,imageHeight,captureMethod=privateX?"dedicated X11 client rectangle":"Godot viewport",stages,realModelLoads=0,usedMesh,normalWidth,closeWidth,inspectorTextPixels,crtPixelGuard=pixels,offscreenAudience=true,lifecycle=new{initialHub=initialCounts,world=worldCounts,returnedHub=Counts()},
             evidence="Mock provider and empty owned-model set; not a network packet trace or hardware benchmark."},new System.Text.Json.JsonSerializerOptions{WriteIndented=true});
         File.WriteAllText(Path.Combine(root,"receipt.json"),result);
         GD.Print("FRONGLET_PIXEL_GUI_ROUTE_OK frames="+(pixels?stages.Count:0)+" full_history=true rollback=true mock=true");
