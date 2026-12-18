@@ -1,0 +1,19 @@
+{
+  "checks": 1,
+  "seed": 4317,
+  "source": "actual PixelWorld/PlotGround in an isolated mock SimulationWorld; no model calls",
+  "renderer": "gl_compatibility",
+  "device": "llvmpipe (LLVM 19.1.7, 256 bits)",
+  "candidate": false,
+  "hd": false,
+  "width": 1440,
+  "height": 900,
+  "total": 0,
+  "far": 0,
+  "tuftPixels": 0,
+  "windPixels": 0,
+  "hashes": {
+    "meadow": "7b338a8d31725b6ab82c2c8c2680304786d7ec97cce8c18cec63fc0b0364962d",
+    "bank": "2f131402f9aa7c3e7e05d48e4adf4549b9ebe038e9a56a40976c8b83664f83a0"
+  }
+}
