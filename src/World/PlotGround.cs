@@ -93,7 +93,16 @@ public partial class PlotChunkGround : Node2D
                 // Evaluate colors at shared world vertices, never per-tile constants.
                 // Neighboring clipped polygons therefore agree at every water seam.
                 var waterColors=new Color[polygon.Length];for(int i=0;i<polygon.Length;i++)waterColors[i]=new Color("#346b79").Lerp(new("#639fa0"),Patch(91,polygon[i].X/20,polygon[i].Y/20,8));
-                DrawPolygon(water,waterColors);
+                if(_world.Terrain.AlgorithmVersion==PlotTerrain.NaturalWaterVersion && _world.Terrain.WaterMask(tile)!=15)
+                {
+                    // With arbitrary coast crossings a valid sliver can be tiny. Subtract
+                    // the screen-space offset before Godot's float ear-clipping area sum;
+                    // a large absolute coordinate can otherwise cancel the triangle's area.
+                    Vector2 origin=water[0];var local=new Vector2[water.Length];
+                    for(int i=1;i<local.Length;i++)local[i]=water[i]-origin;
+                    DrawSetTransform(origin);DrawPolygon(local,waterColors);DrawSetTransform(Vector2.Zero);
+                }
+                else DrawPolygon(water,waterColors);
                 for(int i=0;i<polygon.Length;i++)
                 {
                     var p=polygon[i];var q=polygon[(i+1)%polygon.Length];
