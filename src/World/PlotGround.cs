@@ -39,6 +39,7 @@ public partial class PlotGround : Node2D
             var tiles=new List<Plot>(columns*rows);
             for(int y=0;y<rows;y++)for(int x=0;x<columns;x++){Plot p=new(c.X*columns+x,c.Y*rows+y);if(world.Terrain.Plots.Contains(p))tiles.Add(p);}
             tiles.Sort((a,b)=>(a.X+a.Y).CompareTo(b.X+b.Y));node.Configure(world,tiles,grid,ms=>LastDrawMilliseconds+=ms);
+            if(LandscapeGrassPatch.Requested)node.BindLandscapeGrass(world,c);
             _revisions[c]=world.Terrain.ChunkRevisions.GetValueOrDefault(c);LastRebuiltChunks++;
         }
         _plotCount=world.Terrain.Plots.Count;LastRefreshMilliseconds=Stopwatch.GetElapsedTime(start).TotalMilliseconds;
@@ -61,6 +62,12 @@ public partial class PlotChunkGround : Node2D
     }
     public void Configure(SimulationWorld world,List<Plot> tiles,bool grid,Action<double> recordDraw)
     {_world=world;_tiles=tiles;_grid=grid;_recordDraw=recordDraw;QueueRedraw();}
+    private LandscapeGrassPatch? _landscapeGrass;
+    internal void BindLandscapeGrass(SimulationWorld world,ChunkCoordinate key)
+    {
+        if(_landscapeGrass==null){_landscapeGrass=new(){Name="Field tufts"};AddChild(_landscapeGrass);}
+        _landscapeGrass.Bind(world,key);
+    }
     public override void _Draw()
     {
         long start=Stopwatch.GetTimestamp();
@@ -73,7 +80,10 @@ public partial class PlotChunkGround : Node2D
             if(!_world.Terrain.Plots.Contains(new(tile.X,tile.Y+1)))DrawIslandEdge(corners[2],corners[3],true,edgeHash);
             uint hash=PlotTerrain.Hash(_world.Settings.Seed,tile.X,tile.Y);
             float patch=Patch(_world.Settings.Seed,tile.X,tile.Y,7)*.65f+Patch(_world.Settings.Seed+19,tile.X,tile.Y,3)*.35f;
-            Color GroundColor(int x,int y)=>GrassDark.Lerp(GrassLight,Patch(_world.Settings.Seed,x,y,11)*.5f+Patch(_world.Settings.Seed+19,x,y,4)*.3f+Patch(_world.Settings.Seed+613,x,y,25)*.2f);
+            Color GroundColor(int x,int y){
+                Color old=GrassDark.Lerp(GrassLight,Patch(_world.Settings.Seed,x,y,11)*.5f+Patch(_world.Settings.Seed+19,x,y,4)*.3f+Patch(_world.Settings.Seed+613,x,y,25)*.2f);
+                return _landscapeGrass!=null?LandscapeGrassPatch.Ground(old,_world.Settings.Seed,new(x*20,y*20)):old;
+            }
             Color grass=GroundColor(tile.X,tile.Y);
             DrawPolygon(corners,[grass,GroundColor(tile.X+1,tile.Y),GroundColor(tile.X+1,tile.Y+1),GroundColor(tile.X,tile.Y+1)]);
             var polygons=_world.Terrain.WaterPolygons(tile);
@@ -97,7 +107,7 @@ public partial class PlotChunkGround : Node2D
                     }
                 }
             }
-            if(polygons.Length==0 && hash%4==0)
+            if(_landscapeGrass==null && polygons.Length==0 && hash%4==0)
             {
                 Vector2 tuft=PixelWorld.ToScreen(a+new Vector2(4+hash%11,5+(hash/7)%9));
                 Color blade=grass.Lightened(.09f);DrawLine(tuft,tuft+new Vector2(0,-2),blade);DrawLine(tuft+new Vector2(2,0),tuft+new Vector2(3,-2),blade);
@@ -105,7 +115,7 @@ public partial class PlotChunkGround : Node2D
                 if(patch>.48f&&hash%11==0)
                 {Color flower=hash%3==0?new("#cfab8c"):new("#e8d59a");DrawRect(new(tuft+new Vector2(0,-3),new(2,2)),flower);DrawRect(new(tuft+new Vector2(5,0),new(1,1)),flower);}
             }
-            if(polygons.Length>0&&polygons.Length<3&&_world.Terrain.CanWalk(tile.Center)&&hash%5==0)
+            if(_landscapeGrass==null&&polygons.Length>0&&polygons.Length<3&&_world.Terrain.CanWalk(tile.Center)&&hash%5==0)
             {
                 Vector2 reed=PixelWorld.ToScreen(new(tile.Center.X,tile.Center.Y));
                 DrawLine(reed,reed+new Vector2(-2,-6),new Color("#506b3d"));DrawLine(reed+new Vector2(2,0),reed+new Vector2(3,-5),new Color("#82904e"));DrawRect(new(reed+new Vector2(-3,-7),new(2,2)),new Color("#ad8e54"));

@@ -225,7 +225,7 @@ internal sealed partial class Hd2dWorldScene : IDisposable
         SyncBuildingExtension(source,root,camera,world);
         if(_worldNextEffects is {} nextLighting)nextLighting.Sync(camera,sun,environment,world,source.ReducedMotion);
         else SyncLightingExtension(source,root,camera,sun,environment,world);
-        terrain!.ConfigureGroundCover(source.Hd2dWorldNext,source.ReducedMotion);
+        terrain!.ConfigureGroundCover(source.Hd2dWorldNext||LandscapeGrassPatch.Requested,source.ReducedMotion);
         terrain.Sync(world);
         seen.Clear();
         foreach(var prop in world.Props)

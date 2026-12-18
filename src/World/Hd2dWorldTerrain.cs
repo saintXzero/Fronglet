@@ -75,7 +75,8 @@ internal sealed class Hd2dWorldTerrain : IDisposable
             float broad=Noise(world.Settings.Seed+173,p.X/20,p.Y/20,15);
             meadow=meadow.Lerp(LoamGrass,.38f*Mathf.SmoothStep(.29f,.77f,broad));
             if(nextCover){
-                float field=Fronglet.Props.GroundCover.MeadowV1.MeadowWeight(world.Settings.Seed,p);
+                float field=LandscapeGrassPatch.Requested?Fronglet.Props.GroundCover.SwardV2.Density(world.Settings.Seed,p):Fronglet.Props.GroundCover.MeadowV1.MeadowWeight(world.Settings.Seed,p);
+                if(LandscapeGrassPatch.Requested)meadow=LandscapeGrassPatch.Ground(meadow,world.Settings.Seed,p);
                 // Tonal negative space in dry clearings, more saturated roots where clumps collect.
                 meadow=meadow.Lerp(new Color("#b09e75"),.47f*(1-Mathf.SmoothStep(.25f,.62f,field)));
                 meadow=meadow.Lerp(new Color("#657d47"),.22f*Mathf.SmoothStep(.34f,.78f,field));

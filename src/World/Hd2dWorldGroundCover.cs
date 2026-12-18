@@ -23,7 +23,7 @@ internal sealed class Hd2dWorldGroundCover : IDisposable
         internal readonly List<MeadowPad> Last=[];
         internal Sprig[] Sites=[];internal int Tufts,Ripples;
         internal ulong Digest;internal long Neighbours=-1;internal bool Built;
-        internal Batch? Grass,Water;
+        internal Batch? Grass,Water;internal int FarCount;
         internal void Retire(bool exiting){Grass?.Release(exiting);Grass=null;Water?.Release(exiting);Water=null;}
     }
     private readonly Dictionary<ChunkCoordinate,Chunk> chunks=[];
@@ -49,7 +49,9 @@ internal sealed class Hd2dWorldGroundCover : IDisposable
         this.root=root;
         var shader=GD.Load<Shader>("res://assets/groundcover/meadow-v1.gdshader")
             ??throw new InvalidDataException("meadow.woven.v1 shader missing");
-        grassPaint.Shader=shader;waterPaint.Shader=shader;waterPaint.SetShaderParameter("is_water",true);
+        grassPaint.Shader=LandscapeGrassPatch.Requested
+            ?GD.Load<Shader>("res://assets/groundcover/landscape-sward-spatial.gdshader")??throw new InvalidDataException("Sward shader missing") :shader;
+        waterPaint.Shader=shader;waterPaint.SetShaderParameter("is_water",true);
         grass=GrassMesh();water=RippleMesh();
     }
     private static ArrayMesh GrassMesh()
@@ -89,15 +91,18 @@ internal sealed class Hd2dWorldGroundCover : IDisposable
         int x0=key.X*SimulationWorld.ChunkWidth,z0=key.Y*SimulationWorld.ChunkHeight;
         var data=new MultiMesh{TransformFormat=MultiMesh.TransformFormatEnum.Transform3D,UseColors=true,Mesh=wet?water:grass};
         data.InstanceCount=list.Count;
-        data.CustomAabb=new Aabb(new(-.08f,-.004f,-.08f),new((SimulationWorld.ChunkWidth+16)*.01f,.105f,(SimulationWorld.ChunkHeight+16)*.01f));
+        data.CustomAabb=new Aabb(new(-.08f,-.004f,-.08f),new((SimulationWorld.ChunkWidth+16)*.01f,LandscapeGrassPatch.Requested?.16f:.105f,(SimulationWorld.ChunkHeight+16)*.01f));
         for(int i=0;i<list.Count;i++){
             var s=list[i];var p=s.Position;float k=s.Scale100*.01f;
             float theta=wet?(s.Heading/65535f-.5f)*.7f+.55f:s.Heading*(Mathf.Tau/65536f);
             // Both short spreading fans and taller bunches use the exact same mesh and batch.
             var shape=wet?Vector3.One:new Vector3(1.02f,s.Tint switch {0 or 1=>.66f,6 or 7=>1.15f,_=>.94f},.97f);
+            if(!wet&&LandscapeGrassPatch.Requested)shape=SwardV2.Type(s) switch {
+                SwardV2.Habit.Carpet=>new(1.13f,.46f,1.04f),SwardV2.Habit.Straw=>new(.78f,1.16f,.72f),
+                SwardV2.Habit.Bank=>new(.72f,1.41f,.84f),_=>new(.91f,.86f,1.05f)};
             data.SetInstanceTransform(i,new Transform3D(new Basis(Vector3.Up,theta).ScaledLocal(shape*k),
                 new Vector3((p.X-x0)*.01f,wet?.0028f:.0006f,(p.Y-z0)*.01f)));
-            data.SetInstanceColor(i,(wet?WaterTones:GrassTones)[s.Tint]);
+            data.SetInstanceColor(i,(wet?WaterTones:LandscapeGrassPatch.Requested?LandscapeGrassPatch.Tones:GrassTones)[s.Tint]);
         }
         var node=new MultiMeshInstance3D{Name=wet?"ShallowWaterStrokes":"WovenMeadowTufts",Position=new(x0*.01f,0,z0*.01f),
             Multimesh=data,MaterialOverride=wet?waterPaint:grassPaint,CastShadow=GeometryInstance3D.ShadowCastingSetting.Off};
@@ -147,7 +152,12 @@ internal sealed class Hd2dWorldGroundCover : IDisposable
         foreach(var (key,ctx) in chunks){
             long sig=ctx.Built&&!identifiable&&retired.Count==0&&lastChunkCount==w.Chunks.Count?ctx.Neighbours:NeighbourSignature(w,key);
             bool recalc=!ctx.Built||replace||sig!=ctx.Neighbours||(lastCount!=t.Plots.Count&&!identifiable&&retired.Count==0);
-            if(recalc){ctx.Sites=MeadowV1.Generate(w.Settings.Seed,key.X,key.Y,SimulationWorld.ChunkWidth,SimulationWorld.ChunkHeight,field!);ctx.Neighbours=sig;recipes++;}
+            if(recalc){ctx.Sites=MeadowV1.Generate(w.Settings.Seed,key.X,key.Y,SimulationWorld.ChunkWidth,SimulationWorld.ChunkHeight,field!);if(LandscapeGrassPatch.Requested){
+                    // Retain original water strokes; only the dry recipe is replaced.
+                    var drySites=SwardV2.Generate(w.Settings.Seed,key.X,key.Y,SimulationWorld.ChunkWidth,SimulationWorld.ChunkHeight,field!);
+                    ctx.Sites=[..drySites,..ctx.Sites.Where(s=>s.Water)];
+                }
+                ctx.Neighbours=sig;recipes++;}
             if(!recalc&&Same(ctx.Current,ctx.Last))continue;
             ctx.Last.Clear();ctx.Last.AddRange(ctx.Current);
             List<Sprig> dry=[],wet=[];ulong h=MeadowV1.Begin(key.X,key.Y);
@@ -155,20 +165,41 @@ internal sealed class Hd2dWorldGroundCover : IDisposable
             // Avoid even reuploading when e.g. a nearby moving item affected no tuft.
             if(ctx.Built&&h==ctx.Digest&&ctx.Tufts==dry.Count&&ctx.Ripples==wet.Count)continue;
             ctx.Retire(false);ctx.Grass=Upload(key,dry,false);ctx.Water=Upload(key,wet,true);
-            ctx.Digest=h;ctx.Tufts=dry.Count;ctx.Ripples=wet.Count;ctx.Built=true;builds++;
+            ctx.FarCount=LandscapeGrassPatch.Requested?dry.Count(s=>SwardV2.KeepFar(s)):0;ctx.Digest=h;ctx.Tufts=dry.Count;ctx.Ripples=wet.Count;ctx.Built=true;builds++;
         }
         lastCount=t.Plots.Count;lastAlgo=t.AlgorithmVersion;lastChunkCount=w.Chunks.Count;lastTerrainRevision=t.Revision;
         int step=reduced?0:(int)Math.Floor((w.Time%48)*6.0);
+        if(LandscapeGrassPatch.Requested){
+            // Godot culls each one-chunk MultiMesh. Its low-detail prefix is a permanent subset of
+            // the same ordered sites. Zoom changes the instance count, never the geometry allocation.
+            var viewport=root.GetViewport();var cam=viewport.GetCamera3D();
+            float zoom=cam==null||cam.Size<=0?1.45f:viewport.GetVisibleRect().Size.Y/(cam.Size*Hd2dWorldCamera.PixelsPerMetre);
+            farDetail=farDetail?zoom<1.17f:zoom<.94f;
+            long actualStep=(long)Math.Floor(w.Time*8);
+            var wind=Fronglet.Landscape.LandscapeWind.At(w.Settings.Seed,actualStep/8d);
+            bool windsChanged=actualStep!=lastWindStep||reduced!=previousReduced||builds!=lastWindBuilds||replace;
+            foreach(var (key,ctx) in chunks)if(ctx.Grass is {} draw){
+                int visible=farDetail?ctx.FarCount:ctx.Tufts;
+                if(draw.Data.VisibleInstanceCount!=visible)draw.Data.VisibleInstanceCount=visible;
+                if(windsChanged){
+                    var local=wind.SampleAt((key.X+.5f)*SimulationWorld.ChunkWidth,(key.Y+.5f)*SimulationWorld.ChunkHeight,reduced);
+                    draw.Node.SetInstanceShaderParameter("sward_flow",new Vector2(local.DirectionX,local.DirectionY)*local.Motion01);
+                }
+            }
+            if(windsChanged)grassPaint.SetShaderParameter("sward_phase",(float)((actualStep/8d)%32.0)*(Mathf.Tau/4));
+            lastWindStep=actualStep;lastWindBuilds=builds;
+        }
         if(step!=animationStep||previousReduced!=reduced){
-            grassPaint.SetShaderParameter("wind_amount",reduced?0f:1f);waterPaint.SetShaderParameter("wind_amount",reduced?0f:1f);
-            float phase=step*(Mathf.Tau/48f);grassPaint.SetShaderParameter("wind_phase",phase);waterPaint.SetShaderParameter("wind_phase",phase*.5f);
+            if(!LandscapeGrassPatch.Requested)grassPaint.SetShaderParameter("wind_amount",reduced?0f:1f);waterPaint.SetShaderParameter("wind_amount",reduced?0f:1f);
+            float phase=step*(Mathf.Tau/48f);if(!LandscapeGrassPatch.Requested)grassPaint.SetShaderParameter("wind_phase",phase);waterPaint.SetShaderParameter("wind_phase",phase*.5f);
             animationStep=step;previousReduced=reduced;
         }
         int cg=0,cw=0,batches=0;ulong all=0;
         foreach(var c in chunks.Values){cg+=c.Tufts;cw+=c.Ripples;batches+=(c.Grass!=null?1:0)+(c.Water!=null?1:0);all^=c.Digest;}
-        Stats=new(MeadowV1.Version,cg,cw,batches,2,2,builds,recipes,all,reduced,Stopwatch.GetElapsedTime(now).TotalMicroseconds,
+        Stats=new(LandscapeGrassPatch.Requested?SwardV2.Version:MeadowV1.Version,cg,cw,batches,2,2,builds,recipes,all,reduced,Stopwatch.GetElapsedTime(now).TotalMicroseconds,
             GC.GetAllocatedBytesForCurrentThread()-bytes);
     }
+    private long lastWindStep=long.MinValue;private int lastWindBuilds=-1;private bool farDetail;
     private int lastChunkCount=-1;private long lastTerrainRevision=-1;
     internal void Release(bool exiting){
         if(disposed)return;disposed=true;foreach(var c in chunks.Values)c.Retire(exiting);
