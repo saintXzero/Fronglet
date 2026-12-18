@@ -88,7 +88,7 @@ public partial class PlotChunkGround : Node2D
                 {
                     var p=polygon[i];var q=polygon[(i+1)%polygon.Length];
                     bool tileEdge=(p.X==q.X && (p.X==a.X || p.X==a.X+20)) || (p.Y==q.Y && (p.Y==a.Y || p.Y==a.Y+20));
-                    if(!tileEdge)
+                    if(!tileEdge&&(!LandscapeWaterSurface.Requested||_grid))
                     {
                         DrawLine(water[i]+new Vector2(0,2),water[(i+1)%water.Length]+new Vector2(0,2),new Color("#315c58"),3);
                         DrawLine(water[i]+new Vector2(0,1),water[(i+1)%water.Length]+new Vector2(0,1),new Color("#8bb8ae"));

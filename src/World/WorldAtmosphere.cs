@@ -7,7 +7,7 @@ public partial class PixelWorld
     private void DrawWaterAndSettlement()
     {
         var canvas=GetViewport().GetCanvasTransform();Vector2 size=GetViewportRect().Size;float time=(float)_ambienceTime;
-        for(int i=0;i<_waterGlints.Count;i++)
+        for(int i=0;!LandscapeWaterSurface.Requested&&i<_waterGlints.Count;i++)
         {
             var p=_waterGlints[i];var screen=canvas*p;if(screen.X<0||screen.Y<0||screen.X>size.X||screen.Y>size.Y)continue;
             float cycle=MathF.Sin(time*.8f+i*1.71f),alpha=.09f+Math.Max(0,cycle)*.3f;

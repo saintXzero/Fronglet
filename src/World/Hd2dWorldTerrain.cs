@@ -22,6 +22,7 @@ internal sealed class Hd2dWorldTerrain : IDisposable
     private int count=-1,algorithm;
     private bool requestedEnhanced,builtEnhanced,nextCover,builtNext,reducedMotion;
     private Hd2dWorldGroundCover? cover;
+    private LandscapeWaterSurface? beach;
     internal GroundCoverReceipt GroundCoverStats=>cover?.Stats??default;
     internal void ConfigureGroundCover(bool enabled,bool reduced){nextCover=enabled;reducedMotion=reduced;}
     private bool RichSurface=>requestedEnhanced||nextCover;
@@ -152,6 +153,7 @@ internal sealed class Hd2dWorldTerrain : IDisposable
 
     internal void Sync(SimulationWorld world)
     {
+        if(LandscapeWaterSurface.Requested){beach??=new(root,true);beach.Sync(world,reducedMotion);}
         if(nextCover){cover??=new(root);cover.Sync(world,reducedMotion);}
         else if(cover!=null){cover.Dispose();cover=null;}
         var terrain=world.Terrain;
@@ -181,6 +183,6 @@ internal sealed class Hd2dWorldTerrain : IDisposable
     }
     private void Retire(ChunkCoordinate id)
     {if(chunks.Remove(id,out var old)){VertexCount-=old.Vertices;if(GodotObject.IsInstanceValid(old.Node))old.Node.Free();old.Mesh.Dispose();}}
-    internal void ReleaseAfterOwnerExit(){cover?.Release(true);cover=null;foreach(var c in chunks.Values)c.Mesh.Dispose();chunks.Clear();VertexCount=0;surface.Dispose();}
-    public void Dispose(){cover?.Dispose();cover=null;foreach(var id in chunks.Keys.ToArray())Retire(id);surface.Dispose();}
+    internal void ReleaseAfterOwnerExit(){beach?.Release(true);beach=null;cover?.Release(true);cover=null;foreach(var c in chunks.Values)c.Mesh.Dispose();chunks.Clear();VertexCount=0;surface.Dispose();}
+    public void Dispose(){beach?.Dispose();beach=null;cover?.Dispose();cover=null;foreach(var id in chunks.Keys.ToArray())Retire(id);surface.Dispose();}
 }
