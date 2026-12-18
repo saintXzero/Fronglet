@@ -80,6 +80,21 @@ def cue_counts(folder):
         return {'selectionFillDelta':selected-base,'selectedTextPixels':inverse,'focusColorDelta':focused,
                 'readonlyDigitPixels':digits,'readonlyFillPixels':disabled_fill,'nameCrop':list(sel.size),'numberCrop':list(num.size)}
 
+def caption_tails(img,probes):
+    if not isinstance(probes,list) or sorted(p.get('glyph','') for p in probes)!=['body_ellipsis','body_ellipsis','hint_final_s','hint_final_s']:
+        raise ValueError('Missing expected caption glyph probes.')
+    ends=[]
+    for p in probes:
+        x,y,w,h=(p[k] for k in ('x','y','w','h'))
+        if not (0<=x<x+w<=img.width and 0<=y<y+h<=img.height and 2<=w<=30 and 4<=h<=30):
+            raise ValueError('Caption glyph region outside the unmodified frame.')
+        area=img.crop((x,y,x+w,y+h)).convert('RGB');pixels=area.getcolors(w*h)
+        ink=sum(n for n,(r,g,b) in pixels if r<.62*255 and g<.65*255 and b<.67*255)
+        paper=sum(n for n,(r,g,b) in pixels if r>.77*255 and g>.73*255 and b>.60*255)
+        if ink<2 or paper<2 or (ink,paper)!=(p['ink'],p['paper']):raise ValueError(f"{p['glyph']}: terminal glyph absent or disagrees with native readback")
+        ends.append(dict(glyph=p['glyph'],ink=ink,paper=paper))
+    return ends
+
 def sky(folder):
     receipt=inspect(folder)
     data=json.loads((folder/'receipt.json').read_text(encoding='utf-8'))
@@ -91,7 +106,13 @@ def sky(folder):
     measured={}
     for stage in MASKS:
         with Image.open(folder/(stage+'.png')) as im: measured[stage]=check_region(im,stage)
-    return dict(viewportEvidence=receipt['pixels'],regions=measured,controlContrast=ratios,renderedInputCues=cue_counts(folder),
+    tail_stages=('10-world-captions','10b-close-captions')
+    native_tails=data.get('captionGlyphProbes',{})
+    if set(native_tails)!=set(tail_stages): raise ValueError('Missing both native caption zoom witnesses.')
+    tails={}
+    for stage in tail_stages:
+        with Image.open(folder/(stage+'.png')) as im: tails[stage]=caption_tails(im,native_tails[stage])
+    return dict(viewportEvidence=receipt['pixels'],regions=measured,controlContrast=ratios,renderedInputCues=cue_counts(folder),captionTails=tails,
         scope='Native secondary-surface/foreground masks plus resolved production control roles; not OCR or universal accessibility certification.')
 
 if __name__=='__main__':

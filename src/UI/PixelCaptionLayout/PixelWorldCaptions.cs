@@ -15,6 +15,8 @@ public partial class PixelWorld
         public bool Newest,Translated,More,LaidOut;
         public float Width,Height,Offset,Unit;
         public int Count;
+        public string[] Preview=[];
+        public float HintX,HintLastX,HintEndX,EllipsisX,EllipsisEndX;
         public Rect2 Box;
     }
     private readonly ConditionalWeakTable<DialogueEntry,CompactCue> _cueLayouts=new();
@@ -64,6 +66,39 @@ public partial class PixelWorld
         }
         if(next!=null)_recentByActor[id]=next.OrderBy(x=>x.Time).TakeLast(3).ToArray();
     }
+    private const float CueMax=180,CueLeft=7,CueRight=5,CueGap=7;
+    private const int CueSize=10;
+    private const string EventsHint="› Events";
+    private static float RunWidth(string text)=>GameUi.Font.GetStringSize(text,fontSize:CueSize).X;
+    // Leave room for complete grapheme clusters AND the visible continuation mark.
+    // Called only when the cached utterance/name changes; never mutate simulation text.
+    private static string FitCueText(string text,float width,bool continuation)
+    {
+        if(!continuation&&RunWidth(text)<=width)return text;
+        var clean=text.TrimEnd();if(clean.EndsWith('…'))clean=clean[..^1].TrimEnd();
+        var offsets=System.Globalization.StringInfo.ParseCombiningCharacters(clean);
+        int end=offsets.Length;
+        while(end>=0){
+            string prefix=end==offsets.Length?clean:clean[..offsets[end]];
+            string offered=prefix.TrimEnd()+"…";if(RunWidth(offered)<=width)return offered;end--;
+        }
+        return "…";
+    }
+    // Test observer only: interior regions for the last character of the hint and
+    // the final ellipsis. Coordinates here are in viewport canvas space, independent
+    // of physical resolution or the presence of the 960 client's letterboxes.
+    internal IEnumerable<(string Glyph,Rect2 Rect)> CompactTailRegions()
+    {
+        var canvas=GetGlobalTransformWithCanvas();
+        foreach(var c in _visibleCues.Where(q=>q.More)){
+            Rect2 Slot(float x,float end,float baseline){
+                var p=c.Box.Position+new Vector2(x,baseline-9)*c.Unit;
+                return canvas*new Rect2(p,new Vector2(Math.Max(1,end-x),10)*c.Unit);
+            }
+            yield return ("hint_final_s",Slot(c.HintLastX,c.HintEndX,11));
+            yield return ("body_ellipsis",Slot(c.EllipsisX,c.EllipsisEndX,24+(c.Count-1)*13));
+        }
+    }
     private void PreparePixelCaptions()
     {
         _overheadOccupied.Clear();_visibleCues.Clear();
@@ -89,13 +124,22 @@ public partial class PixelWorld
                 {
                     c.Entry=e;c.Name=speaker.Name;c.Text=e.Line.Text;c.Translated=TranslationEnabled;c.Newest=newest;
                     c.Count=Math.Min(newest?2:1,e.TextLines.Length);c.More=c.Count<e.TextLines.Length;
-                    c.By=c.Name;
-                    // Do not split emoji/surrogate pairs in long names. Full names remain visible in Events.
-                    if(GameUi.Font.GetStringSize(c.By,fontSize:10).X>106)
-                    {var elements=new System.Globalization.StringInfo(c.By);int end=elements.LengthInTextElements;while(end>1&&GameUi.Font.GetStringSize(elements.SubstringByTextElements(0,end)+"…",fontSize:10).X>106)end--;c.By=elements.SubstringByTextElements(0,end)+"…";}
-                    float nameW=Math.Min(110,GameUi.Font.GetStringSize(c.By,fontSize:10).X);
-                    float widest=nameW+(c.More?54:0);for(int j=0;j<c.Count;j++)widest=Math.Max(widest,GameUi.Font.GetStringSize(e.TextLines[j],fontSize:10).X);
-                    c.Width=Math.Clamp(Mathf.Ceil(widest)+12,40,180);c.Height=15+c.Count*13;c.LaidOut=true;
+                    float bodyMax=CueMax-CueLeft-CueRight-2;
+                    float hintAdvance=c.More?RunWidth(EventsHint):0,hintSlot=c.More?Mathf.Ceil(hintAdvance)+2:0;
+                    c.By=FitCueText(c.Name,Math.Min(110,bodyMax-(c.More?CueGap+hintSlot:0)),false);
+                    float widest=RunWidth(c.By)+(c.More?CueGap+hintSlot:0);
+                    c.Preview=new string[c.Count];
+                    for(int j=0;j<c.Count;j++){
+                        string line=FitCueText(e.TextLines[j],bodyMax,c.More&&j==c.Count-1);
+                        c.Preview[j]=line;widest=Math.Max(widest,RunWidth(line));
+                    }
+                    c.Width=Math.Clamp(Mathf.Ceil(widest)+CueLeft+CueRight+2,40,CueMax);
+                    c.Height=15+c.Count*13;
+                    if(c.More){
+                        c.HintX=c.Width-CueRight-hintSlot;c.HintLastX=c.HintX+RunWidth(EventsHint[..^1]);c.HintEndX=c.HintX+hintAdvance;
+                        c.EllipsisX=CueLeft+RunWidth(c.Preview[^1][..^1]);c.EllipsisEndX=CueLeft+RunWidth(c.Preview[^1]);
+                    }
+                    c.LaidOut=true;
                 }
                 // Include the 1440-wide project's downsampling at a 960-wide window, so
                 // physical glyphs remain at least ~11 px instead of shrinking to 7 px.
@@ -126,9 +170,9 @@ public partial class PixelWorld
             if(c.Newest){DrawRect(new Rect2(c.Width/2-3,c.Height-1,6,2),border);DrawRect(new Rect2(c.Width/2-1,c.Height+1,2,2),border);}
             var conversation=World.ConversationFor(e.Line.SpeakerId);
             DrawRect(new Rect2(3,3,2,c.Height-6),conversation==null?Lit(CaptionAccent,a):Lit(ConversationColor(conversation.Id),a));
-            DrawString(GameUi.Font,new(7,11),c.By,HorizontalAlignment.Left,c.Width-(c.More?59:12),10,ink);
-            if(c.More)DrawString(GameUi.Font,new(c.Width-48,11),"› Events",HorizontalAlignment.Right,42,10,ink);
-            for(int j=0;j<c.Count;j++)DrawString(GameUi.Font,new(7,24+j*13),e.TextLines[j],HorizontalAlignment.Left,c.Width-10,10,ink);
+            DrawString(GameUi.Font,new(CueLeft,11),c.By,HorizontalAlignment.Left,-1,CueSize,ink);
+            if(c.More)DrawString(GameUi.Font,new(c.HintX,11),EventsHint,HorizontalAlignment.Left,-1,CueSize,ink);
+            for(int j=0;j<c.Count;j++)DrawString(GameUi.Font,new(CueLeft,24+j*13),c.Preview[j],HorizontalAlignment.Left,-1,CueSize,ink);
             DrawSetTransform(Vector2.Zero);
         }
     }

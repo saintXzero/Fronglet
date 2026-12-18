@@ -58,3 +58,14 @@ class SkyMaskControls(unittest.TestCase):
         with Image.open(f) as im:a=im.copy()
         ImageDraw.Draw(a).rectangle((12,13,16,19),fill='#E7F4FB');a.save(f)
         with self.assertRaisesRegex(ValueError,'read-only digit'):audit_sky.cue_counts(p)
+
+    def test_erasing_last_s_or_ellipsis_breaks_the_native_pixel_check(self):
+        for removed in (0,1):
+            im=Image.new('RGB',(140,70),'#FFF5DF');d=ImageDraw.Draw(im);probes=[]
+            for j,glyph in enumerate(('hint_final_s','body_ellipsis','hint_final_s','body_ellipsis')):
+                x,y=3+27*j,14
+                d.rectangle((x+1,y+3,x+3,y+5),fill='#20374A')
+                probes.append(dict(glyph=glyph,x=x,y=y,w=9,h=12,ink=9,paper=99))
+            self.assertEqual(len(audit_sky.caption_tails(im,probes)),4)
+            x=probes[removed]['x'];d.rectangle((x,14,x+8,25),fill='#FFF5DF')
+            with self.assertRaisesRegex(ValueError,'terminal glyph'):audit_sky.caption_tails(im,probes)

@@ -30,3 +30,11 @@ draft. The audit compares the same field before/after selecting “Long”, test
 new corner focus color separately from the selection interior, and requires
 visible dark digit strokes on the actual read-only Adults spin field when the
 egg checkbox is on. The fixture restores these draft controls before continuing.
+
+The caption renderer lays out the complete `› Events` hint using the actual
+loaded font. It marks a body preview with an ellipsis only when it hides the
+rest; the Events paragraph retains the complete words. At normal and close
+zoom, the fixture records the pixel-center bounds for the hint's terminal
+`s` and body ellipsis on both truncated cues, and the independent audit reads
+ink and paper counts back from those small regions of the original PNG.
+Negative controls erase the final glyph, not the whole bubble.

@@ -38,6 +38,32 @@ public partial class FrongletApp
             }
             InteractionAssert(darkPhosphor>=total*.65f,"CRT stage PNG contains the world, not the opaque terminal");
         }
+        var captionGlyphProbes=new Dictionary<string,List<object>>();
+        void CheckCaptionTails(string stage,Image frame)
+        {
+            if(stage is not ("10-world-captions" or "10b-close-captions"))return;
+            var extent=_view.GetViewportRect().Size;
+            float scale=Math.Min(frame.GetWidth()/extent.X,frame.GetHeight()/extent.Y);
+            var border=((Vector2)frame.GetSize()-extent*scale)/2;
+            var probes=new List<object>();int hinted=0,dotted=0;
+            foreach(var (glyph,rect) in _view.CompactTailRegions()){
+                // Sample pixel centers inside this particular ending glyph's advance, not
+                // the whole word/line, outline or adjacent glyph. Half-open pixel bounds.
+                var lo=(Vector2I)(border+rect.Position*scale-new Vector2(.5f,.5f)).Ceil();
+                var hi=(Vector2I)(border+rect.End*scale-new Vector2(.5f,.5f)).Ceil();
+                var box=new Rect2I(lo,hi-lo);int ink=0,paper=0;
+                InteractionAssert(box.Size.X>=2&&box.Size.Y>=4&&new Rect2I(Vector2I.Zero,frame.GetSize()).Encloses(box),"caption tail exceeds actual image");
+                for(int y=lo.Y;y<hi.Y;y++)for(int x=lo.X;x<hi.X;x++){
+                    var px=frame.GetPixel(x,y);if(px.R<.62f&&px.G<.65f&&px.B<.67f)ink++;
+                    if(px.R>.77f&&px.G>.73f&&px.B>.60f)paper++;
+                }
+                InteractionAssert(ink>=2&&paper>=2,"missing terminal "+glyph+" strokes: "+box+" "+ink+"/"+paper);
+                if(glyph=="hint_final_s")hinted++;else dotted++;
+                probes.Add(new{glyph,x=lo.X,y=lo.Y,w=box.Size.X,h=box.Size.Y,ink,paper});
+            }
+            InteractionAssert(hinted==2&&dotted==2,"expected two full Events hints and two visible ellipses");
+            captionGlyphProbes.Add(stage,probes);
+        }
         async Task Shot(string name)
         {
             await ToSignal(GetTree(),SceneTree.SignalName.ProcessFrame);
@@ -54,9 +80,9 @@ public partial class FrongletApp
                     var client=new Rect2I(DisplayServer.WindowGetPosition()-DisplayServer.ScreenGetPosition(screen),DisplayServer.WindowGetSize());
                     if(display==null||display.IsEmpty()||!new Rect2I(Vector2I.Zero,display.GetSize()).Encloses(client))throw new IOException("Client outside private test screen.");
                     using var frame=display.GetRegion(client);imageWidth=frame.GetWidth();imageHeight=frame.GetHeight();
-                    CheckBootPixels(name,frame);if(frame.SavePng(Path.Combine(root,name+".png"))!=Error.Ok)throw new IOException("Could not save private window pixels: "+name);
+                    CheckBootPixels(name,frame);CheckCaptionTails(name,frame);if(frame.SavePng(Path.Combine(root,name+".png"))!=Error.Ok)throw new IOException("Could not save private window pixels: "+name);
                 }
-                else{imageWidth=im.GetWidth();imageHeight=im.GetHeight();CheckBootPixels(name,im);if(im.SavePng(Path.Combine(root,name+".png"))!=Error.Ok)throw new IOException("Missing native frame: "+name);}
+                else{imageWidth=im.GetWidth();imageHeight=im.GetHeight();CheckBootPixels(name,im);CheckCaptionTails(name,im);if(im.SavePng(Path.Combine(root,name+".png"))!=Error.Ok)throw new IOException("Missing native frame: "+name);}
             }
             stages.Add(name);GD.Print("PIXEL_GUI_STAGE "+name);
         }
@@ -206,7 +232,7 @@ public partial class FrongletApp
         await P6Until(()=>_world==null&&_hub.Visible&&!_interfaceBusy,"hub return");
         InteractionAssert(_cognition==null&&!_modelReady&&_worldBackendLock==null,"retained world backend");
         await Shot("13-returned-menu");
-        string result=System.Text.Json.JsonSerializer.Serialize(new{mode="mock",nativePixels=pixels,width=DisplayServer.WindowGetSize().X,height=DisplayServer.WindowGetSize().Y,imageWidth,imageHeight,captureMethod=privateX?"dedicated X11 client rectangle":"Godot viewport",stages,realModelLoads=0,usedMesh,normalWidth,closeWidth,inspectorTextPixels,skyControls,crtPixelGuard=pixels,offscreenAudience=true,lifecycle=new{initialHub=initialCounts,world=worldCounts,returnedHub=Counts()},
+        string result=System.Text.Json.JsonSerializer.Serialize(new{mode="mock",nativePixels=pixels,width=DisplayServer.WindowGetSize().X,height=DisplayServer.WindowGetSize().Y,imageWidth,imageHeight,captureMethod=privateX?"dedicated X11 client rectangle":"Godot viewport",stages,realModelLoads=0,usedMesh,normalWidth,closeWidth,inspectorTextPixels,skyControls,captionGlyphProbes,crtPixelGuard=pixels,offscreenAudience=true,lifecycle=new{initialHub=initialCounts,world=worldCounts,returnedHub=Counts()},
             evidence="Mock provider and empty owned-model set; not a network packet trace or hardware benchmark."},new System.Text.Json.JsonSerializerOptions{WriteIndented=true});
         File.WriteAllText(Path.Combine(root,"receipt.json"),result);
         GD.Print("FRONGLET_PIXEL_GUI_ROUTE_OK frames="+(pixels?stages.Count:0)+" full_history=true rollback=true mock=true");
