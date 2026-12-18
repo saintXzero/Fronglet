@@ -9,6 +9,38 @@ func check(ok: bool, label: String) -> void:
         fails.append(label)
         push_error(label)
 
+func ratio(a:Color,b:Color)->float:
+    var la:=a.srgb_to_linear().get_luminance()
+    var lb:=b.srgb_to_linear().get_luminance()
+    return (maxf(la,lb)+0.05)/(minf(la,lb)+0.05)
+
+func verify_sky_states(cancel:Button, apply:Button)->void:
+    # Inspect the actual styled controls, not project constants. Texture readback requires a display renderer.
+    if DisplayServer.get_name()=="headless":return
+    for target in [cancel,apply]:
+        for pair in [["normal","font_color"],["hover","font_hover_color"],["pressed","font_pressed_color"],["disabled","font_disabled_color"]]:
+            var box:=target.get_theme_stylebox(pair[0]) as StyleBoxTexture
+            check(box!=null, "Native state nine-slice: "+pair[0])
+            if box==null:continue
+            var image:=box.texture.get_image()
+            if image==null or image.is_empty():check(false,"Readable native stamp");continue
+            var w:=image.get_width();var h:=image.get_height()
+            var fill:=image.get_pixel(w/2,h/2)
+            var ink:Color=target.get_theme_color(pair[1])
+            check(ratio(ink,fill)>=4.5, "Text on actual native "+pair[0]+" fill")
+            if pair[0]=="disabled":
+                check(fill.is_equal_approx(Color("#C6DCE7")) and ink.is_equal_approx(Color("#4B5C69")), "Disabled roles stay paired")
+            if pair[0]=="normal" and target==apply:
+                check(fill.is_equal_approx(Color("#F5C776")), "Primary action uses the warm accent")
+    var stamp:StyleBoxTexture=cancel.get_theme_stylebox("focus")
+    var im:=stamp.texture.get_image()
+    if im==null or im.is_empty():check(false,"Readable native focus stamp");return
+    var cx:=im.get_width()/2
+    check(im.get_pixel(cx,cx).a==0.0 and im.get_pixel(cx,3).a==0.0, "Focus has transparent centre and spans; no obscured label")
+    var focus:=Color("#154D78")
+    check(im.get_pixel(8,3).is_equal_approx(focus) and im.get_pixel(8,4).is_equal_approx(focus) and im.get_pixel(8,5).is_equal_approx(focus), "Focus bracket is three source pixels thick")
+    check(ratio(focus,Color("#A8DAFA"))>=3.0 and ratio(focus,Color("#FFF5DF"))>=3.0,"Visible focus on both neighboring fills")
+
 func _initialize() -> void:
     inspect.call_deferred()
 
@@ -69,7 +101,7 @@ func inspect() -> void:
     check(tabs.is_tab_hidden(4),"Developer controls hidden by default")
     var label:Label=dialog.find_children("*","Label",true,false)[0]
     var font:Font=label.get_theme_font("font")
-    check(font.get_font_name()=="Reed Pixel","Bundled Reed must load through the Godot importer")
+    check(font.get_font_name()=="Reed Pixel","Bundled Reed loads through the ordinary source or imported path")
     check(font.has_char(65) and font.has_char(122),"Original alphabet")
     check(font.fallbacks.size()>0 and font.fallbacks[0].has_char(0xe9),"Accented names fall back when not in Reed")
     var cancel:=by_text(dialog,"Cancel")
@@ -79,6 +111,7 @@ func inspect() -> void:
     check(cancel.get_theme_stylebox("normal") is StyleBoxTexture,"Native nine-patch button")
     check(cancel.get_theme_stylebox("focus")!=cancel.get_theme_stylebox("normal"),"Focus not identical to idle")
     check(apply.get_theme_color("font_color").get_luminance()<0.3,"Readable dark accent label")
+    verify_sky_states(cancel,apply)
     cancel.grab_focus();await frames()
     check(dialog.gui_get_focus_owner()==cancel,"Keyboard can focus cancel")
     for cls in ["HSlider","SpinBox","OptionButton"]:

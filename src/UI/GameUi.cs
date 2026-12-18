@@ -4,31 +4,24 @@ namespace Fronglet.UI;
 /// <summary>Native, export-safe pixel controls. Theme resources are built once, outside the render loop.</summary>
 public static class GameUi
 {
-    public static readonly Color Ink=new(PixelSkin.Pine),Cream=new(PixelSkin.Cream),Muted=new("#b8c5a8"),Gold=new(PixelSkin.Gold),Teal=new("#81b5a2");
+    public static readonly Color Ink=new(SkyPalette.Ink),Cream=new(SkyPalette.Paper),Muted=new(SkyPalette.Secondary),Gold=new(SkyPalette.Honey),Teal=new(SkyPalette.Focus);
     private static Font? _font;
+    private static FontVariation? _heading;
     public static Font Font=>_font??=LoadReed();
+    // Keep diagnostic/CRT callers on their established face. Headings get one extra logical pixel of tracking.
     public static Font DisplayFont=>Font;
-    private static Font LoadReed()
-    {
-        const string path="res://assets/gui/fonts/ReedPixel.ttf";
-        var fallback=ThemeDB.FallbackFont;
-        if(!ResourceLoader.Exists(path))return fallback;
-        var reed=ResourceLoader.Load<FontFile>(path);
-        if(reed==null)return fallback;
-        reed.Antialiasing=TextServer.FontAntialiasing.Gray;
-        reed.SubpixelPositioning=TextServer.SubpixelPositioning.Disabled;
-        reed.Fallbacks=[fallback];return reed;
-    }
+    private static Font Heading=>_heading??=new FontVariation{BaseFont=Font,SpacingGlyph=1};
+    private static Font LoadReed()=>PixelFontLoader.LoadReed();
     // Public factories return caller-owned overrides: existing callers adjust individual margins.
-    public static StyleBoxFlat Surface(string color="#17382f",int margin=12,int radius=7,bool border=false)
+    public static StyleBoxFlat Surface(string color=SkyPalette.Cloud,int margin=12,int radius=7,bool border=false)
     {
-        int notch=radius>0?2:0,w=border?1:0;
+        int notch=radius>0?4:0,w=border?3:0;
         return new(){BgColor=new(color),BorderColor=new(PixelSkin.Edge),BorderWidthLeft=w,BorderWidthRight=w,BorderWidthTop=w,BorderWidthBottom=w,
             CornerRadiusTopLeft=notch,CornerRadiusTopRight=notch,CornerRadiusBottomLeft=notch,CornerRadiusBottomRight=notch,CornerDetail=1,
             AntiAliasing=false,ShadowSize=0,ContentMarginLeft=margin,ContentMarginRight=margin,ContentMarginTop=margin,ContentMarginBottom=margin};
     }
-    public static StyleBoxFlat Box(string color="#17382f",int margin=12)=>Surface(color,margin,2,true);
-    public static StyleBoxFlat FocusRing()=>new(){DrawCenter=false,AntiAliasing=false,BorderColor=new("#ffdf86"),BorderWidthLeft=2,BorderWidthRight=2,BorderWidthTop=2,BorderWidthBottom=2};
+    public static StyleBoxFlat Box(string color=SkyPalette.Cloud,int margin=12)=>Surface(color,margin,2,true);
+    public static StyleBoxFlat FocusRing()=>new(){DrawCenter=false,AntiAliasing=false,BorderColor=new(SkyPalette.Focus),BorderWidthLeft=3,BorderWidthRight=3,BorderWidthTop=3,BorderWidthBottom=3,CornerRadiusTopLeft=4,CornerRadiusTopRight=4,CornerRadiusBottomLeft=4,CornerRadiusBottomRight=4,CornerDetail=1};
     // A few specialised windows customise their Theme after construction. Share fonts/styles,
     // but give callers a shallow Theme copy so font overrides cannot affect unrelated windows.
     public static Theme CreateTheme()=>(Theme)PixelSkin.Shared.Duplicate(false);
@@ -36,28 +29,28 @@ public static class GameUi
     public static Label Label(string value,int size=16,Color? color=null)
     {
         var label=new Label{Text=value,MouseFilter=Control.MouseFilterEnum.Ignore,TextureFilter=CanvasItem.TextureFilterEnum.Nearest};
-        label.AddThemeFontOverride("font",size>=28?DisplayFont:Font);label.AddThemeFontSizeOverride("font_size",size);label.AddThemeColorOverride("font_color",color??Cream);return label;
+        label.AddThemeFontOverride("font",size>=28?Heading:Font);label.AddThemeFontSizeOverride("font_size",size);label.AddThemeColorOverride("font_color",color??Ink);return label;
     }
     public static Button Button(string text,Action action,bool light=false)
     {
         var b=new RetroButton{Text=text,CustomMinimumSize=new(0,36),MouseDefaultCursorShape=Control.CursorShape.PointingHand,FocusMode=Control.FocusModeEnum.All,TextureFilter=CanvasItem.TextureFilterEnum.Nearest};
         if(light){
-            b.AddThemeStyleboxOverride("normal",PixelSkin.Frame("#ddc788","accent"));b.AddThemeStyleboxOverride("hover",PixelSkin.Frame("#efe0a5","accent"));
-            b.AddThemeStyleboxOverride("pressed",PixelSkin.Frame("#c1a766","accent"));b.AddThemeStyleboxOverride("hover_pressed",PixelSkin.Frame("#d9bd79","accent"));
+            b.AddThemeStyleboxOverride("normal",PixelSkin.Frame(SkyPalette.Honey,"accent"));b.AddThemeStyleboxOverride("hover",PixelSkin.Frame(SkyPalette.HoneyLight,"accent"));
+            b.AddThemeStyleboxOverride("pressed",PixelSkin.Frame(SkyPalette.HoneyShade,"well"));b.AddThemeStyleboxOverride("hover_pressed",PixelSkin.Frame(SkyPalette.HoneyShade,"well"));
         }else{
-            b.AddThemeStyleboxOverride("normal",PixelSkin.Frame(PixelSkin.Face,"plate"));b.AddThemeStyleboxOverride("hover",PixelSkin.Frame("#41634e","active"));
-            b.AddThemeStyleboxOverride("pressed",PixelSkin.Frame("#203e32","well"));b.AddThemeStyleboxOverride("hover_pressed",PixelSkin.Frame("#294c3c","active"));
+            b.AddThemeStyleboxOverride("normal",PixelSkin.Frame(PixelSkin.Face,"plate"));b.AddThemeStyleboxOverride("hover",PixelSkin.Frame(SkyPalette.Sky,"active"));
+            b.AddThemeStyleboxOverride("pressed",PixelSkin.Frame(SkyPalette.Press,"well"));b.AddThemeStyleboxOverride("hover_pressed",PixelSkin.Frame(SkyPalette.Press,"well"));
         }
-        b.AddThemeStyleboxOverride("disabled",PixelSkin.Frame("#2b3b34","muted"));b.AddThemeStyleboxOverride("focus",PixelSkin.Frame(PixelSkin.Pine,"focus"));
-        foreach(string state in new[]{"font_color","font_hover_color","font_pressed_color","font_hover_pressed_color","font_focus_color"})b.AddThemeColorOverride(state,light?Ink:Cream);
-        b.AddThemeColorOverride("font_disabled_color",Muted);b.AddThemeFontOverride("font",Font);b.AddThemeFontSizeOverride("font_size",16);b.Pressed+=action;return b;
+        b.AddThemeStyleboxOverride("disabled",PixelSkin.Frame(SkyPalette.DisabledFill,"muted"));b.AddThemeStyleboxOverride("focus",PixelSkin.Frame(PixelSkin.Pine,"focus"));
+        foreach(string state in new[]{"font_color","font_hover_color","font_pressed_color","font_hover_pressed_color","font_focus_color"})b.AddThemeColorOverride(state,Ink);
+        b.AddThemeColorOverride("font_disabled_color",new Color(SkyPalette.DisabledInk));b.AddThemeFontOverride("font",Font);b.AddThemeFontSizeOverride("font_size",16);b.Pressed+=action;return b;
     }
-    public static PanelContainer Panel(Vector2 position,Vector2 size,string color="#203c34")
+    public static PanelContainer Panel(Vector2 position,Vector2 size,string color=SkyPalette.Cloud)
     {
         var panel=new PanelContainer{Position=position,Size=size,Theme=PixelSkin.Shared,TextureFilter=CanvasItem.TextureFilterEnum.Nearest};
-        panel.AddThemeStyleboxOverride("panel",PixelSkin.Frame(color,"plate",12,10));return panel;
+        panel.AddThemeStyleboxOverride("panel",PixelSkin.Frame(color=="#18392f"?SkyPalette.Cloud:color,"plate",12,10));return panel;
     }
-    public static Label Eyebrow(string text)=>Label(text.ToUpperInvariant(),13,Gold);
+    public static Label Eyebrow(string text)=>Label(text.ToUpperInvariant(),15,Teal);
 
     public static void Popup(Window window,Vector2I preferred)
     {
@@ -128,16 +121,20 @@ public partial class ToolbarIcon : Button
     public override void _Ready(){
         CustomMinimumSize=new(62,60);FocusMode=FocusModeEnum.All;MouseDefaultCursorShape=CursorShape.PointingHand;TextureFilter=TextureFilterEnum.Nearest;
         AccessibilityName=TooltipText;
-        AddThemeStyleboxOverride("normal",PixelSkin.Frame("#213c33","plate",2,2));AddThemeStyleboxOverride("hover",PixelSkin.Frame("#3a5845","active",2,2));
-        AddThemeStyleboxOverride("pressed",PixelSkin.Frame("#203528","well",2,2));AddThemeStyleboxOverride("focus",PixelSkin.Frame(PixelSkin.Pine,"focus",2,2));
+        AddThemeStyleboxOverride("normal",PixelSkin.Frame(SkyPalette.Cloud,"plate",2,2));AddThemeStyleboxOverride("hover",PixelSkin.Frame(SkyPalette.Sky,"active",2,2));
+        AddThemeStyleboxOverride("pressed",PixelSkin.Frame(SkyPalette.Press,"well",2,2));AddThemeStyleboxOverride("focus",PixelSkin.Frame(PixelSkin.Pine,"focus",2,2));
         MouseEntered+=QueueRedraw;MouseExited+=QueueRedraw;FocusEntered+=QueueRedraw;FocusExited+=QueueRedraw;
     }
     public override void _Draw()
     {
         base._Draw();float center=Mathf.Floor(Size.X/2);
-        if(Active)DrawRect(new(5,Size.Y-5,Size.X-10,2),GameUi.Gold);
+        if(Active){
+            // A notched underbar reads as selected independently of the focus corner brackets.
+            DrawRect(new(9,Size.Y-8,Size.X-18,3),GameUi.Teal);
+            DrawRect(new(9,Size.Y-10,3,2),GameUi.Teal);DrawRect(new(Size.X-12,Size.Y-10,3,2),GameUi.Teal);
+        }
         DrawTextureRect(GameIcons.Ui(Icon),new(center-16,6,32,32),false);
-        DrawString(GameUi.Font,new(0,Size.Y-9),Icon switch{"time"=>"Time","tools"=>"World","hand"=>"Hand","inventory"=>"Items",_=>"Build"},HorizontalAlignment.Center,Mathf.Floor(Size.X),16,Active?GameUi.Cream:GameUi.Muted);
+        DrawString(GameUi.Font,new(0,Size.Y-12),Icon switch{"time"=>"Time","tools"=>"World","hand"=>"Hand","inventory"=>"Items",_=>"Build"},HorizontalAlignment.Center,Mathf.Floor(Size.X),16,Active?GameUi.Ink:GameUi.Muted);
         if(Badge.Length>0){DrawRect(new(Size.X-19,2,17,13),GameUi.Ink);DrawString(GameUi.Font,new(Size.X-19,13),Badge,HorizontalAlignment.Center,17,12,GameUi.Gold);}
     }
 }
