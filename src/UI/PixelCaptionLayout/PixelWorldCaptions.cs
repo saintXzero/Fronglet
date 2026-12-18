@@ -159,9 +159,10 @@ public partial class PixelWorld
                         if(abbreviated){
                             line=line.TrimEnd();
                             if(line.EndsWith('…'))line=line[..^1].TrimEnd();
-                            var offsets=System.Globalization.StringInfo.ParseCombiningCharacters(line);
+                            string original=line;
+                            var offsets=System.Globalization.StringInfo.ParseCombiningCharacters(original);
                             for(int end=offsets.Length-1;end>=0&&Mathf.Ceil(RunWidth(line))+MarkTail>bodyMax;end--)
-                                line=line[..offsets[end]].TrimEnd();
+                                line=original[..offsets[end]].TrimEnd();
                         }else line=FitCueText(line,bodyMax,false);
                         c.Preview[j]=line;widest=Math.Max(widest,RunWidth(line)+(abbreviated?MarkTail+1:0));
                     }
