@@ -1,5 +1,9 @@
 # Roadmap
 
+## Pixel interface integrated — December 18, 2026
+
+The four-agent GUI return now has [Windows runtime acceptance](../reports/2026-12-18-pixel-gui-acceptance.md). Native scripted island menu, pixel font/controls, complete icons and forms/captions are implemented; no menu LLM or generated background picture. The small PNG-verification portability repair goes back to external Dot with two workers under the owner's GUI2–4-agent exception. No world/cognition/backend redesign or version bump. Longer real-model/mesh endurance, natural dialogue/town adoption and explicit v0.04 backend-default migration remain separate gates.
+
 ## Accepted HD2D foundation; next pixel interface — December 18, 2026
 
 The [actual mesh-world return is technically accepted](../reports/2026-12-18-hd2d-world-acceptance.md): real3D Ground/Sun, grass, worked rooms, restrained lighting and exact pilot visual registration now have native evidence. It remains optional, with original/Bionic defaults and no v0.04 bump. The next bounded assignment is [aesthetic pixel GUI, complete original item/action icons and a native island main menu with two authored-speaking Frongs](../reports/agent-briefs/2026-12-18/dot-four-agent-pixel-gui.md). Use exactly four external Astra6.2 Max/Ultra workers for this owner-specific2–4-agent request; self-review/cross-review within the same team. No Imagegen or menu LLM. Semantic dialogue, voluntary town life, real-model/mesh endurance, orbit/roof controls and backend-default migration stay separate acceptance gates.

@@ -1,0 +1,31 @@
+{
+  "independent": [
+    {
+      "agent": "01",
+      "tree": "c428c43b50a5f3fa1176c4174dfa253f46e9e73b",
+      "head": "14d3b92504fe5dd80879ca1f9f424f904448ba47",
+      "verified": true
+    },
+    {
+      "agent": "02",
+      "tree": "40abae259d0de0d9912fad5837d1fe30b48c1a15",
+      "head": "a1d7842e8409f6d2d9b18faf64181a832802f6c5",
+      "verified": true
+    },
+    {
+      "agent": "03",
+      "tree": "465992681096258516f51a65e19f32b2cfad5d40",
+      "head": "4ec9144652cd852f271dadf94d0b07212b8d2c40",
+      "verified": true
+    },
+    {
+      "agent": "04",
+      "tree": "bb5d3cd0657250a3103eef637856a20eb56707a3",
+      "head": "ab10c47d2f15413ac5947087890f9325279797d6",
+      "verified": true
+    }
+  ],
+  "combinedTreeVerified": true,
+  "exactFinalHead": true,
+  "all78IncomingBlobsVerified": true
+}

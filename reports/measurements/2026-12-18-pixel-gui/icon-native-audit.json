@@ -1,0 +1,22 @@
+[
+  {
+    "size": [
+      960,
+      640
+    ],
+    "decodedSprites": 71,
+    "comparedPixels": 109056,
+    "maxChannelError": 0,
+    "pixelsOver2": 0
+  },
+  {
+    "size": [
+      1440,
+      900
+    ],
+    "decodedSprites": 71,
+    "comparedPixels": 109056,
+    "maxChannelError": 0,
+    "pixelsOver2": 0
+  }
+]

@@ -1,0 +1,50 @@
+{
+  "mode": "mock",
+  "nativePixels": true,
+  "width": 960,
+  "height": 640,
+  "imageWidth": 960,
+  "imageHeight": 600,
+  "captureMethod": "Godot viewport",
+  "stages": [
+    "01-menu",
+    "02-world-form",
+    "03-model-form",
+    "04-personality",
+    "05-preview-empty",
+    "06-preview-result",
+    "07-graphics",
+    "08-actual-mock-boot",
+    "09-world-events",
+    "10-world-captions",
+    "10b-close-captions",
+    "11-pause",
+    "12-backups",
+    "13-returned-menu"
+  ],
+  "realModelLoads": 0,
+  "usedMesh": false,
+  "normalWidth": 187.04001,
+  "closeWidth": 242.15,
+  "inspectorTextPixels": 13.333334,
+  "crtPixelGuard": true,
+  "offscreenAudience": true,
+  "lifecycle": {
+    "initialHub": {
+      "nodes": 126,
+      "resources": 7,
+      "orphans": 0
+    },
+    "world": {
+      "nodes": 102,
+      "resources": 9,
+      "orphans": 0
+    },
+    "returnedHub": {
+      "nodes": 129,
+      "resources": 8,
+      "orphans": 0
+    }
+  },
+  "evidence": "Mock provider and empty owned-model set; not a network packet trace or hardware benchmark."
+}

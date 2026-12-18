@@ -1,0 +1,243 @@
+{
+  "integratedSource": "4ee709f01325d57287112108ac46c662e0e228e4",
+  "coreChecks": 1100,
+  "themeAssertionsPerSize": 44,
+  "themeResizePassed": true,
+  "guiRouteArms": [
+    {
+      "arm": "gui-960-mesh",
+      "client": [
+        960,
+        640
+      ],
+      "captured": [
+        960,
+        600
+      ],
+      "frames": 14,
+      "closeCaptionPixels": 242.15
+    },
+    {
+      "arm": "gui-1440-original",
+      "client": [
+        1440,
+        900
+      ],
+      "captured": [
+        1440,
+        900
+      ],
+      "frames": 14,
+      "closeCaptionPixels": 242.15
+    },
+    {
+      "arm": "gui-960-original",
+      "client": [
+        960,
+        640
+      ],
+      "captured": [
+        960,
+        600
+      ],
+      "frames": 14,
+      "closeCaptionPixels": 242.15
+    }
+  ],
+  "guiFrames": 42,
+  "menuSamplesPerSize": 617,
+  "actualModelCalls": 0,
+  "allRuntimeChecksPassed": true,
+  "allNewPythonTestsPassed": false,
+  "newPythonPassed": 15,
+  "newPythonTotal": 16,
+  "portabilityGate": "PNG compressed bytes differ under Windows zlib-ng; decompressed RGBA and generated managed data match exactly. Preserve artwork; delegate tooling repair to Dot.",
+  "ownerConfigFilesVerifiedUnchanged": 7,
+  "logs": [
+    {
+      "log": "windows-full.txt",
+      "sha256": "8ca36374265a722085181d078426ae53fee7812050478de17b01af77efdf9a24",
+      "passed": true,
+      "markers": [
+        "ALL 1100 CORE CHECKS PASSED",
+        "Build succeeded.",
+        "    0 Warning(s)",
+        "    0 Error(s)",
+        "FRONGLET_HUB_READY world_loaded=True",
+        "FRONGLET_SMOKE_OK mode=mock cleanup=released",
+        "FRONGLET_HUB_OK world_loaded=False",
+        "FRONGLET_HUB_READY world_loaded=True",
+        "FRONGLET_EXIT_SAVE_OK native_close=True simulation_time=0.5",
+        "FRONGLET_HUB_READY world_loaded=True",
+        "FRONGLET_INTERACTION_HOLD_OK entity=Frong nativeLeft=True",
+        "FRONGLET_INTERACTION_FRONG_OK from=<760, 490> to=<833.50525, 498.59653>",
+        "FRONGLET_INTERACTION_HOLD_OK entity=stone nativeLeft=True",
+        "FRONGLET_INTERACTION_STONE_OK from=<910, 450> to=<990, 450>",
+        "FRONGLET_INTERACTION_FAST_DRAG_OK",
+        "FRONGLET_INTERACTION_DIRECTIONS_OK ground=8 sun=8",
+        "FRONGLET_VISUAL_ASSETS_OK expressions=9+ directions=8 distance_walk=True anticipation_facing=True",
+        "FRONGLET_SELECTION_EGG_OK silhouette_variants=64 cursor_radius=100px egg_hit=True cracks=True reduced_motion=True",
+        "FRONGLET_DIALOGUE_HISTORY_OK last_three=True smooth_push=True world_font=10 proportional_scale=True reduced_motion=True viewport_clamp=True",
+        "FRONGLET_INTERACTION_RENDERER_OK seams=640 legacy=9160 cached_expansion=2/10 delayed_stone_drops=2",
+        "FRONGLET_INTERACTION_AUDIO_OK playback=True limit=3 persistent_word_seeds=True",
+        "FRONGLET_TRACKED_AUDIO_SCOPE_OK",
+        "FRONGLET_INTERACTION_SCREAM_OK vibrato=True deduplicated=True bounded=True cancellation=True",
+        "FRONGLET_P6_ROUTES_OK exact=True modal=True busy=True",
+        "FRONGLET_PLAN_INSPECTOR_OK persisted_steps=True",
+        "FRONGLET_GAME_UI_OK inspector=True deselect=True ground_pan=True save=True rollback=True rollforward=True",
+        "FRONGLET_DEV_FRIEND_VISIT_UI_OK target=True callback=True saved=True",
+        "FRONGLET_DEVELOPER_UI_OK gated=True selected_button=True editor=True persisted=True",
+        "FRONGLET_CRT_BOOT_UI_OK unknown_progress=True reported_progress=True explicit_fast_recovery=True",
+        "FRONGLET_CREATION_TABS_OK tabs=True embedded_models=True sliders=True complete_setup=True text_only=True audio=True stop=True preserved_world=True",
+        "FRONGLET_NEW_WORLD_TRANSITION_OK hidden_before_loading=True failure_restores=True success_closes=True",
+        "FRONGLET_COGNITION_UI_OK personal_tree=True journal=True permits_saved=True explicit_preset=True failed_preset_disabled=True hidden_during_apply=True mock_report=True",
+        "FRONGLET_PREFERENCES_EGG_UI_OK settings=True real_care_buttons=True hatch=True child_selection=True save=True",
+        "FRONGLET_INTERACTION_CHECKS_OK",
+        "FRONGLET_P6_KEYBOARD_OK input_parsed=True tab=True enter=True modal_escape=True contrast=True",
+        "FRONGLET_P6_ROUTES_OK exact=True modal=True busy=True",
+        "FRONGLET_P6_MENU_OK preview=True settings=True profile_scope=True rollback=True failed_save=True lazy_return=True",
+        "FRONGLET_EXIT_SAVE_OK native_close=True simulation_time=0.9500000141561031",
+        "FRONGLET_P6_SAVE_EXIT_OK",
+        "FRONGLET_P6_HUB_EXIT_OK no_world_checkpoint=True"
+      ],
+      "rawLogPublic": false
+    },
+    {
+      "log": "python-pixel-gui.txt",
+      "sha256": "1ec259fabec91890df766c1578d4eeb888c4da7e41ba5f00ba51d5241aa5c899",
+      "passed": true,
+      "markers": [
+        "Ran 8 tests in 0.173s",
+        "OK"
+      ],
+      "rawLogPublic": false
+    },
+    {
+      "log": "python-pixel-icons.txt",
+      "sha256": "0fa565c17e6a9ee668629daca22dce889cb447570402fc2912f9bfda05b83697",
+      "passed": false,
+      "markers": [
+        "Ran 5 tests in 0.158s",
+        "FAILED (failures=1)"
+      ],
+      "rawLogPublic": false
+    },
+    {
+      "log": "python-pixel-menu.txt",
+      "sha256": "bb64a5fe8bcc5111ef0654cf25c3f596735c7bf1423d360242f35db26ebb2141",
+      "passed": true,
+      "markers": [
+        "Ran 3 tests in 0.001s",
+        "OK"
+      ],
+      "rawLogPublic": false
+    },
+    {
+      "log": "icon-bake.txt",
+      "sha256": "07a94e578eca93bf4279c5e8e9373c050ff2bc29277401cab737714eb30511bc",
+      "passed": false,
+      "markers": [
+        "STALE: field-notes-atlas.png"
+      ],
+      "rawLogPublic": false
+    },
+    {
+      "log": "icon-inventory.txt",
+      "sha256": "8455dd02ed5da89b91f42c2cf11d54c37cb5b82ad398a1a8db11158d4ad38f88",
+      "passed": true,
+      "markers": [
+        "PIXEL_ICON_USAGE_OK 71 symbols, 29 aliases, 23 source routes, 11 non-literal API expressions documented"
+      ],
+      "rawLogPublic": false
+    },
+    {
+      "log": "icon-native-audit.txt",
+      "sha256": "7c51664a57869721c57bb69573ba1264790fbca4934fec2691eeed35c5222dea",
+      "passed": true,
+      "markers": [],
+      "rawLogPublic": false
+    },
+    {
+      "log": "theme-960x640.stdout.txt",
+      "sha256": "cebebb8e045268bfa14c487ab758671d7265404a5ccd1456015d5e18e281014b",
+      "passed": true,
+      "markers": [
+        "FRONGLET_HUB_READY world_loaded=False",
+        "FRONGLET_PIXEL_THEME_RESULT {\"assertions\":44,\"failures\":[],\"renderer\":\"gl_compatibility\",\"window\":\"(960, 640)\"}"
+      ],
+      "rawLogPublic": false
+    },
+    {
+      "log": "theme-1440x900.stdout.txt",
+      "sha256": "9d455b054da126cbe0cb15da607fbe62d936afb2f9a066b8b6737720e445955a",
+      "passed": true,
+      "markers": [
+        "FRONGLET_HUB_READY world_loaded=False",
+        "FRONGLET_PIXEL_THEME_RESULT {\"assertions\":44,\"failures\":[],\"renderer\":\"gl_compatibility\",\"window\":\"(1440, 900)\"}"
+      ],
+      "rawLogPublic": false
+    },
+    {
+      "log": "theme-resize.stdout.txt",
+      "sha256": "5220e2a78699e7a0c9c5975e819ae9caca5afda5621b23e85d2fe94d135d0648",
+      "passed": true,
+      "markers": [
+        "FRONGLET_HUB_READY world_loaded=False",
+        "FRONGLET_PIXEL_RESIZED client=(1440, 900) scale=1.0 expected=1.0 dialog=(1100, 750) root=(1440, 900) root_stretch=(1.0, 1.0)",
+        "FRONGLET_PIXEL_RESIZED client=(960, 640) scale=1.5 expected=1.5 dialog=(1408, 860) root=(960, 640) root_stretch=(0.666667, 0.666667)",
+        "FRONGLET_PIXEL_RESIZED client=(1440, 900) scale=1.0 expected=1.0 dialog=(1100, 750) root=(1440, 900) root_stretch=(1.0, 1.0)",
+        "FRONGLET_PIXEL_RESIZE_RESULT failures=[]"
+      ],
+      "rawLogPublic": false
+    },
+    {
+      "log": "active-exit-960x640.stdout.txt",
+      "sha256": "4e412442f51b2a9a79e55c4eecbc6cad90697a68a0ad0b2b9e5c0241a4bd4dad",
+      "passed": true,
+      "markers": [
+        "FRONGLET_HUB_READY world_loaded=False",
+        "FRONGLET_PORCH_ACTIVE_EXIT_OK pressed=true stopped=true"
+      ],
+      "rawLogPublic": false
+    },
+    {
+      "log": "active-exit-1440x900.stdout.txt",
+      "sha256": "4e412442f51b2a9a79e55c4eecbc6cad90697a68a0ad0b2b9e5c0241a4bd4dad",
+      "passed": true,
+      "markers": [
+        "FRONGLET_HUB_READY world_loaded=False",
+        "FRONGLET_PORCH_ACTIVE_EXIT_OK pressed=true stopped=true"
+      ],
+      "rawLogPublic": false
+    },
+    {
+      "log": "icon-plate-960x640.stdout.txt",
+      "sha256": "d0a204d02b28428d73a4168f25749b3fd971a2c7f9ed974781f4321543c92ab7",
+      "passed": true,
+      "markers": [
+        "FRONGLET_PIXEL_ICONS_OK actual=960x640 keys=71 misses=1000 items=13 sha256=c2c0fe03077c2fc6df0810f34057587ca2c520506c217073c7b71bf663f9a9d8"
+      ],
+      "rawLogPublic": false
+    },
+    {
+      "log": "icon-plate-1440x900.stdout.txt",
+      "sha256": "58b73e6733c05c7a2079ce469954f75f993686c0413d24b1074bde5fd02c09fc",
+      "passed": true,
+      "markers": [
+        "FRONGLET_PIXEL_ICONS_OK actual=1440x900 keys=71 misses=1000 items=13 sha256=c2c0fe03077c2fc6df0810f34057587ca2c520506c217073c7b71bf663f9a9d8"
+      ],
+      "rawLogPublic": false
+    },
+    {
+      "log": "post-icon-normal-build.txt",
+      "sha256": "87d7f4b0b24940d06724da665fb5d595fdfd12772660b4df25b651a0179bb05d",
+      "passed": true,
+      "markers": [
+        "Build succeeded.",
+        "    0 Warning(s)",
+        "    0 Error(s)"
+      ],
+      "rawLogPublic": false
+    }
+  ]
+}

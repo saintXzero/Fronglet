@@ -55,3 +55,5 @@ All new coding, research and other delegated work must go to the external Dot ch
 ## Owner GUI exception — December 18, 2026
 
 For the new pixel-art GUI task only, the owner explicitly requests 2–4 Astra agents. The handover uses exactly four external Astra 6.2 Max/Ultra workers, self-review and cross-review within that same team; no extra reviewer, nested or local agents. Build the actual pixel-art menus and every item/action icon without Imagegen. Main menu must render a small island, house/scenery and two Frongs with authored conversations and bounded sound, no LLM, simulation world or model initialization. Preserve existing functionality/owner settings; Sam validates and integrates. General future implementation retains the six-agent Dot rule unless the owner overrides it.
+
+The bounded pixel-GUI PNG-check portability follow-up uses two external Astra6.2 Max/Ultra workers (implementation and independent negative tests/review), within the owner's GUI2–4-worker exception. It does not authorize application/artwork changes.

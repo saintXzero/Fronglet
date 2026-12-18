@@ -38,9 +38,9 @@ Dialogue context now uses fewer tokens in matched local tests, with bounded copy
 
 ## Inside the prototype
 
-![Current Fronglet main menu with Vivi branding](reports/visuals/overhaul/vivi-after-2026-12-01-1440x900/hub.png)
+![Native Fronglet pixel menu with a cottage island and two scripted Frongs](reports/visuals/overhaul/2026-12-18-pixel-gui/gui-1440-original-01-menu.png)
 
-<p align="center"><sub>Actual menu capture; the island artwork inside it is promotional illustration.</sub></p>
+<p align="center"><sub>Actual Windows menu render: native island, cottage and two Frongs with authored dialogue and procedural meows. No LLM or generated background picture.</sub></p>
 
 ![Actual live Fronglet world with small creatures, trees, water and open-roof buildings](reports/visuals/overhaul/vivi-after-2026-12-01-1440x900/terrain-and-island.png)
 

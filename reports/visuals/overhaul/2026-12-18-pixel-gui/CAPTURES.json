@@ -1,0 +1,45 @@
+{
+  "captures": [
+    {
+      "file": "gui-1440-original-01-menu.png",
+      "sha256": "ed1a9f67fa62f10b8e40eba580ddf23d301c5b44b5b9899e71bd6a6e9845530a",
+      "provenance": "fresh Windows Godot native rendered test frame, no real model calls"
+    },
+    {
+      "file": "gui-1440-original-02-world-form.png",
+      "sha256": "be1cf02684916d4952ca1e5c7572eb597f21e4b2a4d9014f366f67bf45cb3faa",
+      "provenance": "fresh Windows Godot native rendered test frame, no real model calls"
+    },
+    {
+      "file": "gui-1440-original-03-model-form.png",
+      "sha256": "e78e478c159d91c10b6cab3b7ef3871c4df2dce4fdad7d179b305cc75cf8bba5",
+      "provenance": "fresh Windows Godot native rendered test frame, no real model calls"
+    },
+    {
+      "file": "gui-1440-original-08-actual-mock-boot.png",
+      "sha256": "0a9027c3c353dbda51490fa918b676633947694978e5c09c082ad60ae172c624",
+      "provenance": "fresh Windows Godot native rendered test frame, no real model calls"
+    },
+    {
+      "file": "gui-1440-original-11-pause.png",
+      "sha256": "2191619e3d6a8580722d296148bd68a1505aea66bc8a9d832f080c5d63b2c6a7",
+      "provenance": "fresh Windows Godot native rendered test frame, no real model calls"
+    },
+    {
+      "file": "gui-960-mesh-09-world-events.png",
+      "sha256": "5768485d201b4c99b57c288aafedfaeb385f1ed95850dbe18e269ceef8fda567",
+      "provenance": "fresh Windows Godot native rendered test frame, no real model calls"
+    },
+    {
+      "file": "gui-960-mesh-10b-close-captions.png",
+      "sha256": "b49826af78daf1f35260036522d4583fa61ae438259d534031cb20b58560045a",
+      "provenance": "fresh Windows Godot native rendered test frame, no real model calls"
+    },
+    {
+      "file": "icon-plate-960x640.png",
+      "sha256": "07b2020d41ea39d419a91860aad2b5ff77bdfebb60920b02f4c1b93006537ded",
+      "provenance": "fresh Windows Godot native rendered test frame, no real model calls"
+    }
+  ],
+  "framing": "GUI routes use real Godot viewport: 1440x900, or 960x600 inside 960x640 client with native aspect letterbox. Icon plate is actual960x640. No resizing or synthetic padding."
+}
