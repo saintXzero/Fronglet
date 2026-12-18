@@ -1,0 +1,7 @@
+<Project>
+  <!-- The parent tests/Fronglet.Tests.csproj globs its entire tree. Keep this probe's generated C# elsewhere. -->
+  <PropertyGroup>
+    <BaseIntermediateOutputPath>$(MSBuildThisFileDirectory)../../../../work/pixel-theme-shape/obj/</BaseIntermediateOutputPath>
+    <BaseOutputPath>$(MSBuildThisFileDirectory)../../../../work/pixel-theme-shape/bin/</BaseOutputPath>
+  </PropertyGroup>
+</Project>

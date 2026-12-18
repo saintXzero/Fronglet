@@ -166,6 +166,14 @@ func inspect() -> void:
         if creation!=null:
             var launch:=by_text(creation,"Create world")
             check(launch!=null and creation.get_visible_rect().encloses(launch.get_global_rect()),"Creation footer fits")
+            var uneditable:LineEdit=null
+            for field in creation.find_children("*","SpinBox",true,false):
+                if not field.get_line_edit().editable: uneditable=field.get_line_edit();break
+            check(uneditable!=null,"Egg-start creation exposes the actual read-only numeric field")
+            if uneditable!=null:
+                check(uneditable.get_theme_color("font_uneditable_color").is_equal_approx(Color("#4B5C69")),"Read-only LineEdit text uses the actual Godot uneditable key")
+                check(ratio(uneditable.get_theme_color("font_uneditable_color"),Color("#C6DCE7"))>=4.5,"Read-only numeric value remains legible")
+                check(ratio(uneditable.get_theme_color("clear_button_color"),Color("#F9FDFF"))>=3.0,"LineEdit clear affordance contrasts against field")
             await shot("creation")
             creation.close_requested.emit();await frames(5)
     print("FRONGLET_PIXEL_THEME_RESULT "+JSON.stringify({"assertions":count,"failures":fails,"window":str(DisplayServer.window_get_size()),"renderer":RenderingServer.get_current_rendering_method()}))

@@ -33,6 +33,7 @@ internal static class PixelSkin
                 "..eeeeeeeeee..",".eiiiiiiiiiie.","eiffffffffffie","eifffffffcffie","eiffffffccffie","eifffffccfffie","eiffcfccffffie","eiffcccfffffie","eiffffcfffffie","eiffffffffffie",".eiiiiiiiiiie.","..eeeeeeeeee.."],
             "radio"=>["..eeeeee..",".eiffffie.","eiffffffie","eiffccffie","eiffccffie","eiffffffie",".eiffffie.","..eeeeee.."],
             "radioOff"=>["..eeeeee..",".eiffffie.","eiffffffie","eiffffffie","eiffffffie","eiffffffie",".eiffffie.","..eeeeee.."],
+            "clear" or "close"=>["..........",".ee....ee.",".eee..eee.","..eeeeee..","...eeee...","...eeee...","..eeeeee..",".eee..eee.",".ee....ee.",".........."],
             "right"=>["ee....","eee...","ieee..",".ieee.","ieee..","eee...","ee...."],
             "down"=>["........","e......e","ie....ei",".ie..ei.","..ieei..","...ii..."],
             "up"=>["...ii...","..ieei..",".ie..ei.","ie....ei","e......e","........"],
@@ -43,7 +44,7 @@ internal static class PixelSkin
         for(int y=0;y<pixels.Length;y++)for(int x=0;x<pixels[y].Length;x++){
             char c=pixels[y][x];if(c=='.')continue;
             bool arrow=which is "down" or "up" or "right" or "spin";
-            string color=c switch {
+            string color=which=="clear"?"#ffffff":c switch {
                 'e'=>disabled?SkyPalette.DisabledInk:arrow?SkyPalette.Ink:Edge,
                 'i'=>disabled?SkyPalette.DisabledInk:arrow?SkyPalette.Ink:which=="grabHi"?SkyPalette.Focus:Edge,
                 'c' when !off=>disabled?SkyPalette.DisabledInk:SkyPalette.Ink,
@@ -78,6 +79,9 @@ internal static class PixelSkin
             t.SetStylebox("normal",cls,Frame(SkyPalette.Frost,"well",9,7));t.SetStylebox("read_only",cls,Frame(SkyPalette.DisabledFill,"muted",9,7));t.SetStylebox("focus",cls,Frame(Pine,"focus",9,7));
             t.SetColor("caret_color",cls,new(SkyPalette.Focus));t.SetColor("selection_color",cls,new(SkyPalette.Outline));t.SetColor("font_selected_color",cls,new(SkyPalette.Paper));t.SetColor("background_color",cls,new(SkyPalette.Frost));
         }
+        // LineEdit uses "uneditable"; TextEdit calls its corresponding role "readonly". Do not conflate them.
+        t.SetColor("font_uneditable_color","LineEdit",new(SkyPalette.DisabledInk));
+        t.SetIcon("clear","LineEdit",Mark("clear"));t.SetColor("clear_button_color","LineEdit",new(SkyPalette.Secondary));t.SetColor("clear_button_color_pressed","LineEdit",new(SkyPalette.Focus));
         foreach(string cls in new[]{"TabContainer","TabBar"}){
             t.SetStylebox("panel",cls,Frame(Panel,"plate",10,8));t.SetStylebox("tab_selected",cls,Frame(SkyPalette.Paper,"selected",9,7));t.SetStylebox("tab_unselected",cls,Frame(SkyPalette.Cloud,"plate",9,7));
             t.SetStylebox("tab_hovered",cls,Frame(SkyPalette.Sky,"active",9,7));t.SetStylebox("tab_disabled",cls,Frame(SkyPalette.DisabledFill,"muted",9,7));
@@ -90,9 +94,14 @@ internal static class PixelSkin
             t.SetStylebox("hovered",cls,Frame(SkyPalette.Cloud,"active",4,3));
             t.SetStylebox("selected",cls,Frame(SkyPalette.Sky,"selected",4,3));
             t.SetStylebox("selected_focus",cls,Frame(SkyPalette.Sky,"selected",4,3));
+            t.SetStylebox("hovered_selected",cls,Frame(SkyPalette.Sky,"selected",4,3));
+            t.SetStylebox("hovered_selected_focus",cls,Frame(SkyPalette.Sky,"selected",4,3));
             t.SetColor("font_hovered_color",cls,new(SkyPalette.Ink));t.SetColor("font_hovered_selected_color",cls,new(SkyPalette.Ink));
             t.SetColor("guide_color",cls,new(SkyPalette.Outline));
         }
+        t.SetStylebox("title_button_normal","Tree",Frame(Panel,"plate",5,4));t.SetStylebox("title_button_pressed","Tree",Frame(SkyPalette.Press,"well",5,4));
+        t.SetStylebox("title_button_hover","Tree",Frame(SkyPalette.Sky,"active",5,4));t.SetColor("title_button_color","Tree",new(SkyPalette.Ink));
+        t.SetIcon("close","Window",Mark("close"));t.SetIcon("close_pressed","Window",Mark("close"));
         t.SetIcon("arrow","Tree",Mark("down"));t.SetIcon("arrow_collapsed","Tree",Mark("right"));
         t.SetColor("relationship_line_color","Tree",new(SkyPalette.Outline));t.SetColor("children_hl_line_color","Tree",new(SkyPalette.Focus));
         t.SetStylebox("panel","AcceptDialog",Frame(Panel,"plate",12,10));
