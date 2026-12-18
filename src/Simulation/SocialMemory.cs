@@ -37,7 +37,7 @@ public sealed partial class SimulationWorld
         string name=Creatures.Find(f=>f.Id==peer)?.Name??"Partner";
         var notes=(known?.Notes??[]).Select(n=>(OtherId:peer.GetValueOrDefault(),n.Time,Text:name+" self-reported: "+n.Text,Raw:n.Text,Topic:SocialTopic(n.Text),Source:0));
         var episodes=self.SocialEpisodes.Where(e=>!noteIds.Contains(e.Id)).Select(e=>(e.OtherId,e.Time,Text:(e.SpeakerId==self.Id?"I said: ":"I heard "+(Creatures.Find(f=>f.Id==e.SpeakerId)?.Name??"someone")+" say: ")+e.Text,Raw:e.Text,Topic:SocialTopic(e.Text),Source:e.SpeakerId==self.Id?3:1));
-        var memories=self.Memories.Select(m=>(m.OtherId,m.Time,Text:"My memory: "+m.Text,Raw:m.Text,Topic:SocialTopic(m.Text),Source:2));
+        var memories=self.Memories.Select(m=>(m,Text:FrongKnowledge.MemoryText(m))).Select(x=>(x.m.OtherId,x.m.Time,Text:"My memory: "+x.Text,Raw:x.Text,Topic:SocialTopic(x.Text),Source:2));
         var observations=self.EventJournal.Where(e=>!conversation||e.Type is not("living" or "conversation" or "daylight")).Select(e=>(OtherId:e.SourceId is {} person&&person!=self.Id?person:e.SubjectId??Guid.Empty,e.Time,Text:(e.Direct?"Observed: ":"Heard, unverified: ")+e.Description,Raw:e.Description,Topic:SocialTopic(e.Description),Source:e.Direct?2:1));
         HashSet<string> Terms(string value)
         {
@@ -122,7 +122,7 @@ public sealed partial class SimulationWorld
     private string SocialNovelty(Frong f,Guid? peer)
     {
         var recent=f.SocialEpisodes.Where(e=>e.OtherId==peer&&Time-e.Time<300).TakeLast(8).ToArray();
-        return "Recent topics with partner: "+(recent.Length==0?"none":string.Join(", ",recent.Select(e=>e.Topic).Distinct()))+". "+f.RepetitionHint;
+        return "Recent topics with partner: "+(recent.Length==0?"none":string.Join(", ",recent.Select(e=>FrongKnowledge.TopicForPrompt(e.Topic)).Distinct()))+". "+f.RepetitionHint;
     }
     private List<SocialMemoryState> CaptureSocialMemories()=>Creatures.Select(f=>new SocialMemoryState(f.Id,f.SocialEpisodes.ToList(),f.RecentOwnSpeech.ToList(),f.Acquaintances.Values.OrderBy(p=>p.PartnerId).Select(p=>p with{Notes=p.Notes.ToList()}).ToList())).ToList();
     private void RestoreSocialMemories(List<SocialMemoryState>? saved)

@@ -11,7 +11,7 @@ public sealed partial class LocalInferenceProvider
         if(baseline)return [new{role="system",content=instruction},new{role="user",content=prompt+repair}];
         // Stable owner guidance precedes changing state. History and the latest
         // utterance appear once, rather than also being quoted as prohibitions.
-        instruction+="\n"+profile.SocialPrompt+"\nSpeak directly to the others as yourself: use I for yourself and you for the listener. This is dialogue, not narration or analysis of their statement. History names identify different individuals; never copy their words or recite these instructions.";
+        instruction+="\n"+profile.SocialPrompt+"\n"+FrongKnowledge.Prompt+"\nSpeak directly to the others as yourself: use I for yourself and you for the listener. This is dialogue, not narration or analysis of their statement. History names identify different individuals; never copy their words or recite these instructions.";
         if(typed!=null)return TypedSpeechMessages(c,profile,instruction,prompt,repair,typed);
         var messages=new List<object>{new{role="system",content=instruction+"\n"+prompt}};
         var (speaker,heard)=LatestSpeech(c);

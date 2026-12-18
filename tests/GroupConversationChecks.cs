@@ -28,7 +28,7 @@ public static class GroupConversationChecks
         bool Rejects(Action action){try{action();return false;}catch(InvalidDataException){return true;}}
 
         var basic=World();var group=Open(basic);var first=basic.Creatures[0];var second=basic.Creatures[1];
-        Check(group.Participants.SequenceEqual(new[]{first.Id,second.Id})&&group.Contains(first.Id)&&group.Listeners.Count==0&&group.Topic=="the clearing","paired conversation preserves its original participants and compatibility fields");
+        Check(group.Participants.SequenceEqual(new[]{first.Id,second.Id})&&group.Contains(first.Id)&&group.Listeners.Count==0&&group.Topic=="general","paired conversation preserves its original participants without naming the world");
         Settle(basic,group);Check(group.Phase=="talk"&&first.FaceTarget!=null&&second.FaceTarget!=null,"paired participants rendezvous and face the speaker before ordinary turns");
         var joiner=basic.Creatures[2];joiner.Position=basic.FindLand(group.Center+new Vector2(75,0));
         Check(basic.TryNearbyConversation(joiner)?.Id==group.Id&&basic.JoinConversation(joiner.Id,group.Id)&&group.Participants.Contains(joiner.Id)&&joiner.ConversationPartnerId!=null,"a nearby third creature may join without unanimous approval");

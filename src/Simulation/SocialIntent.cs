@@ -63,7 +63,7 @@ public sealed partial class SimulationWorld
         if(Has("trade","share","gift","barter"))return "cooperation";
         if(Has("friendship","friends","trust","together"))return "relationships";
         if(Has("explore","walk","pond","river","forest","adventure"))return "exploration";
-        return "the clearing"; // preserve the legacy presentation label for unclassified speech
+        return FrongKnowledge.GeneralTopic;
     }
     private void LearnPartnerSpeech(Frong listener,Frong speaker,ConversationState session,ConversationLine line)
     {
@@ -127,7 +127,7 @@ public sealed partial class SimulationWorld
         var recent=delivered.TakeLast(6).ToArray();if(recent.Length<6)return false;
         var dominant=recent.GroupBy(l=>SocialTopic(l.Text)).OrderByDescending(g=>g.Count()).First();
         if(dominant.Count()<5)return false;
-        if(dominant.Key=="the clearing"&&!recent.Any(l=>recent.Any(other=>other!=l&&RelatedQuestion(l.Text,other.Text))))return false;
+        if(dominant.Key==FrongKnowledge.GeneralTopic&&!recent.Any(l=>recent.Any(other=>other!=l&&RelatedQuestion(l.Text,other.Text))))return false;
         // A fresh personal detail is progress even when the subject stays the same.
         if(recent.TakeLast(2).Any(l=>PersonalNoteKind(l.Text)!=null&&!delivered.TakeWhile(old=>old!=l).Any(old=>old.SpeakerId==l.SpeakerId&&SimilarSpeech(old.Text,l.Text))))return false;
         var questions=recent.Where(l=>IsQuestion(l.Text)).ToArray();

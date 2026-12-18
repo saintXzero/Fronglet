@@ -3,6 +3,7 @@ using System.Diagnostics;
 using System.Net.Http;
 using System.Net.Http.Json;
 using System.Text.Json;
+using Fronglet.Simulation;
 
 namespace Fronglet.Inference;
 
@@ -181,7 +182,7 @@ public sealed partial class LocalInferenceProvider : IInferenceProvider,IInferen
                 string prompt=LegacyPromptsForEvaluation?ActionPrompt(context,actions):CompactActionPrompt(context,actions);
                 string action=await RequestStructuredAsync(profile,"action",profile.EnableThinking?profile.MaxOutputTokens:Math.Min(32,profile.MaxOutputTokens),(budget,retry)=>new
                 {
-                    model=profile.ApiModelId,messages=new[]{new{role="system",content=ModelRequestPolicy.SystemInstruction(profile,"Reply exactly JSON with one action field.")},new{role="user",content=prompt+(retry?"\nReturn one allowed action in complete JSON. No explanation.":"")}},
+                    model=profile.ApiModelId,messages=new[]{new{role="system",content=ModelRequestPolicy.SystemInstruction(profile,FrongKnowledge.Prompt+" Reply exactly JSON with one action field.")},new{role="user",content=prompt+(retry?"\nReturn one allowed action in complete JSON. No explanation.":"")}},
                     temperature=retry?0:profile.Temperature,top_p=profile.TopP,max_tokens=budget,stream=false,reasoning_effort=profile.EnableThinking?"low":"none",enable_thinking=profile.EnableThinking,chat_template_kwargs=new{enable_thinking=profile.EnableThinking},
                     response_format=new{type="json_schema",json_schema=new{name="frong_action",strict=true,schema=new{type="object",properties=new{action=new{type="string",@enum=actions}},required=new[]{"action"},additionalProperties=false}}}
                 },content=>

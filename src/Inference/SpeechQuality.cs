@@ -12,6 +12,9 @@ public sealed partial class LocalInferenceProvider
         if(witness&&Regex.IsMatch(speech,@"^\s*(?:(?:as an? (?:ai|language model)\b)|(?:i (?:am|was)|i['’]m) an? (?:ai|language model)\b|(?:you directly noticed|only a report(?: from [^:]{1,60})?|pledge outcome|your earlier preference|your plan[’']s recorded outcome(?: \(possibly unsuccessful\))?|your last contribution on this topic|personally noticed)\s*:)",RegexOptions.IgnoreCase|RegexOptions.CultureInvariant|RegexOptions.NonBacktracking))
             throw new ModelResponseException("InvalidSpeech","speech","Spoken reply contains an assistant disclaimer or private evidence label.");
         var (_,heard)=LatestSpeech(context);
+        if(!LegacyPromptsForEvaluation&&!V035SpeechForEvaluation&&!V034SpeechForEvaluation&&!PreviousSpeechForEvaluation&&
+            FrongKnowledge.IntroducesLegacyName(speech,heard,context.TurnState is {QuestionerId:not null,ResponseAttempted:false} q&&q.QuestionerId!=context.CreatureId?q.QuestionText:null))
+            throw new ModelResponseException("InvalidSpeech","speech","Do not invent a name for this place. Say what you notice or are unsure about.",repairable:true);
         if(Regex.IsMatch(speech,@"\b(?:I can fly|I flew|my wings|my shell)\b",RegexOptions.IgnoreCase|RegexOptions.CultureInvariant))
             throw new ModelResponseException("InvalidSpeech","speech","The response claims a physical ability this creature does not have.",repairable:true);
         var otherNames=people.Where(p=>p.Id!=context.CreatureId).Select(p=>p.Name).ToArray();

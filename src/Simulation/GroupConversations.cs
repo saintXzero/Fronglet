@@ -47,7 +47,7 @@ public sealed class ConversationState(Guid id,Guid first,Guid second,double star
     public Dictionary<Guid,Vector2> Seats {get;}=[];
     public Dictionary<Guid,double> LastSpoke {get;}=[];
     public Guid LastSpeakerId {get;internal set;}=first;
-    public string Topic {get;internal set;}="the clearing";
+    public string Topic {get;internal set;}=FrongKnowledge.GeneralTopic;
     public double LastActivity {get;internal set;}=started;
     public Vector2 Center {get;internal set;}=center;
     internal string Opening {get;set;}="";
