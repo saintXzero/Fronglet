@@ -56,7 +56,7 @@ internal sealed partial class Hd2dWorldScene : IDisposable
     internal int BloodCount=>details?.BloodCount??0;
     private bool disposed;
     private readonly record struct VisualId(byte Domain,Guid Guid,int Number=0);
-    private sealed record MeshAsset(ArrayMesh Mesh, Kit Kit, Fronglet.Props.Bounds Bounds, string Hash)
+    private sealed record MeshAsset(ArrayMesh Mesh, System.Collections.Immutable.ImmutableArray<Surface> Surfaces, Fronglet.Props.Bounds Bounds, string Hash, bool ProceduralPlant=false)
     {
         // Built on a click, at most once per actual shared mesh/immutable recipe.
         internal TriangleMesh? PickMesh;
@@ -65,7 +65,7 @@ internal sealed partial class Hd2dWorldScene : IDisposable
             if(PickMesh!=null)return PickMesh;
             // Keep the exact immutable input geometry. Headless dummy renderers can discard mesh
             // server data, so do not read vertices back from a GPU RID to implement input.
-            var surfaces=Kit.Parts[0].Surfaces;Vector3[] faces=new Vector3[surfaces.Sum(surface=>surface.Indices.Length)];int k=0;
+            var surfaces=Surfaces;Vector3[] faces=new Vector3[surfaces.Sum(surface=>surface.Indices.Length)];int k=0;
             foreach(var surface in surfaces)
                 for(int i=0;i<surface.Indices.Length;i+=3)
                     for(int j=0;j<3;j++)
@@ -87,7 +87,7 @@ internal sealed partial class Hd2dWorldScene : IDisposable
     private readonly List<VisualId> removed=[];
     private ImageTexture? pixel;
     internal int InstanceCount=>placed.Count;
-    internal int KitCount=>meshes.Count+restoredMeshes.Count;
+    internal int KitCount=>meshes.Count+restoredMeshes.Count+_floraMeshCount;
     internal int MaterialCount=>materials.Count;
     internal int ActorCount=>actors?.Count??0;
     internal int ChunkCount=>terrain?.Count??0;
@@ -155,13 +155,21 @@ internal sealed partial class Hd2dWorldScene : IDisposable
             if(restoredMeshes.Count>=32)throw new InvalidOperationException("Restored recipe mesh budget exceeded.");
         }
         if(kit.Parts.Length!=1||kit.Parts[0].Offset!=NVector3.Zero)throw new InvalidDataException("Preview only supports single grounded prop/item kits.");
+        var part=kit.Parts[0];var result=new MeshAsset(UploadPlantOrProp(part.Surfaces,part.Materials),part.Surfaces,kit.Bounds,frozen.Value!.Sha256);
+        if(saved==null)meshes.Add(selection,result);else restoredMeshes.Add(result.Hash,result);
+        return result;
+    }
+
+    private ArrayMesh UploadPlantOrProp(System.Collections.Immutable.ImmutableArray<Surface> surfaces,
+        System.Collections.Immutable.ImmutableArray<Fronglet.Props.Material> paints)
+    {
         var mesh=new ArrayMesh();
         try
         {
-            foreach(var surface in kit.Parts[0].Surfaces)
+            foreach(var surface in surfaces)
             {
                 using var build=new SurfaceTool();build.Begin(Mesh.PrimitiveType.Triangles);
-                build.SetMaterial(Paint(kit.Parts[0].Materials[surface.Material]));
+                build.SetMaterial(Paint(paints[surface.Material]));
                 for(int i=0;i<surface.Positions.Length;i++)
                 {
                     var p=surface.Positions[i];var n=surface.Normals[i];
@@ -172,14 +180,12 @@ internal sealed partial class Hd2dWorldScene : IDisposable
                 {build.AddIndex(surface.Indices[i]);build.AddIndex(surface.Indices[i+2]);build.AddIndex(surface.Indices[i+1]);}
                 build.Commit(mesh);
             }
-            var result=new MeshAsset(mesh,kit,kit.Bounds,frozen.Value!.Sha256);
-            if(saved==null)meshes.Add(selection,result);else restoredMeshes.Add(result.Hash,result);
-            return result;
+            return mesh;
         }
         catch{mesh.Dispose();throw;}
     }
 
-    private Placed Get(VisualId id,string kind)
+    private Placed Get(VisualId id,string kind,WorldProp? liveProp=null)
     {
         if(!seen.Add(id))throw new InvalidDataException("Duplicate live visual identity.");
         if(placed.TryGetValue(id,out var old))
@@ -192,7 +198,8 @@ internal sealed partial class Hd2dWorldScene : IDisposable
         var identity=new SourceIdentity(worldKey,domain,key);
         var selection=WorldBridge.SelectLive(new(identity,kind))??throw new InvalidDataException("Unsupported binding: "+kind);
         Kit? saved=null;ResolveSavedKit(identity,kind,domain,ref saved);
-        var asset=Asset(selection,saved);var node=new MeshInstance3D{Mesh=asset.Mesh};root.AddChild(node);
+        var asset=PixelWorld.LandscapeFloraEnabled && saved==null && liveProp is not null && liveProp.Kind is ("tree" or "bush")
+            ? LandscapePlantAsset(source.FloraKeyFor(liveProp)) : Asset(selection,saved);var node=new MeshInstance3D{Mesh=asset.Mesh};root.AddChild(node);
         var badge=id.Domain==2?Hd2dWorldBillboards.MakeSprite():null;
         if(badge!=null)root.AddChild(badge);
         return placed[id]=new(kind,selection,asset,node,badge);
@@ -230,9 +237,10 @@ internal sealed partial class Hd2dWorldScene : IDisposable
         seen.Clear();
         foreach(var prop in world.Props)
         {
-            var p=Get(new(0,prop.Id),prop.Kind);
+            var p=Get(new(0,prop.Id),prop.Kind,prop);
             var pose=source.ReadWoodlandPose(prop);
             p.Node.Position=Hd2dWorldCamera.Physical(pose.Ground,pose.LiftPixels);
+            if(p.Asset.ProceduralPlant)p.Node.Basis=source.FloraMeshBasis(prop);
         }
         foreach(var food in world.Foods)
         {
@@ -284,13 +292,17 @@ internal sealed partial class Hd2dWorldScene : IDisposable
         if(nearest<nearSpan-.001f)return true;
         foreach(var p in placed.Values)
         {
-            var node=p.Node;var local=origin-node.Position;
+            var node=p.Node;var local=origin-node.Position;var localRay=ray;var localEnd=hit-node.Position;
+            if(p.Asset.ProceduralPlant){var inv=node.Basis.Inverse();local=inv*local;localRay=inv*ray;localEnd=inv*localEnd;}
             var bbox=p.Asset.Bounds;var lo=bbox.Min;var span=bbox.Max-lo;
             var bounds=new Aabb(new(lo.X,lo.Y,lo.Z),new(span.X,span.Y,span.Z));
-            if(!bounds.IntersectsSegment(local,hit-node.Position))continue;
+            if(!bounds.IntersectsSegment(local,localEnd))continue;
             var triangles=p.Asset.Picker();
-            using var crossing=triangles.IntersectRay(local,ray);
-            if(crossing.TryGetValue("position",out var position)&&local.DistanceTo(position.AsVector3())<nearSpan-.001f)return true;
+            using var crossing=triangles.IntersectRay(local,localRay);
+            if(crossing.TryGetValue("position",out var position)){
+                float distance=p.Asset.ProceduralPlant?origin.DistanceTo(node.Transform*position.AsVector3()):local.DistanceTo(position.AsVector3());
+                if(distance<nearSpan-.001f)return true;
+            }
         }
         return false;
     }
@@ -302,7 +314,8 @@ internal sealed partial class Hd2dWorldScene : IDisposable
         var b=prop.Asset.Bounds;
         for(int i=0;i<8;i++)
         {
-            var p=prop.Node.Position+new Vector3((i&1)==0?b.Min.X:b.Max.X,(i&2)==0?b.Min.Y:b.Max.Y,(i&4)==0?b.Min.Z:b.Max.Z);
+            var corner=new Vector3((i&1)==0?b.Min.X:b.Max.X,(i&2)==0?b.Min.Y:b.Max.Y,(i&4)==0?b.Min.Z:b.Max.Z);
+            var p=prop.Asset.ProceduralPlant?prop.Node.Transform*corner:prop.Node.Position+corner;
             var pt=PixelWorld.ToScreen(new(p.X*100,p.Z*100))-new Vector2(0,p.Y*(float)Registry.H*100);
             min=new(Math.Min(min.X,pt.X),Math.Min(min.Y,pt.Y));max=new(Math.Max(max.X,pt.X),Math.Max(max.Y,pt.Y));
         }
@@ -337,6 +350,7 @@ internal sealed partial class Hd2dWorldScene : IDisposable
     private void ReleaseResources()
     {
         foreach(var asset in meshes.Values){asset.PickMesh?.Dispose();asset.Mesh.Dispose();}
+        ReleaseLandscapePlantAssets();
         foreach(var asset in restoredMeshes.Values){asset.PickMesh?.Dispose();asset.Mesh.Dispose();}
         restoredMeshes.Clear();
         foreach(var mat in materials.Values)mat.Dispose();

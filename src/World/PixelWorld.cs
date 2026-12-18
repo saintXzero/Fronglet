@@ -56,7 +56,7 @@ public partial class PixelWorld : Node2D
         foreach(var art in PixelArt.Create())_art[art.Key]=art.Value;
         _floor=new PlotGround{ZIndex=-1};AddChild(_floor);Refresh();
     }
-    public override void _ExitTree(){ExitHd2dPreview();foreach(var texture in _art.Values.Distinct())texture.Dispose();_art.Clear();DisposeSelectionArt();}
+    public override void _ExitTree(){ExitHd2dPreview();DisposeLandscapePlants();foreach(var texture in _art.Values.Distinct())texture.Dispose();_art.Clear();DisposeSelectionArt();}
     private void Refresh()
     {
         if(_renderedWorld!=World){if(_hd2dRequested){ReleaseHd2dPreview();_hd2dFailure=null;}_poses.Clear();_dialogue.Clear();_held=null;_renderedWorld=World;}
@@ -170,7 +170,7 @@ public partial class PixelWorld : Node2D
             if(p.Kind!="tree")continue;
             Vector2 anchor=ToScreen(new(p.Position.X,p.Position.Y));
             var bounds=_hd2d!=null&&_hd2d.TryBounds(p.Id,out var previewBounds)?previewBounds.Grow(2):new Rect2(anchor-new Vector2(25,62),new Vector2(50,63));
-            if(bounds.HasPoint(screen) && p.Position.X+p.Position.Y>depth){result=p.Id;depth=p.Position.X+p.Position.Y;}
+            if((_hd2d==null && LandscapeFloraEnabled ? LandscapeTreeHit(p,screen,anchor) : bounds.HasPoint(screen)) && p.Position.X+p.Position.Y>depth){result=p.Id;depth=p.Position.X+p.Position.Y;}
         }
         return result;
     }
@@ -296,7 +296,8 @@ public partial class PixelWorld : Node2D
         }
         Vector2 size=prop.Kind=="tree"?new(46+(variant==1?3:0),62-(variant==2?4:0)):prop.Kind=="rock"?new(19,14):new(20,14);
         float sway=prop.Kind=="tree"?MathF.Sin((float)_ambienceTime*.8f+hash%91)*.6f:MathF.Sin((float)_ambienceTime+hash%43)*.25f;
-        DrawTextureRect(_art.GetValueOrDefault(prop.Kind+":"+variant,_art[prop.Kind]),new(anchor-new Vector2(size.X/2-sway,size.Y+height),size),false);
+        if(!DrawLandscapePlant(prop,anchor,height))
+            DrawTextureRect(_art.GetValueOrDefault(prop.Kind+":"+variant,_art[prop.Kind]),new(anchor-new Vector2(size.X/2-sway,size.Y+height),size),false);
         if(prop.Kind=="tree" && World.DesignatedTrees.Contains(prop.Id))
         {
             DrawLine(anchor+new Vector2(8,-15),anchor+new Vector2(14,-23),new Color("#f0ca8f"),2);DrawRect(new(anchor+new Vector2(8,-24),new(7,4)),new Color("#d6dbc2"));

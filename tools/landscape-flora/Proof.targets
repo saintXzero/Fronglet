@@ -1,0 +1,5 @@
+<Project>
+  <ItemGroup Condition="'$(MSBuildProjectName)'=='Fronglet'">
+    <Compile Include="$(MSBuildThisFileDirectory)NativeFloraProof.cs" />
+  </ItemGroup>
+</Project>
