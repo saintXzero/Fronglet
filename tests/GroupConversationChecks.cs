@@ -7,6 +7,7 @@ public static class GroupConversationChecks
 {
     public static void Run(Action<bool,string> Check)
     {
+        DialogueAudienceRecapChecks.Run(Check);
         SimulationWorld World(int population=8,int limit=5)
         {
             var w=new SimulationWorld(new WorldSettings{InitialPopulation=population,MaxConversationParticipants=limit});w.Props.Clear();

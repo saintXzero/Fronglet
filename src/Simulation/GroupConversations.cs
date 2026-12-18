@@ -447,13 +447,35 @@ public sealed partial class SimulationWorld
         int heard=session.HeardFrom.GetValueOrDefault(self.Id,0);var relevant=session.Lines.Skip(heard).Where(l=>l.WasHeardBy(self.Id)).ToArray();
         QueueConversationReflection(session,self,relevant);
         var peers=session.HistoryParticipants.Where(id=>id!=self.Id&&relevant.Any(l=>l.SpeakerId==id)).ToArray();
-        if(peers.Length==0)return;
-        string mine=relevant.FirstOrDefault(l=>l.SpeakerId==self.Id)?.Text??"I listened";
         foreach(var otherId in peers)
         {
-            var other=Creatures.Find(f=>f.Id==otherId);if(other==null)continue;string theirs=relevant.LastOrDefault(l=>l.SpeakerId==otherId)?.Text??"we exchanged greetings";
-            self.Memories.Add(new(Time,other.Id,$"I talked with {other.Name}. I said: {mine}. They told me: {theirs}. Our conversation {reason}."));TrimMemories(self);
-            int delta=SessionTone(theirs)+(self.Hunger>70?-1:1);self.Relationships[other.Id]=Math.Clamp(self.Relationships.GetValueOrDefault(other.Id,50)+delta,0,100);
+            var other=Creatures.Find(f=>f.Id==otherId);if(other==null)continue;
+            var heardFromPeer=relevant.Where(l=>l.SpeakerId==otherId).ToArray();
+            var latest=heardFromPeer[^1];
+            // Hearing a line and being its addressee are separate facts. A modern
+            // null target is a broadcast. Older group saves cannot prove the target.
+            var contact=heardFromPeer.LastOrDefault(l=>l.RecipientId==self.Id||
+                l.RecipientId==null&&(l.Delivery=="delivered"||session.HistoryParticipants.Count==2));
+            string Quote(ConversationLine line)
+            {
+                string attribution=line.RecipientId==self.Id?$"{other.Name} told me":
+                    line.RecipientId.HasValue?$"I heard {other.Name} say to someone else":
+                    line.Delivery=="legacy"?$"I heard {other.Name} say":$"I heard {other.Name} say to the group";
+                return $"{attribution}: {line.Text}.";
+            }
+            // Keep at most two short quotes. If a later exchange wasn't addressed
+            // to me, preserve both what affected my affinity and what I overheard.
+            string lead="";
+            if(contact!=null&&contact!=latest)lead=Quote(contact)+" ";
+            else if(relevant.FirstOrDefault(l=>l.SpeakerId==self.Id&&(l.RecipientId==otherId||l.RecipientId==null)) is {} mine)
+            {
+                string target=mine.RecipientId.HasValue?$" to {other.Name}":mine.Delivery=="legacy"?"":" to the group";
+                lead=$"I said{target}: {mine.Text}. ";
+            }
+            self.Memories.Add(new(Time,other.Id,$"{lead}{Quote(latest)} Our conversation {reason}."));TrimMemories(self);
+            if(contact==null)continue;
+            int delta=SessionTone(contact.Text)+(self.Hunger>70?-1:1);
+            self.Relationships[other.Id]=Math.Clamp(self.Relationships.GetValueOrDefault(other.Id,50)+delta,0,100);
         }
     }
     private void ReleaseConversationActor(ConversationState session,Frong self,string reason)

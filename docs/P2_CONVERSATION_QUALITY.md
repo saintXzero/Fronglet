@@ -43,3 +43,9 @@ For blind human comparison, rate each applicable criterion 0 (absent/contradicte
 | Progressive exchange | Introduction and familiarity evolve over successive delivered turns |
 
 Compare planning off against important/social using matched configs; include all extra HTTP attempts and reasoning usage. Unknown metrics remain unknown. No real-model or native result has been produced in Coda's environment.
+
+### Group recap and affinity: mechanical acceptance
+
+A participant who hears someone praise (or rebuff) a third Frong may recall the words and speaker. That is not evidence that the speaker addressed the listener, so that line alone must **not** create or change their relationship. A delivered broadcast still counts as a group exchange; a directly addressed line still counts for its actual hearer. If a later exchange is merely overheard, the last real direct/group contact supplies the affinity tone. The recap quotes no invented response from a silent listener.
+
+`tests/DialogueAudienceRecapChecks.cs` runs in the standard core suite (`dotnet run --project tests/Fronglet.Tests.csproj`). It uses an actual three-Frong conversation, virtual speech presentation, and SQLite reload, plus controlled transcript cases for group, interrupted, missed and legacy lines. Legacy group records with no addressee are quoted neutrally, not interpreted as private contact. This is a delivery/attribution guarantee, not a live-model dialogue-quality result. Existing free-text memories in old saves are not rewritten.
