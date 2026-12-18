@@ -103,7 +103,7 @@ public partial class FrongletApp
         {
             case "time":
                 _toolContents.AddChild(GameUi.Label($"Day {_world.DayNumber}   {_world.ClockMinutes/60:00}:{_world.ClockMinutes%60:00}",17,GameUi.Teal));Choice(_paused?"▶  Let time pass":"Ⅱ  Pause the clearing",()=>_paused=!_paused);
-                var speeds=new HBoxContainer();speeds.AddThemeConstantOverride("separation",8);_toolContents.AddChild(speeds);foreach(float speed in new[]{1f,2f,4f}){var button=GameUi.Button(speed+"×",()=>{_speed=speed;_paused=false;CloseTools();},_speed==speed);button.SizeFlagsHorizontal=Control.SizeFlags.ExpandFill;speeds.AddChild(button);}break;
+                var speeds=new HBoxContainer();speeds.AddThemeConstantOverride("separation",8);_toolContents.AddChild(speeds);foreach(float speed in new[]{1f,2f,4f}){var button=GameUi.Button(speed+"×",()=>{_speed=speed;_paused=false;CloseTools();},_speed==speed);PixelForms.Current(button,_speed==speed);button.SizeFlagsHorizontal=Control.SizeFlags.ExpandFill;speeds.AddChild(button);}break;
             case "tools":
                 var worldTools=new GridContainer{Columns=3};_toolContents.AddChild(worldTools);
                 void Tool(string glyph,string caption,string detail,Action action){var tile=new ActionTile{Glyph=glyph,Caption=caption,Detail=detail,SizeFlagsHorizontal=Control.SizeFlags.ExpandFill};tile.Pressed+=()=>{action();CloseTools();};worldTools.AddChild(tile);}
@@ -113,7 +113,7 @@ public partial class FrongletApp
             case "inventory":
                 _toolContents.AddChild(GameUi.Label("Unlimited offerings · their belongings stay their own.",12,GameUi.Muted));
                 var categories=new HBoxContainer();categories.AddThemeConstantOverride("separation",6);_toolContents.AddChild(categories);
-                foreach(string category in new[]{"food","tools","resources"}){string selected=category;var categoryButton=GameUi.Button(char.ToUpper(category[0])+category[1..],()=>{_basketCategory=selected;_openTools="";ShowTools("inventory");},_basketCategory==category);categoryButton.SizeFlagsHorizontal=Control.SizeFlags.ExpandFill;categoryButton.AddThemeFontSizeOverride("font_size",12);categories.AddChild(categoryButton);}
+                foreach(string category in new[]{"food","tools","resources"}){string selected=category;var categoryButton=GameUi.Button(char.ToUpper(category[0])+category[1..],()=>{_basketCategory=selected;_openTools="";ShowTools("inventory");},_basketCategory==category);PixelForms.Current(categoryButton,_basketCategory==category);categoryButton.SizeFlagsHorizontal=Control.SizeFlags.ExpandFill;categoryButton.AddThemeFontSizeOverride("font_size",12);categories.AddChild(categoryButton);}
                 var grid=new GridContainer{Columns=3,SizeFlagsHorizontal=Control.SizeFlags.ExpandFill};_toolContents.AddChild(grid);
                 string[] offerings=_basketCategory switch{"tools"=>["axe","knife","weapon","fishing_rod"],"resources"=>["timber","stone"],_=>SimulationWorld.FoodTypes};
                 foreach(string offering in offerings){string kind=offering;var tile=new ItemTile{Kind=kind,Quantity="∞",SizeFlagsHorizontal=Control.SizeFlags.ExpandFill};tile.TooltipText="Offer "+kind.Replace('_',' ')+" on clear land. Your basket is unlimited.";tile.Pressed+=()=>{_foodKind=kind;SetTool(SimulationWorld.FoodTypes.Contains(kind)?"food":"item");CloseTools();};grid.AddChild(tile);}break;
@@ -130,7 +130,7 @@ public partial class FrongletApp
         var header=new HBoxContainer();header.AddThemeConstantOverride("separation",12);header.AddChild(new FrongPortrait{Species=f!.Species,Hurt=f.Bleeding>0||f.IsDead});var identity=new VBoxContainer{SizeFlagsHorizontal=Control.SizeFlags.ExpandFill};identity.AddChild(GameUi.Eyebrow(f.Species+" Frong"));var name=GameUi.Label(f.Name,23);name.AutowrapMode=TextServer.AutowrapMode.WordSmart;identity.AddChild(name);identity.AddChild(GameUi.Label(f.IsDead?"Remembered":f.Held?"In your hands":f.Action.Replace('_',' '),13,GameUi.Muted));header.AddChild(identity);_inspectorContents.AddChild(header);
         bool compactTabs=GetWindow().GetStretchTransform().Scale.X<.85f;
         var tabs=new GridContainer{Columns=compactTabs?3:4};tabs.AddThemeConstantOverride("h_separation",4);_inspectorContents.AddChild(tabs);
-        foreach(var tab in new[]{("overview","Life"),("relationships","Bonds"),("inventory","Items"),("mind","Mind"),("planning","Planning"),("journal","Events"),("work","Work")}){string current=tab.Item1;var button=GameUi.Button(tab.Item2,()=>{_inspectorTab=current;RebuildInspector();},_inspectorTab==current);button.SizeFlagsHorizontal=Control.SizeFlags.ExpandFill;button.AddThemeFontSizeOverride("font_size",compactTabs?18:16);button.Icon=GameIcons.Get(current);button.ExpandIcon=true;button.AddThemeConstantOverride("icon_max_width",16);tabs.AddChild(button);}
+        foreach(var tab in new[]{("overview","Life"),("relationships","Bonds"),("inventory","Items"),("mind","Mind"),("planning","Planning"),("journal","Events"),("work","Work")}){string current=tab.Item1;var button=GameUi.Button(tab.Item2,()=>{_inspectorTab=current;RebuildInspector();},_inspectorTab==current);PixelForms.Current(button,_inspectorTab==current);button.SizeFlagsHorizontal=Control.SizeFlags.ExpandFill;button.AddThemeFontSizeOverride("font_size",compactTabs?18:16);button.Icon=GameIcons.Get(current);button.ExpandIcon=true;button.AddThemeConstantOverride("icon_max_width",16);tabs.AddChild(button);}
         switch(_inspectorTab)
         {
             case "overview":
@@ -147,7 +147,7 @@ public partial class FrongletApp
                 {
                     var other=_world!.Creatures.Find(o=>o.Id==id);var belief=f.Beliefs.GetValueOrDefault(id);
                     string status=belief==null?"unknown":belief.Status=="alive"?"last seen alive":belief.Confirmed?"dead · confirmed":"dead · reported";
-                    _inspectorContents.AddChild(GameUi.Button((other?.Name??"Unfamiliar Frong")+$"   {f.Relationships.GetValueOrDefault(id,50):0}/100 · "+status,()=>{_relationship=id;RebuildInspector();},_relationship==id));
+                    var peer=GameUi.Button((other?.Name??"Unfamiliar Frong")+$"   {f.Relationships.GetValueOrDefault(id,50):0}/100 · "+status,()=>{_relationship=id;RebuildInspector();},_relationship==id);_inspectorContents.AddChild(PixelForms.Current(peer,_relationship==id));
                 }
                 if(_relationship is {} partner){AddWrapped(_world!.BeliefSummary(f,partner),13);foreach(var memory in f.Memories.Where(m=>m.OtherId==partner).TakeLast(8).Reverse())AddWrapped(_translation?memory.Text:"A shared memory · turn Translation on to read it.",13);}break;
             case "inventory":BuildPersonalInventory(f);break;

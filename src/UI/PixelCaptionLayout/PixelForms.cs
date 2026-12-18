@@ -29,6 +29,17 @@ internal static class PixelForms
     {
         var l=GameUi.Label(title,14);l.CustomMinimumSize=new(width,30);l.VerticalAlignment=VerticalAlignment.Center;l.AutowrapMode=TextServer.AutowrapMode.WordSmart;return l;
     }
+    // Existing command buttons retain their callbacks/keyboard behavior. A selected
+    // filter/page gets the same notched underline as native tabs, even while focused.
+    internal static Button Current(Button button,bool current)
+    {
+        if(!current)return button;
+        button.AddThemeStyleboxOverride("normal",PixelSkin.Frame(SkyPalette.Honey,"selected"));
+        button.AddThemeStyleboxOverride("hover",PixelSkin.Frame(SkyPalette.Paper,"selected"));
+        button.AddThemeStyleboxOverride("pressed",PixelSkin.Frame(SkyPalette.Honey,"selected"));
+        button.AddThemeStyleboxOverride("hover_pressed",PixelSkin.Frame(SkyPalette.Honey,"selected"));
+        button.AccessibilityDescription="Current selection.";return button;
+    }
     internal static void Identify(Control c,string label)
     {
         c.AccessibilityName=label;
