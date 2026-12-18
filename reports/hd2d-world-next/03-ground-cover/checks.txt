@@ -1,0 +1,8 @@
+Final worker checks; sanitized marker extracts from local runs, not historical baseline reports.
+ALL 1100 CORE CHECKS PASSED
+FRONGLET_MEADOW_RULES_OK checks=72 bothSyntheticSplitMasksTested=true
+FRONGLET_GROUND_COVER_NATIVE_OK checks=19 rendered=False tufts=1113 ripples=27 batches=12
+FRONGLET_GROUND_COVER_NATIVE_OK checks=24 rendered=True tufts=1113 ripples=27 batches=12
+FRONGLET_GROUND_COVER_NATIVE_OK checks=24 rendered=True tufts=1113 ripples=27 batches=12
+FRONGLET_PREVIEW_COVER version=1 tufts=1163 ripples=27
+FRONGLET_ACTOR_STATE_OK checks=30 shots=1 scope=native Forward+ controlled mock, no models or performance claims

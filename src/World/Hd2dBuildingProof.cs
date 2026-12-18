@@ -26,13 +26,14 @@ public partial class Hd2dBuildingProof : Node3D
         bool capture=args.Contains("--shell05-capture");
         if(capture&&DisplayServer.GetName()=="headless")throw new InvalidOperationException("No image capture with dummy renderer.");
         bool night=args.Contains("--shell05-night");
+        bool next=args.Contains("--hd2d-world-next");
         var window=GetWindow();window.ContentScaleMode=Window.ContentScaleModeEnum.Disabled;
         string folder="";
         if(capture){
             var arg=args.Single(a=>a.StartsWith("--shell05-size=",StringComparison.Ordinal)).Split('=')[1];
             Vector2I wanted=arg switch {"960x640"=>new(960,640),"1440x900"=>new(1440,900),_=>throw new ArgumentException("Only accepted viewports.")};
             Check(window.Size==wanted,"actual window dimensions");
-            folder=ProjectSettings.GlobalizePath("res://work/hd2d-building-proof/"+arg+(night?"-night":"-day"));
+            folder=ProjectSettings.GlobalizePath("res://work/hd2d-building-proof/"+(next?"v2-":"v1-")+arg+(night?"-night":"-day"));
             if(Directory.Exists(folder)&&Directory.EnumerateFileSystemEntries(folder).Any())throw new IOException("Fresh capture directory required.");
             Directory.CreateDirectory(folder);
         }
@@ -41,7 +42,7 @@ public partial class Hd2dBuildingProof : Node3D
               Load("stones/fieldstone.v1.json"),Load("bushes/leafy.v1.json"));
         var model=new SimulationWorld(new WorldSettings{Seed=4317,Mode="mock",StartWithEgg=false,InitialPopulation=4,PopulationCap=40});
         Check(lib.Ok,"original complete catalogue");
-        var roomRoot=new Node3D{Name="ProofRooms"};AddChild(roomRoot);
+        var roomRoot=new Node3D{Name="ProofRooms"};if(next)roomRoot.SetMeta("fronglet_hd2d_world_next",true);AddChild(roomRoot);
         string accent="original";
         rooms=new Hd2dWorldBuildings(roomRoot,new WorldBridge(lib.Value!),id=>accent);
         var camera=new Camera3D{Projection=Camera3D.ProjectionType.Orthogonal,Current=true,Near=.05f,Far=65};
@@ -67,7 +68,21 @@ public partial class Hd2dBuildingProof : Node3D
         string before=Snapshot();
         Point(45,1.45f,centre);rooms.Sync(model,camera,1.45f,true,.05);
         Check(rooms.Count==4&&roomRoot.GetChildCount()==4,"all actual kinds in scene");
+        Check(rooms.CandidateActive==next && rooms.GeometryRevision==(next?Fronglet.Props.BuildingShells.ShellV2.Revision:Fronglet.Props.BuildingShells.ShellV1.Revision),"actual room revision not inferred from renderer");
+        Check(rooms.ShadowCasterCount==24 && rooms.VisiblePartCount>20,"each room has six permanent physical occluders and distinct furnishings");
+        Check(rooms.TryWindowRevealDepth(hall.Id,out var reveal)&&Mathf.IsEqualApprox(reveal,next?.03f:.02f),"actual physical aperture depth");
+        Check(!rooms.TryWindowRevealDepth(Guid.Empty,out _),"missing room does not invent an aperture");
+        if(next){
+            var kit=roomRoot.GetChildren().OfType<Node3D>().ToArray();
+            var roofMeshes=kit.Select(n=>n.GetNode<MeshInstance3D>("roof_left").Mesh).ToArray();
+            Check(roofMeshes.Select(m=>m.GetAabb().End.Y).Distinct().Count()>=3,"built roof pitches/caps make distinct skyline heights");
+            Check(rooms.InteriorRevision==Fronglet.Props.RoomsV2.WorkedRoom.Revision,"worked interior active");
+            var mattress=kit[0].GetNode<MeshInstance3D>("slot-0-bed");
+            var hearth=kit[3].GetNode<MeshInstance3D>("slot-0-stove");
+            Check(mattress.Mesh!=hearth.Mesh && hearth.Mesh.GetSurfaceCount()==1,"physical stove and bed use separate low-material meshes");
+        }
         Node3D hallNode=roomRoot.GetChild<Node3D>(1);
+        Check(roomRoot.GetChildren().OfType<Node3D>().Select((n,i)=>next?n.GetMeta("fronglet_physical_light_root","").AsString()==model.Buildings[i].Id.ToString("N"):!n.HasMeta("fronglet_physical_light_root")).All(ok=>ok),"only candidate exposes a bounded physical-light query root for each room");
         Check(hallNode.GetChildren().OfType<MeshInstance3D>().Count(n=>n.Name.ToString().EndsWith("-bed"))==3,"three independent bed instances");
         var roof=hallNode.GetNode<MeshInstance3D>("roof_left");
         var proxy=hallNode.GetNode<MeshInstance3D>("roof_left_shadow");
@@ -140,15 +155,26 @@ public partial class Hd2dBuildingProof : Node3D
             float nearest=.10f;rooms.TraceBuildingOcclusion(roomOrigin+new Vector3(along,.12f,.65f),Vector3.Forward,ref nearest);
             Check(wall?nearest is >.045f and <.060f:nearest==.10f,wall?"short ray hits solid facade":"short ray passes actual open door");
         }
-        SouthRay(.30f,false);SouthRay(.22f,true);
+        SouthRay(.30f,false);SouthRay(next?.16f:.22f,true);
+        if(next){
+            foreach(float x in new[]{.198f,.40f}){
+                float gap=.09f;rooms.TraceBuildingOcclusion(roomOrigin+new Vector3(x,.247f,.64f),Vector3.Forward,ref gap);
+                Check(gap==.09f,"full-sized 3D actor envelope clears both top door corners");
+            }
+            float lintel=.09f;rooms.TraceBuildingOcclusion(roomOrigin+new Vector3(.3f,.271f,.64f),Vector3.Forward,ref lintel);
+            Check(lintel<.09f,"opaque cross beam still occludes above door");
+            var mull=(aperture+pane2)*.5f;
+            float block=.09f;rooms.TraceBuildingOcclusion(mull+outward*.04f,-outward,ref block);
+            Check(block is >.0401f and <.065f,"physical mullion is actually recessed within window reveal");
+        }
         float paneDistance=.09f;rooms.TraceBuildingOcclusion(aperture+outward*.05f,-outward,ref paneDistance);
         Check(paneDistance==.09f,"short ray passes actual open window");
         float roofDistance=.5f;rooms.TraceBuildingOcclusion(roomOrigin+new Vector3(.31f,.53f,.31f),Vector3.Down,ref roofDistance);
-        Check(roofDistance is >.15f and <.25f,"same triangle picker hits restored pitched roof");
+        Check(next?roofDistance is >.03f and <.15f:roofDistance is >.15f and <.25f,"same triangle picker hits restored pitched roof");
         model.Buildings.Remove(hall);rooms.Sync(model,camera,.85f,true,.03);
         Check(rooms.Count==3&&!rooms.TrySleepAnchor(hall.Id,model.Creatures[0].Id,out _,out _),"missing room and anchors retire");
         rooms.Dispose();Check(roomRoot.GetChildCount()==0,"disposal releases room nodes");
-        if(capture)File.WriteAllText(Path.Combine(folder,"receipt.json"),System.Text.Json.JsonSerializer.Serialize(new{mode="controlled room fixture",seed=4317,night,viewport=$"{window.Size.X}x{window.Size.Y}",renderer=RenderingServer.GetCurrentRenderingMethod().ToString(),checks},new System.Text.Json.JsonSerializerOptions{WriteIndented=true}));
+        if(capture)File.WriteAllText(Path.Combine(folder,"receipt.json"),System.Text.Json.JsonSerializer.Serialize(new{mode="controlled room fixture (sprite occupancy markers, not actor-rig proof)",actualRoomRevision=rooms.GeometryRevision,seed=4317,night,viewport=$"{window.Size.X}x{window.Size.Y}",renderer=RenderingServer.GetCurrentRenderingMethod().ToString(),checks},new System.Text.Json.JsonSerializerOptions{WriteIndented=true}));
     }
     public override void _ExitTree(){rooms?.Dispose();foreach(var tex in art.Values.Distinct())tex.Dispose();art.Clear();}
 }

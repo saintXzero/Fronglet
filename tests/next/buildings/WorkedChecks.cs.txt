@@ -1,0 +1,74 @@
+using System.Numerics;
+using Fronglet.Props.BuildingShells;
+using Fronglet.Props.Catalogue;
+using Fronglet.Props.RoomsV2;
+
+public static class WorkedChecks
+{
+    // Test the generated solids rather than granting an aperture from its nominal metadata.
+    static bool Contains(Solid b,float x,float y,float z)
+    {
+        if(x<b.X||x>b.X+b.Width||z<b.Z||z>b.Z+b.Depth)return false;
+        float t=(x-b.X)/b.Width;
+        return y>b.BottomL+(b.BottomR-b.BottomL)*t && y<b.TopL+(b.TopR-b.TopL)*t;
+    }
+    static bool Covered(IEnumerable<Solid> surfaces,float x,float y,float z)=>surfaces.Any(s=>Contains(s,x,y,z));
+    public static int Run()
+    {
+        int n=0;void Check(bool ok,string s){if(!ok)throw new Exception(s);++n;}
+        var anchor=new Vector2(700,300);var fingerprints=new HashSet<string>();
+        foreach(var room in Registry.Rooms)
+        {
+            var a=ShellV2.Create(room.Kind);var openings=ShellV2.Openings(room.Kind);
+            var fixedParts=a.Where(p=>!p.IsRoof&&!p.Face.HasValue).SelectMany(p=>p.Solids).ToArray();
+            var physical=a.SelectMany(p=>p.Solids).ToArray();
+            string frozen=System.Text.Json.JsonSerializer.Serialize(a);fingerprints.Add(frozen);
+            Check(frozen==System.Text.Json.JsonSerializer.Serialize(ShellV2.Create(room.Kind)),"reproducible kit without random state");
+            Check(a.Length==8&&a.Count(q=>q.IsRoof)==2&&a.Count(q=>q.Face!=null)==4,"fixed opaque shell geometry budget");
+            Check(physical.All(s=>s.Width>0&&s.Depth>0&&s.TopL>=s.BottomL&&s.TopR>=s.BottomR&&(s.TopL>s.BottomL||s.TopR>s.BottomR)),"real positive manifold primitives");
+            Check(physical.Length<180 && physical.All(s=>s.X>=-1.6f&&s.Z>=-1.6f&&s.X+s.Width<=61.6f&&s.Z+s.Depth<=61.6f),"bounded overhang and source budget");
+            foreach(var o in openings)
+            {
+                (float x,float z) P(float u,float depth)=>o.Face switch{ShellFace.North=>(u,depth),ShellFace.West=>(depth,u),
+                    ShellFace.East=>(60-depth,u),_=>(u,60-depth)};
+                bool Wall(float u,float rise,float inset){var(x,z)=P(u,inset);return Covered(physical,x,rise,z);}
+                float h=(o.Top+o.Bottom)*.5f;
+                foreach(float d in new[]{.2f,1.35f,2.85f}){
+                    foreach(float u in new[]{o.Along+.5f,o.Along+o.Width*.275f,o.Along+o.Width*.72f,o.Along+o.Width-.5f}){
+                        Check(!Wall(u,o.Bottom+.15f,d)&&!Wall(u,o.Top-.15f,d),"full vertical pane is physically open throughout reveal");
+                    }
+                    Check(Wall(o.Along-.75f,h,d)&&Wall(o.Along+o.Width+.75f,h,d),"closed jamb is not a painted line");
+                    Check(Wall(o.Along+o.Width*.25f,o.Top+.6f,d),"opaque lintel");
+                }
+                var (jx,jz)=P(o.Along-.6f,1);Check(Covered(fixedParts,jx,.9f,jz),"fixed sill on cutaway");
+                if(o.Kind=="window"){
+                    Check(!Wall(o.Along+o.Width/2,h,.2f)&&Wall(o.Along+o.Width/2,h,1.5f),"actual recessed mullion not a façade stroke");
+                    Check(Wall(o.Along+o.Width*.25f,o.Bottom-.3f,1.4f),"window has physical subsill");
+                }else{
+                    Check(o.Width*.01f>=.21f&&Registry.Local(0,o.Top,0).Y>=.25f,"rig-safe door clearance");
+                    Check(!Wall(30,.15f,1.2f)&&!Wall(30,26,2.8f),"unobstructed 3D door volume");
+                }
+            }
+            var floor=WorkedRoom.Floor(room.Kind);
+            Check(floor.Solids.All(s=>s.TopL<=0&&s.TopR<=0),"unraised play floor");
+            foreach(var p in room.Pieces)
+            {
+                var off=WorkedRoom.PieceMesh(room.Kind,p,false);var on=WorkedRoom.PieceMesh(room.Kind,p,true);
+                Check(off.Solids.All(s=>s.Width>0&&s.Depth>0&&s.TopL>=s.BottomL&&s.TopR>=s.BottomR)&&off.Solids.Length<=20,"bounded, dimensional furnishing");
+                bool dynamic=p.Id.Contains(".table.")||p.Id.Contains(".bed.");
+                Check(!off.Solids.SequenceEqual(on.Solids)==dynamic,"only actual beds/tables react to occupancy/stock");
+                if(p.Id.Contains(".bed.")){
+                    Check(ShellV1.TryBed(room.Kind,p.Index,anchor,out var g,out var rise)&&g==anchor+new Vector2(-10+p.Rect.X+p.Rect.Width*.5f,-10+p.Rect.Z+p.Rect.Depth*.5f)&&rise==p.Rise,"legacy socket exactly on unchanged registration");
+                    foreach(float dx in new[]{-10f,0,10f})foreach(float dz in new[]{-6f,0,6f}){
+                        float x=p.Rect.Width*.5f+dx,z=p.Rect.Depth*.5f+dz;
+                        Check(Covered(on.Solids,x,rise-.1f,z)&&!Covered(on.Solids,x,rise+.1f,z),"sleep contact lies exactly at occupied mattress top and not inside");
+                    }
+                }
+            }
+        }
+        Check(fingerprints.Count==4&&ShellV2.Revision!=ShellV1.Revision,"four distinct rooms; immutable version split");
+        bool rejected=false;try{WorkedRoom.PieceMesh("workshop",Registry.Rooms[0].Pieces[0],false);}catch(InvalidDataException){rejected=true;}
+        Check(rejected,"can't invent another bed in workshop");
+        return n;
+    }
+}

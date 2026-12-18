@@ -12,12 +12,12 @@ namespace Fronglet.Persistence;
 public sealed record VisualCheckpoint(int Version, string WorldKey, string Fingerprint,
     int PlainBytes, string PackedSha256, string PackedBase64)
 {
-    public const int Schema = 1, MaxPacked = 2 * 1024 * 1024, MaxPlain = 16 * 1024 * 1024;
+    public const int Schema = 1, WorldNextSchema = 2, MaxPacked = 2 * 1024 * 1024, MaxPlain = 16 * 1024 * 1024;
     private static readonly UTF8Encoding Utf8 = new(false, true);
     internal static bool IsDigest(string? v) => v is {Length:64} && v.All(ch=>ch is >= '0' and <= '9' or >= 'a' and <= 'f');
     public void ValidateEnvelope(string? expectedKey)
     {
-        if (Version != Schema || !Guid.TryParseExact(WorldKey, "N", out var key) || key == Guid.Empty ||
+        if (Version is not (Schema or WorldNextSchema) || !Guid.TryParseExact(WorldKey, "N", out var key) || key == Guid.Empty ||
             (expectedKey != null && WorldKey != expectedKey) || !IsDigest(Fingerprint) || !IsDigest(PackedSha256) ||
             PlainBytes is <= 0 or > MaxPlain || string.IsNullOrEmpty(PackedBase64) || PackedBase64.Length > (MaxPacked+2)/3*4)
             throw new InvalidDataException("Invalid or incompatible visual checkpoint envelope.");
@@ -43,7 +43,7 @@ public sealed record VisualCheckpoint(int Version, string WorldKey, string Finge
             throw new InvalidDataException("Visual descriptor length does not match bounded decompression.");
         try { return Utf8.GetString(raw); } catch (DecoderFallbackException e) { throw new InvalidDataException("Visual descriptor is not UTF-8.", e); }
     }
-    public static VisualCheckpoint Pack(string worldKey,string fingerprint,string json)
+    public static VisualCheckpoint Pack(string worldKey,string fingerprint,string json,int schema=Schema)
     {
         int count=Utf8.GetByteCount(json);
         if(count is <=0 or >MaxPlain) throw new InvalidDataException("Visual descriptor exceeds plain byte limit.");
@@ -52,7 +52,7 @@ public sealed record VisualCheckpoint(int Version, string WorldKey, string Finge
         if(!BrotliEncoder.TryCompress(plain,packed,out int used,quality:4,window:20))
             throw new InvalidDataException("Visual descriptor exceeds packed byte limit.");
         var data=packed.AsSpan(0,used);
-        var result=new VisualCheckpoint(Schema,worldKey,fingerprint,count,Convert.ToHexStringLower(SHA256.HashData(data)),Convert.ToBase64String(data));
+        var result=new VisualCheckpoint(schema,worldKey,fingerprint,count,Convert.ToHexStringLower(SHA256.HashData(data)),Convert.ToBase64String(data));
         result.ValidateEnvelope(worldKey);return result;
     }
 }

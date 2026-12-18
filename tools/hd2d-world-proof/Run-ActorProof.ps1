@@ -1,4 +1,4 @@
-param([string]$GodotPath, [switch]$Headless)
+param([string]$GodotPath, [switch]$Headless, [switch]$MeshActors)
 $ErrorActionPreference = 'Stop'
 $root = (Resolve-Path "$PSScriptRoot\..\..").Path
 . "$root\tools\Resolve-Godot.ps1"
@@ -15,6 +15,7 @@ foreach ($size in $sizes) {
     $flags = @('--path', ('"' + $root + '"'), '--audio-driver', 'Dummy')
     if ($Headless) { $flags += '--headless' } else { $flags += @('--rendering-method','forward_plus','--rendering-driver','vulkan','--resolution',$size) }
     $flags += @('--', "--hd2d-world-proof=$id", '--hd2d-actor-state-proof', "--hd2d-actor-fixture=$key")
+    if ($MeshActors) { $flags += @('--hd2d-world-preview','--hd2d-world-next') }
     if ($first) { $flags += '--hd2d-actor-create-fixture'; $first = $false }
     if (-not $Headless) { $flags += '--hd2d-actor-capture' }
     $process = Start-Process -FilePath $GodotPath -WorkingDirectory $root -ArgumentList $flags -WindowStyle Hidden -Wait -PassThru
@@ -23,5 +24,7 @@ foreach ($size in $sizes) {
     $proof += $receipt
 }
 $mode = if ($Headless) { 'mechanics' } else { 'pixels' }
-python "$root\tests\next\world-view\audit_actor_proof.py" $mode @proof --fixture "$work\$key.mock.json"
+$auditFlags = @()
+if ($MeshActors) { $auditFlags += '--require-mesh' }
+python "$root\tests\next\world-view\audit_actor_proof.py" $mode @proof --fixture "$work\$key.mock.json" @auditFlags
 if ($LASTEXITCODE -ne 0) { throw 'Actor receipt audit failed.' }

@@ -1,4 +1,4 @@
 <Project Sdk="Microsoft.NET.Sdk">
  <PropertyGroup><TargetFramework>net11.0</TargetFramework><ImplicitUsings>enable</ImplicitUsings><Nullable>enable</Nullable><OutputType>Exe</OutputType><EnableDefaultCompileItems>false</EnableDefaultCompileItems></PropertyGroup>
- <ItemGroup><Compile Include="../../tests/next/buildings/Regressions.cs.txt" Link="Program.cs"/><ProjectReference Include="../../src/Props/Fronglet.Props.csproj" /></ItemGroup>
+ <ItemGroup><Compile Include="../../tests/next/buildings/Regressions.cs.txt" Link="Program.cs"/><Compile Include="../../tests/next/buildings/WorkedChecks.cs.txt" Link="WorkedChecks.cs"/><ProjectReference Include="../../src/Props/Fronglet.Props.csproj" /></ItemGroup>
 </Project>

@@ -2,6 +2,7 @@ using Godot;
 using Fronglet.Props;
 using Fronglet.Props.Catalogue;
 using Fronglet.Props.BuildingShells;
+using Fronglet.Props.RoomsV2;
 using N3=System.Numerics.Vector3;
 
 namespace Fronglet.World;
@@ -18,7 +19,7 @@ internal sealed class Hd2dBuildingMeshes : IDisposable
     internal ArrayMesh Shell(string kind,ShellGroup group)
     {
         if(shell.TryGetValue((kind,group.Role),out var ready))return ready;
-        if(shell.Count>=32)throw new InvalidOperationException("shell kit budget");
+        if(shell.Count>=64)throw new InvalidOperationException("shell kit budget");
         using var tool=new SurfaceTool(); tool.Begin(Mesh.PrimitiveType.Triangles);tool.SetMaterial(shellPaint);
         foreach(var b in group.Solids)
         {
@@ -40,6 +41,14 @@ internal sealed class Hd2dBuildingMeshes : IDisposable
             Quad(0,1,2,3);Quad(4,5,6,7);Quad(0,4,5,1);Quad(1,5,6,2);Quad(2,6,7,3);Quad(3,7,4,0);
         }
         var result=tool.Commit();shell[(kind,group.Role)]=result;return result;
+    }
+
+    internal ArrayMesh Worked(string kind,string partName,Piece? piece,int variant)
+    {
+        string key="worked."+partName+"."+variant;
+        if(shell.TryGetValue((kind,key),out var cached))return cached;
+        var source=piece==null?WorkedRoom.Floor(kind):WorkedRoom.PieceMesh(kind,piece,variant==1);
+        return Shell(kind,source with{Role=key});
     }
 
     internal ArrayMesh Interior(string kind,Part part,int variant)

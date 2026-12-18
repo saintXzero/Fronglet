@@ -20,7 +20,11 @@ internal sealed class Hd2dWorldTerrain : IDisposable
         DeepLow=new("#3d707a"),DeepHigh=new("#497d84"),Shallow=new("#829e91");
     private long revision=-1;
     private int count=-1,algorithm;
-    private bool requestedEnhanced,builtEnhanced;
+    private bool requestedEnhanced,builtEnhanced,nextCover,builtNext,reducedMotion;
+    private Hd2dWorldGroundCover? cover;
+    internal GroundCoverReceipt GroundCoverStats=>cover?.Stats??default;
+    internal void ConfigureGroundCover(bool enabled,bool reduced){nextCover=enabled;reducedMotion=reduced;}
+    private bool RichSurface=>requestedEnhanced||nextCover;
     internal bool Enhanced=>requestedEnhanced;
     internal void SetEnhanced(bool enabled)=>requestedEnhanced=enabled;
     internal int VertexCount{get;private set;}
@@ -57,7 +61,7 @@ internal sealed class Hd2dWorldTerrain : IDisposable
         }
         // Used only while rebuilding a dirty chunk. Adjacent chunks sample the same coordinate
         // and actual clipped shoreline, so tessellation and draw order cannot make a tile border.
-        Dictionary<NVector,float>? shore=requestedEnhanced?new():null;
+        Dictionary<NVector,float>? shore=RichSurface?new():null;
         float Shore(NVector p)
         {
             if(shore!.TryGetValue(p,out float t))return t;
@@ -69,13 +73,22 @@ internal sealed class Hd2dWorldTerrain : IDisposable
             // Broad dry-grass clearings, sampled in absolute plot coordinates (no per-cell hash flecks).
             float broad=Noise(world.Settings.Seed+173,p.X/20,p.Y/20,15);
             meadow=meadow.Lerp(LoamGrass,.38f*Mathf.SmoothStep(.29f,.77f,broad));
-            return meadow.Lerp(DampGrass,.62f*Shore(p));
+            if(nextCover){
+                float field=Fronglet.Props.GroundCover.MeadowV1.MeadowWeight(world.Settings.Seed,p);
+                // Tonal negative space in dry clearings, more saturated roots where clumps collect.
+                meadow=meadow.Lerp(new Color("#b09e75"),.47f*(1-Mathf.SmoothStep(.25f,.62f,field)));
+                meadow=meadow.Lerp(new Color("#657d47"),.22f*Mathf.SmoothStep(.34f,.78f,field));
+            }
+            var paint=meadow.Lerp(DampGrass,.62f*Shore(p));
+            // SurfaceTool colours are linear in Forward+. Interpreting artist sRGB as linear
+            // made even the dry soil and deeper lake uniformly milky at normal zoom.
+            return nextCover?paint.SrgbToLinear():paint;
         }
         Color EnhancedWater(NVector p)
         {
             var deep=DeepLow.Lerp(DeepHigh,
                 Noise(world.Settings.Seed+117,p.X/20,p.Y/20,9));
-            return deep.Lerp(Shallow,Shore(p)*.89f);
+            return nextCover?deep.Lerp(new Color("#315f74"),.54f).Lerp(new Color("#859f8a"),Shore(p)*.9f).SrgbToLinear():deep.Lerp(Shallow,Shore(p)*.89f);
         }
         void Fan(NVector[] points,float y,Func<NVector,Color> paint)
         {
@@ -96,7 +109,7 @@ internal sealed class Hd2dWorldTerrain : IDisposable
         void Edge(NVector a,NVector b,Vector3 normal)
         {
             Color upper=new("#81684b"),bottom=new("#4a5240");
-            if(requestedEnhanced){
+            if(RichSurface){
                 // Small turf cap + exposed loam. Geometry is vertical and entirely below the physical plot.
                 Color cap=new("#83915e"),loam=new("#8a7554");
                 Vertex(a,0,cap,normal);Vertex(b,0,cap,normal);Vertex(b,-.03f,loam,normal);
@@ -113,7 +126,7 @@ internal sealed class Hd2dWorldTerrain : IDisposable
             if(!world.Terrain.Plots.Contains(new(x,z)))continue;
             NVector a=new(x*20,z*20),b=a+new NVector(20,0),c=a+new NVector(20,20),d=a+new NVector(0,20);
             var tile=new Plot(x,z);var waters=world.Terrain.WaterPolygons(tile);
-            if(!requestedEnhanced)
+            if(!RichSurface)
             {
                 Polygon([a,b,c,d],0,p=>Grass(world.Settings.Seed,p));
                 foreach(var water in waters)Polygon(water,.001f,Water);
@@ -139,19 +152,24 @@ internal sealed class Hd2dWorldTerrain : IDisposable
 
     internal void Sync(SimulationWorld world)
     {
+        if(nextCover){cover??=new(root);cover.Sync(world,reducedMotion);}
+        else if(cover!=null){cover.Dispose();cover=null;}
         var terrain=world.Terrain;
-        if(requestedEnhanced==builtEnhanced&&revision==terrain.Revision&&count==terrain.Plots.Count&&algorithm==terrain.AlgorithmVersion)return;
-        bool all=requestedEnhanced!=builtEnhanced||algorithm!=terrain.AlgorithmVersion || (count!=terrain.Plots.Count &&
+        if(nextCover==builtNext&&requestedEnhanced==builtEnhanced&&(!nextCover||chunks.Count==world.Chunks.Count)&&revision==terrain.Revision&&count==terrain.Plots.Count&&algorithm==terrain.AlgorithmVersion)return;
+        var removed=chunks.Keys.Where(c=>!world.Chunks.Contains(c)).ToArray();
+        bool all=nextCover!=builtNext||requestedEnhanced!=builtEnhanced||algorithm!=terrain.AlgorithmVersion || (count!=terrain.Plots.Count && (!nextCover||removed.Length==0) &&
             world.Chunks.All(c=>chunks.TryGetValue(c,out var m)&&m.Revision==terrain.ChunkRevisions.GetValueOrDefault(c)));
         // A neighbour's expansion also changes its former boundary's visual vertical edge.
         var dirty=world.Chunks.Where(c=>all||!chunks.TryGetValue(c,out var m)||m.Revision!=terrain.ChunkRevisions.GetValueOrDefault(c)).ToHashSet();
         foreach(var c in dirty.ToArray())for(int dy=-1;dy<=1;dy++)for(int dx=-1;dx<=1;dx++){
             // A new coast in a diagonal chunk can shade the opposite corner (field width < one plot).
-            if(!requestedEnhanced&&dx!=0&&dy!=0)continue;
+            if(!RichSurface&&dx!=0&&dy!=0)continue;
             var n=new ChunkCoordinate(c.X+dx,c.Y+dy);
             if(world.Chunks.Contains(n))dirty.Add(n);
         }
-        foreach(var c in chunks.Keys.Where(c=>!world.Chunks.Contains(c)).ToArray())Retire(c);
+        if(nextCover)foreach(var lost in removed)
+            for(int y=-1;y<=1;y++)for(int x=-1;x<=1;x++){var survivor=new ChunkCoordinate(lost.X+x,lost.Y+y);if(world.Chunks.Contains(survivor))dirty.Add(survivor);}
+        foreach(var c in removed)Retire(c);
         foreach(var c in dirty)
         {
             Retire(c);
@@ -159,10 +177,10 @@ internal sealed class Hd2dWorldTerrain : IDisposable
                 CastShadow=GeometryInstance3D.ShadowCastingSetting.Off};
             root.AddChild(node);chunks.Add(c,new(node,mesh,terrain.ChunkRevisions.GetValueOrDefault(c),vertices));VertexCount+=vertices;Builds++;
         }
-        builtEnhanced=requestedEnhanced;revision=terrain.Revision;count=terrain.Plots.Count;algorithm=terrain.AlgorithmVersion;
+        builtNext=nextCover;builtEnhanced=requestedEnhanced;revision=terrain.Revision;count=terrain.Plots.Count;algorithm=terrain.AlgorithmVersion;
     }
     private void Retire(ChunkCoordinate id)
     {if(chunks.Remove(id,out var old)){VertexCount-=old.Vertices;if(GodotObject.IsInstanceValid(old.Node))old.Node.Free();old.Mesh.Dispose();}}
-    internal void ReleaseAfterOwnerExit(){foreach(var c in chunks.Values)c.Mesh.Dispose();chunks.Clear();VertexCount=0;surface.Dispose();}
-    public void Dispose(){foreach(var id in chunks.Keys.ToArray())Retire(id);surface.Dispose();}
+    internal void ReleaseAfterOwnerExit(){cover?.Release(true);cover=null;foreach(var c in chunks.Values)c.Mesh.Dispose();chunks.Clear();VertexCount=0;surface.Dispose();}
+    public void Dispose(){cover?.Dispose();cover=null;foreach(var id in chunks.Keys.ToArray())Retire(id);surface.Dispose();}
 }

@@ -115,6 +115,7 @@ try
     var done=VisualCheckpoints.Prepare(codec,id,hall,planks);
     var hkey=new SourceIdentity(id,"building",completed.Id.ToString("N"));
     Check(Kit(posts,hkey,"town_hall","site")!.Selection.State.Phase=="posts"&&Kit(frame,hkey,"town_hall","site")!.Selection.State.Phase=="frame"&&Kit(planks,hkey,"town_hall","site")!.Selection.State.Phase=="planks"&&Kit(done,hkey,"town_hall","room")!=null,"same site identity follows posts/frame/planks/completed room");
+    NextWorldChecks.Run(path);
     Console.WriteLine($"PASS count={passed} packed_bytes={Convert.FromBase64String(d.Visuals!.PackedBase64).Length} plain_bytes={d.Visuals.PlainBytes} model_calls=0");
 }
 finally {if(Directory.Exists(path))Directory.Delete(path,true);}

@@ -1,0 +1,11 @@
+Exact code baseline: 7e0dbf0f12b9b16808c670f59fb5e9898d290cf5 / f624fc13e4ca041d9e5799558a87b483b736bdcc.
+Linux x86_64; .NET 11.0.101; Godot 4.7.2 .NET; synthetic fixture with 4 real registered rooms and 4 staged occupants.
+Final game build: 0 warnings, 0 errors. Final independent BuildingGeometry.csproj build: 0 warnings, 0 errors.
+FRONGLET_SHELL05_GEOMETRY_OK assertions=759 (unaltered logical v1 suite).
+FRONGLET_WORKED_ROOM_GEOMETRY_OK assertions=424 (new v2 checks).
+Independent actual Godot room scene, candidate, headless: 45 assertions, clean exit, no screenshot claimed.
+Actual X11 + Mesa Vulkan llvmpipe/Forward+ native capture: v1 49 assertions per arm; v2 56 assertions per arm.
+Each revision rendered 960x640 and 1440x900 separately at day and night, 5 distinct native PNGs per arm.
+40 total PNGs across 8 runs. No repeats, mismatched sizes, or fallback were accepted in the hash/dimension audit.
+Sprites in room-only fixture are occupancy markers. Model weights, live inference, GPU timing and Windows exported-executable acceptance not tested.
+Independent no-promotion branch; no owner data, external assets, or world-settings changes.

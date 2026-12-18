@@ -1,0 +1,265 @@
+{
+  "schema": 1,
+  "evidence": "Synthetic occupancy and camera in actual Godot room presenter, not spontaneous gameplay or the integrated 3D actor rig.",
+  "paired": true,
+  "captures": 40,
+  "renderer": "forward_plus",
+  "records": [
+    {
+      "arm": "v1",
+      "window": [
+        960,
+        640
+      ],
+      "light": "day",
+      "revision": "fronglet.shell.four-facades.v1",
+      "assertions": 49,
+      "shots": {
+        "four-rooms-normal-occupied": {
+          "sha256": "14316078e91bb0d7a27efddac23165fbccd7346837a2f6e42d138600c0fd1d7e",
+          "bytes": 20722
+        },
+        "hall-inspect-three-sleep-one-standing": {
+          "sha256": "75d76239cadef9b78610704d6bc75c4c7a6f43594598a48a1ac5b9435a59882f",
+          "bytes": 36519
+        },
+        "rotating-hall-transition": {
+          "sha256": "cb379714f7e571fa191dfe1f57772470faf5d309c4cab967105c1df8e5e0dd7c",
+          "bytes": 42886
+        },
+        "opposite-cutaway": {
+          "sha256": "3c6b314cb7b6783d62c6c2fcb0d805b9a49fcba470cc3899868977d0f42a2ef0",
+          "bytes": 55567
+        },
+        "far-closed": {
+          "sha256": "2b2378acbb719fc84b59f2e4676af383ba95b5b85c5c59422f7be8d5b269af6c",
+          "bytes": 8705
+        }
+      }
+    },
+    {
+      "arm": "v1",
+      "window": [
+        960,
+        640
+      ],
+      "light": "night",
+      "revision": "fronglet.shell.four-facades.v1",
+      "assertions": 49,
+      "shots": {
+        "four-rooms-normal-occupied": {
+          "sha256": "da792204624f5c658b82e3f84b82b052d168727f8724144841c6a1edae91cd18",
+          "bytes": 19089
+        },
+        "hall-inspect-three-sleep-one-standing": {
+          "sha256": "070593b719f5b2da79ead5b1f98c4f65797a345d1685150f0653d2d80167d094",
+          "bytes": 30654
+        },
+        "rotating-hall-transition": {
+          "sha256": "a2ac8787fb4a98cd647cbc2d3e5fc8bf5a0589cea9ce9bc256e257785af8683b",
+          "bytes": 36175
+        },
+        "opposite-cutaway": {
+          "sha256": "6c8a9fdd1f9791ed4c2179a819932bab189f79e73e8eb391b4cce8bdb6268bba",
+          "bytes": 44587
+        },
+        "far-closed": {
+          "sha256": "778fc19cab0feac07312e831cbf3d010c2f88b6ac851bc61fa77f1d9d6fe4dc3",
+          "bytes": 8280
+        }
+      }
+    },
+    {
+      "arm": "v2",
+      "window": [
+        960,
+        640
+      ],
+      "light": "day",
+      "revision": "fronglet.shell.settlement.v2",
+      "assertions": 56,
+      "shots": {
+        "four-rooms-normal-occupied": {
+          "sha256": "8062f59bb7fe7c3ac6bfdc82c56a4eaa0fe8a8af83505f45d8b9af10dbe1cea8",
+          "bytes": 19222
+        },
+        "hall-inspect-three-sleep-one-standing": {
+          "sha256": "06e6556e1c656480ddc8f84da262de0bacedbaf2c4e0d53bc00dd5dd7f1c1728",
+          "bytes": 30605
+        },
+        "rotating-hall-transition": {
+          "sha256": "7183f9b42bf6ae3bfb7619eecf1a10a3c09c968034c1108aa13735754a718df3",
+          "bytes": 41395
+        },
+        "opposite-cutaway": {
+          "sha256": "53b9315c02941bf72c35fd4bd8c706c21a855e26742e9eff340d484b476dfb60",
+          "bytes": 49721
+        },
+        "far-closed": {
+          "sha256": "22d6a1bb28a3de633901d126a5fbdede227dd356fe3c72129801c95b362c7f04",
+          "bytes": 10609
+        }
+      }
+    },
+    {
+      "arm": "v2",
+      "window": [
+        960,
+        640
+      ],
+      "light": "night",
+      "revision": "fronglet.shell.settlement.v2",
+      "assertions": 56,
+      "shots": {
+        "four-rooms-normal-occupied": {
+          "sha256": "6c40830a8823f06b3f817d2c16a7975eb148a614c0661bb97ca26b5dbe0329fc",
+          "bytes": 18190
+        },
+        "hall-inspect-three-sleep-one-standing": {
+          "sha256": "41954754e80f3931d95aaf1c3fc37980a7ae42961f3e0c092ca7d2101e146807",
+          "bytes": 26673
+        },
+        "rotating-hall-transition": {
+          "sha256": "d6b0fcc932dcefa660e035f0ec674c6b64d100f80695fe96615b4805d837ff57",
+          "bytes": 35005
+        },
+        "opposite-cutaway": {
+          "sha256": "1b876534c604bcbfdef89b474cb7124c5ae655c58dd92f23f3ff143b42bce1fa",
+          "bytes": 39342
+        },
+        "far-closed": {
+          "sha256": "2a0176100ab0bb038fc959972132fbb4c2c8954c56e3db985ac95f2306a7f3ed",
+          "bytes": 10181
+        }
+      }
+    },
+    {
+      "arm": "v1",
+      "window": [
+        1440,
+        900
+      ],
+      "light": "day",
+      "revision": "fronglet.shell.four-facades.v1",
+      "assertions": 49,
+      "shots": {
+        "four-rooms-normal-occupied": {
+          "sha256": "d890d726d302780f8c61fc4c5c9e35eb942cc99f24b048fcfbf61020ece64b92",
+          "bytes": 24971
+        },
+        "hall-inspect-three-sleep-one-standing": {
+          "sha256": "1f5575d733a5bc1046fd771e489287f9490beded49c696ab3d8c8c967c73562a",
+          "bytes": 47275
+        },
+        "rotating-hall-transition": {
+          "sha256": "7a5a111472ddd9f521f412f794ddd87337ebc1fdfa8df818642d8c5dbc9233cc",
+          "bytes": 53730
+        },
+        "opposite-cutaway": {
+          "sha256": "c74489cc5a1665fe6bb0f4c11cdcf0c57eed3bdab4a4ab067cd0bd9d96570bb4",
+          "bytes": 72622
+        },
+        "far-closed": {
+          "sha256": "d8fcf9fc3d31153179960d75718b8427e51f9a9fcd8fd5452a3e3a364e82c91d",
+          "bytes": 11627
+        }
+      }
+    },
+    {
+      "arm": "v1",
+      "window": [
+        1440,
+        900
+      ],
+      "light": "night",
+      "revision": "fronglet.shell.four-facades.v1",
+      "assertions": 49,
+      "shots": {
+        "four-rooms-normal-occupied": {
+          "sha256": "c5b4d7bb28e9fb0561666ce4c262afc633a1ea8c84cf14094083ce879ef6e7c6",
+          "bytes": 22894
+        },
+        "hall-inspect-three-sleep-one-standing": {
+          "sha256": "4b390eb3d5e148d483b0b385b0ef0f4441ea124c5007a93d22371818852199dc",
+          "bytes": 41150
+        },
+        "rotating-hall-transition": {
+          "sha256": "461f637f903bf50bfdc03eb118f34ab98ee0d6b49127c943679c1c0a2f72c5db",
+          "bytes": 45411
+        },
+        "opposite-cutaway": {
+          "sha256": "a71e540980747c31330aa3f3a56d1f264f535b63a94afe9db6d44bfc7eaf3455",
+          "bytes": 58835
+        },
+        "far-closed": {
+          "sha256": "5cad6e11eda51d8916fc99004d27cd332ab2122007ada50fff85c8df2ec5c31e",
+          "bytes": 11241
+        }
+      }
+    },
+    {
+      "arm": "v2",
+      "window": [
+        1440,
+        900
+      ],
+      "light": "day",
+      "revision": "fronglet.shell.settlement.v2",
+      "assertions": 56,
+      "shots": {
+        "four-rooms-normal-occupied": {
+          "sha256": "104e809ad65a593929b82bdd0ca6e3a04e0aac2954b61932c8758c424153117c",
+          "bytes": 22907
+        },
+        "hall-inspect-three-sleep-one-standing": {
+          "sha256": "ef98a555d6cbb8702f1dff2d0396c3d39ad3b5be252a1508f9b0dac890ddf964",
+          "bytes": 40736
+        },
+        "rotating-hall-transition": {
+          "sha256": "9257c86a7de37472ac90ff75bf7f4bb2f280b95d203292f849dcad072c4e94b4",
+          "bytes": 50033
+        },
+        "opposite-cutaway": {
+          "sha256": "41a849e9168ddf2f1e6ff0d6ad0ec4fd02d711b58d197ac6c80d6850505c1812",
+          "bytes": 65498
+        },
+        "far-closed": {
+          "sha256": "4ad339f0014c1a54be5c9bdbb877bde8fa682d5ced97b53e5d7f97297ebbe182",
+          "bytes": 13611
+        }
+      }
+    },
+    {
+      "arm": "v2",
+      "window": [
+        1440,
+        900
+      ],
+      "light": "night",
+      "revision": "fronglet.shell.settlement.v2",
+      "assertions": 56,
+      "shots": {
+        "four-rooms-normal-occupied": {
+          "sha256": "e4441a25354451448e4d74620aed06047613106903f403568331e10949e5d02f",
+          "bytes": 21567
+        },
+        "hall-inspect-three-sleep-one-standing": {
+          "sha256": "a6e31b6a85526f7df5a2fd493544acf7e105abddeb492b5db2f4f0f446566af9",
+          "bytes": 36466
+        },
+        "rotating-hall-transition": {
+          "sha256": "fdacecfcedcc5bbaaa69107a620580bd3ca61f12475fdf6af38ff92cd6857795",
+          "bytes": 42064
+        },
+        "opposite-cutaway": {
+          "sha256": "bcd165c862009a0868134d439ca6fad138f8d0592b4b66c01e5686492690632f",
+          "bytes": 52127
+        },
+        "far-closed": {
+          "sha256": "ff34c4277904b5299728bf916cfe1baef8857dd5529bdfc21c9d25780f9b6778",
+          "bytes": 13167
+        }
+      }
+    }
+  ]
+}

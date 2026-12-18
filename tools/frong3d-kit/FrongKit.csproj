@@ -1,0 +1,7 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup><TargetFramework>net11.0</TargetFramework><OutputType>Exe</OutputType><DefineConstants>$(DefineConstants);FRONGLET_ASSET_KIT_TESTS</DefineConstants><ImplicitUsings>enable</ImplicitUsings><Nullable>enable</Nullable></PropertyGroup>
+  <ItemGroup>
+    <Compile Include="../../src/Actors3D/RigIdentity.cs;../../src/Actors3D/RigSculpt.cs;../../src/Actors3D/RigPose.cs" LinkBase="Recipe"/>
+    <Compile Include="../../tests/next/actors3d-asset/AssetChecks.cs" Link="AssetChecks.cs"/>
+  </ItemGroup>
+</Project>

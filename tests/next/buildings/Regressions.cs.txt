@@ -61,3 +61,5 @@ for(int d=0;d<360;d++){
  Check(visibleNear>=1 && visibleNear<=2,"only camera-facing side(s)");
 }
 Console.WriteLine($"FRONGLET_SHELL05_GEOMETRY_OK assertions={n}");
+
+Console.WriteLine($"FRONGLET_WORKED_ROOM_GEOMETRY_OK assertions={WorkedChecks.Run()}");

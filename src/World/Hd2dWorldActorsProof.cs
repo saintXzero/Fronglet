@@ -12,7 +12,7 @@ public partial class FrongletApp
     // The headless arm verifies node/state mechanics and explicitly cannot pass a render gate.
     private async Task RunActorStateProof(string[] args)
     {
-        bool capture=args.Contains("--hd2d-actor-capture");
+        bool capture=args.Contains("--hd2d-actor-capture"), candidate=args.Contains("--hd2d-world-next");
         if(capture&&(DisplayServer.GetName()=="headless"||RenderingServer.GetCurrentRenderingMethod()!="forward_plus"))
             throw new InvalidOperationException("Actor captures require a real Forward+ viewport.");
         string id=args.Single(s=>s.StartsWith("--hd2d-world-proof=",StringComparison.Ordinal)).Split('=',2)[1];
@@ -60,7 +60,7 @@ public partial class FrongletApp
         var view=new PixelWorld{World=world,ReducedMotion=true,Animate=false,SelectedEgg=egg,TranslationEnabled=true,Selected=a[1].Id};
         if(capture){_hub.Visible=false;GetWindow().ContentScaleAspect=Window.ContentScaleAspectEnum.Expand;}
         AddChild(view);_camera.Position=PixelWorld.ToScreen(new(800,520));_camera.ResetSmoothing();
-        view.SetProcess(false);view._Process(0);
+        view.SetProcess(false);if(candidate)view.ConfigureHd2dPreview("actor-state-fixture",true);view._Process(0);
         string digest()=>Convert.ToHexStringLower(SHA256.HashData(JsonSerializer.SerializeToUtf8Bytes(WorldSnapshots.Capture(world))));
         string before=digest();
         Check(view.PreviewContentUnsupported()==null,"mixed forty admitted without hiding eggs, deceased, or juvenile");
@@ -75,9 +75,26 @@ public partial class FrongletApp
         Check(view.HitEgg(PixelWorld.ToScreen(new(spot.X,spot.Y))-new Vector2(0,14))==egg,"egg care target remains existing selectable entity");
         // Headless uses real native nodes, textures and lifecycle, but not pixels. Native mode uses the public toggle.
         Hd2dWorldScene? detached=null;
-        if(!capture){detached=new(view,"actor-state-fixture");detached.Initialize();detached.Sync(world);}
-        else {view.ConfigureHd2dPreview("actor-state-fixture",true);view._Process(0);Check(view.Hd2dActive,"Forward+ main-game alternate engaged");}
+        if(!capture&&!view.Hd2dActive){detached=new(view,"actor-state-fixture");detached.Initialize();detached.Sync(world);}
+        else if(capture){view.ConfigureHd2dPreview("actor-state-fixture",true);view._Process(0);Check(view.Hd2dActive,"Forward+ main-game alternate engaged");}
         var scene=detached??view.Hd2dScene!;
+        object? actualRig=null;
+        if(candidate){
+            Check(scene.RigActorCount==40 && scene.ActorFallbackCount==0,"candidate has forty genuine opaque mesh rigs and zero sprite substitutes");
+            Check(scene.ActorPartInstanceCount>=40*6 && scene.ActorMeshCount>0 && scene.ActorMeshCount<scene.ActorPartInstanceCount/2 &&
+                  scene.ActorMaterialCount is >0 and <=8,"actual scene shares rig meshes and bounded materials");
+            Check(scene.ActorAccessoryCount>0 && scene.ActorOutlineCount>0,"equipped actor and selected juvenile have depth-tested appearance");
+            Check(scene.TryRigState(a[1].Id,out var js)&&js.Selected&&js.Head.Y>js.Root.Y+.035f,
+                  "selected juvenile has actual head bone above its measured root");
+            Check(scene.TryRigState(a[2].Id,out var cs)&&cs.Mode=="Crushed"&&
+                  scene.TryRigState(a[3].Id,out var ds)&&ds.Mode=="Stabbed","crushed and stabbed corpses are disjoint real poses");
+            Check(scene.TryRigState(a[4].Id,out var hurt)&&hurt.Hurt,"actual bleeding framed as hurt without changing physiology");
+            Check(Enumerable.Range(8,8).Select(i=>scene.TryRigState(a[i].Id,out var h)?(int)MathF.Round(h.Yaw*100):-900).Distinct().Count()==8,
+                  "eight actual mixed crowd headings resolve to eight model yaws");
+            actualRig=new{actors=scene.RigActorCount,actorParts=scene.ActorPartInstanceCount,meshes=scene.ActorMeshCount,
+                materials=scene.ActorMaterialCount,outlines=scene.ActorOutlineCount,icons=scene.ActorAccessoryCount,fallback=scene.ActorFallbackCount};
+            ProveRigBindings(view,world,Check);
+        }
         Check(scene.ActorCount==40&&scene.EggCount==1&&scene.BloodCount==1,"40 actor identities, one egg and one blood mark reconciled");
         int chunks=scene.TerrainBuilds,meshes=scene.KitCount;
         for(int i=0;i<5;i++){view._Process(.016);if(detached!=null)detached.Sync(world);}
@@ -91,7 +108,7 @@ public partial class FrongletApp
             var q=bodyAt+new Vector2(juvenile.TopLeft.X+x,juvenile.TopLeft.Y+y);
             if(scene.PickActor(q)==juvenile.Id)hittable.Add(q);
         }
-        Check(hittable.Count>0,"source alpha mask selects actual juvenile silhouette");
+        Check(hittable.Count>0,candidate?"posed juvenile triangles are pickable":"source alpha mask selects actual juvenile silhouette");
         Check(scene.PickActor(bodyAt+new Vector2(juvenile.TopLeft.X+.1f,juvenile.TopLeft.Y+.1f))!=juvenile.Id,"transparent body corner is not an actor hit");
         Check(scene.PickEgg(PixelWorld.ToScreen(new(spot.X,spot.Y))-new Vector2(0,14))==egg,"visible shell has a depth-registered care hit");
         {
@@ -109,8 +126,25 @@ public partial class FrongletApp
         }
         if(capture)
         {
-            await ToSignal(GetTree(),SceneTree.SignalName.ProcessFrame);
-            await ToSignal(RenderingServer.Singleton,RenderingServer.SignalName.FramePostDraw);
+            // The test freezes PixelWorld._Process. Allow an actual resized window and the inherited
+            // Camera2D to settle, then resample the real canvas and rebuild annotations exactly as
+            // normal frames do. A screenshot from a stale independent camera is not an art proof.
+            for(int settle=0;settle<3;settle++){
+                await ToSignal(GetTree(),SceneTree.SignalName.ProcessFrame);
+                _camera.ForceUpdateScroll();view._Process(0);
+                await ToSignal(RenderingServer.Singleton,RenderingServer.SignalName.FramePostDraw);
+            }
+            if(candidate) {
+                float residual=0;
+                foreach(var actor in a){
+                    if(!view.TryActorFrame(actor,out var frame)||!scene.TryRigState(actor.Id,out var rig))throw new InvalidOperationException("Missing displayed actor anchor.");
+                    var expected=view.GetGlobalTransformWithCanvas()*(PixelWorld.ToScreen(new(frame.Ground.X,frame.Ground.Y))-new Vector2(0,frame.LiftPixels));
+                    var drawn=scene.Camera.UnprojectPosition(rig.Root);
+                    residual=Math.Max(residual,expected.DistanceTo(drawn));
+                }
+                GD.Print("FRONGLET_RIG_CANVAS_RESIDUAL logicalPixels="+residual+" viewport="+scene.InternalSize);
+                Check(residual<=1.1f,"actual 3D actor roots and final speech/selection canvas register within one logical pixel");
+            }
             using var image=GetViewport().GetTexture().GetImage();
             var name="mixed-forty.png";var path=Path.Combine(dir,name);
             Check(image.SavePng(path)==Error.Ok,"actual viewport captured");
@@ -122,7 +156,9 @@ public partial class FrongletApp
         Check(scene.ActorCount==40&&view.VisibleDialogueBubbles==1,"group membership changes do not replace actors or duplicate a delivered bubble");
         Check(view.StartPickup(a[1].Id),"juvenile can be picked up through original control");view.MovePickup(new(spot.X,spot.Y));view._Process(.09);
         Check(view.TryActorFrame(a[1],out var carried)&&carried.LiftPixels>0&&carried.BodyArt.EndsWith(":carry"),"lift, juvenile art and carry state share pose");
+        if(candidate){detached?.Sync(world);Check(scene.TryRigState(a[1].Id,out var held)&&held.Mode=="Held"&&held.Root.Y>0,"actual picked and lifted juvenile moves the same rig above terrain");}
         view.DropPickup(new(spot.X,spot.Y));view._Process(.03);Check(view.TryActorFrame(a[1],out var dropped)&&dropped.BodyArt.EndsWith(":fall"),"released actor uses gravity/fall pose");
+        if(candidate){detached?.Sync(world);Check(scene.TryRigState(a[1].Id,out var drop)&&drop.Mode=="Held"&&drop.Root.Y>=0,"actual release preserves the existing falling presentation until landing");}
         Check(!view.StartPickup(a[2].Id),"corpse cannot be picked up");
         var reduced=WorldSnapshots.Capture(world);
         var life2=reduced.Lifecycle!;world.RestoreLifecycle(life2 with{Eggs=[]});
@@ -133,7 +169,7 @@ public partial class FrongletApp
         detached?.Dispose();view.ConfigureHd2dPreview("actor-state-fixture",false);view.Free();
         string scope=capture?"native Forward+ controlled mock, no models or performance claims":"native Godot headless node/state mechanics only; not a pixel, GPU or model test";
         File.WriteAllText(Path.Combine(dir,"receipt.json"),JsonSerializer.Serialize(new{scope,seed=4317,engine=Engine.GetVersionInfo()["string"].AsString(),
-            display=DisplayServer.GetName(),actualRenderer=RenderingServer.GetCurrentRenderingMethod().ToString(),fixtureSha256,checks,shots},new JsonSerializerOptions{WriteIndented=true}));
+            display=DisplayServer.GetName(),actualRenderer=RenderingServer.GetCurrentRenderingMethod().ToString(),fixtureSha256,checks,shots,actualRig},new JsonSerializerOptions{WriteIndented=true}));
         GD.Print("FRONGLET_ACTOR_STATE_OK checks="+checks.Count+" shots="+shots.Count+" scope="+scope);GetTree().Quit();
     }
 }

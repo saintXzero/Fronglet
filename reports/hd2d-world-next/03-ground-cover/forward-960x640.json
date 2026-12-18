@@ -1,0 +1,139 @@
+{
+  "schema": 1,
+  "kind": "isolated native terrain component in an actual SimulationWorld; not whole-game/real-model acceptance",
+  "rendered": true,
+  "engine": "4.7.2-stable (official)",
+  "method": "forward_plus",
+  "display": "X11",
+  "device": "llvmpipe (LLVM 19.1.7, 256 bits)",
+  "actualWindow": "(960, 640)",
+  "viewport": "(960, 640)",
+  "initial": {
+    "RecipeVersion": 1,
+    "Tufts": 1113,
+    "Ripples": 27,
+    "Batches": 12,
+    "SharedMeshes": 2,
+    "SharedMaterials": 2,
+    "ChunkBuilds": 9,
+    "RecipeBuilds": 9,
+    "BindingDigest": 9781937405884106272,
+    "ReducedMotion": true,
+    "LastSyncMicroseconds": 15928.6,
+    "LastSyncAllocatedBytes": 200864
+  },
+  "pairedSync": [
+    {
+      "candidate": false,
+      "frames": 30,
+      "scope": "terrain.Sync only; no GPU timing",
+      "medianMicroseconds": 0,
+      "p95Microseconds": 1.2,
+      "medianManagedThreadBytes": 48
+    },
+    {
+      "candidate": true,
+      "frames": 30,
+      "scope": "terrain.Sync only; no GPU timing",
+      "medianMicroseconds": 36.6,
+      "p95Microseconds": 54.5,
+      "medianManagedThreadBytes": 96
+    }
+  ],
+  "visibleBatchFrameDiagnostics": [
+    {
+      "visible": false,
+      "samples": 12,
+      "scope": "wall between presented frames; batches remain resident",
+      "medianMs": 42.161,
+      "p95Ms": 126.6585,
+      "gpuTimeMs": null,
+      "engineTrackedTotalBytes": 65025632,
+      "engineTrackedBufferBytes": 12243404
+    },
+    {
+      "visible": true,
+      "samples": 12,
+      "scope": "wall between presented frames; batches remain resident",
+      "medianMs": 46.4259,
+      "p95Ms": 52.7036,
+      "gpuTimeMs": null,
+      "engineTrackedTotalBytes": 65025632,
+      "engineTrackedBufferBytes": 12243404
+    }
+  ],
+  "semanticChanges": false,
+  "deviceVramMiB": null,
+  "pixelGate": {
+    "visibleGrassPixels": 11414,
+    "visibleRipplePixels": 152,
+    "windPixels": 4625,
+    "minimumRgbL1Delta": 9
+  },
+  "shots": [
+    {
+      "name": "meadow-tufts",
+      "width": 960,
+      "height": 640,
+      "imageFormat": "Rgb8",
+      "rgbDigest": "51c467208dcd3012b9c75a5ab121e5da86d1ca567ff2c45fe952a4ac3267649f"
+    },
+    {
+      "name": "meadow-surface-only",
+      "width": 960,
+      "height": 640,
+      "imageFormat": "Rgb8",
+      "rgbDigest": "66387c35fe50d92c70882a8c63acde7e3eadfe4440b241b9022c0281d200c6b2"
+    },
+    {
+      "name": "shore-ripples",
+      "width": 960,
+      "height": 640,
+      "imageFormat": "Rgb8",
+      "rgbDigest": "faed9f45a4d88f9c8ed0be42baf0050a0cbab6b90616ccc6bca870cb35087d38"
+    },
+    {
+      "name": "shore-water-only",
+      "width": 960,
+      "height": 640,
+      "imageFormat": "Rgb8",
+      "rgbDigest": "c782aa7bc55d1b23a0876d715bc98e7cd6d82d33b668c912b07a058f490aa576"
+    },
+    {
+      "name": "meadow-pan",
+      "width": 960,
+      "height": 640,
+      "imageFormat": "Rgb8",
+      "rgbDigest": "c94c510827a2c08c3ba9485ce39e5c2b5a7c43ddbf0ae97d8e3cb167e7e5fe94"
+    },
+    {
+      "name": "meadow-reduced-at-0",
+      "width": 960,
+      "height": 640,
+      "imageFormat": "Rgb8",
+      "rgbDigest": "51c467208dcd3012b9c75a5ab121e5da86d1ca567ff2c45fe952a4ac3267649f"
+    },
+    {
+      "name": "meadow-reduced-at-2",
+      "width": 960,
+      "height": 640,
+      "imageFormat": "Rgb8",
+      "rgbDigest": "51c467208dcd3012b9c75a5ab121e5da86d1ca567ff2c45fe952a4ac3267649f"
+    },
+    {
+      "name": "meadow-motion-at-0",
+      "width": 960,
+      "height": 640,
+      "imageFormat": "Rgb8",
+      "rgbDigest": "fdd68f7cc80b8d98a2675fbaed0f016a24cbb6079c0b92bd71d4ae8ad2df57eb"
+    },
+    {
+      "name": "meadow-motion-at-2",
+      "width": 960,
+      "height": 640,
+      "imageFormat": "Rgb8",
+      "rgbDigest": "6d56914f05fa2018b5535b57f594d97971f6738f1bbcc2eb52b417892088b59d"
+    }
+  ],
+  "checks": 24
+}

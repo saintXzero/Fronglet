@@ -1,0 +1,49 @@
+{
+  "schema": 1,
+  "kind": "isolated native terrain component in an actual SimulationWorld; not whole-game/real-model acceptance",
+  "rendered": false,
+  "engine": "4.7.2-stable (official)",
+  "method": "gl_compatibility",
+  "display": "headless",
+  "device": "unmeasured",
+  "actualWindow": "(64, 64)",
+  "viewport": "(64, 64)",
+  "initial": {
+    "RecipeVersion": 1,
+    "Tufts": 1113,
+    "Ripples": 27,
+    "Batches": 12,
+    "SharedMeshes": 2,
+    "SharedMaterials": 2,
+    "ChunkBuilds": 9,
+    "RecipeBuilds": 9,
+    "BindingDigest": 9781937405884106272,
+    "ReducedMotion": true,
+    "LastSyncMicroseconds": 16927.3,
+    "LastSyncAllocatedBytes": 205472
+  },
+  "pairedSync": [
+    {
+      "candidate": false,
+      "frames": 30,
+      "scope": "terrain.Sync only; no GPU timing",
+      "medianMicroseconds": 0,
+      "p95Microseconds": 0.5,
+      "medianManagedThreadBytes": 48
+    },
+    {
+      "candidate": true,
+      "frames": 30,
+      "scope": "terrain.Sync only; no GPU timing",
+      "medianMicroseconds": 34.8,
+      "p95Microseconds": 49.8,
+      "medianManagedThreadBytes": 96
+    }
+  ],
+  "visibleBatchFrameDiagnostics": [],
+  "semanticChanges": false,
+  "deviceVramMiB": null,
+  "pixelGate": null,
+  "shots": [],
+  "checks": 19
+}
