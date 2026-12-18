@@ -15,9 +15,9 @@ public partial class DeveloperWindow : Window
         _apply=apply;Theme=GameUi.CreateTheme();Title="Development · "+creature.Name;Size=new(720,650);MinSize=new(580,500);Transient=true;Exclusive=true;CloseRequested+=Close;
         var panel=GameUi.Panel(Vector2.Zero,Vector2.Zero);AddChild(panel);panel.SetAnchorsAndOffsetsPreset(Control.LayoutPreset.FullRect);
         var layout=new VBoxContainer();layout.AddThemeConstantOverride("separation",12);panel.AddChild(layout);
-        layout.AddChild(GameUi.Eyebrow("Developer mode"));layout.AddChild(GameUi.Label(creature.Name,26));
+        layout.AddChild(PixelForms.Section("Developer mode"));layout.AddChild(PixelForms.Heading(creature.Name,"tools"));
         var note=GameUi.Label("Edit this individual's traits and needs. Feelings are recalculated from their experiences.",13,GameUi.Muted);note.AutowrapMode=TextServer.AutowrapMode.WordSmart;layout.AddChild(note);
-        var scroll=new ScrollContainer{SizeFlagsVertical=Control.SizeFlags.ExpandFill,HorizontalScrollMode=ScrollContainer.ScrollMode.Disabled};layout.AddChild(scroll);
+        var scroll=new ScrollContainer{SizeFlagsVertical=Control.SizeFlags.ExpandFill,FollowFocus=true,HorizontalScrollMode=ScrollContainer.ScrollMode.Disabled};layout.AddChild(scroll);
         var grid=new GridContainer{Columns=2,SizeFlagsHorizontal=Control.SizeFlags.ExpandFill};grid.AddThemeConstantOverride("h_separation",18);grid.AddThemeConstantOverride("v_separation",8);scroll.AddChild(grid);
         Add(grid,"Health",creature.Health,1,100);Add(grid,"Hunger",creature.Hunger,0,100);Add(grid,"Energy",creature.Energy,0,100);
         Add(grid,"Observer affinity",creature.ObserverAffinity,0,100);Add(grid,"Observer trust",creature.ObserverTrust,0,100);

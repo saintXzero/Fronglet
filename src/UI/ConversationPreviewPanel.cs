@@ -31,14 +31,14 @@ public partial class ConversationPreviewPanel : VBoxContainer
     public void Initialize(Func<NewWorldDraft> draft,CancellationToken lifetime)
     {
         _draft=draft;_lifetime=lifetime;AddThemeConstantOverride("separation",8);
-        var intro=GameUi.Label("Try the selected models and personalities in a text-only chat. No world is loaded or saved. Replies use up to 180 tokens and aim for three short sentences.",14,GameUi.Muted);intro.AutowrapMode=TextServer.AutowrapMode.WordSmart;AddChild(intro);
+        var intro=GameUi.Label("Try a conversation without opening a world or creating a save.",14,GameUi.Muted);intro.TooltipText="Uses the selected models and personalities. Spoken replies use up to 180 answer tokens and aim for three short sentences.";intro.AutowrapMode=TextServer.AutowrapMode.WordSmart;AddChild(intro);
         _participants=Slider("Participants",2,16,2);_messages=Slider("Messages",1,40,12);
-        var actions=new HBoxContainer();actions.AddThemeConstantOverride("separation",10);AddChild(actions);
+        var actions=new HFlowContainer();actions.AddThemeConstantOverride("separation",10);AddChild(actions);
         _start=GameUi.Button("Test conversation",Start,true);actions.AddChild(_start);_cancel=GameUi.Button("Stop",()=>{_stop?.Cancel();StopSound();_status.Text="Stopping and cleaning up. An active model load may need to finish first.";});_cancel.Disabled=true;actions.AddChild(_cancel);
         _sound=new CheckBox{Text="Sound",ButtonPressed=true};actions.AddChild(_sound);_sound.Toggled+=enabled=>{if(!enabled)StopSound();};
-        _soundVersion=new OptionButton{Name="SpeechSystem"};_soundVersion.AddItem("Sound 1.0");_soundVersion.AddItem("Sound 2.0");_soundVersion.Select(_draft().Settings.VoiceSoundVersion=="2.0"?1:0);_soundVersion.ItemSelected+=index=>SoundVersionChanged?.Invoke(index==1?"2.0":"1.0");var soundOptions=new HBoxContainer();AddChild(soundOptions);soundOptions.AddChild(GameUi.Label("Speech system",13,GameUi.Muted));soundOptions.AddChild(_soundVersion);
+        _soundVersion=new OptionButton{Name="SpeechSystem"};_soundVersion.AddItem("Sound 1.0");_soundVersion.AddItem("Sound 2.0");_soundVersion.Select(_draft().Settings.VoiceSoundVersion=="2.0"?1:0);_soundVersion.ItemSelected+=index=>SoundVersionChanged?.Invoke(index==1?"2.0":"1.0");_soundVersion.AccessibilityName="Speech system";_soundVersion.TooltipText="Speech sound";actions.AddChild(_soundVersion);
         _retry=GameUi.Button("Retry cleanup",RetryCleanup);_retry.Visible=false;actions.AddChild(_retry);
-        _keep=new CheckButton{Text="Keep models loaded",TooltipText="Load now and retain the selected models between tests. Changing models or leaving creation unloads owned models."};AddChild(_keep);_keep.Toggled+=enabled=>ManualModels(enabled);
+        _keep=new CheckButton{Text="Keep models loaded",TooltipText="Load now and retain the selected models between tests. Changing models or leaving creation unloads owned models."};actions.AddChild(_keep);_keep.Toggled+=enabled=>ManualModels(enabled);
         _status=GameUi.Label("Choose your settings, then start a conversation.",13,GameUi.Gold);_status.AutowrapMode=TextServer.AutowrapMode.WordSmart;AddChild(_status);
         var panel=GameUi.Panel(Vector2.Zero,Vector2.Zero,"#122e28");panel.SizeFlagsVertical=SizeFlags.ExpandFill;panel.CustomMinimumSize=new(0,80);AddChild(panel);
         _scroll=new ScrollContainer{HorizontalScrollMode=ScrollContainer.ScrollMode.Disabled,SizeFlagsVertical=SizeFlags.ExpandFill};panel.AddChild(_scroll);
@@ -47,7 +47,7 @@ public partial class ConversationPreviewPanel : VBoxContainer
     }
     private HSlider Slider(string caption,int minimum,int maximum,int value)
     {
-        var row=new HBoxContainer();row.AddChild(new Label{Text=caption,CustomMinimumSize=new(130,32),VerticalAlignment=VerticalAlignment.Center});AddChild(row);
+        var row=new HBoxContainer();row.AddChild(PixelForms.FieldLabel(caption,130));AddChild(row);
         var slider=new HSlider{Name=caption,MinValue=minimum,MaxValue=maximum,Step=1,Value=value,CustomMinimumSize=new(120,32),SizeFlagsHorizontal=SizeFlags.ExpandFill};row.AddChild(slider);
         var label=GameUi.Label(value.ToString(),14);label.CustomMinimumSize=new(32,32);label.VerticalAlignment=VerticalAlignment.Center;row.AddChild(label);slider.ValueChanged+=v=>label.Text=((int)v).ToString();return slider;
     }
@@ -105,7 +105,7 @@ public partial class ConversationPreviewPanel : VBoxContainer
     {
         foreach(var summary in report.Summaries??[])
         {
-            var card=GameUi.Panel(Vector2.Zero,Vector2.Zero,"#203d36");card.SetMeta("summary",true);_chat.AddChild(card);var box=new VBoxContainer();card.AddChild(box);
+            var (card,box)=PixelForms.TranscriptRow(GameUi.Muted);card.SetMeta("summary",true);_chat.AddChild(card);
             box.AddChild(GameUi.Label(summary.Speaker.Name+" · personal summary",13,GameUi.Gold));
             var line=GameUi.Label(summary.Error==null?summary.Text:"Summary unavailable: "+summary.Error,14);line.AutowrapMode=TextServer.AutowrapMode.WordSmart;box.AddChild(line);
         }
@@ -122,8 +122,8 @@ public partial class ConversationPreviewPanel : VBoxContainer
         {
             incoming.Token.ThrowIfCancellationRequested();var m=incoming.Message;Transcript.Add(m);
             bool follow=_scroll.ScrollVertical+_scroll.Size.Y>=_scroll.GetVScrollBar().MaxValue-28;
-            var card=GameUi.Panel(Vector2.Zero,Vector2.Zero,m.Speaker.Species=="ground"?"#294b3b":"#344c36");_chat.AddChild(card);
-            var lines=new VBoxContainer();lines.AddThemeConstantOverride("separation",5);card.AddChild(lines);lines.AddChild(GameUi.Label(m.Speaker.Name,13,GameUi.Gold));
+            var (card,lines)=PixelForms.TranscriptRow(m.Speaker.Species=="ground"?new Color("#88a95b"):GameUi.Gold);_chat.AddChild(card);
+            var by=GameUi.Label(m.Speaker.Name+" · "+m.Speaker.Species,13,GameUi.Gold);by.AutowrapMode=TextServer.AutowrapMode.WordSmart;lines.AddChild(by);
             var text=GameUi.Label(m.Accepted?(m.Text.Length==0?"Left the conversation.":m.Text):"Reply rejected: "+m.Error,15);text.AutowrapMode=TextServer.AutowrapMode.WordSmart;lines.AddChild(text);
             if(follow)CallDeferred(nameof(ScrollToBottom));
             if(m.Accepted&&m.Text.Length>0&&_sound.ButtonPressed)

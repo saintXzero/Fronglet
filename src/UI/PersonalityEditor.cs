@@ -11,22 +11,22 @@ public partial class PersonalityEditor : VBoxContainer
     private readonly Dictionary<Range,(double Shown,float Original)> _originals=[];
     public void Initialize(CreatureDefaultsDraft initial)
     {
-        AddThemeConstantOverride("separation",12);
+        AddThemeConstantOverride("separation",6);
         var note=GameUi.Label("Defaults for new Frongs. Individual variation keeps their personalities distinct.",13,GameUi.Muted);note.AutowrapMode=TextServer.AutowrapMode.WordSmart;AddChild(note);
-        AddChild(GameUi.Eyebrow("Personality · 0 to 1"));
+        AddChild(PixelForms.Section("Personality · 0 to 1"));
         foreach(string name in new[]{"Greed","Generosity","Empathy","Trust","Ambition","Curiosity","Sociability","Fearfulness","Individual variation"})
         {
-            var row=new HBoxContainer();row.AddThemeConstantOverride("separation",12);AddChild(row);
-            row.AddChild(new Label{Text=name,CustomMinimumSize=new(170,32),VerticalAlignment=VerticalAlignment.Center});
-            var slider=new HSlider{Name=name.Replace(" ",""),MinValue=0,MaxValue=1,Step=.01,SizeFlagsHorizontal=SizeFlags.ExpandFill,CustomMinimumSize=new(120,32)};
+            var row=new HBoxContainer();row.AddThemeConstantOverride("separation",6);AddChild(row);
+            row.AddChild(PixelForms.FieldLabel(name,160));
+            var slider=new HSlider{AccessibilityName=name,Name=name.Replace(" ",""),MinValue=0,MaxValue=1,Step=.01,SizeFlagsHorizontal=SizeFlags.ExpandFill,CustomMinimumSize=new(120,32)};
             _traits[name]=slider;row.AddChild(slider);var value=GameUi.Label("",14,GameUi.Gold);value.CustomMinimumSize=new(45,32);value.VerticalAlignment=VerticalAlignment.Center;row.AddChild(value);
             slider.ValueChanged+=v=>value.Text=v.ToString("0.00",System.Globalization.CultureInfo.InvariantCulture);
         }
-        AddChild(new HSeparator());AddChild(GameUi.Eyebrow("Starting needs"));
+        AddChild(new HSeparator());AddChild(PixelForms.Section("Starting needs"));
         foreach(string name in new[]{"Hunger","Energy","Health"})
         {
             var row=new HBoxContainer();row.AddChild(new Label{Text=name=="Hunger"?"Hunger · 100 is starving":name,CustomMinimumSize=new(220,34),VerticalAlignment=VerticalAlignment.Center});
-            var field=new SpinBox{Name=name,MinValue=name=="Health"?1:0,MaxValue=100,Step=.01,CustomArrowStep=1,SizeFlagsHorizontal=SizeFlags.ExpandFill};_needs[name]=field;row.AddChild(field);AddChild(row);
+            var field=new SpinBox{AccessibilityName=name,Name=name,MinValue=name=="Health"?1:0,MaxValue=100,Step=.01,CustomArrowStep=1,SizeFlagsHorizontal=SizeFlags.ExpandFill};_needs[name]=field;row.AddChild(field);AddChild(row);
         }
         SetDraft(initial);
     }

@@ -19,15 +19,16 @@ public partial class CreateWorldWindow : Window
     {
         _defaults=defaults;_store=worldSetups;Title="New world";Size=new(1000,780);MinSize=new(620,560);Theme=GameUi.CreateTheme();Transient=true;Exclusive=true;CloseRequested+=Close;
         var panel=GameUi.Panel(Vector2.Zero,Vector2.Zero,"#15372f");AddChild(panel);panel.SetAnchorsAndOffsetsPreset(Control.LayoutPreset.FullRect);
-        var shell=new VBoxContainer();shell.AddThemeConstantOverride("separation",12);panel.AddChild(shell);shell.AddChild(GameUi.Label("New world",28));
+        var shell=new VBoxContainer();shell.AddThemeConstantOverride("separation",8);panel.AddChild(shell);shell.AddChild(PixelForms.Heading("New world","world"));
         Tabs=new TabContainer{SizeFlagsVertical=Control.SizeFlags.ExpandFill};shell.AddChild(Tabs);
-        var world=Page("World");var modelHost=new Control{Name="Models"};Tabs.AddChild(modelHost);var personality=new Control{Name="Personality"};Tabs.AddChild(personality);
+        var world=Page("World");world.AddChild(PixelForms.Section("Clearing"));var modelHost=new Control{Name="Models"};Tabs.AddChild(modelHost);var personality=new Control{Name="Personality"};Tabs.AddChild(personality);
         _preview=new ConversationPreviewPanel{Name="Conversation"};Tabs.AddChild(_preview);
+        Tabs.TabsVisible=true;Tabs.GetTabBar().FocusMode=Control.FocusModeEnum.All;
         SpinBox Number(string label,int minimum,int maximum,int value){var field=new SpinBox{MinValue=minimum,MaxValue=maximum,Value=value,Step=1,SizeFlagsHorizontal=Control.SizeFlags.ExpandFill};Row(world,label,field);return field;}
-        _name=new LineEdit{Text="New clearing",MaxLength=64};Row(world,"World name",_name);
+        _name=new LineEdit{Name="WorldName",Text="New clearing",MaxLength=64,ClearButtonEnabled=true};Row(world,"World name",_name);
         var presets=new HBoxContainer();presets.AddThemeConstantOverride("separation",8);world.AddChild(presets);_setups=new OptionButton{SizeFlagsHorizontal=Control.SizeFlags.ExpandFill,FitToLongestItem=false,ClipText=true};presets.AddChild(_setups);
         _saveSetup=GameUi.Button("Save setup",SaveSetup);presets.AddChild(_saveSetup);_loadSetup=GameUi.Button("Load setup",LoadSetup);presets.AddChild(_loadSetup);_saveSetup.Disabled=_store==null;
-        _seed=Number("Seed",0,int.MaxValue,defaults.Seed);_cap=Number("Population limit",1,1000,defaults.PopulationCap);
+        world.AddChild(PixelForms.Section("Population & terrain"));_seed=Number("Seed",0,int.MaxValue,defaults.Seed);_cap=Number("Population limit",1,1000,defaults.PopulationCap);
         _egg=new CheckBox{Text="Start with one egg",ButtonPressed=true};Row(world,"Opening",_egg);
         _population=Number("Adults (preview start)",1,1000,defaults.InitialPopulation);_population.Editable=false;_egg.Toggled+=enabled=>_population.Editable=!enabled;
         _columns=Number("Map width (chunks)",1,8,defaults.InitialChunkColumns);_rows=Number("Map height (chunks)",1,8,defaults.InitialChunkRows);
@@ -40,7 +41,7 @@ public partial class CreateWorldWindow : Window
         {
             if(_creating||_preview.Busy)return;
             try{var draft=ReadDraft();_creating=true;SetPreviewBusy(true);await _preview.StopAndDrainAsync();Hide();await create(draft);QueueFree();}
-            catch(Exception error){_error.Text=error.Message;Show();}
+            catch(Exception error){_error.Text=error.Message;Show();_start.GrabFocus();}
             finally{_creating=false;if(IsInstanceValid(this))SetPreviewBusy(_preview.Busy);}
         },true);footer.AddChild(_start);
         _preview.Initialize(ReadDraft,stop);_preview.SoundVersionChanged=version=>_defaults=_defaults with{VoiceSoundVersion=version};_preview.BusyChanged=SetPreviewBusy;Tabs.TabChanged+=index=>{_error.Text="";if(index==3)_preview.RefreshLimits();};
@@ -53,9 +54,9 @@ public partial class CreateWorldWindow : Window
     }
     private Action _refreshSetups=null!;
     private VBoxContainer Page(string name)
-    {var scroll=new ScrollContainer{Name=name,HorizontalScrollMode=ScrollContainer.ScrollMode.Disabled};Tabs.AddChild(scroll);var box=new VBoxContainer{SizeFlagsHorizontal=Control.SizeFlags.ExpandFill};box.AddThemeConstantOverride("separation",12);scroll.AddChild(box);return box;}
+    {var scroll=new ScrollContainer{Name=name,HorizontalScrollMode=ScrollContainer.ScrollMode.Disabled,FollowFocus=true};Tabs.AddChild(scroll);var box=new VBoxContainer{SizeFlagsHorizontal=Control.SizeFlags.ExpandFill};box.AddThemeConstantOverride("separation",8);scroll.AddChild(box);return box;}
     private static void Row(VBoxContainer parent,string caption,Control field)
-    {var row=new HBoxContainer();row.AddThemeConstantOverride("separation",12);row.AddChild(new Label{Text=caption,CustomMinimumSize=new(195,34),VerticalAlignment=VerticalAlignment.Center});field.SizeFlagsHorizontal=Control.SizeFlags.ExpandFill;row.AddChild(field);parent.AddChild(row);}
+    {var row=new HBoxContainer();row.AddThemeConstantOverride("separation",8);row.AddChild(PixelForms.FieldLabel(caption,180));PixelForms.Identify(field,caption);field.SizeFlagsHorizontal=Control.SizeFlags.ExpandFill;row.AddChild(field);parent.AddChild(row);}
     internal NewWorldDraft ReadDraft()
     {
         var profiles=_models.ReadDraftProfiles();var types=_personality.ReadDraft();var p=types.GetValueOrDefault("ground")??types.Values.First();string name=_name.Text.Trim();if(name.Length==0)throw new InvalidDataException("Enter a world name.");
@@ -87,6 +88,6 @@ public partial class CreateWorldWindow : Window
     private async Task CloseCoreAsync()
     {
         await ToSignal(GetTree(),SceneTree.SignalName.ProcessFrame);
-        try{await _preview.StopAndDrainAsync();QueueFree();}catch{_closeTask=null;throw;}
+        try{await _preview.StopAndDrainAsync();Hide();QueueFree();}catch{_closeTask=null;throw;}
     }
 }

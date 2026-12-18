@@ -17,7 +17,7 @@ public partial class PersonalityTypeEditor : TabContainer
         {
             if(!_editors.TryGetValue(key,out var editor))
             {
-                var scroll=new ScrollContainer{Name=System.Globalization.CultureInfo.InvariantCulture.TextInfo.ToTitleCase(key.Replace('_',' ')),HorizontalScrollMode=ScrollContainer.ScrollMode.Disabled};AddChild(scroll);
+                var scroll=new ScrollContainer{Name=System.Globalization.CultureInfo.InvariantCulture.TextInfo.ToTitleCase(key.Replace('_',' ')),FollowFocus=true,HorizontalScrollMode=ScrollContainer.ScrollMode.Disabled};AddChild(scroll);
                 editor=new PersonalityEditor();scroll.AddChild(editor);editor.SizeFlagsHorizontal=SizeFlags.ExpandFill;editor.Initialize(fallback);_editors[key]=editor;
             }
             var value=values?.GetValueOrDefault(key);editor.SetDraft(value==null?fallback:new(value.Personality,value.Hunger,value.Energy,value.Health));

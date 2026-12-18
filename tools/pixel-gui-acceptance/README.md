@@ -1,0 +1,15 @@
+# Pixel GUI route
+
+Use the repository's .NET 11 toolchain and Godot 4.7.2 **.NET** binary. Build/import inside a disposable checkout with fresh app data and public defaults. Do not initialize a real backend, sign in, or use a personal save. The command creates a new unique fixture library below `work` and verifies it is empty; it never reuses a saved world.
+
+    dotnet build Fronglet.csproj
+    "$GODOT" --headless --path . --editor --import
+    "$GODOT" --path . --resolution 960x640 -- --pixel-gui-route
+    "$GODOT" --path . --resolution 1440x900 -- --pixel-gui-route
+    "$GODOT" --path . --rendering-method forward_plus --resolution 960x640 -- --pixel-gui-route --hd2d-world-preview --hd2d-world-next
+
+The printed `FRONGLET_P6_FIXTURE_ROOT` is unique. Check exit status, `FRONGLET_PIXEL_GUI_ROUTE_OK` **and** `FRONGLET_P6_HUB_EXIT_OK`. On a graphical run audit its `pixel-gui` directory using `python tools/pixel-gui-acceptance/audit.py <directory>`. Captures are saved only in the disposable fixture, never on a personal desktop. The release handoff includes selected images, not fixture databases or raw transcripts. The fixture verifies exact latest-three content and attribution in Events, camera-close width, reduced motion, synthetic long name and IDs, draft round trip/Thinking, mock chat, no eager model/provider, CRT creation handoff, ordinary rendered interface, actual keyboard Tab/Enter/Escape, save/restore and preserved unsaved checkpoint, return and exit. It measures no live model, HTTP packet trace, GPU headroom or Windows performance. The original interaction and independent model/rollback suites remain necessary.
+
+**Capture framing:** 960×640 produces a 960×600 viewport plus native letterbox because the app's aspect is 16:10. The normal route saves the actual viewport and identifies both sizes; it never rescales. To capture the physical client region including its real letterbox in a newly created **exclusive empty X11 test display only**, set `FRONGLET_DEDICATED_TEST_DISPLAY=1` and add `--pixel-gui-private-x11` after the double dash, then use `audit.py --require-client`. This optional mode reads the X display and crops the actual client rectangle. **Never enable on an owner desktop or a display used by other applications**; default viewport capture requires no desktop access. X11 frame retrieval, not a painted or stretched mockup, supplies the Linux review frames.
+
+The mock route has a headless arm, but its receipt explicitly has zero native images and is not accepted by the image auditor. Old room/window layouts and personal data are not used; the native test creates two synthetic model IDs and a mock dialogue with known lines. Do not treat authored test actor behavior as live model evidence.

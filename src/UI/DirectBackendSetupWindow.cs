@@ -29,11 +29,11 @@ public partial class DirectBackendSetupWindow : Window
         Theme=GameUi.CreateTheme();CloseRequested+=CloseEditor;
         var margin=new MarginContainer();AddChild(margin);margin.SetAnchorsAndOffsetsPreset(Control.LayoutPreset.FullRect);
         foreach(string edge in new[]{"left","right","top","bottom"})margin.AddThemeConstantOverride("margin_"+edge,12);
-        var col=new VBoxContainer();margin.AddChild(col);
-        col.AddChild(GameUi.Label("Direct backend · this computer only",22));
+        var col=new VBoxContainer();margin.AddChild(col);col.AddThemeConstantOverride("separation",6);
+        col.AddChild(PixelForms.Heading("Direct backend · this computer only","models"));
         col.AddChild(Note("Prepare only trusted local files. A probe starts the chosen owned server(s) or checks a borrowed one, then releases them; it does not generate replies or change your world."));
         var named=new HBoxContainer();col.AddChild(named);
-        recipes=new OptionButton{Name="SavedRecipes",SizeFlagsHorizontal=Control.SizeFlags.ExpandFill};named.AddChild(recipes);
+        recipes=new OptionButton{Name="SavedRecipes",FitToLongestItem=false,ClipText=true,SizeFlagsHorizontal=Control.SizeFlags.ExpandFill};named.AddChild(recipes);
         var load=GameUi.Button("Load into editor",LoadSelected);load.Name="Load";named.AddChild(load);
         name=new LineEdit{Name="SetupName",Text="My direct setup",MaxLength=50,SizeFlagsHorizontal=Control.SizeFlags.ExpandFill};
         Labeled(col,"Save this machine setup as",name);name.TextChanged+=_=>Invalidate();
@@ -41,7 +41,7 @@ public partial class DirectBackendSetupWindow : Window
         foreach(var p in profiles)
         {
             string species=p.RegistryId=="ground-default"?"Ground":"Sun";
-            var scroll=new ScrollContainer{Name=species,HorizontalScrollMode=ScrollContainer.ScrollMode.Disabled};tabs.AddChild(scroll);
+            var scroll=new ScrollContainer{Name=species,FollowFocus=true,HorizontalScrollMode=ScrollContainer.ScrollMode.Disabled};tabs.AddChild(scroll);
             var form=new VBoxContainer{SizeFlagsHorizontal=Control.SizeFlags.ExpandFill};scroll.AddChild(form);
             form.AddChild(Note($"{species}: {p.ApiModelId} · Thinking {(p.EnableThinking?"on":"off")} · client concurrency {p.ConcurrencyLimit}. This identity and the world's saved budgets are never edited here."));
             var e=new Fields{Profile=p};editors.Add(e);
@@ -59,7 +59,7 @@ public partial class DirectBackendSetupWindow : Window
         }
         status=Note("");status.Name="SetupStatus";status.CustomMinimumSize=new(0,55);col.AddChild(status);
         approved=new CheckBox{Name="ReviewPins",Text="I reviewed both effective pins and the selected files."};approved.Disabled=true;col.AddChild(approved);
-        var btns=new HBoxContainer();col.AddChild(btns);
+        var btns=new HFlowContainer();col.AddChild(btns);
         inspect=GameUi.Button("1. Prepare and inspect",Inspect);inspect.Name="Inspect";btns.AddChild(inspect);
         apply=GameUi.Button("2. Activate direct",Apply);apply.Name="Activate";btns.AddChild(apply);
         approved.Toggled+=on=>apply.Disabled=!on||reviewed==null||operation!=null;
@@ -71,14 +71,14 @@ public partial class DirectBackendSetupWindow : Window
     static Label Note(string s)=>new(){Text=s,AutowrapMode=TextServer.AutowrapMode.WordSmart};
     static void Labeled(VBoxContainer p,string title,Control field)
     {
-        var row=new HBoxContainer();p.AddChild(row);row.AddChild(new Label{Text=title,CustomMinimumSize=new(205,24)});
-        field.SizeFlagsHorizontal=Control.SizeFlags.ExpandFill;row.AddChild(field);
+        var row=new HBoxContainer();p.AddChild(row);row.AddChild(PixelForms.FieldLabel(title,190));
+        PixelForms.Identify(field,title);field.SizeFlagsHorizontal=Control.SizeFlags.ExpandFill;row.AddChild(field);
     }
     void TextRow(VBoxContainer p,string title,LineEdit v,string hint)
     {v.PlaceholderText=hint;v.MaxLength=64;Labeled(p,title,v);v.TextChanged+=_=>Invalidate();}
     void PathRow(VBoxContainer p,string title,LineEdit field,bool model)
     {
-        var row=new HBoxContainer();Labeled(p,title,row);field.MaxLength=4096;field.SizeFlagsHorizontal=Control.SizeFlags.ExpandFill;row.AddChild(field);field.TextChanged+=_=>Invalidate();
+        var row=new HBoxContainer();Labeled(p,title,row);field.MaxLength=4096;PixelForms.Identify(field,title);field.SizeFlagsHorizontal=Control.SizeFlags.ExpandFill;row.AddChild(field);field.TextChanged+=_=>Invalidate();
         row.AddChild(GameUi.Button("Browse…",()=>{
             if(operation!=null||!field.Editable)return;
             var dialog=new FileDialog{Title=title,Access=FileDialog.AccessEnum.Filesystem,FileMode=FileDialog.FileModeEnum.OpenFile,Exclusive=true,Transient=true};

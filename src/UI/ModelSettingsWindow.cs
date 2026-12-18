@@ -67,20 +67,18 @@ public partial class ModelSettingsWindow : Window
         CloseRequested += CloseWindow;
 
         var theme = GameUi.CreateTheme();
-        theme.DefaultFontSize = 14;
-        theme.SetColor("font_color", "Label", new Color("#eee6cf"));
-        theme.SetColor("font_color", "CheckBox", new Color("#eee6cf"));
+        // Never mutate the shared theme: form labels choose their own size.
         Theme = theme;
 
         Node mount=this;
         if(host!=null){_mounted=new Control();host.AddChild(_mounted);_mounted.SetAnchorsAndOffsetsPreset(Control.LayoutPreset.FullRect);host.Theme=theme;mount=_mounted;}
-        var background = new ColorRect { Color = new("#1d3932"), MouseFilter = Control.MouseFilterEnum.Ignore };
+        var background = new ColorRect { Color = new("#203c34"), MouseFilter = Control.MouseFilterEnum.Ignore };
         mount.AddChild(background); background.SetAnchorsAndOffsetsPreset(Control.LayoutPreset.FullRect);
         var margin = new MarginContainer();
         mount.AddChild(margin); margin.SetAnchorsAndOffsetsPreset(Control.LayoutPreset.FullRect);
         foreach (string edge in new[] { "left", "right", "top", "bottom" }) margin.AddThemeConstantOverride("margin_" + edge, host==null?22:8);
         var layout = new VBoxContainer(); layout.AddThemeConstantOverride("separation", 12); margin.AddChild(layout);
-        if(host==null)layout.AddChild(Text("Models", 28));
+        if(host==null)layout.AddChild(PixelForms.Heading("Models","models"));
         var intro=Text("One shared loaded model per type. Every Frong keeps its own context and memories.", 14, "#b8c7ae");intro.AutowrapMode=TextServer.AutowrapMode.WordSmart;layout.AddChild(intro);if(openSetups!=null)layout.AddChild(GameUi.Button("Named model setups",()=>{if(_busy)return;Hide();CloseWindow();openSetups();}));
 
         var tabs = new TabContainer { SizeFlagsVertical = Control.SizeFlags.ExpandFill };_tabs=tabs;
@@ -88,11 +86,11 @@ public partial class ModelSettingsWindow : Window
         foreach (var profile in ModelConfigurationStore.NormalizeAndValidate(profiles))
         {
             var editor = new ProfileEditor(profile); _editors.Add(editor);
-            var scroll = new ScrollContainer { Name = profile.RegistryId == "ground-default" ? "Ground Frongs" : "Sun Frongs", HorizontalScrollMode = ScrollContainer.ScrollMode.Disabled };
-            editor.Scroll=scroll;tabs.AddChild(scroll);
+            var scroll = new ScrollContainer { Name = profile.RegistryId == "ground-default" ? "Ground Frongs" : "Sun Frongs", HorizontalScrollMode = ScrollContainer.ScrollMode.Disabled, FollowFocus=true };
+            editor.Scroll=scroll;tabs.AddChild(scroll);tabs.GetTabBar().FocusMode=Control.FocusModeEnum.All;
             var rows = new VBoxContainer { SizeFlagsHorizontal = Control.SizeFlags.ExpandFill };
             rows.AddThemeConstantOverride("separation", 8); scroll.AddChild(rows);
-            rows.AddChild(new Control { CustomMinimumSize = new(0, 6) });
+            rows.AddChild(PixelForms.Section("Connection"));
             editor.Endpoint = new LineEdit { Text = profile.Endpoint, PlaceholderText = "http://127.0.0.1:1244/v1", SizeFlagsHorizontal = Control.SizeFlags.ExpandFill };
             Row(rows, "API address", editor.Endpoint);
             editor.Model = new LineEdit { Text = profile.ApiModelId, PlaceholderText = "Exact API model identifier", SizeFlagsHorizontal = Control.SizeFlags.ExpandFill };
@@ -106,6 +104,7 @@ public partial class ModelSettingsWindow : Window
             editor.Discover.Pressed += () => Discover(editor);
             discoveryRow.AddChild(editor.Discovered); discoveryRow.AddChild(editor.Discover); Row(rows, "Available API models", discoveryRow);
 
+            rows.AddChild(PixelForms.Section("Sampling & limits"));
             editor.Temperature = Number(rows, "Temperature", 0, 2, .05, profile.Temperature);
             editor.TopP = Number(rows, "Top P", .01, 1, .01, profile.TopP);
             editor.Presence=Number(rows,"Speech variety (presence penalty)",0,2,.1,profile.PresencePenalty);editor.Presence.TooltipText="Zero keeps ordinary sampling. Higher values discourage reusing tokens, but can change wording or reduce accuracy. Applies only to speech.";
@@ -119,8 +118,8 @@ public partial class ModelSettingsWindow : Window
             Row(rows, "Thinking", editor.Thinking);
             editor.Thinking.Disabled=profile.ResponseMode=="qwen_direct";editor.ResponseMode.ItemSelected+=index=>{bool direct=index==3;editor.Thinking.Disabled=direct;if(direct)editor.Thinking.ButtonPressed=false;};
             editor.Reasoning=Number(rows,"Thinking allowance (tokens)",0,8192,128,profile.ReasoningTokenBudget);editor.Reasoning.Editable=profile.EnableThinking;editor.Thinking.Toggled+=enabled=>editor.Reasoning.Editable=enabled;
-            rows.AddChild(GameUi.Eyebrow("Individual decision guidance"));editor.SystemPrompt=new TextEdit{Text=profile.SystemPrompt,CustomMinimumSize=new(0,110),WrapMode=TextEdit.LineWrappingMode.Boundary,SizeFlagsHorizontal=Control.SizeFlags.ExpandFill};rows.AddChild(editor.SystemPrompt);
-            rows.AddChild(GameUi.Eyebrow("Conversation guidance"));editor.SocialPrompt=new TextEdit{Text=profile.SocialPrompt,CustomMinimumSize=new(0,100),WrapMode=TextEdit.LineWrappingMode.Boundary,SizeFlagsHorizontal=Control.SizeFlags.ExpandFill};rows.AddChild(editor.SocialPrompt);
+            rows.AddChild(PixelForms.Section("Individual decision guidance"));editor.SystemPrompt=new TextEdit{AccessibilityName="Individual decision guidance",Text=profile.SystemPrompt,CustomMinimumSize=new(0,110),WrapMode=TextEdit.LineWrappingMode.Boundary,SizeFlagsHorizontal=Control.SizeFlags.ExpandFill};rows.AddChild(editor.SystemPrompt);
+            rows.AddChild(PixelForms.Section("Conversation guidance"));editor.SocialPrompt=new TextEdit{AccessibilityName="Conversation guidance",Text=profile.SocialPrompt,CustomMinimumSize=new(0,100),WrapMode=TextEdit.LineWrappingMode.Boundary,SizeFlagsHorizontal=Control.SizeFlags.ExpandFill};rows.AddChild(editor.SocialPrompt);
             editor.InitialTemperature=editor.Temperature.Value;editor.InitialTopP=editor.TopP.Value;editor.InitialPresence=editor.Presence.Value;editor.InitialContext=editor.Context.Value;editor.InitialReasoning=editor.Reasoning.Value;
             var budgetNote=GameUi.Label("",13,GameUi.Muted);budgetNote.AutowrapMode=TextServer.AutowrapMode.WordSmart;rows.AddChild(budgetNote);
             void UpdateBudgetNote()
@@ -166,7 +165,7 @@ public partial class ModelSettingsWindow : Window
     private static void Row(VBoxContainer parent, string caption, Control field)
     {
         var row = new HBoxContainer(); row.AddThemeConstantOverride("separation", 12);
-        row.AddChild(new Label { Text = caption, AutowrapMode=TextServer.AutowrapMode.WordSmart, CustomMinimumSize = new(245, 34), VerticalAlignment = VerticalAlignment.Center });
+        row.AddChild(PixelForms.FieldLabel(caption,210)); PixelForms.Identify(field,caption);
         field.SizeFlagsHorizontal = Control.SizeFlags.ExpandFill; field.CustomMinimumSize = new(Math.Max(0, field.CustomMinimumSize.X), 34); row.AddChild(field); parent.AddChild(row);
     }
     private static SpinBox Number(VBoxContainer parent, string caption, double minimum, double maximum, double step, double value)

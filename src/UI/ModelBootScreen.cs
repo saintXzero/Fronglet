@@ -30,14 +30,15 @@ public partial class ModelBootScreen : Control
         ReducedMotion=reducedMotion;_canUseFastMode=profiles.Any(p=>p.EnableThinking);SetAnchorsAndOffsetsPreset(LayoutPreset.FullRect);MouseFilter=MouseFilterEnum.Stop;
         var shade=new ColorRect{Color=new(.015f,.025f,.02f,.97f),MouseFilter=MouseFilterEnum.Stop};AddChild(shade);shade.SetAnchorsAndOffsetsPreset(LayoutPreset.FullRect);
         var center=new CenterContainer();AddChild(center);center.SetAnchorsAndOffsetsPreset(LayoutPreset.FullRect);
-        var bezel=new PanelContainer{CustomMinimumSize=new(1080,740)};bezel.AddThemeStyleboxOverride("panel",GameUi.Surface("#29312c",24,25,true));center.AddChild(bezel);
-        var shell=new VBoxContainer();shell.AddThemeConstantOverride("separation",14);bezel.AddChild(shell);
+        var area=GetViewportRect().Size;
+        var bezel=new PanelContainer{CustomMinimumSize=new(Math.Clamp(area.X-48,560,1080),Math.Clamp(area.Y-48,380,740))};bezel.AddThemeStyleboxOverride("panel",GameUi.Surface("#29312c",24,25,true));center.AddChild(bezel);
+        var shell=new VBoxContainer();shell.AddThemeConstantOverride("separation",10);bezel.AddChild(shell);
         var brand=new HBoxContainer();shell.AddChild(brand);brand.AddChild(GameUi.Label("FRONGLET  /  PERSONAL WORLD TERMINAL",15,new Color("#a3ae9e")));brand.AddChild(new Control{SizeFlagsHorizontal=SizeFlags.ExpandFill});brand.AddChild(GameUi.Label("●  POWER",12,new Color("#9bd39d")));
         // The dummy headless renderer cannot compile sampler helpers. Native
         // captures verify this filter; headless checks exercise the controls.
         _filter=new ShaderMaterial();
         if(DisplayServer.GetName()!="headless"){_filter.Shader=GD.Load<Shader>("res://assets/crt-boot.gdshader");_filter.SetShaderParameter("motion",ReducedMotion?0f:1f);}
-        var screen=new SubViewportContainer{Stretch=true,TextureFilter=TextureFilterEnum.Linear,SizeFlagsVertical=SizeFlags.ExpandFill,SizeFlagsHorizontal=SizeFlags.ExpandFill,CustomMinimumSize=new(0,530),Material=_filter,MouseFilter=MouseFilterEnum.Ignore};shell.AddChild(screen);
+        var screen=new SubViewportContainer{Stretch=true,TextureFilter=TextureFilterEnum.Nearest,SizeFlagsVertical=SizeFlags.ExpandFill,SizeFlagsHorizontal=SizeFlags.ExpandFill,CustomMinimumSize=new(0,Math.Clamp(area.Y-310,180,530)),Material=_filter,MouseFilter=MouseFilterEnum.Ignore};shell.AddChild(screen);
         var viewport=new SubViewport{Size=new(1024,560),TransparentBg=false,GuiDisableInput=true,RenderTargetUpdateMode=SubViewport.UpdateMode.Always};screen.AddChild(viewport);
         var inside=new Control();viewport.AddChild(inside);inside.SetAnchorsAndOffsetsPreset(LayoutPreset.FullRect);
         var black=new ColorRect{Color=new("#06120c"),MouseFilter=MouseFilterEnum.Ignore};inside.AddChild(black);black.SetAnchorsAndOffsetsPreset(LayoutPreset.FullRect);
@@ -54,7 +55,7 @@ public partial class ModelBootScreen : Control
         _journal=Text("",14);_journal.SizeFlagsVertical=SizeFlags.ExpandFill;terminal.AddChild(_journal);
         _progress=new ProgressBar{ShowPercentage=false,Indeterminate=true,CustomMinimumSize=new(0,9)};_progress.AddThemeStyleboxOverride("background",GameUi.Surface("#10271a",0,0));_progress.AddThemeStyleboxOverride("fill",GameUi.Surface("#68d98a",0,0));terminal.AddChild(_progress);
         _elapsed=Text("Waiting for loader events. No estimated percentage.",13);terminal.AddChild(_elapsed);
-        var actions=new HBoxContainer();actions.AddThemeConstantOverride("separation",10);shell.AddChild(actions);
+        var actions=new HFlowContainer();actions.AddThemeConstantOverride("h_separation",10);shell.AddChild(actions);
         _back=GameUi.Button("Back to worlds",()=>Back?.Invoke());_back.Disabled=true;actions.AddChild(_back);_settings=GameUi.Button(_directRecovery?"Direct backend setup":"Model setup",()=>OpenModels?.Invoke());_settings.Disabled=true;actions.AddChild(_settings);actions.AddChild(new Control{SizeFlagsHorizontal=SizeFlags.ExpandFill});
         _retry=GameUi.Button("Retry startup",()=>Retry?.Invoke());_retry.Visible=false;actions.AddChild(_retry);_cancel=GameUi.Button("Cancel loading",()=>{_cancel.Disabled=true;CancelLoading?.Invoke();});actions.AddChild(_cancel);
         _fast=GameUi.Button("Use Thinking off and retry",()=>UseFastMode?.Invoke(),true);_fast.Visible=false;actions.AddChild(_fast);
