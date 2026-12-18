@@ -1,0 +1,36 @@
+{
+  "checks": 28,
+  "candidate": true,
+  "runtime": "4.7.2-stable (official)",
+  "display": "X11",
+  "renderer": "gl_compatibility",
+  "sampleA": {
+    "DirectionX": 0.994673,
+    "DirectionY": -0.103080414,
+    "Strength01": 0.5635399,
+    "Gust01": 0.30087754,
+    "Cloud01": 0.54394287,
+    "Motion01": 0.5635399
+  },
+  "sampleB": {
+    "DirectionX": 0.83221203,
+    "DirectionY": 0.5544575,
+    "Strength01": 0.6404236,
+    "Gust01": 0.78918654,
+    "Cloud01": 0.5634295,
+    "Motion01": 0.6404236
+  },
+  "worldTimeA": 78.875,
+  "worldTimeB": 189.75,
+  "motesConsideredA": 27,
+  "motesDrawnA": 7,
+  "plumeCrop": [
+    120,
+    64
+  ],
+  "changedNormalVsReducedPlume": 477,
+  "changedHeldReducedPlume": 0,
+  "changedBetweenWorldTimes": 7680,
+  "changedRestorePlume": 0,
+  "source": "isolated mock world, actual existing PixelWorld._Draw and real viewport, no model service; not hardware FPS"
+}
