@@ -1,0 +1,471 @@
+{
+  "schema": "fronglet-hd2d-six-proof/1",
+  "evidence": "native-framebuffer",
+  "arm": "candidate",
+  "pop": 6,
+  "seed": 4317,
+  "inputSha256": "cb21e5454fbb917832069898979b74e51c1d658972ff9ffdeae4a34cd346e96f",
+  "worldTimeInitial": 100,
+  "outputPixels": [
+    960,
+    640
+  ],
+  "engine": "4.7.2-stable (official)",
+  "actualRenderer": "forward_plus",
+  "adapter": "NVIDIA GeForce RTX 4070",
+  "display": "Windows",
+  "actualModelCalls": 0,
+  "recipeIds": [
+    "fronglet.frong-rig.mossbud.v1",
+    "meadow.woven.v1",
+    "fronglet.shell.settlement.v2",
+    "fronglet.rooms.worked.v2"
+  ],
+  "identityBefore": "f440cb7d9d45c987acf6d47c47096e746d5b87c57f29b7488653633525698c3e",
+  "identityReload": "f440cb7d9d45c987acf6d47c47096e746d5b87c57f29b7488653633525698c3e",
+  "hub": [
+    {
+      "providerDrained": true,
+      "viewReleased": true,
+      "engineGraphicsBytes": 122217120,
+      "objects": 2251
+    },
+    {
+      "providerDrained": true,
+      "viewReleased": true,
+      "engineGraphicsBytes": 122217120,
+      "objects": 2235
+    },
+    {
+      "providerDrained": true,
+      "viewReleased": true,
+      "engineGraphicsBytes": 122217120,
+      "objects": 2258
+    }
+  ],
+  "frames": [
+    {
+      "stage": "settlement-before",
+      "sha256": "86cf1ebcbe39d17df9c09506e6c63704b222163c6391d646a64fec467761f1fa",
+      "anchorWorstPixels": 0.00028790225042030215,
+      "renderer": "forward_plus",
+      "preview": true,
+      "internalSize": [
+        960,
+        640
+      ],
+      "camera": [
+        875.25,
+        558.1,
+        1.45
+      ],
+      "worldTime": 100,
+      "actualRigidActorCount": 6
+    },
+    {
+      "stage": "settlement-reloaded",
+      "sha256": "86cf1ebcbe39d17df9c09506e6c63704b222163c6391d646a64fec467761f1fa",
+      "anchorWorstPixels": 0.00028790225042030215,
+      "renderer": "forward_plus",
+      "preview": true,
+      "internalSize": [
+        960,
+        640
+      ],
+      "camera": [
+        875.25,
+        558.1,
+        1.45
+      ],
+      "worldTime": 100,
+      "actualRigidActorCount": 6
+    },
+    {
+      "stage": "close-interior",
+      "sha256": "f9e5308c2cc54e4ac7c519c32458c971221c8de4a2f2806bebad5cd9169523f6",
+      "anchorWorstPixels": 0.0006417767726816237,
+      "renderer": "forward_plus",
+      "preview": true,
+      "internalSize": [
+        960,
+        640
+      ],
+      "camera": [
+        875.25,
+        558.1,
+        2.65
+      ],
+      "worldTime": 100,
+      "actualRigidActorCount": 6
+    },
+    {
+      "stage": "far-roof",
+      "sha256": "2ca06b6028cf6df00bdbef7ab1f96e49a388581857615f6f84f6742deaa10ea1",
+      "anchorWorstPixels": 0.00019301011343486607,
+      "renderer": "forward_plus",
+      "preview": true,
+      "internalSize": [
+        960,
+        640
+      ],
+      "camera": [
+        875.25,
+        558.1,
+        0.85
+      ],
+      "worldTime": 100,
+      "actualRigidActorCount": 6
+    },
+    {
+      "stage": "motion-0",
+      "sha256": "da1914972f307fa41065c81bfb446815ae088fdb780dd2be209956f4f8330e46",
+      "anchorWorstPixels": 0.00030669785337522626,
+      "renderer": "forward_plus",
+      "preview": true,
+      "internalSize": [
+        960,
+        640
+      ],
+      "camera": [
+        875.25,
+        558.1,
+        1.45
+      ],
+      "worldTime": 100,
+      "actualRigidActorCount": 6
+    },
+    {
+      "stage": "motion-1",
+      "sha256": "e216edf3cc6dbc3fb65c258c75d03e5c7b292ce30a6be0c7b0def2515bd61fe2",
+      "anchorWorstPixels": 0.00028790225042030215,
+      "renderer": "forward_plus",
+      "preview": true,
+      "internalSize": [
+        960,
+        640
+      ],
+      "camera": [
+        875.25,
+        558.1,
+        1.45
+      ],
+      "worldTime": 100,
+      "actualRigidActorCount": 6
+    },
+    {
+      "stage": "motion-2",
+      "sha256": "903b7fabd107ed902c152282e17ad373604eff96585bd6be96e9b1cc81b98c68",
+      "anchorWorstPixels": 0.00028790225042030215,
+      "renderer": "forward_plus",
+      "preview": true,
+      "internalSize": [
+        960,
+        640
+      ],
+      "camera": [
+        875.25,
+        558.1,
+        1.45
+      ],
+      "worldTime": 100,
+      "actualRigidActorCount": 6
+    },
+    {
+      "stage": "expanded",
+      "sha256": "23c2bf934509c3bdf3e36e663cf71c29bb86913f1f01e60b0c780d1e9b9e12c0",
+      "anchorWorstPixels": 0.00028790225042030215,
+      "renderer": "forward_plus",
+      "preview": true,
+      "internalSize": [
+        960,
+        640
+      ],
+      "camera": [
+        875.25,
+        558.1,
+        1.45
+      ],
+      "worldTime": 100.05000000074506,
+      "actualRigidActorCount": 6
+    },
+    {
+      "stage": "expanded-reload",
+      "sha256": "bb1a539f0f5466d9c790fc590ace91cf960cb7af6c8f90370c3da0f399adb938",
+      "anchorWorstPixels": 0.00028790225042030215,
+      "renderer": "forward_plus",
+      "preview": true,
+      "internalSize": [
+        960,
+        640
+      ],
+      "camera": [
+        875.25,
+        558.1,
+        1.45
+      ],
+      "worldTime": 100.05000000074506,
+      "actualRigidActorCount": 6
+    },
+    {
+      "stage": "rollback",
+      "sha256": "e8745eab5d2d45e11f8803feffcc1d285deb8a2ff0c5b2a7d6452a60a958f581",
+      "anchorWorstPixels": 0.00028790225042030215,
+      "renderer": "forward_plus",
+      "preview": true,
+      "internalSize": [
+        960,
+        640
+      ],
+      "camera": [
+        875.25,
+        558.1,
+        1.45
+      ],
+      "worldTime": 100,
+      "actualRigidActorCount": 6
+    },
+    {
+      "stage": "roll-forward",
+      "sha256": "be5ce17fd5b36e43538a888dc3e39c4f4618ea8af8da053de824731c8a494e2d",
+      "anchorWorstPixels": 0.00028790225042030215,
+      "renderer": "forward_plus",
+      "preview": true,
+      "internalSize": [
+        960,
+        640
+      ],
+      "camera": [
+        875.25,
+        558.1,
+        1.45
+      ],
+      "worldTime": 100.20000000670552,
+      "actualRigidActorCount": 6
+    }
+  ],
+  "parity": [
+    {
+      "stage": "frozen-reload",
+      "fractionPixelsChannelDeltaAbove12": 0,
+      "meanAbsoluteChannelDelta": 0,
+      "exact": true
+    }
+  ],
+  "intervals": [
+    {
+      "stage": "first-world",
+      "frames": 10,
+      "warmup": 3,
+      "loopMs": [
+        1.0339,
+        8.2345,
+        6.0897,
+        6.0473,
+        6.1451,
+        6.0013,
+        5.9832,
+        6.1185,
+        6.1087,
+        6.2179
+      ],
+      "wallFrameP95": 8.2345,
+      "lastPreviewSyncMs": 0.3128,
+      "lastPreviewAllocatedBytes": 1792,
+      "engineGraphicsBytes": 145243616,
+      "deviceVramBytes": null,
+      "externalModelBytes": null,
+      "chunks": 9,
+      "rebuildDelta": 0,
+      "propMeshes": 12,
+      "propMaterials": 12,
+      "propInstances": 242,
+      "rigMeshes": 28,
+      "rigMaterials": 2,
+      "rigParts": 66,
+      "grassInstances": 1089,
+      "grassBatches": 12,
+      "grassBuilds": 9,
+      "roomParts": 33,
+      "roomShadowCasters": 24,
+      "effects": {
+        "quality": "balanced",
+        "contacts": 2,
+        "windowPatches": 5,
+        "shafts": 5,
+        "batches": 3
+      }
+    },
+    {
+      "stage": "reloaded-world",
+      "frames": 10,
+      "warmup": 3,
+      "loopMs": [
+        1.3858,
+        11.5669,
+        6.1298,
+        5.9448,
+        6.0591,
+        5.994,
+        6.1443,
+        6.0255,
+        6.146,
+        6.0244
+      ],
+      "wallFrameP95": 11.5669,
+      "lastPreviewSyncMs": 0.2954,
+      "lastPreviewAllocatedBytes": 1792,
+      "engineGraphicsBytes": 145387488,
+      "deviceVramBytes": null,
+      "externalModelBytes": null,
+      "chunks": 9,
+      "rebuildDelta": 0,
+      "propMeshes": 12,
+      "propMaterials": 12,
+      "propInstances": 242,
+      "rigMeshes": 28,
+      "rigMaterials": 2,
+      "rigParts": 66,
+      "grassInstances": 1089,
+      "grassBatches": 12,
+      "grassBuilds": 9,
+      "roomParts": 33,
+      "roomShadowCasters": 24,
+      "effects": {
+        "quality": "balanced",
+        "contacts": 2,
+        "windowPatches": 5,
+        "shafts": 5,
+        "batches": 3
+      }
+    }
+  ],
+  "checks": [
+    "no model process and actual mock provider",
+    "requested presentation is actual; no unexpected fallback: HD2D next preview \u00B7 F8 original view",
+    "internal pixel resolution explicitly equals canvas",
+    "v2 checkpoint \u002B all actual rig meshes, zero actor fallbacks",
+    "actual actor variant matches stored registration",
+    "actual installed rig recipe hash matches registered actor",
+    "actual actor variant matches stored registration",
+    "actual installed rig recipe hash matches registered actor",
+    "actual actor variant matches stored registration",
+    "actual installed rig recipe hash matches registered actor",
+    "actual actor variant matches stored registration",
+    "actual installed rig recipe hash matches registered actor",
+    "actual actor variant matches stored registration",
+    "actual installed rig recipe hash matches registered actor",
+    "actual actor variant matches stored registration",
+    "actual installed rig recipe hash matches registered actor",
+    "all authorized sleepers are attached to their own real room anchors",
+    "actual nonempty multi-instance 3D ground cover",
+    "actual versioned room geometry matches stored shell",
+    "four rendered rooms have visible parts and physical shadow casters",
+    "actual shared rig mesh, material and part population",
+    "actual 3D-to-canvas anchor residual \u003C=1 internal pixel at settlement-before",
+    "actual framebuffer matches target at settlement-before",
+    "nonempty nonuniform actual image",
+    "no terrain rebuild on sampled frozen frames",
+    "normal hub return released view, cognition and workload owner",
+    "no model process and actual mock provider",
+    "requested presentation is actual; no unexpected fallback: HD2D next preview \u00B7 F8 original view",
+    "internal pixel resolution explicitly equals canvas",
+    "v2 checkpoint \u002B all actual rig meshes, zero actor fallbacks",
+    "actual actor variant matches stored registration",
+    "actual installed rig recipe hash matches registered actor",
+    "actual actor variant matches stored registration",
+    "actual installed rig recipe hash matches registered actor",
+    "actual actor variant matches stored registration",
+    "actual installed rig recipe hash matches registered actor",
+    "actual actor variant matches stored registration",
+    "actual installed rig recipe hash matches registered actor",
+    "actual actor variant matches stored registration",
+    "actual installed rig recipe hash matches registered actor",
+    "actual actor variant matches stored registration",
+    "actual installed rig recipe hash matches registered actor",
+    "all authorized sleepers are attached to their own real room anchors",
+    "actual nonempty multi-instance 3D ground cover",
+    "actual versioned room geometry matches stored shell",
+    "four rendered rooms have visible parts and physical shadow casters",
+    "actual shared rig mesh, material and part population",
+    "actual 3D-to-canvas anchor residual \u003C=1 internal pixel at settlement-reloaded",
+    "actual framebuffer matches target at settlement-reloaded",
+    "nonempty nonuniform actual image",
+    "actual pose, mesh, material, cover and room registrations survive hub/reload",
+    "actual reload framebuffer within predeclared 1.5% changed / mean 1.5 tolerance",
+    "no terrain rebuild on sampled frozen frames",
+    "actual 3D-to-canvas anchor residual \u003C=1 internal pixel at close-interior",
+    "actual framebuffer matches target at close-interior",
+    "nonempty nonuniform actual image",
+    "actual 3D-to-canvas anchor residual \u003C=1 internal pixel at far-roof",
+    "actual framebuffer matches target at far-roof",
+    "nonempty nonuniform actual image",
+    "actual player pickup state accepted",
+    "actual 3D-to-canvas anchor residual \u003C=1 internal pixel at motion-0",
+    "actual framebuffer matches target at motion-0",
+    "nonempty nonuniform actual image",
+    "actual 3D-to-canvas anchor residual \u003C=1 internal pixel at motion-1",
+    "actual framebuffer matches target at motion-1",
+    "nonempty nonuniform actual image",
+    "actual 3D-to-canvas anchor residual \u003C=1 internal pixel at motion-2",
+    "actual framebuffer matches target at motion-2",
+    "nonempty nonuniform actual image",
+    "actual observer picked up a movable rock",
+    "committed stone movement and distinct removed visual source",
+    "real world expansion succeeded",
+    "actual 3D-to-canvas anchor residual \u003C=1 internal pixel at expanded",
+    "actual framebuffer matches target at expanded",
+    "nonempty nonuniform actual image",
+    "expanded actual world still presents grass",
+    "normal hub return released view, cognition and workload owner",
+    "no model process and actual mock provider",
+    "requested presentation is actual; no unexpected fallback: HD2D next preview \u00B7 F8 original view",
+    "internal pixel resolution explicitly equals canvas",
+    "actual 3D-to-canvas anchor residual \u003C=1 internal pixel at expanded-reload",
+    "actual framebuffer matches target at expanded-reload",
+    "nonempty nonuniform actual image",
+    "actual prop positions and removals survived transaction",
+    "actual 3D terrain prop transform and removal match restored world",
+    "bounded real backup list available",
+    "change unsaved real room accent",
+    "no model process and actual mock provider",
+    "requested presentation is actual; no unexpected fallback: HD2D next preview \u00B7 F8 original view",
+    "internal pixel resolution explicitly equals canvas",
+    "actual 3D-to-canvas anchor residual \u003C=1 internal pixel at rollback",
+    "actual framebuffer matches target at rollback",
+    "nonempty nonuniform actual image",
+    "rollback recovered original chunk map and registered material",
+    "actual prop positions and removals survived transaction",
+    "actual 3D terrain prop transform and removal match restored world",
+    "v2 checkpoint \u002B all actual rig meshes, zero actor fallbacks",
+    "actual actor variant matches stored registration",
+    "actual installed rig recipe hash matches registered actor",
+    "actual actor variant matches stored registration",
+    "actual installed rig recipe hash matches registered actor",
+    "actual actor variant matches stored registration",
+    "actual installed rig recipe hash matches registered actor",
+    "actual actor variant matches stored registration",
+    "actual installed rig recipe hash matches registered actor",
+    "actual actor variant matches stored registration",
+    "actual installed rig recipe hash matches registered actor",
+    "actual actor variant matches stored registration",
+    "actual installed rig recipe hash matches registered actor",
+    "all authorized sleepers are attached to their own real room anchors",
+    "actual nonempty multi-instance 3D ground cover",
+    "actual versioned room geometry matches stored shell",
+    "four rendered rooms have visible parts and physical shadow casters",
+    "actual shared rig mesh, material and part population",
+    "render registrations and actual scene resources survive rollback",
+    "no model process and actual mock provider",
+    "requested presentation is actual; no unexpected fallback: HD2D next preview \u00B7 F8 original view",
+    "internal pixel resolution explicitly equals canvas",
+    "actual 3D-to-canvas anchor residual \u003C=1 internal pixel at roll-forward",
+    "actual framebuffer matches target at roll-forward",
+    "nonempty nonuniform actual image",
+    "unsaved roll-forward shows latest land and room accent",
+    "actual prop positions and removals survived transaction",
+    "actual 3D terrain prop transform and removal match restored world",
+    "normal hub return released view, cognition and workload owner"
+  ],
+  "approvedArt": null,
+  "longRunPerformance": null
+}

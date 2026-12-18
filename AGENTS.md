@@ -51,3 +51,7 @@ Most further implementation should be delegated through the external Dot chat, c
 ## Owner delegation/publication update — December 18, 2026
 
 All new coding, research and other delegated work must go to the external Dot chat coordinating exactly six Astra 6.2 agents at Max or Ultra. Do not use internal agents or earlier named specialists for new work. Sam reviews, tests and integrates delivered returns; implementation repairs go back to Dot. This later direction takes precedence over earlier delegation rules. Push completed, tested milestones to the configured public feature branch when authorized; verify the remote ref and preserve uncommitted owner settings. Do not force push or silently change the default branch/release.
+
+## Owner GUI exception — December 18, 2026
+
+For the new pixel-art GUI task only, the owner explicitly requests 2–4 Astra agents. The handover uses exactly four external Astra 6.2 Max/Ultra workers, self-review and cross-review within that same team; no extra reviewer, nested or local agents. Build the actual pixel-art menus and every item/action icon without Imagegen. Main menu must render a small island, house/scenery and two Frongs with authored conversations and bounded sound, no LLM, simulation world or model initialization. Preserve existing functionality/owner settings; Sam validates and integrates. General future implementation retains the six-agent Dot rule unless the owner overrides it.

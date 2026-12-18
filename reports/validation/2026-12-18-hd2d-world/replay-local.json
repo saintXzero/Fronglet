@@ -1,0 +1,69 @@
+{
+  "baseline": "7e0dbf0f12b9b16808c670f59fb5e9898d290cf5",
+  "independent": [
+    {
+      "agent": "01",
+      "tree": "455cc7dee67d97c9c77f9e0e4e93353dd6192897",
+      "files": 15
+    },
+    {
+      "agent": "02",
+      "tree": "996ce6c185748da4fa63bea418b5eb410a0fad0b",
+      "files": 11
+    },
+    {
+      "agent": "03",
+      "tree": "ff759505dc8d8017279587a45eca953bfd02ba5e",
+      "files": 17
+    },
+    {
+      "agent": "04",
+      "tree": "8ace13eac7e0fe65246f804d4f753c13016a0c85",
+      "files": 13
+    },
+    {
+      "agent": "05",
+      "tree": "63502012f258033f7815e25baf5a7f4b3a9dcaf6",
+      "files": 14
+    },
+    {
+      "agent": "06",
+      "tree": "5a3abe64ace6057c845fc7032f1a978a118a483a",
+      "files": 12
+    }
+  ],
+  "combined": [
+    {
+      "patch": "integration/001-agent-01-01.patch",
+      "tree": "455cc7dee67d97c9c77f9e0e4e93353dd6192897"
+    },
+    {
+      "patch": "integration/002-agent-02-01.patch",
+      "tree": "28be25f62eb4914414da80b495b5b5704ae96ca6"
+    },
+    {
+      "patch": "integration/003-agent-03-01.patch",
+      "tree": "6a05a0b857896048eafd6e23168963539f380b2c"
+    },
+    {
+      "patch": "integration/004-agent-04-01.patch",
+      "tree": "94674b30390ce22bf9ca20b3fe2133b51cf2bf61"
+    },
+    {
+      "patch": "integration/005-agent-05-01.patch",
+      "tree": "729fdbbbb450b5600510ab5d7a057aa4e9f08e22"
+    },
+    {
+      "patch": "integration/006-agent-06-01.patch",
+      "tree": "5e9c082fb90e7828cdde2aeaf6ab6b15a5ce9e95"
+    },
+    {
+      "patch": "integration/007-dot-integration.patch",
+      "tree": "63906e38a3ba764d22b66492f3af9193dafe0157"
+    }
+  ],
+  "finalTree": "63906e38a3ba764d22b66492f3af9193dafe0157",
+  "all87IncomingBlobsVerified": true,
+  "disjointOwnership": true,
+  "originalBundleAuthorsPreserved": true
+}

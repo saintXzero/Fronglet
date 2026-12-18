@@ -1,0 +1,226 @@
+{
+  "sourceMerge": "b7d718869ea460a6db3843c5bb36f33fc6958cef",
+  "sourceTree": "c5db85c20f8c880178cf39243b2402f821876250",
+  "incomingHead": "a2eb4054eb609216d1fafd65f695d237053e54d4",
+  "originalCoreChecks": 1100,
+  "rigChecks": 434,
+  "groundChecks": 72,
+  "roomChecks": {
+    "previous": 759,
+    "next": 424
+  },
+  "lightingChecks": {
+    "previous": 724,
+    "next": 47
+  },
+  "visualSaveChecks": {
+    "previous": 33,
+    "next": 27
+  },
+  "worldAuditTests": 5,
+  "lightingAuditTests": 7,
+  "lightingAuditSkipped": 0,
+  "opticalNativeChecksPerSize": 28,
+  "allSelectedCommandsPassed": true,
+  "ownerConfigFilesVerifiedUnchanged": 7,
+  "personalSavesUsed": false,
+  "actualModelCalls": 0,
+  "logs": [
+    {
+      "log": "windows-full.txt",
+      "sha256": "bb3b52d4b12c90724198e42b2c64974a781fa44977588083580c85c52d69bffd",
+      "passed": true,
+      "markers": [
+        "ALL 1100 CORE CHECKS PASSED",
+        "Build succeeded.",
+        "    0 Warning(s)",
+        "    0 Error(s)",
+        "FRONGLET_HUB_READY world_loaded=True",
+        "FRONGLET_SMOKE_OK mode=mock cleanup=released",
+        "FRONGLET_HUB_OK world_loaded=False",
+        "FRONGLET_HUB_READY world_loaded=True",
+        "FRONGLET_EXIT_SAVE_OK native_close=True simulation_time=0.5",
+        "FRONGLET_HUB_READY world_loaded=True",
+        "FRONGLET_INTERACTION_HOLD_OK entity=Frong nativeLeft=True",
+        "FRONGLET_INTERACTION_FRONG_OK from=<760, 490> to=<833.50525, 498.59653>",
+        "FRONGLET_INTERACTION_HOLD_OK entity=stone nativeLeft=True",
+        "FRONGLET_INTERACTION_STONE_OK from=<910, 450> to=<990, 450>",
+        "FRONGLET_INTERACTION_FAST_DRAG_OK",
+        "FRONGLET_INTERACTION_DIRECTIONS_OK ground=8 sun=8",
+        "FRONGLET_VISUAL_ASSETS_OK expressions=9+ directions=8 distance_walk=True anticipation_facing=True",
+        "FRONGLET_SELECTION_EGG_OK silhouette_variants=64 cursor_radius=100px egg_hit=True cracks=True reduced_motion=True",
+        "FRONGLET_DIALOGUE_HISTORY_OK last_three=True smooth_push=True world_font=10 proportional_scale=True reduced_motion=True viewport_clamp=True",
+        "FRONGLET_INTERACTION_RENDERER_OK seams=640 legacy=9160 cached_expansion=2/10 delayed_stone_drops=2",
+        "FRONGLET_INTERACTION_AUDIO_OK playback=True limit=3 persistent_word_seeds=True",
+        "FRONGLET_TRACKED_AUDIO_SCOPE_OK",
+        "FRONGLET_INTERACTION_SCREAM_OK vibrato=True deduplicated=True bounded=True cancellation=True",
+        "FRONGLET_P6_ROUTES_OK exact=True modal=True busy=True",
+        "FRONGLET_PLAN_INSPECTOR_OK persisted_steps=True",
+        "FRONGLET_GAME_UI_OK inspector=True deselect=True ground_pan=True save=True rollback=True rollforward=True",
+        "FRONGLET_DEV_FRIEND_VISIT_UI_OK target=True callback=True saved=True",
+        "FRONGLET_DEVELOPER_UI_OK gated=True selected_button=True editor=True persisted=True",
+        "FRONGLET_CRT_BOOT_UI_OK unknown_progress=True reported_progress=True explicit_fast_recovery=True",
+        "FRONGLET_CREATION_TABS_OK tabs=True embedded_models=True sliders=True complete_setup=True text_only=True audio=True stop=True preserved_world=True",
+        "FRONGLET_NEW_WORLD_TRANSITION_OK hidden_before_loading=True failure_restores=True success_closes=True",
+        "FRONGLET_COGNITION_UI_OK personal_tree=True journal=True permits_saved=True explicit_preset=True failed_preset_disabled=True hidden_during_apply=True mock_report=True",
+        "FRONGLET_PREFERENCES_EGG_UI_OK settings=True real_care_buttons=True hatch=True child_selection=True save=True",
+        "FRONGLET_INTERACTION_CHECKS_OK",
+        "FRONGLET_P6_KEYBOARD_OK input_parsed=True tab=True enter=True modal_escape=True contrast=True",
+        "FRONGLET_P6_ROUTES_OK exact=True modal=True busy=True",
+        "FRONGLET_P6_MENU_OK preview=True settings=True profile_scope=True rollback=True failed_save=True lazy_return=True",
+        "FRONGLET_EXIT_SAVE_OK native_close=True simulation_time=0.9500000141561031",
+        "FRONGLET_P6_SAVE_EXIT_OK",
+        "FRONGLET_P6_HUB_EXIT_OK no_world_checkpoint=True"
+      ],
+      "publicRawLog": false
+    },
+    {
+      "log": "windows-actors.txt",
+      "sha256": "457ce8cdeb0ca0337d49d2183c0bdf46928e1b8e0a4f9ab75467fa631edf7279",
+      "passed": true,
+      "markers": [
+        "FRONGLET_MOSSBUD_PURE_OK checks=434"
+      ],
+      "publicRawLog": false
+    },
+    {
+      "log": "windows-ground.txt",
+      "sha256": "774530e5c92e308b66fe7290fefd50ab465041afdb7c820211203f597cd5e260",
+      "passed": true,
+      "markers": [
+        "FRONGLET_MEADOW_RULES_OK checks=72 bothSyntheticSplitMasksTested=true"
+      ],
+      "publicRawLog": false
+    },
+    {
+      "log": "windows-rooms.txt",
+      "sha256": "d4a678412df276084e72fd25cf3048bf3035a841237128e161f4259f621e2dfd",
+      "passed": true,
+      "markers": [
+        "FRONGLET_SHELL05_GEOMETRY_OK assertions=759",
+        "FRONGLET_WORKED_ROOM_GEOMETRY_OK assertions=424"
+      ],
+      "publicRawLog": false
+    },
+    {
+      "log": "windows-lighting.txt",
+      "sha256": "2063f544ea113314710d4843dd572477b13c778e0a2fece3f4e577f4db519012",
+      "passed": true,
+      "markers": [
+        "FRONGLET_LIGHT_RULES_OK checks=724 true_shore_edges=181 shared_endpoints=169 ignored_cell_edges=1773",
+        "FRONGLET_APERTURE_REVEAL_RULES_OK checks=47"
+      ],
+      "publicRawLog": false
+    },
+    {
+      "log": "windows-visual-save.txt",
+      "sha256": "1755d82c65b8f263edf8e8e900c0182dd4e0db11ef056e83da9d2699193135e2",
+      "passed": true,
+      "markers": [
+        "FRONGLET_WORLD_RECIPE_SQLITE_OK checks=27 versions=1,2 backup_slots=3"
+      ],
+      "publicRawLog": false
+    },
+    {
+      "log": "windows-import.txt",
+      "sha256": "6a1b66e3a2f64d5c0156b03a48baff569ea9c8272effe9d69b0ccb7573fcbea3",
+      "passed": true,
+      "markers": [],
+      "publicRawLog": false
+    },
+    {
+      "log": "python-world-audit.txt",
+      "sha256": "aa38d6e841335105bd9587a6930b766e8cd5d6577fb4e1e4a722025e7af62e43",
+      "passed": true,
+      "markers": [
+        "Ran 5 tests in 0.045s",
+        "OK"
+      ],
+      "publicRawLog": false
+    },
+    {
+      "log": "python-lighting-audit-final.txt",
+      "sha256": "28e9a5d40f0e317a8ddd5b18c070a5ad15688d08e1492ddce8083b6fce16b300",
+      "passed": true,
+      "markers": [
+        "Ran 7 tests in 0.091s",
+        "OK"
+      ],
+      "publicRawLog": false
+    },
+    {
+      "log": "native-day1.txt",
+      "sha256": "dc7323bf6cda6bf90ba3518da2f9c6f5e83ecf268a59abcad93f7b46054218bb",
+      "passed": true,
+      "markers": [
+        "FRONGLET_WORLD_PRESENTATION_PROOF_OK",
+        "FRONGLET_WORLD_PRESENTATION_PROOF_OK",
+        "FRONGLET_WORLD_PRESENTATION_PROOF_OK"
+      ],
+      "publicRawLog": false
+    },
+    {
+      "log": "native-day6.txt",
+      "sha256": "bb28d5c5960be9a780c842ccee926d88d1f24ff9a3b2d7d9c745df84ae410a47",
+      "passed": true,
+      "markers": [
+        "FRONGLET_WORLD_PRESENTATION_PROOF_OK",
+        "FRONGLET_WORLD_PRESENTATION_PROOF_OK",
+        "FRONGLET_WORLD_PRESENTATION_PROOF_OK",
+        "FRONGLET_WORLD_PRESENTATION_PROOF_OK",
+        "FRONGLET_WORLD_PRESENTATION_PROOF_OK",
+        "FRONGLET_WORLD_PRESENTATION_PROOF_OK"
+      ],
+      "publicRawLog": false
+    },
+    {
+      "log": "native-day40.txt",
+      "sha256": "dbd223d9b2f1d6aa2b7301353efb9f396a52d0fd2e24e1edf396c49fad175fd8",
+      "passed": true,
+      "markers": [
+        "FRONGLET_WORLD_PRESENTATION_PROOF_OK",
+        "FRONGLET_WORLD_PRESENTATION_PROOF_OK",
+        "FRONGLET_WORLD_PRESENTATION_PROOF_OK"
+      ],
+      "publicRawLog": false
+    },
+    {
+      "log": "native-night6.txt",
+      "sha256": "9b1ab470d4b3887904ef15fb1678210e08efc3776615373aa97af04871af141d",
+      "passed": true,
+      "markers": [
+        "FRONGLET_WORLD_PRESENTATION_PROOF_OK",
+        "FRONGLET_WORLD_PRESENTATION_PROOF_OK",
+        "FRONGLET_WORLD_PRESENTATION_PROOF_OK"
+      ],
+      "publicRawLog": false
+    },
+    {
+      "log": "optical-960x640.txt",
+      "sha256": "91045171864e465d3fcc32fdc3a116bf37fb0313b883a1e84b795ad9df97838c",
+      "passed": true,
+      "markers": [
+        "FRONGLET_WORLD_EFFECTS_PROOF_OK checks=28 rendered=True display=Windows"
+      ],
+      "publicRawLog": false
+    },
+    {
+      "log": "optical-1440x900.txt",
+      "sha256": "91045171864e465d3fcc32fdc3a116bf37fb0313b883a1e84b795ad9df97838c",
+      "passed": true,
+      "markers": [
+        "FRONGLET_WORLD_EFFECTS_PROOF_OK checks=28 rendered=True display=Windows"
+      ],
+      "publicRawLog": false
+    },
+    {
+      "log": "optical-audit-final.txt",
+      "sha256": "3a57b01d7c7033a76c7f62a9d2231dfaf3acf6833835ca3c78b0b30b464f7601",
+      "passed": true,
+      "markers": [
+        "FRONGLET_OPTICAL_PIXELS_OK two sizes, actual open effect and zero shutter leakage"
+      ],
+      "publicRawLog": false
+    }
+  ]
+}

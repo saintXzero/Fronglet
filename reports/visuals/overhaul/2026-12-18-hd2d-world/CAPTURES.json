@@ -1,0 +1,53 @@
+{
+  "note": "Original/current/candidate g6 views share frozen fixture, camera and actual size. Night and 40-actor views are separate controlled fixtures. No natural town-building or real-model behavior claim.",
+  "captures": [
+    {
+      "file": "g6-original-960x640-n6-settlement-before.png",
+      "sha256": "895f2b9e699cdea21a55b6fc866935837bc11bd9392b4ec8d023c964839cbe5e",
+      "provenance": "native staged fixture, zero LLM calls",
+      "sourceStage": "settlement-before"
+    },
+    {
+      "file": "g6-current-960x640-n6-settlement-before.png",
+      "sha256": "ee4bd2e3d1b277288306e4953b3a2b76e2453a4df71adffa3668f44daa18d481",
+      "provenance": "native staged fixture, zero LLM calls",
+      "sourceStage": "settlement-before"
+    },
+    {
+      "file": "g6-candidate-960x640-n6-settlement-before.png",
+      "sha256": "86cf1ebcbe39d17df9c09506e6c63704b222163c6391d646a64fec467761f1fa",
+      "provenance": "native staged fixture, zero LLM calls",
+      "sourceStage": "settlement-before"
+    },
+    {
+      "file": "g6-candidate-1440x900-n6-settlement-before.png",
+      "sha256": "70a7b16cc64ae59f911e434c75086e8a560118fcbc02d99c61dbd603b8c17696",
+      "provenance": "native staged fixture, zero LLM calls",
+      "sourceStage": "settlement-before"
+    },
+    {
+      "file": "g6-candidate-1440x900-n6-close-interior.png",
+      "sha256": "6a7d2c47a850086e848838ab3be1b90d9778fc97124234cafe5fe9683a8b6021",
+      "provenance": "native staged fixture, zero LLM calls",
+      "sourceStage": "close-interior"
+    },
+    {
+      "file": "g6-candidate-960x640-n6-far-roof.png",
+      "sha256": "2ca06b6028cf6df00bdbef7ab1f96e49a388581857615f6f84f6742deaa10ea1",
+      "provenance": "native staged fixture, zero LLM calls",
+      "sourceStage": "far-roof"
+    },
+    {
+      "file": "n6-candidate-960x640-n6-settlement-before.png",
+      "sha256": "26611d0d4e41f00c95e293ee9e3a3122d9571aeff0c7072c4dbd63499b97cefb",
+      "provenance": "native staged fixture, zero LLM calls",
+      "sourceStage": "settlement-before"
+    },
+    {
+      "file": "g40-candidate-960x640-n40-settlement-before.png",
+      "sha256": "569964a0305e78e4e3ca4a6ccc7f1d2d51c2438af1dc4275f344e6d639cdac0d",
+      "provenance": "native staged fixture, zero LLM calls",
+      "sourceStage": "settlement-before"
+    }
+  ]
+}

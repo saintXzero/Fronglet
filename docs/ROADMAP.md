@@ -1,5 +1,9 @@
 # Roadmap
 
+## Accepted HD2D foundation; next pixel interface — December 18, 2026
+
+The [actual mesh-world return is technically accepted](../reports/2026-12-18-hd2d-world-acceptance.md): real3D Ground/Sun, grass, worked rooms, restrained lighting and exact pilot visual registration now have native evidence. It remains optional, with original/Bionic defaults and no v0.04 bump. The next bounded assignment is [aesthetic pixel GUI, complete original item/action icons and a native island main menu with two authored-speaking Frongs](../reports/agent-briefs/2026-12-18/dot-four-agent-pixel-gui.md). Use exactly four external Astra6.2 Max/Ultra workers for this owner-specific2–4-agent request; self-review/cross-review within the same team. No Imagegen or menu LLM. Semantic dialogue, voluntary town life, real-model/mesh endurance, orbit/roof controls and backend-default migration stay separate acceptance gates.
+
 ## Six-agent follow-up — December 17, 2026
 
 The eight-agent return has [local technical acceptance](../reports/2026-12-17-dot-return-acceptance.md), with experiments still opt-in. The owner now directs most implementation to one Dot team of exactly six Astra 6.2 Max agents: backend usability, dialogue grounding, voluntary hall use, autonomous work, persistent plans and resource/lifecycle acceptance. A separate six-agent HD2D round builds actual 3D Frongs, grass/ground cover, improved rooms/lighting and durable native visual identity. Sam reviews and tests; no local substitute team. v0.04 remains the eventual explicit backend-switch target. [Current brief](../reports/agent-briefs/2026-12-17/dot-six-agent-followup.md).

@@ -1,5 +1,9 @@
 # Known issues and remaining work
 
+## HD2D world and GUI gate — December 18, 2026
+
+Mesh actors, grass, four worked rooms, actual-aperture effects and visual-checkpoint parity now pass isolated Windows/native checks: [current acceptance](../reports/2026-12-18-hd2d-world-acceptance.md). New view remains opt-in, construction may use original fallback and player orbit/complete roof visibility is future work. Real models plus the new mesh presenter, sustained capacity and final art approval remain untested. Short night reload timing includes39.88ms p95; no speed/leak/headroom claim. Existing raw branding-image export warnings and oversized close-up speech bubbles remain for the owner-requested new pixel GUI. The menu must become a native island with two scripted Frongs and zero LLM calls; no generated picture. Four external agents will implement and self/cross-review. Older dated restrictions below describe historical snapshots.
+
 ## Gameplay/backend acceptance — December 18, 2026
 
 The machine-local direct setup editor and native/actual-model lifecycle checks pass. Witness dialogue remains semantically weak; its lower token count did not improve measured HTTP time per delivered reply. The hall witness cue did not beat control, and the new finite kitchen job was not selected in four live opportunity trials. Exact-food consent/rollback mechanics pass, but natural pledges remain unproven. All new gameplay candidates remain opt-in. Larger capacity, v0.04 default switch and the separate actual-3D-Frong/grass HD2D return are still pending. [Evidence](../reports/2026-12-18-gameplay-backend-acceptance.md).

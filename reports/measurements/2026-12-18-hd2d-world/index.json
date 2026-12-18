@@ -1,0 +1,1813 @@
+{
+  "evidence": "actual Windows Godot 4.7.2 .NET, Vulkan Forward+, NVIDIA RTX 4070; disposable staged worlds with mock cognition",
+  "worldArms": [
+    {
+      "token": "g1",
+      "arm": "candidate",
+      "population": 1,
+      "pixels": [
+        960,
+        640
+      ],
+      "receipt": "g1-candidate-960x640-n1.json",
+      "checks": 95,
+      "frames": 11,
+      "parity": [
+        {
+          "stage": "frozen-reload",
+          "fractionPixelsChannelDeltaAbove12": 0,
+          "meanAbsoluteChannelDelta": 0,
+          "exact": true
+        }
+      ],
+      "intervals": [
+        {
+          "stage": "first-world",
+          "frames": 10,
+          "warmup": 3,
+          "loopMs": [
+            0.8787,
+            7.859,
+            6.0925,
+            6.028,
+            6.043,
+            6.0131,
+            6.0467,
+            6.0976,
+            6.0265,
+            6.0799
+          ],
+          "wallFrameP95": 7.859,
+          "lastPreviewSyncMs": 0.2114,
+          "lastPreviewAllocatedBytes": 560,
+          "engineGraphicsBytes": 144901728,
+          "deviceVramBytes": null,
+          "externalModelBytes": null,
+          "chunks": 9,
+          "rebuildDelta": 0,
+          "propMeshes": 12,
+          "propMaterials": 12,
+          "propInstances": 242,
+          "rigMeshes": 11,
+          "rigMaterials": 2,
+          "rigParts": 11,
+          "grassInstances": 1089,
+          "grassBatches": 12,
+          "grassBuilds": 9,
+          "roomParts": 33,
+          "roomShadowCasters": 24,
+          "effects": {
+            "quality": "balanced",
+            "contacts": 1,
+            "windowPatches": 5,
+            "shafts": 5,
+            "batches": 3
+          }
+        },
+        {
+          "stage": "reloaded-world",
+          "frames": 10,
+          "warmup": 3,
+          "loopMs": [
+            3.3099,
+            5.9779,
+            6.4709,
+            6.0963,
+            5.793,
+            5.9847,
+            6.0518,
+            6.5387,
+            5.6437,
+            6.0197
+          ],
+          "wallFrameP95": 6.5387,
+          "lastPreviewSyncMs": 0.2904,
+          "lastPreviewAllocatedBytes": 560,
+          "engineGraphicsBytes": 145045600,
+          "deviceVramBytes": null,
+          "externalModelBytes": null,
+          "chunks": 9,
+          "rebuildDelta": 0,
+          "propMeshes": 12,
+          "propMaterials": 12,
+          "propInstances": 242,
+          "rigMeshes": 11,
+          "rigMaterials": 2,
+          "rigParts": 11,
+          "grassInstances": 1089,
+          "grassBatches": 12,
+          "grassBuilds": 9,
+          "roomParts": 33,
+          "roomShadowCasters": 24,
+          "effects": {
+            "quality": "balanced",
+            "contacts": 1,
+            "windowPatches": 5,
+            "shafts": 5,
+            "batches": 3
+          }
+        }
+      ],
+      "hub": [
+        {
+          "providerDrained": true,
+          "viewReleased": true,
+          "engineGraphicsBytes": 122086048,
+          "objects": 2253
+        },
+        {
+          "providerDrained": true,
+          "viewReleased": true,
+          "engineGraphicsBytes": 122086048,
+          "objects": 2231
+        },
+        {
+          "providerDrained": true,
+          "viewReleased": true,
+          "engineGraphicsBytes": 122086048,
+          "objects": 2256
+        }
+      ]
+    },
+    {
+      "token": "g1",
+      "arm": "current",
+      "population": 1,
+      "pixels": [
+        960,
+        640
+      ],
+      "receipt": "g1-current-960x640-n1.json",
+      "checks": 68,
+      "frames": 11,
+      "parity": [
+        {
+          "stage": "frozen-reload",
+          "fractionPixelsChannelDeltaAbove12": 2.9296875e-05,
+          "meanAbsoluteChannelDelta": 0.0007481553819444444,
+          "exact": false
+        }
+      ],
+      "intervals": [
+        {
+          "stage": "first-world",
+          "frames": 10,
+          "warmup": 3,
+          "loopMs": [
+            0.8522,
+            8.6996,
+            6.1148,
+            6.0319,
+            6.0465,
+            6.0986,
+            6.0154,
+            6.6033,
+            5.6739,
+            6.0156
+          ],
+          "wallFrameP95": 8.6996,
+          "lastPreviewSyncMs": 0.1365,
+          "lastPreviewAllocatedBytes": 208,
+          "engineGraphicsBytes": 145231776,
+          "deviceVramBytes": null,
+          "externalModelBytes": null,
+          "chunks": 9,
+          "rebuildDelta": 0,
+          "propMeshes": 12,
+          "propMaterials": 12,
+          "propInstances": 242,
+          "rigMeshes": 0,
+          "rigMaterials": 0,
+          "rigParts": 0,
+          "grassInstances": 0,
+          "grassBatches": 0,
+          "grassBuilds": 0,
+          "roomParts": 0,
+          "roomShadowCasters": 0,
+          "effects": null
+        },
+        {
+          "stage": "reloaded-world",
+          "frames": 10,
+          "warmup": 3,
+          "loopMs": [
+            0.8465,
+            11.1377,
+            6.192,
+            6.1013,
+            6.0621,
+            5.9916,
+            6.1169,
+            5.973,
+            6.0949,
+            6.0807
+          ],
+          "wallFrameP95": 11.1377,
+          "lastPreviewSyncMs": 0.1514,
+          "lastPreviewAllocatedBytes": 184,
+          "engineGraphicsBytes": 145375648,
+          "deviceVramBytes": null,
+          "externalModelBytes": null,
+          "chunks": 9,
+          "rebuildDelta": 0,
+          "propMeshes": 12,
+          "propMaterials": 12,
+          "propInstances": 242,
+          "rigMeshes": 0,
+          "rigMaterials": 0,
+          "rigParts": 0,
+          "grassInstances": 0,
+          "grassBatches": 0,
+          "grassBuilds": 0,
+          "roomParts": 0,
+          "roomShadowCasters": 0,
+          "effects": null
+        }
+      ],
+      "hub": [
+        {
+          "providerDrained": true,
+          "viewReleased": true,
+          "engineGraphicsBytes": 122872480,
+          "objects": 2222
+        },
+        {
+          "providerDrained": true,
+          "viewReleased": true,
+          "engineGraphicsBytes": 122872480,
+          "objects": 2230
+        },
+        {
+          "providerDrained": true,
+          "viewReleased": true,
+          "engineGraphicsBytes": 122872480,
+          "objects": 2252
+        }
+      ]
+    },
+    {
+      "token": "g1",
+      "arm": "original",
+      "population": 1,
+      "pixels": [
+        960,
+        640
+      ],
+      "receipt": "g1-original-960x640-n1.json",
+      "checks": 47,
+      "frames": 11,
+      "parity": [
+        {
+          "stage": "frozen-reload",
+          "fractionPixelsChannelDeltaAbove12": 0,
+          "meanAbsoluteChannelDelta": 0,
+          "exact": true
+        }
+      ],
+      "intervals": [
+        {
+          "stage": "first-world",
+          "frames": 10,
+          "warmup": 3,
+          "loopMs": [
+            6.5126,
+            6.7709,
+            6.7814,
+            6.6954,
+            6.5624,
+            6.4263,
+            6.4154,
+            6.5622,
+            6.5833,
+            6.5455
+          ],
+          "wallFrameP95": 6.7814,
+          "lastPreviewSyncMs": null,
+          "lastPreviewAllocatedBytes": null,
+          "engineGraphicsBytes": 83950384,
+          "deviceVramBytes": null,
+          "externalModelBytes": null,
+          "chunks": null,
+          "rebuildDelta": null,
+          "propMeshes": null,
+          "propMaterials": null,
+          "propInstances": null,
+          "rigMeshes": 0,
+          "rigMaterials": 0,
+          "rigParts": 0,
+          "grassInstances": 0,
+          "grassBatches": 0,
+          "grassBuilds": 0,
+          "roomParts": 0,
+          "roomShadowCasters": 0,
+          "effects": null
+        },
+        {
+          "stage": "reloaded-world",
+          "frames": 10,
+          "warmup": 3,
+          "loopMs": [
+            6.6216,
+            9.1175,
+            6.7816,
+            6.5046,
+            6.2312,
+            6.3682,
+            6.2066,
+            6.2246,
+            6.4453,
+            7.3234
+          ],
+          "wallFrameP95": 9.1175,
+          "lastPreviewSyncMs": null,
+          "lastPreviewAllocatedBytes": null,
+          "engineGraphicsBytes": 84094256,
+          "deviceVramBytes": null,
+          "externalModelBytes": null,
+          "chunks": null,
+          "rebuildDelta": null,
+          "propMeshes": null,
+          "propMaterials": null,
+          "propInstances": null,
+          "rigMeshes": 0,
+          "rigMaterials": 0,
+          "rigParts": 0,
+          "grassInstances": 0,
+          "grassBatches": 0,
+          "grassBuilds": 0,
+          "roomParts": 0,
+          "roomShadowCasters": 0,
+          "effects": null
+        }
+      ],
+      "hub": [
+        {
+          "providerDrained": true,
+          "viewReleased": true,
+          "engineGraphicsBytes": 82079648,
+          "objects": 2222
+        },
+        {
+          "providerDrained": true,
+          "viewReleased": true,
+          "engineGraphicsBytes": 82079648,
+          "objects": 2224
+        },
+        {
+          "providerDrained": true,
+          "viewReleased": true,
+          "engineGraphicsBytes": 82079648,
+          "objects": 2224
+        }
+      ]
+    },
+    {
+      "token": "g6",
+      "arm": "candidate",
+      "population": 6,
+      "pixels": [
+        1440,
+        900
+      ],
+      "receipt": "g6-candidate-1440x900-n6.json",
+      "checks": 125,
+      "frames": 11,
+      "parity": [
+        {
+          "stage": "frozen-reload",
+          "fractionPixelsChannelDeltaAbove12": 0,
+          "meanAbsoluteChannelDelta": 0,
+          "exact": true
+        }
+      ],
+      "intervals": [
+        {
+          "stage": "first-world",
+          "frames": 10,
+          "warmup": 3,
+          "loopMs": [
+            1.0378,
+            4.2505,
+            6.1231,
+            6.1335,
+            6.0188,
+            6.0966,
+            6.0248,
+            6.0239,
+            6.1144,
+            6.015
+          ],
+          "wallFrameP95": 6.1335,
+          "lastPreviewSyncMs": 0.2287,
+          "lastPreviewAllocatedBytes": 2032,
+          "engineGraphicsBytes": 174009056,
+          "deviceVramBytes": null,
+          "externalModelBytes": null,
+          "chunks": 9,
+          "rebuildDelta": 0,
+          "propMeshes": 12,
+          "propMaterials": 12,
+          "propInstances": 242,
+          "rigMeshes": 28,
+          "rigMaterials": 2,
+          "rigParts": 66,
+          "grassInstances": 1089,
+          "grassBatches": 12,
+          "grassBuilds": 9,
+          "roomParts": 33,
+          "roomShadowCasters": 24,
+          "effects": {
+            "quality": "balanced",
+            "contacts": 2,
+            "windowPatches": 5,
+            "shafts": 5,
+            "batches": 3
+          }
+        },
+        {
+          "stage": "reloaded-world",
+          "frames": 10,
+          "warmup": 3,
+          "loopMs": [
+            1.3364,
+            9.3465,
+            6.0747,
+            6.2002,
+            5.9119,
+            6.0703,
+            6.0284,
+            6.205,
+            5.9607,
+            6.0447
+          ],
+          "wallFrameP95": 9.3465,
+          "lastPreviewSyncMs": 0.2199,
+          "lastPreviewAllocatedBytes": 1792,
+          "engineGraphicsBytes": 174152928,
+          "deviceVramBytes": null,
+          "externalModelBytes": null,
+          "chunks": 9,
+          "rebuildDelta": 0,
+          "propMeshes": 12,
+          "propMaterials": 12,
+          "propInstances": 242,
+          "rigMeshes": 28,
+          "rigMaterials": 2,
+          "rigParts": 66,
+          "grassInstances": 1089,
+          "grassBatches": 12,
+          "grassBuilds": 9,
+          "roomParts": 33,
+          "roomShadowCasters": 24,
+          "effects": {
+            "quality": "balanced",
+            "contacts": 2,
+            "windowPatches": 5,
+            "shafts": 5,
+            "batches": 3
+          }
+        }
+      ],
+      "hub": [
+        {
+          "providerDrained": true,
+          "viewReleased": true,
+          "engineGraphicsBytes": 125657760,
+          "objects": 2252
+        },
+        {
+          "providerDrained": true,
+          "viewReleased": true,
+          "engineGraphicsBytes": 125657760,
+          "objects": 2238
+        },
+        {
+          "providerDrained": true,
+          "viewReleased": true,
+          "engineGraphicsBytes": 125657760,
+          "objects": 2235
+        }
+      ]
+    },
+    {
+      "token": "g6",
+      "arm": "candidate",
+      "population": 6,
+      "pixels": [
+        960,
+        640
+      ],
+      "receipt": "g6-candidate-960x640-n6.json",
+      "checks": 125,
+      "frames": 11,
+      "parity": [
+        {
+          "stage": "frozen-reload",
+          "fractionPixelsChannelDeltaAbove12": 0,
+          "meanAbsoluteChannelDelta": 0,
+          "exact": true
+        }
+      ],
+      "intervals": [
+        {
+          "stage": "first-world",
+          "frames": 10,
+          "warmup": 3,
+          "loopMs": [
+            1.0339,
+            8.2345,
+            6.0897,
+            6.0473,
+            6.1451,
+            6.0013,
+            5.9832,
+            6.1185,
+            6.1087,
+            6.2179
+          ],
+          "wallFrameP95": 8.2345,
+          "lastPreviewSyncMs": 0.3128,
+          "lastPreviewAllocatedBytes": 1792,
+          "engineGraphicsBytes": 145243616,
+          "deviceVramBytes": null,
+          "externalModelBytes": null,
+          "chunks": 9,
+          "rebuildDelta": 0,
+          "propMeshes": 12,
+          "propMaterials": 12,
+          "propInstances": 242,
+          "rigMeshes": 28,
+          "rigMaterials": 2,
+          "rigParts": 66,
+          "grassInstances": 1089,
+          "grassBatches": 12,
+          "grassBuilds": 9,
+          "roomParts": 33,
+          "roomShadowCasters": 24,
+          "effects": {
+            "quality": "balanced",
+            "contacts": 2,
+            "windowPatches": 5,
+            "shafts": 5,
+            "batches": 3
+          }
+        },
+        {
+          "stage": "reloaded-world",
+          "frames": 10,
+          "warmup": 3,
+          "loopMs": [
+            1.3858,
+            11.5669,
+            6.1298,
+            5.9448,
+            6.0591,
+            5.994,
+            6.1443,
+            6.0255,
+            6.146,
+            6.0244
+          ],
+          "wallFrameP95": 11.5669,
+          "lastPreviewSyncMs": 0.2954,
+          "lastPreviewAllocatedBytes": 1792,
+          "engineGraphicsBytes": 145387488,
+          "deviceVramBytes": null,
+          "externalModelBytes": null,
+          "chunks": 9,
+          "rebuildDelta": 0,
+          "propMeshes": 12,
+          "propMaterials": 12,
+          "propInstances": 242,
+          "rigMeshes": 28,
+          "rigMaterials": 2,
+          "rigParts": 66,
+          "grassInstances": 1089,
+          "grassBatches": 12,
+          "grassBuilds": 9,
+          "roomParts": 33,
+          "roomShadowCasters": 24,
+          "effects": {
+            "quality": "balanced",
+            "contacts": 2,
+            "windowPatches": 5,
+            "shafts": 5,
+            "batches": 3
+          }
+        }
+      ],
+      "hub": [
+        {
+          "providerDrained": true,
+          "viewReleased": true,
+          "engineGraphicsBytes": 122217120,
+          "objects": 2251
+        },
+        {
+          "providerDrained": true,
+          "viewReleased": true,
+          "engineGraphicsBytes": 122217120,
+          "objects": 2235
+        },
+        {
+          "providerDrained": true,
+          "viewReleased": true,
+          "engineGraphicsBytes": 122217120,
+          "objects": 2258
+        }
+      ]
+    },
+    {
+      "token": "g6",
+      "arm": "current",
+      "population": 6,
+      "pixels": [
+        1440,
+        900
+      ],
+      "receipt": "g6-current-1440x900-n6.json",
+      "checks": 68,
+      "frames": 11,
+      "parity": [
+        {
+          "stage": "frozen-reload",
+          "fractionPixelsChannelDeltaAbove12": 1.0030864197530864e-05,
+          "meanAbsoluteChannelDelta": 0.00027289094650205764,
+          "exact": false
+        }
+      ],
+      "intervals": [
+        {
+          "stage": "first-world",
+          "frames": 10,
+          "warmup": 3,
+          "loopMs": [
+            1.0077,
+            6.6641,
+            6.0415,
+            6.0872,
+            6.07,
+            6.1463,
+            6.0186,
+            6.0122,
+            6.0351,
+            6.0529
+          ],
+          "wallFrameP95": 6.6641,
+          "lastPreviewSyncMs": 0.1202,
+          "lastPreviewAllocatedBytes": 984,
+          "engineGraphicsBytes": 174129968,
+          "deviceVramBytes": null,
+          "externalModelBytes": null,
+          "chunks": 9,
+          "rebuildDelta": 0,
+          "propMeshes": 12,
+          "propMaterials": 12,
+          "propInstances": 242,
+          "rigMeshes": 0,
+          "rigMaterials": 0,
+          "rigParts": 0,
+          "grassInstances": 0,
+          "grassBatches": 0,
+          "grassBuilds": 0,
+          "roomParts": 0,
+          "roomShadowCasters": 0,
+          "effects": null
+        },
+        {
+          "stage": "reloaded-world",
+          "frames": 10,
+          "warmup": 3,
+          "loopMs": [
+            0.9925,
+            10.2639,
+            6.0482,
+            6.0231,
+            6.1557,
+            6.01,
+            6.0226,
+            6.0543,
+            6.0326,
+            6.0177
+          ],
+          "wallFrameP95": 10.2639,
+          "lastPreviewSyncMs": 0.1161,
+          "lastPreviewAllocatedBytes": 816,
+          "engineGraphicsBytes": 174273840,
+          "deviceVramBytes": null,
+          "externalModelBytes": null,
+          "chunks": 9,
+          "rebuildDelta": 0,
+          "propMeshes": 12,
+          "propMaterials": 12,
+          "propInstances": 242,
+          "rigMeshes": 0,
+          "rigMaterials": 0,
+          "rigParts": 0,
+          "grassInstances": 0,
+          "grassBatches": 0,
+          "grassBuilds": 0,
+          "roomParts": 0,
+          "roomShadowCasters": 0,
+          "effects": null
+        }
+      ],
+      "hub": [
+        {
+          "providerDrained": true,
+          "viewReleased": true,
+          "engineGraphicsBytes": 126444192,
+          "objects": 2227
+        },
+        {
+          "providerDrained": true,
+          "viewReleased": true,
+          "engineGraphicsBytes": 126444192,
+          "objects": 2235
+        },
+        {
+          "providerDrained": true,
+          "viewReleased": true,
+          "engineGraphicsBytes": 126444192,
+          "objects": 2256
+        }
+      ]
+    },
+    {
+      "token": "g6",
+      "arm": "current",
+      "population": 6,
+      "pixels": [
+        960,
+        640
+      ],
+      "receipt": "g6-current-960x640-n6.json",
+      "checks": 68,
+      "frames": 11,
+      "parity": [
+        {
+          "stage": "frozen-reload",
+          "fractionPixelsChannelDeltaAbove12": 1.953125e-05,
+          "meanAbsoluteChannelDelta": 0.0005300564236111111,
+          "exact": false
+        }
+      ],
+      "intervals": [
+        {
+          "stage": "first-world",
+          "frames": 10,
+          "warmup": 3,
+          "loopMs": [
+            0.8792,
+            9.3072,
+            6.0599,
+            6.0501,
+            6.0186,
+            6.2343,
+            5.9982,
+            6.0483,
+            6.1032,
+            5.9535
+          ],
+          "wallFrameP95": 9.3072,
+          "lastPreviewSyncMs": 0.1578,
+          "lastPreviewAllocatedBytes": 816,
+          "engineGraphicsBytes": 145364528,
+          "deviceVramBytes": null,
+          "externalModelBytes": null,
+          "chunks": 9,
+          "rebuildDelta": 0,
+          "propMeshes": 12,
+          "propMaterials": 12,
+          "propInstances": 242,
+          "rigMeshes": 0,
+          "rigMaterials": 0,
+          "rigParts": 0,
+          "grassInstances": 0,
+          "grassBatches": 0,
+          "grassBuilds": 0,
+          "roomParts": 0,
+          "roomShadowCasters": 0,
+          "effects": null
+        },
+        {
+          "stage": "reloaded-world",
+          "frames": 10,
+          "warmup": 3,
+          "loopMs": [
+            0.8798,
+            11.2016,
+            5.8977,
+            6.0813,
+            6.0189,
+            6.1634,
+            5.9954,
+            6.0024,
+            6.0761,
+            6.0508
+          ],
+          "wallFrameP95": 11.2016,
+          "lastPreviewSyncMs": 0.1449,
+          "lastPreviewAllocatedBytes": 984,
+          "engineGraphicsBytes": 145508400,
+          "deviceVramBytes": null,
+          "externalModelBytes": null,
+          "chunks": 9,
+          "rebuildDelta": 0,
+          "propMeshes": 12,
+          "propMaterials": 12,
+          "propInstances": 242,
+          "rigMeshes": 0,
+          "rigMaterials": 0,
+          "rigParts": 0,
+          "grassInstances": 0,
+          "grassBatches": 0,
+          "grassBuilds": 0,
+          "roomParts": 0,
+          "roomShadowCasters": 0,
+          "effects": null
+        }
+      ],
+      "hub": [
+        {
+          "providerDrained": true,
+          "viewReleased": true,
+          "engineGraphicsBytes": 123003552,
+          "objects": 2226
+        },
+        {
+          "providerDrained": true,
+          "viewReleased": true,
+          "engineGraphicsBytes": 123003552,
+          "objects": 2231
+        },
+        {
+          "providerDrained": true,
+          "viewReleased": true,
+          "engineGraphicsBytes": 123003552,
+          "objects": 2232
+        }
+      ]
+    },
+    {
+      "token": "g6",
+      "arm": "original",
+      "population": 6,
+      "pixels": [
+        1440,
+        900
+      ],
+      "receipt": "g6-original-1440x900-n6.json",
+      "checks": 47,
+      "frames": 11,
+      "parity": [
+        {
+          "stage": "frozen-reload",
+          "fractionPixelsChannelDeltaAbove12": 0,
+          "meanAbsoluteChannelDelta": 0,
+          "exact": true
+        }
+      ],
+      "intervals": [
+        {
+          "stage": "first-world",
+          "frames": 10,
+          "warmup": 3,
+          "loopMs": [
+            8.092,
+            8.7248,
+            8.5587,
+            8.5956,
+            8.114,
+            8.1235,
+            8.4854,
+            8.1532,
+            8.058,
+            9.1551
+          ],
+          "wallFrameP95": 9.1551,
+          "lastPreviewSyncMs": null,
+          "lastPreviewAllocatedBytes": null,
+          "engineGraphicsBytes": 87788400,
+          "deviceVramBytes": null,
+          "externalModelBytes": null,
+          "chunks": null,
+          "rebuildDelta": null,
+          "propMeshes": null,
+          "propMaterials": null,
+          "propInstances": null,
+          "rigMeshes": 0,
+          "rigMaterials": 0,
+          "rigParts": 0,
+          "grassInstances": 0,
+          "grassBatches": 0,
+          "grassBuilds": 0,
+          "roomParts": 0,
+          "roomShadowCasters": 0,
+          "effects": null
+        },
+        {
+          "stage": "reloaded-world",
+          "frames": 10,
+          "warmup": 3,
+          "loopMs": [
+            8.1235,
+            8.0351,
+            8.0386,
+            8.272,
+            8.223,
+            8.1726,
+            8.0619,
+            8.1547,
+            8.2313,
+            8.3503
+          ],
+          "wallFrameP95": 8.3503,
+          "lastPreviewSyncMs": null,
+          "lastPreviewAllocatedBytes": null,
+          "engineGraphicsBytes": 87932272,
+          "deviceVramBytes": null,
+          "externalModelBytes": null,
+          "chunks": null,
+          "rebuildDelta": null,
+          "propMeshes": null,
+          "propMaterials": null,
+          "propInstances": null,
+          "rigMeshes": 0,
+          "rigMaterials": 0,
+          "rigParts": 0,
+          "grassInstances": 0,
+          "grassBatches": 0,
+          "grassBuilds": 0,
+          "roomParts": 0,
+          "roomShadowCasters": 0,
+          "effects": null
+        }
+      ],
+      "hub": [
+        {
+          "providerDrained": true,
+          "viewReleased": true,
+          "engineGraphicsBytes": 85913504,
+          "objects": 2225
+        },
+        {
+          "providerDrained": true,
+          "viewReleased": true,
+          "engineGraphicsBytes": 85913504,
+          "objects": 2234
+        },
+        {
+          "providerDrained": true,
+          "viewReleased": true,
+          "engineGraphicsBytes": 85913504,
+          "objects": 2227
+        }
+      ]
+    },
+    {
+      "token": "g6",
+      "arm": "original",
+      "population": 6,
+      "pixels": [
+        960,
+        640
+      ],
+      "receipt": "g6-original-960x640-n6.json",
+      "checks": 47,
+      "frames": 11,
+      "parity": [
+        {
+          "stage": "frozen-reload",
+          "fractionPixelsChannelDeltaAbove12": 0,
+          "meanAbsoluteChannelDelta": 0,
+          "exact": true
+        }
+      ],
+      "intervals": [
+        {
+          "stage": "first-world",
+          "frames": 10,
+          "warmup": 3,
+          "loopMs": [
+            7.1501,
+            7.5774,
+            6.9649,
+            7.226,
+            7.2906,
+            7.0949,
+            7.1334,
+            6.8439,
+            6.8535,
+            6.9139
+          ],
+          "wallFrameP95": 7.5774,
+          "lastPreviewSyncMs": null,
+          "lastPreviewAllocatedBytes": null,
+          "engineGraphicsBytes": 84347760,
+          "deviceVramBytes": null,
+          "externalModelBytes": null,
+          "chunks": null,
+          "rebuildDelta": null,
+          "propMeshes": null,
+          "propMaterials": null,
+          "propInstances": null,
+          "rigMeshes": 0,
+          "rigMaterials": 0,
+          "rigParts": 0,
+          "grassInstances": 0,
+          "grassBatches": 0,
+          "grassBuilds": 0,
+          "roomParts": 0,
+          "roomShadowCasters": 0,
+          "effects": null
+        },
+        {
+          "stage": "reloaded-world",
+          "frames": 10,
+          "warmup": 3,
+          "loopMs": [
+            6.5932,
+            6.5497,
+            6.3346,
+            6.3883,
+            6.5623,
+            6.2981,
+            6.2416,
+            6.3335,
+            6.4913,
+            6.4869
+          ],
+          "wallFrameP95": 6.5932,
+          "lastPreviewSyncMs": null,
+          "lastPreviewAllocatedBytes": null,
+          "engineGraphicsBytes": 84491632,
+          "deviceVramBytes": null,
+          "externalModelBytes": null,
+          "chunks": null,
+          "rebuildDelta": null,
+          "propMeshes": null,
+          "propMaterials": null,
+          "propInstances": null,
+          "rigMeshes": 0,
+          "rigMaterials": 0,
+          "rigParts": 0,
+          "grassInstances": 0,
+          "grassBatches": 0,
+          "grassBuilds": 0,
+          "roomParts": 0,
+          "roomShadowCasters": 0,
+          "effects": null
+        }
+      ],
+      "hub": [
+        {
+          "providerDrained": true,
+          "viewReleased": true,
+          "engineGraphicsBytes": 82472864,
+          "objects": 2226
+        },
+        {
+          "providerDrained": true,
+          "viewReleased": true,
+          "engineGraphicsBytes": 82472864,
+          "objects": 2227
+        },
+        {
+          "providerDrained": true,
+          "viewReleased": true,
+          "engineGraphicsBytes": 82472864,
+          "objects": 2230
+        }
+      ]
+    },
+    {
+      "token": "g40",
+      "arm": "candidate",
+      "population": 40,
+      "pixels": [
+        960,
+        640
+      ],
+      "receipt": "g40-candidate-960x640-n40.json",
+      "checks": 329,
+      "frames": 11,
+      "parity": [
+        {
+          "stage": "frozen-reload",
+          "fractionPixelsChannelDeltaAbove12": 1.6276041666666668e-06,
+          "meanAbsoluteChannelDelta": 8.572048611111111e-05,
+          "exact": false
+        }
+      ],
+      "intervals": [
+        {
+          "stage": "first-world",
+          "frames": 10,
+          "warmup": 3,
+          "loopMs": [
+            1.1447,
+            5.7238,
+            6.0788,
+            6.0146,
+            6.0695,
+            6.022,
+            6.0565,
+            6.0552,
+            6.049,
+            6.0857
+          ],
+          "wallFrameP95": 6.0857,
+          "lastPreviewSyncMs": 0.3327,
+          "lastPreviewAllocatedBytes": 16992,
+          "engineGraphicsBytes": 145243616,
+          "deviceVramBytes": null,
+          "externalModelBytes": null,
+          "chunks": 9,
+          "rebuildDelta": 0,
+          "propMeshes": 12,
+          "propMaterials": 12,
+          "propInstances": 242,
+          "rigMeshes": 28,
+          "rigMaterials": 2,
+          "rigParts": 440,
+          "grassInstances": 1089,
+          "grassBatches": 12,
+          "grassBuilds": 9,
+          "roomParts": 33,
+          "roomShadowCasters": 24,
+          "effects": {
+            "quality": "balanced",
+            "contacts": 36,
+            "windowPatches": 5,
+            "shafts": 5,
+            "batches": 3
+          }
+        },
+        {
+          "stage": "reloaded-world",
+          "frames": 10,
+          "warmup": 3,
+          "loopMs": [
+            1.1922,
+            7.8977,
+            6.1551,
+            6.0822,
+            6.0801,
+            6.0795,
+            6.0329,
+            6.5782,
+            5.3728,
+            6.0592
+          ],
+          "wallFrameP95": 7.8977,
+          "lastPreviewSyncMs": 0.3056,
+          "lastPreviewAllocatedBytes": 13488,
+          "engineGraphicsBytes": 145387488,
+          "deviceVramBytes": null,
+          "externalModelBytes": null,
+          "chunks": 9,
+          "rebuildDelta": 0,
+          "propMeshes": 12,
+          "propMaterials": 12,
+          "propInstances": 242,
+          "rigMeshes": 28,
+          "rigMaterials": 2,
+          "rigParts": 440,
+          "grassInstances": 1089,
+          "grassBatches": 12,
+          "grassBuilds": 9,
+          "roomParts": 33,
+          "roomShadowCasters": 24,
+          "effects": {
+            "quality": "balanced",
+            "contacts": 36,
+            "windowPatches": 5,
+            "shafts": 5,
+            "batches": 3
+          }
+        }
+      ],
+      "hub": [
+        {
+          "providerDrained": true,
+          "viewReleased": true,
+          "engineGraphicsBytes": 122217120,
+          "objects": 2255
+        },
+        {
+          "providerDrained": true,
+          "viewReleased": true,
+          "engineGraphicsBytes": 122217120,
+          "objects": 2236
+        },
+        {
+          "providerDrained": true,
+          "viewReleased": true,
+          "engineGraphicsBytes": 122217120,
+          "objects": 2235
+        }
+      ]
+    },
+    {
+      "token": "g40",
+      "arm": "current",
+      "population": 40,
+      "pixels": [
+        960,
+        640
+      ],
+      "receipt": "g40-current-960x640-n40.json",
+      "checks": 68,
+      "frames": 11,
+      "parity": [
+        {
+          "stage": "frozen-reload",
+          "fractionPixelsChannelDeltaAbove12": 1.953125e-05,
+          "meanAbsoluteChannelDelta": 0.0005300564236111111,
+          "exact": false
+        }
+      ],
+      "intervals": [
+        {
+          "stage": "first-world",
+          "frames": 10,
+          "warmup": 3,
+          "loopMs": [
+            2.1336,
+            5.8081,
+            6.1028,
+            5.9677,
+            6.1765,
+            5.955,
+            6.0703,
+            6.042,
+            6.0606,
+            6.0558
+          ],
+          "wallFrameP95": 6.1765,
+          "lastPreviewSyncMs": 0.2092,
+          "lastPreviewAllocatedBytes": 5200,
+          "engineGraphicsBytes": 145375952,
+          "deviceVramBytes": null,
+          "externalModelBytes": null,
+          "chunks": 9,
+          "rebuildDelta": 0,
+          "propMeshes": 12,
+          "propMaterials": 12,
+          "propInstances": 242,
+          "rigMeshes": 0,
+          "rigMaterials": 0,
+          "rigParts": 0,
+          "grassInstances": 0,
+          "grassBatches": 0,
+          "grassBuilds": 0,
+          "roomParts": 0,
+          "roomShadowCasters": 0,
+          "effects": null
+        },
+        {
+          "stage": "reloaded-world",
+          "frames": 10,
+          "warmup": 3,
+          "loopMs": [
+            1.1127,
+            1.0801,
+            10.1665,
+            6.0292,
+            6.0771,
+            6.6049,
+            5.5488,
+            6.072,
+            6.0986,
+            6.0417
+          ],
+          "wallFrameP95": 10.1665,
+          "lastPreviewSyncMs": 0.2105,
+          "lastPreviewAllocatedBytes": 3400,
+          "engineGraphicsBytes": 145519824,
+          "deviceVramBytes": null,
+          "externalModelBytes": null,
+          "chunks": 9,
+          "rebuildDelta": 0,
+          "propMeshes": 12,
+          "propMaterials": 12,
+          "propInstances": 242,
+          "rigMeshes": 0,
+          "rigMaterials": 0,
+          "rigParts": 0,
+          "grassInstances": 0,
+          "grassBatches": 0,
+          "grassBuilds": 0,
+          "roomParts": 0,
+          "roomShadowCasters": 0,
+          "effects": null
+        }
+      ],
+      "hub": [
+        {
+          "providerDrained": true,
+          "viewReleased": true,
+          "engineGraphicsBytes": 123003552,
+          "objects": 2229
+        },
+        {
+          "providerDrained": true,
+          "viewReleased": true,
+          "engineGraphicsBytes": 123003552,
+          "objects": 2233
+        },
+        {
+          "providerDrained": true,
+          "viewReleased": true,
+          "engineGraphicsBytes": 123003552,
+          "objects": 2232
+        }
+      ]
+    },
+    {
+      "token": "g40",
+      "arm": "original",
+      "population": 40,
+      "pixels": [
+        960,
+        640
+      ],
+      "receipt": "g40-original-960x640-n40.json",
+      "checks": 47,
+      "frames": 11,
+      "parity": [
+        {
+          "stage": "frozen-reload",
+          "fractionPixelsChannelDeltaAbove12": 0,
+          "meanAbsoluteChannelDelta": 0,
+          "exact": true
+        }
+      ],
+      "intervals": [
+        {
+          "stage": "first-world",
+          "frames": 10,
+          "warmup": 3,
+          "loopMs": [
+            6.7908,
+            7.333,
+            6.7931,
+            6.7872,
+            6.8208,
+            6.7163,
+            6.6756,
+            6.7479,
+            6.7456,
+            6.7315
+          ],
+          "wallFrameP95": 7.333,
+          "lastPreviewSyncMs": null,
+          "lastPreviewAllocatedBytes": null,
+          "engineGraphicsBytes": 84376048,
+          "deviceVramBytes": null,
+          "externalModelBytes": null,
+          "chunks": null,
+          "rebuildDelta": null,
+          "propMeshes": null,
+          "propMaterials": null,
+          "propInstances": null,
+          "rigMeshes": 0,
+          "rigMaterials": 0,
+          "rigParts": 0,
+          "grassInstances": 0,
+          "grassBatches": 0,
+          "grassBuilds": 0,
+          "roomParts": 0,
+          "roomShadowCasters": 0,
+          "effects": null
+        },
+        {
+          "stage": "reloaded-world",
+          "frames": 10,
+          "warmup": 3,
+          "loopMs": [
+            7.0059,
+            6.976,
+            7.044,
+            7.1965,
+            7.1502,
+            6.8783,
+            7.0366,
+            6.7931,
+            7.097,
+            6.6811
+          ],
+          "wallFrameP95": 7.1965,
+          "lastPreviewSyncMs": null,
+          "lastPreviewAllocatedBytes": null,
+          "engineGraphicsBytes": 84519920,
+          "deviceVramBytes": null,
+          "externalModelBytes": null,
+          "chunks": null,
+          "rebuildDelta": null,
+          "propMeshes": null,
+          "propMaterials": null,
+          "propInstances": null,
+          "rigMeshes": 0,
+          "rigMaterials": 0,
+          "rigParts": 0,
+          "grassInstances": 0,
+          "grassBatches": 0,
+          "grassBuilds": 0,
+          "roomParts": 0,
+          "roomShadowCasters": 0,
+          "effects": null
+        }
+      ],
+      "hub": [
+        {
+          "providerDrained": true,
+          "viewReleased": true,
+          "engineGraphicsBytes": 82472864,
+          "objects": 2222
+        },
+        {
+          "providerDrained": true,
+          "viewReleased": true,
+          "engineGraphicsBytes": 82472864,
+          "objects": 2225
+        },
+        {
+          "providerDrained": true,
+          "viewReleased": true,
+          "engineGraphicsBytes": 82472864,
+          "objects": 2227
+        }
+      ]
+    },
+    {
+      "token": "n6",
+      "arm": "candidate",
+      "population": 6,
+      "pixels": [
+        960,
+        640
+      ],
+      "receipt": "n6-candidate-960x640-n6.json",
+      "checks": 125,
+      "frames": 11,
+      "parity": [
+        {
+          "stage": "frozen-reload",
+          "fractionPixelsChannelDeltaAbove12": 0,
+          "meanAbsoluteChannelDelta": 0,
+          "exact": true
+        }
+      ],
+      "intervals": [
+        {
+          "stage": "first-world",
+          "frames": 10,
+          "warmup": 3,
+          "loopMs": [
+            1.0122,
+            1.1497,
+            9.939,
+            6.0828,
+            5.9996,
+            6.0218,
+            6.0399,
+            6.048,
+            6.0474,
+            6.2285
+          ],
+          "wallFrameP95": 9.939,
+          "lastPreviewSyncMs": 0.2029,
+          "lastPreviewAllocatedBytes": 2064,
+          "engineGraphicsBytes": 145057376,
+          "deviceVramBytes": null,
+          "externalModelBytes": null,
+          "chunks": 9,
+          "rebuildDelta": 0,
+          "propMeshes": 12,
+          "propMaterials": 12,
+          "propInstances": 242,
+          "rigMeshes": 24,
+          "rigMaterials": 2,
+          "rigParts": 66,
+          "grassInstances": 1089,
+          "grassBatches": 12,
+          "grassBuilds": 9,
+          "roomParts": 33,
+          "roomShadowCasters": 24,
+          "effects": {
+            "quality": "balanced",
+            "contacts": 2,
+            "windowPatches": 5,
+            "shafts": 5,
+            "batches": 3
+          }
+        },
+        {
+          "stage": "reloaded-world",
+          "frames": 10,
+          "warmup": 3,
+          "loopMs": [
+            2.8419,
+            6.1084,
+            6.1001,
+            18.3714,
+            17.8142,
+            18.2091,
+            6.176,
+            6.4451,
+            39.8762,
+            1.9375
+          ],
+          "wallFrameP95": 39.8762,
+          "lastPreviewSyncMs": 0.2698,
+          "lastPreviewAllocatedBytes": 1776,
+          "engineGraphicsBytes": 145201248,
+          "deviceVramBytes": null,
+          "externalModelBytes": null,
+          "chunks": 9,
+          "rebuildDelta": 0,
+          "propMeshes": 12,
+          "propMaterials": 12,
+          "propInstances": 242,
+          "rigMeshes": 24,
+          "rigMaterials": 2,
+          "rigParts": 66,
+          "grassInstances": 1089,
+          "grassBatches": 12,
+          "grassBuilds": 9,
+          "roomParts": 33,
+          "roomShadowCasters": 24,
+          "effects": {
+            "quality": "balanced",
+            "contacts": 2,
+            "windowPatches": 5,
+            "shafts": 5,
+            "batches": 3
+          }
+        }
+      ],
+      "hub": [
+        {
+          "providerDrained": true,
+          "viewReleased": true,
+          "engineGraphicsBytes": 122086048,
+          "objects": 2239
+        },
+        {
+          "providerDrained": true,
+          "viewReleased": true,
+          "engineGraphicsBytes": 122086048,
+          "objects": 2211
+        },
+        {
+          "providerDrained": true,
+          "viewReleased": true,
+          "engineGraphicsBytes": 122086048,
+          "objects": 2234
+        }
+      ]
+    },
+    {
+      "token": "n6",
+      "arm": "current",
+      "population": 6,
+      "pixels": [
+        960,
+        640
+      ],
+      "receipt": "n6-current-960x640-n6.json",
+      "checks": 68,
+      "frames": 11,
+      "parity": [
+        {
+          "stage": "frozen-reload",
+          "fractionPixelsChannelDeltaAbove12": 3.41796875e-05,
+          "meanAbsoluteChannelDelta": 0.0007948133680555556,
+          "exact": false
+        }
+      ],
+      "intervals": [
+        {
+          "stage": "first-world",
+          "frames": 10,
+          "warmup": 3,
+          "loopMs": [
+            0.8312,
+            9.3971,
+            6.237,
+            6.1259,
+            6.0787,
+            5.9013,
+            5.9935,
+            6.0398,
+            6.0207,
+            6.1765
+          ],
+          "wallFrameP95": 9.3971,
+          "lastPreviewSyncMs": 0.1261,
+          "lastPreviewAllocatedBytes": 1000,
+          "engineGraphicsBytes": 144443696,
+          "deviceVramBytes": null,
+          "externalModelBytes": null,
+          "chunks": 9,
+          "rebuildDelta": 0,
+          "propMeshes": 12,
+          "propMaterials": 12,
+          "propInstances": 242,
+          "rigMeshes": 0,
+          "rigMaterials": 0,
+          "rigParts": 0,
+          "grassInstances": 0,
+          "grassBatches": 0,
+          "grassBuilds": 0,
+          "roomParts": 0,
+          "roomShadowCasters": 0,
+          "effects": null
+        },
+        {
+          "stage": "reloaded-world",
+          "frames": 10,
+          "warmup": 3,
+          "loopMs": [
+            1.0111,
+            10.5321,
+            5.9995,
+            6.0551,
+            6.1029,
+            6.0945,
+            6.0353,
+            6.0961,
+            6.0641,
+            6.0483
+          ],
+          "wallFrameP95": 10.5321,
+          "lastPreviewSyncMs": 0.1427,
+          "lastPreviewAllocatedBytes": 808,
+          "engineGraphicsBytes": 144587568,
+          "deviceVramBytes": null,
+          "externalModelBytes": null,
+          "chunks": 9,
+          "rebuildDelta": 0,
+          "propMeshes": 12,
+          "propMaterials": 12,
+          "propInstances": 242,
+          "rigMeshes": 0,
+          "rigMaterials": 0,
+          "rigParts": 0,
+          "grassInstances": 0,
+          "grassBatches": 0,
+          "grassBuilds": 0,
+          "roomParts": 0,
+          "roomShadowCasters": 0,
+          "effects": null
+        }
+      ],
+      "hub": [
+        {
+          "providerDrained": true,
+          "viewReleased": true,
+          "engineGraphicsBytes": 122086048,
+          "objects": 2201
+        },
+        {
+          "providerDrained": true,
+          "viewReleased": true,
+          "engineGraphicsBytes": 122086048,
+          "objects": 2208
+        },
+        {
+          "providerDrained": true,
+          "viewReleased": true,
+          "engineGraphicsBytes": 122086048,
+          "objects": 2207
+        }
+      ]
+    },
+    {
+      "token": "n6",
+      "arm": "original",
+      "population": 6,
+      "pixels": [
+        960,
+        640
+      ],
+      "receipt": "n6-original-960x640-n6.json",
+      "checks": 47,
+      "frames": 11,
+      "parity": [
+        {
+          "stage": "frozen-reload",
+          "fractionPixelsChannelDeltaAbove12": 0,
+          "meanAbsoluteChannelDelta": 0,
+          "exact": true
+        }
+      ],
+      "intervals": [
+        {
+          "stage": "first-world",
+          "frames": 10,
+          "warmup": 3,
+          "loopMs": [
+            6.9971,
+            7.2797,
+            6.8121,
+            6.8829,
+            7.2559,
+            6.8076,
+            6.8726,
+            6.6642,
+            7.2854,
+            7.5801
+          ],
+          "wallFrameP95": 7.5801,
+          "lastPreviewSyncMs": null,
+          "lastPreviewAllocatedBytes": null,
+          "engineGraphicsBytes": 84213360,
+          "deviceVramBytes": null,
+          "externalModelBytes": null,
+          "chunks": null,
+          "rebuildDelta": null,
+          "propMeshes": null,
+          "propMaterials": null,
+          "propInstances": null,
+          "rigMeshes": 0,
+          "rigMaterials": 0,
+          "rigParts": 0,
+          "grassInstances": 0,
+          "grassBatches": 0,
+          "grassBuilds": 0,
+          "roomParts": 0,
+          "roomShadowCasters": 0,
+          "effects": null
+        },
+        {
+          "stage": "reloaded-world",
+          "frames": 10,
+          "warmup": 3,
+          "loopMs": [
+            7.0242,
+            6.8749,
+            6.5592,
+            6.4477,
+            6.8259,
+            6.6077,
+            6.183,
+            6.294,
+            6.3219,
+            6.3249
+          ],
+          "wallFrameP95": 7.0242,
+          "lastPreviewSyncMs": null,
+          "lastPreviewAllocatedBytes": null,
+          "engineGraphicsBytes": 84357232,
+          "deviceVramBytes": null,
+          "externalModelBytes": null,
+          "chunks": null,
+          "rebuildDelta": null,
+          "propMeshes": null,
+          "propMaterials": null,
+          "propInstances": null,
+          "rigMeshes": 0,
+          "rigMaterials": 0,
+          "rigParts": 0,
+          "grassInstances": 0,
+          "grassBatches": 0,
+          "grassBuilds": 0,
+          "roomParts": 0,
+          "roomShadowCasters": 0,
+          "effects": null
+        }
+      ],
+      "hub": [
+        {
+          "providerDrained": true,
+          "viewReleased": true,
+          "engineGraphicsBytes": 82341792,
+          "objects": 2192
+        },
+        {
+          "providerDrained": true,
+          "viewReleased": true,
+          "engineGraphicsBytes": 82341792,
+          "objects": 2200
+        },
+        {
+          "providerDrained": true,
+          "viewReleased": true,
+          "engineGraphicsBytes": 82341792,
+          "objects": 2204
+        }
+      ]
+    }
+  ],
+  "worldNativePngs": 165,
+  "opticalNativePngs": 24,
+  "totalFreshNativePngs": 189,
+  "realModelCalls": 0,
+  "artApproval": false,
+  "sustainedCapacityClaim": false,
+  "deviceWideVram": null,
+  "externalModelMemory": null
+}

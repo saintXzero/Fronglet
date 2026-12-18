@@ -83,7 +83,7 @@ The save menu opens before a world or model context is initialized. Existing wor
 
 Open **Launch HD2D Preview.cmd** for the first live 3D woodland view with generated props, shadows and the original Frong sprites. Use a world with **one or two adult Ground/Sun Frongs** and no buildings, eggs or corpses. Press **F8** to switch views. Unsupported content automatically returns to the complete original view and displays the reason. Normal launch retains the original renderer.
 
-This is an opt-in preview. Larger populations, 3D buildings, roof/window lighting, 3D Frong assets and authoritative saved visual recipes remain later work. The dialogue task-card and remembered-hall policies are evaluation-only; live results do not justify enabling them by default. See the [v0.03.7 acceptance report](reports/2026-12-17-v0037-acceptance.md).
+The optional next mesh preview is now integrated: add `--hd2d-world-next` alongside `--hd2d-world-preview` under Forward+ for genuine 3D Frongs, batched grass, worked rooms and window lighting. F8 returns to the original view. Pilot visual registration is explicitly gated by `--next-visual-saves`; do not migrate or downgrade personal worlds in place. [Windows/native evidence and limitations](reports/2026-12-18-hd2d-world-acceptance.md) cover staged populations1/6/40 and save/rollback parity; sustained real-model capacity and final art approval remain open. The ordinary launcher stays original/Bionic. The dialogue task-card and remembered-hall policies are evaluation-only; live results do not justify enabling them by default. See the [v0.03.7 acceptance report](reports/2026-12-17-v0037-acceptance.md).
 
 ## Where development stands
 

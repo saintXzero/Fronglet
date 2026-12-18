@@ -1,0 +1,343 @@
+{
+  "schema": "fronglet-hd2d-six-proof/1",
+  "evidence": "native-framebuffer",
+  "arm": "original",
+  "pop": 6,
+  "seed": 4317,
+  "inputSha256": "cb21e5454fbb917832069898979b74e51c1d658972ff9ffdeae4a34cd346e96f",
+  "worldTimeInitial": 100,
+  "outputPixels": [
+    1440,
+    900
+  ],
+  "engine": "4.7.2-stable (official)",
+  "actualRenderer": "forward_plus",
+  "adapter": "NVIDIA GeForce RTX 4070",
+  "display": "Windows",
+  "actualModelCalls": 0,
+  "recipeIds": null,
+  "identityBefore": null,
+  "identityReload": null,
+  "hub": [
+    {
+      "providerDrained": true,
+      "viewReleased": true,
+      "engineGraphicsBytes": 85913504,
+      "objects": 2225
+    },
+    {
+      "providerDrained": true,
+      "viewReleased": true,
+      "engineGraphicsBytes": 85913504,
+      "objects": 2234
+    },
+    {
+      "providerDrained": true,
+      "viewReleased": true,
+      "engineGraphicsBytes": 85913504,
+      "objects": 2227
+    }
+  ],
+  "frames": [
+    {
+      "stage": "settlement-before",
+      "sha256": "e808a630290a900cc6a9dd6a68f3a301b1e63240a64724b6e60bce150426a4a3",
+      "anchorWorstPixels": null,
+      "renderer": "forward_plus",
+      "preview": false,
+      "internalSize": null,
+      "camera": [
+        875.25,
+        558.1,
+        1.45
+      ],
+      "worldTime": 100,
+      "actualRigidActorCount": 0
+    },
+    {
+      "stage": "settlement-reloaded",
+      "sha256": "e808a630290a900cc6a9dd6a68f3a301b1e63240a64724b6e60bce150426a4a3",
+      "anchorWorstPixels": null,
+      "renderer": "forward_plus",
+      "preview": false,
+      "internalSize": null,
+      "camera": [
+        875.25,
+        558.1,
+        1.45
+      ],
+      "worldTime": 100,
+      "actualRigidActorCount": 0
+    },
+    {
+      "stage": "close-interior",
+      "sha256": "859ee3ff283339bcfeace055dfe6eb55a6146ce4e105123129154ed881929f74",
+      "anchorWorstPixels": null,
+      "renderer": "forward_plus",
+      "preview": false,
+      "internalSize": null,
+      "camera": [
+        875.25,
+        558.1,
+        2.65
+      ],
+      "worldTime": 100,
+      "actualRigidActorCount": 0
+    },
+    {
+      "stage": "far-roof",
+      "sha256": "5feb82b37f0cd3506946c6d40020d52674328f6247f9b1876530af433b4836a5",
+      "anchorWorstPixels": null,
+      "renderer": "forward_plus",
+      "preview": false,
+      "internalSize": null,
+      "camera": [
+        875.25,
+        558.1,
+        0.85
+      ],
+      "worldTime": 100,
+      "actualRigidActorCount": 0
+    },
+    {
+      "stage": "motion-0",
+      "sha256": "bbf36621c2d3c4d7ddd6f2880f0b08b9d80ec02bf872993f534bd3b2e48c21b6",
+      "anchorWorstPixels": null,
+      "renderer": "forward_plus",
+      "preview": false,
+      "internalSize": null,
+      "camera": [
+        875.25,
+        558.1,
+        1.45
+      ],
+      "worldTime": 100,
+      "actualRigidActorCount": 0
+    },
+    {
+      "stage": "motion-1",
+      "sha256": "620606a0840aeb19b9b46afb372ea33349abf0f9fbbfbe7e6b095939b42ebcea",
+      "anchorWorstPixels": null,
+      "renderer": "forward_plus",
+      "preview": false,
+      "internalSize": null,
+      "camera": [
+        875.25,
+        558.1,
+        1.45
+      ],
+      "worldTime": 100,
+      "actualRigidActorCount": 0
+    },
+    {
+      "stage": "motion-2",
+      "sha256": "8c5d310575f967e539b4e77c35f961944da69aae91af16b824de2f33892129bf",
+      "anchorWorstPixels": null,
+      "renderer": "forward_plus",
+      "preview": false,
+      "internalSize": null,
+      "camera": [
+        875.25,
+        558.1,
+        1.45
+      ],
+      "worldTime": 100,
+      "actualRigidActorCount": 0
+    },
+    {
+      "stage": "expanded",
+      "sha256": "359f60bb8f0f73bdcab8b424a596b32f872da033218f98e2a4020ecb344351d4",
+      "anchorWorstPixels": null,
+      "renderer": "forward_plus",
+      "preview": false,
+      "internalSize": null,
+      "camera": [
+        875.25,
+        558.1,
+        1.45
+      ],
+      "worldTime": 100.05000000074506,
+      "actualRigidActorCount": 0
+    },
+    {
+      "stage": "expanded-reload",
+      "sha256": "6ed4264a9eb99969332a289d60fa8db7f8a084650811031476fce8289dbe7cc1",
+      "anchorWorstPixels": null,
+      "renderer": "forward_plus",
+      "preview": false,
+      "internalSize": null,
+      "camera": [
+        875.25,
+        558.1,
+        1.45
+      ],
+      "worldTime": 100.05000000074506,
+      "actualRigidActorCount": 0
+    },
+    {
+      "stage": "rollback",
+      "sha256": "e808a630290a900cc6a9dd6a68f3a301b1e63240a64724b6e60bce150426a4a3",
+      "anchorWorstPixels": null,
+      "renderer": "forward_plus",
+      "preview": false,
+      "internalSize": null,
+      "camera": [
+        875.25,
+        558.1,
+        1.45
+      ],
+      "worldTime": 100,
+      "actualRigidActorCount": 0
+    },
+    {
+      "stage": "roll-forward",
+      "sha256": "6ed4264a9eb99969332a289d60fa8db7f8a084650811031476fce8289dbe7cc1",
+      "anchorWorstPixels": null,
+      "renderer": "forward_plus",
+      "preview": false,
+      "internalSize": null,
+      "camera": [
+        875.25,
+        558.1,
+        1.45
+      ],
+      "worldTime": 100.20000000670552,
+      "actualRigidActorCount": 0
+    }
+  ],
+  "parity": [
+    {
+      "stage": "frozen-reload",
+      "fractionPixelsChannelDeltaAbove12": 0,
+      "meanAbsoluteChannelDelta": 0,
+      "exact": true
+    }
+  ],
+  "intervals": [
+    {
+      "stage": "first-world",
+      "frames": 10,
+      "warmup": 3,
+      "loopMs": [
+        8.092,
+        8.7248,
+        8.5587,
+        8.5956,
+        8.114,
+        8.1235,
+        8.4854,
+        8.1532,
+        8.058,
+        9.1551
+      ],
+      "wallFrameP95": 9.1551,
+      "lastPreviewSyncMs": null,
+      "lastPreviewAllocatedBytes": null,
+      "engineGraphicsBytes": 87788400,
+      "deviceVramBytes": null,
+      "externalModelBytes": null,
+      "chunks": null,
+      "rebuildDelta": null,
+      "propMeshes": null,
+      "propMaterials": null,
+      "propInstances": null,
+      "rigMeshes": 0,
+      "rigMaterials": 0,
+      "rigParts": 0,
+      "grassInstances": 0,
+      "grassBatches": 0,
+      "grassBuilds": 0,
+      "roomParts": 0,
+      "roomShadowCasters": 0,
+      "effects": null
+    },
+    {
+      "stage": "reloaded-world",
+      "frames": 10,
+      "warmup": 3,
+      "loopMs": [
+        8.1235,
+        8.0351,
+        8.0386,
+        8.272,
+        8.223,
+        8.1726,
+        8.0619,
+        8.1547,
+        8.2313,
+        8.3503
+      ],
+      "wallFrameP95": 8.3503,
+      "lastPreviewSyncMs": null,
+      "lastPreviewAllocatedBytes": null,
+      "engineGraphicsBytes": 87932272,
+      "deviceVramBytes": null,
+      "externalModelBytes": null,
+      "chunks": null,
+      "rebuildDelta": null,
+      "propMeshes": null,
+      "propMaterials": null,
+      "propInstances": null,
+      "rigMeshes": 0,
+      "rigMaterials": 0,
+      "rigParts": 0,
+      "grassInstances": 0,
+      "grassBatches": 0,
+      "grassBuilds": 0,
+      "roomParts": 0,
+      "roomShadowCasters": 0,
+      "effects": null
+    }
+  ],
+  "checks": [
+    "no model process and actual mock provider",
+    "requested presentation is actual; no unexpected fallback: ",
+    "actual framebuffer matches target at settlement-before",
+    "nonempty nonuniform actual image",
+    "normal hub return released view, cognition and workload owner",
+    "no model process and actual mock provider",
+    "requested presentation is actual; no unexpected fallback: ",
+    "actual framebuffer matches target at settlement-reloaded",
+    "nonempty nonuniform actual image",
+    "actual reload framebuffer within predeclared 1.5% changed / mean 1.5 tolerance",
+    "actual framebuffer matches target at close-interior",
+    "nonempty nonuniform actual image",
+    "actual framebuffer matches target at far-roof",
+    "nonempty nonuniform actual image",
+    "actual player pickup state accepted",
+    "actual framebuffer matches target at motion-0",
+    "nonempty nonuniform actual image",
+    "actual framebuffer matches target at motion-1",
+    "nonempty nonuniform actual image",
+    "actual framebuffer matches target at motion-2",
+    "nonempty nonuniform actual image",
+    "actual observer picked up a movable rock",
+    "committed stone movement and distinct removed visual source",
+    "real world expansion succeeded",
+    "actual framebuffer matches target at expanded",
+    "nonempty nonuniform actual image",
+    "normal hub return released view, cognition and workload owner",
+    "no model process and actual mock provider",
+    "requested presentation is actual; no unexpected fallback: ",
+    "actual framebuffer matches target at expanded-reload",
+    "nonempty nonuniform actual image",
+    "actual prop positions and removals survived transaction",
+    "bounded real backup list available",
+    "change unsaved real room accent",
+    "no model process and actual mock provider",
+    "requested presentation is actual; no unexpected fallback: ",
+    "actual framebuffer matches target at rollback",
+    "nonempty nonuniform actual image",
+    "rollback recovered original chunk map and registered material",
+    "actual prop positions and removals survived transaction",
+    "no model process and actual mock provider",
+    "requested presentation is actual; no unexpected fallback: ",
+    "actual framebuffer matches target at roll-forward",
+    "nonempty nonuniform actual image",
+    "unsaved roll-forward shows latest land and room accent",
+    "actual prop positions and removals survived transaction",
+    "normal hub return released view, cognition and workload owner"
+  ],
+  "approvedArt": null,
+  "longRunPerformance": null
+}

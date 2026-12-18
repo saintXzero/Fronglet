@@ -1,0 +1,54 @@
+{
+  "task": "pixel GUI and scripted native island menu",
+  "agentCount": 4,
+  "ownerException": "Latest owner asks for 2-4 Astra agents on this task, superseding general six-agent rule for this task only.",
+  "model": "gpt-6.2-astra",
+  "reasoning": "max",
+  "ultraIfSupported": true,
+  "reviews": {"selfReview": "each worker fixes its own observed issues", "crossPairs": [["01", "04"], ["02", "03"]], "finalIntegratedReview": ["01", "02", "03", "04"], "extraAgents": false},
+  "agents": [
+    {
+      "id": "01",
+      "model": "gpt-6.2-astra",
+      "reasoning": "max",
+      "task": "Pixel theme, common controls, world HUD and general settings",
+      "paths": ["src/UI/GameUi.cs", "src/UI/SettingsWindow.cs", "src/UI/WorldSettingsWindow.cs", "src/UI/PixelTheme/*", "src/World/GameplayUi.cs", "src/World/EggCareUi.cs", "assets/gui/pixel-theme/*", "assets/gui/fonts/*", "tests/next/pixel-theme/*", "reports/next/pixel-gui/01/*"],
+      "read": ["src/UI/GameIcons.cs", "src/Simulation/PauseMenuContract.cs", "src/World/FrongletApp.cs", "src/World/GameUiChecks.cs", "src/World/P6MenuChecks.cs"],
+      "mustPreserve": ["GameUi public API", "five pause actions", "actual settings and save semantics", "keyboard/accessibility"]
+    },
+    {
+      "id": "02",
+      "model": "gpt-6.2-astra",
+      "reasoning": "max",
+      "task": "Native menu island, house/scenery and two authored-speaking Frongs",
+      "paths": ["src/UI/SaveHub.cs", "src/UI/MenuArtwork.cs", "src/UI/MenuDemo/*", "assets/gui/menu-demo/*", "tools/pixel-menu-proof/*", "tests/next/pixel-menu/*", "reports/next/pixel-gui/02/*"],
+      "read": ["src/UI/GameUi.cs", "src/UI/GameIcons.cs", "src/Props/*", "src/World/Hd2d*", "src/UI/Hd2dPresentationLaunch.cs", "src/Audio/*"],
+      "mustPreserve": ["lazy hub", "Compatibility support or native pixel fallback", "zero LLM/model/network calls", "no SimulationWorld or saved-world vocabulary", "scoped audio and reduced motion"]
+    },
+    {
+      "id": "03",
+      "model": "gpt-6.2-astra",
+      "reasoning": "max",
+      "task": "Complete native pixel item/action/building/status icon catalogue",
+      "paths": ["src/UI/GameIcons.cs", "src/UI/ItemTile.cs", "assets/gui/icons/*", "tools/pixel-icon-kit/*", "tests/next/pixel-icons/*", "reports/next/pixel-gui/03/*"],
+      "read": ["src/Simulation/Item*.cs", "src/Simulation/Building*.cs", "src/UI/*.cs", "src/World/*Ui.cs"],
+      "mustPreserve": ["all existing icon IDs/callers", "all 13 item mappings", "item names/counts/tooltips", "original editable pixel source, no Imagegen"]
+    },
+    {
+      "id": "04",
+      "model": "gpt-6.2-astra",
+      "reasoning": "max",
+      "task": "Creation/models/personality/conversation forms, caption layout and integrated GUI acceptance",
+      "paths": ["src/UI/CreateWorldWindow.cs", "src/UI/ModelSettingsWindow.cs", "src/UI/DirectBackendSetupWindow.cs", "src/UI/NamedSetupWindow.cs", "src/UI/PersonalityEditor.cs", "src/UI/PersonalityTypeEditor.cs", "src/UI/PopulationDefaultsWindow.cs", "src/UI/ConversationPreviewPanel.cs", "src/UI/ModelBootScreen.cs", "src/UI/BenchmarkWindow.cs", "src/UI/CapacityLabWindow.cs", "src/UI/PlayCalibrationWindow.cs", "src/UI/DeveloperWindow.cs", "src/UI/PixelCaptionLayout/*", "src/World/DeveloperUi.cs", "src/World/ObservationUi.cs", "tools/pixel-gui-acceptance/*", "tests/next/pixel-gui/*", "reports/next/pixel-gui/04/*"],
+      "read": ["src/UI/GameUi.cs", "src/UI/GameIcons.cs", "src/World/PixelWorld.cs", "src/World/FrongletApp.cs", "src/World/CreationUiChecks.cs", "src/UI/DirectBackendSetupProof.cs"],
+      "mustPreserve": ["World/Models/Personality/Conversation tabs", "per-species defaults and 0-1 sliders", "editable prompts/Thinking/exact model setup", "all direct trust/lifecycle APIs", "full/latest-three speech", "actual diagnostics and menu laziness"]
+    }
+  ],
+  "dotOnly": {
+    "paths": ["coordination/PIXEL-GUI-CONTRACTS.md", "src/World/FrongletApp.cs", "src/World/PixelWorld.cs", "project.godot", "Fronglet.csproj", "tools/Test-Fronglet.ps1", "reports/next/pixel-gui/integration/*"],
+    "scope": "Freeze minimal shared contracts first. Only necessary UI callback, world-caption adapter, scene/test registration and integration glue; no simulation/backend/physics/default/version changes. Isolate in one declared integration commit. Caption worker supplies helper and exact hook request rather than editing PixelWorld concurrently."
+  },
+  "forbidden": ["src/Inference/*", "src/Simulation/*", "src/Persistence/*", "src/Props/*", "src/Next/*", "config/*", "personal saves", "release tags", "version changes", "owner guidance exports", "Imagegen", "AI-generated background pictures", "nested/internal agents"],
+  "sharedReadOnly": ["AGENTS.md", "reports/LATEST.md", "reports/2026-12-18-hd2d-world-acceptance.md", "docs/ARCHITECTURE.md", "docs/DECISIONS.md", "docs/KNOWN_ISSUES.md", "docs/OWNER_DIRECTION.md"],
+  "contractPolicy": "Any existing file outside a worker allowlist requires Dot to approve and declare ownership before editing. Reviews identify problems and return them to the owning worker. No overlap. Existing captured art is read-only evidence."
+}
