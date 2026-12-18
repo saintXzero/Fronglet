@@ -1,0 +1,60 @@
+"""Mutation controls for the optional native PNG palette audit; no synthetic image is shipping proof."""
+from pathlib import Path
+import sys,tempfile,unittest
+try: from PIL import Image,ImageDraw
+except ImportError: Image=None
+sys.path.insert(0,str(Path(__file__).resolve().parents[3]/'tools/pixel-gui-acceptance'))
+if Image is not None: import audit_sky
+
+@unittest.skipIf(Image is None,'Native color audit uses optional test-only Pillow')
+class SkyMaskControls(unittest.TestCase):
+    def test_paper_with_ink_only_inside_text_region(self):
+        im=Image.new('RGB',(960,600),'#E7F4FB')
+        with self.assertRaisesRegex(ValueError,'text ink'):audit_sky.check_region(im,'02-world-form')
+        d=ImageDraw.Draw(im);d.rectangle((0,0,110,110),fill='#20374A')
+        with self.assertRaisesRegex(ValueError,'text ink'):audit_sky.check_region(im,'02-world-form')
+        d.rectangle((345,195,500,200),fill='#20374A')
+        self.assertGreater(audit_sky.check_region(im,'02-world-form')['ink'],0)
+    def test_old_dark_panel_even_with_valid_ink_fails(self):
+        im=Image.new('RGB',(1440,900),'#17372C')
+        ImageDraw.Draw(im).rectangle((490,300,800,312),fill='#20374A')
+        with self.assertRaisesRegex(ValueError,'light panel'):audit_sky.check_region(im,'03-model-form')
+    def test_low_contrast_cream_on_light_fails(self):
+        im=Image.new('RGB',(960,600),'#E7F4FB')
+        ImageDraw.Draw(im).rectangle((370,230,550,240),fill='#FFF5DF')
+        with self.assertRaisesRegex(ValueError,'text ink'):audit_sky.check_region(im,'02-world-form')
+    def test_letterbox_samples_same_pixels(self):
+        im=Image.new('RGB',(960,600),'#E7F4FB')
+        ImageDraw.Draw(im).rectangle((345,195,500,200),fill='#20374A')
+        outer=Image.new('RGB',(960,640));outer.paste(im,(0,20))
+        a=audit_sky.check_region(im,'02-world-form');b=audit_sky.check_region(outer,'02-world-form')
+        for k in ('ink','light','samples'):self.assertEqual(a[k],b[k])
+        self.assertEqual(a['region'][1]+20,b['region'][1])
+    def test_unrecognized_framing_fails(self):
+        with self.assertRaisesRegex(ValueError,'framing'):audit_sky.viewport_box((1920,1080))
+
+    def make_cues(self):
+        tmp=tempfile.TemporaryDirectory();self.addCleanup(tmp.cleanup);p=Path(tmp.name)
+        rest=Image.new('RGB',(140,36),'#F9FDFF');rest.save(p/'cue-name-rest.png')
+        sel=rest.copy();d=ImageDraw.Draw(sel)
+        d.rectangle((15,12,65,21),fill='#375A73');d.rectangle((20,13,30,18),fill='#FFF5DF')
+        d.rectangle((3,4,5,12),fill='#154D78');sel.save(p/'cue-name-selection.png')
+        num=Image.new('RGB',(140,36),'#C6DCE7')
+        ImageDraw.Draw(num).rectangle((12,13,16,19),fill='#4B5C69');num.save(p/'cue-adults-readonly.png')
+        return p
+    def test_selected_fill_without_glyphs_is_not_proof(self):
+        p=self.make_cues();self.assertGreater(audit_sky.cue_counts(p)['selectedTextPixels'],2)
+        f=p/'cue-name-selection.png'
+        with Image.open(f) as im: a=im.copy()
+        ImageDraw.Draw(a).rectangle((20,13,30,18),fill='#375A73');a.save(f)
+        with self.assertRaisesRegex(ValueError,'selected name'):audit_sky.cue_counts(p)
+    def test_focus_brackets_are_required_beyond_selection_fill(self):
+        p=self.make_cues();f=p/'cue-name-selection.png'
+        with Image.open(f) as im:a=im.copy()
+        ImageDraw.Draw(a).rectangle((3,4,5,12),fill='#F9FDFF');a.save(f)
+        with self.assertRaisesRegex(ValueError,'focus'):audit_sky.cue_counts(p)
+    def test_uneditable_digit_cannot_disappear_into_its_plate(self):
+        p=self.make_cues();f=p/'cue-adults-readonly.png'
+        with Image.open(f) as im:a=im.copy()
+        ImageDraw.Draw(a).rectangle((12,13,16,19),fill='#E7F4FB');a.save(f)
+        with self.assertRaisesRegex(ValueError,'read-only digit'):audit_sky.cue_counts(p)

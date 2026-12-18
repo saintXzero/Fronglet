@@ -13,3 +13,20 @@ The printed `FRONGLET_P6_FIXTURE_ROOT` is unique. Check exit status, `FRONGLET_P
 **Capture framing:** 960×640 produces a 960×600 viewport plus native letterbox because the app's aspect is 16:10. The normal route saves the actual viewport and identifies both sizes; it never rescales. To capture the physical client region including its real letterbox in a newly created **exclusive empty X11 test display only**, set `FRONGLET_DEDICATED_TEST_DISPLAY=1` and add `--pixel-gui-private-x11` after the double dash, then use `audit.py --require-client`. This optional mode reads the X display and crops the actual client rectangle. **Never enable on an owner desktop or a display used by other applications**; default viewport capture requires no desktop access. X11 frame retrieval, not a painted or stretched mockup, supplies the Linux review frames.
 
 The mock route has a headless arm, but its receipt explicitly has zero native images and is not accepted by the image auditor. Old room/window layouts and personal data are not used; the native test creates two synthetic model IDs and a mock dialogue with known lines. Do not treat authored test actor behavior as live model evidence.
+
+**Sky-blue route (new candidate).** Run the same 14-stage native fixture above.
+It also records resolved color pairs from the live World name field, model
+guidance editor, disabled “Load setup” button, and observed Events paragraph.
+Run `python tools/pixel-gui-acceptance/audit_sky.py <pixel-gui-directory>`
+(Pillow, test-only) after the base image audit. The second audit samples eight
+text-bearing regions of the original PNGs at the two supported client sizes.
+It uses the actual letterbox offset when present, without resampling. A dark
+old form, a pale rectangle with no ink, or a missing selected-text cue is a
+failure. These are palette, content-presence and scoped state checks, not OCR,
+screen-reader verification, all-pixels accessibility or a performance claim.
+The three additional `cue-*.png`s are original-size crops from the live embedded
+World window. They carry only the fixture’s synthetic name/number, never a user's
+draft. The audit compares the same field before/after selecting “Long”, tests the
+new corner focus color separately from the selection interior, and requires
+visible dark digit strokes on the actual read-only Adults spin field when the
+egg checkbox is on. The fixture restores these draft controls before continuing.

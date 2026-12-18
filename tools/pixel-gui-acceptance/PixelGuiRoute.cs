@@ -17,6 +17,15 @@ public partial class FrongletApp
             throw new InvalidOperationException("Physical-client capture requires a dedicated, empty X11 test display and explicit environment opt-in.");
         object Counts()=>new{nodes=(int)Performance.GetMonitor(Performance.Monitor.ObjectNodeCount),resources=(int)Performance.GetMonitor(Performance.Monitor.ObjectResourceCount),orphans=(int)Performance.GetMonitor(Performance.Monitor.ObjectOrphanNodeCount)};
         var initialCounts=Counts();int imageWidth=0,imageHeight=0;
+        // Exercise the styles resolved by the real draft controls, not a detached palette.
+        // RGB channels in these Theme colors are encoded sRGB; linearize before luminance.
+        var skyControls=new Dictionary<string,double>();
+        static double Y(Color c){static double Linear(double v)=>v<=.04045?v/12.92:Math.Pow((v+.055)/1.055,2.4);return .2126*Linear(c.R)+.7152*Linear(c.G)+.0722*Linear(c.B);}
+        void Pair(string key,Color ink,Color background,double required){
+            double a=Y(ink),b=Y(background);double ratio=(Math.Max(a,b)+.05)/(Math.Min(a,b)+.05);
+            InteractionAssert(ink.A>=.99f&&background.A>=.99f&&ratio>=required,"faint "+key+" control cue: "+ratio);
+            skyControls.Add(key,Math.Round(ratio,4));
+        }
         // A unique PNG can still be the wrong stage. Sample the *captured payload*: the
         // real terminal has a near-black green screen, unlike the faded/unobstructed world.
         void CheckBootPixels(string stage,Image frame)
@@ -56,11 +65,63 @@ public partial class FrongletApp
         await Shot("01-menu");P6Click(_hub,"New World");await InteractionWait(.05);
         var win=_hub.GetChildren().OfType<CreateWorldWindow>().Single();
         var original=win.ReadDraft();
-        var profiles=original.Profiles.Select((p,i)=>p with{ApiModelId="probe-"+i+"-"+new string('x',72),EnableThinking=i==1,ReasoningTokenBudget=i==1?512:0}).ToArray();
+        const string decisionGuidance="Observe the synthetic willow and remember its name.";
+        const string socialGuidance="Use the synthetic meeting point by the meadow.";
+        var profiles=original.Profiles.Select((p,i)=>p with{SystemPrompt=decisionGuidance,SocialPrompt=socialGuidance,Endpoint=$"http://127.0.0.1:{18341+i}/v1",ApiModelId="probe-"+i+"-"+new string('x',72),EnableThinking=i==1,ReasoningTokenBudget=i==1?512:0}).ToArray();
         const string longName="Long meadow · Açúcar 舞 0123456789 0123456789 0123456789";
         win.ApplyDraft(original with{Name=longName,Settings=original.Settings with{Mode="mock",StartWithEgg=false,InitialPopulation=2,ReducedMotion=true},Profiles=profiles});
         InteractionAssert(Enumerable.Range(0,4).Select(win.Tabs.GetTabTitle).SequenceEqual(new[]{"World","Models","Personality","Conversation"}),"creation tab order");
         for(int i=0;i<4;i++){win.Tabs.CurrentTab=i;await Shot(new[]{"02-world-form","03-model-form","04-personality","05-preview-empty"}[i]);}
+        var nameField=win.FindChildren("*","LineEdit",true,false).OfType<LineEdit>().Single(e=>e.Name=="WorldName");
+        var guidance=win.FindChildren("*","TextEdit",true,false).OfType<TextEdit>().First(e=>e.AccessibilityName=="Individual decision guidance");
+        var disabledSetup=win.FindChildren("*","Button",true,false).OfType<Button>().Single(b=>b.Text=="Load setup");
+        InteractionAssert(disabledSetup.Disabled,"empty saved-setup decision no longer visibly disabled");
+        void Selection(Control edit,string textKey,string spanKey){
+            var fill=edit.GetThemeColor("selection_color");
+            Pair(textKey,edit.GetThemeColor("font_selected_color"),fill,4.5);
+            Pair(spanKey,fill,edit.GetThemeColor("background_color"),3);
+        }
+        Selection(nameField,"selectedNameText","nameSelectionAgainstField");
+        Selection(guidance,"selectedGuidanceText","guidanceSelectionAgainstField");
+        Pair("disabledSetupText",disabledSetup.GetThemeColor("font_disabled_color"),new Color(SkyPalette.DisabledFill),4.5);
+        // A palette can be right on paper but use the wrong engine property. Confirm the
+        // working selection and the actual read-only number in this fresh synthetic draft.
+        win.Tabs.CurrentTab=0;await ToSignal(GetTree(),SceneTree.SignalName.ProcessFrame);
+        var egg=win.FindChildren("*","CheckBox",true,false).OfType<CheckBox>().Single(c=>c.Text=="Start with one egg");
+        var adults=win.FindChildren("*","SpinBox",true,false).OfType<SpinBox>().Single(c=>c.AccessibilityName=="Adults (preview start)");
+        var number=adults.GetLineEdit();
+        var previousFocus=win.GuiGetFocusOwner();int oldCaret=nameField.CaretColumn;
+        bool selected=nameField.HasSelection(),wasEgg=egg.ButtonPressed;
+        int from=selected?nameField.GetSelectionFromColumn():0,to=selected?nameField.GetSelectionToColumn():0;
+        async Task CropControl(Control field,string key)
+        {
+            if(!pixels)return;
+            await ToSignal(GetTree(),SceneTree.SignalName.ProcessFrame);
+            await ToSignal(RenderingServer.Singleton,RenderingServer.SignalName.FramePostDraw);
+            using var frame=win.GetTexture().GetImage();
+            if(frame==null||frame.IsEmpty())throw new IOException("Missing embedded form pixels: "+key);
+            var extent=win.GetVisibleRect().Size;
+            var scale=(Vector2)frame.GetSize()/extent;
+            var rect=field.GetGlobalTransformWithCanvas()*new Rect2(Vector2.Zero,field.Size);
+            var at=(Vector2I)(rect.Position*scale).Round();var end=(Vector2I)(rect.End*scale).Round();
+            var region=new Rect2I(at,end-at);
+            InteractionAssert(region.Size.X>40&&region.Size.Y>12&&new Rect2I(Vector2I.Zero,frame.GetSize()).Encloses(region),"control left actual embedded window: "+key);
+            using var strip=frame.GetRegion(region);
+            if(strip.SavePng(Path.Combine(root,"cue-"+key+".png"))!=Error.Ok)throw new IOException(key);
+        }
+        nameField.Deselect();nameField.ReleaseFocus();nameField.CaretColumn=0;
+        await CropControl(nameField,"name-rest");
+        nameField.GrabFocus();nameField.CaretColumn=0;nameField.Select(0,4);
+        InteractionAssert(nameField.HasSelection()&&nameField.GetSelectedText()=="Long","long-name control lost native selection");
+        await CropControl(nameField,"name-selection");
+        egg.ButtonPressed=true;
+        InteractionAssert(!adults.Editable&&!number.Editable&&number.Text=="2","wrong disabled numeric control");
+        Pair("uneditableAdultsText",number.GetThemeColor("font_uneditable_color"),new Color(SkyPalette.DisabledFill),4.5);
+        await CropControl(number,"adults-readonly");
+        egg.ButtonPressed=wasEgg;nameField.Deselect();nameField.CaretColumn=oldCaret;
+        if(selected)nameField.Select(from,to);
+        if(previousFocus!=null&&IsInstanceValid(previousFocus)&&previousFocus.IsVisibleInTree())previousFocus.GrabFocus();else nameField.ReleaseFocus();
+        win.Tabs.CurrentTab=3;
         var draft=win.ReadDraft();
         InteractionAssert(draft.Name==longName&&draft.Profiles.SequenceEqual(profiles)&&Lazy()&&_library.List().Count==0,"changing tabs mutated long name, exact API ID, Thinking or hub ownership");
         var preview=win.Preview;preview.FindChildren("*","HSlider",true,false).OfType<HSlider>().Single(s=>s.Name=="Messages").Value=2;
@@ -106,8 +167,15 @@ public partial class FrongletApp
         InteractionAssert(exact.Count==3&&exact[1].Text==full&&exact[1].SpeakerId==actor.Id&&exact[0].SpeakerId==friend.Id,"full latest-three attribution");
         await P6Until(()=>_inspectorContents.FindChildren("*","Label",true,false).OfType<Label>().Any(l=>l.Text.Contains(full)),"long line not readable in open Events");
         var openLine=_inspectorContents.FindChildren("*","Label",true,false).OfType<Label>().Single(l=>l.Text.Contains(full));
+        var transcript=_inspectorContents.FindChild("RecentSpeechTranscript",true,false);
+        var visibleLines=transcript!.GetChildren().OfType<Label>().Where(l=>l.Visible).Select(l=>l.Text);
+        var expectedLines=exact.Select(line=>_world.Creatures.Single(c=>c.Id==line.SpeakerId).Name+": "+line.Text);
+        InteractionAssert(visibleLines.SequenceEqual(expectedLines),"Events did not retain all three exact attributed labels in order");
+        var selectedTab=_inspectorContents.FindChildren("*","Button",true,false).OfType<Button>().Single(b=>b.Text=="Events");
+        InteractionAssert(selectedTab.AccessibilityDescription=="Current selection.","Events button has no independent current-state cue");
         float inspectorTextPixels=openLine.GetThemeFontSize("font_size")*GetWindow().GetStretchTransform().Scale.X;
         if(pixels)InteractionAssert(inspectorTextPixels>=12.5f,"full speech below the native reading size");
+        Pair("transcriptAgainstPaper",openLine.GetThemeColor("font_color"),new Color(SkyPalette.Paper),4.5);
         await Shot("09-world-events");_selected=null;view.Selected=null;RebuildInspector();await Shot("10-world-captions");
         InteractionAssert(view.DrawnCaptionCount>=3&&view.WidestCaptionPixels<=263,"compact caption bounds at camera zoom");
         float normalWidth=view.WidestCaptionPixels;
@@ -138,7 +206,7 @@ public partial class FrongletApp
         await P6Until(()=>_world==null&&_hub.Visible&&!_interfaceBusy,"hub return");
         InteractionAssert(_cognition==null&&!_modelReady&&_worldBackendLock==null,"retained world backend");
         await Shot("13-returned-menu");
-        string result=System.Text.Json.JsonSerializer.Serialize(new{mode="mock",nativePixels=pixels,width=DisplayServer.WindowGetSize().X,height=DisplayServer.WindowGetSize().Y,imageWidth,imageHeight,captureMethod=privateX?"dedicated X11 client rectangle":"Godot viewport",stages,realModelLoads=0,usedMesh,normalWidth,closeWidth,inspectorTextPixels,crtPixelGuard=pixels,offscreenAudience=true,lifecycle=new{initialHub=initialCounts,world=worldCounts,returnedHub=Counts()},
+        string result=System.Text.Json.JsonSerializer.Serialize(new{mode="mock",nativePixels=pixels,width=DisplayServer.WindowGetSize().X,height=DisplayServer.WindowGetSize().Y,imageWidth,imageHeight,captureMethod=privateX?"dedicated X11 client rectangle":"Godot viewport",stages,realModelLoads=0,usedMesh,normalWidth,closeWidth,inspectorTextPixels,skyControls,crtPixelGuard=pixels,offscreenAudience=true,lifecycle=new{initialHub=initialCounts,world=worldCounts,returnedHub=Counts()},
             evidence="Mock provider and empty owned-model set; not a network packet trace or hardware benchmark."},new System.Text.Json.JsonSerializerOptions{WriteIndented=true});
         File.WriteAllText(Path.Combine(root,"receipt.json"),result);
         GD.Print("FRONGLET_PIXEL_GUI_ROUTE_OK frames="+(pixels?stages.Count:0)+" full_history=true rollback=true mock=true");
