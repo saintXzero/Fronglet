@@ -34,7 +34,10 @@ public partial class PixelWorld
     private void DrawAtmosphere()
     {
         float time=(float)_ambienceTime;var canvas=GetViewport().GetCanvasTransform();Vector2 size=GetViewportRect().Size;
-        for(int i=0;i<28&&!ReducedMotion;i++)
+        // Original style stays untouched unless the experimental landscape view is requested.
+        var wind = LandscapeWindEffectsEnabled ? Fronglet.Landscape.LandscapeWind.At(World.Settings.Seed,World.Time) : default;
+        if(LandscapeWindEffectsEnabled) DrawLandscapeMotes(wind,canvas,size);
+        else for(int i=0;i<28&&!ReducedMotion;i++)
         {
             uint hash=PlotTerrain.Hash(World.Settings.Seed,16+i*7,29+i*3);
             Vector2 ground=new(hash%(uint)World.MapWidth,(hash/101)%(uint)World.MapHeight);
@@ -47,14 +50,25 @@ public partial class PixelWorld
         foreach(var building in World.Buildings.Where(b=>b.Kind=="restaurant"))
         {
             Vector2 stove=ToScreen(new(building.Position.X+9,building.Position.Y+4))-new Vector2(0,15);
-            float flicker=.5f+.5f*MathF.Sin(time*11+building.Id.GetHashCode()%17);
+            float flicker=LandscapeWindEffectsEnabled
+                ? (ReducedMotion?.5f:.5f+.5f*(float)Math.Sin(World.Time*11+building.Id.GetHashCode()%17))
+                : .5f+.5f*MathF.Sin(time*11+building.Id.GetHashCode()%17);
             DrawCircle(stove+new Vector2(1,-1),7+flicker*2,new Color(1,.66f,.25f,.07f));
             DrawRect(new(stove+new Vector2(-3,-1),new(6,2)),new Color("#655137"));
             DrawRect(new(stove+new Vector2(-2,-4-flicker*2),new(4,4+flicker*2)),new Color("#cf7a40"));
             DrawRect(new(stove+new Vector2(-1,-3),new(2,3)),new Color("#f3ce73"));
+            Vector2 draft=Vector2.Zero;
+            if(LandscapeWindEffectsEnabled && !ReducedMotion){
+                var air=wind.SampleAt(building.Position.X,building.Position.Y);
+                draft=ProjectLandscapeWind(air)*air.Motion01;
+            }
             for(int i=0;i<3;i++)
             {
-                float phase=(time*.16f+i*.33f)%1;Vector2 smoke=stove+new Vector2(MathF.Sin(phase*5+i)*3,-7-phase*24);
+                float phase=LandscapeWindEffectsEnabled
+                    ? (float)(((ReducedMotion?0.0:World.Time)*.16+i/3.0)%1)
+                    : (time*.16f+i*.33f)%1;
+                Vector2 smoke=stove+new Vector2(MathF.Sin(phase*5+i)*3,-7-phase*24);
+                if(LandscapeWindEffectsEnabled)smoke+=draft*(phase*phase*30);
                 DrawRect(new(smoke,new(3+phase*4,3+phase*4)),new Color(.78f,.79f,.68f,(1-phase)*.16f));
             }
         }
