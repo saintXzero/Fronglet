@@ -1,3 +1,9 @@
+# Owner-directed sky-blue pixel GUI handover
+
+2026-12-18. [Active phased handover](agent-briefs/2026-12-18/dot-phased-sky-pixel-gui.md) replaces the standalone two-agent follow-up: TEN distinct external Astra6.2 Max workers total. Two fix PNG verification/font startup alongside two palette/text/border researchers; researchers direct four NEW visual implementers, then two NEW reviewers review and build/verify one combined ZIP. Light sky blue replaces the disliked dominant dark green/blue GUI; stronger pixel typography/borders, native island/two scripted Frongs and no Imagegen/menu LLM. [Exclusive ownership and phase map](agent-briefs/2026-12-18/SKY-PIXEL-OWNERSHIP.json). This is a documentation/handover update only; current game appearance, owner settings and v0.03.7 remain unchanged.
+
+---
+
 # Pixel GUI integrated; native Windows checks pass
 
 2026-12-18. [GUI acceptance and two portability limits](2026-12-18-pixel-gui-acceptance.md): native cottage-island menu with two authored-speaking Frongs, editable pixel font, complete icons, forms/HUD and compact captions. All1,100 core/game checks, three native14-stage routes, theme/resize/menu/active-audio-exit and exact icon pixels pass. No LLM or saved world in the menu. PNG-byte reproducibility tooling fails on Windows zlib-ng despite exact decoded pixels; a fresh source launch also needs its pixel-font import cache. The current folder has been prepared and passes44 native theme assertions. Two bounded Dot repairs remain open. Existing models/Thinking/config/saves, original/Bionic defaults and v0.03.7 retained.
