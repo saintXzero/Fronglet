@@ -225,6 +225,7 @@ public partial class FrongletApp : Node2D
         if(_world!=null){string? cleanup=await ReleaseWorldModelsAsync();if(cleanup!=null)throw new InvalidOperationException(cleanup);}
         _voices.StopAll();_heard.Clear();_heardScreams.Clear();foreach(var creature in session.World.Creatures)_heardScreams[creature.Id]=creature.FearScreamSerial;if(_view!=null){_view.ReleaseHd2dPreview();RemoveChild(_view);_view.QueueFree();}
         _graphicsMemory.ResetPeak();_world=session.World;_world.DailyLifeCandidateEnabled=_dailyLifeOptIn;_world.HallMealWitnessEnabled=OS.GetCmdlineUserArgs().Contains("--hall-meal-witness");_world.PracticalPlansEnabled=_practicalPlansOptIn;_world.SpeechWitnessEvidenceEnabled=_witnessDialogueOptIn;_world.AutonomousWorkCandidateEnabled=_autonomousWorkOptIn;_settings=_world.Settings;_profiles=session.Profiles;_entry=session.Entry;
+        _world.HallEvidenceRecheckEnabled=OS.GetCmdlineUserArgs().Contains("--hall-evidence-recheck");
         _selected=null;_selectedBuilding=null;_pressCandidate=null;_accumulator=0;_lastAutosave=_world.Time;_savedRevision=_world.SaveRevision;
         _view=new PixelWorld{World=_world,TranslationEnabled=_translation,NextLighting=_nextLightingOptIn};AddChild(_view);
         _view.ConfigureHd2dPreview(_entry!.Id,_hd2dPreviewRequested);

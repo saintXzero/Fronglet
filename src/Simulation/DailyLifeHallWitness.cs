@@ -6,13 +6,15 @@ public sealed record HallDepositCue(double At,string Food,bool OwnTransfer);
 internal sealed record HallWitnessOption(long CaptureId,Guid ActorId,Guid HallId,bool OwnTransfer,bool Presented);
 internal sealed record HallWitnessObserved(double Time,Guid ActorId,Guid HallId,bool OwnTransfer);
 
-// A one-variable presentation experiment. It does not choose, rank, reserve,
-// start a trip, change decision due times, or access the current stock at a distance.
+// The witness presentation arm alone does not choose, rank, reserve, change
+// decision times or poll distant stock. The separate recheck arm consumes the
+// same local observations to reopen an otherwise suppressed optional trip.
 public sealed partial class SimulationWorld
 {
     public bool HallMealWitnessEnabled {get;set;}  // launch/session only
+    public bool HallEvidenceRecheckEnabled {get;set;}  // separate default-off cooldown experiment
     internal bool HallMealWitnessObserveOnly {get;set;} // paired control records the same observation
-    internal bool TrackHallMealWitness=>HallMealWitnessEnabled||HallMealWitnessObserveOnly;
+    internal bool TrackHallMealWitness=>HallMealWitnessEnabled||HallMealWitnessObserveOnly||HallEvidenceRecheckEnabled;
     internal const double HallDepositCueLifetime=45; // simulated seconds, not a freshness assertion about food
     internal const string PlainHallCheckLabel="Check a remembered hall (food unknown); eat one portion only if food is there and I am still hungry";
 

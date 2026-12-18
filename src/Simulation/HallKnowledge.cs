@@ -52,10 +52,18 @@ public sealed partial class SimulationWorld
         if(known.Count>HallMemoryLimit)known.RemoveAt(known.FindIndex(h=>h.HallId!=pinned));
         SaveRevision++;
     }
+    // A seen transfer is a past fact, not a reservation. Only a strictly newer
+    // peer deposit can reopen this actor's cooldown; selection/arrival mark it
+    // again, so the same observation never buys repeated trips.
+    private bool FreshPeerTransferSinceCheck(HallObservation h)=>
+        HallEvidenceRecheckEnabled && h.LastCheckAt is {} checkedAt &&
+        RecentHallDepositCue(h) is {OwnTransfer:false} cue && cue.At>checkedAt;
+    private bool RecentlyChecked(HallObservation h)=>h.LastCheckAt is {} checkedAt && Time-checkedAt<HallCheckCooldown;
+    private bool HallCheckCoolingDown(HallObservation h)=>RecentlyChecked(h) && !FreshPeerTransferSinceCheck(h);
     private string? HallCheckBlocker(Frong f,HallObservation h)
     {
         if(Time-h.ObservedAt>HallMemoryLifetime)return "remembered_expired";
-        if(h.LastCheckAt is {} checkedAt&&Time-checkedAt<HallCheckCooldown)return "remembered_cooldown";
+        if(HallCheckCoolingDown(h))return "remembered_cooldown";
         if(CanSee(f,h.Location.Point))return "remembered_location_visible";
         if(Vector2.DistanceSquared(f.Position,h.Location.Point)>4*VisionRadius*VisionRadius)return "remembered_too_far";
         if(!Reachable(f.Position,h.Location.Point))return "remembered_not_reachable";
@@ -70,7 +78,8 @@ public sealed partial class SimulationWorld
             string? blocked=HallCheckBlocker(f,h);
             var gate=trace?.Halls.Find(g=>g.HallId==h.HallId)??trace?.AddHall(h.HallId);
             var witnessed=RecentHallDepositCue(h);
-            var cue=HallMealWitnessEnabled?witnessed:null;
+            bool explainCue=HallMealWitnessEnabled || (RecentlyChecked(h) && FreshPeerTransferSinceCheck(h));
+            var cue=explainCue?witnessed:null;
             if(gate!=null){gate.RememberedLocation=true;gate.RememberedOutcome=blocked??(cue!=null?"remembered_deposit_seen_stock_unknown":"remembered_stock_unknown");}
             if(offer==null&&blocked==null)
             {
@@ -89,7 +98,7 @@ public sealed partial class SimulationWorld
         if(!KnownHallAccessForEvaluation||f.Action is "sleep" or "meditate"||f.Hunger<=35||offer.HallCheckLocation==null||!_knownHalls.TryGetValue(f.Id,out var known))return false;
         var h=known.Find(x=>x.HallId==offer.TargetId&&x.Location==offer.HallCheckLocation);
         return h!=null&&Time-h.ObservedAt<=HallMemoryLifetime&&
-            (h.LastCheckAt==null||Time-h.LastCheckAt>=HallCheckCooldown)&&
+            !HallCheckCoolingDown(h)&&
             Vector2.DistanceSquared(f.Position,h.Location.Point)<=4*VisionRadius*VisionRadius&&Reachable(f.Position,h.Location.Point);
     }
     private void MarkHallCheck(Frong f,Guid hall)
