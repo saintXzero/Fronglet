@@ -1,0 +1,18 @@
+{
+  "file": "Fronglet-Sam-to-Dot-four-agent-pixel-GUI-2026-12-18.zip",
+  "bytes": 12105445,
+  "sha256": "8291571a8fc99be1a988595066a9abf3b3818d04a161c6850ad22605ae5ab4ee",
+  "baseline": "5f9682ad4ba94251f0b1b4cf5826420972f11290",
+  "tree": "3c203fd2ab82cb9a06f91b61046519773272da2d",
+  "release": "790cbace4b1d0825168be8cf4e540c91f7d5b5d9",
+  "agentCount": 4,
+  "disjointOwnershipValidated": true,
+  "archiveCrcAndAllPayloadHashesVerified": true,
+  "sourceBootstrapExact": true,
+  "actualCommitAndPatchWorkflowVerified": true,
+  "automaticGitMaintenanceDisabledForOmittedHistoricalBlobs": true,
+  "sourceFiles": 509,
+  "privateOwnerInputsIncluded": false,
+  "remoteWrites": false,
+  "bootstrapQaOnlyAdjustment": "Existing coordination directory required mkdir(exist_ok=True) in local QA runner; delivered bootstrap unchanged and passed."
+}
