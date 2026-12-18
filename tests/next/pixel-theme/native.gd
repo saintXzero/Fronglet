@@ -176,5 +176,11 @@ func inspect() -> void:
                 check(ratio(uneditable.get_theme_color("clear_button_color"),Color("#F9FDFF"))>=3.0,"LineEdit clear affordance contrasts against field")
             await shot("creation")
             creation.close_requested.emit();await frames(5)
+    var exit_action:=by_text(root,"Exit")
+    check(exit_action!=null,"Production hub exit is available after cancelling embedded windows")
     print("FRONGLET_PIXEL_THEME_RESULT "+JSON.stringify({"assertions":count,"failures":fails,"window":str(DisplayServer.window_get_size()),"renderer":RenderingServer.get_current_rendering_method()}))
-    quit(0 if fails.is_empty() else 1)
+    if not fails.is_empty():quit(1);return
+    # Use the product's coordinated teardown; an abrupt test-only quit can race an active porch cue.
+    exit_action.pressed.emit()
+    await create_timer(6).timeout
+    push_error("Normal menu exit did not complete");quit(1)

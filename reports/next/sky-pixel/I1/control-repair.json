@@ -1,0 +1,92 @@
+{
+  "before-repair": {
+    "fullSize": [
+      960,
+      640
+    ],
+    "stage": "isolated lane, cache-cold Godot New World, original other feature lanes",
+    "sourceFrameSha256": "5c8cb2ffb9425d7af76a2e4b16cc950cba5225a03dd53e4edade687a7ebe91d4",
+    "rois": {
+      "read-only-value": {
+        "physicalClientPixelBox": [
+          228,
+          416,
+          246,
+          435
+        ],
+        "exactForegroundRGB": [
+          75,
+          92,
+          105
+        ],
+        "exactForegroundPixelCount": 0
+      },
+      "clear-affordance": {
+        "physicalClientPixelBox": [
+          895,
+          166,
+          913,
+          182
+        ],
+        "exactForegroundRGB": [
+          64,
+          85,
+          104
+        ],
+        "exactForegroundPixelCount": 0
+      }
+    },
+    "crop": "before-repair-read-only.png",
+    "cropBox": [
+      215,
+      405,
+      475,
+      448
+    ]
+  },
+  "after-repair": {
+    "fullSize": [
+      960,
+      640
+    ],
+    "stage": "isolated lane, cache-cold Godot New World, original other feature lanes",
+    "sourceFrameSha256": "7de36049056db0c15b4c2a071f389c7787f3c3a7d3918a7be190504547fea0c2",
+    "rois": {
+      "read-only-value": {
+        "physicalClientPixelBox": [
+          228,
+          416,
+          246,
+          435
+        ],
+        "exactForegroundRGB": [
+          75,
+          92,
+          105
+        ],
+        "exactForegroundPixelCount": 14
+      },
+      "clear-affordance": {
+        "physicalClientPixelBox": [
+          895,
+          166,
+          913,
+          182
+        ],
+        "exactForegroundRGB": [
+          64,
+          85,
+          104
+        ],
+        "exactForegroundPixelCount": 40
+      }
+    },
+    "crop": "after-repair-read-only.png",
+    "cropBox": [
+      215,
+      405,
+      475,
+      448
+    ]
+  }
+}

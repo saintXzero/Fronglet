@@ -26,4 +26,11 @@ func inspect() -> void:
         print("FRONGLET_PIXEL_RESIZED client=",DisplayServer.window_get_size()," scale=",dlg.content_scale_factor," expected=",want," dialog=",dlg.size," root=",root.size," root_stretch=",root.get_stretch_transform().get_scale())
         if DisplayServer.window_get_size()!=target or not is_equal_approx(dlg.content_scale_factor,want) or not is_equal_approx(slider.value,1.73) or dlg.gui_get_focus_owner()!=slider:failures.append(str(target))
     print("FRONGLET_PIXEL_RESIZE_RESULT failures=",failures)
-    dlg.close_requested.emit();await frames();quit(0 if failures.is_empty() else 1)
+    dlg.close_requested.emit();await frames()
+    if not failures.is_empty():quit(1);return
+    for b in root.find_children("*","Button",true,false):
+        if b.text=="Exit" and b.is_visible_in_tree():
+            b.pressed.emit()
+            await create_timer(6).timeout
+            push_error("Normal menu exit did not complete");quit(1);return
+    push_error("Production hub exit missing after resize");quit(1)

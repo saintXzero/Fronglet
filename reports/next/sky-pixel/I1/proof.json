@@ -1,0 +1,140 @@
+{
+  "scope": "native I1 source + actual F2 helper on b1f6d349; not a full combined-tree acceptance",
+  "engine": "4.7.2.stable.mono.official.ed1daf0bf",
+  "sdk": "11.0.101",
+  "rendering": "Linux X11 / Mesa llvmpipe Compatibility / dummy audio",
+  "cacheCold": true,
+  "compiledOriginalAggregateTestsOnly": true,
+  "roleProbeChecks": 125,
+  "glyphSourceTtfSHA256": "7d639f1918282e3df0c41989e98b3be74f133346b50f8d00abcaea2c84a4b42c",
+  "sizes": [
+    {
+      "receipt": {
+        "assertions": 77,
+        "failures": [],
+        "renderer": "gl_compatibility",
+        "window": "(960, 640)"
+      },
+      "frames": [
+        {
+          "frame": "audio-settings-960x640.png",
+          "physical": [
+            960,
+            640
+          ],
+          "sha256": "7450d2e1f8129f5410b05d2907dd9e61c77160f76d6d3b41b29ad0f966d7f206"
+        },
+        {
+          "frame": "creation-960x640.png",
+          "physical": [
+            960,
+            640
+          ],
+          "sha256": "27ef6679f92605aa729cbcc1121fea3d0f3310d7ba4ba81f96ad709f4b89d97f"
+        },
+        {
+          "frame": "gameplay-settings-960x640.png",
+          "physical": [
+            960,
+            640
+          ],
+          "sha256": "250abd4ebfe7154cdc077b8e9a89b7203ebbbf01730a9be2eda5cdcc015c5348"
+        },
+        {
+          "frame": "graphics-settings-960x640.png",
+          "physical": [
+            960,
+            640
+          ],
+          "sha256": "b0f04888a96f863831839d8d1a68229d6ae9e45ab42e97e7edccbf291a62efe3"
+        },
+        {
+          "frame": "model-connection-960x640.png",
+          "physical": [
+            960,
+            640
+          ],
+          "sha256": "5e2387357097dff2929c84a5ee1fce58fe4ef3cf828c6aca7acffcb8c6f3c585"
+        },
+        {
+          "frame": "nested-personality-960x640.png",
+          "physical": [
+            960,
+            640
+          ],
+          "sha256": "4087a5f546c398b1d02d3349231cb26e744668b13c9b13b165119a92ba9e8c69"
+        }
+      ],
+      "engineLogSha256": "74e0314cf0abc3c3ae1af85d5e84cdb0024ff3d8c2a5a7d907445dac1173a89e"
+    },
+    {
+      "receipt": {
+        "assertions": 77,
+        "failures": [],
+        "renderer": "gl_compatibility",
+        "window": "(1440, 900)"
+      },
+      "frames": [
+        {
+          "frame": "audio-settings-1440x900.png",
+          "physical": [
+            1440,
+            900
+          ],
+          "sha256": "5f86c01e25277888b24d01e9ea1b35f953efdee3de4e40d69e2b6900742937aa"
+        },
+        {
+          "frame": "creation-1440x900.png",
+          "physical": [
+            1440,
+            900
+          ],
+          "sha256": "c688b8ca01982303a5a3d03cf647d6cb029b9ea60847faba9937bbdec05171a0"
+        },
+        {
+          "frame": "gameplay-settings-1440x900.png",
+          "physical": [
+            1440,
+            900
+          ],
+          "sha256": "436a2addae2b292a446ee3228c31705cd10515b71cb127fb740c2bc7a52846ba"
+        },
+        {
+          "frame": "graphics-settings-1440x900.png",
+          "physical": [
+            1440,
+            900
+          ],
+          "sha256": "1d80483db93a1813814cd975e72921aaa3515cca1e7a30bac1aa0e0ece9790f5"
+        },
+        {
+          "frame": "model-connection-1440x900.png",
+          "physical": [
+            1440,
+            900
+          ],
+          "sha256": "20be44656098aa8241b5baedf55c3754f872a4c656666a674f0e249d986ee8a6"
+        },
+        {
+          "frame": "nested-personality-1440x900.png",
+          "physical": [
+            1440,
+            900
+          ],
+          "sha256": "290dc9d1350d20c868da67e5965e3313005ff18711a2b5cbf70ed1ab8d6d59f6"
+        }
+      ],
+      "engineLogSha256": "ac681620bd0370118c0cea04a7f9d55bbe16458aa882a19b1c7031079fa80751"
+    }
+  ],
+  "resize": {
+    "trace": [
+      "FRONGLET_PIXEL_RESIZED client=(1440, 900) scale=1.0 expected=1.0 dialog=(1100, 750) root=(1440, 900) root_stretch=(1.0, 1.0)",
+      "FRONGLET_PIXEL_RESIZED client=(960, 640) scale=1.5 expected=1.5 dialog=(1408, 860) root=(960, 640) root_stretch=(0.666667, 0.666667)",
+      "FRONGLET_PIXEL_RESIZED client=(1440, 900) scale=1.0 expected=1.0 dialog=(1100, 750) root=(1440, 900) root_stretch=(1.0, 1.0)"
+    ],
+    "failures": [],
+    "hasLeakWarning": false,
+    "note": "This run only; not a long-session leak claim."
+  }
+}
