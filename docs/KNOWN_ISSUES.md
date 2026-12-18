@@ -1,5 +1,9 @@
 # Known issues and remaining work
 
+## Sky GUI update — December 19, 2026
+
+Sky-blue GUI and both portability fixes now pass Windows checks; the earlier PNG/cold-font gates are closed. Native optional mesh caption audit passes here; other hardware/DPI and packaged export remain unverified. Separate landscape/backlog candidates still require integration; do not infer acceptance from their independent passes. [Evidence](../reports/2026-12-19-sky-gui-acceptance.md).
+
 ## Pixel GUI acceptance — December 18, 2026
 
 The new native island menu/pixel GUI passes Windows runtime, save/rollback, resize, audio cleanup and icon-render checks. Two portability issues remain. A fresh source launch falls back without the new font import cache; current folder is prepared, permanent loader repair is delegated to Dot. The other issue: icon bake check/unit compare PNG compressed bytes across differing zlib implementations; actual pixels and managed glyph data match. Delegate a content-based, corruption-sensitive check to Dot. Full Events transcript is retained behind compact captions. Packaged export, physical speakers, exhaustive DPI/accessibility, final owner visual preference and long-run memory remain unverified. [Current evidence](../reports/2026-12-18-pixel-gui-acceptance.md).

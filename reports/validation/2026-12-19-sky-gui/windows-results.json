@@ -1,0 +1,335 @@
+{
+  "sourceMerge": "874e7c4ba6a7d4597517b26d818e07be078f3c98",
+  "rawReturnHead": "66cba10e07df1334203b60f538386de3b894523a",
+  "rawReturnTree": "d427cbf10ae13d527306e5d54381af03f737e307",
+  "orderedCommits": 21,
+  "changedPaths": 86,
+  "payloadHashesVerified": 349,
+  "reportedRoles": [
+    {
+      "directs": [],
+      "model": "gpt-6.2-astra",
+      "phase": 1,
+      "reasoning": "max",
+      "role": "F1",
+      "supervisor": "Dot",
+      "work": "follow-up PNG verifier",
+      "worker": "sky_f1"
+    },
+    {
+      "directs": [],
+      "model": "gpt-6.2-astra",
+      "phase": 1,
+      "reasoning": "max",
+      "role": "F2",
+      "supervisor": "Dot",
+      "work": "follow-up cold/warm font loading",
+      "worker": "sky_f2"
+    },
+    {
+      "directs": [
+        "I1",
+        "I2"
+      ],
+      "model": "gpt-6.2-astra",
+      "phase": 1,
+      "reasoning": "max",
+      "role": "R1",
+      "supervisor": "Dot",
+      "work": "palette/art-direction research then supervision",
+      "worker": "sky_r1"
+    },
+    {
+      "directs": [
+        "I3",
+        "I4"
+      ],
+      "model": "gpt-6.2-astra",
+      "phase": 1,
+      "reasoning": "max",
+      "role": "R2",
+      "supervisor": "Dot",
+      "work": "pixel typography/border/readability research then supervision",
+      "worker": "sky_r2"
+    },
+    {
+      "directs": [],
+      "model": "gpt-6.2-astra",
+      "phase": 2,
+      "reasoning": "max",
+      "role": "I1",
+      "supervisor": "R1",
+      "work": "NEW visual implementer: theme/text/borders",
+      "worker": "sky_i1"
+    },
+    {
+      "directs": [],
+      "model": "gpt-6.2-astra",
+      "phase": 2,
+      "reasoning": "max",
+      "role": "I2",
+      "supervisor": "R1",
+      "work": "NEW visual implementer: native sky-blue main menu",
+      "worker": "sky_i2"
+    },
+    {
+      "directs": [],
+      "model": "gpt-6.2-astra",
+      "phase": 2,
+      "reasoning": "max",
+      "role": "I3",
+      "supervisor": "R2",
+      "work": "NEW visual implementer: icon and small pixel assets",
+      "worker": "sky_i3"
+    },
+    {
+      "directs": [],
+      "model": "gpt-6.2-astra",
+      "phase": 2,
+      "reasoning": "max",
+      "role": "I4",
+      "supervisor": "R2",
+      "work": "NEW visual implementer: forms/HUD coherence and combined acceptance",
+      "worker": "sky_i4"
+    },
+    {
+      "directs": [],
+      "model": "gpt-6.2-astra",
+      "phase": 3,
+      "reasoning": "max",
+      "role": "V1",
+      "supervisor": "Dot",
+      "work": "NEW independent visual/flow reviewer and final ZIP builder",
+      "worker": "sky_v1"
+    },
+    {
+      "directs": [],
+      "model": "gpt-6.2-astra",
+      "phase": 3,
+      "reasoning": "max",
+      "role": "V2",
+      "supervisor": "Dot",
+      "work": "NEW independent correctness/portability reviewer and ZIP verifier",
+      "worker": "sky_v2"
+    }
+  ],
+  "coreChecks": 1100,
+  "pythonChecks": {
+    "gui": 20,
+    "icons": 5,
+    "pngPortability": 9,
+    "menu": 3
+  },
+  "bakePassed": true,
+  "inventoryPassed": true,
+  "fontArms": 6,
+  "fontAssertions": 57,
+  "coldWarmThemeAssertions": [
+    71,
+    71
+  ],
+  "nativeRoutes": [
+    {
+      "arm": "1440-original",
+      "client": [
+        1440,
+        900
+      ],
+      "viewport": [
+        1440,
+        900
+      ],
+      "frames": 14,
+      "closeCaptionPixels": 253.75
+    },
+    {
+      "arm": "960-original",
+      "client": [
+        960,
+        640
+      ],
+      "viewport": [
+        960,
+        600
+      ],
+      "frames": 14,
+      "closeCaptionPixels": 253.74998
+    },
+    {
+      "arm": "960-mesh",
+      "client": [
+        960,
+        640
+      ],
+      "viewport": [
+        960,
+        600
+      ],
+      "frames": 14,
+      "closeCaptionPixels": 253.74998
+    }
+  ],
+  "actualModelCalls": 0,
+  "allSelectedChecksPassed": true,
+  "ownerConfigFilesVerifiedUnchanged": 7,
+  "logs": [
+    {
+      "log": "sky-windows-full.txt",
+      "sha256": "5c41b7c0b0dc9a1be67f27bf2695659847c31dbe6887409575aee1f0a91ef21a",
+      "passed": true,
+      "markers": [
+        "ALL 1100 CORE CHECKS PASSED",
+        "    0 Warning(s)",
+        "    0 Error(s)",
+        "FRONGLET_HUB_READY world_loaded=True",
+        "FRONGLET_SMOKE_OK mode=mock cleanup=released",
+        "FRONGLET_HUB_OK world_loaded=False",
+        "FRONGLET_HUB_READY world_loaded=True",
+        "FRONGLET_EXIT_SAVE_OK native_close=True simulation_time=0.5",
+        "FRONGLET_HUB_READY world_loaded=True",
+        "FRONGLET_INTERACTION_HOLD_OK entity=Frong nativeLeft=True",
+        "FRONGLET_INTERACTION_FRONG_OK from=<760, 490> to=<833.50525, 498.59653>",
+        "FRONGLET_INTERACTION_HOLD_OK entity=stone nativeLeft=True",
+        "FRONGLET_INTERACTION_STONE_OK from=<910, 450> to=<990, 450>",
+        "FRONGLET_INTERACTION_FAST_DRAG_OK",
+        "FRONGLET_INTERACTION_DIRECTIONS_OK ground=8 sun=8",
+        "FRONGLET_VISUAL_ASSETS_OK expressions=9+ directions=8 distance_walk=True anticipation_facing=True",
+        "FRONGLET_SELECTION_EGG_OK silhouette_variants=64 cursor_radius=100px egg_hit=True cracks=True reduced_motion=True",
+        "FRONGLET_DIALOGUE_HISTORY_OK last_three=True smooth_push=True world_font=10 proportional_scale=True reduced_motion=True viewport_clamp=True",
+        "FRONGLET_INTERACTION_RENDERER_OK seams=640 legacy=9160 cached_expansion=2/10 delayed_stone_drops=2",
+        "FRONGLET_INTERACTION_AUDIO_OK playback=True limit=3 persistent_word_seeds=True",
+        "FRONGLET_TRACKED_AUDIO_SCOPE_OK",
+        "FRONGLET_INTERACTION_SCREAM_OK vibrato=True deduplicated=True bounded=True cancellation=True",
+        "FRONGLET_P6_ROUTES_OK exact=True modal=True busy=True",
+        "FRONGLET_PLAN_INSPECTOR_OK persisted_steps=True",
+        "FRONGLET_GAME_UI_OK inspector=True deselect=True ground_pan=True save=True rollback=True rollforward=True",
+        "FRONGLET_DEV_FRIEND_VISIT_UI_OK target=True callback=True saved=True",
+        "FRONGLET_DEVELOPER_UI_OK gated=True selected_button=True editor=True persisted=True",
+        "FRONGLET_CRT_BOOT_UI_OK unknown_progress=True reported_progress=True explicit_fast_recovery=True",
+        "FRONGLET_CREATION_TABS_OK tabs=True embedded_models=True sliders=True complete_setup=True text_only=True audio=True stop=True preserved_world=True",
+        "FRONGLET_NEW_WORLD_TRANSITION_OK hidden_before_loading=True failure_restores=True success_closes=True",
+        "FRONGLET_COGNITION_UI_OK personal_tree=True journal=True permits_saved=True explicit_preset=True failed_preset_disabled=True hidden_during_apply=True mock_report=True",
+        "FRONGLET_PREFERENCES_EGG_UI_OK settings=True real_care_buttons=True hatch=True child_selection=True save=True",
+        "FRONGLET_INTERACTION_CHECKS_OK",
+        "FRONGLET_P6_KEYBOARD_OK input_parsed=True tab=True enter=True modal_escape=True contrast=True",
+        "FRONGLET_P6_ROUTES_OK exact=True modal=True busy=True",
+        "FRONGLET_P6_MENU_OK preview=True settings=True profile_scope=True rollback=True failed_save=True lazy_return=True",
+        "FRONGLET_EXIT_SAVE_OK native_close=True simulation_time=0.9500000141561031",
+        "FRONGLET_P6_SAVE_EXIT_OK",
+        "FRONGLET_P6_HUB_EXIT_OK no_world_checkpoint=True"
+      ],
+      "rawLogPublic": false
+    },
+    {
+      "log": "sky-icon-bake.txt",
+      "sha256": "e292e87145bbe0a2dcce9b492fdef8710bc6c68f1f89cd3c9308193af2119657",
+      "passed": true,
+      "markers": [
+        "PIXEL_ICON_BAKE_OK atlas-rgba-sha256=c2c0fe03077c2fc6df0810f34057587ca2c520506c217073c7b71bf663f9a9d8"
+      ],
+      "rawLogPublic": false
+    },
+    {
+      "log": "sky-icon-inventory.txt",
+      "sha256": "8455dd02ed5da89b91f42c2cf11d54c37cb5b82ad398a1a8db11158d4ad38f88",
+      "passed": true,
+      "markers": [
+        "PIXEL_ICON_USAGE_OK 71 symbols, 29 aliases, 23 source routes, 11 non-literal API expressions documented"
+      ],
+      "rawLogPublic": false
+    },
+    {
+      "log": "sky-python-pixel-gui.txt",
+      "sha256": "566ee77c92de122e3260d0c65887b08fb6ba955ce58c46553e77e7ab3c1bffcd",
+      "passed": true,
+      "markers": [
+        "Ran 20 tests in 0.203s",
+        "OK"
+      ],
+      "rawLogPublic": false
+    },
+    {
+      "log": "sky-python-pixel-icons.txt",
+      "sha256": "00a44d1d336b0160aeaba89ea3e936b1dd6cdf0f9c1db1ac40ecf70deed98b49",
+      "passed": true,
+      "markers": [
+        "Ran 5 tests in 0.759s",
+        "OK"
+      ],
+      "rawLogPublic": false
+    },
+    {
+      "log": "sky-python-pixel-icon-portability.txt",
+      "sha256": "7c27f2b1542a4a768749601de88e30f3b4c06e4034bbaaeffd4668c9f59e0ba5",
+      "passed": true,
+      "markers": [
+        "Ran 9 tests in 3.110s",
+        "OK"
+      ],
+      "rawLogPublic": false
+    },
+    {
+      "log": "sky-python-pixel-menu.txt",
+      "sha256": "9d772262330249331c1742df1009e2f204fa0171895cb80114dc7e4dd986ad32",
+      "passed": true,
+      "markers": [
+        "Ran 3 tests in 0.004s",
+        "OK"
+      ],
+      "rawLogPublic": false
+    },
+    {
+      "log": "theme-960x640.stdout.txt",
+      "sha256": "c71ad5abe3047c2a9febd5e933c5f9df1df6645fbce0add8f03633a2dc9dcf1d",
+      "passed": true,
+      "markers": [
+        "FRONGLET_HUB_READY world_loaded=False",
+        "FRONGLET_PIXEL_THEME_RESULT {\"assertions\":71,\"failures\":[],\"renderer\":\"gl_compatibility\",\"window\":\"(960, 640)\"}"
+      ],
+      "rawLogPublic": false
+    },
+    {
+      "log": "theme-1440x900.stdout.txt",
+      "sha256": "14128e20305993c4183c053a7de6d84082113e635219bd3c0fa6417dc780e5ac",
+      "passed": true,
+      "markers": [
+        "FRONGLET_HUB_READY world_loaded=False",
+        "FRONGLET_PIXEL_THEME_RESULT {\"assertions\":71,\"failures\":[],\"renderer\":\"gl_compatibility\",\"window\":\"(1440, 900)\"}"
+      ],
+      "rawLogPublic": false
+    },
+    {
+      "log": "theme-resize.stdout.txt",
+      "sha256": "5220e2a78699e7a0c9c5975e819ae9caca5afda5621b23e85d2fe94d135d0648",
+      "passed": true,
+      "markers": [
+        "FRONGLET_HUB_READY world_loaded=False",
+        "FRONGLET_PIXEL_RESIZED client=(1440, 900) scale=1.0 expected=1.0 dialog=(1100, 750) root=(1440, 900) root_stretch=(1.0, 1.0)",
+        "FRONGLET_PIXEL_RESIZED client=(960, 640) scale=1.5 expected=1.5 dialog=(1408, 860) root=(960, 640) root_stretch=(0.666667, 0.666667)",
+        "FRONGLET_PIXEL_RESIZED client=(1440, 900) scale=1.0 expected=1.0 dialog=(1100, 750) root=(1440, 900) root_stretch=(1.0, 1.0)",
+        "FRONGLET_PIXEL_RESIZE_RESULT failures=[]"
+      ],
+      "rawLogPublic": false
+    },
+    {
+      "log": "active-exit-960x640.stdout.txt",
+      "sha256": "4cec8c0dbe35856f06c20020ac84158f0cd5e3274665bbac48f353dee73d539d",
+      "passed": true,
+      "markers": [
+        "FRONGLET_HUB_READY world_loaded=False",
+        "FRONGLET_PORCH_ACTIVE_EXIT_OK pressed=true stopped=true"
+      ],
+      "rawLogPublic": false
+    },
+    {
+      "log": "active-exit-1440x900.stdout.txt",
+      "sha256": "4cec8c0dbe35856f06c20020ac84158f0cd5e3274665bbac48f353dee73d539d",
+      "passed": true,
+      "markers": [
+        "FRONGLET_HUB_READY world_loaded=False",
+        "FRONGLET_PORCH_ACTIVE_EXIT_OK pressed=true stopped=true"
+      ],
+      "rawLogPublic": false
+    }
+  ]
+}

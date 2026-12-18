@@ -1,0 +1,37 @@
+{
+  "active_cue_stopped_on_hide": true,
+  "captures": [
+    "hub-ground.png",
+    "hub-sun.png",
+    "hub-pause.png"
+  ],
+  "cycles": 4,
+  "display": "Windows",
+  "engine": "4.7.2-stable (official)",
+  "exclusive_load_modal_paused": true,
+  "failures": [],
+  "frames_meow_playing": 185,
+  "lazy_state_samples": 617,
+  "managed_dns_started": 0,
+  "managed_http_started": 0,
+  "managed_socket_connect_started": 0,
+  "max_motion_local_m": 0.470425337553024,
+  "non_lazy_samples": 0,
+  "observed_active_voice_limit": 1,
+  "reduced_motion_and_mute_passed": true,
+  "rig_parts_each": 11,
+  "seen": [
+    "Listen. The kettle's singing.",
+    "It does that when it rains.",
+    "But the sky is clear.",
+    "Then it must be happy.",
+    "One more cup?",
+    "Leave one on the step.",
+    "Listen. The kettle's singing."
+  ],
+  "sound_2_reached_player": true,
+  "source_rigs": 2,
+  "stage": "360x228",
+  "test": "real menu idle / one loop / four hide-show cycles",
+  "viewport": "(1440, 900)"
+}

@@ -38,7 +38,7 @@ Dialogue context now uses fewer tokens in matched local tests, with bounded copy
 
 ## Inside the prototype
 
-![Native Fronglet pixel menu with a cottage island and two scripted Frongs](reports/visuals/overhaul/2026-12-18-pixel-gui/gui-1440-original-01-menu.png)
+![Native Fronglet pixel menu with a cottage island and two scripted Frongs](reports/visuals/overhaul/2026-12-19-sky-gui/menu-1440.png)
 
 <p align="center"><sub>Actual Windows menu render: native island, cottage and two Frongs with authored dialogue and procedural meows. No LLM or generated background picture.</sub></p>
 

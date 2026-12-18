@@ -1,5 +1,9 @@
 # Roadmap
 
+## Sky GUI update — December 19, 2026
+
+The owner-requested sky-blue pixel interface now has Windows acceptance, including both portability repairs. Next work is targeted integration of the separately delivered landscape/backlog units; original world/Bionic defaults and v0.03.7 stay unchanged. No broad roadmap or backend migration is implemented by this GUI update. [Evidence](../reports/2026-12-19-sky-gui-acceptance.md).
+
 ## Pixel interface integrated — December 18, 2026
 
 The four-agent GUI return now has [Windows runtime acceptance](../reports/2026-12-18-pixel-gui-acceptance.md). Native scripted island menu, pixel font/controls, complete icons and forms/captions are implemented; no menu LLM or generated background picture. The small PNG-verification and cold-source font-loading repairs goes back to external Dot with two workers under the owner's GUI2–4-agent exception. No world/cognition/backend redesign or version bump. Longer real-model/mesh endurance, natural dialogue/town adoption and explicit v0.04 backend-default migration remain separate gates.
