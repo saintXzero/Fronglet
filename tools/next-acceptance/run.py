@@ -207,7 +207,7 @@ def parse(argv=None):
     p.add_argument("--width",type=int,default=960);p.add_argument("--height",type=int,default=640)
     p.add_argument("--direct-spec",type=Path,help="native-live ONLY: explicitly selected trusted local llama.cpp sidecar; no Bionic fallback")
     p.add_argument("--setup",type=Path,help="trusted, disposable selected setup export");p.add_argument("--snapshot",type=Path,help="trusted matching private .sqlite copy")
-    p.add_argument("--include-capacity-soak",action="store_true",help="live only; additional 30–120 min selected setup lab before moving/native")
+    p.add_argument("--include-capacity-soak",action="store_true",help="live only; additional 30–120 min Benchmark run for the selected setup before moving/native")
     p.add_argument("--native-log",type=Path,help="private paired adapter log for a standalone direct-native re-audit")
     a=p.parse_args(argv)
     if a.lane=="native-cancel" and not(a.headless and a.cycles==1 and not a.preview):p.error("native-cancel requires --headless --cycles 1 and no preview")
@@ -217,10 +217,10 @@ def parse(argv=None):
     if a.lane in ("native-mock","native-cancel","native-live","live","host-controls") and not a.godot:p.error("--godot required")
     if a.lane in ("live","native-live"):
         if not (a.setup and a.snapshot and a.setup.is_file() and a.snapshot.is_file() and a.snapshot.suffix.lower()==".sqlite"):p.error("live requires frozen setup and world copy")
-        if a.include_capacity_soak and (a.seconds<1800 or a.seconds%60 or a.seed!=4317):p.error("capacity lab CLI fixes seed 4317; choose exact whole minutes 30–120")
+        if a.include_capacity_soak and (a.seconds<1800 or a.seconds%60 or a.seed!=4317):p.error("Benchmark CLI fixes seed 4317; choose exact whole minutes 30–120")
     elif a.setup or a.snapshot or a.include_capacity_soak:p.error("private inputs and capacity are live-only")
     if a.direct_spec and (a.lane not in ("native-live","audit-native") or not a.direct_spec.is_file()):p.error("--direct-spec requires native-live and an existing private local config")
-    if a.include_capacity_soak and a.lane!="live":p.error("capacity lab is available only in the Bionic live suite")
+    if a.include_capacity_soak and a.lane!="live":p.error("Benchmark is available only in the Bionic live suite")
     if (a.headless and a.lane not in ("native-mock","native-cancel")) or (a.preview and (a.headless or a.lane not in ("native-mock","native-live","live"))):p.error("invalid rendering combination")
     if a.lane.startswith("audit-") != bool(a.raw):p.error("--raw is required only for audit-*")
     return a

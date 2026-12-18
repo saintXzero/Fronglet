@@ -110,9 +110,17 @@ public partial class FrongletApp
     {
         InteractionAssert(_entry==null&&_world==null&&!_modelReady&&_worldBackendLock==null,"P6 hub eager-loaded world/backend");
         P6Click(_hub,"Settings");await InteractionWait(.05);var settings=_settingsWindow!;P6Click(settings,"Save new-world defaults");await P6Until(()=>!IsInstanceValid(settings),"P6 hub defaults save failed");
-        P6Click(_hub,"Model Setups");await InteractionWait(.05);var setups=GetChildren().OfType<NamedSetupWindow>().Single();P6Escape(setups);await P6Until(()=>!IsInstanceValid(setups),"P6 hub setups did not close");
-        P6Click(_hub,"Capacity lab");await P6Until(()=>IsInstanceValid(_labWindow),"P6 hub lab did not open");
+        P6Click(_hub,"Model Setups");await InteractionWait(.05);var setups=GetChildren().OfType<NamedSetupWindow>().Single();
+        InteractionAssert(setups.FindChildren("*","Button",true,false).OfType<Button>().Any(b=>b.Text=="Open Benchmark"&&b.IsVisibleInTree()&&!b.Disabled),"P6 named setups missing Benchmark action");
+        P6Escape(setups);await P6Until(()=>!IsInstanceValid(setups),"P6 hub setups did not close");
+        var benchmark=_hub.FindChildren("*","Button",true,false).OfType<Button>().Single(b=>b.Text=="Benchmark");
+        InteractionAssert(benchmark.AccessibilityName=="Benchmark"&&benchmark.TooltipText.Contains("Benchmark"),"P6 Benchmark navigation name or tooltip is stale");
+        P6Click(_hub,"Benchmark");await P6Until(()=>IsInstanceValid(_labWindow)&&_labWindow!.Visible,"P6 Benchmark window did not open");
+        var window=_labWindow!;
+        var labels=window.FindChildren("*","Label",true,false).OfType<Label>().Where(l=>l.IsVisibleInTree()).Select(l=>l.Text).ToArray();
+        InteractionAssert(window.Title=="Fronglet · Benchmark"&&labels.Contains("Benchmark")&&labels.Contains("Ready. No backend has been contacted."),"P6 Benchmark title, visible heading or idle state missing");
         InteractionAssert(_world==null&&_entry==null&&!_modelReady&&_worldBackendLock==null,"P6 opening hub tools loaded world/backend");
+        GD.Print("FRONGLET_BENCHMARK_RENAME_OK hub=True accessible_name=True title=True heading=True idle=True");
         // Native close while the idle lab is open must use coordinated hub drain, not a world checkpoint.
         Notification((int)NotificationWMCloseRequest);
         await InteractionWait(40);throw new TimeoutException("P6 hub exit did not quit the fixture.");

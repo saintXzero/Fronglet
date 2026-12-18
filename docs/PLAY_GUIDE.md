@@ -2,7 +2,7 @@
 
 Updates advance as v0.01, v0.02 and onward, with matching annotated Git tags. The version appears in the menu and window title. Public collaboration: https://github.com/saintXzero/Fronglet — see CONTRIBUTING.md for author labels and rollback.
 
-This prototype update adds clearer queued conversations, bounded memory retrieval, coordinated model scheduling/cleanup, reusable model setups, exact-profile preflight, a standalone capacity laboratory, finite autonomous construction and the five-action pause menu. Existing worlds retain their own profiles and additive v3 saves. See [release notes](../reports/2026-11-30-v003-release.md) for validation and limits.
+This prototype update adds clearer queued conversations, bounded memory retrieval, coordinated model scheduling/cleanup, reusable model setups, exact-profile preflight, the standalone Benchmark tool, finite autonomous construction and the five-action pause menu. Existing worlds retain their own profiles and additive v3 saves. See [release notes](../reports/2026-11-30-v003-release.md) for validation and limits.
 
 **v0.03 still uses Bionic. The direct llama.cpp switch is planned for v0.04.** Dialogue quality, sustained capacity and longer autonomous town progression remain ongoing work; this is a source release, not a standalone installer.
 
@@ -16,7 +16,7 @@ Default API: http://127.0.0.1:1244/v1. Ground uses installed Qwen2.5-0.5B Q8_0; 
 
 Requirements: Windows x64, Godot 4.7.2 .NET, .NET 11 SDK/runtime, Bionic and the selected local models. Restore uses Godot's bundled packages. Engine, model weights, caches and personal settings/saves are not included in this repository or release.
 
-Keep the complete Godot .NET installation in a shared tools folder and register its console executable once with `tools/Setup-Godot.ps1 -GodotPath <console-exe>`. Launchers share that registration across versions; an adjacent installation and explicit `-GodotPath` also work. See [folder locations](FOLDERS_AND_RUNTIME.md). Use Model Setups and Capacity lab before starting a large real-model world. Mock cognition is an explicit new-world choice.
+Keep the complete Godot .NET installation in a shared tools folder and register its console executable once with `tools/Setup-Godot.ps1 -GodotPath <console-exe>`. Launchers share that registration across versions; an adjacent installation and explicit `-GodotPath` also work. See [folder locations](FOLDERS_AND_RUNTIME.md). Use Model Setups and Benchmark before starting a large real-model world. Mock cognition is an explicit new-world choice.
 
 ## Saves and rollback
 
@@ -52,7 +52,7 @@ Conversations include approaching, facing, queued alternating turns, audible pre
 
 **Settings > Models & performance** exposes profiles/prompts, inference permits and named setup copies. Profiles retain endpoint, exact model IDs, sampling, output/reasoning allowances, client limits, timeout, context, Thinking and per-type caps inside each world and rollback snapshot. Named setups are independent reusable copies. Fresh preflight checks exact models before real play. Client settings do not silently reconfigure borrowed server instances or change Thinking preferences.
 
-The main menu's **Capacity lab** tests a selected exact setup with disposable actors using Quick, Extended or 30–120-minute Soak workloads. Reports distinguish population, client HTTP, weighted inference permits and actual backend slots, preserve partial/unknown usage, and withhold recommendations when evidence is insufficient. Quick is a short sample, not sustained capacity. Thinking settings stay unchanged. Older paired/current-population probes remain under Developer diagnostics; the old 50-context API is explicit tooling only. See [laboratory contracts](P4_MODEL_SETUPS_AND_LAB.md).
+The main menu's **Benchmark** tests a selected exact setup with disposable actors using Quick, Extended or 30–120-minute Soak workloads. Reports distinguish population, client HTTP, weighted inference permits and actual backend slots, preserve partial/unknown usage, and withhold recommendations when evidence is insufficient. Quick is a short sample, not sustained capacity. Thinking settings stay unchanged. Older paired/current-population probes remain under Developer diagnostics; the old 50-context API is explicit tooling only. See [Benchmark contracts](P4_MODEL_SETUPS_AND_LAB.md).
 
 Matching ground markers identify conversation groups; three dots mark a pending reply. Selected Frongs reveal their four-tile-wide hearing circle and eight-tile, 90-degree forward vision cone. **Bonds** shows each Frong's own alive/dead beliefs, reports, body sightings and witnessed proof. Death can provoke panic, a timid vibrato scream, local warnings and close body examination. Cause conclusions update causal emotions; a corpse alone cannot identify an attacker. These beliefs and investigations save and roll back with the world. See [perception and evidence rules](PERCEPTION_AND_DEATH.md).
 

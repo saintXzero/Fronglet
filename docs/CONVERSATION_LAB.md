@@ -1,6 +1,6 @@
 # Conversation laboratory
 
-Open **Conversation Lab.cmd** in the current project. Bionic and the selected local models must be available. The lab runs separately from the game and writes a readable HTML transcript, Markdown and detailed JSONL under ignored `work/conversation-lab`. It holds the same backend workload lock as a live world. Close and drain the world/capacity lab first.
+Open **Conversation Lab.cmd** in the current project. Bionic and the selected local models must be available. The lab runs separately from the game and writes a readable HTML transcript, Markdown and detailed JSONL under ignored `work/conversation-lab`. It holds the same backend workload lock as a live world. Close and drain any active world or Benchmark session first.
 
 By default it tests `config/model-settings.json`, preserving model IDs, prompts, sampling, context, Thinking, backend slots and timeouts. To test a particular saved world instead:
 

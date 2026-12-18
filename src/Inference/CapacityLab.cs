@@ -11,7 +11,7 @@ public sealed record CapacityLabRequest(string Mode,int Ground,int Sun,float Acc
     public int Population=>Ground+Sun;
     public void Validate(NamedModelSetup setup)
     {
-        if(Mode is not("quick" or "extended" or "soak" or "settlement")||Ground<0||Sun<0||Ground>40||Sun>40||Population>40||!float.IsFinite(Acceleration)||Acceleration is <.25f or >4||SoakMinutes is <30 or >120||Seed<0)throw new InvalidDataException("Invalid laboratory workload (0–40 actors, .25–4x, 30–120 minute soak).");
+        if(Mode is not("quick" or "extended" or "soak" or "settlement")||Ground<0||Sun<0||Ground>40||Sun>40||Population>40||!float.IsFinite(Acceleration)||Acceleration is <.25f or >4||SoakMinutes is <30 or >120||Seed<0)throw new InvalidDataException("Invalid Benchmark workload (0–40 actors, .25–4x, 30–120 minute soak).");
         if(Ground>setup.Profiles[0].MaxFrongs||Sun>setup.Profiles[1].MaxFrongs)throw new InvalidDataException("Requested mix exceeds a selected species cap.");
         if(Population==0&&Mode!="quick")throw new InvalidDataException("Zero living actors support readiness only, not a population test.");
     }
@@ -85,8 +85,8 @@ public sealed class CapacityLabSession
     }
     public async Task<CapacityLabReport> RunAsync(NamedModelSetup input,CapacityLabRequest request,string privateScratchDirectory,IProgress<LabProgress>? progress,CancellationToken token)
     {
-        if(Interlocked.Exchange(ref _busy,1)!=0)throw new InvalidOperationException("Laboratory already running.");
-        if(_workload!=null){Volatile.Write(ref _busy,0);throw new InvalidOperationException("Resolve earlier laboratory cleanup before starting another run.");}
+        if(Interlocked.Exchange(ref _busy,1)!=0)throw new InvalidOperationException("Benchmark is already running.");
+        if(_workload!=null){Volatile.Write(ref _busy,0);throw new InvalidOperationException("Finish cleanup of the previous Benchmark run before starting another run.");}
         try
         {
             var setup=input.Validated();request.Validate(setup);var plan=Plan(setup,request);if(_runtime.FixtureStageSeconds is {} fixtureSeconds)plan=plan.Select(s=>s with{Seconds=fixtureSeconds}).ToArray();var pc=_runtime.Synthetic?new PcObservation("fixture",1,null,null,"synthetic — not hardware evidence"):PlayCalibration.ObservePc();var started=DateTimeOffset.UtcNow;var timer=Stopwatch.StartNew();var stages=new List<LabStageReport>();var all=new LabMetrics(request.PrivateExamples);PreflightReport? preflight=null;string? error=null;string cleanup="not acquired";double ready=0;
@@ -241,7 +241,7 @@ public sealed class CapacityLabSession
     }
     public async Task RetryCleanupAsync()
     {
-        if(Interlocked.Exchange(ref _busy,1)!=0)throw new InvalidOperationException("Cancel and await the active laboratory before cleanup.");
+        if(Interlocked.Exchange(ref _busy,1)!=0)throw new InvalidOperationException("Cancel and await the active Benchmark run before cleanup.");
         try{await CleanupCoreAsync().ConfigureAwait(false);}finally{Volatile.Write(ref _busy,0);}
     }
 }

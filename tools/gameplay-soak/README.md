@@ -1,6 +1,6 @@
 # Gameplay soak — schema v1 (candidate)
 
-Standalone .NET 11 executable referencing the exact engine-independent game core. It does not replace the capacity lab, renderer, game launcher, model settings, or backend policy. Running without arguments runs synthetic self-tests; no model host is contacted unless `live` is explicitly selected. `loopback` uses an in-process HTTP handler (not a socket) and the real LocalInferenceProvider; `mock` uses the real MockInferenceProvider. Neither is LLM performance evidence.
+Standalone .NET 11 executable referencing the exact engine-independent game core. It does not replace Benchmark, the renderer, game launcher, model settings, or backend policy. Running without arguments runs synthetic self-tests; no model host is contacted unless `live` is explicitly selected. `loopback` uses an in-process HTTP handler (not a socket) and the real LocalInferenceProvider; `mock` uses the real MockInferenceProvider. Neither is LLM performance evidence.
 
 From the repository root:
 

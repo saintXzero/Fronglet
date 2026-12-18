@@ -58,7 +58,7 @@ This is a **source prototype**, with the engine and model weights installed sepa
 1. Install **Godot 4.7.2 .NET**, the **.NET 11 SDK/runtime**, **Bionic**, and your chosen local models on Windows x64.
 2. Download the [current source](https://github.com/saintXzero/Fronglet/archive/refs/heads/master.zip), or clone this repository. Prior releases remain available for rollback.
 3. Extract Godot .NET once in a shared tools folder and register it with `tools/Setup-Godot.ps1 -GodotPath <console-exe>`. Keep Bionic's local API running and open **Launch Fronglet.cmd**. See [folders and runtime](docs/FOLDERS_AND_RUNTIME.md).
-4. Choose **Model Setups** and **Capacity lab** to check your exact configuration. Then create a world.
+4. Choose **Model Setups** and **Benchmark** to check your exact configuration. Then create a world.
 
 Use New World → **Conversation** for a text-only audible preview and personal summaries. Separate Ground/Sun defaults, saved food promises and Sound 1.0 / 2.0 are included; see the [creation and planning guide](docs/CREATION_PREVIEW_AND_PLANS.md).
 
@@ -91,7 +91,7 @@ The optional next mesh preview is now integrated: add `--hd2d-world-next` alongs
 | :--- | :--- |
 | Egg care, exploration, queued conversations, local memories, and procedural voices. | More reliable small-model dialogue and less repetition. |
 | Personal possessions, work roles, finite harvesting, town halls, and houses. | Longer autonomous settlement progression and recovery. |
-| Saved model setups, preflight checks, capacity laboratory, and owned-model cleanup. | Sustained capacity, Thinking support, and long-run memory validation. |
+| Saved model setups, preflight checks, Benchmark, and owned-model cleanup. | Sustained capacity, Thinking support, and long-run memory validation. |
 | Expandable worlds, checkpoints, and per-world settings. | Reproduction, advanced hierarchy, gates, speaking platforms, and autonomous combat. |
 
 **Next: v0.04 — direct llama.cpp integration.** v0.03 continues to use Bionic. The migration is planned; no new stability or performance result is claimed.
@@ -101,7 +101,7 @@ The optional next mesh preview is now integrated: add `--hd2d-world-next` alongs
 
 Prior subsystem acceptance records **989 core checks**, **36 aggregate suites / 867 assertions**, native Godot checks, and **6,396 procedural-prop assertions**. The v0.03.6 checkpoint also passes a fresh game build and lazy-menu startup. See the release report for exact scope and evidence; the independent prop gallery and HD2D labs are not active gameplay rendering.
 
-Tiny models can still fail readiness when they echo prompt scaffolding; invalid speech is rejected. These checks do not certify dialogue quality, a safe population on every PC, simultaneous GPU predictions, or long-term autonomous town completion. Use the capacity laboratory with your selected models; a Quick sample is not sustained-load evidence.
+Tiny models can still fail readiness when they echo prompt scaffolding; invalid speech is rejected. These checks do not certify dialogue quality, a safe population on every PC, simultaneous GPU predictions, or long-term autonomous town completion. Use Benchmark with your selected models; a Quick sample is not sustained-load evidence.
 
 Read the [release report](reports/2026-12-14-v0036-progress-checkpoint.md), [known issues](docs/KNOWN_ISSUES.md), and [latest development evidence](reports/LATEST.md).
 

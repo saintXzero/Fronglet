@@ -99,6 +99,6 @@ public static class BackendWorkloadLock
     {
         Directory.CreateDirectory(directory);
         try{return new FileStream(Path.Combine(directory,"backend-workload.lock"),FileMode.OpenOrCreate,FileAccess.ReadWrite,FileShare.None);}
-        catch(IOException error){throw new IOException("Another Fronglet world or capacity laboratory holds the backend workload lock. Close and drain it first.",error);}
+        catch(IOException error){throw new IOException("A Fronglet world or Benchmark session holds the backend workload lock. Close and drain it first.",error);}
     }
 }

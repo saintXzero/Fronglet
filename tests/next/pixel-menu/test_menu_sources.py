@@ -14,5 +14,5 @@ class MenuSource(unittest.TestCase):
         self.assertNotIn("pixel-menu-proof",scene)
     def test_seven_navigation_actions_remain(self):
         hub=(BASE/"src/UI/SaveHub.cs").read_text()
-        for caption in ("New World","Continue","Load Save","Model Setups","Capacity lab","Settings","Exit"):
+        for caption in ("New World","Continue","Load Save","Model Setups","Benchmark","Settings","Exit"):
             self.assertIn('Nav("'+caption+'"',hub)

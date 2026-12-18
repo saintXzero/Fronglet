@@ -25,7 +25,7 @@ editable prompts, permits, named setup copies and explicit connection tests rema
 reachable. Historical communication/calibration probes are developer diagnostics,
 not capacity advice. World-side probes drain the current scheduler, retain its
 world lease lock, and restart only after the tool closes/drains. The lazy hub retains
-P4 named setups and Capacity lab; editing defaults is offline until explicit testing.
+P4 named setups and Benchmark; editing defaults is offline until explicit testing.
 No capacity thresholds or Thinking/context/slot selections were changed.
 
 ## Saves and failures

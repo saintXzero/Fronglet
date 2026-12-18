@@ -34,7 +34,7 @@ public partial class NamedSetupWindow : Window
         transfer.AddChild(GameUi.Button("Import as named copy",()=>Run(()=>{var saved=_store.Import(TransferPath(),_name.Text);Reload(saved.Id);_status.Text="Imported and validated without backend contact.";})));
         _status=GameUi.Label("",13,GameUi.Teal);_status.AutowrapMode=TextServer.AutowrapMode.WordSmart;_status.CustomMinimumSize=new(0,40);shell.AddChild(_status);
         var footer=new HBoxContainer();shell.AddChild(footer);footer.AddChild(GameUi.Button("Close",()=>{if(!_busy)QueueFree();}));footer.AddChild(new Control{SizeFlagsHorizontal=Control.SizeFlags.ExpandFill});
-        if(lab!=null)footer.AddChild(GameUi.Button("Open capacity lab",()=>Run(()=>{var s=ReadDraft();Hide();QueueFree();lab(s);})));if(apply!=null)footer.AddChild(GameUi.Button(applyLabel,async()=>{
+        if(lab!=null)footer.AddChild(GameUi.Button("Open Benchmark",()=>Run(()=>{var s=ReadDraft();Hide();QueueFree();lab(s);})));if(apply!=null)footer.AddChild(GameUi.Button(applyLabel,async()=>{
             if(_busy)return;try{var s=ReadDraft();_busy=true;Hide();await apply(s);QueueFree();}catch(Exception e){if(IsInstanceValid(this)){Show();_status.Text=e.Message;}}finally{_busy=false;}},true));
         try{Reload();}catch(Exception e){_rows=[];_list.Clear();_list.AddItem("New draft from current settings");_list.Select(0);Select(0);_status.Text=e.Message;}
     }

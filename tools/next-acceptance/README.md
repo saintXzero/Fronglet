@@ -25,7 +25,7 @@ $S = 'C:\fronglet-private\selected-setup.json'
 $W = 'C:\fronglet-private\frozen-world.sqlite'
 # Bionic only: zero-actor selected-setup readiness, then headless moving, then actual Forward+ alongside inference.
 python -B tools/next-acceptance/run.py live C:\fronglet-private\small-live-01 --background idle --setup $S --snapshot $W --godot $G --seed 4317 --ground 1 --sun 1 --seconds 60 --warmup 15 --cycles 2
-# Optional extra capacity lab; adds one distinct 30-minute non-rendered selected-preset run.
+# Optional extra Benchmark workload; adds one distinct 30-minute non-rendered selected-preset run.
 python -B tools/next-acceptance/run.py live C:\fronglet-private\long-live-01 --background idle --setup $S --snapshot $W --godot $G --seed 4317 --ground 1 --sun 1 --seconds 1800 --warmup 60 --cycles 2 --include-capacity-soak
 # Explicit direct llama.cpp lane: does NOT call Bionic preflight/capacity. No silent fallback or borrowed shutdown.
 python -B tools/next-acceptance/run.py native-live C:\fronglet-private\direct-01 --background idle --setup $S --snapshot $W --godot $G --ground 1 --sun 1 --seed 4317 --seconds 60 --warmup 15 --cycles 2 --direct-spec C:\fronglet-private\trusted-launch-spec.json

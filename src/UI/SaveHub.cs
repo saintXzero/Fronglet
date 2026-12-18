@@ -36,7 +36,7 @@ public partial class SaveHub : Control
         VisibilityChanged+=()=>{if(IsVisibleInTree())(_continue.Disabled?first:_continue).CallDeferred(Control.MethodName.GrabFocus);};
         Nav("Load Save","load",OpenLibrary);
         Section("OPTIONS");
-        var models=Nav("Model Setups","models",()=>OpenModels?.Invoke());models.TooltipText="Reusable named model setups; saved worlds keep their own assignments.";Nav("Capacity lab","lab",()=>OpenCapacityLab?.Invoke());
+        var models=Nav("Model Setups","models",()=>OpenModels?.Invoke());models.TooltipText="Reusable named model setups; saved worlds keep their own assignments.";var benchmark=Nav("Benchmark","lab",()=>OpenCapacityLab?.Invoke());benchmark.AccessibilityName=benchmark.Text;benchmark.TooltipText="Benchmark your selected model setup with disposable actors.";
         var settings=Nav("Settings","settings",()=>OpenSettings?.Invoke());settings.TooltipText="Gameplay, graphics, audio, models and accessibility defaults.";Nav("Exit","exit",()=>ExitRequested?.Invoke());
         var spacer=new Control{SizeFlagsVertical=SizeFlags.ExpandFill,MouseFilter=MouseFilterEnum.Ignore};nav.AddChild(spacer);
         _message=GameUi.Label("",18,new Color(SkyPalette.Secondary));_message.AutowrapMode=TextServer.AutowrapMode.WordSmart;_message.CustomMinimumSize=new(287,51);nav.AddChild(_message);
