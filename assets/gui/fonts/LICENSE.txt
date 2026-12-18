@@ -1,0 +1,6 @@
+Reed Pixel and make_reed.py: original type design and generator by the
+Fronglet GUI team, 2026. No third-party glyph artwork is incorporated.
+The authors grant permission to use, copy, modify, distribute, sublicense
+and sell the font, its editable source and rendered output for any purpose,
+including embedding the font in a game or derivative work. The work is
+provided as is, without warranty. No credit is required.

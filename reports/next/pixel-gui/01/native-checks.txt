@@ -1,0 +1,38 @@
+Unit 01 independent native proof / Linux x86-64 / Godot 4.7.2 .NET / SDK 11.0.101 / Compatibility / Mesa 25.0.7 llvmpipe
+Fronglet.csproj: Build succeeded, 0 warnings, 0 errors.
+
+theme-native-960.log:
+FRONGLET_HUB_READY world_loaded=False
+FRONGLET_PIXEL_THEME_RESULT {"assertions":48,"failures":[],"renderer":"gl_compatibility","window":"(960, 640)"}
+
+theme-native-1440.log:
+FRONGLET_HUB_READY world_loaded=False
+FRONGLET_PIXEL_THEME_RESULT {"assertions":48,"failures":[],"renderer":"gl_compatibility","window":"(1440, 900)"}
+
+native-post-960x640.log:
+FRONGLET_P6_KEYBOARD_OK input_parsed=True tab=True enter=True modal_escape=True contrast=True
+FRONGLET_P6_ROUTES_OK exact=True modal=True busy=True
+FRONGLET_P6_MENU_OK preview=True settings=True profile_scope=True rollback=True failed_save=True lazy_return=True
+FRONGLET_EXIT_SAVE_OK native_close=True simulation_time=1.1500000171363354
+FRONGLET_P6_SAVE_EXIT_OK
+
+native-post-1440x900.log:
+FRONGLET_P6_KEYBOARD_OK input_parsed=True tab=True enter=True modal_escape=True contrast=True
+FRONGLET_P6_ROUTES_OK exact=True modal=True busy=True
+FRONGLET_P6_MENU_OK preview=True settings=True profile_scope=True rollback=True failed_save=True lazy_return=True
+FRONGLET_EXIT_SAVE_OK native_close=True simulation_time=1.1500000171363354
+FRONGLET_P6_SAVE_EXIT_OK
+
+Window captures (unresampled X11 client; excludes marker files). First ten frames are reproducible independent window controls; selected report PNGs listed below.
+611d126dfe17a91c491b04cd230e8e6982ea228403d917b0a1451e4e0651e450  960x640 audio-settings-960x640.png
+ac36850c54b7675affb3d796db043f1fc2937ef08336ba4dc6b56d24ee719e95  960x640 creation-960x640.png
+853a5957c4e0f906e11cbcf475f72fee3849b2602776bb0bfbffda49e7d64460  960x640 gameplay-settings-960x640.png
+dd1afccbe14c559421d62f32c5b65886f00272761dcfa4346afa22452bb81ff6  960x640 graphics-settings-960x640.png
+6b1bf8260492d6bc6254449386d4ce865873ea0dd8e2f843889c89201bfce742  960x640 nested-personality-960x640.png
+5e905961b4254005ccfad7b61e8731bb51b03849a20223289b470339bd27764d  1440x900 audio-settings-1440x900.png
+0c206b7de62dfc18eceef19c1af7a95471d8da9c08f3ec70af4d18c4dfceee9a  1440x900 creation-1440x900.png
+070e35632215c422ac479fdc187daed28f4fae90b0be0029906830a4da74e08f  1440x900 gameplay-settings-1440x900.png
+1ddbbf2ffa315b3694734d3536566cffffe39073d7e69e6312ce09b54befa6be  1440x900 graphics-settings-1440x900.png
+cf33acd096c12071bf5e6e4d77a9ea63ff755a2aab435de99c010f6bf0ee2598  1440x900 nested-personality-1440x900.png
+dd1afccbe14c559421d62f32c5b65886f00272761dcfa4346afa22452bb81ff6  shipped/graphics-settings-960x640.png
+369b1dbdd3d0982cbd181d843db40323ecda3c3fea5e8dfb8c17f864762f6923  shipped/world-toolbar-1440x900.png
