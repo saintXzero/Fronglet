@@ -1,4 +1,4 @@
-"""One private X11 display, one player, five uncropped client-drawable captures.
+"""One private X11 display, one player, six uncropped client-drawable captures.
 Start before the GDScript engine command, with the same DISPLAY, XAUTHORITY and an empty dir.
 No whole-desktop capture and no portable app dependency.
 """
@@ -7,7 +7,7 @@ directory=pathlib.Path(sys.argv[1])
 directory.mkdir(parents=True,exist_ok=True)
 if list(directory.glob('*.request')):sys.exit('Use a new empty directory for each run.')
 done=set(); end=time.monotonic()+80
-while len(done)<5 and time.monotonic()<end:
+while len(done)<6 and time.monotonic()<end:
     for marker in directory.glob('*.request'):
         if marker in done: continue
         try: task=json.loads(marker.read_text())
@@ -20,4 +20,4 @@ while len(done)<5 and time.monotonic()<end:
         assert header[:8]==b'\x89PNG\r\n\x1a\n' and struct.unpack('>II',header[16:24])==(task['width'],task['height'])
         pathlib.Path(str(path)+'.done').touch();done.add(marker)
     time.sleep(.025)
-if len(done)!=5:sys.exit('Not all five native window captures arrived.')
+if len(done)!=6:sys.exit('Not all six native window captures arrived.')

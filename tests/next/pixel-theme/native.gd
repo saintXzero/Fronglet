@@ -114,6 +114,12 @@ func inspect() -> void:
         check(bounded.encloses(rect),"Settings footer in content bounds: "+b.text)
     tabs.current_tab=2;await frames(3)
     await shot("audio-settings")
+    tabs.current_tab=3;await frames(3)
+    var connection:=by_text(dialog,"Test API connection")
+    check(connection!=null and connection.icon!=null and not connection.expand_icon,"Actual connection action reserves width for its glyph")
+    if connection!=null:
+        connection.grab_focus();await frames(4)
+    await shot("model-connection")
     cancel.pressed.emit();await frames(4)
     check(not is_instance_valid(dialog) or not dialog.visible,"Cancel closed settings")
     var create:=by_text(root,"New World")

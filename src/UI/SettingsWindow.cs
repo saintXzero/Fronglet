@@ -86,7 +86,7 @@ public partial class SettingsWindow : Window
         if(namedSetups!=null)ModelAction("Named model setups","load",namedSetups);
         if(mindLimits!=null)ModelAction("Inference permits and reflection","mind",mindLimits);
         frame.Resized+=()=>{cards.Columns=frame.Size.X<860?1:2;actions.Columns=frame.Size.X<700?1:2;};
-        var connection=Section(models,"Connection check");_test=GameUi.Button("Test API connection",TestConnection);_test.Icon=GameIcons.Ui("focus");_test.ExpandIcon=true;_test.AddThemeConstantOverride("icon_max_width",16);_test.SizeFlagsHorizontal=Control.SizeFlags.ShrinkBegin;connection.AddChild(_test);
+        var connection=Section(models,"Connection check");_test=GameUi.Button("Test API connection",TestConnection);_test.Icon=GameIcons.Ui("focus");_test.ExpandIcon=false;_test.AddThemeConstantOverride("icon_max_width",16);_test.SizeFlagsHorizontal=Control.SizeFlags.ShrinkBegin;connection.AddChild(_test);
         _connection=GameUi.Label("Not tested in this settings session.",13,GameUi.Muted);_connection.AutowrapMode=TextServer.AutowrapMode.WordSmart;connection.AddChild(_connection);Note(connection,"Checks that the exact models are advertised. This does not measure loaded prediction capacity.");
         Note(minds,"Use Capacity lab from the main menu for current capacity recommendations. Historical probes are diagnostics, not sustained capacity evidence.");
         if(historicalBenchmark!=null||historicalCalibration!=null){var diagnostics=Section(developer,"Historical diagnostic probes");if(historicalBenchmark!=null)diagnostics.AddChild(GameUi.Button("Communication probe",historicalBenchmark));if(historicalCalibration!=null)diagnostics.AddChild(GameUi.Button("Legacy paired calibration",historicalCalibration));}

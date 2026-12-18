@@ -73,30 +73,46 @@ public static class GameUi
         }
         foreach(var b in window.FindChildren("*","Button",true,false).OfType<Button>()){
             b.FocusMode=Control.FocusModeEnum.All;if(!b.HasThemeStyleboxOverride("focus"))b.AddThemeStyleboxOverride("focus",PixelSkin.Frame(PixelSkin.Pine,"focus"));}
-        var host=window.GetParent().GetViewport();
-        var viewport=host.GetVisibleRect().Size;
-        Vector2I room=new(Math.Max(1,(int)viewport.X-32),Math.Max(1,(int)viewport.Y-40));
-        // Recover readable physical type at a 960-wide window, without changing project
-        // stretch or world coordinates. Child modals already rendered at 1:1 must not double-scale.
-        if(window is SettingsWindow or CreateWorldWindow or PopulationDefaultsWindow or NamedSetupWindow or ModelSettingsWindow){
-            var root=window.GetTree().Root;
-            float canvas=root.GetStretchTransform().Scale.X;
-            // Godot embeds these windows into the nearest viewport with embedding enabled,
-            // not automatically into the immediate parent Window (which only owns its lifetime).
-            Viewport? embedder=host;
-            while(embedder!=null&&!embedder.GuiEmbedSubwindows)
-                embedder=embedder.GetParent()?.GetViewport();
-            if(embedder!=null){
-                viewport=embedder.GetVisibleRect().Size;
-                room=new(Math.Max(1,(int)viewport.X-32),Math.Max(1,(int)viewport.Y-40));
-                if(embedder!=root)canvas=embedder.GetScreenTransform().Scale.X;
+        bool readable=window is SettingsWindow or CreateWorldWindow or PopulationDefaultsWindow or NamedSetupWindow or ModelSettingsWindow;
+        var root=window.GetTree().Root;
+        if(!window.HasMeta("pixel_popup_minimum"))window.SetMeta("pixel_popup_minimum",window.MinSize);
+        window.SetMeta("pixel_popup_size",preferred);
+        Vector2I Fit(out Vector2 viewport)
+        {
+            var host=window.GetParent().GetViewport();viewport=host.GetVisibleRect().Size;
+            var target=window.GetMeta("pixel_popup_size").AsVector2I();
+            // The nearest viewport with embedding enabled owns layout coordinates. The
+            // immediate parent Window owns lifetime but need not itself embed windows.
+            if(readable){
+                Viewport? embedder=host;
+                while(embedder!=null&&!embedder.GuiEmbedSubwindows)embedder=embedder.GetParent()?.GetViewport();
+                float canvas=root.GetStretchTransform().Scale.X;
+                if(embedder!=null){viewport=embedder.GetVisibleRect().Size;if(embedder!=root)canvas=embedder.GetScreenTransform().Scale.X;}
+                float lift=canvas>0?Math.Clamp(1/canvas,1,1.5f):1;
+                window.ContentScaleFactor=lift;
+                target=new(Mathf.RoundToInt(target.X*lift),Mathf.RoundToInt(target.Y*lift));
             }
-            float lift=canvas>0?Math.Clamp(1/canvas,1,1.5f):1;
-            window.ContentScaleFactor=lift;
-            preferred=new(Mathf.RoundToInt(preferred.X*lift),Mathf.RoundToInt(preferred.Y*lift));
+            Vector2I room=new(Math.Max(1,(int)viewport.X-32),Math.Max(1,(int)viewport.Y-40));
+            var original=window.GetMeta("pixel_popup_minimum").AsVector2I();
+            window.MinSize=new(Math.Min(original.X,room.X),Math.Min(original.Y,room.Y));
+            return new(Math.Clamp(target.X,1,room.X),Math.Clamp(target.Y,1,room.Y));
         }
-        window.MinSize=new(Math.Min(window.MinSize.X,room.X),Math.Min(window.MinSize.Y,room.Y));
-        window.PopupCentered(new(Math.Clamp(preferred.X,1,room.X),Math.Clamp(preferred.Y,1,room.Y)));
+        window.PopupCentered(Fit(out _));
+        if(readable&&!window.HasMeta("pixel_resize_bound")){
+            window.SetMeta("pixel_resize_bound",true);
+            bool pending=false;
+            void FitOpenModal(){
+                pending=false;
+                if(!GodotObject.IsInstanceValid(window)||!window.IsInsideTree()||!window.Visible||!window.IsEmbedded())return;
+                var size=Fit(out var viewport);window.Size=size;
+                // Do not reopen, reconstruct, or steal focus from a nested form.
+                window.Position=(Vector2I)((viewport-size)/2).Floor();
+            }
+            var update=Callable.From(FitOpenModal);
+            void Resized(){if(!pending&&window.Visible){pending=true;update.CallDeferred();}}
+            root.SizeChanged+=Resized;
+            window.TreeExiting+=()=>{root.SizeChanged-=Resized;};
+        }
     }
 }
 
@@ -121,7 +137,7 @@ public partial class ToolbarIcon : Button
         base._Draw();float center=Mathf.Floor(Size.X/2);
         if(Active)DrawRect(new(5,Size.Y-5,Size.X-10,2),GameUi.Gold);
         DrawTextureRect(GameIcons.Ui(Icon),new(center-16,6,32,32),false);
-        DrawString(GameUi.Font,new(0,Size.Y-9),Icon switch{"time"=>"Time","tools"=>"World","hand"=>"Hand","inventory"=>"Items",_=>"Build"},HorizontalAlignment.Center,Mathf.Floor(Size.X),14,Active?GameUi.Cream:GameUi.Muted);
+        DrawString(GameUi.Font,new(0,Size.Y-9),Icon switch{"time"=>"Time","tools"=>"World","hand"=>"Hand","inventory"=>"Items",_=>"Build"},HorizontalAlignment.Center,Mathf.Floor(Size.X),16,Active?GameUi.Cream:GameUi.Muted);
         if(Badge.Length>0){DrawRect(new(Size.X-19,2,17,13),GameUi.Ink);DrawString(GameUi.Font,new(Size.X-19,13),Badge,HorizontalAlignment.Center,17,12,GameUi.Gold);}
     }
 }

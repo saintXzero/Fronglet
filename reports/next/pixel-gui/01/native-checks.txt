@@ -36,3 +36,21 @@ dd1afccbe14c559421d62f32c5b65886f00272761dcfa4346afa22452bb81ff6  960x640 graphi
 cf33acd096c12071bf5e6e4d77a9ea63ff755a2aab435de99c010f6bf0ee2598  1440x900 nested-personality-1440x900.png
 dd1afccbe14c559421d62f32c5b65886f00272761dcfa4346afa22452bb81ff6  shipped/graphics-settings-960x640.png
 369b1dbdd3d0982cbd181d843db40323ecda3c3fea5e8dfb8c17f864762f6923  shipped/world-toolbar-1440x900.png
+
+Additional displayed test / combined 7efb1d9 plus unit 01 resize and reticle repairs. Isolated copy; all 474 initial runtime/test input blobs verified against the composite before applying these unit-only changes. See final integration evidence for the last complete stack. The warning on the extra displayed interaction smoke is not a pass and is not included in the standard suite outcome.
+interaction-post-headless.log
+  FRONGLET_TRACKED_AUDIO_SCOPE_OK
+  FRONGLET_COGNITION_UI_OK personal_tree=True journal=True permits_saved=True explicit_preset=True failed_preset_disabled=True hidden_during_apply=True mock_report=True
+  FRONGLET_INTERACTION_CHECKS_OK
+interaction-post-960.log
+  FRONGLET_INTERACTION_CHECKS_FAILED pausing native playback retains its pending identity
+combined-reviewed-960x640.log
+  FRONGLET_PIXEL_THEME_RESULT {"assertions":50,"failures":[],"renderer":"gl_compatibility","window":"(960, 640)"}
+combined-reviewed-1440x900.log
+  FRONGLET_PIXEL_THEME_RESULT {"assertions":50,"failures":[],"renderer":"gl_compatibility","window":"(1440, 900)"}
+  WARNING: 2 ObjectDB instances were leaked at exit (run with `--verbose` for details).
+combined-followup-resize.log
+  FRONGLET_PIXEL_RESIZED client=(1440, 900) scale=1.0 expected=1.0 dialog=(1100, 750) root=(1440, 900) root_stretch=(1.0, 1.0)
+  FRONGLET_PIXEL_RESIZED client=(960, 640) scale=1.5 expected=1.5 dialog=(1408, 860) root=(960, 640) root_stretch=(0.666667, 0.666667)
+  FRONGLET_PIXEL_RESIZED client=(1440, 900) scale=1.0 expected=1.0 dialog=(1100, 750) root=(1440, 900) root_stretch=(1.0, 1.0)
+  FRONGLET_PIXEL_RESIZE_RESULT failures=[]
