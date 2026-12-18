@@ -1,0 +1,255 @@
+{
+  "basis": "Scanned public source; explicit routes and all discovered nonliteral API expressions below. Optional symbols and aliases are not claims of gameplay, nor evidence every control uses an icon.",
+  "nativeCell": 16,
+  "fallback": "missing",
+  "catalogue": [
+    "apple",
+    "berries",
+    "mushroom",
+    "bread",
+    "raw_fish",
+    "cooked_fish",
+    "stew",
+    "timber",
+    "stone",
+    "axe",
+    "knife",
+    "weapon",
+    "fishing_rod",
+    "house",
+    "town_hall",
+    "workshop",
+    "restaurant",
+    "time",
+    "tools",
+    "hand",
+    "inventory",
+    "eye",
+    "settings",
+    "save",
+    "load",
+    "conversation",
+    "world",
+    "play",
+    "pause",
+    "enter",
+    "exit",
+    "cube",
+    "menu",
+    "tree",
+    "grid",
+    "focus",
+    "east",
+    "south",
+    "translate",
+    "heart",
+    "moon",
+    "people",
+    "mind",
+    "clean",
+    "ball",
+    "flame",
+    "egg",
+    "back",
+    "close",
+    "chevron",
+    "graphics",
+    "audio",
+    "accessibility",
+    "lab",
+    "planning",
+    "journal",
+    "bonds",
+    "speech",
+    "listen",
+    "pending",
+    "check",
+    "warning",
+    "rollback",
+    "speed",
+    "missing",
+    "joy",
+    "fear",
+    "sadness",
+    "anger",
+    "curiosity",
+    "calm"
+  ],
+  "publicAliases": {
+    "buildings": "house",
+    "food": "apple",
+    "resources": "timber",
+    "models": "cube",
+    "new": "play",
+    "continue": "enter",
+    "ui-settings": "settings",
+    "ui-save": "save",
+    "ui-load": "load",
+    "ui-world": "world",
+    "ui-time": "time",
+    "ui-tools": "tools",
+    "ui-inventory": "inventory",
+    "ui-house": "house",
+    "ui-lab": "lab",
+    "overview": "eye",
+    "relationships": "bonds",
+    "relationship": "bonds",
+    "work": "workshop",
+    "health": "heart",
+    "energy": "moon",
+    "feed": "apple",
+    "warm": "flame",
+    "processing": "pending",
+    "speaking": "speech",
+    "listening": "listen",
+    "finger": "hand",
+    "hourglass": "time",
+    "menu-back": "back"
+  },
+  "routes": [
+    {
+      "source": "src/Simulation/PersonalEconomy.cs",
+      "route": "ItemCatalog.Kinds \u2192 held and workplace ItemTile.Kind",
+      "keys": [
+        "apple",
+        "axe",
+        "berries",
+        "bread",
+        "cooked_fish",
+        "fishing_rod",
+        "knife",
+        "mushroom",
+        "raw_fish",
+        "stew",
+        "stone",
+        "timber",
+        "weapon"
+      ]
+    },
+    {
+      "source": "src/Simulation/GameplaySystems.cs",
+      "route": "BuildingKinds \u2192 observer tiles; town_hall exists but is not placeable through this palette",
+      "keys": [
+        "house",
+        "restaurant",
+        "town_hall",
+        "workshop"
+      ]
+    },
+    {
+      "source": "src/World/GameplayUi.cs",
+      "route": "Tool(glyph, caption, detail, action) \u2192 ActionTile.Glyph",
+      "keys": [
+        "east",
+        "focus",
+        "grid",
+        "south",
+        "translate",
+        "tree"
+      ]
+    },
+    {
+      "source": "src/World/GameplayUi.cs",
+      "route": "toolbar keys and hand palette via (key, caption) \u2192 ToolbarIcon.Icon / ActionTile.Glyph",
+      "keys": [
+        "buildings",
+        "hand",
+        "inventory",
+        "knife",
+        "time",
+        "tools"
+      ]
+    },
+    {
+      "source": "src/World/GameplayUi.cs",
+      "route": "inspector tab names; available through shared resolver",
+      "keys": [
+        "inventory",
+        "journal",
+        "mind",
+        "overview",
+        "planning",
+        "relationships",
+        "work"
+      ]
+    },
+    {
+      "source": "src/UI/SaveHub.cs",
+      "route": "Nav(caption, icon, callback) \u2192 MenuNavButton.IconKind",
+      "keys": [
+        "continue",
+        "exit",
+        "lab",
+        "load",
+        "models",
+        "new",
+        "settings"
+      ]
+    },
+    {
+      "source": "src/UI/SettingsWindow.cs",
+      "route": "settings section tuples \u2192 tabs",
+      "keys": [
+        "accessibility",
+        "audio",
+        "cube",
+        "graphics",
+        "world"
+      ]
+    },
+    {
+      "source": "src/UI/SettingsWindow.cs",
+      "route": "ModelAction(caption, icon, ...) \u2192 Button.Icon",
+      "keys": [
+        "load",
+        "mind",
+        "models"
+      ]
+    },
+    {
+      "source": "src/Simulation/Appraisal.cs",
+      "route": "dominant emotion values; available status symbols, no simulation change",
+      "keys": [
+        "anger",
+        "calm",
+        "curiosity",
+        "fear",
+        "joy",
+        "sadness"
+      ]
+    },
+    {
+      "source": "src/UI/SettingsWindow.cs",
+      "route": "literal Get/Ui call",
+      "keys": [
+        "focus"
+      ]
+    }
+  ],
+  "dynamicCallSites": [
+    {
+      "source": "src/UI/GameIcons.cs",
+      "expression": "Glyph"
+    },
+    {
+      "source": "src/UI/GameUi.cs",
+      "expression": "Icon"
+    },
+    {
+      "source": "src/UI/ItemTile.cs",
+      "expression": "Kind"
+    },
+    {
+      "source": "src/UI/MenuArtwork.cs",
+      "expression": "IconKind"
+    },
+    {
+      "source": "src/UI/SettingsWindow.cs",
+      "expression": "icon"
+    },
+    {
+      "source": "src/UI/SettingsWindow.cs",
+      "expression": "pair.Item2"
+    }
+  ]
+}

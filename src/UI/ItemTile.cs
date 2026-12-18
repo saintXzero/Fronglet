@@ -1,7 +1,7 @@
 using Godot;
 namespace Fronglet.UI;
 
-/// <summary>Original tiny item illustrations shared by the observer palette and personal inventories.</summary>
+/// <summary>Native pixel tiles used by observer offerings and owned inventory.</summary>
 public partial class ItemTile : Button
 {
     public string Kind {get;set;}="apple";
@@ -9,19 +9,29 @@ public partial class ItemTile : Button
     public bool Equipped {get;set;}
     public bool Compact {get;set;}
     public bool ReadOnly {get;set;}
+    private string Label => Kind.Replace('_',' ');
     public override void _Ready()
     {
-        CustomMinimumSize=Compact?new(76,68):new(105,91);FocusMode=FocusModeEnum.None;MouseDefaultCursorShape=ReadOnly?CursorShape.Arrow:CursorShape.PointingHand;
-        AddThemeStyleboxOverride("normal",GameUi.Box("#1b352f",5));AddThemeStyleboxOverride("hover",GameUi.Box("#345948",5));AddThemeStyleboxOverride("pressed",GameUi.Box("#122d28",5));if(string.IsNullOrEmpty(TooltipText))TooltipText=Kind.Replace('_',' ')+(Equipped?" · equipped":"")+"\nQuantity: "+Quantity;
+        CustomMinimumSize=Compact?new(76,68):new(105,91);
+        FocusMode=ReadOnly?FocusModeEnum.None:FocusModeEnum.All;
+        MouseDefaultCursorShape=ReadOnly?CursorShape.Arrow:CursorShape.PointingHand;
+        TextureFilter=TextureFilterEnum.Nearest;
+        AddThemeStyleboxOverride("normal",GameUi.Box("#203C34",0));
+        AddThemeStyleboxOverride("hover",GameUi.Box("#304F43",0));
+        AddThemeStyleboxOverride("pressed",GameUi.Box("#12372F",0));
+        AccessibilityName=Label; AccessibilityDescription=$"Quantity: {Quantity}"+(Equipped?" · equipped":"");
+        if(string.IsNullOrEmpty(TooltipText))TooltipText=Label+(Equipped?" · equipped":"")+"\nQuantity: "+Quantity;
     }
     public override void _Draw()
     {
-        base._Draw();TextureFilter=TextureFilterEnum.Linear;float iconSize=Compact?42:58;DrawTextureRect(GameIcons.Get(Kind),new(new Vector2((Size.X-iconSize)/2,Compact?2:4),new(iconSize,iconSize)),false);
-        DrawString(GameUi.Font,new(Size.X-28,Compact?17:21),Quantity,HorizontalAlignment.Center,25,Compact?12:14,GameUi.Gold);
-        string label=Kind.Replace("fishing_rod","rod").Replace("cooked_fish","fish meal").Replace("raw_fish","fish").Replace('_',' ');DrawString(GameUi.Font,new(0,Size.Y-8),label,HorizontalAlignment.Center,Size.X,Compact?11:13,GameUi.Cream);
-        if(Equipped)DrawLine(new(12,Size.Y-2),new(Size.X-12,Size.Y-2),GameUi.Teal,3);
+        base._Draw();
+        int n=Compact?32:48;
+        DrawTextureRect(GameIcons.Get(Kind),new(new Vector2(Mathf.Floor((Size.X-n)/2f),Compact?8:9),new(n,n)),false);
+        // Keep counts (including infinity) and full item names readable separately from the picture.
+        DrawString(GameUi.Font,new(2,Compact?15:19),Quantity,HorizontalAlignment.Right,Size.X-7,Compact?11:13,GameUi.Gold);
+        DrawString(GameUi.Font,new(1,Size.Y-9),Label,HorizontalAlignment.Center,Size.X-2,Compact?11:13,GameUi.Cream);
+        if(Equipped)DrawRect(new(8,Size.Y-4,Size.X-16,2),GameUi.Teal);
     }
-    private int CompactToInt(int compact,int normal)=>Compact?compact:normal;
 }
 
 public partial class FrongPortrait : Control

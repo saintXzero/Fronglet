@@ -1,0 +1,6 @@
+<Project>
+  <!-- Inject only into a disposable proof build. Never part of the shipped game. -->
+  <ItemGroup Condition="'$(MSBuildProjectName)'=='Fronglet'">
+    <Compile Include="$(MSBuildThisFileDirectory)NativeIconProof.cs" />
+  </ItemGroup>
+</Project>
