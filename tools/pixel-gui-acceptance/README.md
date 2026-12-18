@@ -46,3 +46,6 @@ nominal type of at least 13.3 physical pixels, and a text-sized strong-ink band
 over enough actual warm-paper pixels. Both the native check and the independent
 PNG audit reject expired notices that show lake or grass inside the old bounds.
 This adds one fixture-only save before the separate keyboard/save/rollback route.
+Synthetic caption state is detached only during the synchronous save snapshot
+and never included in the extra checkpoint. The rollback stage selects the
+original point by stable backup ID, not just the first row after this new save.

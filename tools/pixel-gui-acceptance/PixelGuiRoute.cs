@@ -230,13 +230,21 @@ public partial class FrongletApp
         float inspectorTextPixels=openLine.GetThemeFontSize("font_size")*GetWindow().GetStretchTransform().Scale.X;
         if(pixels)InteractionAssert(inspectorTextPixels>=12.5f,"full speech below the native reading size");
         Pair("transcriptAgainstPaper",openLine.GetThemeColor("font_color"),new Color(SkyPalette.Paper),4.5);
+        string? originalBackupId=null;
         if(pixels)
         {
-            // The entry toast can expire while a cold renderer warms up. Request a real
-            // checkpoint in this isolated library to capture a fresh production notice
-            // with the same long name. Do not write HUD text or reset its expiry in tests.
+            // The entry toast can expire while a cold renderer warms up. Capture a
+            // real checkpoint toast, but don't persist the artificial caption state.
+            // SaveCurrentAsync captures on this thread before its background write.
+            var originalSavedAt=_entry!.SavedUtc;
+            InteractionAssert(_paused&&!_saveBusy&&_world.Conversations.Remove(chat),"fixture notice needs an idle paused world and its synthetic conversation");
+            Task<bool> noticeSave;
+            try{noticeSave=SaveCurrentAsync();}finally{_world.Conversations.Add(chat);}
             string expectedNotice="Saved "+longName+" · three previous saves retained";
-            InteractionAssert(await SaveCurrentAsync()&&_status.Text==expectedNotice,"fixture checkpoint did not produce its full status");
+            InteractionAssert(await noticeSave&&_status.Text==expectedNotice,"fixture checkpoint did not produce its full status");
+            var initialPoint=_library.ListBackups(_entry!.Id).SingleOrDefault(b=>b.SavedUtc==originalSavedAt);
+            InteractionAssert(initialPoint is {IsValid:true},"the original rollback point was not retained");
+            originalBackupId=initialPoint!.BackupId;
             await P6Until(()=>_status.IsVisibleInTree()&&_status.AccessibilityName==expectedNotice,"fresh checkpoint status did not appear",10);
         }
         await Shot("09-world-events");_selected=null;view.Selected=null;RebuildInspector();await Shot("10-world-captions");
@@ -259,11 +267,18 @@ public partial class FrongletApp
         _targetZoom=1.45f;_camera.Zoom=Vector2.One*_targetZoom;_world.Conversations.Remove(chat);P6Click(_gameUi,"≡  Menu");await Shot("11-pause");
         if(pixels)await CheckP6KeyboardAsync(); // Real input needs a focused native window.
         P6Click(_pauseActions,"Save/load");P6Click(_saveActions,"Save checkpoint");await P6Until(()=>!_saveBusy,"save checkpoint failed");
-        var backup=_library.ListBackups(_entry!.Id).First();_world.Step(.5f,false);double unsaved=_world.Time;
-        P6Click(_saveActions,"Previous saves");await P6Until(()=>GetChildren().OfType<Window>().Any(w=>w.Title=="Previous saves"&&w.FindChildren("*","Button",true,false).OfType<Button>().Any(b=>b.Text=="Restore")),"backup list");
+        var backupRows=_library.ListBackups(_entry!.Id).ToArray();
+        int restoreIndex=originalBackupId==null?0:Array.FindIndex(backupRows,b=>b.BackupId==originalBackupId);
+        InteractionAssert(restoreIndex>=0&&restoreIndex<backupRows.Length&&backupRows[restoreIndex].IsValid,"intended rollback point not available");
+        var backup=backupRows[restoreIndex];_world.Step(.5f,false);double unsaved=_world.Time;
+        P6Click(_saveActions,"Previous saves");await P6Until(()=>GetChildren().OfType<Window>().Any(w=>w.Title=="Previous saves"&&w.FindChildren("*","Button",true,false).OfType<Button>().Count(b=>b.Text=="Restore")==backupRows.Length),"backup list");
         var chooser=GetChildren().OfType<Window>().Single(w=>w.Title=="Previous saves");await Shot("12-backups");
-        chooser.FindChildren("*","Button",true,false).OfType<Button>().First(b=>b.Text=="Restore").EmitSignal(Button.SignalName.Pressed);
-        await P6Until(()=>!IsInstanceValid(chooser)&&!_interfaceBusy&&_modelReady,"rollback");
+        var restore=chooser.FindChildren("*","Button",true,false).OfType<Button>().Where(b=>b.Text=="Restore").ElementAt(restoreIndex);
+        InteractionAssert(!restore.Disabled,"intended rollback action is disabled");
+        restore.EmitSignal(Button.SignalName.Pressed);
+        string? RestoreError()=>IsInstanceValid(chooser)?chooser.FindChildren("*","Label",true,false).OfType<Label>().Select(l=>l.Text).FirstOrDefault(t=>t.StartsWith("Restore failed:",StringComparison.Ordinal)):null;
+        await P6Until(()=>(!IsInstanceValid(chooser)&&!_interfaceBusy&&_modelReady)||RestoreError()!=null,"rollback");
+        InteractionAssert(RestoreError()==null,RestoreError()??"rollback failed");
         InteractionAssert(_paused&&_savePage&&_world.Time==backup.SimulationTime&&_library.ListBackups(_entry!.Id).First().SimulationTime==unsaved,"rollback/roll-forward");
         P6Click(_saveActions,"Back");P6Click(_pauseActions,"Save and return to main menu");
         await P6Until(()=>_world==null&&_hub.Visible&&!_interfaceBusy,"hub return");
