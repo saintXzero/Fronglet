@@ -118,12 +118,15 @@ internal sealed class Hd2dWorldEffectsRig
     internal void Sync(Camera3D camera,DirectionalLight3D sun,Godot.Environment environment,SimulationWorld world,bool reducedMotion)
     {
         ObjectDisposedException.ThrowIf(released,this);Bind(sun,environment);
-        float day=Hd2dWorldEffectsMath.SoftDay(world.DayPhase);
-        // Background, location, shadow orientation and the day clock are authoritative elsewhere.
-        // Set energies each sync: the base scene computes its controls first. Do not accumulate state.
-        sun.LightEnergy=.22f+.93f*day;sun.LightColor=NightSun.Lerp(DaySun,day).Lerp(LowSun,.36f*(4*day*(1-day)));
-        environment.AmbientLightEnergy=.40f+.16f*day;environment.AmbientLightColor=NightFill.Lerp(DayFill,day);
-        if(environment.FogEnabled)environment.FogLightColor=NightAir.Lerp(DayAir,day);
+        bool solar = source?.LandscapeSunEnabled == true;
+        var sample = solar ? source!.SolarFor(world) : default;
+        float day = solar ? sample.BeamShare : Hd2dWorldEffectsMath.SoftDay(world.DayPhase);
+        if(!solar)
+        {
+            sun.LightEnergy=.22f+.93f*day;sun.LightColor=NightSun.Lerp(DaySun,day).Lerp(LowSun,.36f*(4*day*(1-day)));
+            environment.AmbientLightEnergy=.40f+.16f*day;environment.AmbientLightColor=NightFill.Lerp(DayFill,day);
+        }
+        if(environment.FogEnabled)environment.FogLightColor=solar ? PixelWorld.SolarFog(sample) : NightAir.Lerp(DayAir,day);
         if(day!=previousDay){patches?.Gain(.16f*day);shafts?.Gain(.12f*day);previousDay=day;}
         contacts?.Begin();patches?.Begin();shafts?.Begin();
         if(contacts!=null)foreach(var f in world.Creatures){

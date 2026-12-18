@@ -28,6 +28,7 @@ internal sealed partial class Hd2dWorldScene : IDisposable
     private readonly DirectionalLight3D sun=new(){LightColor=new("#ffe4b2"),LightEnergy=1.15f,
         ShadowEnabled=true,ShadowBias=.02f,ShadowNormalBias=1.0f,DirectionalShadowMaxDistance=60,
         DirectionalShadowMode=DirectionalLight3D.ShadowMode.Parallel2Splits};
+    private Fronglet.Landscape.LandscapeSun.Sample? publishedSolar;
     private WorldBridge? bridge;
     private Hd2dWorldTerrain? terrain;
     private IWorldActorPresenter? actors;
@@ -206,12 +207,20 @@ internal sealed partial class Hd2dWorldScene : IDisposable
         if(viewport.Size!=size)viewport.Size=size;
         if(display.Size!=rect.Size){display.Position=rect.Position;display.Size=rect.Size;}
         Hd2dWorldCamera.Bind(camera,source.GetCanvasTransform(),rect);
-        // Keep the 3D world reactive to day/night but don't animate decorative light motion.
-        float daylight=Math.Clamp((MathF.Cos(((float)world.DayPhase-.5f)*Mathf.Tau)+.2f)/1.2f,0,1);
-        sun.LightEnergy=.22f+.93f*daylight;
-        sun.LightColor=new Color("#b5c8ef").Lerp(new Color("#ffe4b2"),daylight);
-        environment.AmbientLightEnergy=.3f+.25f*daylight;
-        environment.BackgroundColor=new Color("#14262d").Lerp(new Color("#19352e"),daylight);
+        if(source.LandscapeSunEnabled)
+        {
+            var sample=source.SolarFor(world);
+            // Do not dirty the caster/shadow map each render frame while simulation time is paused.
+            if(publishedSolar!=sample){PixelWorld.ApplySolarLighting(sample,sun,environment);publishedSolar=sample;}
+        }
+        else
+        {
+            float daylight=Math.Clamp((MathF.Cos(((float)world.DayPhase-.5f)*Mathf.Tau)+.2f)/1.2f,0,1);
+            sun.LightEnergy=.22f+.93f*daylight;
+            sun.LightColor=new Color("#b5c8ef").Lerp(new Color("#ffe4b2"),daylight);
+            environment.AmbientLightEnergy=.3f+.25f*daylight;
+            environment.BackgroundColor=new Color("#14262d").Lerp(new Color("#19352e"),daylight);
+        }
         // Current room apertures feed lighting; lighting selects the terrain pass before upload.
         SyncBuildingExtension(source,root,camera,world);
         if(_worldNextEffects is {} nextLighting)nextLighting.Sync(camera,sun,environment,world,source.ReducedMotion);

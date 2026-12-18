@@ -99,10 +99,14 @@ public partial class PixelWorld : Node2D
             _stalePreviewPoses.Clear();foreach(var id in _poses.Keys)if(!_previewPoseIds.Contains(id))_stalePreviewPoses.Add(id);
             foreach(var id in _stalePreviewPoses)_poses.Remove(id);
         }
-        float sun=MathF.Cos(((float)World.DayPhase-.5f)*Mathf.Tau);
-        float night=Math.Clamp((-sun+.08f)/.8f,0,1);
-        float dusk=Math.Clamp(1-Math.Abs(sun)*4,0,1);
-        Modulate=new Color(1-.34f*night,1-.38f*night-.04f*dusk,1-.21f*night-.1f*dusk);
+        if(LandscapeSunEnabled)Modulate=LandscapeCanvasTint(SolarFor(World));
+        else
+        {
+            float sun=MathF.Cos(((float)World.DayPhase-.5f)*Mathf.Tau);
+            float night=Math.Clamp((-sun+.08f)/.8f,0,1);
+            float dusk=Math.Clamp(1-Math.Abs(sun)*4,0,1);
+            Modulate=new Color(1-.34f*night,1-.38f*night-.04f*dusk,1-.21f*night-.1f*dusk);
+        }
         SyncHd2dPreview();UpdateDialogue(delta);QueueRedraw();
     }
     private static int Direction(NVector delta)
@@ -216,6 +220,7 @@ public partial class PixelWorld : Node2D
         long reviewBytes=MeasureDrawing?GC.GetAllocatedBytesForCurrentThread():0;
         if(!Hd2dActive)
         {
+        if(LandscapeSunEnabled)BeginSolarShadowPass();
         DrawWaterAndSettlement();
         foreach(var mark in World.BloodMarks)
         {
@@ -282,7 +287,7 @@ public partial class PixelWorld : Node2D
     private void DrawProp(WorldProp prop,Vector2 anchor,float height)
     {
         uint hash=PlotTerrain.Hash(World.Settings.Seed,PlotTerrain.At(prop.Position).X,PlotTerrain.At(prop.Position).Y);int variant=(int)(hash%4);
-        Shadow(anchor+new Vector2(5,1),prop.Kind=="tree"?new(22,8):new(9,3),height>0?.1f:.15f);
+        Shadow(anchor+(LandscapeSunEnabled?Vector2.Zero:new Vector2(5,1)),prop.Kind=="tree"?new(22,8):new(9,3),height>0?.1f:.15f);
         if(prop.Kind=="tree"&&World.DesignatedTrees.Contains(prop.Id))
         {
             var tile=PlotTerrain.At(prop.Position);Vector2 top=new(tile.X*20,tile.Y*20);
@@ -399,6 +404,7 @@ public partial class PixelWorld : Node2D
     }
     private void Shadow(Vector2 p,Vector2 radius,float opacity)
     {
+        if(LandscapeSunEnabled)DrawSolarShadow(p,radius,opacity);
         for(int i=0;i<_shadowPoints.Length;i++)_shadowPoints[i]=p+new Vector2(MathF.Cos(i*Mathf.Tau/_shadowPoints.Length)*radius.X,MathF.Sin(i*Mathf.Tau/_shadowPoints.Length)*radius.Y);
         DrawColoredPolygon(_shadowPoints,new Color(.04f,.12f,.08f,opacity));
     }

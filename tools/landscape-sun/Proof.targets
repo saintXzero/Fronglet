@@ -1,0 +1,3 @@
+<Project><ItemGroup Condition="'$(MSBuildProjectName)'=='Fronglet'">
+  <Compile Include="$(MSBuildThisFileDirectory)NativeSunProbe.cs" />
+</ItemGroup></Project>

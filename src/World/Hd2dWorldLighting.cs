@@ -69,12 +69,15 @@ internal sealed class Hd2dWorldLighting
             if(GodotObject.IsInstanceValid(activeEnvironment))activeEnvironment!.AmbientLightColor=originalAmbient;
             activeEnvironment=environment;originalAmbient=environment.AmbientLightColor;
         }
-        float day=Hd2dWorldLightingRules.Daylight(world.DayPhase);
-        // Same single fixed-direction caster; time affects intensity/colour only. No high-frequency
-        // motion (including when reducedMotion=true) and no dynamic shadow range as the camera moves.
-        sun.LightEnergy=.19f+.97f*day;sun.LightColor=new Color("#b5c8e3").Lerp(new Color("#ffe4bd"),day);
-        environment.AmbientLightEnergy=.34f+.19f*day;
-        environment.AmbientLightColor=new Color("#a3adc7").Lerp(new Color("#b8c2c3"),day);
+        bool solar = source?.LandscapeSunEnabled == true;
+        float day = solar ? source!.SolarFor(world).BeamShare : Hd2dWorldLightingRules.Daylight(world.DayPhase);
+        if(!solar)
+        {
+            // Fixed-direction control: preserve the prior lighting and reduced-motion behavior.
+            sun.LightEnergy=.19f+.97f*day;sun.LightColor=new Color("#b5c8e3").Lerp(new Color("#ffe4bd"),day);
+            environment.AmbientLightEnergy=.34f+.19f*day;
+            environment.AmbientLightColor=new Color("#a3adc7").Lerp(new Color("#b8c2c3"),day);
+        }
         Aabb nextFeet=default,nextWindows=default;
         int n=0;foreach(var f in world.Creatures){
             if(n>=Hd2dWorldLightingRules.ContactCapacity)break;
