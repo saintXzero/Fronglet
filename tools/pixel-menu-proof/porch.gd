@@ -237,7 +237,7 @@ func probe_layout() -> void:
 		if b.text!="": by_name[b.text]=b
 		if b.accessibility_name in ["Meadow","Woodland","Tiny island"]: by_name[b.accessibility_name]=b
 	var previous_bottom:=0.0
-	for name_ in ["New World","Continue","Load Save","Model Setups","Capacity lab","Settings","Exit","Meadow","Woodland","Tiny island"]:
+	for name_ in ["New World","Continue","Load Save","Model Setups","Benchmark","Settings","Exit","Meadow","Woodland","Tiny island"]:
 		var button:=by_name.get(name_) as Button
 		check(button!=null,"missing "+name_)
 		if button==null: continue
