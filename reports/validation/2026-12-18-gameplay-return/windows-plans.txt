@@ -1,0 +1,79 @@
+PASS concrete personally owned singular pledge: I will bring you an apple.
+PASS concrete personally owned singular pledge: I'll fetch one apple for you.
+PASS no silently invented commitment: Moss said ‘I will bring you an apple’.
+PASS no silently invented commitment: Can I get you an apple?
+PASS no silently invented commitment: I will bring you two apples.
+PASS no silently invented commitment: I'll bring you fish.
+PASS no silently invented commitment: I'll bring you an apple if you help.
+PASS no silently invented commitment: I will bring you an apple and a mushroom.
+PASS no silently invented commitment: I'll bring you an apple, or not.
+PASS no silently invented commitment: I will get an apple.
+PASS no silently invented commitment: I will bring you berries.
+PASS one pending request per actor drains after reflection
+PASS candidate not offered with switch off
+PASS absent extension fields do not change legacy plan/reflection JSON shape
+PASS one pending request per actor drains after reflection
+PASS ordinary reflection offers voluntary exact pledge alongside remember
+PASS recipient never inherits speaker's commitment
+PASS saved plan ties exact item, addressee and actual message ID
+PASS generated summary cannot count as completed action evidence
+PASS one of two distinct served portions collected; acquisition points at actual remaining source
+PASS survival interrupts without performing second pickup
+PASS resumed physical plan asks recipient before sharing
+PASS depletion leaves actually acquired first portion and never swaps in nearest mushroom
+PASS honest failure data only for intended recipient, nothing about other actors
+PASS one real offer, one self-care meal, nothing transferred
+PASS recipient sees the exact accept/decline action in its normal model context
+PASS normal recipient decision dispatches the existing finite exchange
+PASS recipient really declines and donor keeps portion
+PASS declined exchange never stated as delivered
+PASS current speech presents refusal neutrally; legacy success prefix unchanged
+PASS free-form saved inspector prose cannot substitute for an audited transfer or changed item
+PASS recipient sees the exact accept/decline action in its normal model context
+PASS normal recipient decision dispatches the existing finite exchange
+PASS exact recipient accepted once with conserved personal and source counters
+PASS incorrect nearer food cannot satisfy explicit cooked-fish promise
+PASS completed checkpoint never retransfers on reload even when creation disabled
+PASS direct economic API can accept between capture ticks
+PASS accepted economic ledger recovered without a second debit
+PASS actor interruption closes pending exchange; stale accepts rejected
+PASS no recipient answer expires instead of transferring or inventing refusal
+PASS hidden unreachable peer is not tracked or gifted remotely
+PASS dead nearby recipient never receives a meal
+PASS one pending request per actor drains after reflection
+PASS actor can choose remember instead of forming a plan
+PASS one pending request per actor drains after reflection
+PASS one actual fish alone cannot support a two-portion plan
+PASS one pending request per actor drains after reflection
+PASS unsupported spoken quantity never becomes a one-portion goal
+PASS one pending request per actor drains after reflection
+PASS an unaddressed group pledge never gains an invented recipient
+PASS one pending request per actor drains after reflection
+PASS undelivered speech cannot authorize a pledge
+PASS one pending request per actor drains after reflection
+PASS actually heard later refusal before commitment supersedes an earlier matching promise
+PASS one pending request per actor drains after reflection
+PASS the original speaker can retract the precise promise before starting a task
+PASS one pending request per actor drains after reflection
+PASS refusal concerning a different item does not cancel the promised fish
+PASS wrong or missing pending transaction id is rejected
+PASS same offer ID with wrong item rejected after economy restore
+PASS invented fulfilled quantity rejected by plan/receipt validation
+PASS urgent survival withdraws an open offer before the recipient spends it
+PASS resume issues at most one new offer; prior cancelled receipt cannot be replayed
+PASS wrong recipient's acceptance does not settle the commitment
+PASS one pending request per actor drains after reflection
+PASS replayed exact pledge line cannot create another task or transfer
+PASS staged cook receives two finite inputs and uses existing job, not fabricated cooked output
+PASS actual restaurant production depletes both inputs and produces distinct one-portion food IDs
+PASS one pending request per actor drains after reflection
+PASS recipient sees the exact accept/decline action in its normal model context
+PASS normal recipient decision dispatches the existing finite exchange
+PASS real cooked output → two physical pickups → self-care → consented exact-recipient transfer; no invented production credit
+PASS cannot load a consumed self-ration back into the consume phase
+PASS real SQLite rollback atomically restores pending offer and untransferred inventories
+PASS recipient sees the exact accept/decline action in its normal model context
+PASS normal recipient decision dispatches the existing finite exchange
+PASS exactly one delivery on rolled-back branch
+PASS reloaded real SQLite retains accepted transaction and finite quantities
+FRONGLET_PRACTICAL_PLEDGES_OK checks=78 model_calls=0

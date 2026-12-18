@@ -1,3 +1,9 @@
+# Six-agent gameplay/backend return integrated and measured
+
+2026-12-18. [Acceptance and remaining limits](2026-12-18-gameplay-backend-acceptance.md). Previous 95 commits and v0.03.6/v0.03.7 tags published first. New exact-model backend editor, witnessed hall-food memory, finite kitchen shift, consent-based food pledges and stricter acceptance accounting integrated with original authors. Full Windows regression, focused suites, native controls/cancellation and real original/HD2D model lifecycles pass. Dialogue, hall cue and natural job/pledge adoption remain unaccepted; gameplay candidates stay off. Seven owner configs/saves preserved; v0.03.7 retained. New implementation work goes exclusively to external Dot with six Astra 6.2 Max or Ultra agents.
+
+---
+
 # Dot return integrated; two six-agent Dot packages
 
 2026-12-17. [Windows, GPU and actual-model acceptance](2026-12-17-dot-return-acceptance.md): eight authored units retained; Windows restart/model-binding repairs committed separately. Final 1,100-core/game suite, focused contracts, actual mixed-life/room/light captures and two-cycle direct llama.cpp + HD2D inference pass. Grounded dialogue remains regressive/mixed; finite surplus delivery works once, but noncontributor hall meals remain zero. Both policies stay default-off. Bionic/original view and v0.03.7 remain defaults; v0.04 is not released. Owner profiles/saves preserved. Further substantial implementation goes through two independent six-Astra-6.2-Max Dot rounds: [gameplay/backend and practical backlog work](agent-briefs/2026-12-17/dot-six-agent-followup.md), and [a coherent HD2D world with real 3D Frongs and grass](agent-briefs/2026-12-17/dot-six-agent-hd2d-world.md). Sam handles review/integration/local tests.

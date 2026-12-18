@@ -1,0 +1,28 @@
+{
+  "command": "--live-witness canonical [synthetic setup] [private path] 2 2 5 41",
+  "endpoint": "in-process loopback HTTP stub, no model weights",
+  "semantic_result": null,
+  "matched_frozen_pairs": 42,
+  "matched_free_pairs": 4,
+  "artifacts_for_blind_rating": 92,
+  "totals": {
+    "canonical": {
+      "eligible_arms": 46,
+      "logical_results": 50,
+      "accepted_actions": 46,
+      "delivered_to_other": 46,
+      "dispatched_attempts": 54,
+      "retry_attempt_rows": 4,
+      "missing_reasoning_usage": 54
+    },
+    "witness": {
+      "eligible_arms": 46,
+      "logical_results": 50,
+      "accepted_actions": 46,
+      "delivered_to_other": 46,
+      "dispatched_attempts": 54,
+      "retry_attempt_rows": 4,
+      "missing_reasoning_usage": 54
+    }
+  }
+}

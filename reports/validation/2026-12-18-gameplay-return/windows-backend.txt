@@ -1,0 +1,60 @@
+PASS reject a trusted mapping for a different selected model
+PASS changed saved profile cannot relabel the old GGUF as its new model
+PASS reject wrong weight bytes before starting
+PASS reject wrong executable before starting
+PASS reject native template mismatch
+PASS reject Bionic port collision
+PASS never adopt or kill an occupied listener
+PASS reject borrowed per-slot context mismatch
+PASS reject borrowed parallel/slot mismatch
+PASS reject borrowed alias mismatch
+PASS borrowed release disclaims remote drain
+PASS borrowed listener survives normal/failed cleanup
+PASS second binding mismatch rolls back first owned child
+PASS same weights share one verified process; partial load port reusable
+PASS runtime endpoint selection preserves saved values and per-profile Thinking
+PASS verified alias restored, unknown reasoning usage not manufactured
+PASS stateless messages, Thinking off, lower cap delivered unchanged
+PASS second actor has independent context and Thinking preference
+PASS known incompatible template reasoning control refused before POST
+PASS reject wrong returned physical alias
+PASS queue expires independently without a POST
+PASS queue refusal counted separately
+PASS cancel real in-flight HTTP
+PASS ambiguous remote cancellation quarantined
+PASS no generation on a quarantined resource
+PASS owned process handle exits after client drain
+PASS idempotent cleanup
+PASS explicit restart same port after cancellation
+FRONGLET_LLAMA_BACKEND_CONTRACT_OK checks=28; fake-server loopback + real child processes, no model inference
+PASS unopened store is Bionic; hub lookup makes no directories or connections
+PASS probe respects active gameplay/workload lease
+PASS reject relative path before starting
+PASS mismatched executable before launch cannot establish first template
+PASS mismatched GGUF file cannot become an approved pin
+PASS later wrong effective template rolls back earlier owned child
+PASS failed inspection releases original handles and does not change selection
+PASS declared incompatible Thinking fails setup without changing preference
+PASS shared binding verifies both profiles' Thinking capabilities
+PASS cancel between profile probes cleans without committing
+PASS separately verified owned effective digests are shown but not trusted on inspection
+PASS mutable external array cannot rewrite verified review
+PASS explicit approval persists named active map across a new store instance
+PASS explicit context/slots are runtime-only; exact original profiles, Thinking and guidance untouched
+PASS machine-only inventory contains no profile guidance, endpoint URLs or prompts
+PASS model drift invalidates stored binding
+PASS saved context drift invalidates stored binding
+PASS saved slots drift invalidates stored binding
+PASS Thinking drift invalidates stored binding
+PASS boot from the reopened store rechecks exact pins and applies actual per-profile context/slots
+PASS both actual synthetic child processes exited from runtime mapping
+PASS concurrent selection change since inspection rejects stale approval
+PASS explicit Bionic return retains reviewed recipes but has no active direct route
+PASS borrowed daemon cannot establish its own first template pin
+PASS borrowed template drift rejected without adopting or stopping daemon
+PASS borrowed explicitly pinned and left running alongside an owned probe
+PASS bad setup name cannot overwrite the previous state
+PASS damaged store never falls back to Bionic during read
+PASS explicit Bionic recovery preserves damaged bytes separately
+PASS no leaked probe lease; repeat preparation available
+FRONGLET_DIRECT_SETUP_OK checks=30; synthetic HTTP/real child processes; no inference or GPU

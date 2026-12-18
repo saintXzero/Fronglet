@@ -1,0 +1,15 @@
+Godot Engine v4.7.2.stable.mono.official.ed1daf0bf - https://godotengine.org
+OpenGL API 3.3.0 NVIDIA 616.92 - Compatibility - Using Device: NVIDIA - NVIDIA GeForce RTX 4070
+
+PASS opening editor is lazy and approval starts disabled
+PASS invalid form shows readable error without saving
+PASS actual editor probes two real synthetic child processes and requires separate approval
+PASS unreviewed digests cannot activate the direct route
+PASS explicit review & activate persists exact owned pins through the controls
+PASS reopening a named direct setup restores reviewed fields without probing
+PASS changed template rejected visibly, previous map preserved
+PASS return to Bionic from UI retains setup without changing world profiles
+PASS all probe resources drained at UI exit
+PASS direct failure offers setup repair without changing Thinking
+PASS unchanged Bionic failure still exposes its original explicit recovery
+FRONGLET_DIRECT_SETUP_UI_OK assertions=11 synthetic=true display=Windows

@@ -1,0 +1,77 @@
+{
+  "schema": 1,
+  "complete": true,
+  "mode": "rule-based-synthetic",
+  "exactPairInputSha256": "756FB1C28304DE918EBB591CEBF607899409F1A10EBE5EF631DFE24AC8AFEFEC",
+  "secondsPerArm": 12,
+  "order": "control-first",
+  "headless": true,
+  "scriptedChoices": false,
+  "stagedOpportunity": false,
+  "arms": [
+    {
+      "candidate": false,
+      "measure": {
+        "simulatedSeconds": 11.95,
+        "wallIncludingDrainSeconds": 12.021,
+        "queued": 4,
+        "applied": 4,
+        "rejected": 0,
+        "drainedNotApplied": 0,
+        "activeProfiles": [
+          "ground-default",
+          "sun-default"
+        ],
+        "deliveredTurns": 2,
+        "voluntaryGoalsOffered": 0,
+        "selectedGoalsIncludingStale": 0,
+        "startedDistinctPlans": 0,
+        "observedPendingDistinctPlans": 0,
+        "actualTransferredPlans": 0,
+        "declinedPlans": 0,
+        "failedPlans": 0,
+        "peakPermits": 2,
+        "providerIncludesReadiness": false,
+        "chatPostsAtStart": null,
+        "chatPostsIncludingDrain": null,
+        "explicitRetries": null,
+        "inputTokensWithCompleteCoverage": null,
+        "outputTokensWithCompleteCoverage": null,
+        "reasoningTokensWithCompleteCoverage": null,
+        "caution": "Observed plan counts only; a non-occurrence is a non-occurrence. No rendered, capacity, or general behavior claim."
+      }
+    },
+    {
+      "candidate": true,
+      "measure": {
+        "simulatedSeconds": 11.95,
+        "wallIncludingDrainSeconds": 12.074,
+        "queued": 4,
+        "applied": 4,
+        "rejected": 0,
+        "drainedNotApplied": 0,
+        "activeProfiles": [
+          "ground-default",
+          "sun-default"
+        ],
+        "deliveredTurns": 2,
+        "voluntaryGoalsOffered": 0,
+        "selectedGoalsIncludingStale": 0,
+        "startedDistinctPlans": 0,
+        "observedPendingDistinctPlans": 0,
+        "actualTransferredPlans": 0,
+        "declinedPlans": 0,
+        "failedPlans": 0,
+        "peakPermits": 2,
+        "providerIncludesReadiness": false,
+        "chatPostsAtStart": null,
+        "chatPostsIncludingDrain": null,
+        "explicitRetries": null,
+        "inputTokensWithCompleteCoverage": null,
+        "outputTokensWithCompleteCoverage": null,
+        "reasoningTokensWithCompleteCoverage": null,
+        "caution": "Observed plan counts only; a non-occurrence is a non-occurrence. No rendered, capacity, or general behavior claim."
+      }
+    }
+  ]
+}

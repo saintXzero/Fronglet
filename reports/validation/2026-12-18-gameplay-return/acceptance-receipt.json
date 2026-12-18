@@ -1,0 +1,97 @@
+{
+  "incoming": "5e770bbc6154dd58ab9c397c9ecbcb98c66376f9",
+  "integration": "49623f448edfdd992d3b2240233ce050d9534838",
+  "sourceMatchesTested": true,
+  "ownerConfigHashesUnchanged": 7,
+  "native": [
+    {
+      "lane": "direct-original",
+      "stages": [
+        {
+          "stage": "native",
+          "utc": "2026-12-18T18:34:07.717967+00:00",
+          "exit": 0,
+          "wallSeconds": 100.415,
+          "expectedExit": 0
+        }
+      ],
+      "complete": true,
+      "sourceFingerprint": "446e582b28fdd5fb01c681252bcfa9b0c87129fe2445bf69d0f504fc924115c8",
+      "processes": [
+        {
+          "cycle": 1,
+          "ownedExited": 2,
+          "borrowedUntouched": 0
+        },
+        {
+          "cycle": 2,
+          "ownedExited": 2,
+          "borrowedUntouched": 0
+        }
+      ]
+    },
+    {
+      "lane": "direct-preview",
+      "stages": [
+        {
+          "stage": "native",
+          "utc": "2026-12-18T18:35:48.654493+00:00",
+          "exit": 0,
+          "wallSeconds": 87.967,
+          "expectedExit": 0
+        }
+      ],
+      "complete": true,
+      "sourceFingerprint": "446e582b28fdd5fb01c681252bcfa9b0c87129fe2445bf69d0f504fc924115c8",
+      "processes": [
+        {
+          "cycle": 1,
+          "ownedExited": 2,
+          "borrowedUntouched": 0
+        },
+        {
+          "cycle": 2,
+          "ownedExited": 2,
+          "borrowedUntouched": 0
+        }
+      ]
+    },
+    {
+      "lane": "native-mock",
+      "stages": [
+        {
+          "stage": "native",
+          "utc": "2026-12-18T18:32:18.404370+00:00",
+          "exit": 0,
+          "wallSeconds": 11.306,
+          "expectedExit": 0
+        }
+      ],
+      "complete": true,
+      "sourceFingerprint": "446e582b28fdd5fb01c681252bcfa9b0c87129fe2445bf69d0f504fc924115c8",
+      "processes": null
+    },
+    {
+      "lane": "native-cancel",
+      "stages": [
+        {
+          "stage": "native",
+          "utc": "2026-12-18T18:32:30.208657+00:00",
+          "exit": 3,
+          "wallSeconds": 1.377,
+          "expectedExit": 3
+        }
+      ],
+      "negativeControl": {
+        "kind": "expected-cancel",
+        "originalRunSucceeded": false,
+        "cleanupObserved": true,
+        "liveModelsLoaded": false
+      },
+      "complete": true
+    }
+  ],
+  "noPersonalSavesUsed": true,
+  "noDefaultsPromoted": true,
+  "noVersionBump": true
+}

@@ -1,0 +1,48 @@
+{
+  "archiveSha256": "60ac99e224e0dc9c9f619088a19415d3e3731c3633cfd9ee2a4bb716b7c18279",
+  "archiveBytes": 1440152,
+  "checksumRows": 213,
+  "baseline": "7e0dbf0f12b9b16808c670f59fb5e9898d290cf5",
+  "agents": [
+    {
+      "id": "01",
+      "model": "gpt-6.2-astra",
+      "reasoning": "max",
+      "files": 14
+    },
+    {
+      "id": "02",
+      "model": "gpt-6.2-astra",
+      "reasoning": "max",
+      "files": 21
+    },
+    {
+      "id": "03",
+      "model": "gpt-6.2-astra",
+      "reasoning": "max",
+      "files": 13
+    },
+    {
+      "id": "04",
+      "model": "gpt-6.2-astra",
+      "reasoning": "max",
+      "files": 8
+    },
+    {
+      "id": "05",
+      "model": "gpt-6.2-astra",
+      "reasoning": "max",
+      "files": 11
+    },
+    {
+      "id": "06",
+      "model": "gpt-6.2-astra",
+      "reasoning": "max",
+      "files": 13
+    }
+  ],
+  "finalHead": "5e770bbc6154dd58ab9c397c9ecbcb98c66376f9",
+  "finalTree": "0d6f8c83fc14638a25410fa9e867f01095c11b45",
+  "finalFiles": 86,
+  "allHashesAndFallbackBlobsVerified": true
+}

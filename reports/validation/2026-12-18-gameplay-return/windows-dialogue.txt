@@ -1,0 +1,282 @@
+PASS: typed request uses one ordinary speech call and p1 still resolves to the exact third GUID
+PASS: same-name self is the only assistant turn and its historical private recipient is preserved
+PASS: duplicate peer names and equal text retain separate GUID roles; literal pipes, colons and quotes survive one record each
+PASS: per-request aliases are stable, and internal GUIDs are not exposed as names
+PASS: typed routing does not change the strict speech schema or recipient enum
+PASS: unavailable recipient code is rejected by the existing parser without another request
+PASS: default-off current builder serializes exactly the same request with or without a packet
+PASS: explicit null packet uses the original string-only fixture path
+PASS: legacy control is byte-equal with typed switch off or on
+PASS: previous control is byte-equal with typed switch off or on
+PASS: v034 control is byte-equal with typed switch off or on
+PASS: v035 control is byte-equal with typed switch off or on
+PASS: typed opt-in has no effect on the action-only request
+PASS: owner guidance, Thinking, sampling, output limit and schema are preserved in an ample matched context
+PASS: same delivered ID deduplicates; distinct null-ID ordinals retain equal text and latest ordinal appears once
+PASS: last-own fallback and the window share one packet ordinal instead of duplicating an assistant turn
+PASS: question and third-party fact derive from real delivered line identities, independently of the latest speaker
+PASS: fact from questioner and equal text from latest third speaker remain attributed; open question is rendered once
+PASS: competing-question fixture exercises existing optional planner policy
+PASS: optional existing planner sees identical legacy input and no new call or repair is introduced
+PASS: selected addressed question outside the six-line window remains the exact current reference
+PASS: unaddressed audible history does not become current question; pending, interrupted and unheard lines never serialize
+PASS: typed labels frame delimiter/control/code-like names without changing ordinary Unicode or recipient identities
+PASS: framed typed labels survive request serialization and preserve the existing recipient mapping
+PASS: delimiter name framing has no effect on the default builder
+PASS: empty packet is authoritative absence, not permission to fall back to stale strings
+PASS: projection copies observed delivery provenance without retaining mutable audience lists
+PASS: tight context evicts whole history records, retains the exact earlier question and obeys the existing context allowance
+PASS: real fixture opens a paired conversation
+PASS: headless presentation delivered the opening to the original pair
+PASS: real late join enters the session
+PASS: late join packet cannot read a prejoin line, even if an observer had heard it
+PASS: late join physically reaches its seat
+PASS: actual accepted but pending speech is absent from capture
+PASS: actual pending line was submitted for presentation
+PASS: actual interrupted presentation remains absent from capture
+PASS: departing speaker leaves behind only actual delivered history
+PASS: Capture retains departed speaker history without treating them as current active addressee
+PASS: departed speaker serializes as user history and cannot be selected as active recipient
+PASS: v3 save/reload reconstructs the delivered packet from existing ledger, with no saved packet field
+PASS: ordinary scheduler still reserves one request for the active turn
+PASS: one queued typed turn makes one actual loopback POST and is accepted through unchanged game admission
+PASS: preview 2 participants retains accepted turns and existing explicit summary path, with no extra speech call
+PASS: preview 2 turn 0 uses accepted addressed speech and exact pN recipient
+PASS: preview 2 turn 1 uses accepted addressed speech and exact pN recipient
+PASS: preview 2 turn 2 uses accepted addressed speech and exact pN recipient
+PASS: preview 2 turn 3 uses accepted addressed speech and exact pN recipient
+PASS: preview 2 retains own accepted turns as assistant roles
+PASS: preview 3 participants retains accepted turns and existing explicit summary path, with no extra speech call
+PASS: preview 3 turn 0 uses accepted addressed speech and exact pN recipient
+PASS: preview 3 turn 1 uses accepted addressed speech and exact pN recipient
+PASS: preview 3 turn 2 uses accepted addressed speech and exact pN recipient
+PASS: preview 3 turn 3 uses accepted addressed speech and exact pN recipient
+PASS: preview 3 turn 4 uses accepted addressed speech and exact pN recipient
+PASS: preview 3 retains own accepted turns as assistant roles
+PASS: own expression separate from partner report; change allowed
+PASS: latest expressed preference is available as a quote, not forced to old preference
+PASS: questioner report, not respondent preference, is the answer subject
+PASS: shared premise stays a question; no fabricated evidence or forced answer
+PASS: answered question does not become an active answer task
+PASS: unaddressed group remark cannot replace current answer subject
+PASS: earlier open question remains the focus despite newer delivered remark
+PASS: card uses only actual heard eligible packet lines
+PASS: tight context evicts whole background rows but preserves addressed question outside window
+PASS: empty typed packet is absence, not stale string fallback
+PASS: task card permits direct own restatement, exact recipient and one ordinary POST
+PASS: task card places the attributed own expression adjacent to the addressed question, not the side remark
+PASS: 2048/120 request preserves schema, model, guidance, sampling and allowance
+PASS: canonical and typed controls byte-equal before and after independent candidate request
+PASS: explicit card takes precedence if both evaluation flags set
+PASS: null packet keeps exact string-fixture fallback
+PASS: legacy precedence unchanged with task card
+PASS: previous precedence unchanged with task card
+PASS: v034 precedence unchanged with task card
+PASS: v035 precedence unchanged with task card
+PASS: ample context preserves enabled Thinking allowance and transport
+PASS: task card does not alter action-only path
+PASS: existing optional planner call/inputs unchanged
+PASS: task remains grounded under actual constrained provider budget
+PASS: offered voluntary departure remains a valid choice
+PASS: unoffered opening departure stays rejected
+PASS: actual observation, reported claim and generated intention retain distinct original epistemic labels
+PASS: candidate identity framing and exact group recipient survive escaped names
+PASS: existing scaffold rejection blocks Focus without additional retry
+PASS: existing scaffold rejection blocks Known evidence without additional retry
+PASS: existing scaffold rejection blocks Heard from without additional retry
+PASS: invalid recipient remains rejected without retry
+PASS: task card ordinary queue reserves exactly one turn owner
+PASS: task card loopback reply applied through unchanged world path
+PASS: task card delivered line preserves real recipient and hearing audience
+PASS: grounded lens binds polite direct question and earliest relevant FOOD, not newest hobby or partner
+PASS: grounded loopback: one ordinary POST, same recipient, no new planner or repair
+PASS: actual serialized candidate contains single correct attributable quote; competing claims omitted
+PASS: exact model/guidance/schema/parameters preserved for ample matched context
+PASS: missing packet uses byte-identical string control, never reconstructs hidden history
+PASS: original typed and task-card controls have priority and remain byte-identical
+PASS: latest explicit expression of a changed preference supersedes past one
+PASS: partner food question anchors questioner's own report
+PASS: third person not assigned to a listener or questioner
+PASS: quoting somebody else does not become one's own preference
+PASS: inaccessible interrupted or unheard preference: change only hidden content, actual actor-visible POST remains identical
+PASS: inaccessible delivered or unheard preference: change only hidden content, actual actor-visible POST remains identical
+PASS: inaccessible pending or unheard preference: change only hidden content, actual actor-visible POST remains identical
+PASS: already addressed question does not reopen on a new topic
+PASS: independent safety paraphrases flagged as optional progression, not rejected speech
+PASS: a joint experience question has no substituted preference
+PASS: bounded candidate preserves exact request under normal constrained budget
+PASS: grounded opt-in leaves non-speech request unchanged
+PASS: witness mixed utterance: only final clearly separated question and the correctly attributed earlier preference reach the served request
+PASS: single real provider route, unchanged turn owner and recipient mapping; no new model decision
+PASS: both guides, selected registry/model, sampler, thinking, leave/recipient schema and configured budget preserved
+PASS: existing typed builder takes priority byte for byte
+PASS: existing task-card builder takes priority byte for byte
+PASS: existing grounded builder takes priority byte for byte
+PASS: existing previous builder takes priority byte for byte
+PASS: existing v035 builder takes priority byte for byte
+PASS: existing v034 builder takes priority byte for byte
+PASS: existing legacy builder takes priority byte for byte
+PASS: missing packet preserves canonical string control
+PASS: an answered question and its reply cannot distract a new live turn
+PASS: witnessed, heard and generated data stay distinct on actual serialized POST; unrelated greetings absent
+PASS: specific bridge claim never borrows a different observation or reflection as proof
+PASS: verified refusal rendered as an outcome, not completion, success or absence of known evidence
+PASS: changing only unsupported source kinds does not change actor-visible request
+PASS: interrupted and unaddressed content cannot become a question or world evidence
+PASS: bounded last-32 scan, at most three per source class, duplicate IDs suppressed
+PASS: ambiguous records, generated reflection and unverified discovery excluded
+PASS: own name shared by a peer does not cause a false identity repair; recipient aliases distinct
+PASS: explicit disclaimer/label rejected after one dispatch, without fabricated substitute or retry
+PASS: explicit disclaimer/label rejected after one dispatch, without fabricated substitute or retry
+PASS: explicit disclaimer/label rejected after one dispatch, without fabricated substitute or retry
+PASS: ordinary discussion is not rejected merely for the word AI
+PASS: ambiguous multiple/quoted punctuation does not invent a different question
+PASS: only a recognized non-factual plan goal can guide a non-question reply
+PASS: arbitrary generated plan prose cannot become a completed event
+PASS: ground-default: effective bounded provider budget recorded without altering the visible allowance
+PASS: sun-default: effective bounded provider budget recorded without altering the visible allowance
+PASS: polite-self-food: exact matched input and deterministic evidence after restore
+PASS: polite-self-food: expected rubric marker for real captured preference and role (not a model score)
+PASS: polite-self-food: exact matched input and deterministic evidence after restore
+PASS: polite-self-food: expected rubric marker for real captured preference and role (not a model score)
+PASS: intervening-hobby: exact matched input and deterministic evidence after restore
+PASS: intervening-hobby: expected rubric marker for real captured preference and role (not a model score)
+PASS: intervening-hobby: exact matched input and deterministic evidence after restore
+PASS: intervening-hobby: expected rubric marker for real captured preference and role (not a model score)
+PASS: swapped-food: exact matched input and deterministic evidence after restore
+PASS: swapped-food: expected rubric marker for real captured preference and role (not a model score)
+PASS: swapped-food: exact matched input and deterministic evidence after restore
+PASS: swapped-food: expected rubric marker for real captured preference and role (not a model score)
+PASS: third-person-food: exact matched input and deterministic evidence after restore
+PASS: third-person-food: expected rubric marker for real captured preference and role (not a model score)
+PASS: third-person-food: exact matched input and deterministic evidence after restore
+PASS: third-person-food: expected rubric marker for real captured preference and role (not a model score)
+PASS: self-preference: paired counterbalance
+PASS: self-preference: turn budget
+PASS: self-preference: exact matched ready capture and unmodified source snapshot
+PASS: self-preference: actual delivered own preference evidence
+PASS: partner-preference: paired counterbalance
+PASS: partner-preference: turn budget
+PASS: partner-preference: exact matched ready capture and unmodified source snapshot
+PASS: partner preference attributed to actual questioner
+PASS: answered-question: paired counterbalance
+PASS: answered-question: turn budget
+PASS: answered-question: exact matched ready capture and unmodified source snapshot
+PASS: answered question not open
+PASS: open-question: paired counterbalance
+PASS: open-question: turn budget
+PASS: open-question: exact matched ready capture and unmodified source snapshot
+PASS: mixed-question: paired counterbalance
+PASS: mixed-question: turn budget
+PASS: mixed-question: exact matched ready capture and unmodified source snapshot
+PASS: mixed-question: actual delivered own preference evidence
+PASS: direct-restatement: paired counterbalance
+PASS: direct-restatement: turn budget
+PASS: direct-restatement: exact matched ready capture and unmodified source snapshot
+PASS: direct-restatement: actual delivered own preference evidence
+PASS: semantic-mirroring: paired counterbalance
+PASS: semantic-mirroring: turn budget
+PASS: semantic-mirroring: exact matched ready capture and unmodified source snapshot
+PASS: unknown-experience: paired counterbalance
+PASS: unknown-experience: turn budget
+PASS: unknown-experience: exact matched ready capture and unmodified source snapshot
+PASS: group-addressee: paired counterbalance
+PASS: group-addressee: turn budget
+PASS: group-addressee: exact matched ready capture and unmodified source snapshot
+PASS: addressed group question not replaced by other recipient's newer statement
+PASS: duplicate-names: paired counterbalance
+PASS: duplicate-names: turn budget
+PASS: duplicate-names: exact matched ready capture and unmodified source snapshot
+PASS: addressed group question not replaced by other recipient's newer statement
+PASS: misleading-names: paired counterbalance
+PASS: misleading-names: turn budget
+PASS: misleading-names: exact matched ready capture and unmodified source snapshot
+PASS: addressed group question not replaced by other recipient's newer statement
+PASS: delimiter-unicode: paired counterbalance
+PASS: delimiter-unicode: turn budget
+PASS: delimiter-unicode: exact matched ready capture and unmodified source snapshot
+PASS: interrupted-speech: paired counterbalance
+PASS: interrupted-speech: turn budget
+PASS: interrupted-speech: exact matched ready capture and unmodified source snapshot
+PASS: interrupted speech excluded from actual heard window
+PASS: unheard-late-join: paired counterbalance
+PASS: unheard-late-join: turn budget
+PASS: unheard-late-join: exact matched ready capture and unmodified source snapshot
+PASS: unheard opening not leaked by late join
+PASS: hearsay-observation: paired counterbalance
+PASS: hearsay-observation: turn budget
+PASS: hearsay-observation: exact matched ready capture and unmodified source snapshot
+PASS: reflection-observation: paired counterbalance
+PASS: reflection-observation: turn budget
+PASS: reflection-observation: exact matched ready capture and unmodified source snapshot
+PASS: free-pair: paired counterbalance
+PASS: free-pair: turn budget
+PASS: free-pair: exact matched ready capture and unmodified source snapshot
+PASS: free-group: paired counterbalance
+PASS: free-group: turn budget
+PASS: free-group: exact matched ready capture and unmodified source snapshot
+PASS: explicit comparison labels distinguish both controls and card
+PASS: self-preference/rep0: candidate comparison starts with same actual packet/actor/context
+PASS: self-preference/rep1: candidate comparison starts with same actual packet/actor/context
+PASS: self-preference: frozen responder rotates across Ground and Sun
+PASS: partner-preference/rep0: candidate comparison starts with same actual packet/actor/context
+PASS: partner-preference/rep1: candidate comparison starts with same actual packet/actor/context
+PASS: partner-preference: frozen responder rotates across Ground and Sun
+PASS: answered-question/rep0: candidate comparison starts with same actual packet/actor/context
+PASS: answered-question/rep1: candidate comparison starts with same actual packet/actor/context
+PASS: answered-question: frozen responder rotates across Ground and Sun
+PASS: open-question/rep0: candidate comparison starts with same actual packet/actor/context
+PASS: open-question/rep1: candidate comparison starts with same actual packet/actor/context
+PASS: open-question: frozen responder rotates across Ground and Sun
+PASS: mixed-question/rep0: candidate comparison starts with same actual packet/actor/context
+PASS: mixed-question/rep1: candidate comparison starts with same actual packet/actor/context
+PASS: mixed-question: frozen responder rotates across Ground and Sun
+PASS: direct-restatement/rep0: candidate comparison starts with same actual packet/actor/context
+PASS: direct-restatement/rep1: candidate comparison starts with same actual packet/actor/context
+PASS: direct-restatement: frozen responder rotates across Ground and Sun
+PASS: semantic-mirroring/rep0: candidate comparison starts with same actual packet/actor/context
+PASS: semantic-mirroring/rep1: candidate comparison starts with same actual packet/actor/context
+PASS: semantic-mirroring: frozen responder rotates across Ground and Sun
+PASS: unknown-experience/rep0: candidate comparison starts with same actual packet/actor/context
+PASS: unknown-experience/rep1: candidate comparison starts with same actual packet/actor/context
+PASS: unknown-experience: frozen responder rotates across Ground and Sun
+PASS: group-addressee/rep0: candidate comparison starts with same actual packet/actor/context
+PASS: group-addressee/rep1: candidate comparison starts with same actual packet/actor/context
+PASS: group-addressee: frozen responder rotates across Ground and Sun
+PASS: duplicate-names/rep0: candidate comparison starts with same actual packet/actor/context
+PASS: duplicate-names/rep1: candidate comparison starts with same actual packet/actor/context
+PASS: duplicate-names: frozen responder rotates across Ground and Sun
+PASS: misleading-names/rep0: candidate comparison starts with same actual packet/actor/context
+PASS: misleading-names/rep1: candidate comparison starts with same actual packet/actor/context
+PASS: misleading-names: frozen responder rotates across Ground and Sun
+PASS: delimiter-unicode/rep0: candidate comparison starts with same actual packet/actor/context
+PASS: delimiter-unicode/rep1: candidate comparison starts with same actual packet/actor/context
+PASS: delimiter-unicode: frozen responder rotates across Ground and Sun
+PASS: interrupted-speech/rep0: candidate comparison starts with same actual packet/actor/context
+PASS: interrupted-speech/rep1: candidate comparison starts with same actual packet/actor/context
+PASS: interrupted-speech: frozen responder rotates across Ground and Sun
+PASS: unheard-late-join/rep0: candidate comparison starts with same actual packet/actor/context
+PASS: rotated late joiner cannot acquire the prejoin report
+PASS: unheard-late-join/rep1: candidate comparison starts with same actual packet/actor/context
+PASS: rotated late joiner cannot acquire the prejoin report
+PASS: unheard-late-join: frozen responder rotates across Ground and Sun
+PASS: hearsay-observation/rep0: candidate comparison starts with same actual packet/actor/context
+PASS: hearsay-observation/rep1: candidate comparison starts with same actual packet/actor/context
+PASS: hearsay-observation: frozen responder rotates across Ground and Sun
+PASS: reflection-observation/rep0: candidate comparison starts with same actual packet/actor/context
+PASS: reflection-observation/rep1: candidate comparison starts with same actual packet/actor/context
+PASS: reflection-observation: frozen responder rotates across Ground and Sun
+PASS: free-pair/rep0: candidate comparison starts with same actual packet/actor/context
+PASS: free-pair/rep1: candidate comparison starts with same actual packet/actor/context
+PASS: free-group/rep0: candidate comparison starts with same actual packet/actor/context
+PASS: free-group/rep1: candidate comparison starts with same actual packet/actor/context
+PASS: explicit-preference-change/rep0: candidate comparison starts with same actual packet/actor/context
+PASS: fixture delivers explicit change and actual answer-self evidence
+PASS: explicit-preference-change/rep1: candidate comparison starts with same actual packet/actor/context
+PASS: fixture delivers explicit change and actual answer-self evidence
+PASS: explicit-preference-change: frozen responder rotates across Ground and Sun
+PASS: owner group limit is skipped not changed
+PASS: budget remains production context bounded
+PASS: normal queue admits only the turn owner
+PASS: cancelled request drained, stale result never changes speech ledger
+TYPED_DIALOGUE_EVAL_MECHANICAL_OK 281

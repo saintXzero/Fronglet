@@ -47,3 +47,7 @@ Powa, Coda/Coda 2/Coda 3/Coda 4, Rese2, Vivi and Asse refer to the owner's separ
 ## Owner delegation update — December 17, 2026
 
 Most further implementation should be delegated through the external Dot chat, coordinating exactly six Astra 6.2 Max agents, not eight. Sam focuses on review, integration, local tests and small repairs. Prepare one bounded package with disjoint ownership and await one combined return; do not spawn a substitute local team or nested teams. Preserve original authors.
+
+## Owner delegation/publication update — December 18, 2026
+
+All new coding, research and other delegated work must go to the external Dot chat coordinating exactly six Astra 6.2 agents at Max or Ultra. Do not use internal agents or earlier named specialists for new work. Sam reviews, tests and integrates delivered returns; implementation repairs go back to Dot. This later direction takes precedence over earlier delegation rules. Push completed, tested milestones to the configured public feature branch when authorized; verify the remote ref and preserve uncommitted owner settings. Do not force push or silently change the default branch/release.

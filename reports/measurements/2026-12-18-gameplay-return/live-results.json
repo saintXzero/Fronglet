@@ -1,0 +1,524 @@
+{
+  "source": "Six-agent gameplay/backend return; no new Sam implementation repairs; version unchanged.",
+  "models": [
+    "qwen2.5-0.5b-instruct",
+    "qwen3.5-2b"
+  ],
+  "context": 2048,
+  "thinking": false,
+  "seed": "Requested 41; exact backend seed support unverified.",
+  "repetitions": 2,
+  "freeTurns": 4,
+  "dialogue": {
+    "rawSha256": "12c70fe05d58ad7f8ace1a01376c63d2fd2feea385556504518de0b0613916f9",
+    "coverage": {
+      "expected_pairs": 46,
+      "recorded_fixtures": 46,
+      "explicit_skips": 0,
+      "unstarted_or_unrecorded_pairs": 0
+    },
+    "arms": {
+      "canonical": {
+        "results": 58,
+        "applied": 55,
+        "errors": {
+          "none": 56,
+          "InvalidSpeech": 2
+        },
+        "attempts": 60,
+        "http": 60,
+        "outcomes": {
+          "validated": 56,
+          "InvalidSpeech": 4
+        },
+        "retries": 2,
+        "input": {
+          "subtotal": 18942,
+          "known": 60,
+          "missing": 0,
+          "total": 18942
+        },
+        "output": {
+          "subtotal": 1859,
+          "known": 60,
+          "missing": 0,
+          "total": 1859
+        },
+        "reasoning": {
+          "subtotal": 0,
+          "known": 60,
+          "missing": 0,
+          "total": 0
+        },
+        "cached": {
+          "subtotal": null,
+          "known": 0,
+          "missing": 60,
+          "total": null
+        },
+        "observedHttpMsSum": 11732.2134,
+        "tokensPerAcceptedAction": 378.2,
+        "acceptedSpeech": 55,
+        "deliveredToOther": 55,
+        "tokensPerAcceptedSpeech": 378.2,
+        "tokensPerDeliveredToOther": 378.2
+      },
+      "witness": {
+        "results": 58,
+        "applied": 56,
+        "errors": {
+          "none": 57,
+          "InvalidSpeech": 1
+        },
+        "attempts": 58,
+        "http": 58,
+        "outcomes": {
+          "validated": 57,
+          "InvalidSpeech": 1
+        },
+        "retries": 0,
+        "input": {
+          "subtotal": 14786,
+          "known": 58,
+          "missing": 0,
+          "total": 14786
+        },
+        "output": {
+          "subtotal": 2335,
+          "known": 58,
+          "missing": 0,
+          "total": 2335
+        },
+        "reasoning": {
+          "subtotal": 0,
+          "known": 58,
+          "missing": 0,
+          "total": 0
+        },
+        "cached": {
+          "subtotal": null,
+          "known": 0,
+          "missing": 58,
+          "total": null
+        },
+        "observedHttpMsSum": 16748.6141,
+        "tokensPerAcceptedAction": 305.73214285714283,
+        "acceptedSpeech": 56,
+        "deliveredToOther": 56,
+        "tokensPerAcceptedSpeech": 305.73214285714283,
+        "tokensPerDeliveredToOther": 305.73214285714283
+      }
+    },
+    "complete": true,
+    "borrowedPreserved": true,
+    "semanticVerdict": "Targeted review only: better supported answers on some probes, but fabricated favorite activity, an online-platform answer, sunflower identity, speaker narration and invented experiences remain. No semantic promotion. Tokens per delivered reply fell in this sample but total HTTP time per delivered reply increased."
+  },
+  "privateOwnerInputsAndPromptsOmitted": true,
+  "dailyLife": {
+    "trials": [
+      {
+        "trial": "000-ordinary-4317-witness-candidate",
+        "rawSha256": "e22182138899365b7a0f7f8bc69f047ae09d0aa49ade323715a78cc9dee5ddd5",
+        "frozenHash": "8726bad7b449d293df67eec93f91d0c4dc828bdf05a013d30b0aa4d78d3c5a00",
+        "results": 53,
+        "usage": {
+          "Completed": 54,
+          "Failed": 0,
+          "HttpRequests": 54,
+          "DiscoveryRequests": 58,
+          "Retries": 0,
+          "SocialPlanRequests": 0,
+          "ReportedInputTokens": 8216,
+          "OutputTokens": 676,
+          "InputTokens": 8216,
+          "TotalOutputTokens": 676,
+          "ReasoningTokens": 0,
+          "VisibleOutputTokens": 676
+        },
+        "events": {},
+        "depositQuantity": 0,
+        "meals": 0,
+        "noncontributorMealDebits": 0,
+        "reasonCounts": {
+          "witnessFunnel": {
+            "complete": true,
+            "observations": 0,
+            "bystanderObservations": 0,
+            "eligiblePreCommitmentOptions": 0,
+            "retainedOptions": 0,
+            "distinctQueuedRequests": 0,
+            "verifiedExposures": 0,
+            "validatedExposures": 0,
+            "validatedWithCueText": 0,
+            "validatedWithControlText": 0,
+            "responseOutcomes": {},
+            "linkedJourneys": 0,
+            "linkedNoncontributorDebits": 0,
+            "note": "Observed stage counts, not willingness or unique food provenance. Partial traces provide lower bounds, never evidence of absence; compare only complete, conserved pairs. A cue describes a prior witnessed deposit, not current stock."
+          },
+          "rememberedKnowledge": {
+            "remembered_location_visible": 2,
+            "remembered_stock_unknown": 13
+          },
+          "stockSamples": {
+            "no_stock": 3600
+          },
+          "gates": {
+            "hunger_gate": 2,
+            "not_visible": 37,
+            "no_stock_at_gate": 2,
+            "offered_remembered_unknown_stock": 13
+          },
+          "noObservedQueuePasses": 0,
+          "noObservedCapturePasses": 3546,
+          "noObservedSettlementCaptureInStockedWindows": 0,
+          "releasedBeforeObservedArrival": 0,
+          "outstandingTrips": 0,
+          "queue": {
+            "queued:ordinary": 54,
+            "skipped:not_due": 3347,
+            "skipped:pending": 199
+          },
+          "captures": {
+            "capture_observed": 54
+          },
+          "provisionOfferObservation": {
+            "absent_gate_reason_unknown": 51,
+            "observed_offer": 3
+          },
+          "offerAdmission": {
+            "check_hall:queued": 13,
+            "provision_hall:queued": 3
+          },
+          "request": {
+            "check_hall:alternative_applied": 13,
+            "provision_hall:alternative_applied": 3
+          },
+          "requestErrors": {},
+          "attemptOutcomes": {
+            "action:validated": 54
+          },
+          "physical": {},
+          "settlementEvents": {}
+        },
+        "traceComplete": true,
+        "conserved": true,
+        "unexplainedFoodDelta": -4.246830940246582e-07,
+        "cleanupVerified": true,
+        "borrowedPreserved": true
+      },
+      {
+        "trial": "000-ordinary-4317-witness-control",
+        "rawSha256": "cfa5f3c53f1fec446229d8391423f77dbcb7bb4f53ab55580feaa3651f526767",
+        "frozenHash": "8726bad7b449d293df67eec93f91d0c4dc828bdf05a013d30b0aa4d78d3c5a00",
+        "results": 53,
+        "usage": {
+          "Completed": 53,
+          "Failed": 1,
+          "HttpRequests": 54,
+          "DiscoveryRequests": 58,
+          "Retries": 0,
+          "SocialPlanRequests": 0,
+          "ReportedInputTokens": 8079,
+          "OutputTokens": 666,
+          "InputTokens": null,
+          "TotalOutputTokens": null,
+          "ReasoningTokens": null,
+          "VisibleOutputTokens": null
+        },
+        "events": {},
+        "depositQuantity": 0,
+        "meals": 0,
+        "noncontributorMealDebits": 0,
+        "reasonCounts": {
+          "witnessFunnel": {
+            "complete": true,
+            "observations": 0,
+            "bystanderObservations": 0,
+            "eligiblePreCommitmentOptions": 0,
+            "retainedOptions": 0,
+            "distinctQueuedRequests": 0,
+            "verifiedExposures": 0,
+            "validatedExposures": 0,
+            "validatedWithCueText": 0,
+            "validatedWithControlText": 0,
+            "responseOutcomes": {},
+            "linkedJourneys": 0,
+            "linkedNoncontributorDebits": 0,
+            "note": "Observed stage counts, not willingness or unique food provenance. Partial traces provide lower bounds, never evidence of absence; compare only complete, conserved pairs. A cue describes a prior witnessed deposit, not current stock."
+          },
+          "rememberedKnowledge": {
+            "remembered_location_visible": 2,
+            "remembered_stock_unknown": 13
+          },
+          "stockSamples": {
+            "no_stock": 3600
+          },
+          "gates": {
+            "hunger_gate": 2,
+            "not_visible": 37,
+            "no_stock_at_gate": 2,
+            "offered_remembered_unknown_stock": 13
+          },
+          "noObservedQueuePasses": 0,
+          "noObservedCapturePasses": 3546,
+          "noObservedSettlementCaptureInStockedWindows": 0,
+          "releasedBeforeObservedArrival": 0,
+          "outstandingTrips": 0,
+          "queue": {
+            "queued:ordinary": 54,
+            "skipped:not_due": 3351,
+            "skipped:pending": 195
+          },
+          "captures": {
+            "capture_observed": 54
+          },
+          "provisionOfferObservation": {
+            "absent_gate_reason_unknown": 51,
+            "observed_offer": 3
+          },
+          "offerAdmission": {
+            "check_hall:queued": 13,
+            "provision_hall:queued": 3
+          },
+          "request": {
+            "check_hall:alternative_applied": 13,
+            "provision_hall:alternative_applied": 3
+          },
+          "requestErrors": {},
+          "attemptOutcomes": {
+            "action:Cancelled": 1,
+            "action:validated": 53
+          },
+          "physical": {},
+          "settlementEvents": {}
+        },
+        "traceComplete": true,
+        "conserved": true,
+        "unexplainedFoodDelta": -4.246830940246582e-07,
+        "cleanupVerified": true,
+        "borrowedPreserved": true
+      },
+      {
+        "trial": "001-carried-surplus-4317-witness-candidate",
+        "rawSha256": "5ca19be24e8c1542ca50418ed24bf782509babe43b31f922c2cfdaead9febb4e",
+        "frozenHash": "8a190549cc6f2fda3b67fc0a9c1753e7eb1644a9ed931476b4ef1eb58c714ba7",
+        "results": 48,
+        "usage": {
+          "Completed": 48,
+          "Failed": 0,
+          "HttpRequests": 48,
+          "DiscoveryRequests": 52,
+          "Retries": 0,
+          "SocialPlanRequests": 0,
+          "ReportedInputTokens": 8385,
+          "OutputTokens": 616,
+          "InputTokens": 8385,
+          "TotalOutputTokens": 616,
+          "ReasoningTokens": 0,
+          "VisibleOutputTokens": 616
+        },
+        "events": {
+          "daily_parcel_adopted": 1,
+          "hall_food_deposited": 1,
+          "daily_parcel_delivered": 1
+        },
+        "depositQuantity": 1,
+        "meals": 0,
+        "noncontributorMealDebits": 0,
+        "reasonCounts": {
+          "witnessFunnel": {
+            "complete": true,
+            "observations": 1,
+            "bystanderObservations": 0,
+            "eligiblePreCommitmentOptions": 0,
+            "retainedOptions": 0,
+            "distinctQueuedRequests": 0,
+            "verifiedExposures": 0,
+            "validatedExposures": 0,
+            "validatedWithCueText": 0,
+            "validatedWithControlText": 0,
+            "responseOutcomes": {},
+            "linkedJourneys": 0,
+            "linkedNoncontributorDebits": 0,
+            "note": "Observed stage counts, not willingness or unique food provenance. Partial traces provide lower bounds, never evidence of absence; compare only complete, conserved pairs. A cue describes a prior witnessed deposit, not current stock."
+          },
+          "rememberedKnowledge": {
+            "remembered_location_visible": 1,
+            "remembered_stock_unknown": 23
+          },
+          "stockSamples": {
+            "no_stock": 789,
+            "stocked": 2811
+          },
+          "gates": {
+            "hunger_gate": 20,
+            "offered": 4,
+            "no_stock_at_gate": 1,
+            "offered_remembered_unknown_stock": 23
+          },
+          "noObservedQueuePasses": 0,
+          "noObservedCapturePasses": 3552,
+          "noObservedSettlementCaptureInStockedWindows": 2773,
+          "releasedBeforeObservedArrival": 0,
+          "outstandingTrips": 0,
+          "queue": {
+            "queued:ordinary": 48,
+            "skipped:not_due": 3331,
+            "skipped:pending": 166,
+            "skipped:working_or_friend_visit": 55
+          },
+          "captures": {
+            "capture_observed": 48
+          },
+          "provisionOfferObservation": {
+            "absent_gate_reason_unknown": 48
+          },
+          "offerAdmission": {
+            "check_hall:queued": 23,
+            "eat_hall:queued": 4,
+            "share_spare:queued": 3
+          },
+          "request": {
+            "check_hall:alternative_applied": 22,
+            "check_hall:alternative_rejected": 1,
+            "eat_hall:alternative_applied": 4,
+            "share_spare:alternative_applied": 2,
+            "share_spare:selected_applied": 1
+          },
+          "requestErrors": {},
+          "attemptOutcomes": {
+            "action:validated": 48
+          },
+          "physical": {
+            "hall_food_deposited": 1
+          },
+          "settlementEvents": {
+            "daily_parcel_adopted": 1,
+            "daily_parcel_delivered": 1,
+            "hall_food_deposited": 1
+          }
+        },
+        "traceComplete": true,
+        "conserved": true,
+        "unexplainedFoodDelta": 0,
+        "cleanupVerified": true,
+        "borrowedPreserved": true
+      },
+      {
+        "trial": "001-carried-surplus-4317-witness-control",
+        "rawSha256": "81195a8af5e9fa61fe55548cd9c5f86836db9ce8e150b9b104d1ec7faa1e4628",
+        "frozenHash": "8a190549cc6f2fda3b67fc0a9c1753e7eb1644a9ed931476b4ef1eb58c714ba7",
+        "results": 53,
+        "usage": {
+          "Completed": 53,
+          "Failed": 0,
+          "HttpRequests": 53,
+          "DiscoveryRequests": 57,
+          "Retries": 0,
+          "SocialPlanRequests": 0,
+          "ReportedInputTokens": 9244,
+          "OutputTokens": 676,
+          "InputTokens": 9244,
+          "TotalOutputTokens": 676,
+          "ReasoningTokens": 0,
+          "VisibleOutputTokens": 676
+        },
+        "events": {
+          "daily_parcel_adopted": 1,
+          "hall_food_deposited": 1,
+          "daily_parcel_delivered": 1,
+          "hall_meal": 1
+        },
+        "depositQuantity": 1,
+        "meals": 1,
+        "noncontributorMealDebits": 1,
+        "reasonCounts": {
+          "witnessFunnel": {
+            "complete": true,
+            "observations": 1,
+            "bystanderObservations": 0,
+            "eligiblePreCommitmentOptions": 0,
+            "retainedOptions": 0,
+            "distinctQueuedRequests": 0,
+            "verifiedExposures": 0,
+            "validatedExposures": 0,
+            "validatedWithCueText": 0,
+            "validatedWithControlText": 0,
+            "responseOutcomes": {},
+            "linkedJourneys": 0,
+            "linkedNoncontributorDebits": 0,
+            "note": "Observed stage counts, not willingness or unique food provenance. Partial traces provide lower bounds, never evidence of absence; compare only complete, conserved pairs. A cue describes a prior witnessed deposit, not current stock."
+          },
+          "rememberedKnowledge": {
+            "remembered_location_visible": 3,
+            "remembered_stock_unknown": 25
+          },
+          "stockSamples": {
+            "no_stock": 1302,
+            "stocked": 2298
+          },
+          "gates": {
+            "hunger_gate": 22,
+            "no_stock_at_gate": 3,
+            "offered": 3,
+            "offered_remembered_unknown_stock": 25
+          },
+          "noObservedQueuePasses": 0,
+          "noObservedCapturePasses": 3547,
+          "noObservedSettlementCaptureInStockedWindows": 2263,
+          "releasedBeforeObservedArrival": 0,
+          "outstandingTrips": 0,
+          "queue": {
+            "queued:ordinary": 53,
+            "skipped:not_due": 3308,
+            "skipped:pending": 184,
+            "skipped:working_or_friend_visit": 55
+          },
+          "captures": {
+            "capture_observed": 53
+          },
+          "provisionOfferObservation": {
+            "absent_gate_reason_unknown": 53
+          },
+          "offerAdmission": {
+            "check_hall:queued": 25,
+            "eat_hall:queued": 3,
+            "share_spare:queued": 3
+          },
+          "request": {
+            "check_hall:alternative_applied": 24,
+            "check_hall:alternative_rejected": 1,
+            "eat_hall:alternative_applied": 2,
+            "eat_hall:selected_applied": 1,
+            "share_spare:alternative_applied": 2,
+            "share_spare:selected_applied": 1
+          },
+          "requestErrors": {},
+          "attemptOutcomes": {
+            "action:validated": 53
+          },
+          "physical": {
+            "arrived": 1,
+            "goal_accepted": 1,
+            "goal_released": 1,
+            "hall_food_deposited": 1,
+            "hall_meal": 1
+          },
+          "settlementEvents": {
+            "daily_parcel_adopted": 1,
+            "daily_parcel_delivered": 1,
+            "hall_food_deposited": 1,
+            "hall_meal": 1
+          }
+        },
+        "traceComplete": true,
+        "conserved": true,
+        "unexplainedFoodDelta": 0,
+        "cleanupVerified": true,
+        "borrowedPreserved": true
+      }
+    ],
+    "verdict": "All four conserve resources and clean up. One staged carried-surplus control produced one noncontributor meal; candidate produced none. No evidence that the new witness cue improves natural adoption; keep off."
+  }
+}

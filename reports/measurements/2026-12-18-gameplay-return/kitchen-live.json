@@ -1,0 +1,118 @@
+{
+  "scope": "Staged finite kitchen, four real-model free choices; not ordinary-town adoption.",
+  "rows": [
+    {
+      "kind": "header",
+      "fixture": "staged kitchen, free model choice",
+      "worldSha256": "1416387EFAB9F315EE4C3D79AFE34295040F5625E166529E2F8847ECF958CC14",
+      "setupFingerprint": "a5b4a7292fbf19692a74456b65cd49a374097d0f35cd016539033eb109c6fa6c",
+      "backend": "explicit direct; no fallback",
+      "armsPerSpecies": 2,
+      "orders": "ground=control/candidate, sun=candidate/control",
+      "seedSupport": "unknown"
+    },
+    {
+      "kind": "trial",
+      "arm": "control",
+      "rep": 0,
+      "species": "ground",
+      "eligible": false,
+      "selected": false,
+      "applied": true,
+      "completed": false,
+      "meals": 1,
+      "result": "other legitimate option",
+      "requests": 1,
+      "retries": 0,
+      "knownInput": 161,
+      "knownOutput": 14,
+      "input": 161,
+      "output": 14,
+      "reasoning": null,
+      "decisionLatencyMs": 296.6909,
+      "wallMs": 319,
+      "cacheUsage": null
+    },
+    {
+      "kind": "trial",
+      "arm": "candidate",
+      "rep": 0,
+      "species": "ground",
+      "eligible": true,
+      "selected": false,
+      "applied": true,
+      "completed": false,
+      "meals": 1,
+      "result": "other legitimate option",
+      "requests": 1,
+      "retries": 0,
+      "knownInput": 205,
+      "knownOutput": 10,
+      "input": 205,
+      "output": 10,
+      "reasoning": null,
+      "decisionLatencyMs": 75.0212,
+      "wallMs": 83,
+      "cacheUsage": null
+    },
+    {
+      "kind": "trial",
+      "arm": "candidate",
+      "rep": 1,
+      "species": "sun",
+      "eligible": true,
+      "selected": false,
+      "applied": true,
+      "completed": false,
+      "meals": 0,
+      "result": "other legitimate option",
+      "requests": 2,
+      "retries": 0,
+      "knownInput": 504,
+      "knownOutput": 74,
+      "input": 504,
+      "output": 74,
+      "reasoning": null,
+      "decisionLatencyMs": 2828.9225,
+      "wallMs": 3132,
+      "cacheUsage": null
+    },
+    {
+      "kind": "trial",
+      "arm": "control",
+      "rep": 1,
+      "species": "sun",
+      "eligible": false,
+      "selected": false,
+      "applied": true,
+      "completed": false,
+      "meals": 0,
+      "result": "other legitimate option",
+      "requests": 2,
+      "retries": 0,
+      "knownInput": 459,
+      "knownOutput": 77,
+      "input": 459,
+      "output": 77,
+      "reasoning": null,
+      "decisionLatencyMs": 630.4549,
+      "wallMs": 631,
+      "cacheUsage": null
+    },
+    {
+      "kind": "cleanup",
+      "receipts": [
+        {
+          "Mode": "owned",
+          "Outcome": "owned-exited",
+          "RemoteQuiescenceProven": true
+        },
+        {
+          "Mode": "owned",
+          "Outcome": "owned-exited",
+          "RemoteQuiescenceProven": true
+        }
+      ]
+    }
+  ]
+}

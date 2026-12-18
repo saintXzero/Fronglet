@@ -1,0 +1,20 @@
+{
+  "head": "fd458a8591cc6bc1103cf95f112f0d249f9ed7eb",
+  "remoteFeatureBase": "26f81ddcbc9f809ef4172c730403d25d85885be4",
+  "commits": 95,
+  "outgoingObjects": 2913,
+  "bytesScanned": 72552260,
+  "everyOutgoingObjectScanned": true,
+  "textBlobs": 972,
+  "binaryBlobs": 1139,
+  "credentialPatternMatches": 0,
+  "historicalProfileDumpsReviewed": 77,
+  "historicalProfileDumpClassification": "Only synthetic ApiModelId=small, public source defaults or the literal P4 test string other guidance.",
+  "privateDataFilesFound": 0,
+  "largeBlobs": 0,
+  "publishedHeadBeforeReturn": "fd458a8591cc6bc1103cf95f112f0d249f9ed7eb",
+  "publishedTags": [
+    "v0.03.6",
+    "v0.03.7"
+  ]
+}

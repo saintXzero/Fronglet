@@ -1,5 +1,9 @@
 # Known issues and remaining work
 
+## Gameplay/backend acceptance — December 18, 2026
+
+The machine-local direct setup editor and native/actual-model lifecycle checks pass. Witness dialogue remains semantically weak; its lower token count did not improve measured HTTP time per delivered reply. The hall witness cue did not beat control, and the new finite kitchen job was not selected in four live opportunity trials. Exact-food consent/rollback mechanics pass, but natural pledges remain unproven. All new gameplay candidates remain opt-in. Larger capacity, v0.04 default switch and the separate actual-3D-Frong/grass HD2D return are still pending. [Evidence](../reports/2026-12-18-gameplay-backend-acceptance.md).
+
 ## Next candidate — December 17, 2026
 
 Direct llama.cpp works in actual local GPU lifecycle tests, but usable backend setup/migration UI is incomplete and Bionic remains default. HD2D mixed-life actors/four rooms/cutaways/lighting pass controlled native checks; active construction still uses original fallback and native visual-checkpoint appearance parity is pending. Grounded dialogue did not pass semantic/cost acceptance. Voluntary finite surplus delivery succeeded once; noncontributor hall meals and sustained natural town adoption remain unproven. No long-run rendered capacity/leak/preset claim. See [acceptance](../reports/2026-12-17-dot-return-acceptance.md).
