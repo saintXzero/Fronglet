@@ -108,7 +108,7 @@ public partial class FrongletApp
         switch(name)
         {
             case "time":
-                _toolContents.AddChild(GameUi.Label($"Day {_world.DayNumber}   {_world.ClockMinutes/60:00}:{_world.ClockMinutes%60:00}",17,GameUi.Teal));Choice(_paused?"▶  Let time pass":"Ⅱ  Pause the clearing",()=>_paused=!_paused);
+                _toolContents.AddChild(GameUi.Label($"Day {_world.DayNumber}   {_world.ClockMinutes/60:00}:{_world.ClockMinutes%60:00}",17,GameUi.Teal));Choice(_paused?"▶  Let time pass":"Ⅱ  Pause the world",()=>_paused=!_paused);
                 var speeds=new HBoxContainer();speeds.AddThemeConstantOverride("separation",8);_toolContents.AddChild(speeds);foreach(float speed in new[]{1f,2f,4f}){var button=GameUi.Button(speed+"×",()=>{_speed=speed;_paused=false;CloseTools();},_speed==speed);PixelForms.Current(button,_speed==speed);button.SizeFlagsHorizontal=Control.SizeFlags.ExpandFill;speeds.AddChild(button);}break;
             case "tools":
                 var worldTools=new GridContainer{Columns=3};_toolContents.AddChild(worldTools);
@@ -216,7 +216,7 @@ public partial class FrongletApp
     }
     private void BuildBuildingInspector(BuildingState b)
     {
-        var heading=new HBoxContainer();heading.AddChild(new BuildingGlyph{Kind=b.Kind,CustomMinimumSize=new(62,56)});var title=new VBoxContainer();title.AddChild(GameUi.Eyebrow("A place in the clearing"));title.AddChild(GameUi.Label(BuildingCaption(b.Kind),25));heading.AddChild(title);_inspectorContents.AddChild(heading);
+        var heading=new HBoxContainer();heading.AddChild(new BuildingGlyph{Kind=b.Kind,CustomMinimumSize=new(62,56)});var title=new VBoxContainer();title.AddChild(GameUi.Eyebrow("Building details"));title.AddChild(GameUi.Label(BuildingCaption(b.Kind),25));heading.AddChild(title);_inspectorContents.AddChild(heading);
         if(b.Kind=="town_hall")
         {
             _settlementDetails=GameUi.Label(HallDetails(b),15);_settlementDetails.AutowrapMode=TextServer.AutowrapMode.WordSmart;_inspectorContents.AddChild(_settlementDetails);

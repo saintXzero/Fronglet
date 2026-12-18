@@ -51,12 +51,8 @@ public partial class MenuBackdrop : Control
         var rand=new Random(774);
         for(int i=0;i<48;i++){int x=rand.Next(418,1331),y=rand.Next(292,590);
             DrawRect(new(x,y,rand.Next(3,13)*3,3),C(i%4==0?"#C9EDFA":"#A8DDF3"));}
-        // Deliberately spare postal furniture. Keep it away from heads, bubbles, clouds and camera sight lines.
-        Sheet(new(428,49,135,32),3,C(SkyPalette.Cloud));
-        DrawRect(new(439,61,6,6),edge);
-        DrawString(GameUi.Font,new(452,71),"PORCH  /  01",HorizontalAlignment.Left,-1,15,secondary);
         DrawRect(new(42,852,1348,3),C("#81B4D3"));DrawRect(new(42,852,58,3),edge);
-        DrawString(GameUi.Font,new(43,881),"FRONGLET   /   FIELD JOURNAL",HorizontalAlignment.Left,-1,15,secondary);
+        DrawString(GameUi.Font,new(43,881),"FRONGLET - LANDSCAPE UPDATE",HorizontalAlignment.Left,-1,15,secondary);
         DrawString(GameUi.Font,new(1230,881),"v"+ProjectSettings.GetSetting("application/config/version","0.01").AsString(),HorizontalAlignment.Right,159,17,ink);
     }
 }
@@ -68,12 +64,6 @@ public partial class MenuWordmark : Control
     public override void _Ready(){MouseFilter=MouseFilterEnum.Ignore;TextureFilter=TextureFilterEnum.Nearest;}
     public override void _Draw()
     {
-        // A folded field-note motif leads into the title; not a substituted icon or borrowed graphic.
-        var edge=new Color(SkyPalette.Outline);var paper=new Color(SkyPalette.Paper);
-        DrawRect(new(0,11,30,22),edge);DrawRect(new(3,14,24,16),paper);
-        foreach(var p in new[]{new Vector2(3,14),new(7,18),new(11,22),new(15,22),new(19,18),new(23,14)})
-            DrawRect(new(p,new(4,3)),edge);
-        DrawString(GameUi.Font,new(42,30),"THE CLEARING",HorizontalAlignment.Left,-1,18,new Color(SkyPalette.Secondary));
         const int px=7;
         for(int layer=0;layer<2;layer++)for(int g=0;g<Glyphs.Length;g++)for(int j=0;j<35;j++)if(Glyphs[g][j]=='1'){
             float x=(g*6+j%5)*px,y=56+j/5*px;

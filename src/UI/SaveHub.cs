@@ -70,7 +70,7 @@ public partial class SaveHub : Control
                 button.AddChild(date);_saves.AddChild(button);
             }
             if(entries.Count==0){var empty=GameUi.Label("No worlds yet.\nBegin with one small egg.",19,new Color(SkyPalette.Secondary));empty.CustomMinimumSize=new(0,90);_saves.AddChild(empty);}
-            _message.Text=_latest==null?"Your first clearing is waiting.":"Your worlds rest until you return.";
+            _message.Text=_latest==null?"A small world is waiting.":"Your worlds rest until you return.";
         }
         catch(Exception error){if(!_stop.IsCancellationRequested)_message.Text="Could not read saves: "+error.Message;}
     }
@@ -90,7 +90,7 @@ public partial class SaveHub : Control
     {
         if(_busy)return;var window=new SaveBrowserWindow();AddChild(window);window.Initialize(_library,id=>Run(()=>_load(id)),id=>{window.QueueFree();_backups(id);},()=>{window.QueueFree();_importLegacy();},_stop);GameUi.Popup(window,new(920,690));
     }
-    private async void Run(Func<Task> action){if(_busy)return;_busy=true;_message.Text="Waking the clearing…";try{await action();}catch(Exception error){_message.Text=error.Message;}finally{_busy=false;}}
+    private async void Run(Func<Task> action){if(_busy)return;_busy=true;_message.Text="Opening your world…";try{await action();}catch(Exception error){_message.Text=error.Message;}finally{_busy=false;}}
     public void SetMessage(string message){_message.Text=message;_island?.ResumeAfterExitError();}
 }
 
