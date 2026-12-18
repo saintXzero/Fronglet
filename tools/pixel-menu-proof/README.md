@@ -19,3 +19,14 @@ Also test the **real Exit button at a worst-case time (while a note is playing)*
     godot --verbose --headless --path . --fixed-fps 10 --audio-driver Dummy res://tools/pixel-menu-proof/Porch.tscn -- --porch-exit-active
 
 Require exit code 0, `FRONGLET_PORCH_ACTIVE_EXIT_OK pressed=true stopped=true`, and no shutdown leaks for `AudioStreamWAV` or `AudioStreamPlaybackWAV`. Repeat without `--headless` on a real display. This path does not press Quit for the game: it emits the real Exit control, checks that the active stream is stopped immediately, and requires the product's coordinated Exit to finish. A test that forcibly calls SceneTree.quit() bypasses the production drain. The menu silences for the existing shutdown operation, never unpauses world audio, and resumes only if the existing exit guard returns an error to the menu. A previously active mixer is given 160–350 ms of wall time to retire its references; preview cancellation proceeds immediately in parallel.
+
+**Postcard layout check.** With the same disposable setup, run the same scene twice
+at the two resolutions with `-- --porch-layout --porch-output=<unused-absolute-dir>`.
+It checks actual button hitboxes, render-font text widths, native Tab traversal,
+and empty-save/focus behavior. On graphical runs it also samples the actual
+framebuffer for a dominant blue field/cloud surface, a warm roof inside the
+island area, and a single sparse honey accent; it saves the real focused menu.
+A headless result explicitly sets `framebuffer_measured=false` and is
+geometry/input evidence only. Use the existing full app route for a populated save and
+the original porch/active-exit probes for audio/teardown; this mode does not
+replace them. No performance, Windows, physical speaker, or color-vision certification.

@@ -58,9 +58,9 @@ public partial class PorchGarden : Control
         _gShade=Footprint();_sShade=Footprint();
         _ground.Root.Name="Ground";_sun.Root.Name="Sun";_ground.Root.Scale=_sun.Root.Scale=Vector3.One*5.8f;
         _screen=new TextureRect{Name="NearestDisplay",Texture=_view.GetTexture(),MouseFilter=MouseFilterEnum.Ignore,ExpandMode=TextureRect.ExpandModeEnum.IgnoreSize,TextureFilter=TextureFilterEnum.Nearest};AddChild(_screen);
-        _tail=new ColorRect{Color=new Color("#eee1b8"),Size=new(8,8),MouseFilter=MouseFilterEnum.Ignore};AddChild(_tail);
-        _panel=new PanelContainer{Name="ScriptBubble",MouseFilter=MouseFilterEnum.Ignore};var box=GameUi.Surface("#f2e6c6",7,0,true);box.BorderColor=new Color("#6a6b50");box.ShadowSize=0;_panel.AddThemeStyleboxOverride("panel",box);AddChild(_panel);
-        _line=GameUi.Label("",18,GameUi.Ink);_line.Name="AuthoredLine";_panel.AddChild(_line);
+        _tail=new ColorRect{Color=new Color(SkyPalette.Outline),Size=new(8,8),MouseFilter=MouseFilterEnum.Ignore};AddChild(_tail);
+        _panel=new PanelContainer{Name="ScriptBubble",MouseFilter=MouseFilterEnum.Ignore};var box=GameUi.Surface(SkyPalette.Paper,7,0,true);box.BorderColor=new Color(SkyPalette.Outline);box.SetBorderWidthAll(3);box.ShadowSize=0;_panel.AddThemeStyleboxOverride("panel",box);AddChild(_panel);
+        _line=GameUi.Label("",19,new Color(SkyPalette.Ink));_line.Name="AuthoredLine";_panel.AddChild(_line);
         _voice=new AudioStreamPlayer{Name="PorchMew",MaxPolyphony=1};AddChild(_voice);_voice.Finished+=CutVoice;
         Resized+=LayoutScreen;LayoutScreen();Pose(false);
     }

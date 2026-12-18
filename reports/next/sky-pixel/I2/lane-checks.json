@@ -1,0 +1,60 @@
+{
+  "baseline": "b1f6d349cae9e1ed88b83504031682c4a5fc0f34",
+  "workingSet": "four I2 authored product files + I1 SkyPalette API + baseline UI and warm imported Reed. This is not a fully integrated snapshot.",
+  "engine": "Godot 4.7.2 stable mono official ed1daf0bf; Linux headless dummy",
+  "sdk": "11.0.101",
+  "build": {
+    "warnings": 0,
+    "errors": 0
+  },
+  "sourceGuards": 3,
+  "headlessLogicalLayout": {
+    "captures": [],
+    "display": "headless",
+    "engine": "4.7.2-stable (official)",
+    "failures": [],
+    "frame_samples": 0,
+    "framebuffer_measured": false,
+    "honey": 0,
+    "pale_blue": 0,
+    "viewport": "(1440.0, 900.0)",
+    "warm_roof": 0,
+    "window": "(0, 0)"
+  },
+  "porch": {
+    "active_cue_stopped_on_hide": true,
+    "captures": [],
+    "cycles": 4,
+    "display": "headless",
+    "engine": "4.7.2-stable (official)",
+    "exclusive_load_modal_paused": true,
+    "failures": [],
+    "frames_meow_playing": 178,
+    "lazy_state_samples": 617,
+    "managed_dns_started": 0,
+    "managed_http_started": 0,
+    "managed_socket_connect_started": 0,
+    "max_motion_local_m": 0.470425337553024,
+    "non_lazy_samples": 0,
+    "observed_active_voice_limit": 1,
+    "reduced_motion_and_mute_passed": true,
+    "rig_parts_each": 11,
+    "seen": [
+      "Listen. The kettle's singing.",
+      "It does that when it rains.",
+      "But the sky is clear.",
+      "Then it must be happy.",
+      "One more cup?",
+      "Leave one on the step.",
+      "Listen. The kettle's singing."
+    ],
+    "sound_2_reached_player": true,
+    "source_rigs": 2,
+    "stage": "360x228",
+    "test": "real menu idle / one loop / four hide-show cycles",
+    "viewport": "(64, 64)"
+  },
+  "activeExitObserved": true,
+  "activeExitVerboseWarningObserved": false,
+  "nativeWindowObserved": false
+}

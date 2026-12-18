@@ -74,7 +74,7 @@ internal sealed class IslandGeometry
         for(int i=0;i<n;i++){int j=(i+1)%n;Vector3 P(int k,int l)=>new(ring[k].X*strata[l].Item2,strata[l].Item1,ring[k].Y*strata[l].Item2);
             Tri(Vector3.Zero,P(i,5),P(j,5),C("#9cb562"));
             for(int l=1;l<strata.Length;l++){var tint=C(strata[l-1].Item3).Darkened(.017f*(i%4));Quad(P(i,l-1),P(j,l-1),P(j,l),P(i,l),tint);}
-            var a=ring[i];var b=ring[j];Quad(new(a.X,-.87f,a.Y),new(b.X,-.87f,b.Y),new(b.X*1.09f,-.87f,b.Y*1.09f),new(a.X*1.09f,-.87f,a.Y*1.09f),C(i%4==0?"#98c6aa":"#639c90"));}
+            var a=ring[i];var b=ring[j];Quad(new(a.X,-.87f,a.Y),new(b.X,-.87f,b.Y),new(b.X*1.09f,-.87f,b.Y*1.09f),new(a.X*1.09f,-.87f,a.Y*1.09f),C(i%4==0?"#C9EDFA":"#71AFC7"));}
         // Low repetition at normal size: flowers concentrated in uneven clumps, warm path leads from doorstep to two walkers.
         for(int j=0;j<390;j++){float x=(R()-.5f)*10,z=(R()-.5f)*6.6f;if(x*x/21+z*z/9>.83f)continue;
             if((x+1)*(x+1)<2.5f&&(z+.52f)*(z+.52f)<1.9f)continue;
@@ -96,7 +96,7 @@ internal sealed class IslandGeometry
         Brick(.39f,0,.70f,.085f,.94f,.09f,"#896e4b");Brick(.39f,.88f,.70f,.29f,.08f,.14f,"#705a43");Brick(.51f,.69f,.70f,.12f,.17f,.12f,"#f5ce71");
         for(int i=0;i<5;i++){float x=2.61f+i*.43f,z=2.42f+.18f*Mathf.Sin(i);Canopy(new(x,-.91f,z),.31f-i*.025f,.15f,.22f,"#aeb4a3");}
         for(int i=0;i<48;i++){float a=R()*Mathf.Tau,r=1.13f+R()*.36f;float x=Mathf.Cos(a)*5.1f*r,z=Mathf.Sin(a)*3.25f*r;
-            Brick(x,-.884f,z,.09f+R()*.35f,.004f,.02f+R()*.05f,i%4==0?"#9dbfad":"#6c9b8d");}
+            Brick(x,-.884f,z,.09f+R()*.35f,.004f,.02f+R()*.05f,i%4==0?"#D3EEF7":"#87BFD5");}
     }
     internal (ArrayMesh Mesh,StandardMaterial3D Material) Bake()
     {
