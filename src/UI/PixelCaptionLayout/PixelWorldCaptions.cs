@@ -28,7 +28,7 @@ public partial class PixelWorld
         public int Members=-1;
     }
     private readonly ConditionalWeakTable<DialogueStack,CaptionHistory> _lastStacks=new();
-    private static readonly Color CaptionPaper=new("#f2e6b9"),CaptionInk=new("#12372f"),CaptionEdge=new("#4e6854"),CaptionAccent=new("#8c6646");
+    private static readonly Color CaptionPaper=new(SkyPalette.Paper),CaptionInk=new(SkyPalette.Ink),CaptionEdge=new(SkyPalette.Outline),CaptionAccent=new(SkyPalette.Focus);
     internal IReadOnlyList<ConversationLine> RecentCaptionLines(Guid actor)=>
         _recentByActor.TryGetValue(actor,out var lines)?lines:Array.Empty<ConversationLine>();
     internal int DrawnCaptionCount=>_visibleCues.Count;

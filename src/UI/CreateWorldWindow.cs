@@ -18,7 +18,7 @@ public partial class CreateWorldWindow : Window
     public void Initialize(WorldSettings defaults,ModelProfile[] profiles,Func<NewWorldDraft,Task> create,CancellationToken stop,NamedSetupStore? setups=null,WorldCreationSetupStore? worldSetups=null)
     {
         _defaults=defaults;_store=worldSetups;Title="New world";Size=new(1000,780);MinSize=new(620,560);Theme=GameUi.CreateTheme();Transient=true;Exclusive=true;CloseRequested+=Close;
-        var panel=GameUi.Panel(Vector2.Zero,Vector2.Zero,"#15372f");AddChild(panel);panel.SetAnchorsAndOffsetsPreset(Control.LayoutPreset.FullRect);
+        var panel=GameUi.Panel(Vector2.Zero,Vector2.Zero,SkyPalette.Sky);AddChild(panel);panel.SetAnchorsAndOffsetsPreset(Control.LayoutPreset.FullRect);
         var shell=new VBoxContainer();shell.AddThemeConstantOverride("separation",8);panel.AddChild(shell);shell.AddChild(PixelForms.Heading("New world","world"));
         Tabs=new TabContainer{SizeFlagsVertical=Control.SizeFlags.ExpandFill};shell.AddChild(Tabs);
         var world=Page("World");world.AddChild(PixelForms.Section("Clearing"));var modelHost=new Control{Name="Models"};Tabs.AddChild(modelHost);var personality=new Control{Name="Personality"};Tabs.AddChild(personality);
@@ -35,7 +35,7 @@ public partial class CreateWorldWindow : Window
         _mode=new OptionButton();_mode.AddItem("Local models");_mode.AddItem("Mock development");_mode.Select(defaults.Mode=="mock"?1:0);Row(world,"Cognition",_mode);
         _models=new ModelSettingsWindow{Visible=false};AddChild(_models);_models.Initialize(profiles,_=>Task.CompletedTask,stop,validateOnSave:false,host:modelHost);
         _personality=new PersonalityTypeEditor();personality.AddChild(_personality);_personality.SetAnchorsAndOffsetsPreset(Control.LayoutPreset.FullRect);_personality.Initialize(new(defaults.PersonalityDefaults,defaults.StartingHunger,defaults.StartingEnergy,defaults.StartingHealth),defaults.CreatureDefaultsByType,profiles.Select(p=>p.RegistryId.Replace("-default","")));
-        _error=GameUi.Label("",13,new Color("#edb09c"));_error.AutowrapMode=TextServer.AutowrapMode.WordSmart;shell.AddChild(_error);
+        _error=GameUi.Label("",13,new Color(PixelForms.ProblemInk));_error.AutowrapMode=TextServer.AutowrapMode.WordSmart;shell.AddChild(_error);
         var footer=new HBoxContainer();footer.AddThemeConstantOverride("separation",8);shell.AddChild(footer);footer.AddChild(new Control{SizeFlagsHorizontal=Control.SizeFlags.ExpandFill});_cancel=GameUi.Button("Cancel",Close);footer.AddChild(_cancel);
         _start=GameUi.Button("Create world",async()=>
         {

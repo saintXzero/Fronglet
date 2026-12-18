@@ -19,7 +19,7 @@ public partial class PersonalityEditor : VBoxContainer
             var row=new HBoxContainer();row.AddThemeConstantOverride("separation",6);AddChild(row);
             row.AddChild(PixelForms.FieldLabel(name,160));
             var slider=new HSlider{AccessibilityName=name,Name=name.Replace(" ",""),MinValue=0,MaxValue=1,Step=.01,SizeFlagsHorizontal=SizeFlags.ExpandFill,CustomMinimumSize=new(120,32)};
-            _traits[name]=slider;row.AddChild(slider);var value=GameUi.Label("",14,GameUi.Gold);value.CustomMinimumSize=new(45,32);value.VerticalAlignment=VerticalAlignment.Center;row.AddChild(value);
+            _traits[name]=slider;row.AddChild(slider);var value=GameUi.Label("",14,GameUi.Teal);value.CustomMinimumSize=new(45,32);value.VerticalAlignment=VerticalAlignment.Center;row.AddChild(value);
             slider.ValueChanged+=v=>value.Text=v.ToString("0.00",System.Globalization.CultureInfo.InvariantCulture);
         }
         AddChild(new HSeparator());AddChild(PixelForms.Section("Starting needs"));

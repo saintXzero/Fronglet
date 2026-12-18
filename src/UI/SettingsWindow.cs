@@ -40,8 +40,8 @@ public partial class SettingsWindow : Window
     public void Initialize(SettingsDraft initial,Func<SettingsDraft,Task> apply,Action openModels,ModelProfile[] profiles,bool worldActive,CancellationToken token=default,Action<string>? previewVoice=null,Action? mindLimits=null,Action? namedSetups=null,Action? historicalBenchmark=null,Action? historicalCalibration=null)
     {
         initial.Validate();_typeDefaults=initial.CreatureDefaultsByType;_creatureDefaults=new(initial.PersonalityDefaults??Fronglet.Simulation.PersonalityDefaults.Standard,initial.StartingHunger,initial.StartingEnergy,initial.StartingHealth);_apply=apply;_profiles=profiles;_life=CancellationTokenSource.CreateLinkedTokenSource(token);_initialized=true;Title="Fronglet · Settings";Theme=GameUi.CreateTheme();Size=new(1080,760);MinSize=new(760,580);Transient=true;Exclusive=true;CloseRequested+=Close;
-        var backdrop=new ColorRect{Color=new("#14382e"),MouseFilter=Control.MouseFilterEnum.Ignore};AddChild(backdrop);backdrop.SetAnchorsAndOffsetsPreset(Control.LayoutPreset.FullRect);
-        var frame=GameUi.Panel(Vector2.Zero,Vector2.Zero,PixelSkin.Pine);AddChild(frame);frame.SetAnchorsAndOffsetsPreset(Control.LayoutPreset.FullRect);
+        var backdrop=new ColorRect{Color=new(SkyPalette.Sky),MouseFilter=Control.MouseFilterEnum.Ignore};AddChild(backdrop);backdrop.SetAnchorsAndOffsetsPreset(Control.LayoutPreset.FullRect);
+        var frame=GameUi.Panel(Vector2.Zero,Vector2.Zero,SkyPalette.Sky);AddChild(frame);frame.SetAnchorsAndOffsetsPreset(Control.LayoutPreset.FullRect);
         var layout=new VBoxContainer();layout.AddThemeConstantOverride("separation",12);frame.AddChild(layout);
         var heading=new HBoxContainer();heading.AddThemeConstantOverride("separation",10);layout.AddChild(heading);heading.AddChild(new FieldMark());
         var title=new VBoxContainer{SizeFlagsHorizontal=Control.SizeFlags.ExpandFill};title.AddThemeConstantOverride("separation",0);
@@ -77,7 +77,7 @@ public partial class SettingsWindow : Window
         var cards=new GridContainer{Columns=2,SizeFlagsHorizontal=Control.SizeFlags.ExpandFill};cards.AddThemeConstantOverride("h_separation",12);cards.AddThemeConstantOverride("v_separation",12);minds.AddChild(cards);
         foreach(var profile in profiles)
         {
-            var card=GameUi.Panel(Vector2.Zero,Vector2.Zero,"#203c34");card.SizeFlagsHorizontal=Control.SizeFlags.ExpandFill;cards.AddChild(card);
+            var card=GameUi.Panel(Vector2.Zero,Vector2.Zero,SkyPalette.Paper);card.SizeFlagsHorizontal=Control.SizeFlags.ExpandFill;cards.AddChild(card);
             var label=GameUi.Label((profile.RegistryId=="ground-default"?"Ground Frongs":"Sun Frongs")+"\n"+profile.ApiModelId+"\n"+profile.Endpoint,14);label.AutowrapMode=TextServer.AutowrapMode.WordSmart;label.CustomMinimumSize=new(0,0);card.AddChild(label);_profileLabels.Add(label);
         }
         var actions=new GridContainer{Columns=2,SizeFlagsHorizontal=Control.SizeFlags.ExpandFill};actions.AddThemeConstantOverride("h_separation",10);actions.AddThemeConstantOverride("v_separation",10);minds.AddChild(actions);
@@ -92,7 +92,7 @@ public partial class SettingsWindow : Window
         if(historicalBenchmark!=null||historicalCalibration!=null){var diagnostics=Section(developer,"Historical diagnostic probes");if(historicalBenchmark!=null)diagnostics.AddChild(GameUi.Button("Communication probe",historicalBenchmark));if(historicalCalibration!=null)diagnostics.AddChild(GameUi.Button("Legacy paired calibration",historicalCalibration));}
         _cameraSummary=Summary(right,"Camera & observation","",1,"Camera settings");_voiceSummary=Summary(right,"Audio","",2,"Voices and volume");_languageSummary=Summary(right,"Language & conversation","",1,"Language and attention");_modelSummary=Summary(right,"Models",string.Join("\n",profiles.Select(p=>(p.RegistryId=="ground-default"?"Ground · ":"Sun · ")+p.ApiModelId)),3,"Models and connection");
         _pages.TabChanged+=_=>RefreshSummary();RefreshSummary();
-        _message=GameUi.Label("",13,GameUi.Gold);_message.AutowrapMode=TextServer.AutowrapMode.WordSmart;_message.CustomMinimumSize=new(0,0);layout.AddChild(_message);
+        _message=GameUi.Label("",13,GameUi.Teal);_message.AutowrapMode=TextServer.AutowrapMode.WordSmart;_message.CustomMinimumSize=new(0,0);layout.AddChild(_message);
         var footer=new HBoxContainer();footer.AddThemeConstantOverride("separation",10);layout.AddChild(footer);footer.AddChild(new Control{SizeFlagsHorizontal=Control.SizeFlags.ExpandFill});_cancel=GameUi.Button("Cancel",Close);footer.AddChild(_cancel);_applyButton=GameUi.Button(worldActive?"Apply & save world":"Save new-world defaults",Apply,true);_applyButton.Name="ApplySettings";footer.AddChild(_applyButton);
     }
     private VBoxContainer Page(string name)
@@ -113,7 +113,7 @@ public partial class SettingsWindow : Window
     {var row=new HBoxContainer();row.AddThemeConstantOverride("separation",10);var label=GameUi.Label(text,16);label.CustomMinimumSize=new(180,32);label.VerticalAlignment=VerticalAlignment.Center;row.AddChild(label);box.AddChild(row);return row;}
     private HSlider Slider(VBoxContainer box,string text,double min,double max,double step,double value,Func<double,string> display)
     {
-        var row=Row(box,text);var slider=new HSlider{AccessibilityName=text,MinValue=min,MaxValue=max,Step=.01,Value=value,SizeFlagsHorizontal=Control.SizeFlags.ExpandFill,CustomMinimumSize=new(130,30)};row.AddChild(slider);_sliderOriginals[slider]=(slider.Value,value);var number=GameUi.Label(display(value),15,GameUi.Gold);number.CustomMinimumSize=new(60,30);number.HorizontalAlignment=HorizontalAlignment.Right;row.AddChild(number);slider.ValueChanged+=v=>number.Text=display(v);return slider;
+        var row=Row(box,text);var slider=new HSlider{AccessibilityName=text,MinValue=min,MaxValue=max,Step=.01,Value=value,SizeFlagsHorizontal=Control.SizeFlags.ExpandFill,CustomMinimumSize=new(130,30)};row.AddChild(slider);_sliderOriginals[slider]=(slider.Value,value);var number=GameUi.Label(display(value),15,GameUi.Teal);number.CustomMinimumSize=new(60,30);number.HorizontalAlignment=HorizontalAlignment.Right;row.AddChild(number);slider.ValueChanged+=v=>number.Text=display(v);return slider;
     }
     private SpinBox Number(VBoxContainer box,string text,int min,int max,int value){var row=Row(box,text);var field=new SpinBox{AccessibilityName=text,MinValue=min,MaxValue=max,Step=1,Value=value,SizeFlagsHorizontal=Control.SizeFlags.ExpandFill};field.GetLineEdit().AccessibilityName=text;row.AddChild(field);return field;}
     private OptionButton Choices(VBoxContainer box,string text,List<float> values,float[] choices,float value,Func<float,string> label)
@@ -151,9 +151,9 @@ public partial class SettingsWindow : Window
             using var limit=CancellationTokenSource.CreateLinkedTokenSource(_life.Token);limit.CancelAfter(TimeSpan.FromSeconds(8));
             foreach(var group in testedProfiles.GroupBy(p=>p.Endpoint))
             {using var response=await Http.GetAsync(group.Key.TrimEnd('/')+"/models",limit.Token);response.EnsureSuccessStatusCode();using var json=JsonDocument.Parse(await response.Content.ReadAsStringAsync(limit.Token));var ids=json.RootElement.GetProperty("data").EnumerateArray().Select(m=>m.GetProperty("id").GetString()).ToHashSet();foreach(var p in group)if(!ids.Contains(p.ApiModelId))throw new InvalidOperationException("Model is not listed: "+p.ApiModelId);}
-            if(!_life.IsCancellationRequested&&ReferenceEquals(testedProfiles,_profiles)){_connection.Text=$"Connected · exact models listed · {timer.Elapsed.TotalMilliseconds:0} ms";_connection.AddThemeColorOverride("font_color",new Color("#b5d481"));}
+            if(!_life.IsCancellationRequested&&ReferenceEquals(testedProfiles,_profiles)){_connection.Text=$"Connected · exact models listed · {timer.Elapsed.TotalMilliseconds:0} ms";_connection.AddThemeColorOverride("font_color",new Color(PixelForms.MossInk));}
         }
-        catch(Exception error){if(!_life.IsCancellationRequested&&ReferenceEquals(testedProfiles,_profiles)){_connection.Text="Connection failed: "+error.Message;_connection.AddThemeColorOverride("font_color",new Color("#e4a18b"));}}
+        catch(Exception error){if(!_life.IsCancellationRequested&&ReferenceEquals(testedProfiles,_profiles)){_connection.Text="Connection failed: "+error.Message;_connection.AddThemeColorOverride("font_color",new Color(PixelForms.ProblemInk));}}
         finally{_testing=false;if(!_life.IsCancellationRequested)_test.Disabled=false;}
     }
     private void Close(){if(_busy)return;_life.Cancel();QueueFree();}

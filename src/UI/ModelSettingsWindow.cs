@@ -72,14 +72,14 @@ public partial class ModelSettingsWindow : Window
 
         Node mount=this;
         if(host!=null){_mounted=new Control();host.AddChild(_mounted);_mounted.SetAnchorsAndOffsetsPreset(Control.LayoutPreset.FullRect);host.Theme=theme;mount=_mounted;}
-        var background = new ColorRect { Color = new("#203c34"), MouseFilter = Control.MouseFilterEnum.Ignore };
+        var background = new ColorRect { Color = new(SkyPalette.Cloud), MouseFilter = Control.MouseFilterEnum.Ignore };
         mount.AddChild(background); background.SetAnchorsAndOffsetsPreset(Control.LayoutPreset.FullRect);
         var margin = new MarginContainer();
         mount.AddChild(margin); margin.SetAnchorsAndOffsetsPreset(Control.LayoutPreset.FullRect);
         foreach (string edge in new[] { "left", "right", "top", "bottom" }) margin.AddThemeConstantOverride("margin_" + edge, host==null?22:8);
         var layout = new VBoxContainer(); layout.AddThemeConstantOverride("separation", 12); margin.AddChild(layout);
         if(host==null)layout.AddChild(PixelForms.Heading("Models","models"));
-        var intro=Text("One shared loaded model per type. Every Frong keeps its own context and memories.", 14, "#b8c7ae");intro.AutowrapMode=TextServer.AutowrapMode.WordSmart;layout.AddChild(intro);if(openSetups!=null)layout.AddChild(GameUi.Button("Named model setups",()=>{if(_busy)return;Hide();CloseWindow();openSetups();}));
+        var intro=Text("One shared loaded model per type. Every Frong keeps its own context and memories.", 14, SkyPalette.Secondary);intro.AutowrapMode=TextServer.AutowrapMode.WordSmart;layout.AddChild(intro);if(openSetups!=null)layout.AddChild(GameUi.Button("Named model setups",()=>{if(_busy)return;Hide();CloseWindow();openSetups();}));
 
         var tabs = new TabContainer { SizeFlagsVertical = Control.SizeFlags.ExpandFill };_tabs=tabs;
         layout.AddChild(tabs);
@@ -129,10 +129,10 @@ public partial class ModelSettingsWindow : Window
             }
             editor.Tokens.ValueChanged+=_=>UpdateBudgetNote();editor.Reasoning.ValueChanged+=_=>UpdateBudgetNote();editor.Context.ValueChanged+=_=>UpdateBudgetNote();editor.Thinking.Toggled+=_=>UpdateBudgetNote();UpdateBudgetNote();
 
-            var note = Text("Request limits, sampling and population caps apply when saved. Context length is a model-load setting: reload the model in Bionic to change it. Bionic's loaded parallel-prediction limit may be lower than this client's request limit.", 13, "#c3caa8");
+            var note = Text("Request limits, sampling and population caps apply when saved. Context length is a model-load setting: reload the model in Bionic to change it. Bionic's loaded parallel-prediction limit may be lower than this client's request limit.", 13, SkyPalette.Secondary);
             note.AutowrapMode = TextServer.AutowrapMode.WordSmart; note.CustomMinimumSize = new(0, 0); rows.AddChild(note);
         }
-        _status = Text(_validateOnSave?"Save checks both exact model IDs against their API addresses before applying.":"Local draft validation only. Explicit preflight checks the actual backend before play.", 13, "#c6d7bb");
+        _status = Text(_validateOnSave?"Save checks both exact model IDs against their API addresses before applying.":"Local draft validation only. Explicit preflight checks the actual backend before play.", 13, SkyPalette.Focus);
         _status.AutowrapMode = TextServer.AutowrapMode.WordSmart;
         _status.CustomMinimumSize = new(0, 44); layout.AddChild(_status);
         var buttons = new HBoxContainer(); buttons.AddThemeConstantOverride("separation", 10); layout.AddChild(buttons);
@@ -157,7 +157,7 @@ public partial class ModelSettingsWindow : Window
         }
     }
     public void ShowPrompts(){if(_editors.Count==0)return;var editor=_editors[Math.Clamp(_tabs.CurrentTab,0,_editors.Count-1)];editor.Scroll.ScrollVertical=(int)Math.Max(0,editor.SystemPrompt.Position.Y-24);}
-    private static Label Text(string text, int size, string color = "#eee6cf")
+    private static Label Text(string text, int size, string color = SkyPalette.Ink)
     {
         var label = new Label { Text = text }; label.AddThemeFontOverride("font",GameUi.Font);
         label.AddThemeFontSizeOverride("font_size", size); label.AddThemeColorOverride("font_color", new Color(color)); return label;
@@ -176,7 +176,7 @@ public partial class ModelSettingsWindow : Window
     private void SetStatus(string message, bool error = false)
     {
         _status.Text = message;
-        _status.AddThemeColorOverride("font_color", new Color(error ? "#f1a68c" : "#c6d7bb"));
+        _status.AddThemeColorOverride("font_color", new Color(error ? PixelForms.ProblemInk : SkyPalette.Focus));
     }
     private async void Discover(ProfileEditor editor)
     {

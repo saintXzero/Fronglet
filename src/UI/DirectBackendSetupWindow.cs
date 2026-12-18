@@ -27,7 +27,8 @@ public partial class DirectBackendSetupWindow : Window
         this.store=store;profiles=selected.ToArray();this.lifetime=CancellationTokenSource.CreateLinkedTokenSource(lifetime);
         Title="Fronglet · Direct backend setup";Size=new(860,665);MinSize=new(600,485);Transient=true;Exclusive=true;
         Theme=GameUi.CreateTheme();CloseRequested+=CloseEditor;
-        var margin=new MarginContainer();AddChild(margin);margin.SetAnchorsAndOffsetsPreset(Control.LayoutPreset.FullRect);
+        var backdrop=GameUi.Panel(Vector2.Zero,Vector2.Zero,SkyPalette.Sky);AddChild(backdrop);backdrop.SetAnchorsAndOffsetsPreset(Control.LayoutPreset.FullRect);
+        var margin=new MarginContainer();backdrop.AddChild(margin);
         foreach(string edge in new[]{"left","right","top","bottom"})margin.AddThemeConstantOverride("margin_"+edge,12);
         var col=new VBoxContainer();margin.AddChild(col);col.AddThemeConstantOverride("separation",6);
         col.AddChild(PixelForms.Heading("Direct backend · this computer only","models"));

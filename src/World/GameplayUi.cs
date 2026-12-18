@@ -24,17 +24,20 @@ public partial class FrongletApp
         _gameUi=new Control{MouseFilter=Control.MouseFilterEnum.Ignore,Visible=false,Theme=GameUi.CreateTheme()};_hud.AddChild(_gameUi);_gameUi.SetAnchorsAndOffsetsPreset(Control.LayoutPreset.FullRect);
         var menu=GameUi.Button("≡  Menu",ToggleMenu);menu.AccessibilityName="Pause menu";menu.TooltipText="Pause menu (Esc)";_gameUi.AddChild(menu);
         menu.SetAnchorsAndOffsetsPreset(Control.LayoutPreset.TopRight);menu.OffsetLeft=-120;menu.OffsetRight=-16;menu.OffsetTop=16;menu.OffsetBottom=54;
-        var toolbar=_toolDock=GameUi.Panel(Vector2.Zero,Vector2.Zero,"#17372c");_gameUi.AddChild(toolbar);
+        var toolbar=_toolDock=GameUi.Panel(Vector2.Zero,Vector2.Zero,SkyPalette.Cloud);_gameUi.AddChild(toolbar);
         toolbar.SetAnchorsAndOffsetsPreset(Control.LayoutPreset.CenterBottom);toolbar.OffsetLeft=-175;toolbar.OffsetRight=175;toolbar.OffsetTop=-92;toolbar.OffsetBottom=-12;
         var row=new HBoxContainer{Alignment=BoxContainer.AlignmentMode.Center};row.AddThemeConstantOverride("separation",4);toolbar.AddChild(row);
         foreach(var pair in new[]{("time","Time · pause and speed"),("tools","World · trees, land and translation"),("hand","Hand · pick up, drop or use a tool"),("inventory","Items · unlimited observer offerings"),("buildings","Build · homes and places to work")})
         {string name=pair.Item1;var icon=new ToolbarIcon{Icon=name,TooltipText=pair.Item2};if(name=="time")_timeIcon=icon;_toolbar[name]=icon;icon.Pressed+=()=>ShowTools(name);row.AddChild(icon);}
-        _noticePanel=GameUi.Panel(new(969,792),new(447,82),"#19352ee8");_noticePanel.MouseFilter=Control.MouseFilterEnum.Ignore;_gameUi.AddChild(_noticePanel);
+        _noticePanel=GameUi.Panel(new(969,792),new(447,82),SkyPalette.Paper);_noticePanel.MouseFilter=Control.MouseFilterEnum.Ignore;_gameUi.AddChild(_noticePanel);
         _status=GameUi.Label("",13);_status.AutowrapMode=TextServer.AutowrapMode.WordSmart;_status.CustomMinimumSize=new(0,0);_noticePanel.AddChild(_status);
         _toolPanel=GameUi.Panel(new(508,410),new(424,365));_toolPanel.Visible=false;_gameUi.AddChild(_toolPanel);_toolContents=new VBoxContainer();_toolContents.AddThemeConstantOverride("separation",8);_toolPanel.AddChild(_toolContents);
         _inspector=GameUi.Panel(new(20,420),new(421,456));_inspector.Visible=false;_gameUi.AddChild(_inspector);
         var scroll=new ScrollContainer{CustomMinimumSize=new(390,340),FollowFocus=true,HorizontalScrollMode=ScrollContainer.ScrollMode.Disabled};_inspector.AddChild(scroll);_inspectorContents=new VBoxContainer{SizeFlagsHorizontal=Control.SizeFlags.ExpandFill};_inspectorContents.AddThemeConstantOverride("separation",10);scroll.AddChild(_inspectorContents);
-        _diagnostics=GameUi.Label("",13);_diagnostics.Position=new(20,140);_diagnostics.Visible=false;_gameUi.AddChild(_diagnostics);_graphicsMemory=new GraphicsMemoryOverlay{Position=new(20,20),Visible=false};_gameUi.AddChild(_graphicsMemory);BuildPauseMenu();
+        _diagnostics=GameUi.Label("",13);_diagnostics.AddThemeStyleboxOverride("normal",PixelSkin.Frame(SkyPalette.Cloud,"well",8,5));_diagnostics.Position=new(20,140);_diagnostics.Visible=false;_gameUi.AddChild(_diagnostics);_graphicsMemory=new GraphicsMemoryOverlay{Position=new(20,20),Visible=false};
+        // This optional readout supplies its own legacy dark plate in _Ready. Retain the readout
+        // and its sampling/visibility rules; replace only that panel once at the HUD mount.
+        _graphicsMemory.Ready+=()=>_graphicsMemory.AddThemeStyleboxOverride("panel",PixelSkin.Frame(SkyPalette.Cloud,"well",10,7));_gameUi.AddChild(_graphicsMemory);BuildPauseMenu();
         _gameUi.Resized+=FitHud;FitHud();
     }
     private void FitHud()
@@ -50,9 +53,9 @@ public partial class FrongletApp
     private bool _savePage;
     private void BuildPauseMenu()
     {
-        var shade=new ColorRect{Color=new(.02f,.06f,.05f,.82f)};_gameUi.AddChild(shade);shade.SetAnchorsAndOffsetsPreset(Control.LayoutPreset.FullRect);_menu=shade;
+        var shade=new ColorRect{Color=new Color(SkyPalette.Sky,.64f)};_gameUi.AddChild(shade);shade.SetAnchorsAndOffsetsPreset(Control.LayoutPreset.FullRect);_menu=shade;
         var center=new CenterContainer();shade.AddChild(center);center.SetAnchorsAndOffsetsPreset(Control.LayoutPreset.FullRect);
-        var panel=GameUi.Panel(Vector2.Zero,Vector2.Zero,"#17382f");center.AddChild(panel);
+        var panel=GameUi.Panel(Vector2.Zero,Vector2.Zero,SkyPalette.Cloud);center.AddChild(panel);
         var box=new VBoxContainer{CustomMinimumSize=new(390,0)};box.AddThemeConstantOverride("separation",8);panel.AddChild(box);
         var heading=new HBoxContainer();heading.AddThemeConstantOverride("separation",8);heading.AddChild(new FieldMark());heading.AddChild(GameUi.Label(PauseMenuContract.Heading,28));box.AddChild(heading);_menuMode=GameUi.Label("",14,GameUi.Muted);_menuMode.AutowrapMode=TextServer.AutowrapMode.WordSmart;_menuMode.CustomMinimumSize=new(0,35);box.AddChild(_menuMode);
         _pauseActions=new VBoxContainer();_pauseActions.AddThemeConstantOverride("separation",10);box.AddChild(_pauseActions);
@@ -99,7 +102,7 @@ public partial class FrongletApp
         switch(name)
         {
             case "time":
-                _toolContents.AddChild(GameUi.Label($"Day {_world.DayNumber}   {_world.ClockMinutes/60:00}:{_world.ClockMinutes%60:00}",17,GameUi.Gold));Choice(_paused?"▶  Let time pass":"Ⅱ  Pause the clearing",()=>_paused=!_paused);
+                _toolContents.AddChild(GameUi.Label($"Day {_world.DayNumber}   {_world.ClockMinutes/60:00}:{_world.ClockMinutes%60:00}",17,GameUi.Teal));Choice(_paused?"▶  Let time pass":"Ⅱ  Pause the clearing",()=>_paused=!_paused);
                 var speeds=new HBoxContainer();speeds.AddThemeConstantOverride("separation",8);_toolContents.AddChild(speeds);foreach(float speed in new[]{1f,2f,4f}){var button=GameUi.Button(speed+"×",()=>{_speed=speed;_paused=false;CloseTools();},_speed==speed);button.SizeFlagsHorizontal=Control.SizeFlags.ExpandFill;speeds.AddChild(button);}break;
             case "tools":
                 var worldTools=new GridContainer{Columns=3};_toolContents.AddChild(worldTools);
@@ -125,15 +128,16 @@ public partial class FrongletApp
     {
         Clear(_inspectorContents);_liveDetails=null;_settlementDetails=null;_needHealth=_needFood=_needEnergy=null;if(TryBuildEggInspector())return;var f=_world?.Creatures.Find(f=>f.Id==_selected);var b=_world?.Buildings.Find(b=>b.Id==_selectedBuilding);var site=_world?.ConstructionSites.FirstOrDefault(s=>s.Id==_selectedBuilding&&s.Status=="active");_inspector.Visible=f!=null||b!=null||site!=null;if(!_inspector.Visible)return;if(b!=null){BuildBuildingInspector(b);return;}if(site!=null){BuildSiteInspector(site);return;}
         var header=new HBoxContainer();header.AddThemeConstantOverride("separation",12);header.AddChild(new FrongPortrait{Species=f!.Species,Hurt=f.Bleeding>0||f.IsDead});var identity=new VBoxContainer{SizeFlagsHorizontal=Control.SizeFlags.ExpandFill};identity.AddChild(GameUi.Eyebrow(f.Species+" Frong"));var name=GameUi.Label(f.Name,23);name.AutowrapMode=TextServer.AutowrapMode.WordSmart;identity.AddChild(name);identity.AddChild(GameUi.Label(f.IsDead?"Remembered":f.Held?"In your hands":f.Action.Replace('_',' '),13,GameUi.Muted));header.AddChild(identity);_inspectorContents.AddChild(header);
-        var tabs=new GridContainer{Columns=4};tabs.AddThemeConstantOverride("h_separation",4);_inspectorContents.AddChild(tabs);
-        foreach(var tab in new[]{("overview","Life"),("relationships","Bonds"),("inventory","Items"),("mind","Mind"),("planning","Planning"),("journal","Events"),("work","Work")}){string current=tab.Item1;var button=GameUi.Button(tab.Item2,()=>{_inspectorTab=current;RebuildInspector();},_inspectorTab==current);button.SizeFlagsHorizontal=Control.SizeFlags.ExpandFill;button.AddThemeFontSizeOverride("font_size",14);button.Icon=GameIcons.Get(current);button.ExpandIcon=true;button.AddThemeConstantOverride("icon_max_width",16);tabs.AddChild(button);}
+        bool compactTabs=GetWindow().GetStretchTransform().Scale.X<.85f;
+        var tabs=new GridContainer{Columns=compactTabs?3:4};tabs.AddThemeConstantOverride("h_separation",4);_inspectorContents.AddChild(tabs);
+        foreach(var tab in new[]{("overview","Life"),("relationships","Bonds"),("inventory","Items"),("mind","Mind"),("planning","Planning"),("journal","Events"),("work","Work")}){string current=tab.Item1;var button=GameUi.Button(tab.Item2,()=>{_inspectorTab=current;RebuildInspector();},_inspectorTab==current);button.SizeFlagsHorizontal=Control.SizeFlags.ExpandFill;button.AddThemeFontSizeOverride("font_size",compactTabs?18:16);button.Icon=GameIcons.Get(current);button.ExpandIcon=true;button.AddThemeConstantOverride("icon_max_width",16);tabs.AddChild(button);}
         switch(_inspectorTab)
         {
             case "overview":
-                var needs=new HBoxContainer();needs.AddThemeConstantOverride("separation",8);_inspectorContents.AddChild(needs);_needHealth=Need(needs,"HEALTH","#d1a479");_needFood=Need(needs,"FED","#a8bd7a");_needEnergy=Need(needs,"RESTED","#78a997");
+                var needs=new HBoxContainer();needs.AddThemeConstantOverride("separation",8);_inspectorContents.AddChild(needs);_needHealth=Need(needs,"HEALTH",PixelForms.UmberInk);_needFood=Need(needs,"FED",PixelForms.MossInk);_needEnergy=Need(needs,"RESTED",SkyPalette.Focus);
                 _liveDetails=GameUi.Label("",14);_liveDetails.AutowrapMode=TextServer.AutowrapMode.WordSmart;_liveDetails.CustomMinimumSize=new(365,60);_inspectorContents.AddChild(_liveDetails);
                 if(!f.IsDead){var care=new HBoxContainer();_inspectorContents.AddChild(care);foreach(string kind in new[]{"feed","clean","play"}){string action=kind;care.AddChild(GameUi.Button(char.ToUpper(kind[0])+kind[1..],()=>{_world!.CareFrong(f.Id,action);RebuildInspector();}));}}
-                if(f.LastSpeech is {} speech&&f.SpeechUntil>_world!.Time){var speaking=GameUi.Panel(Vector2.Zero,new(0,0),"#304d3e");_inspectorContents.AddChild(speaking);var line=GameUi.Label(_translation?"“"+speech+"”":"mrr-iaow?",14,GameUi.Gold);line.AutowrapMode=TextServer.AutowrapMode.WordSmart;line.CustomMinimumSize=new(340,0);speaking.AddChild(line);}
+                if(f.LastSpeech is {} speech&&f.SpeechUntil>_world!.Time){var speaking=GameUi.Panel(Vector2.Zero,new(0,0),SkyPalette.Paper);_inspectorContents.AddChild(speaking);var line=GameUi.Label(_translation?"“"+speech+"”":"mrr-iaow?",14,GameUi.Teal);line.AutowrapMode=TextServer.AutowrapMode.WordSmart;line.CustomMinimumSize=new(340,0);speaking.AddChild(line);}
                 _inspectorContents.AddChild(GameUi.Eyebrow("A moment remembered"));if(f.Memories.Count==0)AddWrapped("A quiet beginning. There are stories still to make.",13);foreach(var memory in f.Memories.TakeLast(2).Reverse())AddWrapped(_translation?memory.Text:"A memory · turn Translation on to read it.",13);break;
             case "relationships":
                 BuildInfluenceTree(f);
@@ -170,13 +174,13 @@ public partial class FrongletApp
     }
     private ProgressBar Need(HBoxContainer parent,string title,string color)
     {
-        var column=new VBoxContainer{SizeFlagsHorizontal=Control.SizeFlags.ExpandFill};column.AddChild(GameUi.Label(title,10,GameUi.Muted));var bar=new ProgressBar{ShowPercentage=false,CustomMinimumSize=new(112,9)};bar.AddThemeStyleboxOverride("background",GameUi.Box("#122d29",0));bar.AddThemeStyleboxOverride("fill",GameUi.Box(color,0));column.AddChild(bar);parent.AddChild(column);return bar;
+        var column=new VBoxContainer{SizeFlagsHorizontal=Control.SizeFlags.ExpandFill};column.AddChild(GameUi.Label(title,16,GameUi.Muted));var bar=new ProgressBar{ShowPercentage=false,CustomMinimumSize=new(112,9)};bar.AddThemeStyleboxOverride("background",GameUi.Box(SkyPalette.DisabledFill,0));bar.AddThemeStyleboxOverride("fill",GameUi.Box(color,0));column.AddChild(bar);parent.AddChild(column);return bar;
     }
     private void BuildPersonalInventory(Frong f)
     {
         AddWrapped("Their own belongings · inspection never takes an item.",12);var grid=new GridContainer{Columns=4};_inspectorContents.AddChild(grid);
         foreach(var item in f.PersonalInventory.Items)grid.AddChild(new ItemTile{Kind=item.Kind,Quantity=item.Quantity.ToString(),Equipped=f.Tool==item.Kind,Compact=true,ReadOnly=true});
-        for(int slot=f.PersonalInventory.Items.Count;slot<f.PersonalInventory.Capacity;slot++){var empty=GameUi.Panel(Vector2.Zero,new(76,68),"#19342d");empty.CustomMinimumSize=new(76,68);empty.TooltipText="Empty inventory slot";grid.AddChild(empty);}
+        for(int slot=f.PersonalInventory.Items.Count;slot<f.PersonalInventory.Capacity;slot++){var empty=GameUi.Panel(Vector2.Zero,new(76,68),SkyPalette.DisabledFill);empty.CustomMinimumSize=new(76,68);empty.TooltipText="Empty inventory slot";grid.AddChild(empty);}
         AddWrapped($"{f.PersonalInventory.Items.Count}/{f.PersonalInventory.Capacity} slots  ·  "+(f.IsDead?"Belongings remain with this body.":"Food, tools and resources belong to this Frong."),12);
     }
     private void BuildMindInspector(Frong f)

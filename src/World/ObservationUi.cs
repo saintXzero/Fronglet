@@ -9,7 +9,9 @@ public partial class FrongletApp
         // transcript is a reading surface: let paragraphs wrap and scroll instead of
         // shrinking 14pt text to ~9 device pixels. Leave world geometry/HUD size alone.
         int ReadingSize(int normal)=>Math.Clamp(Mathf.CeilToInt(normal/Math.Max(.05f,GetWindow().GetStretchTransform().Scale.X)),normal,normal+6);
-        var panel=new VBoxContainer{Name="RecentSpeechTranscript"};_inspectorContents.AddChild(panel);
+        var paper=Fronglet.UI.GameUi.Panel(Vector2.Zero,Vector2.Zero,Fronglet.UI.SkyPalette.Paper);
+        _inspectorContents.AddChild(paper);
+        var panel=new VBoxContainer{Name="RecentSpeechTranscript"};paper.AddChild(panel);
         panel.AddChild(Fronglet.UI.PixelForms.Section("Recent speech · observed or heard"));
         var labels=Enumerable.Range(0,3).Select(_=>{var l=Fronglet.UI.GameUi.Label("",ReadingSize(14));l.AutowrapMode=TextServer.AutowrapMode.WordSmart;l.CustomMinimumSize=new(0,0);panel.AddChild(l);return l;}).ToArray();
         IReadOnlyList<ConversationLine>? shown=null;bool translated=false;int lastSize=0;var observedWorld=_world;
@@ -19,7 +21,7 @@ public partial class FrongletApp
             int size=ReadingSize(14);
             if(lastSize!=size){foreach(var l in labels)l.AddThemeFontSizeOverride("font_size",size);lastSize=size;}
             var recent=_view.RecentCaptionLines(f.Id);if(ReferenceEquals(shown,recent)&&translated==_translation)return;
-            shown=recent;translated=_translation;panel.Visible=recent.Count>0;
+            shown=recent;translated=_translation;paper.Visible=recent.Count>0;
             for(int i=0;i<labels.Length;i++)
             {
                 labels[i].Visible=i<recent.Count;if(i>=recent.Count)continue;

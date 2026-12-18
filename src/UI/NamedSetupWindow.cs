@@ -13,7 +13,7 @@ public partial class NamedSetupWindow : Window
     public void Initialize(NamedSetupStore store,NamedModelSetup source,Func<NamedModelSetup,Task>? apply,string applyLabel,Action<NamedModelSetup>? lab,CancellationToken token)
     {
         _store=store;_source=source.Validated();_token=token;Title="Fronglet · Model Setups";Theme=GameUi.CreateTheme();Transient=true;Exclusive=true;CloseRequested+=()=>{if(!_busy)QueueFree();};
-        var panel=GameUi.Panel(Vector2.Zero,Vector2.Zero,"#18392f");AddChild(panel);panel.SetAnchorsAndOffsetsPreset(Control.LayoutPreset.FullRect);
+        var panel=GameUi.Panel(Vector2.Zero,Vector2.Zero,SkyPalette.Sky);AddChild(panel);panel.SetAnchorsAndOffsetsPreset(Control.LayoutPreset.FullRect);
         var shell=new VBoxContainer();shell.AddThemeConstantOverride("separation",10);panel.AddChild(shell);shell.AddChild(PixelForms.Heading("Model Setups","models"));
         var intro=GameUi.Label("Reusable local copies. Saved worlds keep their own profiles and rollback settings. No model loads while editing.",13,GameUi.Muted);intro.AutowrapMode=TextServer.AutowrapMode.WordSmart;shell.AddChild(intro);
         _list=new OptionButton{SizeFlagsHorizontal=Control.SizeFlags.ExpandFill,ClipText=true,FitToLongestItem=false};shell.AddChild(_list);_list.ItemSelected+=index=>Select((int)index);
@@ -32,7 +32,7 @@ public partial class NamedSetupWindow : Window
         box.AddChild(PixelForms.Section("Share a setup"));_path=new LineEdit{PlaceholderText="Absolute local JSON path (or user://...)"};Row("Import / export file",_path);
         var transfer=new HFlowContainer();box.AddChild(transfer);transfer.AddChild(GameUi.Button("Export draft",()=>Run(()=>{NamedSetupStore.Export(TransferPath(),ReadDraft());_status.Text="Exported locally. Contains editable guidance; share only if intended.";})));
         transfer.AddChild(GameUi.Button("Import as named copy",()=>Run(()=>{var saved=_store.Import(TransferPath(),_name.Text);Reload(saved.Id);_status.Text="Imported and validated without backend contact.";})));
-        _status=GameUi.Label("",13,GameUi.Gold);_status.AutowrapMode=TextServer.AutowrapMode.WordSmart;_status.CustomMinimumSize=new(0,40);shell.AddChild(_status);
+        _status=GameUi.Label("",13,GameUi.Teal);_status.AutowrapMode=TextServer.AutowrapMode.WordSmart;_status.CustomMinimumSize=new(0,40);shell.AddChild(_status);
         var footer=new HBoxContainer();shell.AddChild(footer);footer.AddChild(GameUi.Button("Close",()=>{if(!_busy)QueueFree();}));footer.AddChild(new Control{SizeFlagsHorizontal=Control.SizeFlags.ExpandFill});
         if(lab!=null)footer.AddChild(GameUi.Button("Open capacity lab",()=>Run(()=>{var s=ReadDraft();Hide();QueueFree();lab(s);})));if(apply!=null)footer.AddChild(GameUi.Button(applyLabel,async()=>{
             if(_busy)return;try{var s=ReadDraft();_busy=true;Hide();await apply(s);QueueFree();}catch(Exception e){if(IsInstanceValid(this)){Show();_status.Text=e.Message;}}finally{_busy=false;}},true));

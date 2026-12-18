@@ -36,7 +36,7 @@ public partial class DeveloperWindow : Window
             });
             walk.TooltipText="Resume to walk to this Frong and start a model-driven conversation. No teleportation.";meeting.AddChild(walk);
         }
-        _message=GameUi.Label("",13,GameUi.Gold);_message.AutowrapMode=TextServer.AutowrapMode.WordSmart;layout.AddChild(_message);
+        _message=GameUi.Label("",13,GameUi.Teal);_message.AutowrapMode=TextServer.AutowrapMode.WordSmart;layout.AddChild(_message);
         var actions=new HBoxContainer();actions.AddThemeConstantOverride("separation",10);layout.AddChild(actions);actions.AddChild(new Control{SizeFlagsHorizontal=Control.SizeFlags.ExpandFill});actions.AddChild(GameUi.Button("Cancel",Close));_applyButton=GameUi.Button("Apply & save",Apply,true);actions.AddChild(_applyButton);
     }
     private void Add(GridContainer grid,string name,float value,float minimum,float maximum,double step=1)

@@ -39,8 +39,8 @@ public partial class ConversationPreviewPanel : VBoxContainer
         _soundVersion=new OptionButton{Name="SpeechSystem"};_soundVersion.AddItem("Sound 1.0");_soundVersion.AddItem("Sound 2.0");_soundVersion.Select(_draft().Settings.VoiceSoundVersion=="2.0"?1:0);_soundVersion.ItemSelected+=index=>SoundVersionChanged?.Invoke(index==1?"2.0":"1.0");_soundVersion.AccessibilityName="Speech system";_soundVersion.TooltipText="Speech sound";actions.AddChild(_soundVersion);
         _retry=GameUi.Button("Retry cleanup",RetryCleanup);_retry.Visible=false;actions.AddChild(_retry);
         _keep=new CheckButton{Text="Keep models loaded",TooltipText="Load now and retain the selected models between tests. Changing models or leaving creation unloads owned models."};actions.AddChild(_keep);_keep.Toggled+=enabled=>ManualModels(enabled);
-        _status=GameUi.Label("Choose your settings, then start a conversation.",13,GameUi.Gold);_status.AutowrapMode=TextServer.AutowrapMode.WordSmart;AddChild(_status);
-        var panel=GameUi.Panel(Vector2.Zero,Vector2.Zero,"#122e28");panel.SizeFlagsVertical=SizeFlags.ExpandFill;panel.CustomMinimumSize=new(0,80);AddChild(panel);
+        _status=GameUi.Label("Choose your settings, then start a conversation.",13,GameUi.Teal);_status.AutowrapMode=TextServer.AutowrapMode.WordSmart;AddChild(_status);
+        var panel=GameUi.Panel(Vector2.Zero,Vector2.Zero,SkyPalette.Paper);panel.SizeFlagsVertical=SizeFlags.ExpandFill;panel.CustomMinimumSize=new(0,80);AddChild(panel);
         _scroll=new ScrollContainer{HorizontalScrollMode=ScrollContainer.ScrollMode.Disabled,SizeFlagsVertical=SizeFlags.ExpandFill};panel.AddChild(_scroll);
         _chat=new VBoxContainer{SizeFlagsHorizontal=SizeFlags.ExpandFill};_chat.AddThemeConstantOverride("separation",12);_scroll.AddChild(_chat);
         _voice=new AudioStreamPlayer();AddChild(_voice);_voice.Finished+=()=>_voiceDone?.TrySetResult();
@@ -106,7 +106,7 @@ public partial class ConversationPreviewPanel : VBoxContainer
         foreach(var summary in report.Summaries??[])
         {
             var (card,box)=PixelForms.TranscriptRow(GameUi.Muted);card.SetMeta("summary",true);_chat.AddChild(card);
-            box.AddChild(GameUi.Label(summary.Speaker.Name+" · personal summary",13,GameUi.Gold));
+            box.AddChild(GameUi.Label(summary.Speaker.Name+" · personal summary",13,GameUi.Teal));
             var line=GameUi.Label(summary.Error==null?summary.Text:"Summary unavailable: "+summary.Error,14);line.AutowrapMode=TextServer.AutowrapMode.WordSmart;box.AddChild(line);
         }
         CallDeferred(nameof(ScrollToBottom));
@@ -122,8 +122,8 @@ public partial class ConversationPreviewPanel : VBoxContainer
         {
             incoming.Token.ThrowIfCancellationRequested();var m=incoming.Message;Transcript.Add(m);
             bool follow=_scroll.ScrollVertical+_scroll.Size.Y>=_scroll.GetVScrollBar().MaxValue-28;
-            var (card,lines)=PixelForms.TranscriptRow(m.Speaker.Species=="ground"?new Color("#88a95b"):GameUi.Gold);_chat.AddChild(card);
-            var by=GameUi.Label(m.Speaker.Name+" · "+m.Speaker.Species,13,GameUi.Gold);by.AutowrapMode=TextServer.AutowrapMode.WordSmart;lines.AddChild(by);
+            var (card,lines)=PixelForms.TranscriptRow(m.Speaker.Species=="ground"?new Color(PixelForms.MossInk):new Color(PixelForms.UmberInk));_chat.AddChild(card);
+            var by=GameUi.Label(m.Speaker.Name+" · "+m.Speaker.Species,13,GameUi.Teal);by.AutowrapMode=TextServer.AutowrapMode.WordSmart;lines.AddChild(by);
             var text=GameUi.Label(m.Accepted?(m.Text.Length==0?"Left the conversation.":m.Text):"Reply rejected: "+m.Error,15);text.AutowrapMode=TextServer.AutowrapMode.WordSmart;lines.AddChild(text);
             if(follow)CallDeferred(nameof(ScrollToBottom));
             if(m.Accepted&&m.Text.Length>0&&_sound.ButtonPressed)

@@ -4,6 +4,8 @@ namespace Fronglet.UI;
 /// <summary>Compact field-guide headings. The shared GameUi owns all actual styles and textures.</summary>
 internal static class PixelForms
 {
+    // Semantic inks are for small, text-labelled states, not substitute panel colors.
+    internal const string ProblemInk="#834333", MossInk="#26583f", UmberInk="#705024";
     internal static HBoxContainer Heading(string title,string icon)
     {
         var row=new HBoxContainer{MouseFilter=Control.MouseFilterEnum.Ignore};
@@ -18,9 +20,9 @@ internal static class PixelForms
     internal static HBoxContainer Section(string title)
     {
         var row=new HBoxContainer{MouseFilter=Control.MouseFilterEnum.Ignore};row.AddThemeConstantOverride("separation",8);
-        row.AddChild(new ColorRect{Color=GameUi.Gold,CustomMinimumSize=new(4,8),SizeFlagsVertical=Control.SizeFlags.ShrinkCenter,MouseFilter=Control.MouseFilterEnum.Ignore});
+        row.AddChild(new ColorRect{Color=new(SkyPalette.Focus),CustomMinimumSize=new(4,9),SizeFlagsVertical=Control.SizeFlags.ShrinkCenter,MouseFilter=Control.MouseFilterEnum.Ignore});
         row.AddChild(GameUi.Eyebrow(title));
-        row.AddChild(new ColorRect{Color=new Color("#4e6854"),CustomMinimumSize=new(0,1),SizeFlagsVertical=Control.SizeFlags.ShrinkCenter,SizeFlagsHorizontal=Control.SizeFlags.ExpandFill,MouseFilter=Control.MouseFilterEnum.Ignore});
+        row.AddChild(new ColorRect{Color=new Color(SkyPalette.Outline),CustomMinimumSize=new(0,2),SizeFlagsVertical=Control.SizeFlags.ShrinkCenter,SizeFlagsHorizontal=Control.SizeFlags.ExpandFill,MouseFilter=Control.MouseFilterEnum.Ignore});
         return row;
     }
     internal static Label FieldLabel(string title,float width)
