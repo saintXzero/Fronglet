@@ -174,7 +174,7 @@ public static class WorldSnapshots
             || save.Creatures.Select(c => c.Id).Distinct().Count() != save.Creatures.Count
             || save.Foods.Count > 10000 || save.Foods.Select(f => f.Id).Distinct().Count() != save.Foods.Count
             || save.Plots?.Count > 100000 || save.Props?.Count > 100000 || save.Props?.Any(p => p is null) == true
-            || save.TerrainVersion is < 1 or > 2)
+            || save.TerrainVersion is < 1 or > PlotTerrain.NaturalWaterVersion)
             throw new InvalidDataException("Invalid or unsupported world save.");
         if (save.Version >= 2 && (save.Plots is null || save.Plots.Count == 0
             || save.Plots.Distinct().Count() != save.Plots.Count

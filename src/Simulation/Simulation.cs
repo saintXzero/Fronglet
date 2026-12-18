@@ -136,10 +136,10 @@ public sealed partial class SimulationWorld
     private readonly DeterministicRandom _random;
     public ulong RandomState => _random.State;
     internal void RestoreRandom(ulong state) => _random.State = state;
-    public SimulationWorld(WorldSettings settings)
+    public SimulationWorld(WorldSettings settings, int terrainVersion=2)
     {
         settings.Validate(); Settings = settings; _random = new DeterministicRandom(unchecked((uint)settings.Seed) + 1UL);
-        Terrain=new(settings.Seed);
+        Terrain=new(settings.Seed){AlgorithmVersion=terrainVersion};
         for(int cy=0;cy<settings.InitialChunkRows;cy++) for(int cx=0;cx<settings.InitialChunkColumns;cx++) Chunks.Add(new(cx,cy));
         foreach(var chunk in Chunks) Terrain.GenerateChunk(chunk,Chunks);
         for (int i = 0; i < settings.InitialPopulation; i++)

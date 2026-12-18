@@ -7,8 +7,8 @@ public readonly record struct Plot(int X, int Y)
     public Vector2 Center => new((X + .5f) * PlotTerrain.Size, (Y + .5f) * PlotTerrain.Size);
 }
 
-/// <summary>Square logical plots; diagonal shore textures are sampled from the same straight shoreline as physics.</summary>
-public sealed class PlotTerrain(int seed)
+/// <summary>Square logical plots. The persisted terrain version selects the shoreline used by both rendering and physics.</summary>
+public sealed partial class PlotTerrain(int seed)
 {
     public const int Size = 20;
     public HashSet<Plot> Plots { get; } = [];
@@ -22,9 +22,9 @@ public sealed class PlotTerrain(int seed)
         get=>_algorithmVersion;
         set
         {
-            if(value is not (1 or 2))throw new InvalidDataException("Unsupported terrain algorithm version.");
+            if(value is <1 or >NaturalWaterVersion)throw new InvalidDataException("Unsupported terrain algorithm version.");
             if(value==_algorithmVersion)return;
-            _algorithmVersion=value;_waterMasks.Clear();_waterPolygons.Clear();Revision++;
+            _algorithmVersion=value;_waterMasks.Clear();_waterPolygons.Clear();_naturalSamples.Clear();_shoreEdges.Clear();Revision++;
         }
     }
     public static Plot At(Vector2 point) => new((int)MathF.Floor(point.X / Size), (int)MathF.Floor(point.Y / Size));
@@ -50,7 +50,7 @@ public sealed class PlotTerrain(int seed)
         if(_waterMasks.TryGetValue(tile,out int cached))return cached;
         Vector2 origin = new(tile.X * Size, tile.Y * Size);
         Vector2[] corners = [origin, origin + new Vector2(Size,0), origin + new Vector2(Size,Size), origin + new Vector2(0,Size)];
-        int mask = 0; for(int i=0;i<4;i++) if(AlgorithmVersion==1?LegacyWater(corners[i]):WetCorner(corners[i]/Size)) mask |= 1 << i;
+        int mask = 0; for(int i=0;i<4;i++) if(AlgorithmVersion==NaturalWaterVersion?NaturalCorner(At(corners[i]))<0:AlgorithmVersion==1?LegacyWater(corners[i]):WetCorner(corners[i]/Size)) mask |= 1 << i;
         _waterMasks[tile]=mask;return mask;
     }
     public Vector2[][] WaterPolygons(Plot tile)
@@ -74,12 +74,13 @@ public sealed class PlotTerrain(int seed)
         else
         {
             int mask=WaterMask(tile);
+            Vector2 Edge(int i,int j)=>AlgorithmVersion==NaturalWaterVersion?NaturalCross(corners[i],corners[j]):(corners[i]+corners[j])*.5f;
             if(mask==0)polygons=[];
             else if(mask==15)polygons=[corners];
             else if(mask is 5 or 10)
             {
                 var separated=new List<Vector2[]>();
-                for(int i=0;i<4;i++)if((mask&(1<<i))!=0)separated.Add([corners[i],(corners[i]+corners[(i+1)%4])*.5f,(corners[i]+corners[(i+3)%4])*.5f]);
+                for(int i=0;i<4;i++)if((mask&(1<<i))!=0)separated.Add([corners[i],Edge(i,(i+1)%4),Edge(i,(i+3)%4)]);
                 polygons=separated.ToArray();
             }
             else
@@ -89,7 +90,7 @@ public sealed class PlotTerrain(int seed)
                 {
                     int next=(i+1)%4;bool wet=(mask&(1<<i))!=0,nextWet=(mask&(1<<next))!=0;
                     if(wet)boundary.Add(corners[i]);
-                    if(wet!=nextWet)boundary.Add((corners[i]+corners[next])*.5f);
+                    if(wet!=nextWet)boundary.Add(Edge(i,next));
                 }
                 polygons=[boundary.ToArray()];
             }

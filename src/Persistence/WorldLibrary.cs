@@ -55,7 +55,7 @@ public sealed class WorldLibrary
         return entries.OrderByDescending(entry => entry.SavedUtc).ToArray();
     }
 
-    public WorldSession Create(string name, WorldSettings settings, ModelProfile[] profiles)
+    public WorldSession Create(string name, WorldSettings settings, ModelProfile[] profiles, int terrainVersion=2)
     {
         name = ValidateName(name);
         var normalized = NormalizeProfiles(profiles);
@@ -66,7 +66,7 @@ public sealed class WorldLibrary
         };
         settings.Validate();
         string id = Guid.NewGuid().ToString("N");
-        var world = new SimulationWorld(settings);
+        var world = new SimulationWorld(settings,terrainVersion);
         var entry = Save(id, name, WorldSnapshots.Capture(world), normalized);
         return new(entry, world, normalized);
     }

@@ -209,7 +209,12 @@ public partial class FrongletApp : Node2D
         if(_entry!=null||_hubTransitionBusy||_interfaceBusy)throw new InvalidOperationException("Finish the current world operation first.");
         _hubTransitionBusy=true;try{await CheckHubBackendAsync();await OpenSessionAsync(await Task.Run(prepare));}finally{_hubTransitionBusy=false;}
     }
-    private Task CreateWorldAsync(NewWorldDraft draft)=>FromHubAsync(()=>_library.Create(draft.Name,draft.Settings,draft.Profiles));
+    private Task CreateWorldAsync(NewWorldDraft draft)
+    {
+        // Applies only to new worlds. Loads and rollback reconstruct their saved authority.
+        int version=OS.GetCmdlineUserArgs().Contains("--landscape-next")?PlotTerrain.NaturalWaterVersion:2;
+        return FromHubAsync(()=>_library.Create(draft.Name,draft.Settings,draft.Profiles,version));
+    }
     private Task LoadWorldAsync(string id)=>FromHubAsync(()=>_library.Load(id));
     private async Task OpenSessionAsync(WorldSession session,bool resume=true)
     {
