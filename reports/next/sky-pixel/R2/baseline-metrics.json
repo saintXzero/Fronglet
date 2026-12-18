@@ -1,0 +1,87 @@
+{
+  "Kitepost": {
+    "ink_min": 7.8004,
+    "secondary_min": 4.8995,
+    "edge_min": 4.6348,
+    "focus_min": 5.6302,
+    "disabled_on_disabled": 4.8755
+  },
+  "Harbour stencil": {
+    "ink_min": 8.0814,
+    "secondary_min": 5.0889,
+    "edge_min": 4.2527,
+    "focus_min": 5.2492,
+    "disabled_on_disabled": 5.3664
+  },
+  "Apricot glider": {
+    "ink_min": 7.9061,
+    "secondary_min": 5.0309,
+    "edge_min": 4.2972,
+    "focus_min": 4.8734,
+    "disabled_on_disabled": 5.6483
+  },
+  "atlas": {
+    "sha256": "6beb9310c0567415b422da00be34b6bfef5998dc63dac80661491a44bcf7426b",
+    "symbols": 71,
+    "plate_edges": {
+      "A8DAFA": {
+        "perimeter_pixels": 3084,
+        "under_3": [
+          [
+            "accessibility",
+            11,
+            15,
+            "I"
+          ]
+        ]
+      },
+      "E7F4FB": {
+        "perimeter_pixels": 3084,
+        "under_3": [
+          [
+            "accessibility",
+            11,
+            15,
+            "I"
+          ]
+        ]
+      },
+      "FFF5DF": {
+        "perimeter_pixels": 3084,
+        "under_3": [
+          [
+            "accessibility",
+            11,
+            15,
+            "I"
+          ]
+        ]
+      },
+      "F5C776": {
+        "perimeter_pixels": 3084,
+        "under_3": [
+          [
+            "accessibility",
+            11,
+            15,
+            "I"
+          ]
+        ]
+      }
+    },
+    "distinct_masks": {
+      "apple / mushroom": {
+        "different": 38,
+        "union": 174
+      },
+      "raw_fish / cooked_fish": {
+        "different": 67,
+        "union": 166
+      },
+      "knife / weapon": {
+        "different": 40,
+        "union": 124
+      }
+    }
+  }
+}
