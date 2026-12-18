@@ -1,0 +1,544 @@
+{
+  "scope": "I4 forms/HUD/acceptance lane + listed I1/F2 shared UI dependencies on Sam baseline; isolated Linux Compatibility llvmpipe 25.0.7, not final mixed-menu/icon/whole-team source, Windows, hardware or live-model evidence. File hashes identify this scope only; native runs may differ frame-by-frame. The final package uses independent integrated reviewer captures.",
+  "baseline": {
+    "commit": "b1f6d349cae9e1ed88b83504031682c4a5fc0f34",
+    "tree": "562d220372e9d85e048e4f04afd49e5133856536"
+  },
+  "laneImplementationCommits": [
+    {
+      "commit": "9b8913765ad1525bea0d7cbea627d9847bd95579",
+      "tree": "08ca30d2a88b9bf6c16eed49db1a013c51aa94cf",
+      "subject": "Carry sky-blue ink and opaque reading surfaces through forms and HUD"
+    },
+    {
+      "commit": "0b86d703781250cbb9111e868d27f0e96a7154f9",
+      "tree": "f0dfbb945464c1d9155e0023505bc6a4750b833d",
+      "subject": "Differentiate the current inspector page and filters independently of hue"
+    },
+    {
+      "commit": "39aca12120aee023126e721137ca761b284c61bc",
+      "tree": "808ac78ca9472a090dd57ad2366886ad74dc907d",
+      "subject": "Verify real form selection, read-only digit, paper masks and full Events labels"
+    },
+    {
+      "commit": "bbd4ce94aaa515c8ac0941ff1dd98dfedfe3e449",
+      "tree": "a4ac4eee5b2bdc03a071978009fe9c739179122f",
+      "subject": "Fit all caption hint glyphs and visibly mark incomplete previews"
+    },
+    {
+      "commit": "e50795a52f136761c0605a16436e77d016a5dfb6",
+      "tree": "0119aa5e2bcd82b09d0050fcccfc8bcefe15ae60",
+      "subject": "Keep the compact world notice readable at its real physical scale"
+    }
+  ],
+  "isolatedDependencySha256": {
+    "src/UI/GameUi.cs": "7c392bc0ecd80367692cfda45896ef67fe3c34e5c04111b634182798bfa85b86",
+    "src/UI/PixelTheme/FieldMark.cs": "6c408af3e9811e8522e796c038aef3d28cc6f10b6cc9d6c80fa32524c7da3231",
+    "src/UI/PixelTheme/PixelFontLoader.cs": "3f9390ab15deda839cecd3c004c773aaa8c7f60eef67ffca31f5b0728686d073",
+    "src/UI/PixelTheme/PixelSkin.cs": "7a752bd148920edec0a96fbb80d3e916a57e4c169139dd8e7bcec99b909a81db",
+    "src/UI/PixelTheme/SkyPalette.cs": "cd95b7f170be807e1408062c0c5aea373319f69660a4411e814c16f149c76e73",
+    "src/UI/PixelTheme/SkyBorders.cs": "59608691a667a532d573de1704fc41f91458ed784404b5a32b9f5a1eb3159692"
+  },
+  "gitObjectFormat": "sha1",
+  "engine": "Godot 4.7.2.stable.mono.official.ed1daf0bf; OpenGL 4.5 Compatibility, Mesa llvmpipe, LLVM 19.1.7",
+  "dotnet": "SDK 11.0.101 serial offline build, 0 warnings, 0 errors",
+  "pythonFocused": {
+    "pass": 18,
+    "command": "python3 -m unittest discover -s tests/next/pixel-gui -v"
+  },
+  "directSetupHeadless": "FRONGLET_DIRECT_SETUP_UI_OK lazy=True no_activation=True (unchanged actual direct-setup route; not real backend activation)",
+  "runs": {
+    "960x640": {
+      "markers": [
+        "FRONGLET_P6_KEYBOARD_OK input_parsed=True tab=True enter=True modal_escape=True contrast=True",
+        "FRONGLET_PIXEL_GUI_ROUTE_OK frames=14 full_history=true rollback=true mock=true",
+        "FRONGLET_P6_HUB_EXIT_OK no_world_checkpoint=True"
+      ],
+      "nativeViewport": [
+        960,
+        600
+      ],
+      "nativeClient": [
+        960,
+        640
+      ],
+      "nativeCapture": "dedicated X11 client rectangle",
+      "uniqueStages": 14,
+      "realModelLoads": 0,
+      "mesh": false,
+      "crtGuard": true,
+      "offscreenAudience": true,
+      "normalCaptionWidthPhysical": 196,
+      "closeCaptionWidthPhysical": 253.74998,
+      "transcriptNominalPhysicalPx": 13.333334,
+      "noticeTextBox": {
+        "x": 674,
+        "y": 542,
+        "w": 267,
+        "h": 63,
+        "nominal": 14,
+        "tallest": 12,
+        "occupied": 23
+      },
+      "regionLightAndInk": {
+        "02-world-form": {
+          "region": [
+            278,
+            188,
+            662,
+            416
+          ],
+          "samples": 87552,
+          "light": 74303,
+          "ink": 247
+        },
+        "03-model-form": {
+          "region": [
+            278,
+            188,
+            662,
+            416
+          ],
+          "samples": 87552,
+          "light": 68204,
+          "ink": 1175
+        },
+        "04-personality": {
+          "region": [
+            278,
+            164,
+            653,
+            374
+          ],
+          "samples": 78750,
+          "light": 70790,
+          "ink": 4240
+        },
+        "06-preview-result": {
+          "region": [
+            269,
+            152,
+            682,
+            410
+          ],
+          "samples": 106554,
+          "light": 96431,
+          "ink": 1522
+        },
+        "07-graphics": {
+          "region": [
+            288,
+            194,
+            662,
+            410
+          ],
+          "samples": 80784,
+          "light": 72594,
+          "ink": 3868
+        },
+        "09-world-events": {
+          "region": [
+            24,
+            434,
+            230,
+            554
+          ],
+          "samples": 24720,
+          "light": 20326,
+          "ink": 1513
+        },
+        "11-pause": {
+          "region": [
+            389,
+            266,
+            571,
+            404
+          ],
+          "samples": 25116,
+          "light": 19956,
+          "ink": 408
+        },
+        "12-backups": {
+          "region": [
+            355,
+            194,
+            605,
+            344
+          ],
+          "samples": 37500,
+          "light": 36474,
+          "ink": 587
+        }
+      },
+      "colorContrasts": {
+        "selectedNameText": 6.7463,
+        "nameSelectionAgainstField": 7.1444,
+        "selectedGuidanceText": 6.7463,
+        "guidanceSelectionAgainstField": 7.1444,
+        "disabledSetupText": 4.8755,
+        "uneditableAdultsText": 4.8755,
+        "transcriptAgainstPaper": 11.3539
+      },
+      "actualEmbeddedControlCropMeasurements": {
+        "selectionFillDelta": 605,
+        "selectedTextPixels": 60,
+        "focusColorDelta": 188,
+        "readonlyDigitPixels": 18,
+        "readonlyFillPixels": 20778,
+        "nameCrop": [
+          698,
+          38
+        ],
+        "numberCrop": [
+          680,
+          37
+        ]
+      },
+      "captionTerminalGlyphs": {
+        "10-world-captions": [
+          {
+            "glyph": "hint_final_s",
+            "x": 563,
+            "y": 208,
+            "w": 7,
+            "h": 11,
+            "ink": 14,
+            "paper": 59
+          },
+          {
+            "glyph": "body_ellipsis",
+            "x": 561,
+            "y": 237,
+            "w": 7,
+            "h": 12,
+            "ink": 3,
+            "paper": 79
+          },
+          {
+            "glyph": "hint_final_s",
+            "x": 570,
+            "y": 175,
+            "w": 7,
+            "h": 11,
+            "ink": 19,
+            "paper": 54
+          },
+          {
+            "glyph": "body_ellipsis",
+            "x": 570,
+            "y": 189,
+            "w": 7,
+            "h": 12,
+            "ink": 6,
+            "paper": 74
+          }
+        ],
+        "10b-close-captions": [
+          {
+            "glyph": "hint_final_s",
+            "x": 594,
+            "y": 111,
+            "w": 9,
+            "h": 14,
+            "ink": 32,
+            "paper": 86
+          },
+          {
+            "glyph": "body_ellipsis",
+            "x": 592,
+            "y": 148,
+            "w": 10,
+            "h": 15,
+            "ink": 12,
+            "paper": 132
+          },
+          {
+            "glyph": "hint_final_s",
+            "x": 604,
+            "y": 68,
+            "w": 9,
+            "h": 15,
+            "ink": 28,
+            "paper": 99
+          },
+          {
+            "glyph": "body_ellipsis",
+            "x": 604,
+            "y": 87,
+            "w": 9,
+            "h": 15,
+            "ink": 8,
+            "paper": 123
+          }
+        ]
+      },
+      "receiptSha256": "dc7902195bfaa6b9037caf0ea13f68961a403fe8d30b50feec7b6babefb45e39",
+      "actualPngSha256": {
+        "01-menu.png": "9470a34344ac8ef6a26e8479f2d154768e7a60d33fc4cfc193bc3bba2797d187",
+        "02-world-form.png": "ba299935fd190c3e31a352ca880d26509e7b5bbf9bf9ce97c9ee42832aa8f34b",
+        "03-model-form.png": "b64482b0d231e31000fcd5ae9f345c4d7a735fa2e7139d69beb7b419a1e8f4e9",
+        "04-personality.png": "a153f404035e41fee882d1f7b7d1f1bac84e066f090236282928a3889104b392",
+        "05-preview-empty.png": "e21feae37d7a5ddddd64697010ca528f5081d08361bc2d88ea5988454c3a254b",
+        "06-preview-result.png": "6f78231d8ad479225521ecb860d764d9799edebaa7be43937e558220c3381a4b",
+        "07-graphics.png": "612df64b24e2c497a608af04b7a17b8a2a2fd9fb3800a36f2c775d572115e3dd",
+        "08-actual-mock-boot.png": "656feb7a65a4b1b139068418a45d694dc3481c09a55c773db372678e8df2d674",
+        "09-world-events.png": "6296aac8e560f40288a2509bc52f135e2baa0aef014b42c0b82e907eace30af4",
+        "10-world-captions.png": "d28405864d817a3a722adcd69bd5e5c80097c1c298a3292498cce5c58333df3f",
+        "10b-close-captions.png": "4c39261a498745d37e9a53024bf39152551c1d9a176b72772e5d64e699898fff",
+        "11-pause.png": "73ad67c7d80987cf7ac24c71ab55a554b316d5c72b550ead4fe30ee8c654d376",
+        "12-backups.png": "c7604e855b68bb315a1e1a78e13a0cebfba1eafbc3d3a92e66358b40868c4551",
+        "13-returned-menu.png": "ab87e8eda82fcec56ffcce0ec783c35213e2de09dc3d4d2bb9c5ea86334b07e9",
+        "cue-adults-readonly.png": "3b9b5a3946f4a901dc1bf6f015f73397b3a15ea8aed544c83ed1fa09f26d937a",
+        "cue-name-rest.png": "339e7aa1dc0166a8c8b886f0ba02a78acbcb8cde76ebce4472bf27518dd447b0",
+        "cue-name-selection.png": "6750e25e71a862df5cd996bd42308ea528b7aa81487186917d207782816494d2"
+      },
+      "originalAndSkyAuditorPass": true
+    },
+    "1440x900": {
+      "markers": [
+        "FRONGLET_P6_KEYBOARD_OK input_parsed=True tab=True enter=True modal_escape=True contrast=True",
+        "FRONGLET_PIXEL_GUI_ROUTE_OK frames=14 full_history=true rollback=true mock=true",
+        "FRONGLET_P6_HUB_EXIT_OK no_world_checkpoint=True"
+      ],
+      "nativeViewport": [
+        1440,
+        900
+      ],
+      "nativeClient": [
+        1440,
+        900
+      ],
+      "nativeCapture": "dedicated X11 client rectangle",
+      "uniqueStages": 14,
+      "realModelLoads": 0,
+      "mesh": false,
+      "crtGuard": true,
+      "offscreenAudience": true,
+      "normalCaptionWidthPhysical": 253.75002,
+      "closeCaptionWidthPhysical": 253.75,
+      "transcriptNominalPhysicalPx": 14,
+      "noticeTextBox": {
+        "x": 1056,
+        "y": 835,
+        "w": 356,
+        "h": 43,
+        "nominal": 14,
+        "tallest": 14,
+        "occupied": 14
+      },
+      "regionLightAndInk": {
+        "02-world-form": {
+          "region": [
+            418,
+            252,
+            994,
+            594
+          ],
+          "samples": 196992,
+          "light": 166707,
+          "ink": 872
+        },
+        "03-model-form": {
+          "region": [
+            418,
+            252,
+            994,
+            594
+          ],
+          "samples": 196992,
+          "light": 163322,
+          "ink": 1864
+        },
+        "04-personality": {
+          "region": [
+            418,
+            216,
+            979,
+            531
+          ],
+          "samples": 176715,
+          "light": 157519,
+          "ink": 12044
+        },
+        "06-preview-result": {
+          "region": [
+            403,
+            198,
+            1022,
+            585
+          ],
+          "samples": 239553,
+          "light": 224050,
+          "ink": 3127
+        },
+        "07-graphics": {
+          "region": [
+            432,
+            261,
+            994,
+            585
+          ],
+          "samples": 182088,
+          "light": 168063,
+          "ink": 4114
+        },
+        "09-world-events": {
+          "region": [
+            36,
+            621,
+            346,
+            801
+          ],
+          "samples": 55800,
+          "light": 45574,
+          "ink": 3339
+        },
+        "11-pause": {
+          "region": [
+            583,
+            369,
+            857,
+            576
+          ],
+          "samples": 56718,
+          "light": 45472,
+          "ink": 980
+        },
+        "12-backups": {
+          "region": [
+            533,
+            261,
+            907,
+            486
+          ],
+          "samples": 84150,
+          "light": 81640,
+          "ink": 896
+        }
+      },
+      "colorContrasts": {
+        "selectedNameText": 6.7463,
+        "nameSelectionAgainstField": 7.1444,
+        "selectedGuidanceText": 6.7463,
+        "guidanceSelectionAgainstField": 7.1444,
+        "disabledSetupText": 4.8755,
+        "uneditableAdultsText": 4.8755,
+        "transcriptAgainstPaper": 11.3539
+      },
+      "actualEmbeddedControlCropMeasurements": {
+        "selectionFillDelta": 670,
+        "selectedTextPixels": 69,
+        "focusColorDelta": 188,
+        "readonlyDigitPixels": 20,
+        "readonlyFillPixels": 22961,
+        "nameCrop": [
+          768,
+          38
+        ],
+        "numberCrop": [
+          750,
+          37
+        ]
+      },
+      "captionTerminalGlyphs": {
+        "10-world-captions": [
+          {
+            "glyph": "hint_final_s",
+            "x": 801,
+            "y": 295,
+            "w": 9,
+            "h": 15,
+            "ink": 28,
+            "paper": 107
+          },
+          {
+            "glyph": "body_ellipsis",
+            "x": 798,
+            "y": 333,
+            "w": 11,
+            "h": 15,
+            "ink": 6,
+            "paper": 159
+          },
+          {
+            "glyph": "hint_final_s",
+            "x": 811,
+            "y": 252,
+            "w": 9,
+            "h": 14,
+            "ink": 20,
+            "paper": 106
+          },
+          {
+            "glyph": "body_ellipsis",
+            "x": 811,
+            "y": 271,
+            "w": 9,
+            "h": 14,
+            "ink": 6,
+            "paper": 120
+          }
+        ],
+        "10b-close-captions": [
+          {
+            "glyph": "hint_final_s",
+            "x": 777,
+            "y": 157,
+            "w": 8,
+            "h": 14,
+            "ink": 20,
+            "paper": 92
+          },
+          {
+            "glyph": "body_ellipsis",
+            "x": 774,
+            "y": 195,
+            "w": 10,
+            "h": 14,
+            "ink": 6,
+            "paper": 134
+          },
+          {
+            "glyph": "hint_final_s",
+            "x": 786,
+            "y": 113,
+            "w": 9,
+            "h": 15,
+            "ink": 18,
+            "paper": 117
+          },
+          {
+            "glyph": "body_ellipsis",
+            "x": 786,
+            "y": 132,
+            "w": 9,
+            "h": 15,
+            "ink": 4,
+            "paper": 131
+          }
+        ]
+      },
+      "receiptSha256": "af76c6657cc15617f0834a6144f83e0bcf141b18ab65739df0250d08e860b013",
+      "actualPngSha256": {
+        "01-menu.png": "090ecd140dc4d935137107ced6c119a311f91ab26bcc1af546732316082648dc",
+        "02-world-form.png": "c87b27f48e83558c2fc44dbbf921d1b092c7cab3e643cdc2d8c72fece46b778d",
+        "03-model-form.png": "ee03f176014b27c0a85aa38495de82d6f6d57412cf5749393b1243b58985498f",
+        "04-personality.png": "8c1e7f9b1090e98a6750c50cf6346b1f5c1be8b1f2119860e320d104bf6da8c8",
+        "05-preview-empty.png": "9b42279c6bd87a767dc31caac638ad0c0154eb3c1842987e3c3749c92bea278a",
+        "06-preview-result.png": "ef2e6275143261b5468ff867ef73f59c5f03b16b292d1ca20df6d7762f503770",
+        "07-graphics.png": "4cf892c076ac12f0e72190bcb506f76776bd51e90752a3c7fd114d0306578ce8",
+        "08-actual-mock-boot.png": "e275a72a92267ddfcc6eb4153a940bc2ad05c8d6e60de563c6c7e205ee2fc44c",
+        "09-world-events.png": "4911638222a824d9a588844453df345a377b8cbe33b7782ac7b8735cf80beb56",
+        "10-world-captions.png": "44736ebd2c97dc6b1114af928bbb78638c06cf7dd93cc5b62f6d72d47a6c7a31",
+        "10b-close-captions.png": "b55a3e55eaa54796d48a810cd79a8a96b7c677bcd46e1716c2db178d2c7af2b1",
+        "11-pause.png": "5ddda54cc73f4c3e4e0992510242a9583c0f57a75a63fb0f80a572dac10bf74b",
+        "12-backups.png": "3b15d7240384b9660fc3ecf209deea88b14dbfafbddd1432d0ecbabf54f06a04",
+        "13-returned-menu.png": "388fa03cf069d36e180f155c9e3707125b40fe19fcc0257e7cd16582898b8d5f",
+        "cue-adults-readonly.png": "ecbaddaeb66c4affde75034d4491b3afb6656736dfe8cc2c396f780bd3c07749",
+        "cue-name-rest.png": "a0e19d76af74364f47de3d970f2f409fc5ae2781da55495d82eefe9b4b45cced",
+        "cue-name-selection.png": "d93ef60dff8777f8fb9b430cfd41de6602e4ca0c60dd158ad9cf3b8bb70b156f"
+      },
+      "originalAndSkyAuditorPass": true
+    }
+  }
+}

@@ -1,0 +1,25 @@
+# I4 · Native forms, in-world reading and acceptance
+
+**Scope.** I4, supervised by R2, from Sam’s exact source commit `b1f6d349cae9e1ed88b83504031682c4a5fc0f34` (tree `562d220372e9d85e048e4f04afd49e5133856536`). Merge with I1’s shared theme and F2’s Reed loader. The old green/orange graphics in the model boot terminal are intentional: I4 did not edit the terminal. No database, credentials, settings defaults, live model logic, art assets, toolkit binaries, screenshots or generated Godot cache are part of this source lane.
+
+## What changed
+
+- Replaced old pine panels and pale-on-pale overrides on the actual native world/model/personality/conversation/named/developer forms and status displays. Synthetic model IDs, URLs, thinking mode, guidance and the existing action callbacks remain as supplied. Network ability is neither extended nor enabled here.
+- Events uses a dark, attributed transcript on an opaque paper panel; selected tabs and filter chips have a notched underline plus a separate accessible current-state description. A smaller in-world inspector uses three columns to free width for larger labels.
+- Compact speech balloons use actual font advances and a grapheme-safe truncation boundary. The explicit `› Events` cue fits; an incomplete last preview line gets a visible ellipsis. All three original unshortened attributed lines are independently checked in the production Events panel, including the off-camera delivered/undelivered guard. No new speech, author, knowledge or memory is written. Cached layout work is not repeated on every draw.
+- The world-name/status plate sizes its type and available rows against the actual window scale. The full message is available as label, accessible name and tooltip; fitting wraps before the bounded fallback. The existing message lifetime, content and toolbar callbacks are unchanged.
+- Extended the original fourteen-stage mock route, not a standalone UI mock. Additional assertions and image checks address real field focus, selection, the disabled Adults numeral, ordinary text pairs, all three full Events lines, compact terminal glyphs, and native status type. The original framing, width, model/route/restore and terminal checks still run. The acceptance scripts’ only optional image-analysis dependency is Pillow in the test environment.
+
+## Self-review and independent feedback
+
+1. A selected caret alone could pass a color-only form test. The route now selects four actual characters and compares the same live control before/after; separate gates cover highlight, selected text and focus. I1 corrected a washed-out selected range and the actual LineEdit read-only font color (distinct from the TextEdit key).
+2. An opaque box and a correctly spelled string were not evidence that the final glyph was drawn. Parent and V1 observed the old cut-off “Event” and abrupt incomplete last line; I4 reproduced and fixed both. At two camera zooms the native route records the final-s and ellipsis regions of two actual cues; a separate reader measures dark ink and light paper from the original captured window. Mutation tests erase one terminal glyph to turn the check red.
+3. V1 found an undersized world-name status at the smaller client. The new native status check uses text-interior ink bands, a physical-size floor, independent full-text/tooltip checks and a toolbar-intersection check. A six-row glyph on a large uniform plate is rejected. This found an additional real Godot layout trap: an ellipsizing label without explicit vertical fill can collapse to one logical pixel despite a large panel.
+4. Captures contain a synthetic name/ID/endpoint fixture. Ordinary user input and simulation data are not elided; there is no replacement fixture UI. Existing model/simulation, save, rollback, defaults and export paths were not modified to obtain a pass.
+
+## How to verify
+
+1. Build/import using Sam’s Godot 4.7.2 .NET and .NET SDK 11.0.101. Build `Fronglet.csproj`; use fresh disposable profile/fixture paths. Do not initialize a real provider.
+2. Run `python3 -m unittest discover -s tests/next/pixel-gui -v`. The 18 focused tests include mutations for erased ink/focus, dark panels, small status, wrong framing and substituted glyphs.
+3. Run the exact native route at 960×640 and 1440×900 per `tools/pixel-gui-acceptance/README.md`. Require both `FRONGLET_PIXEL_GUI_ROUTE_OK frames=14` and `FRONGLET_P6_HUB_EXIT_OK`. Run the original `audit.py` and independent `audit_sky.py` against each resulting directory; do not resize images. The smaller client contains the true 960×600 viewport and may include the 20-pixel upper/lower bars in private X11 client capture. Never capture an owner's desktop with that optional mode.
+4. See `SCOPED-PROOFS.json` for I4’s measurements and image digests on the real Linux Compatibility renderer. The integrated review is authoritative for the final combined source/art. Also use Sam’s ordinary Windows `tools/Test-Fronglet.ps1`, optional Forward+ and owner art review. Linux pixel evidence is not a Windows/GPU speed, OCR, screen-reader, physical monitor/speaker or live-model result.
