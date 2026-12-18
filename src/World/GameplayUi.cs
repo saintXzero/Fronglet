@@ -29,8 +29,9 @@ public partial class FrongletApp
         var row=new HBoxContainer{Alignment=BoxContainer.AlignmentMode.Center};row.AddThemeConstantOverride("separation",4);toolbar.AddChild(row);
         foreach(var pair in new[]{("time","Time · pause and speed"),("tools","World · trees, land and translation"),("hand","Hand · pick up, drop or use a tool"),("inventory","Items · unlimited observer offerings"),("buildings","Build · homes and places to work")})
         {string name=pair.Item1;var icon=new ToolbarIcon{Icon=name,TooltipText=pair.Item2};if(name=="time")_timeIcon=icon;_toolbar[name]=icon;icon.Pressed+=()=>ShowTools(name);row.AddChild(icon);}
-        _noticePanel=GameUi.Panel(new(969,792),new(447,82),SkyPalette.Paper);_noticePanel.MouseFilter=Control.MouseFilterEnum.Ignore;_gameUi.AddChild(_noticePanel);
-        _status=GameUi.Label("",13);_status.AutowrapMode=TextServer.AutowrapMode.WordSmart;_status.CustomMinimumSize=new(0,0);_noticePanel.AddChild(_status);
+        _noticePanel=GameUi.Panel(new(969,792),new(447,82),SkyPalette.Paper);_noticePanel.MouseFilter=Control.MouseFilterEnum.Pass;_gameUi.AddChild(_noticePanel);
+        _status=GameUi.Label("",14);_status.MouseFilter=Control.MouseFilterEnum.Pass;_status.AutowrapMode=TextServer.AutowrapMode.WordSmart;
+        _status.SizeFlagsVertical=Control.SizeFlags.ExpandFill;_status.ClipText=true;_status.TextOverrunBehavior=TextServer.OverrunBehavior.TrimEllipsis;_status.VerticalAlignment=VerticalAlignment.Center;_noticePanel.AddChild(_status);
         _toolPanel=GameUi.Panel(new(508,410),new(424,365));_toolPanel.Visible=false;_gameUi.AddChild(_toolPanel);_toolContents=new VBoxContainer();_toolContents.AddThemeConstantOverride("separation",8);_toolPanel.AddChild(_toolContents);
         _inspector=GameUi.Panel(new(20,420),new(421,456));_inspector.Visible=false;_gameUi.AddChild(_inspector);
         var scroll=new ScrollContainer{CustomMinimumSize=new(390,340),FollowFocus=true,HorizontalScrollMode=ScrollContainer.ScrollMode.Disabled};_inspector.AddChild(scroll);_inspectorContents=new VBoxContainer{SizeFlagsHorizontal=Control.SizeFlags.ExpandFill};_inspectorContents.AddThemeConstantOverride("separation",10);scroll.AddChild(_inspectorContents);
@@ -38,14 +39,19 @@ public partial class FrongletApp
         // This optional readout supplies its own legacy dark plate in _Ready. Retain the readout
         // and its sampling/visibility rules; replace only that panel once at the HUD mount.
         _graphicsMemory.Ready+=()=>_graphicsMemory.AddThemeStyleboxOverride("panel",PixelSkin.Frame(SkyPalette.Cloud,"well",10,7));_gameUi.AddChild(_graphicsMemory);BuildPauseMenu();
-        _gameUi.Resized+=FitHud;FitHud();
+        _gameUi.Resized+=FitHud;var root=GetTree().Root;root.SizeChanged+=FitHud;
+        _gameUi.TreeExiting+=()=>root.SizeChanged-=FitHud;FitHud();
     }
     private void FitHud()
     {
         var size=_gameUi.Size;if(size.X<=0||size.Y<=0)return;
         // Dock remains centred across aspect ratios; keep the toast out of its hit area.
-        bool narrow=size.X<1160;float width=narrow?280:Math.Min(380,Mathf.Floor((size.X-380)/2)-32);
-        _noticePanel.Size=new(width,60);_noticePanel.Position=new(Mathf.Floor(size.X-width-16),narrow?68:Mathf.Floor(size.Y-84));
+        bool narrow=size.X<1160;float scale=Math.Max(.05f,GetWindow().GetStretchTransform().Scale.X);bool compact=scale<.85f;
+        int point=Math.Clamp(Mathf.CeilToInt(13.5f/scale),14,23),lines=compact?3:2;
+        _status.AddThemeFontSizeOverride("font_size",point);_status.MaxLinesVisible=lines;
+        float width=narrow?280:Math.Min(compact?426:380,Mathf.Floor((size.X-380)/2)-32);
+        float height=Mathf.Ceil(lines*GameUi.Font.GetHeight(point)+(lines-1)*Math.Max(0,_status.GetThemeConstant("line_spacing"))+20);
+        _noticePanel.Size=new(width,height);_noticePanel.Position=new(Mathf.Floor(size.X-width-16),narrow?68:Mathf.Floor(size.Y-height-12));
         _inspector.Size=new(420,Math.Clamp(size.Y-160,390,454));_inspector.Position=new(14,Mathf.Floor(size.Y-_inspector.Size.Y-(narrow?102:16)));
         if(_toolPanel.Visible)PositionToolPalette();
     }
@@ -245,7 +251,7 @@ public partial class FrongletApp
             if(site!=null)_settlementDetails.Text=SiteDetails(site);else if(hall!=null&&_settlementDetails.Text.StartsWith("Sleeping places:"))_settlementDetails.Text=HallDetails(hall);else RebuildInspector();
         }
         foreach(var pair in _toolbar){pair.Value.Active=_openTools==pair.Key||(_openTools==""&&(pair.Key=="hand"&&_tool is "hand" or "knife"||pair.Key=="tools"&&_tool=="trees"||pair.Key=="inventory"&&(_food||_tool=="item")||pair.Key=="buildings"&&SimulationWorld.BuildingKinds.Contains(_tool)));}
-        if(_status.Text!=_lastNotice){_lastNotice=_status.Text;_noticeAt=Time.GetTicksMsec();}_noticePanel.Visible=_tool!="hand"||Time.GetTicksMsec()-_noticeAt<6500;
+        if(_status.Text!=_lastNotice){_lastNotice=_status.Text;_status.AccessibilityName=_lastNotice;_status.TooltipText=_lastNotice;_noticeAt=Time.GetTicksMsec();}_noticePanel.Visible=_tool!="hand"||Time.GetTicksMsec()-_noticeAt<6500;
         if(_liveDetails!=null&&f!=null)
         {
             string conversation="";

@@ -69,3 +69,12 @@ class SkyMaskControls(unittest.TestCase):
             self.assertEqual(len(audit_sky.caption_tails(im,probes)),4)
             x=probes[removed]['x'];d.rectangle((x,14,x+8,25),fill='#FFF5DF')
             with self.assertRaisesRegex(ValueError,'terminal glyph'):audit_sky.caption_tails(im,probes)
+
+    def test_tiny_status_cannot_pass_on_a_large_plate(self):
+        im=Image.new('RGB',(140,70),'#FFF5DF');d=ImageDraw.Draw(im)
+        d.rectangle((19,22,65,27),fill='#20374A')
+        # A reported 14 px font is not evidence that the actual letters survived.
+        with self.assertRaisesRegex(ValueError,'glyph height'):
+            audit_sky.notice_rows(im,dict(x=12,y=12,w=100,h=32,nominal=14,tallest=6,occupied=6))
+        d.rectangle((19,22,65,31),fill='#20374A')
+        self.assertEqual(audit_sky.notice_rows(im,dict(x=12,y=12,w=100,h=32,nominal=14,tallest=10,occupied=10))['longestInkBand'],10)

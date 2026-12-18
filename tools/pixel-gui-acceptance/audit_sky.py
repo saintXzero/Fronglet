@@ -95,6 +95,19 @@ def caption_tails(img,probes):
         ends.append(dict(glyph=p['glyph'],ink=ink,paper=paper))
     return ends
 
+def notice_rows(im,probe):
+    if not isinstance(probe,dict):raise ValueError('Missing actual world-name/status witness.')
+    x,y,w,h=(probe[k] for k in ('x','y','w','h'))
+    if w<40 or h<10 or not (0<=x<x+w<=im.width and 0<=y<y+h<=im.height) or probe['nominal']<13.3:
+        raise ValueError('Status size below the readable bound.')
+    rows=im.crop((x,y,x+w,y+h)).convert('RGB');px=rows.load();tallest=occupied=run=0
+    for yy in range(h):
+        ink=sum(r<.42*255 and g<.47*255 and b<.52*255 for r,g,b in (px[xx,yy] for xx in range(w)))
+        run=run+1 if ink>=3 else 0
+        tallest=max(tallest,run);occupied+=ink>=3
+    if tallest<8 or (tallest,occupied)!=(probe['tallest'],probe['occupied']):raise ValueError('Status actual glyph height is below the declared bound or absent.')
+    return {'longestInkBand':tallest,'occupiedRows':occupied,'nominalPhysicalPx':round(probe['nominal'],2)}
+
 def sky(folder):
     receipt=inspect(folder)
     data=json.loads((folder/'receipt.json').read_text(encoding='utf-8'))
@@ -112,7 +125,8 @@ def sky(folder):
     tails={}
     for stage in tail_stages:
         with Image.open(folder/(stage+'.png')) as im: tails[stage]=caption_tails(im,native_tails[stage])
-    return dict(viewportEvidence=receipt['pixels'],regions=measured,controlContrast=ratios,renderedInputCues=cue_counts(folder),captionTails=tails,
+    with Image.open(folder/'09-world-events.png') as im: notice=notice_rows(im,data.get('noticeGlyphs'))
+    return dict(viewportEvidence=receipt['pixels'],regions=measured,controlContrast=ratios,renderedInputCues=cue_counts(folder),captionTails=tails,worldNotice=notice,
         scope='Native secondary-surface/foreground masks plus resolved production control roles; not OCR or universal accessibility certification.')
 
 if __name__=='__main__':

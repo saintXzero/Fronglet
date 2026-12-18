@@ -38,6 +38,29 @@ public partial class FrongletApp
             }
             InteractionAssert(darkPhosphor>=total*.65f,"CRT stage PNG contains the world, not the opaque terminal");
         }
+        object? noticeGlyphs=null;
+        void CheckWorldNotice(string stage,Image frame)
+        {
+            if(stage!="09-world-events")return;
+            var extent=GetViewport().GetVisibleRect().Size;
+            float scale=Math.Min(frame.GetWidth()/extent.X,frame.GetHeight()/extent.Y);
+            var border=((Vector2)frame.GetSize()-extent*scale)/2;
+            var rect=_status.GetGlobalTransformWithCanvas()*new Rect2(Vector2.Zero,_status.Size);
+            var lo=(Vector2I)(border+rect.Position*scale).Ceil();var hi=(Vector2I)(border+rect.End*scale).Floor();
+            var box=new Rect2I(lo,hi-lo);InteractionAssert(box.HasArea()&&new Rect2I(Vector2I.Zero,frame.GetSize()).Encloses(box),"status label outside captured window: "+box+" frame="+frame.GetSize()+" canvas="+rect+" extent="+extent+" hud="+_gameUi.Size+" plate="+_noticePanel.GetGlobalRect());
+            float nominal=_status.GetThemeFontSize("font_size")*scale;
+            InteractionAssert(nominal>=13.3f&&!_noticePanel.GetGlobalRect().Intersects(_toolDock.GetGlobalRect()),"small status type or toolbar collision");
+            InteractionAssert(_status.AccessibilityName==_status.Text&&_status.TooltipText==_status.Text&&_status.Text.Contains("Açúcar"),"world status lost full synthetic name");
+            int tallest=0,run=0,occupied=0;
+            for(int y=lo.Y;y<hi.Y;y++){
+                int ink=0;
+                for(int x=lo.X;x<hi.X;x++){var c=frame.GetPixel(x,y);if(c.R<.42f&&c.G<.47f&&c.B<.52f)ink++;}
+                run=ink>=3?run+1:0;if(ink>=3)occupied++;
+                tallest=Math.Max(tallest,run);
+            }
+            InteractionAssert(tallest>=8&&occupied>=8,"world name too faint/small in actual captured ink: "+tallest);
+            noticeGlyphs=new{x=lo.X,y=lo.Y,w=box.Size.X,h=box.Size.Y,nominal,tallest,occupied};
+        }
         var captionGlyphProbes=new Dictionary<string,List<object>>();
         void CheckCaptionTails(string stage,Image frame)
         {
@@ -80,9 +103,9 @@ public partial class FrongletApp
                     var client=new Rect2I(DisplayServer.WindowGetPosition()-DisplayServer.ScreenGetPosition(screen),DisplayServer.WindowGetSize());
                     if(display==null||display.IsEmpty()||!new Rect2I(Vector2I.Zero,display.GetSize()).Encloses(client))throw new IOException("Client outside private test screen.");
                     using var frame=display.GetRegion(client);imageWidth=frame.GetWidth();imageHeight=frame.GetHeight();
-                    CheckBootPixels(name,frame);CheckCaptionTails(name,frame);if(frame.SavePng(Path.Combine(root,name+".png"))!=Error.Ok)throw new IOException("Could not save private window pixels: "+name);
+                    CheckBootPixels(name,frame);CheckWorldNotice(name,frame);CheckCaptionTails(name,frame);if(frame.SavePng(Path.Combine(root,name+".png"))!=Error.Ok)throw new IOException("Could not save private window pixels: "+name);
                 }
-                else{imageWidth=im.GetWidth();imageHeight=im.GetHeight();CheckBootPixels(name,im);CheckCaptionTails(name,im);if(im.SavePng(Path.Combine(root,name+".png"))!=Error.Ok)throw new IOException("Missing native frame: "+name);}
+                else{imageWidth=im.GetWidth();imageHeight=im.GetHeight();CheckBootPixels(name,im);CheckWorldNotice(name,im);CheckCaptionTails(name,im);if(im.SavePng(Path.Combine(root,name+".png"))!=Error.Ok)throw new IOException("Missing native frame: "+name);}
             }
             stages.Add(name);GD.Print("PIXEL_GUI_STAGE "+name);
         }
@@ -232,7 +255,7 @@ public partial class FrongletApp
         await P6Until(()=>_world==null&&_hub.Visible&&!_interfaceBusy,"hub return");
         InteractionAssert(_cognition==null&&!_modelReady&&_worldBackendLock==null,"retained world backend");
         await Shot("13-returned-menu");
-        string result=System.Text.Json.JsonSerializer.Serialize(new{mode="mock",nativePixels=pixels,width=DisplayServer.WindowGetSize().X,height=DisplayServer.WindowGetSize().Y,imageWidth,imageHeight,captureMethod=privateX?"dedicated X11 client rectangle":"Godot viewport",stages,realModelLoads=0,usedMesh,normalWidth,closeWidth,inspectorTextPixels,skyControls,captionGlyphProbes,crtPixelGuard=pixels,offscreenAudience=true,lifecycle=new{initialHub=initialCounts,world=worldCounts,returnedHub=Counts()},
+        string result=System.Text.Json.JsonSerializer.Serialize(new{mode="mock",nativePixels=pixels,width=DisplayServer.WindowGetSize().X,height=DisplayServer.WindowGetSize().Y,imageWidth,imageHeight,captureMethod=privateX?"dedicated X11 client rectangle":"Godot viewport",stages,realModelLoads=0,usedMesh,normalWidth,closeWidth,inspectorTextPixels,skyControls,captionGlyphProbes,noticeGlyphs,crtPixelGuard=pixels,offscreenAudience=true,lifecycle=new{initialHub=initialCounts,world=worldCounts,returnedHub=Counts()},
             evidence="Mock provider and empty owned-model set; not a network packet trace or hardware benchmark."},new System.Text.Json.JsonSerializerOptions{WriteIndented=true});
         File.WriteAllText(Path.Combine(root,"receipt.json"),result);
         GD.Print("FRONGLET_PIXEL_GUI_ROUTE_OK frames="+(pixels?stages.Count:0)+" full_history=true rollback=true mock=true");
