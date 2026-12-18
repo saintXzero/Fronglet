@@ -55,6 +55,8 @@ public static class GameUi
     public static void Popup(Window window,Vector2I preferred)
     {
         window.Borderless=true;
+        // Let the parent canvas show through the skin’s cut corners, not a black viewport clear.
+        window.TransparentBg=true;
         // Enter and Esc stay with the native modal, including the owner's busy/drain guard.
         if(!window.HasMeta("pixel_popup_bound")){
             window.SetMeta("pixel_popup_bound",true);
