@@ -260,10 +260,10 @@ public partial class PixelWorld : Node2D
         DrawAtmosphere();
         }
         else DrawHd2dAnnotations();
-        PrepareOverheadLayout();
+        PreparePixelCaptions();
         DrawConversationActivity();
         DrawNearbyNames();
-        DrawDialogue();
+        DrawPixelCaptions();
         if(BuildingPreviewKind!=null)
         {
             Vector2 ground=ToGround(GetGlobalMousePosition());var tile=PlotTerrain.At(new(ground.X,ground.Y));

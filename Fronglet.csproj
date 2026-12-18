@@ -13,5 +13,6 @@
   </ItemGroup>
   <ItemGroup>
     <Compile Include="tools/next-acceptance/NextNativeEndurance.cs" />
+    <Compile Include="tools/pixel-gui-acceptance/PixelGuiRoute.cs" />
   </ItemGroup>
 </Project>
