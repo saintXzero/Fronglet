@@ -120,7 +120,7 @@ public partial class PixelWorld
             yield return ("hint_final_s",Slot(c.HintLastX,c.HintEndX,11));
             var (origin,scale)=CuePixelBasis(c);
             var first=MarkInPixels(c,0,origin,scale);var last=MarkInPixels(c,2,origin,scale);
-            yield return ("body_ellipsis",new Rect2(first.Position/ClientStretch,(last.End-first.Position)/ClientStretch));
+            yield return ("body_ellipsis",new Rect2((first.Position-new Vector2(0,2))/ClientStretch,(last.End-first.Position+new Vector2(0,4))/ClientStretch));
         }
     }
     private void PreparePixelCaptions()
