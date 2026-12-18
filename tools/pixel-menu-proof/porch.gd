@@ -86,7 +86,11 @@ func probe() -> void:
 	for b in hub.find_children("*","Button",true,false):
 		if b.accessibility_name in ["Meadow","Woodland","Tiny island"]: presets_found.append(b.accessibility_name)
 	check(presets_found.size()==3,"all preset buttons have meaningful accessible names")
+	var cloud_matte := island.get_node_or_null("DreamCloudMatte") as TextureRect
+	check(cloud_matte!=null and cloud_matte.texture!=null,"native cloud matte")
 	var garden := island.get_node("PorchGarden")
+	var display := garden.get_node("NearestDisplay") as TextureRect
+	check(display.material is ShaderMaterial,"live island viewport has a matte")
 	var stage := garden.get_node("PorchStage") as SubViewport
 	var ground := stage.get_node("Diorama/Ground") as Node3D
 	var sun := stage.get_node("Diorama/Sun") as Node3D
@@ -163,13 +167,13 @@ func probe() -> void:
 		var old_id := garden.get_instance_id()
 		hub.hide()
 		if was_playing: active_cut=not voice.playing and voice.stream==null
-		check(island.get_child_count()==0,"stage removed synchronously when hidden")
+		check(not island.has_node("PorchGarden") and island.get_child_count()==1 and island.get_child(0)==cloud_matte,"stage removed synchronously while its one static matte is retained")
 		await nframes(2)
 		check(not is_instance_id_valid(old_id),"old menu scene did not release")
 		hub.show()
 		await nframes(2)
 		garden=island.get_node("PorchGarden")
-		check(garden.get_instance_id()!=old_id and island.get_child_count()==1,"exactly one new menu stage")
+		check(garden.get_instance_id()!=old_id and island.get_child_count()==2 and island.get_child(0)==cloud_matte,"exactly one new menu stage and the same static matte")
 		var returned:=get_viewport().gui_get_focus_owner() as Button
 		check(returned!=null and returned.text=="New World","keyboard focus restored to visible navigation")
 		cycles+=1
