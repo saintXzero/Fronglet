@@ -75,6 +75,28 @@ class SkyMaskControls(unittest.TestCase):
         d.rectangle((19,22,65,27),fill='#20374A')
         # A reported 14 px font is not evidence that the actual letters survived.
         with self.assertRaisesRegex(ValueError,'glyph height'):
-            audit_sky.notice_rows(im,dict(x=12,y=12,w=100,h=32,nominal=14,tallest=6,occupied=6))
+            audit_sky.notice_rows(im,dict(x=12,y=12,w=100,h=32,nominal=14,tallest=6,occupied=6,paper=3200-47*6))
         d.rectangle((19,22,65,31),fill='#20374A')
-        self.assertEqual(audit_sky.notice_rows(im,dict(x=12,y=12,w=100,h=32,nominal=14,tallest=10,occupied=10))['longestInkBand'],10)
+        self.assertEqual(audit_sky.notice_rows(im,dict(x=12,y=12,w=100,h=32,nominal=14,tallest=10,occupied=10,paper=3200-47*10))['longestInkBand'],10)
+
+
+    def test_expired_status_cannot_certify_lake_or_terrain(self):
+        # The old ink-only check called every row here text. Even a plausible receipt
+        # and a dark band surrounded by bright scenery must not replace the paper.
+        im=Image.new('RGB',(140,70),'#2E4D55')
+        probe=dict(x=12,y=12,w=100,h=32,nominal=14,tallest=32,occupied=32,paper=0)
+        with self.assertRaisesRegex(ValueError,'paper missing'):
+            audit_sky.notice_rows(im,probe)
+        d=ImageDraw.Draw(im);d.rectangle((12,12,111,43),fill='#A4AF74')
+        d.rectangle((19,22,65,31),fill='#20374A')
+        with self.assertRaisesRegex(ValueError,'paper missing'):
+            audit_sky.notice_rows(im,dict(probe,tallest=10,occupied=10))
+
+    def test_paper_plate_needs_a_text_sized_band(self):
+        im=Image.new('RGB',(140,70),'#FFF5DF');d=ImageDraw.Draw(im)
+        probe=dict(x=12,y=12,w=100,h=32,nominal=14,tallest=0,occupied=0,paper=3200)
+        with self.assertRaisesRegex(ValueError,'glyph height'):
+            audit_sky.notice_rows(im,probe)
+        d.rectangle((19,17,25,38),fill='#20374A')
+        with self.assertRaisesRegex(ValueError,'glyph height'):
+            audit_sky.notice_rows(im,dict(probe,tallest=22,occupied=22,paper=3200-7*22))

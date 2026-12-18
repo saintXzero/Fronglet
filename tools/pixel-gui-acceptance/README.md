@@ -38,7 +38,11 @@ zoom, the fixture records the pixel-center bounds for the hint's terminal
 `s` and body ellipsis on both truncated cues, and the independent audit reads
 ink and paper counts back from those small regions of the original PNG.
 Negative controls erase the final glyph, not the whole bubble.
-The Events frame also measures the interior ink bands of the world-name/status
-plate, not the size of its background. It requires a nominal 13.3 physical
-pixels or more, at least eight contiguous strong-ink rows, a full accessible
-name, and a disjoint toolbar rectangle. This is measured in the final window PNG.
+Before the Events frame the route requests a real checkpoint in its disposable
+library so the long-name status remains fresh even on a cold renderer. Existing
+notice lifetime and other production timing are unchanged. The Events witness
+requires a visible label, full tooltip and accessible text, disjoint toolbar,
+nominal type of at least 13.3 physical pixels, and a text-sized strong-ink band
+over enough actual warm-paper pixels. Both the native check and the independent
+PNG audit reject expired notices that show lake or grass inside the old bounds.
+This adds one fixture-only save before the separate keyboard/save/rollback route.

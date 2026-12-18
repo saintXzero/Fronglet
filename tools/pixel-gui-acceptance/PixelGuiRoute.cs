@@ -50,16 +50,21 @@ public partial class FrongletApp
             var box=new Rect2I(lo,hi-lo);InteractionAssert(box.HasArea()&&new Rect2I(Vector2I.Zero,frame.GetSize()).Encloses(box),"status label outside captured window: "+box+" frame="+frame.GetSize()+" canvas="+rect+" extent="+extent+" hud="+_gameUi.Size+" plate="+_noticePanel.GetGlobalRect());
             float nominal=_status.GetThemeFontSize("font_size")*scale;
             InteractionAssert(nominal>=13.3f&&!_noticePanel.GetGlobalRect().Intersects(_toolDock.GetGlobalRect()),"small status type or toolbar collision");
-            InteractionAssert(_status.AccessibilityName==_status.Text&&_status.TooltipText==_status.Text&&_status.Text.Contains("Açúcar"),"world status lost full synthetic name");
-            int tallest=0,run=0,occupied=0;
+            InteractionAssert(_status.IsVisibleInTree()&&_status.AccessibilityName==_status.Text&&_status.TooltipText==_status.Text&&_status.Text.Contains("Açúcar"),"world status expired or lost full synthetic name");
+            int tallest=0,run=0,occupied=0,paper=0;
+            var warm=new Color(SkyPalette.Paper);
             for(int y=lo.Y;y<hi.Y;y++){
                 int ink=0;
-                for(int x=lo.X;x<hi.X;x++){var c=frame.GetPixel(x,y);if(c.R<.42f&&c.G<.47f&&c.B<.52f)ink++;}
+                for(int x=lo.X;x<hi.X;x++){
+                    var c=frame.GetPixel(x,y);if(c.R<.42f&&c.G<.47f&&c.B<.52f)ink++;
+                    if(Math.Abs(c.R8-warm.R8)<=8&&Math.Abs(c.G8-warm.G8)<=8&&Math.Abs(c.B8-warm.B8)<=8)paper++;
+                }
                 run=ink>=3?run+1:0;if(ink>=3)occupied++;
                 tallest=Math.Max(tallest,run);
             }
-            InteractionAssert(tallest>=8&&occupied>=8,"world name too faint/small in actual captured ink: "+tallest);
-            noticeGlyphs=new{x=lo.X,y=lo.Y,w=box.Size.X,h=box.Size.Y,nominal,tallest,occupied};
+            InteractionAssert(5*paper>=3*box.Size.X*box.Size.Y,"status paper missing from the actual capture: "+paper);
+            InteractionAssert(tallest>=8&&tallest<=Mathf.CeilToInt(nominal)+3&&occupied<box.Size.Y,"world name strokes do not match readable type: "+tallest);
+            noticeGlyphs=new{x=lo.X,y=lo.Y,w=box.Size.X,h=box.Size.Y,nominal,tallest,occupied,paper};
         }
         var captionGlyphProbes=new Dictionary<string,List<object>>();
         void CheckCaptionTails(string stage,Image frame)
@@ -225,6 +230,15 @@ public partial class FrongletApp
         float inspectorTextPixels=openLine.GetThemeFontSize("font_size")*GetWindow().GetStretchTransform().Scale.X;
         if(pixels)InteractionAssert(inspectorTextPixels>=12.5f,"full speech below the native reading size");
         Pair("transcriptAgainstPaper",openLine.GetThemeColor("font_color"),new Color(SkyPalette.Paper),4.5);
+        if(pixels)
+        {
+            // The entry toast can expire while a cold renderer warms up. Request a real
+            // checkpoint in this isolated library to capture a fresh production notice
+            // with the same long name. Do not write HUD text or reset its expiry in tests.
+            string expectedNotice="Saved "+longName+" · three previous saves retained";
+            InteractionAssert(await SaveCurrentAsync()&&_status.Text==expectedNotice,"fixture checkpoint did not produce its full status");
+            await P6Until(()=>_status.IsVisibleInTree()&&_status.AccessibilityName==expectedNotice,"fresh checkpoint status did not appear",10);
+        }
         await Shot("09-world-events");_selected=null;view.Selected=null;RebuildInspector();await Shot("10-world-captions");
         InteractionAssert(view.DrawnCaptionCount>=3&&view.WidestCaptionPixels<=263,"compact caption bounds at camera zoom");
         float normalWidth=view.WidestCaptionPixels;

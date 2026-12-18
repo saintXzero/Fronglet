@@ -6,7 +6,7 @@ a dark old canvas, faint/absent foreground, or a staged solid fill. They are a
 palette regression check, not OCR, a per-glyph contrast claim or art approval.
 The production control-pair ratios are measured separately in PixelGuiRoute.
 """
-import argparse,json
+import argparse,json,math
 from pathlib import Path
 from PIL import Image
 from audit import inspect
@@ -100,13 +100,18 @@ def notice_rows(im,probe):
     x,y,w,h=(probe[k] for k in ('x','y','w','h'))
     if w<40 or h<10 or not (0<=x<x+w<=im.width and 0<=y<y+h<=im.height) or probe['nominal']<13.3:
         raise ValueError('Status size below the readable bound.')
-    rows=im.crop((x,y,x+w,y+h)).convert('RGB');px=rows.load();tallest=occupied=run=0
+    rows=im.crop((x,y,x+w,y+h)).convert('RGB')
+    paper=pixel_count(rows,rgb('FFF5DF'),tolerance=8)
+    if 5*paper<3*w*h or paper!=probe.get('paper'):
+        raise ValueError('Status paper missing from the saved frame or disagrees with native readback.')
+    px=rows.load();tallest=occupied=run=0
     for yy in range(h):
         ink=sum(r<.42*255 and g<.47*255 and b<.52*255 for r,g,b in (px[xx,yy] for xx in range(w)))
         run=run+1 if ink>=3 else 0
         tallest=max(tallest,run);occupied+=ink>=3
-    if tallest<8 or (tallest,occupied)!=(probe['tallest'],probe['occupied']):raise ValueError('Status actual glyph height is below the declared bound or absent.')
-    return {'longestInkBand':tallest,'occupiedRows':occupied,'nominalPhysicalPx':round(probe['nominal'],2)}
+    if not 8<=tallest<=math.ceil(probe['nominal'])+3 or occupied>=h or (tallest,occupied)!=(probe['tallest'],probe['occupied']):
+        raise ValueError('Status actual glyph height does not match the readable bound.')
+    return {'longestInkBand':tallest,'occupiedRows':occupied,'nominalPhysicalPx':round(probe['nominal'],2),'paperPixels':paper}
 
 def sky(folder):
     receipt=inspect(folder)
