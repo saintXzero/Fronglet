@@ -1,5 +1,5 @@
 {
-  "basis": "Scanned public source; explicit routes and all discovered nonliteral API expressions below. Optional symbols and aliases are not claims of gameplay, nor evidence every control uses an icon.",
+  "basis": "Scanned project source; explicit routes and detected nonliteral API expressions below. Optional symbols and aliases are not claims of gameplay, nor evidence every control uses an icon.",
   "nativeCell": 16,
   "fallback": "missing",
   "catalogue": [
@@ -137,6 +137,19 @@
       ]
     },
     {
+      "source": "src/Simulation/GameplaySystems.cs",
+      "route": "FoodTypes \u2192 observer food-offering ItemTile.Kind",
+      "keys": [
+        "apple",
+        "berries",
+        "bread",
+        "cooked_fish",
+        "mushroom",
+        "raw_fish",
+        "stew"
+      ]
+    },
+    {
       "source": "src/World/GameplayUi.cs",
       "route": "Tool(glyph, caption, detail, action) \u2192 ActionTile.Glyph",
       "keys": [
@@ -171,6 +184,28 @@
         "planning",
         "relationships",
         "work"
+      ]
+    },
+    {
+      "source": "src/World/GameplayUi.cs",
+      "route": "Observer tool/resource offerings \u2192 ItemTile.Kind",
+      "keys": [
+        "axe",
+        "fishing_rod",
+        "knife",
+        "stone",
+        "timber",
+        "weapon"
+      ]
+    },
+    {
+      "source": "src/World/EggCareUi.cs",
+      "route": "Egg care tuple \u2192 Button.Icon",
+      "keys": [
+        "clean",
+        "feed",
+        "play",
+        "warm"
       ]
     },
     {
@@ -219,10 +254,84 @@
       ]
     },
     {
+      "source": "src/UI/BenchmarkWindow.cs",
+      "route": "PixelForms.Heading(title, icon) \u2192 TextureRect.Texture",
+      "keys": [
+        "time"
+      ]
+    },
+    {
+      "source": "src/UI/CapacityLabWindow.cs",
+      "route": "PixelForms.Heading(title, icon) \u2192 TextureRect.Texture",
+      "keys": [
+        "lab"
+      ]
+    },
+    {
+      "source": "src/UI/CreateWorldWindow.cs",
+      "route": "PixelForms.Heading(title, icon) \u2192 TextureRect.Texture",
+      "keys": [
+        "world"
+      ]
+    },
+    {
+      "source": "src/UI/DeveloperWindow.cs",
+      "route": "PixelForms.Heading(title, icon) \u2192 TextureRect.Texture",
+      "keys": [
+        "tools"
+      ]
+    },
+    {
+      "source": "src/UI/DirectBackendSetupWindow.cs",
+      "route": "PixelForms.Heading(title, icon) \u2192 TextureRect.Texture",
+      "keys": [
+        "models"
+      ]
+    },
+    {
+      "source": "src/UI/ModelSettingsWindow.cs",
+      "route": "PixelForms.Heading(title, icon) \u2192 TextureRect.Texture",
+      "keys": [
+        "models"
+      ]
+    },
+    {
+      "source": "src/UI/NamedSetupWindow.cs",
+      "route": "PixelForms.Heading(title, icon) \u2192 TextureRect.Texture",
+      "keys": [
+        "models"
+      ]
+    },
+    {
+      "source": "src/UI/PlayCalibrationWindow.cs",
+      "route": "PixelForms.Heading(title, icon) \u2192 TextureRect.Texture",
+      "keys": [
+        "lab"
+      ]
+    },
+    {
+      "source": "src/UI/PopulationDefaultsWindow.cs",
+      "route": "PixelForms.Heading(title, icon) \u2192 TextureRect.Texture",
+      "keys": [
+        "people"
+      ]
+    },
+    {
       "source": "src/UI/SettingsWindow.cs",
       "route": "literal Get/Ui call",
       "keys": [
         "focus"
+      ]
+    },
+    {
+      "source": "src/World/GameplayUi.cs",
+      "route": "Get/Ui switch branch \u2192 live control icon",
+      "keys": [
+        "exit",
+        "play",
+        "save",
+        "settings",
+        "world"
       ]
     }
   ],
@@ -244,12 +353,32 @@
       "expression": "IconKind"
     },
     {
+      "source": "src/UI/PixelCaptionLayout/PixelForms.cs",
+      "expression": "icon"
+    },
+    {
       "source": "src/UI/SettingsWindow.cs",
       "expression": "icon"
     },
     {
       "source": "src/UI/SettingsWindow.cs",
       "expression": "pair.Item2"
+    },
+    {
+      "source": "src/World/EggCareUi.cs",
+      "expression": "kind"
+    },
+    {
+      "source": "src/World/GameplayUi.cs",
+      "expression": "Kind"
+    },
+    {
+      "source": "src/World/GameplayUi.cs",
+      "expression": "current"
+    },
+    {
+      "source": "src/World/GameplayUi.cs",
+      "expression": "item.Command switch{PauseCommand.Resume=>\"play\",PauseCommand.Saves=>\"save\",PauseCommand.Settings=>\"settings\",PauseCommand.SaveAndReturn=>\"world\",_=>\"exit\"}"
     }
   ]
 }
