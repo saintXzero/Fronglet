@@ -25,6 +25,15 @@ internal static class V004ProviderChecks
     {using var stop=new CancellationTokenSource(3000);while(!done())await Task.Delay(5,stop.Token);}
     public static async Task RunAsync(Action<bool,string> check)
     {
+        using(var permits=new InferencePermits(1))
+        {
+            foreach(int weight in new[]{0,2})
+            {
+                bool refused=false;
+                try{using var lease=await permits.AcquireAsync(weight,default);}catch(ArgumentOutOfRangeException){refused=true;}
+                check(refused&&permits.InUse==0,"invalid weighted reservation "+weight+" cannot silently consume one permit");
+            }
+        }
         using(var wire=new Wire((_,_)=>Task.FromResult(Reply())))
         using(var http=new HttpClient(wire))
         {
