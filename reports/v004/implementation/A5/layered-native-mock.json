@@ -1,0 +1,52 @@
+{
+  "phase": "A5 self-check, disposable layered A1/A2/A3/A5 working tree from supplied base; not the final integrated candidate",
+  "godot": "4.7.2-stable (official)",
+  "sdk": "11.0.101",
+  "lane": "native-mock",
+  "backend": "mock",
+  "frongs": [
+    1,
+    1
+  ],
+  "gpu": false,
+  "realModels": false,
+  "sourceFingerprint": "89bc9be899da6faab5c1d4342c7614f85b2d5e631cdc04aac6f264e4260efb25",
+  "coreDllSha256": "cc15bef1d8a577a6f3524c1e0c4de39daef5b173f91ab0845fc1f06ca13efe01",
+  "gameDllSha256": "d733fc6bcaa67d45bc1bba803ee568c3f3fbe692484c126e7a127bb69b69c77a",
+  "cycles": [
+    {
+      "cycle": 1,
+      "wallSeconds": 5.0053525,
+      "saveReload": true,
+      "hubProviderDetached": true
+    },
+    {
+      "cycle": 2,
+      "wallSeconds": 5.0024847,
+      "saveReload": true,
+      "hubProviderDetached": true
+    },
+    {
+      "cycle": 3,
+      "wallSeconds": 5.008497,
+      "saveReload": true,
+      "hubProviderDetached": true
+    },
+    {
+      "cycle": 4,
+      "wallSeconds": 5.003937199999999,
+      "saveReload": true,
+      "hubProviderDetached": true
+    },
+    {
+      "cycle": 5,
+      "wallSeconds": 5.0026467,
+      "saveReload": true,
+      "hubProviderDetached": true
+    }
+  ],
+  "status": "PASS for mock lifecycle; NOT RUN for G4/G5 and Windows",
+  "ordinaryBuildWarnings": 0,
+  "ordinaryBuildErrors": 0,
+  "resourceNote": "Cold non-imported font lookup logged Godot errors; no font/render validation claimed."
+}
