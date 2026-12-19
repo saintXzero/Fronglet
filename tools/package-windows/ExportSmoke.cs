@@ -13,7 +13,7 @@ public partial class ExportSmoke : Node
     {
         try
         {
-            if (OS.HasFeature("editor") || !OperatingSystem.IsWindows() || !Environment.Is64BitProcess)
+            if (OS.HasFeature("editor") || !OperatingSystem.IsWindows() || !System.Environment.Is64BitProcess)
                 throw new InvalidOperationException("Run the exported Windows x64 game, not an editor.");
             string? expected=OS.GetCmdlineUserArgs().SingleOrDefault(a=>a.StartsWith("--package-user=",StringComparison.Ordinal))?["--package-user=".Length..];
             if (expected==null || !System.Text.RegularExpressions.Regex.IsMatch(expected,"^Fronglet-v004-smoke-[0-9a-f]{32}$") ||
