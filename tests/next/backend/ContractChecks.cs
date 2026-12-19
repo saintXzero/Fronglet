@@ -97,6 +97,7 @@ public static class ContractChecks
                 }
                 await using(var restart=await LlamaCppFleet.OpenAsync(profiles,Both(sp),default))
                     Check(restart.Receipts.Single().Phase=="ready","explicit restart same port after cancellation");
+                await CheckV004Ownership(profiles,sp,borrowed,other,observer);
             }
             finally{foreignStop.Cancel();foreign.Stop();await serve;foreign.Close();}
             Console.WriteLine($"FRONGLET_LLAMA_BACKEND_CONTRACT_OK checks={checks}; fake-server loopback + real child processes, no model inference");
@@ -123,6 +124,157 @@ public static class ContractChecks
                 }
             }
         }
+    }
+    sealed class Observe(Action<ModelLoadProgress> notify) : IProgress<ModelLoadProgress>
+    { public void Report(ModelLoadProgress value)=>notify(value); }
+
+    // Deliberately non-cooperative local input; no request is sent to any daemon until the
+    // body has been read. This makes the client-drain failure deterministic without a test hook.
+    sealed class StalledBody(byte[] body) : MemoryStream(body)
+    {
+        public readonly TaskCompletionSource Blocked=new(TaskCreationOptions.RunContinuationsAsynchronously);
+        public readonly TaskCompletionSource Resume=new(TaskCreationOptions.RunContinuationsAsynchronously);
+        public override async ValueTask<int> ReadAsync(Memory<byte> buffer,CancellationToken cancel=default)
+        {Blocked.TrySetResult();await Resume.Task;return await base.ReadAsync(buffer,cancel);}
+    }
+
+    static async Task CheckV004Ownership(ModelProfile[] profiles,LlamaCppLaunchSpec spec,LlamaCppLaunchSpec borrowed,string other,HttpClient observer)
+    {
+        string logical=profiles[0].ApiModelId;
+        LlamaCppLaunchSpec[] Both(LlamaCppLaunchSpec s)=>[s,s with{RegistryId=profiles[1].RegistryId}];
+        Task<LlamaCppFleet> Open(LlamaCppLaunchSpec s,CancellationToken ct=default,IProgress<ModelLoadProgress>? progress=null)=>
+            LlamaCppFleet.OpenAsync(profiles,Both(s),ct,progress);
+        var otherSha=Hash(File.ReadAllBytes(other));
+        async Task AssertRefused(LlamaCppLaunchSpec x,string reason)
+        {
+            await Reject(async()=>{await using var unexpected=await Open(x);},reason,e=>e is InvalidOperationException);
+        }
+        // 5 x 20 actual fleet attempts: 2 good releases, 2 last-ready cancellations and a
+        // partial two-binding startup. Every attempt reaches at least one verified real listener.
+        var tally=new int[5];
+        for(int i=0;i<20;i++)
+        {
+            var owned=spec with{Port=Free()};
+            for(int j=0;j<2;j++)
+            {
+                var selected=j==0?owned:borrowed;
+                await using var opened=await Open(selected);
+                if(opened.Receipts.Count!=1 || opened.Receipts[0].Phase!="ready")throw new Exception("Shared weight incorrectly opened.");
+                var result=(await opened.ReleaseAsync()).Single();
+                if(!result.LocalRequestsDrained || result.OwnedExitConfirmed!=(j==0) || result.RemoteQuiescenceProven!=(j==0) ||
+                   result.Outcome!=(j==0?"owned-exited":"borrowed-untouched") || result.HadUncertainDispatch || result.BorrowedReuseBlocked)
+                    throw new Exception("Invalid release evidence for synthetic lifecycle.");
+                tally[j]++;
+            }
+            for(int j=0;j<2;j++)
+            {
+                using var stop=new CancellationTokenSource();
+                bool observed=false;
+                var progress=new Observe(v=>{if(v.Stage=="Verified"){observed=true;stop.Cancel();}});
+                try {await using var unexpected=await Open(j==0?spec with{Port=Free()}:borrowed,stop.Token,progress);throw new Exception("Cancelled final callback exposed a live fleet.");}
+                catch(OperationCanceledException)when(observed && stop.IsCancellationRequested){tally[2+j]++;}
+            }
+            // First owned child is verified; the second exact weight's file is absent. Its
+            // trusted mapping is valid but must never fall back to another path or profile.
+            var first=spec with{Port=Free()};var second=spec with{RegistryId=profiles[1].RegistryId,Port=Free(),ModelPath=other+".missing.gguf",ModelSha256=otherSha};
+            while(second.Port==first.Port)second=second with{Port=Free()};
+            bool firstReady=false;var track=new Observe(v=>firstReady|=v.Stage=="Verified");
+            try{await using var unexpected=await LlamaCppFleet.OpenAsync(profiles,[first,second],default,track);throw new Exception("Missing second model accepted.");}
+            catch(FileNotFoundException)when(firstReady){tally[4]++;}
+        }
+        Check(tally.SequenceEqual(new[]{20,20,20,20,20}),"100 synthetic real-listener fleet cycles: owned/borrowed release, owned/borrowed last-ready cancellation, partial owned rollback (20 each)");
+        Check((await observer.GetStringAsync($"http://127.0.0.1:{borrowed.Port}/health")).Contains("ok"),"borrowed observer still live after 100 synthetic cycles");
+
+        await using(var gated=await Open(borrowed))
+        {
+            await AssertRefused(borrowed,"second client cannot reuse even a healthy active in-process reservation");
+            foreach(var pair in new[]{("ctx","Context size exceeded."),("kv","KV allocation failed."),("thinking","Selected Thinking setting is unsupported."),("unrecognized","Direct server rejected the request.")})
+            {
+                using var r=await gated.Client.PostAsJsonAsync($"http://127.0.0.1:{borrowed.Port}/v1/completions",new{model=logical,fixture_error=pair.Item1});
+                using var body=JsonDocument.Parse(await r.Content.ReadAsStringAsync());
+                Check(r.StatusCode==HttpStatusCode.BadRequest&&body.RootElement.GetProperty("error").GetString()==pair.Item2,"native "+pair.Item1+" safely classified; fixture details not echoed");
+            }
+            long before=gated.Receipts.Single().Dispatched;
+            using var stream=new StalledBody(Encoding.UTF8.GetBytes(JsonSerializer.Serialize(new{model=logical})));
+            using var content=new StreamContent(stream);
+            var pending=gated.Client.PostAsync($"http://127.0.0.1:{borrowed.Port}/v1/completions",content);
+            try
+            {
+                await stream.Blocked.Task.WaitAsync(TimeSpan.FromSeconds(5));
+                using var deadline=new CancellationTokenSource();
+                var release=gated.ReleaseAsync(deadline.Token);deadline.Cancel();
+                await Reject(()=>release,"cancelled drain reports incomplete cleanup",e=>e is AggregateException ae&&ae.Flatten().InnerExceptions.Any(x=>x is OperationCanceledException));
+                Check(gated.Receipts[0].Phase=="cleanup-pending"&&gated.Receipts[0].Active==1,"failed drain remains visible with active local request");
+                await AssertRefused(borrowed,"failed cleanup keeps the port hold until original release succeeds");
+            }
+            finally{stream.Resume.TrySetResult();}
+            await Reject(()=>pending,"pre-dispatch stalled body observes cancellation after unblock",e=>e is OperationCanceledException);
+            Check(gated.Receipts[0].Dispatched==before,"no generation dispatched during failed local drain");
+            var r2=(await gated.ReleaseAsync()).Single();
+            Check(r2.Outcome=="borrowed-untouched"&&r2.LocalRequestsDrained&&!r2.BorrowedReuseBlocked&&!r2.RemoteQuiescenceProven,"successful retry releases exact local hold without claiming remote quiescence");
+        }
+
+        // A setup pins bytes, not just a filename. Replacing a model at an approved path
+        // between separate sessions must fail before binding; restoring it allows a new open.
+        var replacement=Path.Combine(Path.GetDirectoryName(other)!,"replace-between-sessions.gguf");
+        File.Copy(spec.ModelPath,replacement);
+        var prior=spec with{Port=Free(),ModelPath=replacement};
+        await using(var first=await Open(prior))
+            Check((await first.ReleaseAsync()).Single().OwnedExitConfirmed,"original replace-file control releases its child");
+        File.Copy(other,replacement,overwrite:true);
+        await Reject(async()=>{await using var unexpected=await Open(prior);},"changed file at unchanged path fails the trusted weight pin",e=>e is InvalidDataException);
+        File.Copy(spec.ModelPath,replacement,overwrite:true);
+        await using(var restored=await Open(prior))
+            Check(restored.Receipts.Single().Phase=="ready","explicit restart after restoring verified bytes");
+
+        var wireShape=spec with{Port=Free()};
+        await using(var shapeFleet=await Open(wireShape))
+        {
+            foreach(var shape in new[]{"syntax","array","model-type","oversize"})
+            {
+                string category=shape=="oversize"?"ResponseTooLarge":"InvalidEnvelope";
+                await Reject(()=>Send(shapeFleet,wireShape.Port,new{model=logical,fixture_bad_reply=shape}),
+                    "malformed/large native "+shape+" classified without repair or raw payload",
+                    e=>e is ModelResponseException m&&m.Category==category&&!m.Message.Contains("fixture detail"));
+            }
+            Check(shapeFleet.Receipts.Single().Phase=="quarantined","partly read oversized response does not imply remote quiescence");
+            Check((await shapeFleet.ReleaseAsync()).Single().OwnedExitConfirmed,"only exact owned exit clears incomplete response hold");
+        }
+
+        // Open a verified child, let the fixture exit itself, then observe an independent
+        // listener on its old port. Releasing the dead child must never signal that listener.
+        var crash=spec with{Port=Free()};
+        await using(var first=await Open(crash))
+        {
+            await Reject(()=>Send(first,crash.Port,new{model=logical,fixture_crash=true}),"fixture child crash is visible",e=>e is HttpRequestException or IOException or OperationCanceledException);
+            using var sentinel=new TcpListener(IPAddress.Loopback,crash.Port);
+            sentinel.Server.SetSocketOption(SocketOptionLevel.Socket,SocketOptionName.ReuseAddress,true);
+            sentinel.Start();
+            try
+            {
+                await Reject(()=>Send(first,crash.Port,new{model=logical}),"dead/quarantined child cannot dispatch to reused port",e=>e is DirectBindingUnavailableException);
+                var done=(await first.ReleaseAsync()).Single();
+                Check(done.OwnedExitConfirmed&&done.RemoteQuiescenceProven&&sentinel.Server.IsBound,"old-child exit verified and foreign reused listener left bound");
+                using var client=new TcpClient();await client.ConnectAsync(IPAddress.Loopback,crash.Port);
+                using var accepted=await sentinel.AcceptTcpClientAsync();
+                Check(accepted.Connected,"independent listener accepts after original handle release");
+            }
+            finally{sentinel.Stop();}
+        }
+
+        // A cancelled POST to a borrowed service does not tell us when its slot is free.
+        // Leave the service alone and keep the ambiguous port blocked across fresh fleets.
+        await using(var b=await Open(borrowed))
+        {
+            File.Delete(spec.ModelPath+".synthetic-dispatched");
+            using var stop=new CancellationTokenSource();
+            var active=Send(b,borrowed.Port,new{model=logical,fixture_wait=true},stop.Token);await WaitHit(spec.ModelPath);stop.Cancel();
+            await Reject(()=>active,"borrowed dispatched request cancellation observed",e=>e is OperationCanceledException);
+            var done=(await b.ReleaseAsync()).Single();
+            Check(done.LocalRequestsDrained&&!done.RemoteQuiescenceProven&&!done.OwnedExitConfirmed&&done.HadUncertainDispatch&&done.BorrowedReuseBlocked,"borrowed local drain explicitly distinct from remote generation completion");
+        }
+        await AssertRefused(borrowed,"fresh fleet cannot immediately reuse an uncertain borrowed port");
+        Check((await observer.GetStringAsync($"http://127.0.0.1:{borrowed.Port}/health")).Contains("ok"),"uncertain borrowed listener still serves independent health check, not inference evidence");
     }
     static async Task WaitHit(string path)
     {for(int i=0;i<200;i++){if(File.Exists(path+".synthetic-dispatched"))return;await Task.Delay(20);}throw new TimeoutException("Fake server never received the generated request.");}
