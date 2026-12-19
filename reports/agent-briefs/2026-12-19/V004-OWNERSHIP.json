@@ -1,0 +1,316 @@
+{
+  "agentCount": 12,
+  "implementationCount": 6,
+  "reviewCount": 6,
+  "model": "gpt-6.2-astra",
+  "reasoning": "max",
+  "phases": [
+    "A1-A6 implement and cross-review",
+    "B1-B6 independently test/review integrated candidate",
+    "original owners fix; affected reviewers retest",
+    "Dot assembles one ZIP; B6 verifies archive/replay"
+  ],
+  "interpretation": "Twelve distinct agents, not six reused. Dot is coordinator, not an extra delegated worker. No nested teams.",
+  "protectedConfig": [
+    "config/model-settings.json",
+    "config/world.json",
+    "config/Models/ground.json",
+    "config/Models/sun.json",
+    "config/Presets/genesis.json",
+    "config/Species/ground.json",
+    "config/Species/sun.json"
+  ],
+  "prohibited": [
+    "config/**",
+    "assets/**",
+    "src/Simulation/WorldSave.cs",
+    "src/Persistence/**",
+    "src/Inference/DialogueNext/**",
+    "src/World/Hd2d*",
+    "src/World/Pixel*"
+  ],
+  "ownershipRule": "One writer per file. New shared-file need requires recorded Dot ownership transfer before editing; no wildcard source claims. Root project.godot is A6 version metadata only; renderer/game settings unchanged. A4 csproj edits are build/test/export wiring only.",
+  "integrationOnly": [
+    "coordination/v004/**",
+    "reports/v004/integration/**",
+    "release/READINESS.json"
+  ],
+  "selfAndPeerReview": {
+    "A1": "A2",
+    "A2": "A1",
+    "A3": "A6",
+    "A6": "A3",
+    "A4": "A5",
+    "A5": "A4"
+  },
+  "reviewCrossCheck": {
+    "B1": "B4",
+    "B4": "B1",
+    "B2": "B5",
+    "B5": "B2",
+    "B3": "B6",
+    "B6": "B3"
+  },
+  "agents": [
+    {
+      "id": "A1",
+      "team": "implementation",
+      "model": "gpt-6.2-astra",
+      "reasoning": "max",
+      "role": "Direct runtime ownership and recovery",
+      "paths": [
+        "src/Inference/Backends/LlamaCppBinding.cs",
+        "src/Inference/Backends/LlamaCppFleet.cs",
+        "src/Inference/Backends/V004Runtime*.cs",
+        "tests/next/backend/ContractChecks.cs",
+        "tests/next/backend/FakeLlamaServer.cs",
+        "docs/BACKEND_STABILITY.md",
+        "tools/v004/a1/**",
+        "tests/next/v004/a1/**",
+        "docs/v004/a1/**",
+        "reports/v004/implementation/A1/**"
+      ],
+      "reviewer": "B1"
+    },
+    {
+      "id": "A2",
+      "team": "implementation",
+      "model": "gpt-6.2-astra",
+      "reasoning": "max",
+      "role": "Inference scheduling and failure handling",
+      "paths": [
+        "src/Inference/LocalInferenceProvider.cs",
+        "src/Inference/ModelAdmissionGate.cs",
+        "src/Inference/ModelRequestPolicy.cs",
+        "src/Inference/InferencePermits.cs",
+        "src/Inference/Cognition.cs",
+        "src/Inference/LabProviderTelemetry.cs",
+        "src/Inference/V004Inference*.cs",
+        "tests/BackendStabilityChecks.cs",
+        "tests/LocalProviderChecks.cs",
+        "tests/ModelRuntimeChecks.cs",
+        "tools/v004/a2/**",
+        "tests/next/v004/a2/**",
+        "docs/v004/a2/**",
+        "reports/v004/implementation/A2/**"
+      ],
+      "reviewer": "B2"
+    },
+    {
+      "id": "A3",
+      "team": "implementation",
+      "model": "gpt-6.2-astra",
+      "reasoning": "max",
+      "role": "Direct default onboarding and legacy selection",
+      "paths": [
+        "src/Inference/Backends/DirectBackendSetup.cs",
+        "src/Inference/Backends/DirectBackendSetupStore.cs",
+        "src/Inference/LocalModelSetup.cs",
+        "src/World/FrongletApp.cs",
+        "src/World/ModelBootFlows.cs",
+        "src/World/SettingsFlows.cs",
+        "src/UI/DirectBackendSetupWindow.cs",
+        "src/UI/DirectBackendSetupProof.cs",
+        "src/UI/SettingsWindow.cs",
+        "src/UI/ModelBootScreen.cs",
+        "src/Inference/Backends/V004Selection*.cs",
+        "src/UI/V004Backend*.cs",
+        "src/World/V004Backend*.cs",
+        "tests/next/backend/DirectSetupChecks.cs",
+        "tools/llama-backend/README.md",
+        "tools/llama-backend/Program.cs",
+        "tools/llama-backend/DirectSetupProof.tscn",
+        "tools/v004/a3/**",
+        "tests/next/v004/a3/**",
+        "docs/v004/a3/**",
+        "reports/v004/implementation/A3/**"
+      ],
+      "reviewer": "B3"
+    },
+    {
+      "id": "A4",
+      "team": "implementation",
+      "model": "gpt-6.2-astra",
+      "reasoning": "max",
+      "role": "Windows export packaging and dependency notices",
+      "paths": [
+        "export_presets.cfg",
+        ".gitignore",
+        "Fronglet.csproj",
+        "src/Simulation/Fronglet.Core.csproj",
+        "src/Props/Fronglet.Props.csproj",
+        "src/PropWorld/Fronglet.PropWorld.csproj",
+        "tests/Fronglet.Tests.csproj",
+        "tools/llama-backend/BackendChecks.csproj",
+        "Launch Fronglet.cmd",
+        "Launch HD2D Preview.cmd",
+        "Conversation Lab.cmd",
+        "tools/Run-Fronglet.ps1",
+        "tools/Resolve-Godot.ps1",
+        "tools/Setup-Godot.ps1",
+        "tools/package-windows/**",
+        "docs/WINDOWS_DISTRIBUTION.md",
+        "THIRD_PARTY_NOTICES.md",
+        "tools/v004/a4/**",
+        "tests/next/v004/a4/**",
+        "docs/v004/a4/**",
+        "reports/v004/implementation/A4/**"
+      ],
+      "reviewer": "B4"
+    },
+    {
+      "id": "A5",
+      "team": "implementation",
+      "model": "gpt-6.2-astra",
+      "reasoning": "max",
+      "role": "Selected-backend capacity and stability evidence",
+      "paths": [
+        "src/Inference/CapacityLab.cs",
+        "src/Inference/CapacityLabRuntime.cs",
+        "src/Inference/CapacityLabPolicy.cs",
+        "src/Inference/CapacityLabMetrics.cs",
+        "src/Inference/GameplaySoakTelemetry.cs",
+        "src/Inference/CommunicationBenchmark.cs",
+        "src/Inference/ModelPreflight.cs",
+        "src/Inference/PlayCalibration.cs",
+        "src/UI/CapacityLabWindow.cs",
+        "src/UI/BenchmarkWindow.cs",
+        "src/World/P4Flows.cs",
+        "tools/gameplay-soak/**",
+        "tools/next-acceptance/**",
+        "tests/next/endurance/**",
+        "docs/P4_MODEL_SETUPS_AND_LAB.md",
+        "tools/v004/a5/**",
+        "tests/next/v004/a5/**",
+        "docs/v004/a5/**",
+        "reports/v004/implementation/A5/**"
+      ],
+      "reviewer": "B5"
+    },
+    {
+      "id": "A6",
+      "team": "implementation",
+      "model": "gpt-6.2-astra",
+      "reasoning": "max",
+      "role": "Compatibility release documentation and readiness",
+      "paths": [
+        "README.md",
+        "AGENTS.md",
+        "docs/ROADMAP.md",
+        "docs/KNOWN_ISSUES.md",
+        "docs/ARCHITECTURE.md",
+        "docs/DECISIONS.md",
+        "docs/OWNER_DIRECTION.md",
+        "docs/FOLDERS_AND_RUNTIME.md",
+        "docs/RELEASE_V004.md",
+        "docs/V004_COMPATIBILITY.md",
+        "project.godot",
+        "reports/LATEST.md",
+        "reports/2026-12-19-v004-candidate.md",
+        "tests/ReleaseSaveReview.cs",
+        "tests/SaveLibraryChecks.cs",
+        "tools/v004/a6/**",
+        "tests/next/v004/a6/**",
+        "docs/v004/a6/**",
+        "reports/v004/implementation/A6/**"
+      ],
+      "reviewer": "B6"
+    },
+    {
+      "id": "B1",
+      "team": "independent-review",
+      "model": "gpt-6.2-astra",
+      "reasoning": "max",
+      "role": "Independent probes/review of A1, A3",
+      "reviews": [
+        "A1",
+        "A3"
+      ],
+      "paths": [
+        "tests/next/v004/review-b1/**",
+        "tools/v004/review-b1/**",
+        "reports/v004/reviews/B1/**"
+      ]
+    },
+    {
+      "id": "B2",
+      "team": "independent-review",
+      "model": "gpt-6.2-astra",
+      "reasoning": "max",
+      "role": "Independent probes/review of A2, A5",
+      "reviews": [
+        "A2",
+        "A5"
+      ],
+      "paths": [
+        "tests/next/v004/review-b2/**",
+        "tools/v004/review-b2/**",
+        "reports/v004/reviews/B2/**"
+      ]
+    },
+    {
+      "id": "B3",
+      "team": "independent-review",
+      "model": "gpt-6.2-astra",
+      "reasoning": "max",
+      "role": "Independent probes/review of A3, A6",
+      "reviews": [
+        "A3",
+        "A6"
+      ],
+      "paths": [
+        "tests/next/v004/review-b3/**",
+        "tools/v004/review-b3/**",
+        "reports/v004/reviews/B3/**"
+      ]
+    },
+    {
+      "id": "B4",
+      "team": "independent-review",
+      "model": "gpt-6.2-astra",
+      "reasoning": "max",
+      "role": "Independent probes/review of A4, A1",
+      "reviews": [
+        "A4",
+        "A1"
+      ],
+      "paths": [
+        "tests/next/v004/review-b4/**",
+        "tools/v004/review-b4/**",
+        "reports/v004/reviews/B4/**"
+      ]
+    },
+    {
+      "id": "B5",
+      "team": "independent-review",
+      "model": "gpt-6.2-astra",
+      "reasoning": "max",
+      "role": "Independent probes/review of A5, A2",
+      "reviews": [
+        "A5",
+        "A2"
+      ],
+      "paths": [
+        "tests/next/v004/review-b5/**",
+        "tools/v004/review-b5/**",
+        "reports/v004/reviews/B5/**"
+      ]
+    },
+    {
+      "id": "B6",
+      "team": "independent-review",
+      "model": "gpt-6.2-astra",
+      "reasoning": "max",
+      "role": "Independent probes/review of A6, A4",
+      "reviews": [
+        "A6",
+        "A4"
+      ],
+      "paths": [
+        "tests/next/v004/review-b6/**",
+        "tools/v004/review-b6/**",
+        "reports/v004/reviews/B6/**"
+      ]
+    }
+  ]
+}

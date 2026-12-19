@@ -1,3 +1,9 @@
+# v0.04 backend, stability and packaging handover
+
+2026-12-19. [Owner-directed Dot brief](agent-briefs/2026-12-19/dot-twelve-agent-v004.md): twelve distinct Astra6.2 Max roles, six implementers plus six independent reviewers/testers, exclusive ownership, reciprocal review and one combined ZIP. Target direct llama.cpp first-run/default migration, lifecycle/inference reliability, current-setup endurance, Windows export/dependencies and release compatibility. No gameplay/visual expansion; existing profiles/Thinking/saves and owner overrides protected. Source/version0.03.7 stays unchanged while awaiting the return; candidate work and local acceptance precede a release.
+
+---
+
 # Native77-icon gallery and LF gate closed
 
 2026-12-19. [Windows acceptance](2026-12-19-icon-proof-acceptance.md): eight exact authored commits, seven tool/attribute paths only; production source/art/config unchanged. Actual77-symbol1×/2× catalogue/five surfaces and separate controls pass at960×640/1440×900,492,800 pixels and23 rejected negative cases per size.85 focused Python tests pass. Fresh core.autocrlf=true checkout preserves only the generated C# export at LF; ordinary build restores after success and intentional render failure. Both remaining gallery-tool and repository LF gates closed. Owner settings/saves and v0.03.7 retained; prior combined runtime evidence remains correctly scoped.

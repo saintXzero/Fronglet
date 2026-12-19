@@ -1,5 +1,9 @@
 # Roadmap
 
+## v0.04 completion handover — December 19, 2026
+
+The owner commissions [one Dot round of6+6 Astra6.2 Max agents](../reports/agent-briefs/2026-12-19/dot-twelve-agent-v004.md): six bounded implementers and six independent reviewers/testers. Finish direct llama.cpp default/onboarding/migration, model/inference stability, reproducible Windows packaging and honest release readiness. Preserve accepted pixel GUI, settings/saves and opt-in visuals/gameplay. One reviewed combined ZIP; Sam validates native/real-model/export gates before publication. This is a handover, not an implemented backend switch or v0.04 release. Current version0.03.7 remains unchanged.
+
 ## Icon proof update — December 19, 2026
 
 The bounded six-agent icon-tool round is complete with native Windows acceptance; no new product feature was introduced. Continue from the existing gameplay/semantic/endurance/backend roadmap rather than reopening the resolved gallery or font/PNG portability tasks. [Evidence](../reports/2026-12-19-icon-proof-acceptance.md).
