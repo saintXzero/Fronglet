@@ -271,43 +271,225 @@ def check_frames(folder,tag):
     need(proof['client']==expected and proof['pixels']==(expected[0],expected[0]*10//16)
          and proof['renderer']=='Godot viewport','Unexpected export client/viewport size')
     return proof
+SMOKE_SCENE='res://tools/package-windows/ExportSmoke.tscn'
+SMOKE_RESOURCE_OK='FRONGLET_EXPORT_RESOURCES_OK version=0.04 font=Reed icons=77 shaders=true sqlite=true pcm=true'
+SMOKE_ROUTES=(
+    ('resources',('--headless',),SMOKE_RESOURCE_OK),
+    ('hub-offline',('--headless','--','--hub-smoke'),'FRONGLET_HUB_OK world_loaded=False'),
+    ('960x640',('--resolution','960x640','--','--pixel-gui-route'),'FRONGLET_PIXEL_GUI_ROUTE_OK frames=14 full_history=true rollback=true mock=true'),
+    ('1440x900',('--resolution','1440x900','--','--pixel-gui-route'),'FRONGLET_PIXEL_GUI_ROUTE_OK frames=14 full_history=true rollback=true mock=true'),
+)
+SMOKE_LOG_LIMIT=256*1024
+WINDOWS_REPARSE_POINT=0x400
+
+def ordinary_path(path):
+    if not path.exists():return False
+    info=path.lstat()
+    return not path.is_symlink() and not(getattr(info,'st_file_attributes',0)&WINDOWS_REPARSE_POINT)
+
+def smoke_override_bytes(slug,resources=False):
+    need(re.fullmatch('Fronglet-v004-smoke-[0-9a-f]{32}',slug),'Invalid isolated smoke user directory')
+    lines=['[application]','config/use_custom_user_dir=true','config/custom_user_dir_name="'+slug+'"']
+    if resources:lines.append('run/main_scene="'+SMOKE_SCENE+'"')
+    return ('\n'.join(lines)+'\n').encode('utf-8')
+
+def check_smoke_override(path,expected):
+    need(ordinary_path(path) and path.is_file() and path.read_bytes()==expected,
+         'Isolated smoke settings missing or changed; no further game route started')
+
+def set_smoke_override(path,desired,previous=None):
+    if previous is None:
+        need(not path.exists() and not path.is_symlink(),'Unexpected override in verified staging copy')
+    else:
+        check_smoke_override(path,previous)
+    pending=path.with_suffix('.staging')
+    with pending.open('xb') as f:f.write(desired)
+    pending.replace(path)
+    check_smoke_override(path,desired)
+
+def read_smoke_log(path):
+    if not ordinary_path(path) or not path.is_file():return ''
+    with path.open('rb') as f:
+        start=f.read(SMOKE_LOG_LIMIT+1)
+        if len(start)>SMOKE_LOG_LIMIT:
+            f.seek(-SMOKE_LOG_LIMIT//2,os.SEEK_END)
+            start=start[:SMOKE_LOG_LIMIT//2]+b'\n[... smoke log truncated ...]\n'+f.read()
+    return re.sub(r'\x1b\[[0-?]*[ -/]*[@-~]','',start.decode('utf-8','replace'))
+
+SMOKE_SECRET=re.compile(r'(?i)\b(?:authorization|bearer|password|passwd|secret|credentials?|api[_ -]?key|access[_ -]?token)\b|\b(?:hf_|sk-)[a-zA-Z0-9_-]{8,}')
+# Keep the diagnostic prefix, but never retain the tail of an unknown absolute
+# filesystem path (including redirected Windows, UNC, and build-machine paths).
+SMOKE_ABS_PATH=re.compile(r'(?i)(?:\b[A-Z]:[\\/]|\\{2,}|(?<![\w:/])/(?![\s/])[^\s]+)')
+
+def shareable_smoke_log(text,private_terms):
+    terms=set()
+    for term in private_terms:
+        if not term:continue
+        views={str(term),str(term).replace('\\','/')}
+        terms.update(views)
+        terms.update(json.dumps(v,ensure_ascii=True)[1:-1] for v in views)
+    for term in sorted(terms,key=len,reverse=True):
+        text=re.sub(re.escape(term),'[smoke-local]',text,flags=re.IGNORECASE)
+    lines=[]
+    for line in text.splitlines():
+        # Marker/status fields are explicitly path-free; receipt capture names
+        # and observed render counters do not need arbitrary runtime text.
+        if SMOKE_SECRET.search(line):
+            lines.append('[redacted sensitive diagnostic]')
+            continue
+        m=SMOKE_ABS_PATH.search(line)
+        if m:line=line[:m.start()]+'[redacted local path]'
+        lines.append(line)
+    return ''.join(line+'\n' for line in lines)
+
+def smoke_capture_dirs(app):
+    # This route writes only work/p6-interface-<uuid>/pixel-gui. Never recurse
+    # through a redirected link, another app profile, or save database directories.
+    work=app/'work'
+    if not ordinary_path(work) or not work.is_dir():return set()
+    fresh=set()
+    for entry in work.iterdir():
+        if not re.fullmatch(r'p6-interface-[0-9a-f]{32}',entry.name) or not ordinary_path(entry) or not entry.is_dir():
+            continue
+        folder=entry/'pixel-gui'
+        if ordinary_path(folder) and folder.is_dir():fresh.add(folder)
+    return fresh
+
+def preserve_smoke_captures(out,tag,folders,private_terms):
+    evidence=[]
+    for i,folder in enumerate(sorted(folders)[:4],1):
+        dest=out/tag if len(folders)==1 else out/tag/f'capture-{i}'
+        for p in sorted(folder.iterdir())[:64]:
+            if not ordinary_path(p) or not p.is_file():continue
+            if re.fullmatch(r'[a-z0-9-]{1,60}\.png',p.name) and 24<=p.stat().st_size<=32*1024*1024:
+                with p.open('rb') as f:header=f.read(24)
+                if header[:8]!=b'\x89PNG\r\n\x1a\n' or header[12:16]!=b'IHDR':continue
+                dest.mkdir(parents=True,exist_ok=True)
+                shutil.copyfile(p,dest/p.name)
+            elif p.name=='receipt.json':
+                raw=read_smoke_log(p)
+                try:
+                    value=json.loads(raw)
+                    # Preserve the standard receipt's shape for the existing
+                    # auditors; redact a failed or changed receipt's arbitrary data.
+                    def clean(x):
+                        if isinstance(x,str):return shareable_smoke_log(x,private_terms).rstrip('\n')
+                        if isinstance(x,list):return [clean(v) for v in x]
+                        if isinstance(x,dict):return {clean(k):clean(v) for k,v in x.items()}
+                        return x
+                    dest.mkdir(parents=True,exist_ok=True)
+                    jsonfile(dest/p.name,clean(value))
+                except (ValueError,TypeError,RecursionError):
+                    dest.mkdir(parents=True,exist_ok=True)
+                    (dest/'receipt-invalid.txt').write_text(shareable_smoke_log(raw,private_terms),encoding='utf-8')
+            else:continue
+        if dest.is_dir():
+            evidence.extend(p.relative_to(out).as_posix() for p in sorted(dest.iterdir()) if p.is_file())
+    return evidence
+
+def smoke_route(app,out,tag,args,marker,slug,settings,env,private_terms,step):
+    diagnostic=tag=='resources'
+    previous=smoke_capture_dirs(app)
+    engine_log=app.parent/(tag+'.log')
+    process_log=app.parent/(tag+'.process.log')
+    step.update(route=tag,result='FAIL',exitCode=None,marker=False,
+                scene='exported resource diagnostic' if diagnostic else 'packaged Main',logs=[],captures=[])
+    try:
+        # Refuse stale/tampered settings before any invocation. In resources
+        # the compiled scene must then independently check the actual user://.
+        check_smoke_override(app/'override.cfg',settings)
+        argv=[app/'Fronglet.exe','--log-file',engine_log,*args]
+        if diagnostic:argv+=['--','--package-user='+slug]
+        with process_log.open('wb') as stdout:
+            result=run(argv,cwd=app,env=env,stdout=stdout,stderr=sp.STDOUT,timeout=240)
+        step['exitCode']=result.returncode
+        lines=read_smoke_log(engine_log).splitlines()
+        step['marker']=marker in lines
+        if not step['marker']:
+            step['failure']='missing-success-marker'
+        elif tag[0].isdigit():
+            fresh=smoke_capture_dirs(app)-previous
+            try:
+                need(len(fresh)==1,'Expected a new route receipt in this extraction')
+                step['frameCheck']=check_frames(next(iter(fresh)),tag)
+            except (OSError,ValueError,KeyError,TypeError):
+                step['failure']='missing-or-invalid-native-frames'
+        if 'failure' not in step:step['result']='PASS'
+    except sp.CalledProcessError as e:
+        step.update(exitCode=e.returncode,failure='nonzero-exit')
+    except sp.TimeoutExpired:
+        step['failure']='timeout'
+    except KeyboardInterrupt:
+        step['failure']='cancelled'
+        raise
+    except ValueError:
+        step['failure']='unverified-override'
+    except OSError:
+        step['failure']='launch-or-log-io'
+    finally:
+        for path in (engine_log,process_log):
+            if ordinary_path(path) and path.is_file():
+                (out/path.name).write_text(shareable_smoke_log(read_smoke_log(path),private_terms),encoding='utf-8')
+                step['logs'].append(path.name)
+        if tag[0].isdigit():
+            step['captures']=preserve_smoke_captures(out,tag,smoke_capture_dirs(app)-previous,private_terms)
+    if step['result']!='PASS':raise ValueError('Export smoke '+tag+' failed ('+step['failure']+'); see smoke.json and saved logs')
+
+def _smoke_routes(root,out,manifest):
+    # Platform check stays in the public smoke entry point. This body is also
+    # tested with an explicit release-template double; never a Windows pass.
+    out=out.resolve()
+    need(not out.is_relative_to(root.resolve()),'Smoke evidence output must be outside the original package')
+    out.mkdir(parents=True,exist_ok=False)
+    receipt={'source':manifest['source'],'packageManifestSha256':digest(root/META),
+             'steps':[],'status':'IN PROGRESS','userDataVerifiedBeforeMain':False,
+             'normalMainRestored':False,'realModels':'NOT RUN','hardwareAudio':'NOT RUN'}
+    phase='prepare-copy'
+    try:
+        with tempfile.TemporaryDirectory(prefix='Fronglet Açúcar 測試 ') as tmp:
+            tmp=Path(tmp);app=tmp/'Extracted game';shutil.copytree(root,app)
+            need(verify(app)==manifest,'Staged package identity differs from verified input')
+            # Native Known Folders on Windows may ignore APPDATA overrides.
+            # Only the staged export is changed. The actual compiled resource
+            # probe verifies the unique user:// basename before Main may run.
+            slug='Fronglet-v004-smoke-'+uuid.uuid4().hex
+            resource_settings=smoke_override_bytes(slug,resources=True)
+            normal_settings=smoke_override_bytes(slug)
+            override=app/'override.cfg'
+            set_smoke_override(override,resource_settings)
+            env={k:v for k,v in os.environ.items() if not k.upper().startswith(
+                ('FRONGLET_','LLAMA_','DOTNET_','CORECLR_','COMPLUS_','COREHOST_','COR_'))}
+            env.update(DOTNET_MULTILEVEL_LOOKUP='0',DOTNET_ROOT=str(tmp/'no-installed-dotnet'),
+                       DOTNET_ROOT_X64=str(tmp/'no-installed-dotnet'))
+            private_terms=(tmp,root,out,ROOT,slug,*[os.environ.get(k) for k in ('USERPROFILE','HOME','APPDATA','LOCALAPPDATA')])
+            for tag,args,marker in SMOKE_ROUTES:
+                phase=tag
+                if tag!='resources':
+                    need(receipt['userDataVerifiedBeforeMain'] and receipt['normalMainRestored'],
+                         'Refusing to start Main before verifying the isolated user directory')
+                step={};receipt['steps'].append(step)
+                smoke_route(app,out,tag,args,marker,slug,resource_settings if tag=='resources' else normal_settings,
+                            env,private_terms,step)
+                if tag=='resources':
+                    receipt['userDataVerifiedBeforeMain']=True
+                    phase='restore-Main'
+                    # Remove only the test scene selection. Keep the same
+                    # engine-verified custom user directory for every Main run.
+                    set_smoke_override(override,normal_settings,previous=resource_settings)
+                    receipt['normalMainRestored']=True
+                jsonfile(out/'smoke.json',receipt)
+        receipt['status']='PASS'
+    except (Exception,KeyboardInterrupt) as ex:
+        receipt.update(status='FAIL',failedPhase=phase,errorType=type(ex).__name__)
+        raise
+    finally:
+        jsonfile(out/'smoke.json',receipt)
+
 def smoke(root,out):
     need(sys.platform=='win32' and struct.calcsize('P')==8,'Windows x64 host required; do not call Wine/editor a Windows pass')
-    verify(root);out=out.resolve();out.mkdir(parents=True,exist_ok=False)
-    steps=[]
-    with tempfile.TemporaryDirectory(prefix='Fronglet Açúcar 測試 ') as tmp:
-        tmp=Path(tmp);app=tmp/'Extracted game';shutil.copytree(root,app);verify(app)
-        # Native Known Folders on Windows may ignore APPDATA overrides. Override Godot's
-        # project user directory on the copied game, not via a process environment guess.
-        slug='Fronglet-v004-smoke-'+uuid.uuid4().hex
-        (app/'override.cfg').write_text('[application]\nconfig/use_custom_user_dir=true\nconfig/custom_user_dir_name="'+slug+'"\n',encoding='utf-8')
-        env=dict(os.environ);env.update(DOTNET_MULTILEVEL_LOOKUP='0',DOTNET_ROOT=str(tmp/'no-installed-dotnet'),
-                                         DOTNET_ROOT_X64=str(tmp/'no-installed-dotnet'))
-        for key in list(env):
-            if key.startswith(('FRONGLET_', 'LLAMA_')):env.pop(key)
-        for tag,args,token in [
-                ('resources',['--headless','res://tools/package-windows/ExportSmoke.tscn','--','--package-user='+slug],'FRONGLET_EXPORT_RESOURCES_OK'),
-                ('hub-offline',['--headless','--','--hub-smoke'],'FRONGLET_HUB_OK'),
-                ('960x640',['--resolution','960x640','--','--pixel-gui-route'],'FRONGLET_PIXEL_GUI_ROUTE_OK frames='),
-                ('1440x900',['--resolution','1440x900','--','--pixel-gui-route'],'FRONGLET_PIXEL_GUI_ROUTE_OK frames=')]:
-            log=tmp/(tag+'.log')
-            previous=set((app/'work').rglob('pixel-gui/receipt.json'))
-            run([app/'Fronglet.exe','--log-file',log]+args,cwd=app,env=env,timeout=240)
-            output=log.read_text(encoding='utf-8',errors='replace') if log.exists() else ''
-            need(token in output,'Export smoke failed/missing marker: '+tag)
-            if tag[0].isdigit():
-                m=re.search(r'FRONGLET_PIXEL_GUI_ROUTE_OK frames=(\d+)',output)
-                need(m and int(m[1])>=14,'Wrong frame count: '+tag)
-                manifests=list(set((app/'work').rglob('pixel-gui/receipt.json'))-previous)
-                # Some Godot versions use the working dir when globalizing res://. Only
-                # take evidence from the isolated extraction, never another profile.
-                need(len(manifests)==1,'Expected a new route receipt in this extraction')
-                one=manifests[0].parent;check_frames(one,tag)
-                dest=out/tag;dest.mkdir()
-                for p in [one/'receipt.json',*one.glob('*.png')]:shutil.copyfile(p,dest/p.name)
-            steps.append({'route':tag,'marker':token,'result':'PASS'})
-            jsonfile(out/'smoke.json',{'source':verify(root)['source'],'steps':steps,'realModels':'NOT RUN','hardwareAudio':'NOT RUN'})
+    _smoke_routes(root,out,verify(root))
     print('FRONGLET_EXPORT_WINDOWS_SMOKE_OK')
+
 def main():
     parser=argparse.ArgumentParser(description=__doc__);cmd=parser.add_subparsers(dest='action',required=True)
     b=cmd.add_parser('build');b.add_argument('--godot',required=True,type=Path);b.add_argument('--templates',required=True,type=Path)
@@ -327,4 +509,7 @@ def main():
     else: print('FRONGLET_EXPORT_VERIFY_OK',json.dumps(verify(a.package.resolve())['source']))
 if __name__=='__main__':
     try:main()
+    except KeyboardInterrupt:
+        print('Fronglet packaging interrupted; check any smoke.json evidence in the requested output directory.',file=sys.stderr)
+        sys.exit(130)
     except (OSError,ValueError,KeyError,sp.SubprocessError,zipfile.BadZipFile) as ex:sys.exit('Fronglet packaging failed: '+str(ex))

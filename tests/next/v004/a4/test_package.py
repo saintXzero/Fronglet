@@ -107,4 +107,163 @@ class Packaging(unittest.TestCase):
         q=self.root/'no-new-output'
         with self.assertRaises(FileNotFoundError):p.check_frames(q,'960x640')
 
+
+SMOKE_STAGES=['01-menu','02-world-form','03-model-form','04-personality','05-preview-empty',
+              '06-preview-result','07-graphics','08-actual-mock-boot','09-world-events','10-world-captions',
+              '10b-close-captions','11-pause','12-backups','13-returned-menu']
+
+def test_route_png(width,height,index):
+    # Small encoded fixture, different for every stage. Simulated frames only.
+    import zlib
+    def chunk(tag,body):
+        return struct.pack('>I',len(body))+tag+body+struct.pack('>I',zlib.crc32(tag+body))
+    rows=(b'\0'+bytes([index,index,16])*width)*height
+    return (b'\x89PNG\r\n\x1a\n'+chunk(b'IHDR',struct.pack('>IIBBBBB',width,height,8,2,0,0,0))+
+            chunk(b'IDAT',zlib.compress(rows))+chunk(b'IEND',b''))
+
+class WindowsSmoke(unittest.TestCase):
+    def setUp(self):
+        self.temp=tempfile.TemporaryDirectory(prefix='Smoke fixture Açúcar ')
+        self.root=Path(self.temp.name)
+        self.pkg=self.root/'immutable';self.pkg.mkdir()
+        (self.pkg/'Fronglet.exe').write_bytes(b'fake release exe, never executed')
+        self.out=self.root/'proof';self.calls=[];self.slugs=set()
+        self.behavior={}
+        self.manifest={'source':{'commit':'a'*40,'tree':'b'*40}}
+        p.jsonfile(self.pkg/p.META,self.manifest)
+        self.before=p.files(self.pkg)
+    def tearDown(self):
+        self.assertEqual(p.files(self.pkg),self.before)
+        self.temp.cleanup()
+    def mock_frames(self,app,width,height,count=14):
+        marker=f'{width:x}'
+        folder=app/'work'/('p6-interface-'+marker.zfill(32))/'pixel-gui'
+        folder.mkdir(parents=True,exist_ok=True)
+        for i,k in enumerate(SMOKE_STAGES[:count]):
+            (folder/(k+'.png')).write_bytes(test_route_png(width,width*10//16,i))
+        if count==14:p.jsonfile(folder/'receipt.json',dict(mode='mock',nativePixels=True,realModelLoads=0,
+            stages=SMOKE_STAGES,crtPixelGuard=True,offscreenAudience=True,imageWidth=width,imageHeight=width*10//16,
+            width=width,height=height,captureMethod='Godot viewport',closeWidth=253,normalWidth=251,usedMesh=False))
+    def run_release_template(self,cmd,*,cwd,stdout,stderr,env,timeout):
+        # The supplied Windows receipt reports this exact restriction in the
+        # official template. A CLI res:// path would raise before any marker.
+        if any(str(arg).startswith('res://') for arg in cmd):
+            stdout.write(b'ERROR: Scene path was specified on the command line, but this Godot binary was compiled without support for path overrides. Aborting.\n')
+            raise p.sp.CalledProcessError(1,cmd)
+        log=Path(cmd[2]);tag=log.stem
+        self.calls.append(tag)
+        self.assertEqual(cmd[0],cwd/'Fronglet.exe')
+        self.assertNotEqual(cwd,self.pkg)
+        self.assertRegex(str(cwd.parent),'Açúcar')
+        self.assertEqual(cmd[1],'--log-file')
+        self.assertEqual(timeout,240)
+        text=(cwd/'override.cfg').read_text(encoding='utf-8')
+        self.assertIn('config/use_custom_user_dir=true',text)
+        slug=text.split('config/custom_user_dir_name="',1)[1].split('"',1)[0]
+        self.assertRegex(slug,'^Fronglet-v004-smoke-[0-9a-f]{32}$')
+        self.slugs.add(slug)
+        self.assertTrue(env['DOTNET_ROOT'].endswith('no-installed-dotnet'))
+        if tag=='resources':
+            self.assertIn('run/main_scene="'+p.SMOKE_SCENE+'"',text)
+            self.assertEqual(cmd[3:],['--headless','--','--package-user='+slug])
+        else:
+            self.assertNotIn('run/main_scene',text)
+            self.assertNotIn('--package-user='+slug,cmd)
+        marker=dict((t,m) for t,_,m in p.SMOKE_ROUTES)[tag]
+        how=self.behavior.get(tag,'pass')
+        if tag[0].isdigit():
+            if how!='no-fresh-frames':
+                width,height=map(int,tag.split('x'))
+                if how=='wrong-size':width,height=1024,640
+                self.mock_frames(cwd,width,height,count=2 if how=='partial-nonzero' else 14)
+        trace='Clipboard not used; fixture log\n'
+        if how=='wrong-resource-marker':marker='text containing '+p.SMOKE_RESOURCE_OK
+        log.write_text(trace+marker+'\nERROR detail from '+str(cwd/'logs'/'stack.txt')+'\n'+
+                       'Call stack C:\\Users\\Unknown\\local.txt\n',encoding='utf-8')
+        stdout.write(b'Process diagnostic.\nAuthorization: Bearer synthetic-do-not-return\n')
+        if how in ('nonzero','partial-nonzero'):raise p.sp.CalledProcessError(17,cmd)
+        if how=='timeout':raise p.sp.TimeoutExpired(cmd,timeout)
+        if how=='cancelled':raise KeyboardInterrupt
+        if how=='tamper':(cwd/'override.cfg').write_text('[application]\n')
+        return p.sp.CompletedProcess(cmd,0)
+    def smoke(self):
+        with patch.object(p,'verify',return_value=self.manifest),patch.object(p,'run',side_effect=self.run_release_template):
+            p._smoke_routes(self.pkg,self.out,self.manifest)
+    def receipt(self):return json.loads((self.out/'smoke.json').read_text(encoding='utf-8'))
+    def check_safe_evidence(self):
+        for f in self.out.rglob('*'):
+            if f.suffix not in ('.log','.json','.txt'):continue
+            log=f.read_text(encoding='utf-8')
+            for forbidden in ('Unknown\\local.txt','synthetic-do-not-return','Fronglet Açúcar 測試',str(self.root),*self.slugs):
+                self.assertNotIn(forbidden,log)
+    def test_only_resource_scene_overridden_then_normal_main(self):
+        self.smoke()
+        r=self.receipt()
+        self.assertEqual(self.calls,['resources','hub-offline','960x640','1440x900'])
+        self.assertEqual(len(self.slugs),1)
+        self.assertEqual(r['status'],'PASS')
+        self.assertTrue(r['userDataVerifiedBeforeMain'])
+        self.assertTrue(r['normalMainRestored'])
+        self.assertEqual(r['steps'][2]['frameCheck']['pixels'],[960,600])
+        self.assertEqual(r['steps'][3]['frameCheck']['pixels'],[1440,900])
+        self.check_safe_evidence()
+    def test_nonzero_even_with_marker_stops_before_main(self):
+        self.behavior['resources']='nonzero'
+        with self.assertRaisesRegex(ValueError,'nonzero-exit'):self.smoke()
+        self.assertEqual(self.calls,['resources'])
+        r=self.receipt();self.assertEqual(r['status'],'FAIL')
+        self.assertFalse(r['userDataVerifiedBeforeMain'])
+        self.assertEqual(r['steps'][0]['exitCode'],17)
+        self.assertIn('ERROR detail', (self.out/'resources.log').read_text(encoding='utf-8'))
+        self.assertTrue((self.out/'resources.process.log').is_file())
+        self.check_safe_evidence()
+    def test_resource_marker_must_be_an_exact_line(self):
+        self.behavior['resources']='wrong-resource-marker'
+        with self.assertRaisesRegex(ValueError,'missing-success-marker'):self.smoke()
+        self.assertEqual(self.calls,['resources'])
+        self.assertFalse(self.receipt()['normalMainRestored'])
+    def test_process_timeout_keeps_evidence_and_cannot_start_main(self):
+        self.behavior['resources']='timeout'
+        with self.assertRaisesRegex(ValueError,'timeout'):self.smoke()
+        self.assertEqual(self.calls,['resources'])
+        self.assertTrue((self.out/'resources.log').is_file())
+        self.assertEqual(self.receipt()['steps'][0]['failure'],'timeout')
+    def test_interrupt_keeps_route_receipt_and_output(self):
+        self.behavior['resources']='cancelled'
+        with self.assertRaises(KeyboardInterrupt):self.smoke()
+        self.assertEqual(self.calls,['resources'])
+        self.assertTrue((self.out/'resources.log').is_file())
+        self.assertEqual(self.receipt()['steps'][0]['failure'],'cancelled')
+    def test_tampered_copy_never_runs_normal_main(self):
+        self.behavior['resources']='tamper'
+        with self.assertRaisesRegex(ValueError,'settings missing or changed'):self.smoke()
+        self.assertEqual(self.calls,['resources'])
+        self.assertEqual(self.receipt()['failedPhase'],'restore-Main')
+        self.assertFalse(self.receipt()['normalMainRestored'])
+    def test_late_frame_failure_preserves_captures_without_promoting_pass(self):
+        self.behavior['960x640']='partial-nonzero'
+        with self.assertRaisesRegex(ValueError,'nonzero-exit'):self.smoke()
+        r=self.receipt()
+        self.assertEqual(self.calls,['resources','hub-offline','960x640'])
+        self.assertEqual(r['status'],'FAIL')
+        self.assertEqual(r['steps'][2]['captures'],['960x640/01-menu.png','960x640/02-world-form.png'])
+        self.assertFalse((self.out/'1440x900').exists())
+        self.check_safe_evidence()
+    def test_stale_smaller_frames_cannot_satisfy_second_route(self):
+        self.behavior['1440x900']='no-fresh-frames'
+        with self.assertRaisesRegex(ValueError,'missing-or-invalid-native-frames'):self.smoke()
+        r=self.receipt()
+        self.assertEqual(r['steps'][2]['result'],'PASS')
+        self.assertEqual(r['steps'][3]['result'],'FAIL')
+        self.assertFalse(r['steps'][3]['captures'])
+    def test_wrong_resolution_keeps_invalid_captures(self):
+        self.behavior['960x640']='wrong-size'
+        with self.assertRaisesRegex(ValueError,'missing-or-invalid-native-frames'):self.smoke()
+        r=self.receipt()
+        self.assertEqual(len(r['steps'][2]['captures']),15)
+        self.assertEqual(r['steps'][2]['result'],'FAIL')
+    def test_output_must_not_mutate_package(self):
+        with self.assertRaisesRegex(ValueError,'outside the original package'):
+            p._smoke_routes(self.pkg,self.pkg/'proof',self.manifest)
+
 if __name__=='__main__':unittest.main()
