@@ -121,6 +121,9 @@ def verify(root):
     need(physical==manifest['files'],'Package payload differs from manifest')
     observed=shape(root)
     need(manifest['format']==1 and manifest['version']=='0.04' and manifest['shape']==observed,'Invalid package identity')
+    need(all(re.fullmatch('[0-9a-f]{40}',manifest.get('source',{}).get(k,'')) for k in ('commit','tree')) and
+         manifest.get('templateArchiveSha256')==TPZ and manifest.get('offlinePackageSha256')==PACKS and
+         manifest.get('sdk')=='11.0.101' and manifest.get('runtime')=='11.0.1 win-x64 (bundled)','Missing source or dependency identity')
     return manifest
 def prep_build(args):
     out=args.out.resolve();need(not out.exists(),'--out must not exist')
@@ -152,7 +155,8 @@ def prep_build(args):
         for k,p in [('Godot',libs),('Win64 runtime',feed)]:ET.SubElement(ps,'add',key=k,value=str(p))
         ET.ElementTree(config).write(src/'NuGet.Config',encoding='utf-8',xml_declaration=True)
         env=dict(os.environ,DOTNET_CLI_TELEMETRY_OPTOUT='1',DOTNET_NOLOGO='1',MSBUILDDISABLENODEREUSE='1',
-                 DOTNET_SKIP_FIRST_TIME_EXPERIENCE='1', NuGetAudit='false',
+                 DOTNET_SKIP_FIRST_TIME_EXPERIENCE='1', NuGetAudit='false', UseSharedCompilation='false',
+                 DOTNET_CLI_DO_NOT_USE_MSBUILD_SERVER='1',BuildInParallel='false',
                  NUGET_PACKAGES=str(tmp/'nuget'),DOTNET_CLI_HOME=str(tmp/'cli'),DOTNET_PROCESSOR_COUNT='2')
         # Force the plugin's own dotnet publish to use only these pinned local feeds.
         env['RestoreConfigFile']=str(src/'NuGet.Config')
@@ -182,6 +186,18 @@ def stable_zip(root,out):
             i=zipfile.ZipInfo(n,(2000,1,1,0,0,0));i.create_system=3;i.external_attr=0o100644<<16;i.compress_type=zipfile.ZIP_DEFLATED
             with z.open(i,'w',force_zip64=True) as d,(root/n).open('rb') as s:shutil.copyfileobj(s,d)
     print('FRONGLET_EXPORT_ZIP_OK',digest(out))
+def check_frames(folder,tag):
+    # Reuse the game's maintained auditor: checks all stage IDs in order, distinct
+    # actual PNG hashes, IHDRs, native mock flags, CRT and Events cues.
+    import importlib.util
+    audit_path=ROOT/'tools/pixel-gui-acceptance/audit.py'
+    spec=importlib.util.spec_from_file_location('fronglet_pixel_audit',audit_path)
+    audit=importlib.util.module_from_spec(spec);spec.loader.exec_module(audit)
+    proof=audit.inspect(folder)
+    expected=tuple(map(int,tag.split('x')))
+    need(proof['client']==expected and proof['pixels']==(expected[0],expected[0]*10//16)
+         and proof['renderer']=='Godot viewport','Unexpected export client/viewport size')
+    return proof
 def smoke(root,out):
     need(sys.platform=='win32' and struct.calcsize('P')==8,'Windows x64 host required; do not call Wine/editor a Windows pass')
     verify(root);out=out.resolve();out.mkdir(parents=True,exist_ok=False)
@@ -197,25 +213,25 @@ def smoke(root,out):
         for key in list(env):
             if key.startswith(('FRONGLET_', 'LLAMA_')):env.pop(key)
         for tag,args,token in [
-                ('resources',['--headless','res://tools/package-windows/ExportSmoke.tscn'],'FRONGLET_EXPORT_RESOURCES_OK'),
+                ('resources',['--headless','res://tools/package-windows/ExportSmoke.tscn','--','--package-user='+slug],'FRONGLET_EXPORT_RESOURCES_OK'),
                 ('hub-offline',['--headless','--','--hub-smoke'],'FRONGLET_HUB_OK'),
                 ('960x640',['--resolution','960x640','--','--pixel-gui-route'],'FRONGLET_PIXEL_GUI_ROUTE_OK frames='),
                 ('1440x900',['--resolution','1440x900','--','--pixel-gui-route'],'FRONGLET_PIXEL_GUI_ROUTE_OK frames=')]:
             log=tmp/(tag+'.log')
+            previous=set((app/'work').rglob('pixel-gui/receipt.json'))
             run([app/'Fronglet.exe','--log-file',log]+args,cwd=app,env=env,timeout=240)
             output=log.read_text(encoding='utf-8',errors='replace') if log.exists() else ''
             need(token in output,'Export smoke failed/missing marker: '+tag)
             if tag[0].isdigit():
                 m=re.search(r'FRONGLET_PIXEL_GUI_ROUTE_OK frames=(\d+)',output)
                 need(m and int(m[1])>=14,'Wrong frame count: '+tag)
-                manifests=list((app/'work').rglob('pixel-gui/*manifest*.json'))
+                manifests=list(set((app/'work').rglob('pixel-gui/receipt.json'))-previous)
                 # Some Godot versions use the working dir when globalizing res://. Only
                 # take evidence from the isolated extraction, never another profile.
-                pngs=list((app/'work').rglob('pixel-gui/*.png'))
-                need(pngs,'No native frames in disposable extraction')
-                one=max(pngs,key=lambda p:p.stat().st_mtime).parent
+                need(len(manifests)==1,'Expected a new route receipt in this extraction')
+                one=manifests[0].parent;check_frames(one,tag)
                 dest=out/tag;dest.mkdir()
-                for p in one.glob('*.png'):shutil.copyfile(p,dest/p.name)
+                for p in [one/'receipt.json',*one.glob('*.png')]:shutil.copyfile(p,dest/p.name)
             steps.append({'route':tag,'marker':token,'result':'PASS'})
             jsonfile(out/'smoke.json',{'source':verify(root)['source'],'steps':steps,'realModels':'NOT RUN','hardwareAudio':'NOT RUN'})
     print('FRONGLET_EXPORT_WINDOWS_SMOKE_OK')
@@ -226,7 +242,12 @@ def main():
     for op in ('verify','smoke','zip'):
         p=cmd.add_parser(op);p.add_argument('--package',required=True,type=Path)
         if op!='verify':p.add_argument('--out',required=True,type=Path)
+        p.add_argument('--expect-commit');p.add_argument('--expect-tree')
     a=parser.parse_args()
+    if a.action!='build' and (a.expect_commit or a.expect_tree):
+        src=verify(a.package.resolve())['source']
+        for k,t in [('commit',a.expect_commit),('tree',a.expect_tree)]:
+            if t:need(src[k]==t,'Package source '+k+' differs from requested Git identity')
     if a.action=='build':prep_build(a)
     elif a.action=='smoke':smoke(a.package.resolve(),a.out)
     elif a.action=='zip':stable_zip(a.package.resolve(),a.out)

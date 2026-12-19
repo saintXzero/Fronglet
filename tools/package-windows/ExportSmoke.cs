@@ -15,6 +15,10 @@ public partial class ExportSmoke : Node
         {
             if (OS.HasFeature("editor") || !OperatingSystem.IsWindows() || !Environment.Is64BitProcess)
                 throw new InvalidOperationException("Run the exported Windows x64 game, not an editor.");
+            string? expected=OS.GetCmdlineUserArgs().SingleOrDefault(a=>a.StartsWith("--package-user=",StringComparison.Ordinal))?["--package-user=".Length..];
+            if (expected==null || !System.Text.RegularExpressions.Regex.IsMatch(expected,"^Fronglet-v004-smoke-[0-9a-f]{32}$") ||
+                Path.GetFileName(ProjectSettings.GlobalizePath("user://").TrimEnd('/',(char)92))!=expected)
+                throw new InvalidDataException("A fresh isolated Godot user directory is required.");
             var version = ProjectSettings.GetSetting("application/config/version").AsString();
             if (version != "0.04") throw new InvalidDataException("Expected v0.04 candidate.");
             if (!ResourceLoader.Exists("res://Main.tscn") ||
