@@ -20,7 +20,7 @@ NOTICES={'Godot-COPYRIGHT.txt':'cb1980c88089573bcacd7221d777c689bb8bbd778799f24c
 'Dotnet-LICENSE.txt':'d7a68596ab69b06f51ca278a6545148e4269a9381c26d597c13df5d88e08cf5b',
 'Dotnet-THIRD-PARTY-NOTICES.txt':'51fe2cc0347f36b3a22952fc7490e7ced90a557d5ce71344c1692f027285e66d'}
 META='PACKAGE.json'
-RAW=['art-src/prop-kits/matte.v2.json']+['assets/props/presets/'+s+'.v1.json' for s in (
+RAW=['project.binary','art-src/prop-kits/matte.v2.json']+['assets/props/presets/'+s+'.v1.json' for s in (
 'buildings/house','buildings/restaurant','buildings/shop','bushes/leafy','stones/fieldstone','trees/small-deciduous')]
 RES=['Main.tscn','tools/package-windows/ExportSmoke.tscn','assets/gui/fonts/ReedPixel.ttf','assets/crt-boot.gdshader',
     'assets/groundcover/meadow-v1.gdshader','assets/groundcover/landscape-sward-spatial.gdshader',
@@ -92,11 +92,50 @@ def indexed_pck(path):
         for key in records:
             need(not key.startswith(('config/','reports/','tests/','work/','artifacts/','.git/')),'Unexpected packed data: '+key)
         return len(records)
+APP_DLLS={'Fronglet.dll','Fronglet.Core.dll','Fronglet.Props.dll','Fronglet.PropWorld.dll','GodotSharp.dll'}
+APP_META={'Fronglet.deps.json','Fronglet.runtimeconfig.json'}
+GODOT_BINDINGS_SHA256='2afe2686aacfefac36da6601b59aeb05e560f06e4970cd5036100acd2ca4249d'
+RUNTIME_LOCK=Path(__file__).with_name('runtime-lock.json')
+def load_runtime_lock():
+    receipt=json.loads(RUNTIME_LOCK.read_text(encoding='utf-8-sig'))
+    assets=receipt['assets']
+    need(receipt['archiveSha256']==PACKS['microsoft.netcore.app.runtime.win-x64'] and
+        receipt['version']=='11.0.1' and receipt['rid']=='win-x64' and len(assets)==195 and
+        assets['createdump.exe']=='eab13dac937aa1f39e4516cf73032f20df5b8040159a01ec1518e4d96308236a',
+        'Wrong pinned .NET runtime inventory')
+    return assets
+def inspect_runtime(d,deps,assets):
+    # Check independently of PACKAGE.json. An accidentally incomplete publish
+    # must not pass even if the package builder hashed precisely what exists.
+    target=deps['runtimeTarget']['name']
+    need(target=='.NETCoreApp,Version=v11.0/win-x64','Expected win-x64 managed runtime target')
+    declared=set()
+    for entry in deps['targets'][target].values():
+        need(not entry.get('runtimeTargets'),'Unresolved runtime fallback in fixed win-x64 publish')
+        for category in ('runtime','native'):
+            for rel in entry.get(category,{}):
+                need(safe_rel(rel),'Unsafe assembly locator in Fronglet.deps.json')
+                filename=PurePosixPath(rel).name
+                need(filename in assets or filename in APP_DLLS,'Unknown declared runtime dependency: '+filename)
+                declared.add(filename)
+    need(APP_DLLS<=declared,'Missing application dependency declaration')
+    for n,h in assets.items():
+        path=d/n
+        need(path.is_file(),'Missing pinned runtime member: '+n)
+        need(digest(path)==h,'Changed pinned runtime member: '+n)
+    for name in declared:
+        need((d/name).is_file() and (d/name).stat().st_size,'Missing declared dependency: '+name)
+    need(digest(d/'GodotSharp.dll')==GODOT_BINDINGS_SHA256,'Changed managed GodotSharp binding')
+    allowed=set(assets)|APP_DLLS|APP_META
+    need(all(p.is_file() and not p.is_symlink() and p.name in allowed for p in d.iterdir()),
+         'Unexpected file in managed/native runtime payload')
+    return len(declared)
 def shape(root):
     for rel,h in CONFIG.items(): need((root/rel).is_file() and digest(root/rel)==h,'Missing or changed public seed: '+rel)
     need(set(files(root/'config'))=={p[7:] for p in CONFIG},'Private/unexpected config sidecar')
     for n,h in NOTICES.items():need((root/'licenses'/n).is_file() and digest(root/'licenses'/n)==h,'Wrong/missing dependency notice: '+n)
-    for n in ('Reed-LICENSE.txt','THIRD_PARTY_NOTICES.md'):need((root/'licenses'/n).is_file(),'Missing notice: '+n)
+    other_notices={'Reed-LICENSE.txt','THIRD_PARTY_NOTICES.md'}
+    need(set(files(root/'licenses'))==set(NOTICES)|other_notices,'Missing or unexpected license sidecar')
     exe=root/'Fronglet.exe';need(exe.is_file() and digest(exe)==TEMPLATE,'Wrong/missing Windows x64 executable')
     num=indexed_pck(root/'Fronglet.pck')
     dll=list(root.glob('data_*/Fronglet.dll'));need(len(dll)==1,'Expected one external managed payload')
@@ -109,12 +148,10 @@ def shape(root):
     need(rc['tfm']=='net11.0' and not rc.get('framework') and not rc.get('frameworks')
         and any(k.get('name')=='Microsoft.NETCore.App' and k.get('version')=='11.0.1' for k in rc.get('includedFrameworks',[])),
         'Not a verified bundled .NET 11.0.1 runtime')
-    need(deps['runtimeTarget']['name'].endswith('/win-x64'),'Expected win-x64 managed runtime target')
+    locked=load_runtime_lock();declared=inspect_runtime(d,deps,locked)
     allowed_root={'Fronglet.exe','Fronglet.pck',d.name,'config','licenses',META}
     need(all(p.name in allowed_root for p in root.iterdir()),'Unexpected file/dir at package root')
-    for p in d.rglob('*'):
-        if p.is_file():need(p.suffix.lower() in ('.dll','.json','.dat','.txt') and not any(k in p.name.lower() for k in ('llama','bionic','model-settings','winsqlite3')),'Unexpected dependency file: '+p.name)
-    return {'packedEntryCount':num,'managedAssemblySha256':digest(dll[0]),'managedDir':d.name}
+    return {'packedEntryCount':num,'managedAssemblySha256':digest(dll[0]),'managedDir':d.name,'pinnedRuntimeFiles':len(locked),'declaredRuntimeFiles':declared}
 def verify(root):
     manifest=json.loads((root/META).read_text(encoding='utf-8'))
     physical=files(root);physical.pop(META)
@@ -152,6 +189,12 @@ def prep_build(args):
         for k,h in PACKS.items():
             n=k+'.11.0.1.nupkg';p=args.feed/n;need(digest(p)==h,'Wrong/missing offline NuGet: '+n)
             shutil.copyfile(p,feed/n)
+        # Re-derive trusted inventory from the already verified Microsoft pack.
+        with zipfile.ZipFile(feed/'microsoft.netcore.app.runtime.win-x64.11.0.1.nupkg') as runtime:
+            members=[f.attrib['Path'] for f in ET.fromstring(runtime.read('data/RuntimeList.xml'))]
+            need(all(safe_rel(n) for n in members),'Malformed verified runtime inventory')
+            need({PurePosixPath(n).name:hashlib.sha256(runtime.read(n)).hexdigest() for n in members}==load_runtime_lock(),
+                 'Committed runtime inventory does not match the pinned official package')
         config=ET.Element('configuration');ps=ET.SubElement(config,'packageSources');ET.SubElement(ps,'clear')
         for k,p in [('Godot',libs),('Win64 runtime',feed)]:ET.SubElement(ps,'add',key=k,value=str(p))
         ET.ElementTree(config).write(src/'NuGet.Config',encoding='utf-8',xml_declaration=True)
