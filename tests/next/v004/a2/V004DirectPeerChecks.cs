@@ -85,6 +85,10 @@ internal static class V004DirectPeerChecks
                         Volatile.Read(ref actualPosts)==malformed+2,"malformed native shape "+malformed+" rejected once at the real gateway with no raw-body echo");
                 }
                 var rel=(await fleet.ReleaseAsync()).Single();
+                string? oldOutcome=null;try{await p.DecideAsync(new(Guid.NewGuid(),Guid.NewGuid(),0,30,95,default,null,default),default);}
+                catch(ModelResponseException e){oldOutcome=e.Category;}
+                check(oldOutcome=="BindingUnavailable"&&p.HttpRequests==2&&p.ObserveBindings().All(b=>b.Ownership=="direct / not ready"&&b.BackendSlots==null)&&
+                    p.EffectiveBackend.All(b=>b.ParallelPredictions==null),"old provider cannot claim live slots or spend a dispatch after the fleet has released");
                 bool refused=false;try{_=new LocalInferenceProvider(fleet);}catch(InvalidOperationException){refused=true;}
                 using var observer=new HttpClient(new HttpClientHandler{UseProxy=false});
                 check(refused&&rel.Outcome=="borrowed-untouched"&&rel.LocalRequestsDrained&&!rel.RemoteQuiescenceProven&&

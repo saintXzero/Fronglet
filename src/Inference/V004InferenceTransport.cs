@@ -6,7 +6,16 @@ namespace Fronglet.Inference;
 
 public sealed partial class LocalInferenceProvider
 {
-    private readonly Dictionary<string,string> _directOwnership=new(StringComparer.Ordinal);
+    private readonly LlamaCppFleet? _directFleet;
+    private static bool Ready(LlamaCppReceipt? r,ModelProfile p)=>r is {Phase:"ready",Mode:"owned" or "borrowed"}&&
+        r.ModelId==p.ApiModelId&&r.Context==p.ContextLength&&r.Slots==p.RequestedBackendParallel;
+    private LlamaCppReceipt? CurrentDirect(ModelProfile p)=>_directFleet?.Receipts.FirstOrDefault(r=>r.Port==new Uri(p.Endpoint).Port);
+    private void CheckDirectBeforeAttempt(ModelProfile p,string stage)
+    {
+        if(_directFleet!=null&&!Ready(CurrentDirect(p),p))
+            throw new ModelResponseException("BindingUnavailable",stage,"The direct fleet is no longer ready. Finish cleanup and explicitly retry the selected setup.");
+    }
+
 
     /// <summary>Use the exact active fleet's gateway, not an ordinary network client or machine-wide legacy registry.
     /// Slots and context here were observed during startup; neither implies measured prediction concurrency.</summary>
@@ -17,14 +26,12 @@ public sealed partial class LocalInferenceProvider
     internal LocalInferenceProvider(LlamaCppFleet fleet,ModelProfile[] policy,Dictionary<string,ModelAdmissionCooldown>? cooldowns):
         this(DirectPolicy(fleet.RuntimeProfiles,policy),fleet.Client,p=>new(p.Endpoint,p.ApiModelId,p.ApiModelId,false),cooldowns,_=>false)
     {
-        var receipts=fleet.Receipts.ToDictionary(r=>r.Port);
+        _directFleet=fleet;var receipts=fleet.Receipts.ToDictionary(r=>r.Port);
         foreach(var p in _profiles.Values)
         {
-            if(!receipts.TryGetValue(new Uri(p.Endpoint).Port,out var r)||r.Phase!="ready"||r.ModelId!=p.ApiModelId||
-                r.Mode is not ("owned" or "borrowed")||r.Context is not int ctx||r.Slots is not int slots||
-                ctx!=p.ContextLength||slots!=p.RequestedBackendParallel)
+            if(!receipts.TryGetValue(new Uri(p.Endpoint).Port,out var r)||!Ready(r,p))
                 throw new InvalidOperationException("Direct provider requires this fleet's ready, exact profile binding.");
-            _loadedContexts[p.RegistryId]=ctx;_loadedParallel[p.RegistryId]=slots;_directOwnership[p.RegistryId]=r.Mode;
+            _loadedContexts[p.RegistryId]=r.Context!.Value;_loadedParallel[p.RegistryId]=r.Slots!.Value;
         }
     }
 

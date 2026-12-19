@@ -15,6 +15,8 @@ public sealed partial class LocalInferenceProvider
     public int PeakClientHttpFor(string profile){lock(_labHttpLock)return _labHttpPeak.GetValueOrDefault(profile);}
     public RuntimeBindingObservation[] ObserveBindings()=>_profiles.Values.OrderBy(p=>p.RegistryId).Select(p=>
     {
-        var b=_bindings[p.RegistryId];return new RuntimeBindingObservation(p.RegistryId,b.ModelKey,b.InstanceId,_directOwnership.TryGetValue(p.RegistryId,out var direct)?direct:b.Managed?(_owns(b.InstanceId)?"owned":"borrowed"):"server-managed / unverified ownership",_loadedContexts.TryGetValue(p.RegistryId,out int c)?c:null,_loadedParallel.TryGetValue(p.RegistryId,out int n)?n:null,ModelRequestPolicy.ResponseModeFor(p));
+        var b=_bindings[p.RegistryId];var direct=CurrentDirect(p);
+        if(direct!=null&&!Ready(direct,p))return new RuntimeBindingObservation(p.RegistryId,b.ModelKey,b.InstanceId,"direct / not ready",null,null,ModelRequestPolicy.ResponseModeFor(p));
+        return new RuntimeBindingObservation(p.RegistryId,b.ModelKey,b.InstanceId,direct!=null?direct.Mode:b.Managed?(_owns(b.InstanceId)?"owned":"borrowed"):"server-managed / unverified ownership",_loadedContexts.TryGetValue(p.RegistryId,out int c)?c:null,_loadedParallel.TryGetValue(p.RegistryId,out int n)?n:null,ModelRequestPolicy.ResponseModeFor(p));
     }).ToArray();
 }

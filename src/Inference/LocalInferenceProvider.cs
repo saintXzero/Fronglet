@@ -138,7 +138,12 @@ public sealed partial class LocalInferenceProvider : IInferenceProvider,IInferen
             catch(Exception error)when(error is HttpRequestException or JsonException or KeyNotFoundException or InvalidOperationException or OperationCanceledException){token.ThrowIfCancellationRequested();}
         }
     }
-    public IReadOnlyList<BackendModelObservation> EffectiveBackend=>_profiles.Values.Select(p=>new BackendModelObservation(p.RegistryId,p.ApiModelId,p.Endpoint,_loadedParallel.TryGetValue(p.RegistryId,out int slots)?slots:null,_loadedContexts.TryGetValue(p.RegistryId,out int context)?context:null,null,"Runtime instance: "+_bindings[p.RegistryId].InstanceId)).ToArray();
+    public IReadOnlyList<BackendModelObservation> EffectiveBackend=>_profiles.Values.Select(p=>
+    {
+        var direct=CurrentDirect(p);
+        if(direct!=null&&!Ready(direct,p))return new BackendModelObservation(p.RegistryId,p.ApiModelId,p.Endpoint,null,null,null,"Direct binding no longer ready.");
+        return new BackendModelObservation(p.RegistryId,p.ApiModelId,p.Endpoint,_loadedParallel.TryGetValue(p.RegistryId,out int slots)?slots:null,_loadedContexts.TryGetValue(p.RegistryId,out int context)?context:null,null,"Runtime instance: "+_bindings[p.RegistryId].InstanceId);
+    }).ToArray();
     private async Task VerifyBoundProfileAsync(ModelProfile profile,CancellationToken token)
     {
         Interlocked.Increment(ref _discoveryRequests);var evidence=await LocalModelSetup.VerifyBindingAsync(_bindings[profile.RegistryId],_http,token);
@@ -302,7 +307,7 @@ public sealed partial class LocalInferenceProvider : IInferenceProvider,IInferen
             double? tracedMs=null;bool dispatched=false,httpActive=false;Stopwatch? attemptTimer=null;
             try
             {
-                var binding=_bindings[profile.RegistryId];
+                CheckDirectBeforeAttempt(profile,stage);var binding=_bindings[profile.RegistryId];
                 if(binding.Managed)await VerifyBoundProfileAsync(profile,token);
                 var preliminary=ModelRequestPolicy.PrepareRequest(profile,body(budget,attempt>0));
                 string promptText=ModelRequestPolicy.PromptText(preliminary);
