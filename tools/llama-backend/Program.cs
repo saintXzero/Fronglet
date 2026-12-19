@@ -20,7 +20,7 @@ if(args.Length==3 && args[0]=="probe")
     var profiles=JsonSerializer.Deserialize<ModelProfile[]>(File.ReadAllText(args[1]),opts);
     var specs=JsonSerializer.Deserialize<LlamaCppLaunchSpec[]>(File.ReadAllText(args[2]),opts);
     await using var fleet=await LlamaCppFleet.OpenAsync(profiles!,specs!,CancellationToken.None);
-    var live=new LocalInferenceProvider(fleet.RuntimeProfiles,fleet.Client);
+    var live=new LocalInferenceProvider(fleet);
     await live.ValidateAsync(CancellationToken.None);
     foreach(var r in fleet.Receipts)Console.WriteLine(JsonSerializer.Serialize(r));
     Console.WriteLine(JsonSerializer.Serialize(await fleet.ReleaseAsync()));

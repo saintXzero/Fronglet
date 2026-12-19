@@ -1,6 +1,10 @@
-# Direct llama.cpp candidate: explicit local setup
+# Fronglet v0.04 candidate: direct llama.cpp setup
 
-Bionic remains the default. This is a separate, local, opt-in adapter; copying a world/save or opening the hub must never start an executable named by that save. Select the backend and its **trusted local** setup independently. No downloads, model substitutions, startup-generation warmups, network model catalog, service installation, remote hosts, or automatic Bionic shutdown.
+Direct llama.cpp is the supported first-run route. Opening a world or named setup from someone else cannot supply executable trust. New real worlds without a binding stop at setup; the game does not discover a substitute, launch Bionic, or keep retrying. Mock worlds do not start a backend.
+
+**Selection order.** Use at most one explicit Godot user argument after `--`: `--llama-cpp-spec=<absolute local sidecar>` for trusted direct bindings, or `--backend=bionic` for one run in compatibility mode. These overrides do not read or rewrite the machine choice. Invalid/duplicate/conflicting choices fail. Without an override, an active, reviewed machine recipe wins; the existing v1 `Active: null` record written by **Use Bionic** remains explicit Bionic. Without a recorded choice the player sees direct setup and may deliberately keep an older Bionic installation. A saved world endpoint on its own is not proof of selecting a backend. An unreadable record is not a choice: use **Archive unreadable file and set up direct** or explicitly **Use Bionic**; both recovery paths preserve the unreadable bytes locally. Restarting, closing the editor, and listing saves never migrate data or start a model. Isolated legacy developer fixtures deliberately ignore the player’s machine store.
+
+**Where to start.** Settings › Models › Direct backend setup (or enter a real world to configure its exact saved profiles). Review and activate; close setup and choose **Retry startup** on the CRT. Select the backend and its **trusted local** setup independently. No downloads, model substitutions, startup-generation warmups, network model catalog, service installation, remote hosts, or automatic Bionic shutdown.
 
 ## Install / verify locally
 
@@ -27,6 +31,8 @@ Owned mode requires an unused chosen loopback port per distinct weight and an in
 
 Borrowed mode is deliberately narrower: an explicitly trusted, already running single-model loopback server without a custom credential, same machine **and accessible absolute model path**, saved alias, exact reported slots/context and template. Use Mode=borrowed; ServerPath/ServerSha256 are unused. The caller hashes the local GGUF and cross-checks the service path. This is not cryptographic proof of an existing daemon's mapped bytes: if its provenance or time of loading is uncertain, use an unused port and an owned launch. Never adopt an existing process by calling it owned. Borrowed services are never shut down or reconfigured; any remaining remote work is unknown following HTTP cancellation. After uncertainty, explicitly drain/inspect on the server before starting another borrowed session.
 
+In an exported installation, shipped default configuration is read from the companion **config/** next to the executable, independent of the working directory. Edited new-world defaults live under `user://model-defaults`. Neither edits nor startup copy the install's private overrides. In a source checkout, the developer configuration location is unchanged. Existing worlds always load their saved profiles.
+
 ## Checks / native follow-up
 
 ~~~powershell
@@ -45,9 +51,9 @@ The second command is an explicit real **readiness + release** probe, not a gene
 - Receipts distinguish ready metadata, active client requests (including queued/discovery), actual dispatches, queue refusals and ambiguous post-dispatch cancellations/disconnects. The own startup deadline begins after explicit file checking; admission wait and generation each have upper bounds, and caller cancellation applies throughout. Existing provider already reserves per-instance admission **before** its HTTP deadline; direct test callers also have a bounded guard. A client timeout is not remote drain. Any uncertain dispatched generation quarantines that binding until explicit release/restart. Release stops admission, cancels and drains local request tasks, and terminates/waits solely for the exact Process handle it started; no name/PID/port scans or persistent kill rights. A borrowed server's remote quiescence is never claimed. Crash-orphan ports remain occupied and untouched until the owner resolves them.
 - No agents, model router, in-game tools or shell execution by Frongs. The adapter uses explicit process arguments (no shell), strips ambient LLAMA_* overrides, binds loopback and requests offline mode. It intentionally does not expose server slot dumps or raw server errors in player-facing logs; safe context/KV classifications survive. It doesn't measure native VRAM or per-process throughput.
 
-## Gameplay-next: in-game machine-local setup
+## In-game machine-local setup
 
-Open **Direct backend setup** from the integrated hub's model settings (or a failed machine-bound direct startup). The optional CLI sidecar continues to take precedence and cannot be changed by this editor. Work on a disposable world with exactly the intended saved Ground/Sun identities.
+Open **Direct backend setup** from the hub’s model settings or from a stopped direct startup. Both explicit CLI overrides take precedence and the editor cannot change them. Work on a disposable world with exactly the intended saved Ground/Sun identities.
 
 1. For each profile choose **Owned** (installed llama-server and a single local GGUF) or **Borrowed** (already-running, trusted, loopback-only server; its alias must be the saved model ID). Browse for the file(s), enter SHA-256 values compared against the trusted installation/publisher, choose separate loopback ports for distinct weights, and set desired per-slot context and server slots. No downloads or executable arguments are accepted here. Slot count must cover saved client concurrency. The saved profiles, generation budgets, prompts, sample settings and Thinking are never rewritten.
 2. Enter the independently trusted SHA-256 of the **effective** template. For an owned binding only, leave this field blank to measure the selected binary's effective UTF-8 template during a fresh owned-child probe. This is intentionally not an automatic hash of the GGUF metadata: different runtimes may transform that template. Borrowed processes cannot establish this pin themselves.
@@ -64,3 +70,10 @@ dotnet build Fronglet.csproj
 & $Godot --headless --path . --audio-driver Dummy res://tools/llama-backend/DirectSetupProof.tscn -- --synthetic-direct-setup-ui-proof
 ```
 The latter drives the real Godot editor controls using synthetic files and the freshly built test apphost, not a framebuffer/readability or real-model test. Run with no active Fronglet/backend lab. Public receipts distinguish ownership/pacing from inference; do not infer performance from these checks.
+
+The full game first-run check uses temporary worlds and a temporary machine store (no Bionic needed):
+```powershell
+& $Godot --headless --path . --editor --import
+& $Godot --headless --path . --audio-driver Dummy -- --direct-setup-ui-smoke
+```
+Expect both `FRONGLET_DIRECT_SETUP_UI_OK` and `FRONGLET_V004_FIRST_RUN_OK`. This opens the real hub and creates a disposable real-mode world without installing/running a model: setup must open with no provider or lease. The fixture explicitly selects Bionic and verifies that changing the selection does **not** retry startup or edit profiles. It is not inference or distributed-package acceptance.

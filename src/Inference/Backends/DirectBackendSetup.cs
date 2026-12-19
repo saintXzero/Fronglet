@@ -53,7 +53,7 @@ public static class DirectBackendPreparation
         LlamaCppFleet.Plan(result.Profiles,result.Specs); // all shared-port conflicts, aliases and pins before any child launch
         return result;
     }
-    static bool LocalPath(string? s)=>!string.IsNullOrWhiteSpace(s)&&s.Length<=4096&&!s.StartsWith(@"\\",StringComparison.Ordinal)
+    internal static bool LocalPath(string? s)=>!string.IsNullOrWhiteSpace(s)&&s.Length<=4096&&!s.StartsWith(@"\\",StringComparison.Ordinal)
         &&!s.StartsWith("//",StringComparison.Ordinal)&&Path.IsPathFullyQualified(s);
     public static async Task<ReviewedDirectSetup> InspectAsync(ModelProfile[] selected,DirectSetupRow[] requested,
         IProgress<ModelLoadProgress>? progress,CancellationToken cancel)

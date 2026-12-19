@@ -3,6 +3,7 @@ using System.Text.Json;
 using Fronglet.UI;
 using Fronglet.Simulation;
 using Fronglet.Inference;
+using Fronglet.Inference.Backends;
 namespace Fronglet.World;
 public partial class FrongletApp
 {
@@ -23,6 +24,12 @@ public partial class FrongletApp
         bool active=_entry!=null;
         window.Initialize(PreferencesFor(active?_settings:_defaults),ApplyPreferencesAsync,active?ShowModels:ShowDefaultModels,active?_profiles:_defaultProfiles,active,_lifetime.Token,
             active?ShowAudioSettings:null,active?ShowMindLimits:null,active?ShowWorldSetups:null,active?ShowBenchmark:null,active?ShowPlayCalibration:null);
+        window.ConnectionGuidance=()=>SelectedBackendRoute() switch
+        {
+            V004BackendRoute.Bionic=>null,
+            V004BackendRoute.DirectSetupRequired=>"Direct llama.cpp is the default. Open Direct backend setup to select and inspect local files; no legacy endpoint was contacted.",
+            _=>_directLlamaFleet!=null?"Direct llama.cpp: "+_directLlamaFleet.Receipts.Count+" verified binding(s) in this world. This is not a new inference check.":"Direct llama.cpp is selected. Use the reviewed setup or enter a world to verify readiness; no legacy endpoint was contacted."
+        };
         GameUi.Popup(window,new(1100,750));
     }
     private Task ApplyProfilesFromMenuAsync(ModelProfile[] profiles)=>ApplyProfilesFromMenuAsync(profiles,null);
@@ -49,6 +56,6 @@ public partial class FrongletApp
     {_graphicsMemory.Enabled=_settings.ShowGraphicsMemory;_speed=_settings.SimulationSpeed;_translation=_settings.Translation;_voices.Volume=_smoke?0:_settings.VoiceVolume;_voices.MaxVoices=_settings.VoiceLimit;_voices.SoundVersion=_settings.VoiceSoundVersion;if(_view!=null){_view.TranslationEnabled=_translation;_view.ReducedMotion=_settings.ReducedMotion;}}
     private void ShowDefaultModels()
     {
-        if(MenuOperationBusy)return;var editor=new ModelSettingsWindow();AttachSettingsChild(editor);editor.Initialize(_defaultProfiles,profiles=>{var validated=ModelConfigurationStore.NormalizeAndValidate(profiles);ModelConfigurationStore.Save(_p6FixtureRoot!=null?Path.Combine(_p6FixtureRoot,"config"):ProjectSettings.GlobalizePath("res://config"),validated);_defaultProfiles=validated;if(IsInstanceValid(_settingsWindow))_settingsWindow!.UpdateModelProfiles(validated);_hub.UpdateDefaults(_defaults,_defaultProfiles);return Task.CompletedTask;},_lifetime.Token,validateOnSave:false);GameUi.Popup(editor,new(900,690));
+        if(MenuOperationBusy)return;var editor=new ModelSettingsWindow();AttachSettingsChild(editor);editor.Initialize(_defaultProfiles,profiles=>{var validated=ModelConfigurationStore.NormalizeAndValidate(profiles);ModelConfigurationStore.Save(EditableDefaultsDirectory,validated);_defaultProfiles=validated;if(IsInstanceValid(_settingsWindow))_settingsWindow!.UpdateModelProfiles(validated);_hub.UpdateDefaults(_defaults,_defaultProfiles);return Task.CompletedTask;},_lifetime.Token,validateOnSave:false);GameUi.Popup(editor,new(900,690));
     }
 }
