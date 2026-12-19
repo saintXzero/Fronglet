@@ -205,11 +205,14 @@ internal sealed class LlamaCppBinding
             lock(sync)if(rejectedEfforts.Contains(selected.EnableThinking?"low":"none"))
                 throw new ModelResponseException("UnsupportedSetting","transport","This template rejects the selected Thinking setting; the saved preference was not changed.");
     }
-    static async Task<byte[]> BoundedAsync(HttpContent content,int cap,CancellationToken ct)
+    static async Task<byte[]> BoundedAsync(HttpContent content,int cap,CancellationToken ct,bool reply=false)
     {
-        if(content.Headers.ContentLength>cap)throw new InvalidDataException("Direct API payload exceeds limit.");
+        Exception TooLarge()=>reply
+            ?new ModelResponseException("ResponseTooLarge","transport","Direct completion exceeds the supported response size.")
+            :new InvalidDataException("Direct API payload exceeds limit.");
+        if(content.Headers.ContentLength>cap)throw TooLarge();
         using var ms=new MemoryStream();using var source=await content.ReadAsStreamAsync(ct);var buf=new byte[8192];
-        int n;while((n=await source.ReadAsync(buf,ct))>0){if(ms.Length+n>cap)throw new InvalidDataException("Direct API payload exceeds limit.");ms.Write(buf,0,n);}
+        int n;while((n=await source.ReadAsync(buf,ct))>0){if(ms.Length+n>cap)throw TooLarge();ms.Write(buf,0,n);}
         return ms.ToArray();
     }
     public async Task<HttpResponseMessage> SendAsync(HttpRequestMessage req,CancellationToken caller)
@@ -247,12 +250,23 @@ internal sealed class LlamaCppBinding
             ct.ThrowIfCancellationRequested(); // cancel during local serialization must not taint a borrowed service
             dispatched=true;Interlocked.Increment(ref sent);
             using var response=await wire.SendAsync(post,HttpCompletionOption.ResponseHeadersRead,ct);
-            byte[] raw=await BoundedAsync(response.Content,MaxReply,ct);
+            byte[] raw=await BoundedAsync(response.Content,MaxReply,ct,reply:true);
             if(!response.IsSuccessStatusCode)return SafeError(response.StatusCode,raw);
-            var answer=JsonNode.Parse(raw) as JsonObject??throw new InvalidDataException("Expected non-streaming completion envelope.");
-            if(answer["model"]?.GetValue<string>()!=alias)throw new ModelResponseException("ModelMismatch","transport","Direct completion came from a different model.");
-            answer["model"]=profile.ApiModelId; // only undo our per-child alias. Usage, choices and finish reasons untouched.
-            return Json(response.StatusCode,Encoding.UTF8.GetBytes(answer.ToJsonString()));
+            try
+            {
+                if(JsonNode.Parse(raw) is not JsonObject answer || answer["model"] is not JsonValue id || !id.TryGetValue<string>(out var nativeId))
+                    throw new ModelResponseException("InvalidEnvelope","transport","Direct completion requires an object with a model identity.");
+                if(nativeId!=alias)throw new ModelResponseException("ModelMismatch","transport","Direct completion came from a different model.");
+                answer["model"]=profile.ApiModelId; // undo only our per-child alias. Usage, choices and finish reasons untouched.
+                return Json(response.StatusCode,Encoding.UTF8.GetBytes(answer.ToJsonString()));
+            }
+            catch(Exception e)when(e is JsonException or ArgumentException or InvalidOperationException)
+            {throw new ModelResponseException("InvalidEnvelope","transport","Malformed direct completion envelope.");}
+        }
+        catch(ModelResponseException e)when(dispatched && e.Category=="ResponseTooLarge")
+        {
+            // Stopped reading an oversized reply: no remote-slot completion is assumed.
+            lock(sync){uncertain=true;if(!sealedForRelease)phase="quarantined";}throw;
         }
         catch(Exception ex)when(dispatched && ex is OperationCanceledException or HttpRequestException or IOException)
         {
