@@ -4,6 +4,8 @@
 
 Canonical folder build/lazy hub/mock scene pass after update. All seven prior config hashes retained; world.json and both species JSONs are preserved local overrides. Generated icon LF preparation is local only; the focused Dot brief includes the portable repository rule.
 
+[Verified six-agent gallery-tool package](validation/2026-12-19-combined/dot-six-icon-proof-package-receipt.json): exact public baseline `085323e`, source/hash/ZIP CRC, disjoint ownership and real offline Git bootstrap/commit/patch workflow pass. This follow-up changes test tooling/only the generated-file LF attribute; it does not commission new art or runtime work.
+
 ---
 
 # Sky-blue pixel GUI accepted on Windows

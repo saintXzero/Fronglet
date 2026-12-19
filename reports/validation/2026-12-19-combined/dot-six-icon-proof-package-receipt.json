@@ -1,0 +1,17 @@
+{
+  "file": "Fronglet-Sam-to-Dot-six-agent-icon-proof-2026-12-19.zip",
+  "bytes": 9445712,
+  "sha256": "6823dec93ce278fe7e385871432fc869c1fa34a4193552745f88ef17fca4d24a",
+  "baseline": "085323e0c8680917af3e089e6fb1060a22dcf2a4",
+  "tree": "0cfdb09182c950f8abfc8a787669047f4949781d",
+  "release": "790cbace4b1d0825168be8cf4e540c91f7d5b5d9",
+  "agentCount": 6,
+  "disjointOwnershipValidated": true,
+  "archiveCrcAndAllPayloadHashesVerified": true,
+  "sourceBootstrapExact": true,
+  "actualCommitAndPatchWorkflowVerified": true,
+  "automaticGitMaintenanceDisabledForOmittedHistoricalBlobs": true,
+  "sourceFiles": 616,
+  "privateOwnerInputsIncluded": false,
+  "remoteWrites": false
+}
