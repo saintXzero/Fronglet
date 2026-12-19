@@ -76,6 +76,7 @@ def main():
                 godot = a.godot.resolve(strict=True)
                 payload["godot"] = native.engine_identity(fixture, godot)
                 fixture.probe(godot)
+                fixture.prepare_dotnet(godot)
                 if os.name == "nt":
                     # Retain Test-Fronglet.ps1's resolver/core checks. Its direct,
                     # unguarded Main launches are executed below through the guard.

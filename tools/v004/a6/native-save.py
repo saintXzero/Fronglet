@@ -18,6 +18,7 @@ import tarfile
 import tempfile
 import time
 import uuid
+import xml.etree.ElementTree as ET
 
 HERE = Path(__file__).resolve().parent
 PROJECT = HERE.parents[2]
@@ -130,15 +131,16 @@ def safe_out(out, source):
 
 
 class NativeFixture:
-    def __init__(self, source=PROJECT, *, out=None, scratch=None, timeout=300):
+    def __init__(self, source=PROJECT, *, scratch=None, timeout=300):
         self.source = source.resolve()
-        self.out = out
         self.timeout = timeout
         self.scratch = scratch.resolve(strict=True) if scratch else None
         need(not self.scratch or (self.scratch.is_dir() and not self.scratch.is_relative_to(self.source)),
              "Use an existing --scratch directory outside the source checkout.")
         self.checks = []
         self.proof_ok = False
+        self.staged = False
+        self.configured = False
         self.user = None
         self.user_cleanup = "not-claimed"
         self.scratch_cleanup = "not-created"
@@ -160,7 +162,12 @@ class NativeFixture:
             path = self.root / leaf
             path.mkdir(exist_ok=True)
             self.env[variable] = str(path)
-        self.env.update(DOTNET_CLI_TELEMETRY_OPTOUT="1", DOTNET_NOLOGO="1", MSBUILDDISABLENODEREUSE="1")
+        self.env.update(DOTNET_CLI_TELEMETRY_OPTOUT="1", DOTNET_NOLOGO="1", MSBUILDDISABLENODEREUSE="1",
+                        DOTNET_CLI_HOME=str(self.root / "dotnet"), NUGET_PACKAGES=str(self.root / "nuget"),
+                        DOTNET_SKIP_FIRST_TIME_EXPERIENCE="1", DOTNET_CLI_DO_NOT_USE_MSBUILD_SERVER="1")
+        for key in list(self.env):
+            if key.casefold() == "restoreconfigfile":
+                self.env.pop(key)
         self.scratch_cleanup = "pending"
         return self
 
@@ -183,11 +190,13 @@ class NativeFixture:
     def stage(self, commit):
         self.project.mkdir()
         project_files(self.source, commit, self.project)
+        self.staged = True
         self.configure()
 
     def configure(self):
         self.version, self.project_bytes, self.override_bytes = configure_project(self.project, self.slug)
         self.guard_hash = digest(self.project / SCRIPT.removeprefix("res://"))
+        self.configured = True
         self.env.update(FRONGLET_A6_ROOT=str(self.root), FRONGLET_A6_PROJECT=str(self.project),
                         FRONGLET_A6_SLUG=self.slug, FRONGLET_A6_VERSION=self.version)
 
@@ -331,17 +340,30 @@ class NativeFixture:
             proc.wait(timeout=timeout or self.timeout)
         return path  # Raw scratch log, never placed in the evidence directory.
 
+    def prepare_dotnet(self, godot):
+        packages = godot.parent / "GodotSharp/Tools/nupkgs"
+        need(packages.is_dir(), "Use the complete pinned Godot .NET editor, not just its executable.")
+        config = ET.Element("configuration")
+        sources = ET.SubElement(config, "packageSources")
+        ET.SubElement(sources, "clear")
+        ET.SubElement(sources, "add", key="Godot .NET editor", value=str(packages))
+        path = self.root / "NuGet.Config"
+        with path.open("xb") as file:
+            ET.ElementTree(config).write(file, encoding="utf-8", xml_declaration=True)
+        self.env["RestoreConfigFile"] = str(path)
+
     def build(self, godot, dotnet, *, compatibility=False):
         target = "tools/v004/a6/Compatibility.csproj" if compatibility else "Fronglet.csproj"
         label = "compatibility" if compatibility else "fronglet"
-        packages = godot.parent / "GodotSharp/Tools/nupkgs"
-        need(packages.is_dir(), "Use the complete pinned Godot .NET editor, not just its executable.")
-        self.run(label + "-restore", [dotnet, "restore", target, "--source", str(packages), *BUILD_FLAGS])
+        if "RestoreConfigFile" not in self.env:
+            self.prepare_dotnet(godot)
+        self.run(label + "-restore", [dotnet, "restore", target, "--configfile", self.env["RestoreConfigFile"], *BUILD_FLAGS])
         config = ["-c", "Release"] if compatibility else []
         self.run(label + "-build", [dotnet, "build", target, "--no-restore", *config, *BUILD_FLAGS])
 
     def isolation_receipt(self):
-        return {"sourceProjection": "committed-public-inputs", "projectMainRemoved": True,
+        return {"sourceProjection": "committed-public-inputs" if self.staged else None,
+                "projectMainRemoved": self.configured,
                 "godotOsPathVerified": self.proof_ok, "userDirectoryCleanup": self.user_cleanup,
                 "temporaryProjectCleanup": self.scratch_cleanup}
 

@@ -34,7 +34,7 @@ func _initialize() -> void:
 func verify_user_data() -> bool:
     sandbox = clean_path(OS.get_environment("FRONGLET_A6_ROOT"))
     mode = OS.get_environment("FRONGLET_A6_MODE")
-    var expected_project := OS.get_environment("FRONGLET_A6_PROJECT")
+    var expected_project := clean_path(OS.get_environment("FRONGLET_A6_PROJECT"))
     var slug := OS.get_environment("FRONGLET_A6_SLUG")
     var version := OS.get_environment("FRONGLET_A6_VERSION")
     var expected_user := OS.get_environment("FRONGLET_A6_USER")
@@ -46,7 +46,7 @@ func verify_user_data() -> bool:
         return false
     if not slug_format.search(slug) or mode not in ["probe", "route", "save"]:
         return false
-    if comparable(ProjectSettings.globalize_path("res://")) != comparable(expected_project):
+    if comparable(expected_project.get_base_dir()) != comparable(sandbox) or comparable(ProjectSettings.globalize_path("res://")) != comparable(expected_project):
         return false
     if ProjectSettings.get_setting("application/config/use_custom_user_dir", false) != true or ProjectSettings.get_setting("application/config/custom_user_dir_name", "") != slug:
         return false
