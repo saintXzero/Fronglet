@@ -1,0 +1,52 @@
+{
+  "schema": "fronglet.v004.a2/1",
+  "scope": "A2 lane and exact A1 gateway production overlay; not the final integrated candidate",
+  "baselineCommit": "8e5d3a0181dc700a4d41854fe554d1b38ebd53d9",
+  "a2SourceCommit": "3a0ade336478b1a26b7daa1bafdd11c6842f470a",
+  "a1ProductionFilesFrom": "d44d4868e52f06d56361ba6981d4ae13c1d6388b",
+  "a1OverlayPaths": [
+    "src/Inference/Backends/LlamaCppBinding.cs",
+    "src/Inference/Backends/LlamaCppFleet.cs"
+  ],
+  "proofTree": "b3078a39d077969d6d3363b17e63d8f90eb5c4fd",
+  "platform": "Linux x86_64",
+  "dotnetSdk": "11.0.101",
+  "checkedUtc": "2026-12-19T03:57:22+00:00",
+  "releaseBuild": {
+    "warnings": 0,
+    "errors": 0
+  },
+  "binarySha256": {
+    "Fronglet.Core.dll": "4992764fb21b63166d8a159f0f9ae437f1a2648143d395c9ac6b99329fa264dc",
+    "focused/Fronglet.Tests.dll": "9ddd25071d538da9dfab80649e269ece94aec5c8babbb2dfab5657474fe84b76",
+    "full/Fronglet.Tests.dll": "737cb0d26d308ff6bd484df39382f155dc41037f4e519cda054e9ba0a76431ed"
+  },
+  "focused": {
+    "status": "PASS",
+    "assertions": 43,
+    "command": "dotnet run -c Release --project tools/v004/a2/A2Checks.csproj",
+    "transport": "in-process synthetic; no real inference"
+  },
+  "directPeer": {
+    "status": "PASS",
+    "assertions": 9,
+    "command": "dotnet run -c Release --project tools/v004/a2/A2Checks.csproj -- --direct-loopback",
+    "transport": "independent HTTP fixture, real loopback; model weights absent",
+    "validatedSyntheticReplies": 2,
+    "malformedNativeBodiesRefused": 3,
+    "remoteQuiescenceProven": false
+  },
+  "precedingCoreRun": {
+    "status": "PASS",
+    "a2SourceCommit": "6ea031252bd889fc87c9739cbe34c3e05c9e1e53",
+    "proofTree": "f71718893151b52467ef80c8ddabccccc080a8e2",
+    "assertions": 1185,
+    "command": "dotnet tests/bin/Release/net11.0/Fronglet.Tests.dll",
+    "note": "Full core run before the six portable-alias assertions; native SQLite ABI mapped to system libsqlite3 on Linux. Counts overlap focused checks. No Windows claim."
+  },
+  "notRun": [
+    "Windows export/runtime",
+    "real model inference or device GPU timing",
+    "30-minute native real-model soak"
+  ]
+}

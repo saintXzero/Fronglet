@@ -1,0 +1,20 @@
+# v0.04 inference and admission
+
+The scheduler still reserves an actual model binding before spending weighted client permits and still caps outstanding actor and request IDs. Meditation needs two permits or it is not admitted. If a standalone caller asks for a weight that does not fit, the permit gate refuses it rather than silently charging one. Scheduler queue expiry is separate from the admitted decision deadline; each transport call also has its configured active deadline. An uncooperative active task retains its reservation until it returns. Once a request is invalidated, a completed-but-not-consumed reply cannot be handed back as success.
+
+Direct callers that bypass the scheduler (for example a calibration) can wait on a shared binding for at most 120 seconds. Up to 64 waiters per underlying binding are accepted, independent of how many profile names select it. Overflow yields `QueueFull` before an HTTP request. This is separate from the world's existing queue and the direct daemon gateway's own safety checks. Reserved-but-never-dispatched cancellation does not put a healthy binding in cooldown; cancellation/timeout during a POST backs off the selected instance. The direct gateway separately quarantines ambiguous native work. A sampled `ModelCooldownWaitMilliseconds` or `ModelSaturationWaitMilliseconds` is a client-side reason, not a physical GPU metric. Unobserved breakdowns stay null.
+
+In direct mode construct the provider from the verified `LlamaCppFleet`. Observed ownership, per-slot context, and slots come from the selected ready binding's receipts, not from a Bionic registry or an assumption about the GGUF's capability. A calibration may lower the client limit only. Releasing/quarantining the fleet makes its evidence ineligible as a ready binding; an old provider cannot start a generation on it.
+
+Keep distinct:
+
+- `LocalInferenceProvider.HttpRequests`: POST attempts into the configured transport, including attempts the direct gateway can reject before reaching a daemon.
+- `Retries`: actual additional POST attempts, not planned repairs cancelled during backoff. Discovery is counted separately.
+- `LlamaCppReceipt.Dispatched`: gateway entries reaching its native HTTP send boundary. A send attempt is not evidence that the remote model accepted, ran simultaneously on a GPU, or finished the request.
+- `Completed`: decisions the provider validated. A scheduler may still discard obsolete results, and the world may reject them on current state. Count delivered/applied replies at their own boundaries.
+
+Visible decisions are parsed only from returned content/text, never hidden reasoning. One existing format/short-budget repair is still permitted for eligible visible JSON; malformed envelopes, wrong identities, missing visible answers, known unsupported settings, KV/context faults, oversize responses, and network failures are not repeated. The selected speech allowance is the lower of the profile's limit and 180 tokens; the short-sentence target is guidance, not a fourth-sentence penalty. Native APIs can combine reasoning and visible generation in one budget: if usage explicitly and consistently identifies non-reasoning output exceeding the requested allowance, reject the reply. If it does not, do not claim independent enforcement or infer a token count from characters. A larger reasoning allowance is not permission to increase visible output.
+
+Run `dotnet run -c Release --project tools/v004/a2/A2Checks.csproj` for controlled in-process checks. Add `-- --direct-loopback` for a separately implemented HTTP fixture wired through the real direct gateway and provider. Neither mode downloads/loads a model or opens a personal world. The loopback arm needs local TCP; it is not a GPU, live-model or sustained-load result.
+
+Portable profiles reject the native, per-run `fronglet-session-<32 hex>` alias exactly. An ordinary logical model name beginning with `fronglet-session-` is not banned solely for its prefix. Existing managed Bionic alias rules are unchanged.
