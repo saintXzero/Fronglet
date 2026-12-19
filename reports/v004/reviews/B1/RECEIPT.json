@@ -2,9 +2,10 @@
   "sourceCommit": "f2e7dfdfe133ac83c282204df4ff03cda55c7d8a",
   "sourceTree": "0a1fafca8a42d2756fa23e1a6890107ed09c45a9",
   "dllSha256": {
-    "B1Checks.dll": "21270b92c3107ed2fb855cd38862e350d174b1eb2795d79d93be4aa9eb7f558b",
+    "B1Checks.dll": "17daef98cea56b5c8bfa6d413adaf9d36880c06d7de81843d93f405eaeb70346",
     "BackendChecks.dll": "bf733607ae2d004511f0632c652836272bdb3bdb8007cec09d4ccdffeafb9ebf",
-    "Fronglet.Core.dll": "4e0c983c24ec04797d22be4f3796fce2435d7ac29dc3f9529c004b2bd4b24217"
+    "Fronglet.Core.dll": "4e0c983c24ec04797d22be4f3796fce2435d7ac29dc3f9529c004b2bd4b24217",
+    "Fronglet.dll": "a7dfec5cc01a64500dcc5207a75d5609a9fd427618036fea23d16d6329c5cb67"
   },
   "runtime": ".NET 11.0.1 Linux x64; SDK 11.0.101",
   "disposeAndSelectionIndependentChecks": 19,
@@ -14,5 +15,14 @@
   "method": "disposable synthetic HTTP endpoints and synthetic child apphost",
   "realModel": false,
   "gpu": false,
-  "windows": false
+  "windows": false,
+  "initialReviewerDllSha256": "21270b92c3107ed2fb855cd38862e350d174b1eb2795d79d93be4aa9eb7f558b",
+  "nativeHeadlessSetupFirstRun": "PASS",
+  "crossReviewB4": {
+    "source": "cfdb593bf664b0da590015e80f9c5efb542ab489",
+    "criteriaPass": 9,
+    "criteriaTested": 10,
+    "failed": "missing-project.binary-rejected",
+    "owner": "A4"
+  }
 }
