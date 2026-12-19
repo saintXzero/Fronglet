@@ -15,8 +15,21 @@ internal sealed class ModelAdmissionGate(int capacity,ModelAdmissionCooldown? in
 {
     private readonly ModelAdmissionCooldown _cooldown=inherited??new();
     private object _gate=>_cooldown.Sync;
-    private int _active;
+    private int _active,_waiting;
+    // The scheduler already bounds its world backlog. Lab/direct callers may bypass it;
+    // cap ONLY their waiting callers per real shared binding, not per profile.
+    internal const int MaxWaiters=64;
+    internal IDisposable? TryRegisterWaiter()
+    {
+        lock(_gate){if(_waiting==MaxWaiters)return null;_waiting++;return new Waiter(this);}
+    }
+    private sealed class Waiter(ModelAdmissionGate owner):IDisposable
+    {
+        private int _released;
+        public void Dispose(){if(Interlocked.Exchange(ref _released,1)==0)lock(owner._gate)owner._waiting--;}
+    }
     public bool Available {get{lock(_gate)return Ready();}}
+    public string? WaitReason {get{lock(_gate)return _cooldown.Remaining>0?"cooldown":_active>=capacity?"saturated":null;}}
     private bool Ready()=>_active<capacity&&_cooldown.Remaining<=0;
     public IDisposable? TryReserve()
     {
@@ -24,7 +37,7 @@ internal sealed class ModelAdmissionGate(int capacity,ModelAdmissionCooldown? in
     }
     public void ObserveFailure(string category,int requestTimeout)
     {
-        if(category is not ("Timeout" or "Cancelled" or "ConnectionFailed" or "Http429" or "Http502" or "Http503" or "Http504" or "MissingInstance" or "ModelMismatch" or "ContextExceeded" or "ContextBudget" or "KvCapacity" or "TruncatedModelResponse" or "InvalidJson"))return;
+        if(category is not ("Timeout" or "Cancelled" or "ConnectionFailed" or "Http429" or "Http502" or "Http503" or "Http504" or "MissingInstance" or "ModelMismatch" or "ContextExceeded" or "ContextBudget" or "KvCapacity" or "TruncatedModelResponse" or "InvalidJson" or "InvalidResponse" or "InvalidEnvelope" or "ResponseTooLarge" or "UnsupportedSetting" or "BindingUnavailable" or "NoVisibleContent" or "VisibleTokenBudget"))return;
         lock(_gate)
         {
             double remaining=_cooldown.Remaining;_cooldown.Failures=Math.Min(6,_cooldown.Failures+1);_cooldown.FailedAt=Stopwatch.GetTimestamp();
