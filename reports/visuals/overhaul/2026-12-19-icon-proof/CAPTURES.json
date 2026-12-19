@@ -1,0 +1,53 @@
+{
+  "note": "Actual Windows NVIDIA Compatibility framebuffers, two physical sizes, five catalogue surfaces and separate real-control frame per size. No scaling/padding or image generation.",
+  "captures": [
+    {
+      "file": "1440x900-catalogue-cloud-001.png",
+      "sha256": "b09b4216032339abeee550b89633f8de26629ceff94cab91adb7d8f91eef519b"
+    },
+    {
+      "file": "1440x900-catalogue-dark-001.png",
+      "sha256": "f2e6262dd953f153ba984b34220381dd85423f148216b4c18f410b24111321ab"
+    },
+    {
+      "file": "1440x900-catalogue-honey-001.png",
+      "sha256": "eefca65a2fc2afe42c02c9bf4d42491cfe4e37dbc2c6107b0b30bd277e57c705"
+    },
+    {
+      "file": "1440x900-catalogue-paper-001.png",
+      "sha256": "31f4a63c34ff2fd896d88efaaed0a1d3390fc4342ee93a4919e682d1409331ff"
+    },
+    {
+      "file": "1440x900-catalogue-sky-001.png",
+      "sha256": "5932609e06af011149405f9e2775185782a4a011cf5b0b0e8193572f224513ae"
+    },
+    {
+      "file": "1440x900-controls.png",
+      "sha256": "30589ffdd7494388a84213a11233aea1fa30b498afdc9bcf65bac000e684189b"
+    },
+    {
+      "file": "960x640-catalogue-cloud-001.png",
+      "sha256": "d8ae3361a21ed401a495ed1b198ff10832143948dbc45b41ca1712e32095d43b"
+    },
+    {
+      "file": "960x640-catalogue-dark-001.png",
+      "sha256": "1ac776340a140ea4e7163773c9e1de67261c83657e8fa52000a0141af2a774e8"
+    },
+    {
+      "file": "960x640-catalogue-honey-001.png",
+      "sha256": "63a7b6eb43aa00ab805df8a8f9fb24893071b27f45d628fb0e53a490ec5b4134"
+    },
+    {
+      "file": "960x640-catalogue-paper-001.png",
+      "sha256": "e4c5abb35d0295a3f1435bbdb6d642777587e84db651b843c58d4b0e32fe92ab"
+    },
+    {
+      "file": "960x640-catalogue-sky-001.png",
+      "sha256": "7a5ae00e40a903bb65d62fd4facca0708fade8cb551a1a6bab1a4b8b17c6dbef"
+    },
+    {
+      "file": "960x640-controls.png",
+      "sha256": "4ca963e45fa27e435148fbe38aa5da888fa4036bc36f08fafd9945576c0c8d48"
+    }
+  ]
+}

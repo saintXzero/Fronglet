@@ -1,5 +1,9 @@
 # Roadmap
 
+## Icon proof update — December 19, 2026
+
+The bounded six-agent icon-tool round is complete with native Windows acceptance; no new product feature was introduced. Continue from the existing gameplay/semantic/endurance/backend roadmap rather than reopening the resolved gallery or font/PNG portability tasks. [Evidence](../reports/2026-12-19-icon-proof-acceptance.md).
+
 ## Combined update — December 19, 2026
 
 The sky GUI, opt-in landscape and targeted backlog fixes are integrated/tested. Next bounded unit repairs the instrumented icon gallery for77 symbols without changing production art/runtime. Larger gameplay/semantic/endurance/backend-default milestones remain separate. [Evidence](../reports/2026-12-19-combined-acceptance.md).

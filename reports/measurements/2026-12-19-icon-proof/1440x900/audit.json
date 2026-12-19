@@ -1,0 +1,179 @@
+{
+  "passed": true,
+  "schema": "fronglet-independent-icon-audit/v2",
+  "size": [
+    1440,
+    900
+  ],
+  "sourceSymbols": 77,
+  "sourceAliases": 29,
+  "sourceItems": 13,
+  "negativeControls": [
+    {
+      "mutation": "misreported client",
+      "rejectedBy": "framing"
+    },
+    {
+      "mutation": "misreported viewport",
+      "rejectedBy": "framing"
+    },
+    {
+      "mutation": "swapped editable IDs",
+      "rejectedBy": "receipt"
+    },
+    {
+      "mutation": "duplicate page entry",
+      "rejectedBy": "pages"
+    },
+    {
+      "mutation": "omitted controls file",
+      "rejectedBy": "pages"
+    },
+    {
+      "mutation": "new_world one pixel @1x",
+      "rejectedBy": "sprite"
+    },
+    {
+      "mutation": "benchmark one pixel @2x",
+      "rejectedBy": "sprite"
+    },
+    {
+      "mutation": "model_setup one pixel @1x",
+      "rejectedBy": "sprite"
+    },
+    {
+      "mutation": "preset_meadow one pixel @2x",
+      "rejectedBy": "sprite"
+    },
+    {
+      "mutation": "preset_woodland one pixel @1x",
+      "rejectedBy": "sprite"
+    },
+    {
+      "mutation": "preset_island one pixel @2x",
+      "rejectedBy": "sprite"
+    },
+    {
+      "mutation": "removed final icon",
+      "rejectedBy": "sprite"
+    },
+    {
+      "mutation": "duplicated adjacent 2x icon",
+      "rejectedBy": "sprite"
+    },
+    {
+      "mutation": "cropped framebuffer",
+      "rejectedBy": "framing"
+    },
+    {
+      "mutation": "unexpected catalogue overlay",
+      "rejectedBy": "overlap"
+    },
+    {
+      "mutation": "removed non-first action",
+      "rejectedBy": "sprite"
+    },
+    {
+      "mutation": "removed fallback label only",
+      "rejectedBy": "control-text"
+    },
+    {
+      "mutation": "removed three-digit finite count",
+      "rejectedBy": "control-text"
+    },
+    {
+      "mutation": "removed action detail only",
+      "rejectedBy": "control-text"
+    },
+    {
+      "mutation": "removed equipped tick",
+      "rejectedBy": "control-state"
+    },
+    {
+      "mutation": "removed selected tick",
+      "rejectedBy": "control-state"
+    },
+    {
+      "mutation": "removed focus bracket only",
+      "rejectedBy": "control-state"
+    },
+    {
+      "mutation": "catalogue left over control frame",
+      "rejectedBy": "overlap"
+    }
+  ],
+  "surfaces": [
+    "dark",
+    "cloud",
+    "honey",
+    "sky",
+    "paper"
+  ],
+  "scales": [
+    1,
+    2
+  ],
+  "catalogueFrames": [
+    {
+      "file": "catalogue-dark-001.png",
+      "surface": "dark",
+      "first": 0,
+      "count": 77,
+      "comparedPixels": 98560,
+      "maxChannelError": 0
+    },
+    {
+      "file": "catalogue-cloud-001.png",
+      "surface": "cloud",
+      "first": 0,
+      "count": 77,
+      "comparedPixels": 98560,
+      "maxChannelError": 0
+    },
+    {
+      "file": "catalogue-honey-001.png",
+      "surface": "honey",
+      "first": 0,
+      "count": 77,
+      "comparedPixels": 98560,
+      "maxChannelError": 0
+    },
+    {
+      "file": "catalogue-sky-001.png",
+      "surface": "sky",
+      "first": 0,
+      "count": 77,
+      "comparedPixels": 98560,
+      "maxChannelError": 0
+    },
+    {
+      "file": "catalogue-paper-001.png",
+      "surface": "paper",
+      "first": 0,
+      "count": 77,
+      "comparedPixels": 98560,
+      "maxChannelError": 0
+    }
+  ],
+  "comparedCataloguePixels": 492800,
+  "controls": {
+    "file": "controls.png",
+    "verifiedCardGlyphs": 18,
+    "namesWithInk": 18,
+    "quantitiesWithInk": 14,
+    "detailsWithInk": 4,
+    "focused": "house",
+    "selected": "town_hall",
+    "equipped": "axe",
+    "disabled": "unlisted_relic",
+    "backgroundOutsideCards": "clear of unexpected marks"
+  },
+  "sha256": {
+    "catalogue-dark-001.png": "f2e6262dd953f153ba984b34220381dd85423f148216b4c18f410b24111321ab",
+    "catalogue-cloud-001.png": "b09b4216032339abeee550b89633f8de26629ceff94cab91adb7d8f91eef519b",
+    "catalogue-honey-001.png": "eefca65a2fc2afe42c02c9bf4d42491cfe4e37dbc2c6107b0b30bd277e57c705",
+    "catalogue-sky-001.png": "5932609e06af011149405f9e2775185782a4a011cf5b0b0e8193572f224513ae",
+    "catalogue-paper-001.png": "31f4a63c34ff2fd896d88efaaed0a1d3390fc4342ee93a4919e682d1409331ff",
+    "controls.png": "30589ffdd7494388a84213a11233aea1fa30b498afdc9bcf65bac000e684189b"
+  }
+}

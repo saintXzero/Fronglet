@@ -1,5 +1,9 @@
 # Known issues and remaining work
 
+## Icon proof update — December 19, 2026
+
+The77-symbol native gallery and generated-file LF portability repair now pass actual Windows checks at both target sizes, including real controls and negative cases. These two previous tool gates are closed. Existing gameplay/semantic/endurance/export/DPI limitations remain separate. [Evidence](../reports/2026-12-19-icon-proof-acceptance.md).
+
 ## Combined update — December 19, 2026
 
 Combined runtime now passes local Windows acceptance;77-icon native gallery still has the obsolete71-count/layout and is delegated to Dot. Landscape is explicit opt-in; terrain-v3 saves cannot be downgraded. Long-run model/graphics capacity, semantic quality, natural town adoption, export/other DPI remain open. [Evidence](../reports/2026-12-19-combined-acceptance.md).

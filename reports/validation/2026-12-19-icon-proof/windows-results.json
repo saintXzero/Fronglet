@@ -1,0 +1,164 @@
+{
+  "sourceMerge": "65a19090d610a828c78d1173dc18b44ce3ac3b1d",
+  "inputHead": "94b76f28549c6aae9fa452cfef70fffe74d5795c",
+  "inputTree": "5f3a28e88de11ed08c7d9f9b183c93de701c8eed",
+  "orderedCommits": 8,
+  "changedPaths": [
+    ".gitattributes",
+    "coordination/ICON-PROOF-CONTRACT.md",
+    "tests/next/pixel-icon-gallery/test_audit.py",
+    "tools/pixel-icon-kit/NativeIconProof.cs",
+    "tools/pixel-icon-kit/README.md",
+    "tools/pixel-icon-kit/audit_plate.py",
+    "tools/pixel-icon-kit/run_proof.py"
+  ],
+  "archivePayloadHashesVerified": 96,
+  "exactReplay": true,
+  "reportedWorkers": [
+    {
+      "id": "G1",
+      "role": "native gallery",
+      "model": "gpt-6.2-astra",
+      "reasoningEffort": "max",
+      "authoredCommits": [
+        "5893c83845ec694c7d2e71ef96968b98eb39a88a",
+        "012aaf02a9e0ac6540ff09ce2b4df8af56d2c4c7"
+      ]
+    },
+    {
+      "id": "G2",
+      "role": "independent pixels/negative controls",
+      "model": "gpt-6.2-astra",
+      "reasoningEffort": "max",
+      "authoredCommits": [
+        "7f8044743830fd3131242c44259c9ea2688ec43e"
+      ]
+    },
+    {
+      "id": "G3",
+      "role": "runner/documentation",
+      "model": "gpt-6.2-astra",
+      "reasoningEffort": "max",
+      "authoredCommits": [
+        "0d5e1558127f31a0700b6dce0e6bfc7fdb1aa1b7",
+        "32939f4ccf7454b8c886405a05ac802537524a37"
+      ]
+    },
+    {
+      "id": "G4",
+      "role": "independent native visual/state review",
+      "model": "gpt-6.2-astra",
+      "reasoningEffort": "max",
+      "authoredCommits": []
+    },
+    {
+      "id": "G5",
+      "role": "independent regressions/scope review",
+      "model": "gpt-6.2-astra",
+      "reasoningEffort": "max",
+      "authoredCommits": []
+    },
+    {
+      "id": "G6",
+      "role": "integration/final review/packaging",
+      "model": "gpt-6.2-astra",
+      "reasoningEffort": "max",
+      "authoredCommits": [
+        "df7ca0703937d53cb50d87c218cdb8699f3508cd",
+        "a14f2806da9be4936cf061ea4b293cdbddedd0fa"
+      ]
+    }
+  ],
+  "productionSourceAssetsConfigUnchanged": true,
+  "windowsNativeRun": "PASS",
+  "native": [
+    {
+      "size": "960x640",
+      "frames": 6,
+      "symbols": 77,
+      "pixels": 492800,
+      "negativeControlsRejected": 23,
+      "scales": [
+        1,
+        2
+      ],
+      "surfaces": [
+        "dark",
+        "cloud",
+        "honey",
+        "sky",
+        "paper"
+      ]
+    },
+    {
+      "size": "1440x900",
+      "frames": 6,
+      "symbols": 77,
+      "pixels": 492800,
+      "negativeControlsRejected": 23,
+      "scales": [
+        1,
+        2
+      ],
+      "surfaces": [
+        "dark",
+        "cloud",
+        "honey",
+        "sky",
+        "paper"
+      ]
+    }
+  ],
+  "python": [
+    {
+      "suite": "pixel-icon-gallery",
+      "tests": 11,
+      "passed": true,
+      "rawSha256": "a87bb84b63c004185b7ce8bfb619705ff536ffa3b7a91695ae0521c743abd897"
+    },
+    {
+      "suite": "pixel-icons",
+      "tests": 5,
+      "passed": true,
+      "rawSha256": "dffbbd07d8ce3174f10c35333f4f20087cf3278cd66d86cda6628f6bae346691"
+    },
+    {
+      "suite": "pixel-icon-portability",
+      "tests": 9,
+      "passed": true,
+      "rawSha256": "2b2d50dee14f24ef150e11555b96e2f8b7e1f5db10e51f1fa7110eeba8fc01e8"
+    },
+    {
+      "suite": "pixel-menu",
+      "tests": 3,
+      "passed": true,
+      "rawSha256": "a8c9f6966a2585f98d5c7eefed4e8b8734bbdeb6aff4314967e0233196394232"
+    },
+    {
+      "suite": "pixel-gui",
+      "tests": 20,
+      "passed": true,
+      "rawSha256": "46510f756b35050d01ab279e862430586dc9e9e621f48d08b92c921946152b33"
+    },
+    {
+      "suite": "endurance",
+      "tests": 37,
+      "passed": true,
+      "rawSha256": "ff40e6b7e563430fabce16e120c769d986d166a538528488def51733641ef0ea"
+    }
+  ],
+  "pythonTotal": 85,
+  "generatedExportExactInFreshAutoCrlfCheckout": {
+    "coreAutoCrlf": true,
+    "exportSha256": "14f97c7063e09d92fae50bb8d91e6c812be4ca6c42f8b3c2c3ab91c2c35a4370",
+    "exportExact": true,
+    "unrelatedFileHasCRLF": true
+  },
+  "ordinaryBuildRestoredOnSuccess": true,
+  "ordinaryBuildRestoredOnInjectedFailure": true,
+  "injectedFailure": "Unsupported X11 driver on Windows: expected nonzero render stage, followed by successful ordinary rebuild.",
+  "actualModelCalls": 0,
+  "ownerConfigFilesVerifiedUnchanged": 7,
+  "fullGameSuiteRerun": false,
+  "fullGameSuiteReason": "No production source/assets/config changes; previous combined1145-core result remains scoped to its original source."
+}

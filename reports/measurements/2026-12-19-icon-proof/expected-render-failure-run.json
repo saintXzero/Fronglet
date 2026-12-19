@@ -1,0 +1,205 @@
+{
+  "schema": "fronglet-icon-run/v1",
+  "status": "FAILED",
+  "platform": "Windows",
+  "python": "3.14.10",
+  "arch": "AMD64",
+  "steps": [
+    {
+      "step": "fresh-git",
+      "argv": [
+        "git",
+        "init",
+        "-q",
+        "--template=<staging>\\empty-git-template"
+      ],
+      "exit": 0
+    },
+    {
+      "step": "checkout-committed",
+      "argv": [
+        "git",
+        "-c",
+        "core.longpaths=true",
+        "-c",
+        "core.autocrlf=true",
+        "checkout",
+        "-q",
+        "65a19090d610a828c78d1173dc18b44ce3ac3b1d",
+        "--",
+        ".gitattributes",
+        "Fronglet.csproj",
+        "project.godot",
+        "Main.tscn",
+        "assets",
+        "src",
+        "config",
+        "tools",
+        "tests"
+      ],
+      "exit": 0
+    },
+    {
+      "step": "generated-eol",
+      "argv": [
+        "git",
+        "check-attr",
+        "text",
+        "eol",
+        "--",
+        "assets/gui/icons/FieldNoteGlyphs.cs"
+      ],
+      "exit": 0
+    },
+    {
+      "step": "bake",
+      "argv": [
+        "<python>",
+        "-B",
+        "tools\\pixel-icon-kit\\bake.py",
+        "--check"
+      ],
+      "exit": 0
+    },
+    {
+      "step": "inventory",
+      "argv": [
+        "<python>",
+        "-B",
+        "tools\\pixel-icon-kit\\inventory.py",
+        "--check"
+      ],
+      "exit": 0
+    },
+    {
+      "step": "dotnet-version",
+      "argv": [
+        "<dotnet>",
+        "--version"
+      ],
+      "exit": 0
+    },
+    {
+      "step": "godot-version",
+      "argv": [
+        "<godot>",
+        "--version"
+      ],
+      "exit": 0
+    },
+    {
+      "step": "gallery-unit-tests",
+      "argv": [
+        "<python>",
+        "-B",
+        "-m",
+        "unittest",
+        "discover",
+        "-s",
+        "tests/next/pixel-icon-gallery",
+        "-v"
+      ],
+      "exit": 0
+    },
+    {
+      "step": "offline-restore",
+      "argv": [
+        "<dotnet>",
+        "restore",
+        "Fronglet.csproj",
+        "--configfile",
+        "<staging>\\source\\NuGet.Config",
+        "--disable-parallel",
+        "--disable-build-servers",
+        "-m:1",
+        "-nr:false",
+        "-p:BuildInParallel=false",
+        "-p:NuGetAudit=false"
+      ],
+      "exit": 0
+    },
+    {
+      "step": "import-only",
+      "argv": [
+        "<godot>",
+        "--headless",
+        "--audio-driver",
+        "Dummy",
+        "--path",
+        ".",
+        "--editor",
+        "--import"
+      ],
+      "exit": 0
+    },
+    {
+      "step": "build-proof",
+      "argv": [
+        "<dotnet>",
+        "build",
+        "Fronglet.csproj",
+        "--no-restore",
+        "-t:Rebuild",
+        "--nologo",
+        "--disable-build-servers",
+        "-m:1",
+        "-nr:false",
+        "-p:UseSharedCompilation=false",
+        "-p:BuildInParallel=false",
+        "-p:CustomAfterMicrosoftCommonTargets=<staging>\\source\\tools\\pixel-icon-kit\\Proof.targets"
+      ],
+      "exit": 0
+    },
+    {
+      "step": "render-960x640",
+      "argv": [
+        "<godot>",
+        "--display-driver",
+        "x11",
+        "--path",
+        ".",
+        "--rendering-method",
+        "gl_compatibility",
+        "--audio-driver",
+        "Dummy",
+        "--resolution",
+        "960x640",
+        "res://tools/pixel-icon-kit/NativeIconProof.tscn",
+        "--",
+        "--icons-output-dir=<output>\\960x640"
+      ],
+      "exit": 1
+    },
+    {
+      "step": "restore-ordinary-build",
+      "argv": [
+        "<dotnet>",
+        "build",
+        "Fronglet.csproj",
+        "--no-restore",
+        "-t:Rebuild",
+        "--nologo",
+        "--disable-build-servers",
+        "-m:1",
+        "-nr:false",
+        "-p:UseSharedCompilation=false",
+        "-p:BuildInParallel=false"
+      ],
+      "exit": 0
+    }
+  ],
+  "sourceCommit": "65a19090d610a828c78d1173dc18b44ce3ac3b1d",
+  "sourceTree": "80f2f49da2afad2e25908bfbef68501358854e7a",
+  "checkout": {
+    "coreAutoCrlf": true,
+    "exportSha256": "14f97c7063e09d92fae50bb8d91e6c812be4ca6c42f8b3c2c3ab91c2c35a4370",
+    "exportExact": true,
+    "unrelatedFileHasCRLF": true
+  },
+  "sdk": "11.0.100",
+  "engine": "4.7.2.stable.mono.official.ed1daf0bf",
+  "ordinaryBuildRestored": true,
+  "instrumentedAssemblySha256": "5d2663f7a1b04d0b5e965e72c27e1c75f73882a819493a2c85f6b80045f9a346",
+  "ordinaryAssemblySha256": "d0c35efb480db07ec793b5c51423d742ead2e04c1f67209f6d55fa0da08d33a5",
+  "failure": "render-960x640 exited 1; see logs/render-960x640.log\nUnknown display driver 'x11', aborting.\nValid options are 'windows' and 'headless'.\n"
+}
