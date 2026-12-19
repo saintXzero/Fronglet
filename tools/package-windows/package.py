@@ -134,7 +134,9 @@ def prep_build(args):
     out.parent.mkdir(parents=True,exist_ok=True)
     with tempfile.TemporaryDirectory(prefix='fronglet-export-',dir=out.parent) as tmp:
         tmp=Path(tmp);src=tmp/'source';src.mkdir();stage(src)
-        need('config/version="0.04"' in (src/'project.godot').read_text(encoding='utf-8-sig'),'Commit final v0.04 metadata before export')
+        version=re.search(r'(?m)^config/version="([^"]+)"$',(src/'project.godot').read_text(encoding='utf-8-sig')).group(1)
+        diagnostic=getattr(args,'probe',False)
+        need(diagnostic or version=='0.04','Commit final v0.04 metadata before export')
         payload=tmp/'payload';payload.mkdir()
         template=tmp/'windows_release_x86_64.exe'
         with zipfile.ZipFile(args.templates) as z:
@@ -165,10 +167,12 @@ def prep_build(args):
         (lic/'Reed-LICENSE.txt').write_bytes(git('show','HEAD:assets/gui/fonts/LICENSE.txt'))
         (lic/'THIRD_PARTY_NOTICES.md').write_bytes(git('show','HEAD:THIRD_PARTY_NOTICES.md'))
         shape_info=shape(payload)
-        manifest={'format':1,'version':'0.04','source':ident,'godot':ver,'editorSha256':digest(godot),'sdk':'11.0.101',
+        manifest={'format':1,'version':version,'source':ident,'godot':ver,'editorSha256':digest(godot),'sdk':'11.0.101',
                   'runtime':'11.0.1 win-x64 (bundled)','templateArchiveSha256':TPZ,'offlinePackageSha256':PACKS,
                   'notBundled':['Windows system winsqlite3.dll','llama.cpp and its libraries','models','Bionic'],
                   'windowsAcceptance':'NOT RUN by build; separate smoke/hardware gates','shape':shape_info,'files':files(payload)}
+        if diagnostic:
+            out.mkdir();jsonfile(out/'export-probe.json',dict(manifest,diagnosticOnly=True));print('FRONGLET_EXPORT_PROBE_OK');return
         jsonfile(payload/META,manifest);verify(payload);payload.rename(out)
     print('FRONGLET_EXPORT_LAYOUT_OK',json.dumps(ident))
 def stable_zip(root,out):
@@ -218,7 +222,7 @@ def smoke(root,out):
 def main():
     parser=argparse.ArgumentParser(description=__doc__);cmd=parser.add_subparsers(dest='action',required=True)
     b=cmd.add_parser('build');b.add_argument('--godot',required=True,type=Path);b.add_argument('--templates',required=True,type=Path)
-    b.add_argument('--feed',required=True,type=Path);b.add_argument('--out',required=True,type=Path)
+    b.add_argument('--probe',action='store_true',help='Cross-export the current version to temporary files, discard binaries, write evidence only');b.add_argument('--feed',required=True,type=Path);b.add_argument('--out',required=True,type=Path)
     for op in ('verify','smoke','zip'):
         p=cmd.add_parser(op);p.add_argument('--package',required=True,type=Path)
         if op!='verify':p.add_argument('--out',required=True,type=Path)
