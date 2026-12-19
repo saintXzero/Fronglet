@@ -128,7 +128,7 @@ public sealed class CapacityLabSession
     }
     private async Task<LabStageReport> RunStageAsync(LabStage stage,CapacityLabRequest request,string scratch,PcObservation pc,LabMetrics all,IProgress<LabProgress>? progress,CancellationToken token)
     {
-        var setup=stage.Setup;var minds=setup.Minds;var timer=new Stopwatch();var metrics=new LabMetrics(request.PrivateExamples);var memory=new List<LabMemorySample>();var gpu=new ConcurrentBag<GpuSample>();var gpuErrors=new ConcurrentBag<string>();
+        var setup=stage.Setup with{Profiles=_runtime.EffectiveProfiles?.Invoke(stage.Setup.Profiles)??stage.Setup.Profiles};var minds=setup.Minds;var timer=new Stopwatch();var metrics=new LabMetrics(request.PrivateExamples);var memory=new List<LabMemorySample>();var gpu=new ConcurrentBag<GpuSample>();var gpuErrors=new ConcurrentBag<string>();
         using var sampleStop=new CancellationTokenSource();Task? sampleTask=null;SimulationWorld? world=null;LocalInferenceProvider? provider=null;RuntimeBindingObservation[] observed=[];BackendModelObservation[] backend=[];
         int initialGround=0,initialSun=0,peakPermits=0,peakPending=0,peakTalkers=0,checkpoints=0,received=0,accepted=0;double nextSample=0,nextCheckpoint=300,lastTick=0,accumulator=0,permitWork=0,sampledSeconds=0,cooldownSeconds=0;bool complete=false;string? error=stage.SkipReason;
         var queued=new Dictionary<Guid,long>();string? temp=null;var guard=new V004StabilityGuard();

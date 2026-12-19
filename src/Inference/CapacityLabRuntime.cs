@@ -10,6 +10,7 @@ internal sealed class CapacityLabRuntime
     internal required Func<ModelProfile[],Action<PromptAttempt>,Dictionary<string,ModelAdmissionCooldown>,LocalInferenceProvider> Provider {get;init;}
     internal required Func<CancellationToken,Task> Release {get;init;}
     internal required Func<bool> PendingCleanup {get;init;}
+    internal Func<ModelProfile[],ModelProfile[]>? EffectiveProfiles {get;init;}
     internal bool Synthetic {get;init;}=true;
     internal double? FixtureStageSeconds {get;init;}
     internal TimeSpan DrainTimeout {get;init;}=TimeSpan.FromSeconds(10);
@@ -63,6 +64,6 @@ public sealed class SelectedToolBackend
             await Prepare(setup.Profiles,progress,token).ConfigureAwait(false);
             return _fleet is {} fleet?await ModelPreflight.RunBoundAsync(setup,fleet,progress,token).ConfigureAwait(false)
                 :await ModelPreflight.RunCoreAsync(setup,progress,token,(p,t)=>Provider(p,t),(_,_,_)=>Task.CompletedTask).ConfigureAwait(false);
-        },Provider=(p,t,c)=>Provider(p,t,c),Release=Release,PendingCleanup=()=>_fleet!=null||_legacy,Synthetic=false
+        },EffectiveProfiles=p=>_fleet is {} fleet?ModelPreflight.EffectiveDirectLimits(p,fleet.RuntimeProfiles):p,Provider=(p,t,c)=>Provider(p,t,c),Release=Release,PendingCleanup=()=>_fleet!=null||_legacy,Synthetic=false
     });
 }

@@ -12,6 +12,11 @@ var growth=new V004StabilityGuard();Need(growth.Observe(30,0,0,2000,1048576)==nu
 Need(growth.Observe(151,1,0,2000,300*1048576L)!=null,"sustained private growth");
 var pp=ModelConfigurationStore.NormalizeAndValidate([new(){RegistryId="ground-default",ApiModelId="probe-a",MaxFrongs=40,EnableThinking=true,ReasoningTokenBudget=1024,ConcurrencyLimit=1,ContextLength=4096},
     new(){RegistryId="sun-default",ApiModelId="probe-b",MaxFrongs=40,ConcurrencyLimit=1,ContextLength=4096}]);
+var leaseProfiles=pp.Select(p=>p with{ContextLength=3072,BackendParallelPredictions=2,Endpoint="http://127.0.0.1:31028/v1"}).ToArray();
+var comparison=ModelPreflight.EffectiveDirectLimits(pp,leaseProfiles);
+Need(comparison.All(p=>p.ContextLength==3072&&p.RequestedBackendParallel==2)&&pp.All(p=>p.ContextLength==4096),"compare to reviewed native limits, not old saved request");
+Need(comparison.Select(p=>p.Endpoint).SequenceEqual(pp.Select(p=>p.Endpoint))&&comparison[0].EnableThinking,"no backend URL, alias or Thinking migration");
+try{ModelPreflight.EffectiveDirectLimits(pp,leaseProfiles.Select(p=>p with{ApiModelId="substitution"}).ToArray());throw new Exception("substitution accepted");}catch(InvalidDataException){checks++;}
 var setup=NamedModelSetup.From("Synthetic release acceptance",pp,new());
 var plan=CapacityLabSession.Plan(setup,new("extended",1,1));
 Need(plan[0].Ground==1&&plan[0].Sun==1,"start small");

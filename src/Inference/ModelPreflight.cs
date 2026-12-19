@@ -23,7 +23,17 @@ public static class ModelPreflight
         async (profiles,t,p)=>{await LocalModelSetup.EnsureLoadedAsync(profiles,t,p).ConfigureAwait(false);});
     /// <summary>The caller already owns and verified this fleet; do not acquire a second lease or probe Bionic.</summary>
     public static Task<PreflightReport> RunBoundAsync(NamedModelSetup source,Backends.LlamaCppFleet fleet,IProgress<ModelLoadProgress>? progress,CancellationToken token,bool readinessOnly=false)
-        =>RunCoreAsync(source,progress,token,(_,trace)=>new(fleet){RequireFullAllowance=true,EvaluationTrace=trace},(_,_,_)=>Task.CompletedTask,readinessOnly:readinessOnly);
+        =>RunCoreAsync(source with{Profiles=EffectiveDirectLimits(source.Profiles,fleet.RuntimeProfiles)},progress,token,(_,trace)=>new(fleet){RequireFullAllowance=true,EvaluationTrace=trace},(_,_,_)=>Task.CompletedTask,readinessOnly:readinessOnly);
+
+    // A reviewed machine mapping can legitimately differ from the portable world in context/slots.
+    // Scope those two limits to the measurement, without copying runtime URLs/aliases to portable state.
+    internal static ModelProfile[] EffectiveDirectLimits(ModelProfile[] portable,ModelProfile[] actual)=>portable.Select(p=>
+    {
+        var runtime=actual.Single(r=>r.RegistryId==p.RegistryId);
+        if(runtime.ApiModelId!=p.ApiModelId||runtime.EnableThinking!=p.EnableThinking)
+            throw new InvalidDataException("The selected backend does not match the saved profile.");
+        return p with{ContextLength=runtime.ContextLength,BackendParallelPredictions=runtime.RequestedBackendParallel};
+    }).ToArray();
 
     internal static async Task<PreflightReport> RunCoreAsync(NamedModelSetup source,IProgress<ModelLoadProgress>? progress,CancellationToken token,
         Func<ModelProfile[],Action<PromptAttempt>?,LocalInferenceProvider> createProvider,Func<ModelProfile[],CancellationToken,IProgress<ModelLoadProgress>?,Task> prepare,bool synthetic=false,bool readinessOnly=false)
