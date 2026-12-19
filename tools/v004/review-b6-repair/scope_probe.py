@@ -90,10 +90,28 @@ def export_identity(repo,package,source):
     return {'status':'PASS','packageSource':expected,'publicConfigsMatched':len(config),'windowsPayloads':len(m['files']),
             'packEntries':n,'architecture':'AMD64','windowsExecution':'NOT RUN (content inspection only)'}
 
+def apply_adjustments(own,ledger):
+    """Recognize only the explicitly approved fixture-only exception to the input map."""
+    require(ledger['schema']==1 and isinstance(ledger['adjustments'],list) and len(ledger['adjustments'])==1,
+            'unexpected ownership adjustment ledger')
+    row,=ledger['adjustments']
+    require((row['lane'],row['path'],row['baselineOwner'])==('A6','tools/v004/a6/Program.cs','A6') and
+            bool(row['reason'].strip()) and bool(row['restriction'].strip()),'unrecognized ownership adjustment')
+    own=json.loads(json.dumps(own))  # never change the supplied original OWNERSHIP.json
+    lane,=(a for a in own['agents'] if a['id']==row['lane'])
+    lane['paths'].append(row['path'])
+    return own
+
 if __name__=='__main__':
     p=argparse.ArgumentParser(description=__doc__);p.add_argument('repo',type=Path);p.add_argument('ownership',type=Path)
     p.add_argument('--package',type=Path,help='Optional unpacked candidate Windows export matching the exact supplied Git source')
+    p.add_argument('--approved-adjustments',type=Path,help='Recorded exact A6 actorless synthetic fixture path only')
     a=p.parse_args()
-    receipt=report(a.repo,json.loads(a.ownership.read_bytes()))
+    own=json.loads(a.ownership.read_bytes())
+    if a.approved_adjustments:
+        own=apply_adjustments(own,json.loads(a.approved_adjustments.read_bytes()))
+    receipt=report(a.repo,own)
+    if a.approved_adjustments:
+        receipt['approvedAdjustment']='A6 tools/v004/a6/Program.cs synthetic seed only'
     if a.package:receipt['exportInspection']=export_identity(a.repo,a.package,receipt)
     print(json.dumps(receipt,indent=2))
