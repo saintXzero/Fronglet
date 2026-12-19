@@ -1,0 +1,269 @@
+{
+  "sourceCommit": "d529180e8cfff95509385c3b0a2c2685637fcfdf",
+  "sourceTree": "19bba4867a219b0bbd5583f46fd462e3836977ae",
+  "reviewStatus": "PARTIAL: runtime accepted locally; Windows acceptance tooling needs repair before release",
+  "archive": {
+    "file": "Fronglet-Dot-v004-six-plus-six-return.zip",
+    "bytes": 85738116,
+    "sha256": "79d91b00c134bdf8bfc3386e5089c0e3d8d0ce8a1e7cf77fc1273d822e19993d",
+    "archiveCrc": "PASS",
+    "payloadHashes": 280,
+    "memberPaths": "PASS"
+  },
+  "sourceReplay": {
+    "patches": 53,
+    "fallbackPaths": 127,
+    "exactCommitAndTree": true
+  },
+  "sourceAudit": {
+    "objectsScanned": 551,
+    "credentialPatternMatches": 0,
+    "reportPrivacyCandidates": 0,
+    "connectivityExit": 0
+  },
+  "windows": {
+    "sourceSdk": "11.0.100",
+    "sourceRuntime": "11.0.0",
+    "engine": "4.7.2 .NET",
+    "exportBundledRuntime": "11.0.1",
+    "coreChecksPassed": 1195,
+    "fullNativeRegressionExit": 0,
+    "focusedDotnet": [
+      {
+        "suite": "backend",
+        "exit": 0
+      },
+      {
+        "suite": "a2",
+        "exit": 0
+      },
+      {
+        "suite": "b1",
+        "exit": 0
+      },
+      {
+        "suite": "b2",
+        "exit": 0
+      },
+      {
+        "suite": "b3",
+        "exit": 0
+      },
+      {
+        "suite": "a5",
+        "exit": 0
+      },
+      {
+        "suite": "a6",
+        "exit": 0
+      }
+    ],
+    "python": {
+      "passed": 153,
+      "skipped": 1,
+      "b5IndependentWindowControls": 15
+    },
+    "firstRunSetupTwoSizes": [
+      {
+        "client": "960x640",
+        "exit": 0,
+        "firstRunMarker": true,
+        "capturedFrames": 1
+      },
+      {
+        "client": "1440x900",
+        "exit": 0,
+        "firstRunMarker": true,
+        "capturedFrames": 1
+      }
+    ],
+    "export": {
+      "originalArtifactSha256": "bc2343f112f5b70dc2795936b46b48e93e2e236687d5b8619da0033a60dc1164",
+      "verify": "PASS",
+      "unchangedSmokeDriver": "FAIL: official release template rejects its scene CLI argument",
+      "independentResources": "PASS with supported settings selection in an isolated test copy",
+      "resourceAssertions": [
+        "font",
+        "77 icons",
+        "shaders",
+        "Windows SQLite",
+        "nonzero synthesized PCM"
+      ],
+      "independentNormalMainRoutes": {
+        "testCopyUserOverride": true,
+        "originalPackageDriver": "FAIL: unsupported scene CLI option",
+        "routes": [
+          {
+            "route": "hub",
+            "exit": 0,
+            "marker": true
+          },
+          {
+            "route": "960x640",
+            "exit": 0,
+            "marker": true,
+            "frameCheck": {
+              "frames": 14,
+              "pixels": [
+                960,
+                600
+              ],
+              "client": [
+                960,
+                640
+              ],
+              "renderer": "Godot viewport",
+              "mesh": false,
+              "close_width": 256.65
+            }
+          },
+          {
+            "route": "1440x900",
+            "exit": 0,
+            "marker": true,
+            "frameCheck": {
+              "frames": 14,
+              "pixels": [
+                1440,
+                900
+              ],
+              "client": [
+                1440,
+                900
+              ],
+              "renderer": "Godot viewport",
+              "mesh": false,
+              "close_width": 256.65002
+            }
+          }
+        ]
+      },
+      "cleanMachineOrPhysicalSpeakerClaim": false
+    }
+  },
+  "realModels": {
+    "Ground": "qwen2.5-0.5b-instruct",
+    "Sun": "qwen3.5-2b",
+    "ownedCycles": 5,
+    "borrowedPreservation": {
+      "exit": 0,
+      "bothFixtureServicesStillRunningAfterGameRelease": true,
+      "fixtureServicesStartedAndStoppedOnlyByThisHarness": true
+    },
+    "preview": {
+      "acceptedReplies": 2,
+      "personalSummaries": 2,
+      "playbackActive": true,
+      "noWorldOrSave": true,
+      "bindingChangeUnloadedModels": true,
+      "closedCleanly": true
+    },
+    "soak": {
+      "thresholds": {
+        "minimumWindowSeconds": 1800,
+        "minimumComparableSamples": 12,
+        "minimumCoverage": 0.9,
+        "maxPrivateGrowthMiBPerMin": 16,
+        "maxPendingGrowthPerMin": 0.25,
+        "maxApplicationErrorRate": 0.05,
+        "maxLoopP95Ms": 50,
+        "minFreeRamMiB": 1024,
+        "minimumWarmupSeconds": 30
+      },
+      "cycles": [
+        {
+          "cycle": 1,
+          "thresholdChecks": {
+            "bothProfilesApplied": true,
+            "warmup": true,
+            "duration": true,
+            "samples": true,
+            "privateGrowth": true,
+            "queueGrowth": true,
+            "errorRate": true,
+            "framePacing": true,
+            "availableRam": true,
+            "noContradictoryTokenUsage": true,
+            "positiveNativeGenerationDispatch": true
+          },
+          "sampledFiveSecondBins": 361,
+          "generationPostsDispatched": 1202,
+          "eachProfileAcceptedSpeech": false,
+          "acceptedByProfile": [
+            {
+              "profile": "4e7ee172ed5270c01ed9279043571499fc7111a110119f39c08f0292f11aa6ca",
+              "received": 393,
+              "accepted": 393,
+              "acceptedSpeech": 0,
+              "rejected": 0,
+              "cancelled": 0,
+              "queuedReads": 393,
+              "providerReads": 393,
+              "admissionMeanMs": 5.01028091603054,
+              "activeProviderMeanMs": 94.1741005089059
+            },
+            {
+              "profile": "91c0b4a9648d42572757135ea75afeba99185c28fb221a2345749bf5bc702e34",
+              "received": 809,
+              "accepted": 809,
+              "acceptedSpeech": 0,
+              "rejected": 0,
+              "cancelled": 0,
+              "queuedReads": 809,
+              "providerReads": 809,
+              "admissionMeanMs": 5.245294437577262,
+              "activeProviderMeanMs": 175.36838615574797
+            }
+          ],
+          "applied": 1202,
+          "acceptedSpeech": 0,
+          "measuredTokenTotals": {
+            "input": 219058,
+            "output": 14637,
+            "reasoning": null
+          },
+          "tokenUsageStatus": "partial",
+          "contradictoryUsageResponses": 0,
+          "allWorkloadTokensPerAppliedSpeech": null,
+          "moneyPerAppliedSpeech": null,
+          "privateMiBPerMin": 0.3156829465489664,
+          "pendingActorsPerMin": 0.0,
+          "errorRate": 0.0,
+          "loopP95Ms": 8,
+          "minFreeRamMiB": 15941,
+          "externalModelMemoryBytes": null,
+          "costScope": "All model work completing in this window; not per-request attribution."
+        }
+      ],
+      "allObservedProfilesApplied": true,
+      "sustainedWindowThresholdsPassed": true,
+      "preset": null,
+      "note": "This report accompanies the independently verified native lifecycle and backend receipts. Short runs are not capacity evidence.",
+      "status": "passed"
+    },
+    "newMeshDiagnostic": {
+      "seconds": 30,
+      "actualBackend": "direct",
+      "actualPresentation": "hd2d",
+      "explicitAdditionalFlag": "--hd2d-world-next",
+      "allOrdinaryAssertionsRetained": true,
+      "httpAttempts": 9,
+      "httpCompleted": 9,
+      "hubProviderDetached": true
+    }
+  },
+  "limits": [
+    "Two represented profiles/actors only; no 40-actor preset or leak-free claim.",
+    "Soak applied 1202 decisions and zero speech; audible preview is separate evidence.",
+    "Reasoning usage unavailable; cost per applied speech unavailable.",
+    "Godot counters exclude external-model/device-wide VRAM.",
+    "Source builds use installed SDK11.0.100; export was cross-built with11.0.101 and ran with bundled11.0.1.",
+    "Deep Windows test checkout hit native SQLite path handling; short checkout passes without test/code changes.",
+    "No fresh Windows VM/account or subjective speaker review.",
+    "Unchanged packaging smoke driver remains failed."
+  ],
+  "ownerConfigurationHashesPreserved": 7,
+  "ownerWorldsOpened": false,
+  "publicReleaseCreated": false,
+  "canonicalRuntimeChanged": false
+}

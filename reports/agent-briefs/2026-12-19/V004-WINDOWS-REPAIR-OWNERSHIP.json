@@ -1,0 +1,91 @@
+{
+  "agentCount": 6,
+  "maxConcurrentAgents": 6,
+  "implementationCount": 3,
+  "reviewCount": 3,
+  "reuseOriginalRoundAgentsWhenAvailable": true,
+  "model": "gpt-6.2-astra",
+  "reasoning": "max",
+  "protectedConfig": [
+    "config/model-settings.json",
+    "config/world.json",
+    "config/Models/ground.json",
+    "config/Models/sun.json",
+    "config/Presets/genesis.json",
+    "config/Species/ground.json",
+    "config/Species/sun.json"
+  ],
+  "prohibited": [
+    "src/**",
+    "assets/**",
+    "config/**",
+    "project.godot",
+    "Fronglet.csproj"
+  ],
+  "agents": [
+    {
+      "id": "A4",
+      "role": "Package driver and failed evidence",
+      "model": "gpt-6.2-astra",
+      "reasoning": "max",
+      "paths": [
+        "tools/package-windows/package.py",
+        "tests/next/v004/a4/test_package.py"
+      ]
+    },
+    {
+      "id": "A6",
+      "role": "Verified Windows native fixture isolation",
+      "model": "gpt-6.2-astra",
+      "reasoning": "max",
+      "paths": [
+        "coordination/v004/validate.py",
+        "tools/v004/a6/native-save.py",
+        "tools/v004/a6/native-save.gd",
+        "docs/V004_COMPATIBILITY.md",
+        "docs/WINDOWS_DISTRIBUTION.md",
+        "tests/next/v004/a6-repair/**"
+      ]
+    },
+    {
+      "id": "A5",
+      "role": "Actual evidence and precise optional-view runbook",
+      "model": "gpt-6.2-astra",
+      "reasoning": "max",
+      "paths": [
+        "tools/next-acceptance/run.py",
+        "docs/v004/a5/STABILITY.md"
+      ]
+    },
+    {
+      "id": "B4",
+      "role": "Independent package/negative controls",
+      "model": "gpt-6.2-astra",
+      "reasoning": "max",
+      "paths": [
+        "tests/next/v004/review-b4-repair/**",
+        "tools/v004/review-b4-repair/**"
+      ]
+    },
+    {
+      "id": "B6",
+      "role": "Independent isolation/source review",
+      "model": "gpt-6.2-astra",
+      "reasoning": "max",
+      "paths": [
+        "tests/next/v004/review-b6-repair/**",
+        "tools/v004/review-b6-repair/**"
+      ]
+    },
+    {
+      "id": "B5",
+      "role": "Evidence and final archive cross-review",
+      "model": "gpt-6.2-astra",
+      "reasoning": "max",
+      "paths": [
+        "reports/v004/acceptance-repair/**",
+        "tools/v004/review-b5-repair/**"
+      ]
+    }
+  ]
+}

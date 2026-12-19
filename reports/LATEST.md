@@ -1,3 +1,11 @@
+# v0.04 candidate tested on Windows; packaging-driver repair pending
+
+2026-12-19. [Actual local review](2026-12-19-v004-windows-review.md): exact53-commit/127-path return replayed, Windows1,195-core/full native regression, seven focused .NET suites,153 Python checks+one skip, actual exported resources/two-size14-stage GUI, direct first-run setup, five real owned cycles, real borrowed preservation and audible preview pass. The1,800-second two-model rendered soak passes fixed thresholds:1,202 applied decisions, zero application rejections/retries,0.316MiB/min private slope and8ms p95 engine-loop. It contains zero accepted speech; audible preview is separate. Short actual new-mesh/direct diagnostic passes. No universal preset/leak-free claim.
+
+The original Windows smoke driver still fails its scene CLI argument on the official release template. Independent supported test-copy configuration proves resources/Main work; it does not make the unchanged driver green. [Bounded Dot repair](agent-briefs/2026-12-19/dot-v004-windows-acceptance-repair.md) reuses A4/A5/A6+B4/B5/B6, at most six active Max workers, reciprocal review/one ZIP. [Verified repair package](validation/2026-12-19-v004-windows/dot-repair-package-receipt.json) includes exact candidate source/evidence and passes two fresh offline bootstraps plus identical commit/patch/replay. All53 authored commits are local review/v004-candidate; owner playable/public feature source stays v0.03.7 pending repair/reacceptance. Seven configs and existing tag preserved; no v0.04 release.
+
+---
+
 # v0.04 backend, stability and packaging handover
 
 2026-12-19. [Owner-directed Dot brief](agent-briefs/2026-12-19/dot-twelve-agent-v004.md): twelve distinct Astra6.2 Max roles, six implementers plus six independent reviewers/testers, exclusive ownership, reciprocal review and one combined ZIP. Target direct llama.cpp first-run/default migration, lifecycle/inference reliability, current-setup endurance, Windows export/dependencies and release compatibility. No gameplay/visual expansion; existing profiles/Thinking/saves and owner overrides protected. Source/version0.03.7 stays unchanged while awaiting the return; candidate work and local acceptance precede a release.

@@ -1,0 +1,83 @@
+{
+  "thresholds": {
+    "minimumWindowSeconds": 1800,
+    "minimumComparableSamples": 12,
+    "minimumCoverage": 0.9,
+    "maxPrivateGrowthMiBPerMin": 16,
+    "maxPendingGrowthPerMin": 0.25,
+    "maxApplicationErrorRate": 0.05,
+    "maxLoopP95Ms": 50,
+    "minFreeRamMiB": 1024,
+    "minimumWarmupSeconds": 30
+  },
+  "cycles": [
+    {
+      "cycle": 1,
+      "thresholdChecks": {
+        "bothProfilesApplied": true,
+        "warmup": true,
+        "duration": true,
+        "samples": true,
+        "privateGrowth": true,
+        "queueGrowth": true,
+        "errorRate": true,
+        "framePacing": true,
+        "availableRam": true,
+        "noContradictoryTokenUsage": true,
+        "positiveNativeGenerationDispatch": true
+      },
+      "sampledFiveSecondBins": 361,
+      "generationPostsDispatched": 1202,
+      "eachProfileAcceptedSpeech": false,
+      "acceptedByProfile": [
+        {
+          "profile": "4e7ee172ed5270c01ed9279043571499fc7111a110119f39c08f0292f11aa6ca",
+          "received": 393,
+          "accepted": 393,
+          "acceptedSpeech": 0,
+          "rejected": 0,
+          "cancelled": 0,
+          "queuedReads": 393,
+          "providerReads": 393,
+          "admissionMeanMs": 5.01028091603054,
+          "activeProviderMeanMs": 94.1741005089059
+        },
+        {
+          "profile": "91c0b4a9648d42572757135ea75afeba99185c28fb221a2345749bf5bc702e34",
+          "received": 809,
+          "accepted": 809,
+          "acceptedSpeech": 0,
+          "rejected": 0,
+          "cancelled": 0,
+          "queuedReads": 809,
+          "providerReads": 809,
+          "admissionMeanMs": 5.245294437577262,
+          "activeProviderMeanMs": 175.36838615574797
+        }
+      ],
+      "applied": 1202,
+      "acceptedSpeech": 0,
+      "measuredTokenTotals": {
+        "input": 219058,
+        "output": 14637,
+        "reasoning": null
+      },
+      "tokenUsageStatus": "partial",
+      "contradictoryUsageResponses": 0,
+      "allWorkloadTokensPerAppliedSpeech": null,
+      "moneyPerAppliedSpeech": null,
+      "privateMiBPerMin": 0.3156829465489664,
+      "pendingActorsPerMin": 0.0,
+      "errorRate": 0.0,
+      "loopP95Ms": 8,
+      "minFreeRamMiB": 15941,
+      "externalModelMemoryBytes": null,
+      "costScope": "All model work completing in this window; not per-request attribution."
+    }
+  ],
+  "allObservedProfilesApplied": true,
+  "sustainedWindowThresholdsPassed": true,
+  "preset": null,
+  "note": "This report accompanies the independently verified native lifecycle and backend receipts. Short runs are not capacity evidence.",
+  "status": "passed"
+}

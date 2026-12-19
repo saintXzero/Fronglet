@@ -1,5 +1,9 @@
 # Roadmap
 
+## v0.04 Windows acceptance — December 19, 2026
+
+The exact candidate now has Windows source/native, exported-resource/UI, real owned/borrowed, audible-preview and30-minute two-model stability evidence. The unchanged export smoke driver still invokes an unsupported scene CLI option; validated manual test-copy results do not close that tool gate. [Review and limits](../reports/2026-12-19-v004-windows-review.md). Next is one bounded Dot acceptance repair with A4/A5/A6+B4/B5/B6 and peer review; no broader roadmap work. Source remains isolated on local review/v004-candidate and live version0.03.7 is preserved until reacceptance.
+
 ## v0.04 completion handover — December 19, 2026
 
 The owner commissions [one Dot round of6+6 Astra6.2 Max agents](../reports/agent-briefs/2026-12-19/dot-twelve-agent-v004.md): six bounded implementers and six independent reviewers/testers. Finish direct llama.cpp default/onboarding/migration, model/inference stability, reproducible Windows packaging and honest release readiness. Preserve accepted pixel GUI, settings/saves and opt-in visuals/gameplay. One reviewed combined ZIP; Sam validates native/real-model/export gates before publication. This is a handover, not an implemented backend switch or v0.04 release. Current version0.03.7 remains unchanged.

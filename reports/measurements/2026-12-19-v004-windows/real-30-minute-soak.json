@@ -1,0 +1,134 @@
+{
+  "schema": 1,
+  "lane": "native",
+  "mode": "live",
+  "synthetic": false,
+  "rendered": true,
+  "secondsPerCycle": 1800,
+  "nativeEvidenceRevision": 3,
+  "ground": 1,
+  "sun": 1,
+  "warmup": 60,
+  "cycles": [
+    {
+      "cycle": 1,
+      "wallSeconds": 1800.0056373,
+      "simulatedSeconds": 1799.950026821345,
+      "weightedPeak": 3,
+      "managedHeapBytes": {
+        "observed": 361,
+        "missing": 0,
+        "first": 12855320,
+        "last": 13058640,
+        "maximum": 23114872
+      },
+      "engineGraphicsBytes": {
+        "observed": 361,
+        "missing": 0,
+        "first": 41711728,
+        "last": 41856816,
+        "maximum": 41928240
+      },
+      "gen2Collections": {
+        "observed": 361,
+        "missing": 0,
+        "first": 4,
+        "last": 7,
+        "maximum": 7
+      },
+      "socialPlanCacheEntries": {
+        "observed": 361,
+        "missing": 0,
+        "first": 0,
+        "last": 0,
+        "maximum": 0
+      },
+      "actualPresentation": "original-2d",
+      "actualBackend": "direct",
+      "processPrivateBytes": {
+        "observed": 361,
+        "missing": 0,
+        "first": 791343104,
+        "last": 816926720,
+        "maximum": 825430016
+      },
+      "externalModelAllocationBytes": {
+        "observed": 0,
+        "missing": 361,
+        "first": null,
+        "last": null,
+        "maximum": null
+      },
+      "httpByProfile": [
+        {
+          "profile": "4e7ee172ed5270c01ed9279043571499fc7111a110119f39c08f0292f11aa6ca",
+          "inFlightAtStart": 0,
+          "started": 393,
+          "finished": 393,
+          "retryStarted": 0,
+          "inFlightAtEnd": 0,
+          "startedDuringDrain": 0,
+          "finishedDuringDrain": 0,
+          "inFlightAfterDrain": 0
+        },
+        {
+          "profile": "91c0b4a9648d42572757135ea75afeba99185c28fb221a2345749bf5bc702e34",
+          "inFlightAtStart": 0,
+          "started": 809,
+          "finished": 809,
+          "retryStarted": 0,
+          "inFlightAtEnd": 0,
+          "startedDuringDrain": 0,
+          "finishedDuringDrain": 0,
+          "inFlightAfterDrain": 0
+        }
+      ],
+      "hubProviderDetached": true,
+      "outputPixels": [
+        960,
+        640
+      ],
+      "canvasSize": [
+        1440,
+        960
+      ],
+      "internalPixels": [
+        null,
+        null
+      ],
+      "frameCount": 245005,
+      "engineLoopMilliseconds": {
+        "p50LoopMs": 7.3,
+        "p95LoopMs": 8,
+        "p99LoopMs": 8.4
+      },
+      "deliveredLowerBound": 0,
+      "measuredHttpAttempts": 1202,
+      "measuredCompleted": 1202,
+      "profilesObservedInFlight": 2,
+      "externalServerStillWorking": null
+    }
+  ],
+  "backgroundLoad": "shared",
+  "setupFingerprint": "a5b4a7292fbf19692a74456b65cd49a374097d0f35cd016539033eb109c6fa6c",
+  "inputFingerprint": "4c022711d7921840534c67400ec760d77eb63820b4575045e121294a1ae700bb",
+  "observedRenderer": "forward_plus",
+  "effectiveSourceSha256": "707ef16f5bc4def09cf5757c0bffd5295b23acf8db02fac20455bf3c8532b229",
+  "runtimeAssemblySha256": "224c29737e085e4c861dab55a8ea1a674bc3d0679ec22a1e989ad099d2ebeaa2",
+  "coreAssemblySha256": "89e23f1cd7ae0327afadcce44933a9f99e990470471d3e5b90ab9f99cdc6568b",
+  "backendRequest": "direct",
+  "directSpecSha256": "631c3f0bbf80c70d5a6bf3ce752151145bdcadac075e493e18936df9f3571ec5",
+  "observedDeviceWideGpuMemoryMiB": {
+    "observed": 0,
+    "missing": 0,
+    "first": null,
+    "last": null,
+    "maximum": null
+  },
+  "deviceMemoryAttribution": null,
+  "activeGenerationMs": null,
+  "recommendedPcPreset": null,
+  "leakFree": null,
+  "evidenceClass": "exact-workload-live-observation",
+  "rawSha256": "dca8a1947412f169dbe34db5fba8613d5a78b73b5a2d593f1f80cf503c11dbea"
+}

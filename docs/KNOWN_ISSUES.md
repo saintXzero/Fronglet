@@ -1,5 +1,9 @@
 # Known issues and remaining work
 
+## v0.04 Windows acceptance — December 19, 2026
+
+Candidate runtime passes the new local Windows/two-model checks, including a30-minute rendered window; no40-actor/preset/leak-free claim. The original package smoke driver fails because the official release template rejects its scene CLI path. The included resource scene and normal Main routes pass through supported settings in an isolated test copy. Native autosave wrappers still require a disposable account; a verified unique-user-dir route and exact optional new-mesh instructions are part of the bounded Dot repair. Deep developer test paths can hit native SQLite handling; the complete unchanged suite passes from a short checkout. [Exact evidence and limits](../reports/2026-12-19-v004-windows-review.md). No v0.04 release or owner backend/profile migration has occurred.
+
 ## Icon proof update — December 19, 2026
 
 The77-symbol native gallery and generated-file LF portability repair now pass actual Windows checks at both target sizes, including real controls and negative cases. These two previous tool gates are closed. Existing gameplay/semantic/endurance/export/DPI limitations remain separate. [Evidence](../reports/2026-12-19-icon-proof-acceptance.md).

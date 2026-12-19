@@ -1,0 +1,10 @@
+{
+  "ref": "refs/heads/review/v004-candidate",
+  "candidateCommit": "d529180e8cfff95509385c3b0a2c2685637fcfdf",
+  "newObjectsImported": 549,
+  "authoredCommits": 53,
+  "canonicalWorktreeHeadUnchanged": true,
+  "ownerConfigHashesPreserved": 7,
+  "remoteWrites": false,
+  "releaseCreated": false
+}
