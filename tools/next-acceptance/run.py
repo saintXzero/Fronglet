@@ -17,6 +17,10 @@ ROOT=Path(__file__).resolve().parents[2]
 SOAK=Path("tools/gameplay-soak/bin/Release/net11.0/Fronglet.Tests.dll")
 CORE=Path("tests/bin/Release/net11.0/Fronglet.Tests.dll")
 BACK=Path("tools/llama-backend/bin/Release/net11.0/BackendChecks.dll")
+DIRECT_RELEASE=re.compile(
+    r"FRONGLET_DIRECT_LLAMA_RELEASE port=([0-9]{1,5}) mode=(owned|borrowed) outcome=(owned-exited|borrowed-untouched) remote_quiescence_proven=(True|False)"
+    r"(?: local_requests_drained=(True|False) owned_exit_confirmed=(True|False) had_uncertain_dispatch=(True|False) borrowed_reuse_blocked=(True|False))?"
+)
 
 
 def write(path, data):
@@ -79,6 +83,21 @@ def process_inventory(path):
     return ports
 
 
+def verified_release(line):
+    """Accept only the complete original record or the exact four-field extension."""
+    m=DIRECT_RELEASE.fullmatch(line)
+    if not m:return None
+    port,mode,outcome,quiescent,drained,exited,uncertain,blocked=m.groups()
+    if (mode,outcome,quiescent) not in {("owned","owned-exited","True"),("borrowed","borrowed-untouched","False")}:
+        return None
+    if drained is not None:
+        # A connected borrowed server is never proven quiescent by a local drain.
+        # Ambiguous borrowed dispatch must retain its per-binding reuse quarantine.
+        if drained!="True" or exited!=quiescent or (blocked=="True")!=(mode=="borrowed" and uncertain=="True"):
+            return None
+    return int(port),mode,outcome,uncertain,blocked
+
+
 def direct_receipts(log,cycles,expected=None):
     """Match observed lifetime to the explicit starting inventory. Never expose a port or release a process."""
     counts=[]; opened=None;done=set(); released=[]
@@ -97,16 +116,20 @@ def direct_receipts(log,cycles,expected=None):
                 if expected is not None:require(expected.get(port)==mode,"ready process differs from selected inventory")
                 opened[port]=mode
             elif line.startswith("FRONGLET_DIRECT_LLAMA_RELEASE"):
-                q=re.fullmatch(r"FRONGLET_DIRECT_LLAMA_RELEASE port=(\d+) mode=(owned|borrowed) outcome=(\S+) remote_quiescence_proven=(True|False)",line)
-                require(opened is not None and q,"invalid release")
-                port=int(q[1]);mode=q[2];outcome=q[3];quiescent=q[4]
+                q=verified_release(line)
+                require(opened is not None and q,"invalid or unverified direct release")
+                port,mode,*disposition=q
                 require(opened.get(port)==mode and port not in done,"unpaired or duplicate direct release")
-                require((mode,outcome,quiescent) in {("owned","owned-exited","True"),("borrowed","borrowed-untouched","False")},"unverified owned/borrowed outcome")
-                done.add(port);released.append(outcome)
+                done.add(port);released.append(disposition)
             elif line.startswith("FRONGLET_NEXT_CYCLE_END"):
                 require(opened and set(opened)==done and line==f"FRONGLET_NEXT_CYCLE_END {len(counts)+1}","missing direct inventory or release")
                 if expected is not None:require(opened==expected,"entire selected process missing")
-                counts.append({"cycle":len(counts)+1,"ownedExited":released.count("owned-exited"),"borrowedUntouched":released.count("borrowed-untouched")})
+                count={"cycle":len(counts)+1,"ownedExited":sum(r[0]=="owned-exited" for r in released),"borrowedUntouched":sum(r[0]=="borrowed-untouched" for r in released)}
+                extended=[r for r in released if r[1] is not None]
+                if extended:
+                    # Do not silently turn an original record's unknown tail into False.
+                    count.update(extendedReleaseMarkers=len(extended),hadUncertainDispatch=sum(r[1]=="True" for r in extended),borrowedReuseBlocked=sum(r[2]=="True" for r in extended))
+                counts.append(count)
                 opened=None
     require(len(counts)==cycles and opened is None,"direct run incomplete")
     return counts
@@ -125,9 +148,9 @@ def failed_process_evidence(log,expected):
                 if not m or active is None or expected.get(int(m[1]))!=m[2] or int(m[1]) in active[0]:malformed+=1
                 else:active[0][int(m[1])]=m[2]
             elif s.startswith("FRONGLET_DIRECT_LLAMA_RELEASE"):
-                m=re.fullmatch(r"FRONGLET_DIRECT_LLAMA_RELEASE port=(\d+) mode=(owned|borrowed) outcome=(\S+) remote_quiescence_proven=(True|False)",s)
-                if not m or active is None or active[0].get(int(m[1]))!=m[2] or int(m[1]) in active[1] or (m[2],m[3],m[4]) not in {("owned","owned-exited","True"),("borrowed","borrowed-untouched","False")}:malformed+=1
-                else:active[1].add(int(m[1]))
+                m=verified_release(s)
+                if not m or active is None or active[0].get(m[0])!=m[1] or m[0] in active[1]:malformed+=1
+                else:active[1].add(m[0])
             elif s.startswith("FRONGLET_NEXT_CYCLE_END"):
                 if active is None:malformed+=1
                 active=None
@@ -136,6 +159,18 @@ def failed_process_evidence(log,expected):
                        "verifiedOwnedExitMarkers":sum(ready[p]=="owned" for p in closed),"verifiedBorrowedUntouchedMarkers":sum(ready[p]=="borrowed" for p in closed),
                        "observedReadyWithoutVerifiedDisposition":len(set(ready)-closed)} for ready,closed in rows],
             "note":"Partial evidence only. No observation cannot establish an absent process, a stopped server or successful cleanup."}
+
+
+def native_stability(session,raw,verified,*,allow_legacy=False):
+    from stability import analyze,LIMITS
+    result=analyze(raw,verified,allow_legacy=allow_legacy)
+    if result is None:
+        session.manifest["v004Stability"]={"status":"legacy-lifecycle-only","sustainedWindowThresholdsPassed":None,"preset":None}
+        return
+    full=verified["secondsPerCycle"]>=LIMITS["minimumWindowSeconds"]
+    result["status"]=("passed" if result["sustainedWindowThresholdsPassed"] else "failed") if full else "short-diagnostic"
+    session.manifest["v004Stability"]=result
+    require(result["status"]!="failed","requested sustained window did not meet its measured thresholds; see stages.json")
 
 
 def native_window(session,a,live):
@@ -165,9 +200,7 @@ def native_window(session,a,live):
     if a.direct_spec:session.manifest["directProcessReceipts"]=direct_receipts(session.private/"native.log",a.cycles,process_inventory(a.direct_spec))
     result=session.summarize("native",raw,True,dict(mode=cfg["Mode"],ground=a.ground,sun=a.sun,cycles=a.cycles,
                           seconds=a.seconds,warmup=a.warmup,rendered=not a.headless,expectPreview=a.preview,width=a.width,height=a.height,backend=cfg["Backend"],evidenceRevision=3,sourceFingerprint=cfg["SourceFingerprint"]))
-    if live:
-        from stability import analyze
-        session.manifest["v004Stability"]=analyze(raw,result)
+    if live:native_stability(session,raw,result)
     return result
 
 
@@ -243,6 +276,7 @@ def main():
                 require(result["directSpecSha256"]==file_hash(a.direct_spec),"wrong direct spec")
                 s.manifest["directProcessReceipts"]=direct_receipts(a.native_log,len(result["cycles"]),process_inventory(a.direct_spec))
             else:require(not a.native_log and not a.direct_spec,"unexpected direct proof inputs")
+            if result["lane"]=="native" and result["mode"]=="live":native_stability(s,a.raw,result,allow_legacy=True)
         elif a.lane=="smoke":
             s.step("gameplay-self-test",[a.dotnet,SOAK,"self-test"])
             headless_window(s,a,False)
@@ -273,7 +307,9 @@ def main():
         s.manifest["complete"]=True
     finally:
         write(s.out/"stages.json",s.manifest)
-    print("FRONGLET_NEXT_ACCEPTANCE_OK; share summaries only, never private/.")
+    if s.manifest.get("v004Stability",{}).get("status") in ("short-diagnostic","legacy-lifecycle-only"):
+        print("FRONGLET_NEXT_LIFECYCLE_OK; diagnostic only, not sustained acceptance. Share summaries only, never private/.")
+    else:print("FRONGLET_NEXT_ACCEPTANCE_OK; share summaries only, never private/.")
 
 if __name__=="__main__":
     try: main()

@@ -141,7 +141,7 @@ public partial class FrongletApp
             if(restored.Creatures.Count(f=>!f.IsDead&&f.Species=="ground")!=plan.Ground||restored.Creatures.Count(f=>!f.IsDead&&f.Species=="sun")!=plan.Sun)
                 throw new InvalidDataException("Actual mixed population differs from requested.");
             var fingerprint=SetupFingerprint.Compute(profiles,snapshot.Settings.Minds);
-            Row("header",new{evidenceRevision=3,sourceFingerprint=plan.SourceFingerprint,assemblySha256=NextAssemblyHash(typeof(FrongletApp).Assembly),
+            Row("header",new{evidenceRevision=3,v004WindowAccounting=1,sourceFingerprint=plan.SourceFingerprint,assemblySha256=NextAssemblyHash(typeof(FrongletApp).Assembly),
                 coreAssemblySha256=NextAssemblyHash(typeof(SimulationWorld).Assembly),selectedProfiles=profiles.Select(p=>NextDigest(p.RegistryId)).Order().ToArray(),
                 plan.Mode,backend,directSpecSha256=plan.DirectSpecHash,synthetic=!isLive,rendered=display,plan.Seconds,plan.Warmup,plan.Cycles,plan.Ground,plan.Sun,plan.BackgroundLoad,
                 plan.ExpectPreview,setupFingerprint=fingerprint,inputFingerprint=NextDigest(snapshot),plan.Width,plan.Height,
@@ -178,6 +178,7 @@ public partial class FrongletApp
                 var replies=profiles.ToDictionary(p=>p.RegistryId,_=>new ReplyStats());
                 long? directPosts0=_directLlamaFleet?.Receipts.Sum(r=>r.Dispatched);
                 var usage0=(Input:live?.InputTokens,Output:live?.TotalOutputTokens,Reasoning:live?.ReasoningTokens);
+                long? inconsistentUsage0=live?.WarningReasons.GetValueOrDefault("InconsistentReasoningUsage");
                 _v004MeasuredApply=(r,a)=>replies[r.Context.ModelProfile].Add(r,a);
                 static long? Delta(long? a,long? b)=>a.HasValue&&b.HasValue&&b.Value>=a.Value?b-a:null;
                 Row("window",new{cycle,observedBackend,actualPresentation=_view.Hd2dActive?"hd2d":"original-2d",requestBoundary=boundary0==null?null:NextBoundary(boundary0),imageW,imageH,canvasWidth=GetViewportRect().Size.X,canvasHeight=GetViewportRect().Size.Y,
@@ -215,6 +216,8 @@ public partial class FrongletApp
                 _v004MeasuredApply=null;
                 double elapsed=wall.Elapsed.TotalSeconds-start;
                 var inputDelta=Delta(usage0.Input,live?.InputTokens);var outputDelta=Delta(usage0.Output,live?.TotalOutputTokens);
+                var reasoningDelta=Delta(usage0.Reasoning,live?.ReasoningTokens);
+                var inconsistentUsage=Delta(inconsistentUsage0,live?.WarningReasons.GetValueOrDefault("InconsistentReasoningUsage"));
                 long acceptedSpeech=replies.Values.Sum(r=>r.AcceptedSpeech);
                 long? totalTokens=inputDelta+outputDelta;
                 var boundary1=live?.ReadGameplayAttemptCounters();
@@ -225,9 +228,9 @@ public partial class FrongletApp
                     throw new InvalidOperationException("No moving/live workload established, on both selected profiles, or all actors died.");
                 var beforeClose=_world.Time;PauseForInterface();var known=WorldSnapshots.Capture(_world);
                 Row("measured",new{cycle,applicationDecisions=replies.OrderBy(p=>p.Key).Select(p=>p.Value.Receipt(NextDigest(p.Key))).ToArray(),
-                    acceptedSpeech,nativeGenerationPosts=Delta(directPosts0,_directLlamaFleet?.Receipts.Sum(r=>r.Dispatched)),measuredInputTokens=inputDelta,measuredOutputTokens=outputDelta,measuredReasoningTokens=Delta(usage0.Reasoning,live?.ReasoningTokens),
+                    acceptedSpeech,nativeGenerationPosts=Delta(directPosts0,_directLlamaFleet?.Receipts.Sum(r=>r.Dispatched)),measuredInputTokens=inputDelta,measuredOutputTokens=outputDelta,measuredReasoningTokens=reasoningDelta,measuredInconsistentReasoningUsages=inconsistentUsage,
                     // All workload tokens in window / actually applied visible speak actions; not causal attribution to a single request.
-                    workloadTokensPerAcceptedSpeech=acceptedSpeech>0&&totalTokens.HasValue?(double?)totalTokens.Value/acceptedSpeech:null,monetaryCostPerAcceptedSpeech=(double?)null,
+                    workloadTokensPerAcceptedSpeech=acceptedSpeech>0&&totalTokens.HasValue&&inconsistentUsage==0?(double?)totalTokens.Value/acceptedSpeech:null,monetaryCostPerAcceptedSpeech=(double?)null,
                     actualPresentation=_view.Hd2dActive?"hd2d":"original-2d",requestBoundary=boundary1==null?null:NextBoundary(boundary1),observedProfileDigests=activeProfiles.Select(id=>NextDigest(id)).Order().ToArray(),seconds=elapsed,simulatedSeconds=beforeClose-sim,frames=frames.Count,p50LoopMs=frames.Percentile(.5),p95LoopMs=frames.Percentile(.95),
                     p99LoopMs=frames.Percentile(.99),rendered=display,frameTimesAreGpuTimes=false,deliveredLowerBound=delivered,validGraphicsSamples=frozenKnown,
                     measuredHttpAttempts=dispatched,measuredCompleted=live==null?(long?)null:live.Completed-complete0,profilesObservedInFlight=live==null?(int?)null:activeProfiles.Count});
