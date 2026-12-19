@@ -1,0 +1,18 @@
+{
+  "sourceCommit": "f2e7dfdfe133ac83c282204df4ff03cda55c7d8a",
+  "sourceTree": "0a1fafca8a42d2756fa23e1a6890107ed09c45a9",
+  "dllSha256": {
+    "B1Checks.dll": "21270b92c3107ed2fb855cd38862e350d174b1eb2795d79d93be4aa9eb7f558b",
+    "BackendChecks.dll": "bf733607ae2d004511f0632c652836272bdb3bdb8007cec09d4ccdffeafb9ebf",
+    "Fronglet.Core.dll": "4e0c983c24ec04797d22be4f3796fce2435d7ac29dc3f9529c004b2bd4b24217"
+  },
+  "runtime": ".NET 11.0.1 Linux x64; SDK 11.0.101",
+  "disposeAndSelectionIndependentChecks": 19,
+  "backendSuiteChecks": 58,
+  "lifecycleAttemptsInsideBackendSuite": 100,
+  "setupSuiteChecks": 50,
+  "method": "disposable synthetic HTTP endpoints and synthetic child apphost",
+  "realModel": false,
+  "gpu": false,
+  "windows": false
+}
