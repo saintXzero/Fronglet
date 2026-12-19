@@ -1,5 +1,7 @@
 # Known issues and remaining work
 
+**v0.04 candidate: PARTIAL, Sam acceptance pending.** Check [the release gates](RELEASE_V004.md) and the return’s readiness manifest for the current candidate. Earlier dated Windows/GPU measurements below apply only to their named builds.
+
 ## Icon proof update — December 19, 2026
 
 The77-symbol native gallery and generated-file LF portability repair now pass actual Windows checks at both target sizes, including real controls and negative cases. These two previous tool gates are closed. Existing gameplay/semantic/endurance/export/DPI limitations remain separate. [Evidence](../reports/2026-12-19-icon-proof-acceptance.md).

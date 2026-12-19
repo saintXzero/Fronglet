@@ -1,6 +1,6 @@
 # Project folders and shared Godot
 
-On the owner's PC, the current source and game are **`C:\Users\GPT-CODEX\Documents\Fronglet`**. Open `Launch Fronglet.cmd` there, or `Documents\Play Fronglet.cmd`. Make code changes only in the current repository.
+For the **developer source launch**, work in the chosen Fronglet checkout and register the matching editor once. For a **Windows export**, use the packaged launch instructions and dependency manifest, not this developer resolver. For direct cognition, [review model bindings](RELEASE_V004.md) on this computer; keep machine configuration separate from portable saves.
 
 | Location | Purpose |
 | --- | --- |

@@ -12,7 +12,7 @@ A local artificial-life sandbox about small creatures, shared memories, and the 
 
 [Get started](#get-started) · [Explore](#a-world-with-a-memory) · [Player guide](docs/PLAY_GUIDE.md) · [Contribute](CONTRIBUTING.md)
 
-**v0.03.7 maintenance prototype** &nbsp; / &nbsp; Windows &nbsp; / &nbsp; Godot .NET &nbsp; / &nbsp; Local models
+**v0.04 release candidate · PARTIAL, Sam acceptance pending** &nbsp; / &nbsp; Windows &nbsp; / &nbsp; Godot .NET &nbsp; / &nbsp; Local models
 
 </div>
 
@@ -53,18 +53,17 @@ Dialogue context now uses fewer tokens in matched local tests, with bounded copy
 
 ## Get started
 
-This is a **source prototype**, with the engine and model weights installed separately.
+Use [the v0.04 startup and validation guide](docs/RELEASE_V004.md). **Direct llama.cpp is the first-run route for real cognition; Bionic is an explicit legacy option.** The source and a tested Windows export are different artifacts.
 
-1. Install **Godot 4.7.2 .NET**, the **.NET 11 SDK/runtime**, **Bionic**, and your chosen local models on Windows x64.
-2. Download the [current source](https://github.com/saintXzero/Fronglet/archive/refs/heads/master.zip), or clone this repository. Prior releases remain available for rollback.
-3. Extract Godot .NET once in a shared tools folder and register it with `tools/Setup-Godot.ps1 -GodotPath <console-exe>`. Keep Bionic's local API running and open **Launch Fronglet.cmd**. See [folders and runtime](docs/FOLDERS_AND_RUNTIME.md).
-4. Choose **Model Setups** and **Benchmark** to check your exact configuration. Then create a world.
+1. For a source run, use this candidate checkout, Godot **4.7.2 .NET** and the **.NET 11 SDK**. Register the Godot console executable with `tools/Setup-Godot.ps1 -GodotPath <console-exe>`, then open **Launch Fronglet.cmd**. For an exported build, follow its own [manifest and prerequisites](docs/WINDOWS_DISTRIBUTION.md).
+2. In **Settings → Models → Direct backend setup**, map both saved model IDs to trusted files/services on this PC. Select the compatible llama-server distribution and exact GGUFs for owned bindings; for a borrowed service, verify the existing loopback binding. **Prepare and inspect** before activating. Entering a mock world is always explicit; it does not test the real backend.
+3. Create a disposable world or continue a **copy** to validate an upgrade. Saved model settings, Thinking, prompts and terrain belong to that world. A machine selection does not replace them. Use [the compatibility checks](docs/V004_COMPATIBILITY.md) before opening irreplaceable worlds.
 
 Use New World → **Conversation** for a text-only audible preview and personal summaries. Separate Ground/Sun defaults, saved food promises and Sound 1.0 / 2.0 are included; see the [creation and planning guide](docs/CREATION_PREVIEW_AND_PLANS.md).
 
 Open **Conversation Lab.cmd** for real-model pair and group trials, or read the [conversation lab guide](docs/CONVERSATION_LAB.md). Friend visits and developer **Walk over & talk** are included. Tiny-model dialogue quality remains experimental.
 
-The default endpoint is `http://127.0.0.1:1244/v1`. Models, prompts, Thinking preferences, and limits are configurable. Mock cognition is also an explicit new-world option.
+Bionic's legacy sample endpoint is `http://127.0.0.1:1244/v1`. Direct mode does not require that endpoint or Bionic.
 
 <details>
 <summary><strong>Engine installed elsewhere?</strong></summary>
@@ -83,9 +82,9 @@ The save menu opens before a world or model context is initialized. Existing wor
 
 Open **Launch HD2D Preview.cmd** for the first live 3D woodland view with generated props, shadows and the original Frong sprites. Use a world with **one or two adult Ground/Sun Frongs** and no buildings, eggs or corpses. Press **F8** to switch views. Unsupported content automatically returns to the complete original view and displays the reason. Normal launch retains the original renderer.
 
-The optional next mesh preview is now integrated: add `--hd2d-world-next` alongside `--hd2d-world-preview` under Forward+ for genuine 3D Frongs, batched grass, worked rooms and window lighting. F8 returns to the original view. Pilot visual registration is explicitly gated by `--next-visual-saves`; do not migrate or downgrade personal worlds in place. [Windows/native evidence and limitations](reports/2026-12-18-hd2d-world-acceptance.md) cover staged populations1/6/40 and save/rollback parity; sustained real-model capacity and final art approval remain open. The ordinary launcher stays original/Bionic. The dialogue task-card and remembered-hall policies are evaluation-only; live results do not justify enabling them by default. See the [v0.03.7 acceptance report](reports/2026-12-17-v0037-acceptance.md).
+The optional next mesh preview is now integrated: add `--hd2d-world-next` alongside `--hd2d-world-preview` under Forward+ for genuine 3D Frongs, batched grass, worked rooms and window lighting. F8 returns to the original view. Pilot visual registration is explicitly gated by `--next-visual-saves`; do not migrate or downgrade personal worlds in place. [Windows/native evidence and limitations](reports/2026-12-18-hd2d-world-acceptance.md) cover staged populations1/6/40 and save/rollback parity; sustained real-model capacity and final art approval remain open. The ordinary launcher retains the original renderer; backend selection is independent. The dialogue task-card and remembered-hall policies are evaluation-only; live results do not justify enabling them by default. See the [v0.03.7 acceptance report](reports/2026-12-17-v0037-acceptance.md).
 
-Optional landscape work is integrated behind `--landscape-next`: seeded flora/grass, connected new-world water, wind/waves and clock-driven sunlight. Use disposable new worlds; terrain-v3 saves need this newer source. [Combined Windows acceptance and limits](reports/2026-12-19-combined-acceptance.md). Existing worlds/default renderer/backend remain unchanged.
+Optional landscape work is integrated behind `--landscape-next`: seeded flora/grass, connected new-world water, wind/waves and clock-driven sunlight. Use disposable new worlds; terrain-v3 saves need this newer source. [Combined Windows acceptance and limits](reports/2026-12-19-combined-acceptance.md). Existing world geography and the default renderer remain unchanged.
 
 ## Where development stands
 
@@ -96,7 +95,7 @@ Optional landscape work is integrated behind `--landscape-next`: seeded flora/gr
 | Saved model setups, preflight checks, Benchmark, and owned-model cleanup. | Sustained capacity, Thinking support, and long-run memory validation. |
 | Expandable worlds, checkpoints, and per-world settings. | Reproduction, advanced hierarchy, gates, speaking platforms, and autonomous combat. |
 
-**Next: v0.04 — direct llama.cpp integration.** v0.03 continues to use Bionic. The migration is planned; no new stability or performance result is claimed.
+**v0.04 candidate focus:** direct setup, lifecycle and inference stability, and reproducible Windows packaging. See [current gates](docs/RELEASE_V004.md); a short test is not a sustained capacity claim.
 
 <details>
 <summary><strong>Validation and practical limits</strong></summary>
@@ -113,6 +112,6 @@ Read the [release report](reports/2026-12-14-v0036-progress-checkpoint.md), [kno
 
 Fronglet is developed in small, reviewable changes. Original artwork and procedural audio give it its own identity; gameplay remains an evolving prototype.
 
-[Contribution guide](CONTRIBUTING.md) · [Architecture](docs/ARCHITECTURE.md) · [Backend plan](docs/LLAMA_CPP_BACKEND_PROPOSAL.md) · [Report an issue](https://github.com/saintXzero/Fronglet/issues)
+[Contribution guide](CONTRIBUTING.md) · [Architecture](docs/ARCHITECTURE.md) · [Backend setup](tools/llama-backend/README.md) · [Report an issue](https://github.com/saintXzero/Fronglet/issues)
 
 Code rollback uses version tags and ordinary revert commits. In-game save rollback is separate. Contributor authorship is preserved in Git history.

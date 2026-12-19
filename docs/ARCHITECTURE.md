@@ -50,7 +50,7 @@ WorldLibrary assigns safe GUID directories with independent transactional SQLite
 
 Each world retains exactly three prior successful commits once enough saves exist. Restore fully reads/validates its target first, snapshots unsaved current state with its profiles as a roll-forward backup, then writes the target. Rotation only touches validated library-owned backup paths. Autosaves serialize with manual saves and coalesce revision changes; profile edits affect only the current world's snapshot. Local global overrides provide defaults for new worlds, not loaded worlds.
 
-On entry, exact configured IDs are discovered/validated. LocalModelSetup optionally invokes the existing Bionic CLI with argument lists for missing default-local models only. Loaded identifiers, context and unrelated models remain unchanged. It never starts an unrelated host or silently substitutes a model. No model request occurs behind the save hub.
+On real world entry, resolve the explicit launch override or machine selection before model preparation. Fresh v0.04 installs require reviewed direct bindings; previously recorded Bionic remains explicit. Runtime endpoints and context/slot mappings belong to clones, never to the saved profiles or portable model setups. Direct mode retains its own process handles and never needs Bionic. The legacy route may use the locally installed Bionic CLI to load missing explicitly selected models. No model request occurs behind the save hub. See [the v0.04 runbook](RELEASE_V004.md).
 
 ## Audio and measurement
 
