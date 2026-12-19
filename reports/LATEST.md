@@ -2,6 +2,8 @@
 
 2026-12-19. [Runtime acceptance and one tool gate](2026-12-19-combined-acceptance.md): sky-blue GUI, optional landscape, targeted dialogue/cleanup/egg/hall fixes integrated with original authors. Final1,145-core/game regression,74 Python checks, three native14-stage routes, two egg/rollback paths and mock hub cycles pass. Landscape components pass Windows math/native water/sun checks. No new feature logic by Sam beyond reconciling two delivered lines in one UI hunk. The77-icon catalogue is valid; its old71-icon instrumented gallery needs the [six-agent Dot tool repair](agent-briefs/2026-12-19/dot-six-agent-icon-proof.md). Keep landscape opt-in; owner config/saves, Bionic/original defaults and v0.03.7 retained.
 
+Canonical folder build/lazy hub/mock scene pass after update. All seven prior config hashes retained; world.json and both species JSONs are preserved local overrides. Generated icon LF preparation is local only; the focused Dot brief includes the portable repository rule.
+
 ---
 
 # Sky-blue pixel GUI accepted on Windows
