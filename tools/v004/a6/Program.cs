@@ -10,9 +10,9 @@ using Fronglet.Simulation;
 
 // No paths/ports from the caller. All payloads, recipe pins and identities are synthetic.
 // Deliberately separate machine-only state from transfer, source and destination trees.
-if (args is not ["--check"] and not ["--native-seed"])
+if (args is not ["--check"] and not ["--native-seed"] and not ["--native-timed-seed"])
 {
-    Console.Error.WriteLine("Usage: Compatibility --check (disposable generated fixtures only)");
+    Console.Error.WriteLine("Usage: Compatibility --check | --native-seed | --native-timed-seed (disposable generated fixtures only)");
     return 2;
 }
 string sandbox = Directory.CreateTempSubdirectory("fronglet-v004-a6-").FullName;
@@ -32,11 +32,16 @@ try
             ResponseMode="schema", SystemPrompt="Synthetic Sun guidance", SocialPrompt="Sun fixture social guidance" }]);
     var options = new WorldSettings { Mode="mock", Seed=4317, InitialPopulation=2, PopulationCap=7,
         StartWithEgg=false, GroundPopulationCap=7, SunPopulationCap=5, AutosaveEnabled=true };
-    if(args is ["--native-seed"])
+    if(args is ["--native-seed"] or ["--native-timed-seed"])
     {
-        // Emit only this just-generated fixture. The native harness places a copy in its new user root.
+        // The timer-only arm generates an ordinary valid actorless save: no cognition or
+        // social revision can fire the revision-coalescing arm before the timer.
+        // Leave the two normal synthetic profiles and populated seed unchanged.
+        bool timerOnly=args[0]=="--native-timed-seed";
+        var profiles=timerOnly?originals.Select(p=>p with { MaxFrongs=0 }).ToArray():originals;
         var library=new WorldLibrary(Path.Combine(sandbox,"native-only"));
-        var live=library.Create("Autosave synthetic fixture",options with { SimulationSpeed=4, AutosaveIntervalSeconds=15 },originals);
+        var live=library.Create("Autosave synthetic fixture",options with { SimulationSpeed=4, AutosaveIntervalSeconds=15 },profiles);
+        Require(live.World.Creatures.Count==(timerOnly?0:2),"native seed has exactly the selected fixture population");
         var db=Path.Combine(library.RootDirectory,live.Entry.Id,"world.sqlite");
         Console.WriteLine(JsonSerializer.Serialize(new{ id=live.Entry.Id, snapshot=Convert.ToBase64String(File.ReadAllBytes(db)) }));
         return 0;

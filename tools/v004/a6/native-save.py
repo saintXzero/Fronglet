@@ -375,7 +375,8 @@ def read_world(db):
 
 def prepare_save(fixture, dotnet, label, timer_only):
     dll = fixture.project / "tools/v004/a6/bin/Release/net11.0/Compatibility.dll"
-    path = fixture.run(label + "-seed", [dotnet, str(dll), "--native-seed"], timeout=30)
+    seed_arg = "--native-timed-seed" if timer_only else "--native-seed"
+    path = fixture.run(label + "-seed", [dotnet, str(dll), seed_arg], timeout=30)
     seed = json.loads(path.read_text(encoding="utf-8"))
     need(re.fullmatch("[a-f0-9]{32}", seed["id"]), "Synthetic fixture has an invalid ID.")
     # Keep the generated input separate; only the second file is opened by the game.
@@ -387,17 +388,8 @@ def prepare_save(fixture, dotnet, label, timer_only):
     db = world / "world.sqlite"
     shutil.copyfile(original, db)
     before = read_world(db)
-    need(before["Settings"]["Mode"] == "mock" and len(before["Creatures"]) == 2, "Expected a generated mock seed.")
-    if timer_only:
-        # Valid saved actorless state (not a change to minimum new-world defaults).
-        # Without active actors, no conversation/knowledge revision can mask a broken timer.
-        before["Creatures"] = []
-        before["Gameplay"]["Frongs"] = []
-        before["Economy"]["Creatures"] = []
-        before["Awareness"] = None
-        before["Lifecycle"]["Frongs"] = []
-        with closing(sqlite3.connect(db)) as cn, cn:
-            cn.execute("update world_save set payload=? where slot='world'", (json.dumps(before),))
+    need(before["Settings"]["Mode"] == "mock" and len(before["Creatures"]) == (0 if timer_only else 2),
+         "Expected the generated mock seed population.")
     need(before["SaveId"] == seed["id"] and before["Settings"]["AutosaveEnabled"], "Expected an autosave test snapshot.")
     return original, seed_sha, world, before
 
