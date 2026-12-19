@@ -139,7 +139,8 @@ def run(args, output, report, replacements, portable):
         build = [dot, "build", "Fronglet.csproj", "--no-restore", "-t:Rebuild", "--nologo", "--disable-build-servers",
                  "-m:1", "-nr:false", "-p:UseSharedCompilation=false", "-p:BuildInParallel=false"]
         step("offline-restore", [dot, "restore", "Fronglet.csproj", "--configfile", cfg, "--disable-parallel",
-                                 "--disable-build-servers", "-p:NuGetAudit=false"], timeout=240)
+                                 "--disable-build-servers", "-m:1", "-nr:false", "-p:BuildInParallel=false",
+                                 "-p:NuGetAudit=false"], timeout=90)
         step("import-only", [gd, "--headless", "--audio-driver", "Dummy", "--path", ".", "--editor", "--import"])
         dll = src / ".godot/mono/temp/bin/Debug/Fronglet.dll"
         # Always force a fresh ordinary assembly when leaving the instrumented build;
