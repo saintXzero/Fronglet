@@ -1,0 +1,56 @@
+{
+  "scope": "historical supplied Windows source and test-copy export summaries; no new native run, raw trace, or attestation",
+  "historicalSourceCommit": "d529180e8cfff95509385c3b0a2c2685637fcfdf",
+  "historicalSourceTree": "19bba4867a219b0bbd5583f46fd462e3836977ae",
+  "originalOuterReturnSha256": "79d91b00c134bdf8bfc3386e5089c0e3d8d0ce8a1e7cf77fc1273d822e19993d",
+  "originalWindowsExportSha256": "bc2343f112f5b70dc2795936b46b48e93e2e236687d5b8619da0033a60dc1164",
+  "historicalLoadedSource": {
+    "effectiveSourceSha256": "707ef16f5bc4def09cf5757c0bffd5295b23acf8db02fac20455bf3c8532b229",
+    "runtimeAssemblySha256": "224c29737e085e4c861dab55a8ea1a674bc3d0679ec22a1e989ad099d2ebeaa2",
+    "coreAssemblySha256": "89e23f1cd7ae0327afadcce44933a9f99e990470471d3e5b90ab9f99cdc6568b"
+  },
+  "acceptedDecisions": 1202,
+  "acceptedSpeech": 0,
+  "inputTokens": 219058,
+  "outputTokens": 14637,
+  "reasoningTokens": null,
+  "workloadTokensPerAppliedSpeech": null,
+  "moneyPerAppliedSpeech": null,
+  "suppliedThresholdConclusion": "PASS for recorded two-actor rendered source workload only; raw samples not supplied",
+  "suppliedOldExportSmoke": "FAIL; isolated copied-settings tests passed separately",
+  "shortNewMeshDiagnosticSeconds": 30,
+  "shortNewMeshDiagnosticCompletedPosts": 9,
+  "repairedWindowsSmoke": "NOT RUN by this review",
+  "verifiedSummaryBytesSha256": {
+    "archive.json": "6b0170300dba9305118768e4553313c323d52c1d42ba16df71aa0d5904b048b2",
+    "export-resources-override-result.json": "226f12a366118120864d501858cd9105317a98d021c1ad37e1d36da9f4c3750c",
+    "export-manual-routes.json": "e6e93d84263f8f10fd12c4bb90290e9d14eb124452ec5f61e5759d1f677f97e6",
+    "windows-results.json": "71479013e2dc8451f274cb8dfc8b94059b1145a2ca08a8cc937a3a15ccf8db46",
+    "real-30-minute-soak-summary.json": "1f626eb350a30d50d9276bd720d73026f5770742957e2d05a4b9cdbe740ba682",
+    "real-five-cycles-summary.json": "21f39d01ae11bf5c6652302085a40eba003d1acb60642b861cbcca5f2712a9dd",
+    "real-borrowed-summary.json": "d0ea9632e57e9611a137dabf33268aeeb9106e8b6c9d24e0544dfbf0a3f5942c",
+    "real-new-mesh-summary.json": "ea4969b0bc0393852428dfcb18a040bc23207b09888f971697df6a04feb273de"
+  },
+  "negativeControlsRejected": [
+    "embedded-export-vs-outer-hash",
+    "relabel-original-driver-as-pass",
+    "swap-source-dll-mid-receipt",
+    "change-reported-runtime",
+    "change-one-borrowed-drain",
+    "threshold-relaxation",
+    "decisions-counted-as-speech",
+    "negative-reported-threshold-despite-pass",
+    "unknown-reasoning-is-not-measured-zero",
+    "no-speech-is-not-zero-cost",
+    "claims-universal-preset",
+    "mesh-extra-flag-missing"
+  ],
+  "independentMaterializedBaselineFingerprint": {
+    "gitHead": "d529180e8cfff95509385c3b0a2c2685637fcfdf",
+    "effectiveSha256": "707ef16f5bc4def09cf5757c0bffd5295b23acf8db02fac20455bf3c8532b229",
+    "runtimeInputCount": 378,
+    "dirtyRuntimeInputs": false,
+    "untrackedRuntimeInputCount": 0,
+    "method": "sorted-path+sha256-bytes:v1; source/assets/test/acceptance; owner config and reports excluded"
+  }
+}
