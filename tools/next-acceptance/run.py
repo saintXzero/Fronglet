@@ -185,8 +185,13 @@ def native_window(session,a,live):
     if negative:cfg["CancelInMeasurement"]=True
     write(plan,cfg)
     flags=["--headless"] if a.headless else ["--rendering-method","forward_plus","--rendering-driver","vulkan","--resolution",f"{a.width}x{a.height}"]
+    presentation_flags=["--hd2d-world-preview"] if a.preview else []
+    if a.preview_next:presentation_flags.append("--hd2d-world-next")
+    presentation={"requestedRoute":presentation_flags[-1][2:] if presentation_flags else "original-2d",
+                  "presentationUserFlags":presentation_flags,"engineObservedPresentation":None,"engineObservedVariant":None}
+    session.manifest["nativePresentation"]=presentation
     try:
-        session.step("native",[a.godot,*flags,"--path",ROOT,"--",*(["--llama-cpp-spec="+str(a.direct_spec.resolve())] if a.direct_spec else ["--backend=bionic"] if live else []),*(["--hd2d-world-preview"] if a.preview else []),"--next-endurance="+str(plan)],expected_exit=3 if negative else 0)
+        session.step("native",[a.godot,*flags,"--path",ROOT,"--",*(["--llama-cpp-spec="+str(a.direct_spec.resolve())] if a.direct_spec else ["--backend=bionic"] if live else []),*presentation_flags,"--next-endurance="+str(plan)],expected_exit=3 if negative else 0)
     except (InvalidRun,OSError):
         log=session.private/"native.log"
         if a.direct_spec and log.is_file():
@@ -200,6 +205,9 @@ def native_window(session,a,live):
     if a.direct_spec:session.manifest["directProcessReceipts"]=direct_receipts(session.private/"native.log",a.cycles,process_inventory(a.direct_spec))
     result=session.summarize("native",raw,True,dict(mode=cfg["Mode"],ground=a.ground,sun=a.sun,cycles=a.cycles,
                           seconds=a.seconds,warmup=a.warmup,rendered=not a.headless,expectPreview=a.preview,width=a.width,height=a.height,backend=cfg["Backend"],evidenceRevision=3,sourceFingerprint=cfg["SourceFingerprint"]))
+    # Native evidence records actual HD2D engagement, not the actor presenter subtype.
+    # Do not turn the explicit launch flag into a measured rig/mesh claim.
+    presentation["engineObservedPresentation"]=result["cycles"][0]["actualPresentation"]
     if live:native_stability(session,raw,result)
     return result
 
@@ -240,7 +248,8 @@ def parse(argv=None):
     p.add_argument("--ground",type=int,default=1);p.add_argument("--sun",type=int,default=1)
     p.add_argument("--godot",help="trusted local Godot 4.7.2 .NET executable");p.add_argument("--dotnet",default="dotnet")
     p.add_argument("--powershell",default="pwsh");p.add_argument("--headless",action="store_true",help="native-mock only; no rendering")
-    p.add_argument("--preview",action="store_true",help="require actual opt-in HD2D view; fail if it falls back")
+    p.add_argument("--preview",action="store_true",help="require actual opt-in HD2D view; default HD2D presenter uses billboards")
+    p.add_argument("--preview-next",action="store_true",help="with --preview, request the opt-in mesh presenter on a rendered launch; not a rig measurement")
     p.add_argument("--width",type=int,default=960);p.add_argument("--height",type=int,default=640)
     p.add_argument("--direct-spec",type=Path,help="native-live ONLY: explicitly selected trusted local llama.cpp sidecar; no Bionic fallback")
     p.add_argument("--setup",type=Path,help="trusted, disposable selected setup export");p.add_argument("--snapshot",type=Path,help="trusted matching private .sqlite copy")
@@ -259,6 +268,7 @@ def parse(argv=None):
     elif a.setup or a.snapshot or a.include_capacity_soak:p.error("private inputs and capacity are live-only")
     if a.direct_spec and (a.lane not in ("native-live","audit-native") or not a.direct_spec.is_file()):p.error("--direct-spec requires native-live and an existing private local config")
     if a.include_capacity_soak and a.lane not in ("live","native-live"):p.error("Additional capacity workload requires a live lane")
+    if a.preview_next and not a.preview:p.error("--preview-next requires --preview")
     if (a.headless and a.lane not in ("native-mock","native-cancel")) or (a.preview and (a.headless or a.lane not in ("native-mock","native-live","live"))):p.error("invalid rendering combination")
     if a.lane.startswith("audit-") != bool(a.raw):p.error("--raw is required only for audit-*")
     return a
