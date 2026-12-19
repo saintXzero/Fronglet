@@ -595,7 +595,7 @@ public partial class FrongletApp : Node2D
                 {
                     var outcomes=await direct.ReleaseAsync(timeout.Token);
                     foreach(var outcome in outcomes)
-                        GD.Print($"FRONGLET_DIRECT_LLAMA_RELEASE port={outcome.Port} mode={outcome.Mode} outcome={outcome.Outcome} remote_quiescence_proven={outcome.RemoteQuiescenceProven}");
+                        GD.Print($"FRONGLET_DIRECT_LLAMA_RELEASE port={outcome.Port} mode={outcome.Mode} outcome={outcome.Outcome} remote_quiescence_proven={outcome.RemoteQuiescenceProven} local_requests_drained={outcome.LocalRequestsDrained} owned_exit_confirmed={outcome.OwnedExitConfirmed} had_uncertain_dispatch={outcome.HadUncertainDispatch} borrowed_reuse_blocked={outcome.BorrowedReuseBlocked}");
                     await direct.DisposeAsync();
                     _directLlamaFleet=null;
                 }
