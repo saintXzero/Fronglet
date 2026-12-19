@@ -347,8 +347,18 @@ public sealed partial class LocalInferenceProvider : IInferenceProvider,IInferen
                     throw new ModelResponseException(kvFailure?"KvCapacity":contextFailure?"ContextExceeded":thinkingFailure?"UnsupportedSetting":"Http"+(int)response.StatusCode,stage,$"{profile.ApiModelId}: HTTP {(int)response.StatusCode} during {stage}: {explanation}");
                 }
                 using var envelope=ParseEnvelope(payload,stage);
-                var root=envelope.RootElement;RecordUsage(root);if(EvaluationTrace!=null)tracedUsage=ReadEvaluationUsage(root);
-                if(!profile.EnableThinking&&root.ValueKind==JsonValueKind.Object&&root.TryGetProperty("usage",out var used)&&used.ValueKind==JsonValueKind.Object&&used.TryGetProperty("completion_tokens_details",out var details)&&details.ValueKind==JsonValueKind.Object&&ReportedCount(details,"reasoning_tokens") is >0)_warningReasons.AddOrUpdate("BackendReasoningWhileDisabled",1,(_,count)=>count+1);
+                var root=envelope.RootElement;
+                var usage=ReadEvaluationUsage(root);
+                // Reasoning is a subset of combined completion tokens on this contract. A
+                // contradictory subcount cannot establish hidden usage, visible usage or a
+                // Thinking mismatch. Keep valid combined/input totals and the visible answer.
+                if(usage.Output is long reported&&usage.Reasoning is long reasoning&&reasoning>reported)
+                {
+                    usage.Reasoning=null;
+                    _warningReasons.AddOrUpdate("InconsistentReasoningUsage",1,(_,count)=>count+1);
+                }
+                RecordUsage(usage);if(EvaluationTrace!=null)tracedUsage=usage;
+                if(!profile.EnableThinking&&usage.Reasoning is >0)_warningReasons.AddOrUpdate("BackendReasoningWhileDisabled",1,(_,count)=>count+1);
                 if(root.ValueKind!=JsonValueKind.Object)throw new ModelResponseException("InvalidResponse",stage,"Expected an object completion envelope.");
                 if(!root.TryGetProperty("model",out var model)||model.ValueKind!=JsonValueKind.String)throw new ModelResponseException("InvalidResponse",stage,"The server omitted the model identifier.");
                 if(model.GetString()!=binding.InstanceId)throw new ModelResponseException("ModelMismatch",stage,"The server returned a different model; substitution was refused.");
@@ -367,10 +377,7 @@ public sealed partial class LocalInferenceProvider : IInferenceProvider,IInferen
                 {if(!choice.TryGetProperty("message",out var message)||message.ValueKind!=JsonValueKind.Object||!message.TryGetProperty("content",out var content)||content.ValueKind!=JsonValueKind.String)throw new ModelResponseException("InvalidResponse",stage,"The completion contains no visible string content.");visible=content.GetString()??"";}
                 if(string.IsNullOrWhiteSpace(visible))throw new ModelResponseException("NoVisibleContent",stage,"The selected backend returned no visible answer. Hidden reasoning is never used as a decision; review the template and generation budget.");
                 if(CaptureRejectedSpeechForEvaluation&&EvaluationTrace!=null&&stage=="speech")rejectedVisible=visible[..Math.Min(16000,visible.Length)];
-                if(stage=="speech"&&root.TryGetProperty("usage",out var u)&&u.ValueKind==JsonValueKind.Object&&
-                    ReportedCount(u,"completion_tokens") is long total&&u.TryGetProperty("completion_tokens_details",out var d)&&
-                    d.ValueKind==JsonValueKind.Object&&ReportedCount(d,"reasoning_tokens") is long hidden&&hidden<=total&&
-                    total-hidden>allowance.VisibleTokenAllowance)
+                if(stage=="speech"&&usage.Output is long total&&usage.Reasoning is long hidden&&total-hidden>allowance.VisibleTokenAllowance)
                     throw new ModelResponseException("VisibleTokenBudget",stage,"The backend reported more non-reasoning output tokens than the selected visible allowance. No reply was delivered.");
                 using var parsed=ParseJson(visible,stage);var result=parse(parsed.RootElement);
                 // Only validated visible JSON, never reasoning_content or a raw error payload.
@@ -410,15 +417,14 @@ public sealed partial class LocalInferenceProvider : IInferenceProvider,IInferen
     }
     private static JsonDocument ParseJson(string content,string stage)
     {try{return JsonDocument.Parse(content);}catch(JsonException){throw new ModelResponseException("InvalidJson",stage,"The visible response was not complete JSON.");}}
-    private void RecordUsage(JsonElement root)
+    private void RecordUsage((long? Input,long? Output,long? Reasoning,long? Cached) usage)
     {
-        if(root.ValueKind!=JsonValueKind.Object||!root.TryGetProperty("usage",out var usage)||usage.ValueKind!=JsonValueKind.Object)return;
-        if(ReportedCount(usage,"prompt_tokens") is {} input){Interlocked.Add(ref _inputTokens,input);Interlocked.Increment(ref _inputUsageResponses);}
-        if(ReportedCount(usage,"completion_tokens") is {} output){Interlocked.Add(ref _outputTokens,output);Interlocked.Increment(ref _outputUsageResponses);}
-        if(usage.TryGetProperty("completion_tokens_details",out var details)&&details.ValueKind==JsonValueKind.Object&&ReportedCount(details,"reasoning_tokens") is {} reasoning)
+        if(usage.Input is {} input){Interlocked.Add(ref _inputTokens,input);Interlocked.Increment(ref _inputUsageResponses);}
+        if(usage.Output is {} output){Interlocked.Add(ref _outputTokens,output);Interlocked.Increment(ref _outputUsageResponses);}
+        if(usage.Reasoning is {} reasoning)
         {
             Interlocked.Add(ref _reasoningTokens,reasoning);Interlocked.Increment(ref _reasoningUsageResponses);
-            if(ReportedCount(usage,"completion_tokens") is {} completion&&completion>=reasoning){Interlocked.Add(ref _visibleTokens,completion-reasoning);Interlocked.Increment(ref _visibleUsageResponses);}
+            if(usage.Output is {} completion){Interlocked.Add(ref _visibleTokens,completion-reasoning);Interlocked.Increment(ref _visibleUsageResponses);}
         }
     }
     private static long? ReportedCount(JsonElement usage,string name)=>usage.TryGetProperty(name,out var value)&&value.ValueKind==JsonValueKind.Number&&value.TryGetInt64(out long count)&&count>=0?count:null;

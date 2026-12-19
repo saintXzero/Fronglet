@@ -11,7 +11,7 @@ internal static class V004ProviderChecks
         RequestTimeoutSeconds=seconds,ContextLength=8192,MaxOutputTokens=80}).ToArray();
     static HttpResponseMessage Reply(string visible="{\"action\":\"wait\"}", int? total=null, int? hidden=null)=>
         new(HttpStatusCode.OK){Content=new StringContent(JsonSerializer.Serialize(new{model="fixture-shared",choices=new[]{
-            new{finish_reason="stop",message=new{content=visible}}},usage=new{completion_tokens=total,completion_tokens_details=new{reasoning_tokens=hidden}}}),Encoding.UTF8,"application/json")};
+            new{finish_reason="stop",message=new{content=visible}}},usage=new{prompt_tokens=11,completion_tokens=total,completion_tokens_details=new{reasoning_tokens=hidden}}}),Encoding.UTF8,"application/json")};
     sealed class Wire(Func<HttpRequestMessage,CancellationToken,Task<HttpResponseMessage>> send):HttpMessageHandler
     {
         public int Calls;
@@ -150,6 +150,38 @@ internal static class V004ProviderChecks
             check(await Failure(p.DecideAsync(context,default))==expected&&p.Retries==0&&wire.Calls==1&&p.LastRequestBudget is{VisibleTokenAllowance:80,ReasoningTokenAllowance:128},
                 expected!=null?"known excess non-reasoning output rejected at the lower configured allowance":
                 total==null?"missing usage stays unknown; four sentences and valid visible JSON accepted":"within-budget four-sentence answer accepted without rewriting Thinking");
+        }
+
+        using(var wire=new Wire((_,_)=>Task.FromResult(Reply(total:2,hidden:9))))
+        using(var http=new HttpClient(wire))
+        {
+            PromptAttempt? trace=null;var p=new LocalInferenceProvider(Profiles(),http){EvaluationTrace=row=>trace=row};
+            var reply=await p.DecideAsync(C(),default);
+            check(reply.Action=="wait"&&p.Completed==1&&p.Retries==0&&wire.Calls==1&&p.InputTokens==11&&p.TotalOutputTokens==2,
+                "contradictory usage does not discard an otherwise valid decision or its known combined tokens");
+            check(p.ReasoningTokens==null&&p.VisibleOutputTokens==null&&trace is {InputTokens:11,OutputTokens:2,ReasoningTokens:null,CachedInputTokens:null,Outcome:"validated"},
+                "contradictory subcount is unknown in public and measurement counters; absent cache usage remains unknown");
+            check(p.WarningReasons.GetValueOrDefault("InconsistentReasoningUsage")==1&&!p.WarningReasons.ContainsKey("BackendReasoningWhileDisabled"),
+                "contradictory usage is an accounting warning, not evidence that Thinking ran");
+        }
+        foreach(var (output,reasoning) in new[]{(5,0),(5,5),(5,3)})
+        {
+            using var wire=new Wire((_,_)=>Task.FromResult(Reply(total:output,hidden:reasoning)));
+            using var http=new HttpClient(wire);PromptAttempt? trace=null;
+            var p=new LocalInferenceProvider(Profiles().Select(p=>p with {EnableThinking=true,ReasoningTokenBudget=32}),http){EvaluationTrace=row=>trace=row};
+            await p.DecideAsync(C(),default);
+            check(p.TotalOutputTokens==output&&p.ReasoningTokens==reasoning&&p.VisibleOutputTokens==output-reasoning&&trace?.ReasoningTokens==reasoning&&
+                !p.WarningReasons.ContainsKey("InconsistentReasoningUsage"),"valid breakdown preserves exact hidden/visible usage even at zero or equality");
+        }
+        int nextReply=0;
+        using(var wire=new Wire((_,_)=>Task.FromResult(Interlocked.Increment(ref nextReply)==1?Reply(total:2,hidden:9):Reply(total:5,hidden:2))))
+        using(var http=new HttpClient(wire))
+        {
+            var p=new LocalInferenceProvider(Profiles(),http);
+            await p.DecideAsync(C(),default);await p.DecideAsync(C(),default);
+            check(p.HttpRequests==2&&p.InputTokens==22&&p.TotalOutputTokens==7&&p.ReasoningTokens==null&&p.VisibleOutputTokens==null&&
+                p.WarningReasons.GetValueOrDefault("BackendReasoningWhileDisabled")==1,
+                "later valid usage cannot certify an earlier corrupt breakdown or hide a real Thinking warning");
         }
 
         var runtime=Profiles().Select(p=>p with{ConcurrencyLimit=3,BackendParallelPredictions=null}).ToArray();

@@ -18,3 +18,5 @@ Visible decisions are parsed only from returned content/text, never hidden reaso
 Run `dotnet run -c Release --project tools/v004/a2/A2Checks.csproj` for controlled in-process checks. Add `-- --direct-loopback` for a separately implemented HTTP fixture wired through the real direct gateway and provider. Neither mode downloads/loads a model or opens a personal world. The loopback arm needs local TCP; it is not a GPU, live-model or sustained-load result.
 
 Portable profiles reject the native, per-run `fronglet-session-<32 hex>` alias exactly. An ordinary logical model name beginning with `fronglet-session-` is not banned solely for its prefix. Existing managed Bionic alias rules are unchanged.
+
+Usage is separate from answer validity. A reported reasoning subcount above the combined completion count makes reasoning and derived visible usage unknown for that attempt. Keep the structurally valid reply and independently reported combined/input counts; emit an accounting warning, not a Thinking mismatch. The same normalization feeds measured traces, and a later metered attempt cannot restore coverage for an earlier contradictory one.
