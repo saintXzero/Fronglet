@@ -57,6 +57,9 @@ def run(godot, dotnet):
                     gameproc.terminate()
                     try:gameproc.wait(timeout=3)
                     except subprocess.TimeoutExpired:gameproc.kill();gameproc.wait(timeout=5)
+        version=(d/'loaded-version').read_text()
+        source_version=re.search(r'^config/version="([^"]+)"$',(PROJECT/'project.godot').read_text(),re.M)
+        if not source_version or version!=source_version[1]:raise ValueError("Running Godot version disagrees with source")
         final=read(db); backups=[read(p) for p in (world/'backups').glob('*.sqlite')]
         for v in [auto,final,*backups]:
             if v['SaveId']!=seed['id'] or v['ModelProfiles']!=before['ModelProfiles'] or v['TerrainVersion']!=2:
@@ -64,7 +67,7 @@ def run(godot, dotnet):
         if not (final['Time']>auto['Time'] and any(b['Time']==auto['Time'] for b in backups)):
             raise ValueError('Close did not preserve newer progress and previous autosave')
         return dict(gate='G6', scope='Godot-headless-mock', status='PASS',timedAutosave=True,wmClose=True,
-                    persistedAutoSeconds=auto['Time'],persistedCloseSeconds=final['Time'],buildDllSha256=digest(game),
+                    persistedAutoSeconds=auto['Time'],persistedCloseSeconds=final['Time'],buildDllSha256=digest(game),applicationVersion=version,
                     mock=True,realModel='NOT RUN')
 if __name__=='__main__':
     p=argparse.ArgumentParser(description=__doc__);p.add_argument('--godot',type=Path,required=True);p.add_argument('--dotnet',default='dotnet')

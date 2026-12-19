@@ -70,6 +70,14 @@ try
         "named setup import has new identity but preserves every portable profile and setting");
     var encoded = JsonNode.Parse(File.ReadAllText(publicSetup))!;
     Audit(encoded);
+    const string generatedAlias="fronglet-session-0123456789abcdef0123456789abcdef";
+    var aliased=encoded.DeepClone();
+    aliased["setup"]!["profiles"]![0]!["apiModelId"]=generatedAlias;
+    string aliasExport=Path.Combine(transfer,"ephemeral-alias-control.json");
+    File.WriteAllText(aliasExport,aliased.ToJsonString());
+    MustReject(()=>new NamedSetupStore(Path.Combine(sandbox,"rejected-setups")).Import(aliasExport,"Alias control"),
+        "portable setup rejects an actual ephemeral direct model ID");
+    Require(!Directory.Exists(Path.Combine(sandbox,"rejected-setups")),"rejected import does not materialize a named setup");
     foreach (var (name,value) in new[]{("ServerPath",rows[0].Spec.ServerPath),("ignored_key","synthetic-key-sentinel"),
             ("extra",Pin('a')),("alias","fronglet-session-canary"),("endpoint","http://127.0.0.1:37001/v1")})
     {
@@ -133,6 +141,9 @@ try
         string oldPayload=RawDb.Read(active);
         var malformed=unsavedProfiles.Select((p,i)=>i==0?p with { ApiModelId="fronglet-owned-fixture" }:p).ToArray();
         MustReject(()=>target.Save(world.Entry.Id,world.Entry.Name,WorldSnapshots.Capture(forward.World),malformed),"v"+version+" rejected broken save");
+        var ephemeral=unsavedProfiles.Select((p,i)=>i==0?p with { ApiModelId=generatedAlias }:p).ToArray();
+        MustReject(()=>target.Save(world.Entry.Id,world.Entry.Name,WorldSnapshots.Capture(forward.World),ephemeral),
+            "v"+version+" direct session ID cannot become a persistent model identity");
         Require(RawDb.Read(active)==oldPayload && target.Load(world.Entry.Id).Profiles.SequenceEqual(unsavedProfiles),"v"+version+" previous save intact after failure");
         foreach(var f in Directory.EnumerateFiles(Path.GetDirectoryName(active)!,"*.sqlite",SearchOption.AllDirectories))Audit(JsonNode.Parse(RawDb.Read(f))!);
         // Negative control mutates a literal unknown column INSIDE the portable JSON payload,

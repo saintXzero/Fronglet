@@ -19,6 +19,12 @@ func _initialize() -> void:
         push_error("A6 refused non-isolated user directory before opening Fronglet.")
         quit(3)
         return
+    var observed := FileAccess.open(sandbox + "/loaded-version", FileAccess.WRITE)
+    if not observed:
+        quit(3)
+        return
+    observed.store_string(str(ProjectSettings.get_setting("application/config/version", "")))
+    observed.close()
     deadline = Time.get_ticks_msec() + 55000
     call_deferred("_open")
 
