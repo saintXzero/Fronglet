@@ -1,0 +1,17 @@
+{
+  "testedHead": "c19bdd36d3235c816dddfbce03ae2dc9bf99dda3",
+  "command": "tools/Run-Fronglet.ps1 -BuildOnly",
+  "status": "PASS",
+  "warnings": 0,
+  "errors": 0,
+  "protectedConfigurationFilesUnchanged": 7,
+  "retainedWorkingOverrides": [
+    "config/Species/ground.json",
+    "config/Species/sun.json",
+    "config/world.json"
+  ],
+  "canonicalBake": "PASS",
+  "canonicalInventory": "PASS",
+  "version": "0.03.7",
+  "releaseOrTagChanged": false
+}
