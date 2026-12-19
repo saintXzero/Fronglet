@@ -72,10 +72,16 @@ public partial class FrongletApp : Node2D
         {
             GetTree().AutoAcceptQuit=false;
             DisplayServer.WindowSetTitle("Fronglet v"+ProjectSettings.GetSetting("application/config/version","0.01").AsString());
-            _settings=WorldSettings.Load(Path.Combine(ShippedConfig,"world.json"));
-            _profiles=ReadDefaultProfiles();
-            _defaults=_settings;_defaultProfiles=_profiles;string preferencesPath=ProjectSettings.GlobalizePath("user://new-world-preferences.json");if(File.Exists(preferencesPath)){try{_defaults=WorldSettings.Load(preferencesPath);}catch(Exception e){GD.PushWarning("New world preferences ignored: "+e.Message);}}
             var args=OS.GetCmdlineUserArgs();
+            bool directSetupUi=args.Contains("--direct-setup-ui-smoke");
+            // This proof can capture the setup screen; never read personalized profile names,
+            // model prompts or saved user preferences for it, even on a developer installation.
+            _settings=directSetupUi?new WorldSettings{Mode="real",InitialPopulation=2,PopulationCap=2}:WorldSettings.Load(Path.Combine(ShippedConfig,"world.json"));
+            _profiles=directSetupUi?ModelConfigurationStore.NormalizeAndValidate([
+                new(){RegistryId="ground-default",DisplayName="Synthetic Ground",ApiModelId="fixture-ground",EnableThinking=false},
+                new(){RegistryId="sun-default",DisplayName="Synthetic Sun",ApiModelId="fixture-sun",EnableThinking=true,ReasoningTokenBudget=256}
+            ]):ReadDefaultProfiles();
+            _defaults=_settings;_defaultProfiles=_profiles;string preferencesPath=ProjectSettings.GlobalizePath("user://new-world-preferences.json");if(!directSetupUi&&File.Exists(preferencesPath)){try{_defaults=WorldSettings.Load(preferencesPath);}catch(Exception e){GD.PushWarning("New world preferences ignored: "+e.Message);}}
             _backendSelection=V004Selection.ParseCli(args);
             _dailyLifeOptIn=args.Contains("--daily-life-next");
             _practicalPlansOptIn=args.Contains("--practical-plans-next");
@@ -83,10 +89,9 @@ public partial class FrongletApp : Node2D
             _autonomousWorkOptIn=args.Contains("--autonomous-work-next");
             _nextLightingOptIn=args.Contains("--hd2d-light-next");
             bool nextEndurance=args.Any(a=>a.StartsWith("--next-endurance=",StringComparison.Ordinal));
-            bool directSetupUi=args.Contains("--direct-setup-ui-smoke");
             if(directSetupUi)
             {
-                _p6FixtureRoot=ProjectSettings.GlobalizePath("res://work/direct-setup-"+Guid.NewGuid().ToString("N"));
+                _p6FixtureRoot=ProjectSettings.GlobalizePath((SourceLaunch?"res://work/":"user://validation/")+"direct-setup-"+Guid.NewGuid().ToString("N"));
                 _machineBackendSetups=new(Path.Combine(_p6FixtureRoot,"direct-backend"));
                 _setupStore=new(Path.Combine(_p6FixtureRoot,"setups"));
             }
@@ -188,6 +193,18 @@ public partial class FrongletApp : Node2D
         if(!IsInstanceValid(recovery)||!recovery!.Visible||_modelReady||_worldBackendLock!=null||_directLlamaFleet!=null||_provider!=null||_cognition!=null||
             MachineBackendSetups.Selection!=V004BackendRoute.DirectSetupRequired||_boot==null||!_boot.Visible)
             throw new InvalidOperationException("Fresh real world did not stop on the CRT and show local setup, without initializing a provider or retaining a lease.");
+        if(OS.GetCmdlineUserArgs().Contains("--v004-setup-capture"))
+        {
+            if(DisplayServer.GetName()=="headless")throw new InvalidOperationException("The optional native setup capture needs a renderer.");
+            await ToSignal(GetTree(),SceneTree.SignalName.ProcessFrame);
+            await ToSignal(RenderingServer.Singleton,RenderingServer.SignalName.FramePostDraw);
+            using var frame=GetViewport().GetTexture().GetImage();
+            var size=DisplayServer.WindowGetSize();
+            string filename=$"direct-setup-client-{size.X}x{size.Y}-viewport.png";
+            if(frame==null||frame.IsEmpty()||frame.SavePng(Path.Combine(_p6FixtureRoot!,filename))!=Error.Ok)
+                throw new IOException("Missing native setup frame.");
+            GD.Print($"FRONGLET_V004_SETUP_FRAME window={size.X}x{size.Y} viewport={frame.GetWidth()}x{frame.GetHeight()} synthetic=true");
+        }
         var useBionic=recovery.FindChild("UseBionic",true,false) as Button??throw new InvalidOperationException("Explicit compatibility choice is missing.");
         useBionic.EmitSignal(Button.SignalName.Pressed);
         if(SelectedBackendRoute()!=V004BackendRoute.Bionic||_modelReady||_worldBackendLock!=null||_provider!=null||
@@ -220,7 +237,7 @@ public partial class FrongletApp : Node2D
         {
             var window=new DirectBackendSetupWindow();_machineBackendWindow=window;AttachSettingsChild(window);
             window.Initialize(MachineBackendSetups,profiles,_lifetime.Token);
-            window.PopupCentered();
+            GameUi.Popup(window,new(860,665));
         }
         catch(Exception error)
         {

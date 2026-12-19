@@ -49,7 +49,7 @@ public sealed class V004Selection
             using var file=new FileStream(sidecar,FileMode.Open,FileAccess.Read,FileShare.Read);
             if(file.Length is <2 or >65536)throw new InvalidDataException("Direct backend sidecar is empty or too large.");
             var specs=JsonSerializer.Deserialize<LlamaCppLaunchSpec[]>(file,new JsonSerializerOptions{
-                PropertyNameCaseInsensitive=true,UnmappedMemberHandling=JsonUnmappedMemberHandling.Disallow,MaxDepth=12})
+                PropertyNameCaseInsensitive=true,AllowDuplicateProperties=false,UnmappedMemberHandling=JsonUnmappedMemberHandling.Disallow,MaxDepth=12})
                 ??throw new InvalidDataException("Direct backend sidecar must contain Ground and Sun bindings.");
             if(specs.Length!=2||specs.Any(s=>s==null||!DirectBackendPreparation.LocalPath(s.ModelPath)||
                 (s.Mode=="owned"&&!DirectBackendPreparation.LocalPath(s.ServerPath))||

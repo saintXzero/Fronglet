@@ -77,3 +77,4 @@ The full game first-run check uses temporary worlds and a temporary machine stor
 & $Godot --headless --path . --audio-driver Dummy -- --direct-setup-ui-smoke
 ```
 Expect both `FRONGLET_DIRECT_SETUP_UI_OK` and `FRONGLET_V004_FIRST_RUN_OK`. This opens the real hub and creates a disposable real-mode world without installing/running a model: setup must open with no provider or lease. The fixture explicitly selects Bionic and verifies that changing the selection does **not** retry startup or edit profiles. It is not inference or distributed-package acceptance.
+For a renderer-backed first-run screenshot of that **synthetic fixture only**, omit `--headless` and add `--v004-setup-capture` alongside `--direct-setup-ui-smoke`. The PNG is the actual game viewport (letterboxing may make it shorter than the client) in its new isolated fixture directory, not the desktop.
