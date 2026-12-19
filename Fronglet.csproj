@@ -14,5 +14,6 @@
   <ItemGroup>
     <Compile Include="tools/next-acceptance/NextNativeEndurance.cs" />
     <Compile Include="tools/pixel-gui-acceptance/PixelGuiRoute.cs" />
+    <Compile Include="tools/package-windows/ExportSmoke.cs" />
   </ItemGroup>
 </Project>

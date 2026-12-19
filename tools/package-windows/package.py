@@ -1,0 +1,232 @@
+"""Offline Windows x64 candidate builder and fresh-extraction verifier. Python 3.10+ (builder only)."""
+import argparse, hashlib, json, os, re, shutil, struct, subprocess as sp, sys, tempfile, uuid, zipfile
+from pathlib import Path, PurePosixPath
+from xml.etree import ElementTree as ET
+
+ROOT=Path(__file__).resolve().parents[2]
+TEMPLATE='16e0ec3cfd398b938f514de95ff2474b532b5061ada78f92226dba3f7584d55d'
+TPZ='92f8681e349ef1f90891b792da95e3b2b0bd1ed610b78018c58feb2d87e15a9d'
+PACKS={'microsoft.netcore.app.runtime.win-x64':'1078cb1b159bb7936fd5671ec9ff73f9352f55efb74a49c4672391f7167e9746',
+       'microsoft.netcore.app.host.win-x64':'7c8bebcf368eb6bc682f6ae8f0d466ce73a28d044b5ffa56ecb365d7ee038001',
+       'microsoft.aspnetcore.app.runtime.win-x64':'d2261b69db0cad54c12343540050ccd979613ad420f691547a363d260f7ff4c3'}
+CONFIG={'config/world.json':'9bc4221d978c5195ee49618f0fecdb253d6a3390ad14cad3706a0130e0b501ad',
+'config/Models/ground.json':'701503736a9543aa66d6d102c5759348904306f4123d64b9197b8a9d808ad835',
+'config/Models/sun.json':'498fbdb7c628fd0592b77cf79700ef23a5c13d9a4aed405c63152beb18a7ad37',
+'config/Presets/genesis.json':'769f6af74c010e742b2e5ab99bc6f03bf09b6ecc47831ed495109bbf69335321',
+'config/Species/ground.json':'596dae89763592b0fca498b96d3b3429d2a82d02957e0bf5dd911dbb25d6077d',
+'config/Species/sun.json':'f4d645d82f316a5818fc15efb3e0826ea0b8352ccb8772336acf32b5f3d4774c'}
+NOTICES={'Godot-COPYRIGHT.txt':'cb1980c88089573bcacd7221d777c689bb8bbd778799f24c27fca0fe5f774d6d',
+'Godot-LICENSE.txt':'b0435e3b3e4e55238f05f4b306f30524a1b2e20147810d436eaa554fa6855c80',
+'Dotnet-LICENSE.txt':'d7a68596ab69b06f51ca278a6545148e4269a9381c26d597c13df5d88e08cf5b',
+'Dotnet-THIRD-PARTY-NOTICES.txt':'51fe2cc0347f36b3a22952fc7490e7ced90a557d5ce71344c1692f027285e66d'}
+META='PACKAGE.json'
+RAW=['art-src/prop-kits/matte.v2.json']+['assets/props/presets/'+s+'.v1.json' for s in (
+'buildings/house','buildings/restaurant','buildings/shop','bushes/leafy','stones/fieldstone','trees/small-deciduous')]
+RES=['Main.tscn','tools/package-windows/ExportSmoke.tscn','assets/gui/fonts/ReedPixel.ttf','assets/crt-boot.gdshader',
+    'assets/groundcover/meadow-v1.gdshader','assets/groundcover/landscape-sward-spatial.gdshader',
+    'assets/groundcover/landscape-sward-canvas.gdshader','assets/landscape/water/bank_canvas.gdshader',
+    'assets/landscape/water/bank_spatial.gdshader','assets/shaders/hd2d/window_receipt.gdshader']
+def need(ok,msg):
+    if not ok: raise ValueError(msg)
+def digest(p):
+    h=hashlib.sha256()
+    with Path(p).open('rb') as f:
+        for chunk in iter(lambda:f.read(1024*1024),b''): h.update(chunk)
+    return h.hexdigest()
+def jsonfile(path,obj):
+    path.write_text(json.dumps(obj,indent=2,ensure_ascii=False,sort_keys=True)+'\n',encoding='utf-8')
+def files(root):
+    paths=list(root.rglob('*')); need(not any(p.is_symlink() for p in paths),'Symlink in exported files')
+    return {p.relative_to(root).as_posix():digest(p) for p in sorted(paths) if p.is_file()}
+def run(cmd,**kwargs): return sp.run([str(x) for x in cmd],check=True,**kwargs)
+def git(*args):return sp.check_output(['git','-C',str(ROOT),*args])
+def safe_rel(name):
+    rel=PurePosixPath(name)
+    return bool(name and re.fullmatch(r'[^:\\\x00]+',name) and not rel.is_absolute() and not any(x in ('.','..','') for x in name.split('/')))
+def source_entry(s):
+    if s in ('Main.tscn','project.godot','Fronglet.csproj','export_presets.cfg','art-src/prop-kits/matte.v2.json',
+             'tools/next-acceptance/NextNativeEndurance.cs','tools/pixel-gui-acceptance/PixelGuiRoute.cs',
+             'tools/package-windows/ExportSmoke.cs','tools/package-windows/ExportSmoke.tscn'): return True
+    p=PurePosixPath(s)
+    if s.startswith('src/'): return p.suffix in ('.cs','.csproj','.uid')
+    if s.startswith('assets/'): return p.suffix in ('.cs','.uid','.json','.ttf','.gdshader','.gdshaderinc','.png')
+    return False
+def stage(dst):
+    """Populate only allowlisted committed blobs; never import personal working files, caches, symlinks, or reviews."""
+    entries=git('ls-tree','-rz','HEAD').split(b'\0')
+    for line in entries:
+        if not line: continue
+        meta,path=line.split(b'\t',1); s=path.decode()
+        if not source_entry(s):continue
+        mode,kind,oid=meta.split()
+        need(safe_rel(s) and kind==b'blob' and mode==b'100644','Unexpected source mode/path: '+s)
+        out=dst/s;out.parent.mkdir(parents=True,exist_ok=True);out.write_bytes(git('cat-file','blob',oid.decode()))
+def indexed_pck(path):
+    """Validate an unencrypted ordinary Godot 4.7.2 V3/V4 PCK's directory, bounds and remapped payloads."""
+    with path.open('rb') as f:
+        length=path.stat().st_size
+        def read(n):
+            data=f.read(n);need(len(data)==n,'Truncated PCK');return data
+        def u32(): return struct.unpack('<I',read(4))[0]
+        def u64(): return struct.unpack('<Q',read(8))[0]
+        need(read(4)==b'GDPC','Bad PCK magic')
+        need((u32(),u32(),u32(),u32()) in ((3,4,7,2),(4,4,7,2)),'Wrong PCK/engine version')
+        flags=u32();need(flags in (0,2),'Unsupported encrypted/sparse PCK')
+        base=u64();di=u64();need(40<=di<=length-4 and base<=di,'Bad PCK directory')
+        f.seek(di);count=u32();need(1<=count<=50000,'Bad PCK count'); records={}
+        for i in range(count):
+            n=u32();need(0<n<=4096,'Bad PCK path')
+            name=read(n).rstrip(b'\0').decode().removeprefix('res://')
+            off=u64()+base;size=u64();read(16);flags=u32()
+            need(safe_rel(name) and name not in records and not flags and off+size<=di,'Invalid PCK entry: '+name)
+            records[name]=(off,size)
+        for k in RAW:
+            need(k in records and records[k][1]>0,'Missing packed data: '+k)
+        for k in RES:
+            if k in records and records[k][1]>0:continue
+            remap=next((x for x in (k+'.import',k+'.remap') if x in records),None)
+            need(remap,'Missing packed resource: '+k)
+            off,size=records[remap];need(size<65536,'Oversized remap')
+            f.seek(off);links=re.findall(rb'(?m)^path(?:\.[\w.]+)?\s*=\s*"res://([^"]+)"',read(size))
+            need(links and all(link.decode() in records and records[link.decode()][1] for link in links),'Dangling resource remap: '+k)
+        for key in records:
+            need(not key.startswith(('config/','reports/','tests/','work/','artifacts/','.git/')),'Unexpected packed data: '+key)
+        return len(records)
+def shape(root):
+    for rel,h in CONFIG.items(): need((root/rel).is_file() and digest(root/rel)==h,'Missing or changed public seed: '+rel)
+    need(set(files(root/'config'))=={p[7:] for p in CONFIG},'Private/unexpected config sidecar')
+    for n,h in NOTICES.items():need((root/'licenses'/n).is_file() and digest(root/'licenses'/n)==h,'Wrong/missing dependency notice: '+n)
+    for n in ('Reed-LICENSE.txt','THIRD_PARTY_NOTICES.md'):need((root/'licenses'/n).is_file(),'Missing notice: '+n)
+    exe=root/'Fronglet.exe';need(exe.is_file() and digest(exe)==TEMPLATE,'Wrong/missing Windows x64 executable')
+    num=indexed_pck(root/'Fronglet.pck')
+    dll=list(root.glob('data_*/Fronglet.dll'));need(len(dll)==1,'Expected one external managed payload')
+    d=dll[0].parent
+    for name in ('Fronglet.Core.dll','Fronglet.Props.dll','Fronglet.PropWorld.dll','GodotSharp.dll','coreclr.dll',
+                 'hostfxr.dll','hostpolicy.dll','System.Private.CoreLib.dll','Fronglet.deps.json','Fronglet.runtimeconfig.json'):
+        need((d/name).is_file() and (d/name).stat().st_size,'Missing managed/native dependency: '+name)
+    rc=json.loads((d/'Fronglet.runtimeconfig.json').read_text(encoding='utf-8-sig'))['runtimeOptions']
+    deps=json.loads((d/'Fronglet.deps.json').read_text(encoding='utf-8-sig'))
+    need(rc['tfm']=='net11.0' and not rc.get('framework') and not rc.get('frameworks')
+        and any(k.get('name')=='Microsoft.NETCore.App' and k.get('version')=='11.0.1' for k in rc.get('includedFrameworks',[])),
+        'Not a verified bundled .NET 11.0.1 runtime')
+    need(deps['runtimeTarget']['name'].endswith('/win-x64'),'Expected win-x64 managed runtime target')
+    allowed_root={'Fronglet.exe','Fronglet.pck',d.name,'config','licenses',META}
+    need(all(p.name in allowed_root for p in root.iterdir()),'Unexpected file/dir at package root')
+    for p in d.rglob('*'):
+        if p.is_file():need(p.suffix.lower() in ('.dll','.json','.dat','.txt') and not any(k in p.name.lower() for k in ('llama','bionic','model-settings','winsqlite3')),'Unexpected dependency file: '+p.name)
+    return {'packedEntryCount':num,'managedAssemblySha256':digest(dll[0]),'managedDir':d.name}
+def verify(root):
+    manifest=json.loads((root/META).read_text(encoding='utf-8'))
+    physical=files(root);physical.pop(META)
+    need(physical==manifest['files'],'Package payload differs from manifest')
+    observed=shape(root)
+    need(manifest['format']==1 and manifest['version']=='0.04' and manifest['shape']==observed,'Invalid package identity')
+    return manifest
+def prep_build(args):
+    out=args.out.resolve();need(not out.exists(),'--out must not exist')
+    godot=args.godot.resolve();libs=godot.parent/'GodotSharp'/'Tools'/'nupkgs'
+    need((libs/'Godot.NET.Sdk.4.7.2.nupkg').exists(),'Expected complete 4.7.2 .NET editor installation')
+    need(digest(args.templates)==TPZ,'Mono templates TPZ mismatch')
+    dotnet=shutil.which('dotnet');need(dotnet and sp.check_output([dotnet,'--version'],text=True).strip()=='11.0.101','Select .NET SDK 11.0.101')
+    ver=sp.check_output([str(godot),'--version'],text=True).strip()
+    need(ver.startswith('4.7.2.stable.mono.'),'Wrong Godot .NET build')
+    ident={'commit':git('rev-parse','HEAD').decode().strip(),'tree':git('rev-parse','HEAD^{tree}').decode().strip()}
+    out.parent.mkdir(parents=True,exist_ok=True)
+    with tempfile.TemporaryDirectory(prefix='fronglet-export-',dir=out.parent) as tmp:
+        tmp=Path(tmp);src=tmp/'source';src.mkdir();stage(src)
+        need('config/version="0.04"' in (src/'project.godot').read_text(encoding='utf-8-sig'),'Commit final v0.04 metadata before export')
+        payload=tmp/'payload';payload.mkdir()
+        template=tmp/'windows_release_x86_64.exe'
+        with zipfile.ZipFile(args.templates) as z:
+            need(z.read('templates/version.txt').strip()==b'4.7.2.stable.mono','Wrong Mono template metadata')
+            with z.open('templates/windows_release_x86_64.exe') as i,template.open('wb') as o:shutil.copyfileobj(i,o)
+        need(digest(template)==TEMPLATE,'Wrong release template')
+        preset=src/'export_presets.cfg';preset.write_text(preset.read_text().replace('custom_template/release=""','custom_template/release='+json.dumps(template.as_posix(),ensure_ascii=False)),encoding='utf-8')
+        feed=tmp/'feed';feed.mkdir()
+        for k,h in PACKS.items():
+            n=k+'.11.0.1.nupkg';p=args.feed/n;need(digest(p)==h,'Wrong/missing offline NuGet: '+n)
+            shutil.copyfile(p,feed/n)
+        config=ET.Element('configuration');ps=ET.SubElement(config,'packageSources');ET.SubElement(ps,'clear')
+        for k,p in [('Godot',libs),('Win64 runtime',feed)]:ET.SubElement(ps,'add',key=k,value=str(p))
+        ET.ElementTree(config).write(src/'NuGet.Config',encoding='utf-8',xml_declaration=True)
+        env=dict(os.environ,DOTNET_CLI_TELEMETRY_OPTOUT='1',DOTNET_NOLOGO='1',MSBUILDDISABLENODEREUSE='1',
+                 DOTNET_SKIP_FIRST_TIME_EXPERIENCE='1', NuGetAudit='false',
+                 NUGET_PACKAGES=str(tmp/'nuget'),DOTNET_CLI_HOME=str(tmp/'cli'),DOTNET_PROCESSOR_COUNT='2')
+        # Force the plugin's own dotnet publish to use only these pinned local feeds.
+        env['RestoreConfigFile']=str(src/'NuGet.Config')
+        for cmd in ([dotnet,'build','Fronglet.csproj','-m:1','-nr:false','-p:BuildInParallel=false'],
+                    [godot,'--headless','--path',src,'--editor','--import'],
+                    [godot,'--headless','--path',src,'--export-release','Windows x64 .NET',payload/'Fronglet.exe']):
+            run(cmd,cwd=src,env=env,timeout=420)
+        for n in CONFIG:
+            dest=payload/n;dest.parent.mkdir(parents=True,exist_ok=True);dest.write_bytes(git('show','HEAD:'+n))
+        lic=payload/'licenses';lic.mkdir()
+        for n in NOTICES:(lic/n).write_bytes(git('show','HEAD:tools/package-windows/licenses/'+n))
+        (lic/'Reed-LICENSE.txt').write_bytes(git('show','HEAD:assets/gui/fonts/LICENSE.txt'))
+        (lic/'THIRD_PARTY_NOTICES.md').write_bytes(git('show','HEAD:THIRD_PARTY_NOTICES.md'))
+        shape_info=shape(payload)
+        manifest={'format':1,'version':'0.04','source':ident,'godot':ver,'editorSha256':digest(godot),'sdk':'11.0.101',
+                  'runtime':'11.0.1 win-x64 (bundled)','templateArchiveSha256':TPZ,'offlinePackageSha256':PACKS,
+                  'notBundled':['Windows system winsqlite3.dll','llama.cpp and its libraries','models','Bionic'],
+                  'windowsAcceptance':'NOT RUN by build; separate smoke/hardware gates','shape':shape_info,'files':files(payload)}
+        jsonfile(payload/META,manifest);verify(payload);payload.rename(out)
+    print('FRONGLET_EXPORT_LAYOUT_OK',json.dumps(ident))
+def stable_zip(root,out):
+    need(not out.exists(),'ZIP destination must not exist');verify(root)
+    with zipfile.ZipFile(out,'x',zipfile.ZIP_DEFLATED,compresslevel=6) as z:
+        for n in sorted(files(root)):
+            i=zipfile.ZipInfo(n,(2000,1,1,0,0,0));i.create_system=3;i.external_attr=0o100644<<16;i.compress_type=zipfile.ZIP_DEFLATED
+            with z.open(i,'w',force_zip64=True) as d,(root/n).open('rb') as s:shutil.copyfileobj(s,d)
+    print('FRONGLET_EXPORT_ZIP_OK',digest(out))
+def smoke(root,out):
+    need(sys.platform=='win32' and struct.calcsize('P')==8,'Windows x64 host required; do not call Wine/editor a Windows pass')
+    verify(root);out=out.resolve();out.mkdir(parents=True,exist_ok=False)
+    steps=[]
+    with tempfile.TemporaryDirectory(prefix='Fronglet Açúcar 測試 ') as tmp:
+        tmp=Path(tmp);app=tmp/'Extracted game';shutil.copytree(root,app);verify(app)
+        # Native Known Folders on Windows may ignore APPDATA overrides. Override Godot's
+        # project user directory on the copied game, not via a process environment guess.
+        slug='Fronglet-v004-smoke-'+uuid.uuid4().hex
+        (app/'override.cfg').write_text('[application]\nconfig/use_custom_user_dir=true\nconfig/custom_user_dir_name="'+slug+'"\n',encoding='utf-8')
+        env=dict(os.environ);env.update(DOTNET_MULTILEVEL_LOOKUP='0',DOTNET_ROOT=str(tmp/'no-installed-dotnet'),
+                                         DOTNET_ROOT_X64=str(tmp/'no-installed-dotnet'))
+        for key in list(env):
+            if key.startswith(('FRONGLET_', 'LLAMA_')):env.pop(key)
+        for tag,args,token in [
+                ('resources',['--headless','res://tools/package-windows/ExportSmoke.tscn'],'FRONGLET_EXPORT_RESOURCES_OK'),
+                ('hub-offline',['--headless','--','--hub-smoke'],'FRONGLET_HUB_OK'),
+                ('960x640',['--resolution','960x640','--','--pixel-gui-route'],'FRONGLET_PIXEL_GUI_ROUTE_OK frames='),
+                ('1440x900',['--resolution','1440x900','--','--pixel-gui-route'],'FRONGLET_PIXEL_GUI_ROUTE_OK frames=')]:
+            log=tmp/(tag+'.log')
+            run([app/'Fronglet.exe','--log-file',log]+args,cwd=app,env=env,timeout=240)
+            output=log.read_text(encoding='utf-8',errors='replace') if log.exists() else ''
+            need(token in output,'Export smoke failed/missing marker: '+tag)
+            if tag[0].isdigit():
+                m=re.search(r'FRONGLET_PIXEL_GUI_ROUTE_OK frames=(\d+)',output)
+                need(m and int(m[1])>=14,'Wrong frame count: '+tag)
+                manifests=list((app/'work').rglob('pixel-gui/*manifest*.json'))
+                # Some Godot versions use the working dir when globalizing res://. Only
+                # take evidence from the isolated extraction, never another profile.
+                pngs=list((app/'work').rglob('pixel-gui/*.png'))
+                need(pngs,'No native frames in disposable extraction')
+                one=max(pngs,key=lambda p:p.stat().st_mtime).parent
+                dest=out/tag;dest.mkdir()
+                for p in one.glob('*.png'):shutil.copyfile(p,dest/p.name)
+            steps.append({'route':tag,'marker':token,'result':'PASS'})
+            jsonfile(out/'smoke.json',{'source':verify(root)['source'],'steps':steps,'realModels':'NOT RUN','hardwareAudio':'NOT RUN'})
+    print('FRONGLET_EXPORT_WINDOWS_SMOKE_OK')
+def main():
+    parser=argparse.ArgumentParser(description=__doc__);cmd=parser.add_subparsers(dest='action',required=True)
+    b=cmd.add_parser('build');b.add_argument('--godot',required=True,type=Path);b.add_argument('--templates',required=True,type=Path)
+    b.add_argument('--feed',required=True,type=Path);b.add_argument('--out',required=True,type=Path)
+    for op in ('verify','smoke','zip'):
+        p=cmd.add_parser(op);p.add_argument('--package',required=True,type=Path)
+        if op!='verify':p.add_argument('--out',required=True,type=Path)
+    a=parser.parse_args()
+    if a.action=='build':prep_build(a)
+    elif a.action=='smoke':smoke(a.package.resolve(),a.out)
+    elif a.action=='zip':stable_zip(a.package.resolve(),a.out)
+    else: print('FRONGLET_EXPORT_VERIFY_OK',json.dumps(verify(a.package.resolve())['source']))
+if __name__=='__main__':
+    try:main()
+    except (OSError,ValueError,KeyError,sp.SubprocessError,zipfile.BadZipFile) as ex:sys.exit('Fronglet packaging failed: '+str(ex))
