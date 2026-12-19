@@ -19,6 +19,17 @@ OLD_TAG = "790cbace4b1d0825168be8cf4e540c91f7d5b5d9"
 OLD_OUTER = "79d91b00c134bdf8bfc3386e5089c0e3d8d0ce8a1e7cf77fc1273d822e19993d"
 OLD_EXPORT = "bc2343f112f5b70dc2795936b46b48e93e2e236687d5b8619da0033a60dc1164"
 
+ADJUSTMENT_PATH = "validation/OWNERSHIP-ADJUSTMENTS.json"
+FIXTURE_PATH = "tools/v004/a6/Program.cs"
+FIXTURE_BASE_HASH = "d51255f8c0f325d558e7addc84393e832447522c2f8dd1f1963496918c133a47"
+FIXTURE_REVIEWED_HASH = "72903fde2dea9eefb935a396d8113cbd7cc72c28b27066d6fd926e7972fb6e7b"
+FIXTURE_ADJUSTMENT = {
+    "lane": "A6", "path": FIXTURE_PATH, "baselineOwner": "A6",
+    "reason": "Authorize the original A6 fixture owner to generate a synthetic actorless seed through normal WorldLibrary.Create after hand-edited JSON did not reach the existing timed autosave.",
+    "restriction": "Synthetic seed generation only through the existing WorldLibrary creation path. Existing fixture modes and all compiled game runtime, schema and public defaults stay unchanged.",
+}
+
+
 
 def check(ok, reason):
     if not ok:
@@ -123,9 +134,31 @@ def inspect_artifact(path, expected_commit, expected_tree, kind):
                 "windowsExecution":"NOT RUN by B5"}
 
 
+
+def allow_fixture_adjustment(raw):
+    obj=object_bytes(raw)
+    check(isinstance(obj,dict) and set(obj)=={"schema","adjustments"}
+          and type(obj["schema"]) is int and obj["schema"]==1
+          and obj["adjustments"]==[FIXTURE_ADJUSTMENT],
+          "ownership extension is not the exact A6 synthetic-fixture grant")
+    return True
+
+
+def check_reviewed_fixture_diff(old,new):
+    # B5 independently inspected A6 cf5e6a8's complete diff: native seed dispatch,
+    # synthetic actorless profile clones and exact actor-count assertion only.
+    # Pin both exact reviewed bodies; the archived approval is not general authority
+    # to grow new capabilities inside this test auxiliary executable.
+    check(old is not None and new is not None
+          and hashlib.sha256(old).hexdigest()==FIXTURE_BASE_HASH
+          and hashlib.sha256(new).hexdigest()==FIXTURE_REVIEWED_HASH,
+          "authorized A6 fixture differs from the exact reviewed body")
+
+
 def replay(input_zip, return_zip, outer_sha=None):
+    observed_sha=file_sha(return_zip)
     if outer_sha is not None:
-        check(file_sha(return_zip)==outer_sha,"wrong sealed outer SHA-256")
+        check(observed_sha==outer_sha,"wrong sealed outer SHA-256")
     with tempfile.TemporaryDirectory(prefix="fronglet-b5-replay-") as directory, \
          zipfile.ZipFile(input_zip) as incoming, zipfile.ZipFile(return_zip) as sealed:
         tmp=Path(directory)
@@ -163,7 +196,11 @@ def replay(input_zip, return_zip, outer_sha=None):
         check(g("rev-parse","v0.03.7^{}").decode().strip()==OLD_TAG,"existing baseline tag changed")
         shutil.copyfile(src/".git"/"index",tmp/"index")
         checked=hashed(sealed)
+        granted=ADJUSTMENT_PATH in checked and allow_fixture_adjustment(sealed.read(ADJUSTMENT_PATH))
+        fixture_edits=0
+        observed_lanes=set()
         chain=object_bytes(sealed.read("integration/CHAIN.json"))
+        check(isinstance(chain["steps"],list) and chain["steps"],"missing authored steps")
         check(chain["baselineCommit"]==BASE and chain["baselineTree"]==TREE,"wrong return baseline")
         prev=BASE
         patched=set()
@@ -184,16 +221,25 @@ def replay(input_zip, return_zip, outer_sha=None):
             oid=g("hash-object","-w","-t","commit","--stdin",data=raw).decode().strip()
             check(oid==row["commit"],"authored commit hash mismatch")
             lane=row["lane"]
-            if lane in rules:
-                author=g("show","-s","--format=%ae",oid).decode().strip()
-                check(author.lower()==lane.lower()+"@fronglet.invalid","role author changed")
-                for path in name_paths(g("diff","--name-only","--no-renames","-z",prev,oid)):
+            check(lane in rules,"unrecorded author role")
+            observed_lanes.add(lane)
+            author=g("show","-s","--format=%ae",oid).decode().strip()
+            check(author.lower()==lane.lower()+"@fronglet.invalid","role author changed")
+            for path in name_paths(g("diff","--name-only","--no-renames","-z",prev,oid)):
+                check(path not in ownership["protectedConfig"] and not any(fnmatch.fnmatchcase(path,p) for p in ownership["prohibited"]),
+                      "authored step changes frozen runtime/config/assets/project scope")
+                if path==FIXTURE_PATH:
+                    check(granted and lane=="A6" and fixture_edits==0,"unapproved or repeated A6 fixture edit")
+                    _,old=git_tree_entry(prev,path)
+                    _,new=git_tree_entry(oid,path)
+                    check_reviewed_fixture_diff(old,new)
+                    fixture_edits+=1
+                else:
                     check(any(fnmatch.fnmatchcase(path,p) for p in rules[lane]),"unexpected lane scope: "+lane+" "+path)
-            else:
-                check(lane in ("COORD","Dot","ROOT"),"unrecorded author role")
             prev=oid
             patched.add(patch)
             authored.add(raw_commit)
+        check(observed_lanes==set(rules) and fixture_edits==int(granted),"missing role or not-used recorded scope grant")
         check(prev==chain["finalCommit"] and tree==chain["finalTree"],"final replay source identity mismatch")
         changed=name_paths(g("diff","--name-only","--no-renames","-z",BASE,prev))
         for path in changed:
@@ -207,7 +253,7 @@ def replay(input_zip, return_zip, outer_sha=None):
             b,_=git_tree_entry(BASE,path)
             after,body=git_tree_entry(prev,path)
             check(b==r["baseline"] and after==r["final"] and (after is None)==r["deletion"],
-                  "fallback blob identity.Mode or deletion mismatch")
+                  "fallback blob identity, mode or deletion mismatch")
             n="integration/changed-files/"+path
             if after is not None:
                 check(sealed.read(n)==body,"fallback bytes differ")
@@ -228,10 +274,13 @@ def replay(input_zip, return_zip, outer_sha=None):
                 artifact=inspect_artifact(dst,BASE,TREE,"original compiled artifact retained, not rebuilt or restamped")
             else:
                 artifact=inspect_artifact(dst,prev,tree,"newly built for final source")
+        check(file_sha(return_zip)==observed_sha,"outer repair ZIP changed during review")
         return {"status":"PASS","independentReplay":"fresh input bootstrap; cached index patch application, not packaged replay.py",
-                "outerSha256":file_sha(return_zip),"bytes":return_zip.stat().st_size,"members":len(checked),
+                "outerSha256":observed_sha,"bytes":return_zip.stat().st_size,"members":len(checked),
                 "payloadHashes":len(checked)-1,"base":BASE,"finalCommit":prev,"finalTree":tree,"patches":len(patched),
-                "fallbackPaths":len(records),"frozenScope":"UNCHANGED","existingTag":"UNCHANGED","artifact":artifact}
+                "fallbackPaths":len(records),"frozenScope":"UNCHANGED","existingTag":"UNCHANGED",
+                "authoredRoleCount":len(observed_lanes),"authorizedNarrowFixtureEdit":FIXTURE_PATH if granted else None,
+                "reviewedFixtureSha256":FIXTURE_REVIEWED_HASH if granted else None,"artifact":artifact}
 
 
 def main():
