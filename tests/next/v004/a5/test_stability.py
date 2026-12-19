@@ -103,6 +103,16 @@ class Stability(unittest.TestCase):
     def test_process_growth(self):
         for i,(_,d) in enumerate(self.rows[1:-1]):d["processPrivateBytes"]+=i*2097152
         self.assertFalse(self.runaudit()["cycles"][0]["thresholdChecks"]["privateGrowth"])
+    def test_pre_window_point_cannot_dilute_in_window_growth(self):
+        for i,(_,d) in enumerate(self.rows[1:-1]):d["processPrivateBytes"]+=i*2097152
+        self.assertAlmostEqual(self.runaudit()["cycles"][0]["privateMiBPerMin"],24)
+        self.rows.insert(1,("sample",dict(self.rows[1][1],elapsed=-1e6)))
+        with self.assertRaisesRegex(InvalidRun,"clock outside"):
+            self.runaudit()
+        self.rows.pop(1)
+        self.rows.insert(-1,("sample",dict(self.rows[-2][1],elapsed=1800.1)))
+        with self.assertRaisesRegex(InvalidRun,"clock outside"):
+            self.runaudit()
     def test_latency_coverage(self):
         self.m["applicationDecisions"][0]["queuedReads"]=0
         with self.assertRaises(InvalidRun):self.runaudit()

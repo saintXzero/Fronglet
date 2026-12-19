@@ -43,8 +43,9 @@ def analyze(raw, verified, *, allow_legacy=False):
         return None  # Older lifecycle protocol never established the v0.04 thresholds.
     profiles={opaque(p) for p in header["selectedProfiles"]};out=[]
     for base in verified["cycles"]:
-        ci=base["cycle"];samples=rows[ci];m=measures[ci]
-        require(samples and all(number(s.get("elapsed")) for s in samples) and all(a["elapsed"]<b["elapsed"] for a,b in zip(samples,samples[1:])),"sampler clock invalid")
+        ci=base["cycle"];samples=rows[ci];m=measures[ci];seconds=m["seconds"]
+        require(number(seconds) and seconds>0 and samples and all(number(s.get("elapsed")) and 0<=s["elapsed"]<=seconds for s in samples)
+                and all(a["elapsed"]<b["elapsed"] for a,b in zip(samples,samples[1:])),"sampler clock outside or reversed in the measured window")
         for s in samples:
             require(nonnegative(s["pending"]) and all(s.get(k) is None or nonnegative(s[k]) for k in ("availablePhysicalMiB","processPrivateBytes")),"invalid resource evidence")
         require(isinstance(m.get("applicationDecisions"),list) and len(m["applicationDecisions"])==2,"two application outcomes required")
@@ -79,7 +80,7 @@ def analyze(raw, verified, *, allow_legacy=False):
         err=(received-accepted)/received if received else None
         p95=m.get("p95LoopMs"); require(p95 is None or number(p95) and p95>=0,"invalid frame quantile")
         observed=all(r["accepted"]>=1 for r in app)
-        seconds=m["seconds"]; durationSlots=max(1,math.ceil(seconds/5))
+        durationSlots=max(1,math.ceil(seconds/5))
         # Prefer actual temporal coverage over a count: clustered/backfilled samples are not a window.
         bins=len({min(int(s["elapsed"]/5),durationSlots-1) for s in samples if 0<=s["elapsed"]<=seconds})
         temporal=samples[0]["elapsed"]<=6 and 0<=seconds-samples[-1]["elapsed"]<=7 and bins/durationSlots>=.90
