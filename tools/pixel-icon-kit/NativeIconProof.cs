@@ -227,8 +227,9 @@ public partial class NativeIconProof : Control
             int x = 8 + local % Columns * _pitch, y = 5 + local / Columns * RowHeight;
             string key = _symbols[_first + local]; var icon = GameIcons.Get(key);
             DrawTexture(icon, new(x,y)); DrawTextureRect(icon, new(x+28,y,32,32), false);
-            DrawString(ThemeDB.FallbackFont, new(x,y+44), key.Replace('_',' '),
-                HorizontalAlignment.Left, _pitch-3, 11, ink);
+            // Leave a small gutter for left-bearing glyphs (notably j in joy and journal).
+            DrawString(ThemeDB.FallbackFont, new(x+2,y+44), key.Replace('_',' '),
+                HorizontalAlignment.Left, Math.Min(_pitch-5,106), 11, ink);
         }
     }
 }
