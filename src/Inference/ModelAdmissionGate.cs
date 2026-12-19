@@ -37,7 +37,8 @@ internal sealed class ModelAdmissionGate(int capacity,ModelAdmissionCooldown? in
     }
     public void ObserveFailure(string category,int requestTimeout)
     {
-        if(category is not ("Timeout" or "Cancelled" or "ConnectionFailed" or "Http429" or "Http502" or "Http503" or "Http504" or "MissingInstance" or "ModelMismatch" or "ContextExceeded" or "ContextBudget" or "KvCapacity" or "TruncatedModelResponse" or "InvalidJson" or "InvalidResponse" or "InvalidEnvelope" or "ResponseTooLarge" or "UnsupportedSetting" or "BindingUnavailable" or "NoVisibleContent" or "VisibleTokenBudget"))return;
+        bool rejectedHttp=category.StartsWith("Http",StringComparison.Ordinal)&&int.TryParse(category.AsSpan(3),out int http)&&http is >=400 and <=599;
+        if(!rejectedHttp&&category is not ("Timeout" or "Cancelled" or "ConnectionFailed" or "Http429" or "Http502" or "Http503" or "Http504" or "MissingInstance" or "ModelMismatch" or "ContextExceeded" or "ContextBudget" or "KvCapacity" or "TruncatedModelResponse" or "InvalidJson" or "InvalidResponse" or "InvalidEnvelope" or "ResponseTooLarge" or "UnsupportedSetting" or "BindingUnavailable" or "NoVisibleContent" or "VisibleTokenBudget"))return;
         lock(_gate)
         {
             double remaining=_cooldown.Remaining;_cooldown.Failures=Math.Min(6,_cooldown.Failures+1);_cooldown.FailedAt=Stopwatch.GetTimestamp();

@@ -99,6 +99,14 @@ internal static class V004ProviderChecks
             var p=new LocalInferenceProvider(Profiles(),http);
             check(await Failure(p.DecideAsync(C(),default))=="BindingUnavailable"&&wire.Calls==1&&p.Retries==0&&p.ModelWaitReason(C())=="cooldown","quarantined direct instance does not spin, retry or substitute another model");
         }
+        using(var wire=new Wire((_,_)=>Task.FromResult(new HttpResponseMessage(HttpStatusCode.OK){
+            Content=new StringContent(JsonSerializer.Serialize(new{model="fixture-shared",choices=new[]{new{finish_reason="private-fixture-not-a-tag",message=new{content="{}"}}}}))})))
+        using(var http=new HttpClient(wire))
+        {
+            string? observed=null;var p=new LocalInferenceProvider(Profiles(),http){EvaluationTrace=e=>observed=e.FinishReason};
+            check(await Failure(p.DecideAsync(C(),default))=="InvalidResponse"&&observed=="unknown"&&
+                !p.LastFailure!.Message.Contains("private-fixture")&&p.Retries==0,"arbitrary finish_reason strings cannot escape into diagnostics or trigger repairs");
+        }
         foreach(bool chunked in new[]{false,true})
         {
             using var wire=new Wire((_,_)=>Task.FromResult(new HttpResponseMessage(HttpStatusCode.OK){

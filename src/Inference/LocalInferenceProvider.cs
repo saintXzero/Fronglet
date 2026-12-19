@@ -344,9 +344,10 @@ public sealed partial class LocalInferenceProvider : IInferenceProvider,IInferen
                 var choice=choices[0];
                 if(choice.ValueKind!=JsonValueKind.Object)throw new ModelResponseException("InvalidResponse",stage,"Expected an object completion choice.");
                 if(!choice.TryGetProperty("finish_reason",out var finish)||finish.ValueKind!=JsonValueKind.String)throw new ModelResponseException("InvalidResponse",stage,"The completion has no finish reason.");
-                tracedFinish=finish.GetString();
+                // Serve only the standard bounded tags to diagnostics; arbitrary server text is neither metadata nor a trusted error.
+                tracedFinish=finish.GetString() switch {"stop"=>"stop","length"=>"length","content_filter"=>"content_filter","tool_calls"=>"tool_calls","function_call"=>"function_call",_=>"unknown"};
                 if(finish.GetString()=="length")throw new ModelResponseException("TruncatedModelResponse",stage,profile.ApiModelId+": exhausted "+allowance.TotalTokenLimit+" total generation tokens (answer "+allowance.VisibleTokenAllowance+", reasoning "+allowance.ReasoningTokenAllowance+" of "+(profile.EnableThinking?profile.ReasoningTokenBudget:0)+" requested). Loaded context "+allowance.ContextLength+"; estimated input "+allowance.EstimatedPromptTokens+" tokens. "+(allowance.ContextLimited?"The loaded context reduced this request's allowance. Increase context and reload the selected model. ":"")+(profile.EnableThinking?"The model did not finish within the combined limit; more room may help, but cannot guarantee it exits reasoning.":"Thinking was disabled in this request; check the host's effective reasoning setting if it still generated reasoning."));
-                if(finish.GetString()!="stop")throw new ModelResponseException("InvalidResponse",stage,"Unsupported completion finish reason: "+finish.GetString());
+                if(finish.GetString()!="stop")throw new ModelResponseException("InvalidResponse",stage,"Unsupported completion finish reason: "+tracedFinish);
                 string visible;
                 if(ModelRequestPolicy.ResponseModeFor(profile)=="qwen_direct")
                 {if(!choice.TryGetProperty("text",out var text)||text.ValueKind!=JsonValueKind.String)throw new ModelResponseException("InvalidResponse",stage,"The direct completion contains no visible text.");visible=text.GetString()??"";}
