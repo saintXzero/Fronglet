@@ -33,12 +33,23 @@ def write_json(path, data):
     path.write_text(json.dumps(data, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
 
 
+# Do not lazily fetch missing objects in a partial clone. A missing input is
+# a precise gate failure, not permission to contact an origin.
+OFFLINE_GIT = {"GIT_ALLOW_PROTOCOL": "", "GIT_NO_LAZY_FETCH": "1", "GIT_TERMINAL_PROMPT": "0"}
+
+
 def git_at(root, *args):
-    return subprocess.check_output(["git", "-C", str(root), *args])
+    env = {k: v for k, v in os.environ.items() if not k.startswith("GIT_")}
+    return subprocess.check_output(["git", "-C", str(root), *args], env={**env, **OFFLINE_GIT})
 
 
 def isolate(work):
     env = {k: v for k, v in os.environ.items() if not k.startswith(("GIT_", "MSBUILD", "NUGET_"))}
+    # Preserve the configured display's authentication mechanism, not the
+    # owner's Godot user data. Some X11 clients do not export XAUTHORITY.
+    if env.get("DISPLAY") and "XAUTHORITY" not in env and (Path.home() / ".Xauthority").is_file():
+        env["XAUTHORITY"] = str(Path.home() / ".Xauthority")
+    env.update(OFFLINE_GIT)
     for key in ("HOME", "USERPROFILE", "APPDATA", "LOCALAPPDATA", "XDG_DATA_HOME", "XDG_CONFIG_HOME",
                 "XDG_CACHE_HOME", "DOTNET_CLI_HOME", "NUGET_PACKAGES", "TMP", "TEMP", "TMPDIR"):
         folder = work / key
@@ -52,7 +63,7 @@ def isolate(work):
     return env
 
 
-def run(args, output, report):
+def run(args, output, report, replacements, portable):
     rev = git_at(ROOT, "rev-parse", "HEAD").decode().strip()
     report.update(sourceCommit=rev, sourceTree=git_at(ROOT, "rev-parse", rev + "^{tree}").decode().strip())
     committed = git_at(ROOT, "show", rev + ":tools/pixel-icon-kit/run_proof.py")
@@ -61,15 +72,12 @@ def run(args, output, report):
 
     with tempfile.TemporaryDirectory(prefix="fronglet-icon-proof-") as tmp:
         work = Path(tmp).resolve()
+        replacements[str(work)] = "<staging>"
         src = work / "source"
         src.mkdir()
         env = isolate(work)
         def step(name, cmd, timeout=180, env_override=None):
             cmd = list(map(str, cmd))
-            def portable(s):
-                for p, tag in ((work, "<staging>"), (output, "<output>"), (ROOT, "<checkout>")):
-                    s = s.replace(str(p), tag)
-                return s
             record = {"step": name, "argv": [portable(x) for x in cmd]}
             report["steps"].append(record)
             print(name, flush=True)
@@ -110,6 +118,9 @@ def run(args, output, report):
 
         gd = Path(shutil.which(args.godot) or args.godot).expanduser().resolve(strict=True)
         dot = Path(shutil.which(args.dotnet) or args.dotnet).expanduser().resolve(strict=True)
+        for exe, tag in ((gd, "godot"), (dot, "dotnet")):
+            replacements[str(exe)] = "<" + tag + ">"
+            replacements[str(exe.parent)] = "<" + tag + "-root>"
         feed = gd.parent / "GodotSharp" / "Tools" / "nupkgs"
         require((feed / "Godot.NET.Sdk.4.7.2.nupkg").is_file(), "Pass the complete Godot 4.7.2 .NET installation.")
         env.update(DOTNET_ROOT=str(dot.parent), PATH=str(dot.parent) + os.pathsep + env["PATH"])
@@ -143,7 +154,8 @@ def run(args, output, report):
             for size in SIZES:
                 folder = output / size
                 folder.mkdir()
-                log = step("render-" + size, [gd, "--path", ".", "--rendering-method", "gl_compatibility",
+                display = ["--display-driver", args.display_driver] if args.display_driver else []
+                log = step("render-" + size, [gd, *display, "--path", ".", "--rendering-method", "gl_compatibility",
                            "--audio-driver", "Dummy", "--resolution", size, SCENE, "--",
                            "--icons-output-dir=" + str(folder)], timeout=120)
                 require(any(line.startswith("FRONGLET_PIXEL_ICONS_OK") for line in log.splitlines()),
@@ -164,6 +176,8 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--godot", default=os.environ.get("FRONGLET_GODOT_PATH", "godot"), help="4.7.2 .NET executable")
     parser.add_argument("--dotnet", default="dotnet", help=".NET 11 SDK executable")
+    parser.add_argument("--display-driver", choices=("x11", "wayland", "windows", "macos"),
+                        help="Optional native display driver; headless capture is not supported")
     parser.add_argument("--output", type=Path, required=True, help="New evidence directory outside the source checkout")
     parser.add_argument("--checkout-only", action="store_true", help="Exercise Git line endings/bake only; no native pass")
     args = parser.parse_args()
@@ -173,11 +187,16 @@ def main():
     output.mkdir(parents=True)
     report = {"schema": "fronglet-icon-run/v1", "status": "FAILED", "platform": platform.system(),
               "python": platform.python_version(), "arch": platform.machine(), "steps": []}
+    replacements = {str(ROOT): "<checkout>", str(output): "<output>", str(sys.executable): "<python>"}
+    def portable(text):
+        for path, tag in sorted(replacements.items(), key=lambda item: -len(item[0])):
+            text = text.replace(path, tag)
+        return text
     try:
-        report["status"] = run(args, output, report)
+        report["status"] = run(args, output, report, replacements, portable)
     except (OSError, RuntimeError, subprocess.SubprocessError, ValueError) as err:
-        report["failure"] = str(err)
-        print(err, file=sys.stderr)
+        report["failure"] = portable(str(err))
+        print(report["failure"], file=sys.stderr)
     finally:
         write_json(output / "run.json", report)
     print(report["status"], "—", output / "run.json")
