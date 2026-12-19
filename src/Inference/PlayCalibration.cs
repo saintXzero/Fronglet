@@ -23,10 +23,12 @@ public static class PlayCalibration
         LocalModelSetup.UsesManagedEndpoint(p.Endpoint)&&backend.FirstOrDefault(b=>b.RegistryId==p.RegistryId)?.ContextLength is <=4096
         ?p with{BackendParallelPredictions=p.RequestedBackendParallel,ConcurrencyLimit=1}:p).ToArray();
     public static string Fingerprint(ModelProfile[] profiles)=>SetupFingerprint.Compute(profiles);
-    public static async Task<PlayCalibrationReport> RunAsync(ModelProfile[] source,int population=40,bool probeThinking=true,IProgress<CalibrationProgress>? progress=null,CancellationToken token=default)
+    public static async Task<PlayCalibrationReport> RunAsync(ModelProfile[] source,int population=40,bool probeThinking=true,IProgress<CalibrationProgress>? progress=null,CancellationToken token=default,Backends.LlamaCppFleet? boundFleet=null)
     {
-        var profiles=ModelConfigurationStore.NormalizeAndValidate(source);if(population is <2 or >200||population%2!=0)throw new ArgumentOutOfRangeException(nameof(population),"Use an even paired-test target between 2 and 200.");
-        var pc=ObservePc();var backend=await CommunicationBenchmark.ObserveBackendAsync(profiles,token);
+        var portable=ModelConfigurationStore.NormalizeAndValidate(source);
+        var profiles=boundFleet?.RuntimeProfiles??portable;if(population is <2 or >200||population%2!=0)throw new ArgumentOutOfRangeException(nameof(population),"Use an even paired-test target between 2 and 200.");
+        LocalInferenceProvider Provider(ModelProfile[] policy)=>boundFleet==null?new(policy):new(boundFleet,policy,null);
+        var pc=ObservePc();var backend=boundFleet==null?await CommunicationBenchmark.ObserveBackendAsync(profiles,token):new LocalInferenceProvider(boundFleet).EffectiveBackend.ToArray();
         if(backend.Any(b=>LocalModelSetup.UsesManagedEndpoint(b.Endpoint)&&b.ContextLength==null))throw new InvalidOperationException("Load both selected exact models in Bionic before calibration. The test does not change model load settings.");
         var guarded=WithCacheGuard(profiles,backend);
         var gpu=new ConcurrentBag<GpuSample>();var gpuErrors=new ConcurrentBag<string>();var timer=Stopwatch.StartNew();using var samplesStop=CancellationTokenSource.CreateLinkedTokenSource(token);var sampleTask=CommunicationBenchmark.SampleGpuAsync(timer,gpu,gpuErrors,samplesStop.Token);
@@ -34,20 +36,19 @@ public static class PlayCalibration
         try
         {
             // A calibration applies no settings and never reconfigures a loaded model.
-            var ready=new LocalInferenceProvider(profiles);await ready.ValidateAsync(token);
-            if(probeThinking)foreach(var p in profiles)
+            var ready=Provider(profiles);await ready.ValidateAsync(token);
+            if(probeThinking)foreach(var p in profiles.Where(p=>p.EnableThinking))
             {
                 token.ThrowIfCancellationRequested();progress?.Report(new("Native thinking probe · "+p.ApiModelId,0,1,1));
-                var native=profiles.Select(q=>q.RegistryId==p.RegistryId?q with{EnableThinking=true,ReasoningTokenBudget=512,MaxOutputTokens=64,RequestTimeoutSeconds=Math.Min(15,q.RequestTimeoutSeconds),ResponseMode=q.ResponseMode=="qwen_direct"?"prompt_json":q.ResponseMode}:q).ToArray();
-                var provider=new LocalInferenceProvider(native);await provider.RefreshLoadedContextsAsync(token);var watch=Stopwatch.StartNew();bool success=false;string status;
+                var provider=Provider(profiles);await provider.RefreshLoadedContextsAsync(token);var watch=Stopwatch.StartNew();bool success=false;string status;
                 try{using var deadline=CancellationTokenSource.CreateLinkedTokenSource(token);deadline.CancelAfter(TimeSpan.FromSeconds(20));var context=Fixture(p.RegistryId,Guid.NewGuid(),Guid.NewGuid(),Guid.NewGuid(),"normal",0);await provider.DecideAsync(context,deadline.Token);success=true;status=provider.ReasoningTokens>0?"Short native-reasoning probe completed; not a sustained guarantee.":"Reply completed, but native reasoning was not observed/reported.";}
                 catch(Exception e)when(e is ModelResponseException or OperationCanceledException or HttpRequestException){token.ThrowIfCancellationRequested();status=e.Message;}
                 thinking.Add(new(p.RegistryId,success,provider.ReasoningTokens>0,watch.Elapsed.TotalSeconds,status));
             }
-            var sweepProfiles=guarded.Select(p=>p with{EnableThinking=false,MaxOutputTokens=96}).ToArray();double? baseline=null;
+            var sweepProfiles=guarded;double? baseline=null;
             foreach(int permits in new[]{1,2,4,6,8,12})
             {
-                token.ThrowIfCancellationRequested();var probe=await RunPermitProbeAsync(sweepProfiles,Math.Min(population,Math.Max(8,permits*2)),permits,progress,token);sweep.Add(probe);baseline??=probe.P95Ms;
+                token.ThrowIfCancellationRequested();var probe=await RunPermitProbeAsync(sweepProfiles,Math.Min(population,Math.Max(8,permits*2)),permits,progress,token,Provider(sweepProfiles));sweep.Add(probe);baseline??=probe.P95Ms;
                 bool memoryTight=gpu.Any(g=>g.TotalMemoryMiB>0&&g.UsedMemoryMiB/g.TotalMemoryMiB>.9);
                 if(!probe.Passed||memoryTight||baseline>0&&probe.P95Ms>baseline*2.5)break;
                 if(probe.PeakPermits>=permits)responsive=permits;
@@ -59,23 +60,13 @@ public static class PlayCalibration
                 if(gpu.Any(g=>g.UsedMemoryMiB.HasValue&&g.TotalMemoryMiB>0&&g.UsedMemoryMiB/g.TotalMemoryMiB>.88))concurrent=Math.Min(concurrent,2);
                 concurrent=Math.Max(2,Math.Min(concurrent,guarded.Sum(p=>p.ConcurrencyLimit)));
                 var minds=new CognitionTuning{Preset=name,ActiveTalkers=talkers,InferencePermits=concurrent,RetrievedMemories=name=="slow"?8:name=="normal"?5:2,MemoryCharacters=name=="slow"?2000:name=="normal"?1400:700,RoutineInterval=name=="slow"?4:name=="normal"?6:10,Planning=name=="slow"?"social":name=="normal"?"important":"off",MeditationInterval=name=="slow"?90:name=="normal"?150:240,MeditationCharacters=name=="slow"?3000:name=="normal"?2200:1600};
-                var selected=guarded.Select(p=>p with{EnableThinking=name=="slow"&&thinking.Any(t=>t.RegistryId==p.RegistryId&&t.Completed&&t.ReasoningObserved),ReasoningTokenBudget=name=="slow"?512:0,MaxOutputTokens=name=="slow"?128:name=="normal"?96:64,ConcurrencyLimit=Math.Min(p.ConcurrencyLimit,concurrent)}).ToArray();
-                // Start small, then measure the actual queued target rather than extrapolating.
-                var trials=new List<CalibrationTrial>();var small=await RunTrialAsync(name,selected,minds,Math.Min(4,population),progress,token);trials.Add(small);
-                if(small.Passed&&population>small.Participants)trials.Add(await RunTrialAsync(name,selected,minds,population,progress,token));
-                bool nativeFallback=false;
-                if(trials.Any(t=>!t.Passed)&&selected.Any(p=>p.EnableThinking))
-                {
-                    nativeFallback=true;selected=selected.Select(p=>p with{EnableThinking=false}).ToArray();
-                    var fallback=await RunTrialAsync(name,selected,minds,Math.Min(4,population),progress,token);trials.Add(fallback);
-                    if(fallback.Passed&&population>fallback.Participants)trials.Add(await RunTrialAsync(name,selected,minds,population,progress,token));
-                }
+                var selected=guarded.Select(p=>p with{BackendParallelPredictions=p.RequestedBackendParallel,ConcurrencyLimit=Math.Min(p.ConcurrencyLimit,concurrent)}).ToArray();
+                var trials=new List<CalibrationTrial>();var small=await RunTrialAsync(name,selected,minds,2,progress,token,Provider(selected));trials.Add(small);
+                if(small.Passed&&population>small.Participants)trials.Add(await RunTrialAsync(name,selected,minds,population,progress,token,Provider(selected)));
                 bool verified=trials.Last().Passed&&trials.Last().Participants==population;
-                string status=verified?$"Validated queued {population}-Frong sample; p95 decision {trials.Last().P95Ms:0} ms.":"Not recommended: one or more sampled replies failed. Review the saved report.";
-                if(name=="slow"&&!selected.Any(p=>p.EnableThinking))status+=" Native thinking was not verified; deeper retrieved memory and one cached short planning step are used.";
-                if(nativeFallback)status+=" Native reasoning failed a workload sample; failed trials are retained and the recommended profiles explicitly disable it.";
+                string status=verified?$"Validated short paired sample, not sustained capacity; p95 {trials.Last().P95Ms:0} ms.":"Sample failed; no alternate reasoning mode was substituted.";
                 if(guarded.Where((p,i)=>p.ConcurrencyLimit<profiles[i].ConcurrencyLimit).Any())status+=" Small-context local models use one client request per model at a time to avoid observed host KV-cache exhaustion. Loaded backend settings are unchanged.";
-                presets.Add(new(name,name=="slow"?"Deep memory · extra planning · fewer concurrent decisions":name=="normal"?"Balanced memory · planning for salient events":"Small memory · fewer routine decisions · no extra planning",verified,status,minds,selected,trials.ToArray()));
+                presets.Add(new(name,name=="slow"?"Deep memory · extra planning · fewer concurrent decisions":name=="normal"?"Balanced memory · planning for salient events":"Small memory · fewer routine decisions · no extra planning",verified,status,minds,portable.Select(p=>p with{BackendParallelPredictions=p.RequestedBackendParallel,ConcurrencyLimit=Math.Min(p.ConcurrencyLimit,selected.Single(s=>s.RegistryId==p.RegistryId).ConcurrencyLimit)}).ToArray(),trials.ToArray()));
             }
         }
         catch(OperationCanceledException)when(token.IsCancellationRequested){canceled=true;}

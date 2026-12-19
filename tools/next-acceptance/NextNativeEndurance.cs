@@ -15,6 +15,27 @@ namespace Fronglet.World;
 // No performance inference from headless runs. No contact with a model in mock mode.
 public partial class FrongletApp
 {
+    // Installed only during an explicit acceptance measurement, never for a normal game.
+    private Action<DecisionResult,bool>? _v004MeasuredApply;
+    private sealed class ReplyStats
+    {
+        public long Received,Accepted,AcceptedSpeech,Rejected,Cancelled;
+        public double QueueTotal,ActiveTotal;
+        public long QueueN,ActiveN;
+        public void Add(DecisionResult result,bool applied)
+        {
+            Received++;
+            if(result.Error==null&&applied){Accepted++;if(result.Decision.Action=="speak"&&!string.IsNullOrWhiteSpace(result.Decision.Message))AcceptedSpeech++;}
+            else {Rejected++;if(result.Error=="Cancelled")Cancelled++;}
+            if(result.Timing is {} t)
+            {
+                if(double.IsFinite(t.QueueMilliseconds)&&t.QueueMilliseconds>=0){QueueTotal+=t.QueueMilliseconds;QueueN++;}
+                if(t.ProviderMilliseconds is double ms&&double.IsFinite(ms)&&ms>=0){ActiveTotal+=ms;ActiveN++;}
+            }
+        }
+        public object Receipt(string profile)=>new{profile,received=Received,accepted=Accepted,acceptedSpeech=AcceptedSpeech,rejected=Rejected,cancelled=Cancelled,
+            queuedReads=QueueN,admissionMeanMs=QueueN>0?(double?)(QueueTotal/QueueN):null,providerReads=ActiveN,activeProviderMeanMs=ActiveN>0?(double?)(ActiveTotal/ActiveN):null};
+    }
     private sealed record NextRunPlan(string Mode,string Output,int Seconds,int Warmup,int Cycles,int Ground,int Sun,int Seed,
         string BackgroundLoad,string? Setup=null,string? Snapshot=null,bool Headless=false,int Width=960,int Height=640,
         bool ExpectPreview=false,string? Backend=null,string? DirectSpecHash=null,string? SourceFingerprint=null,bool CancelInMeasurement=false);
@@ -64,7 +85,7 @@ public partial class FrongletApp
             new JsonSerializerOptions{PropertyNameCaseInsensitive=true,UnmappedMemberHandling=JsonUnmappedMemberHandling.Disallow})??throw new InvalidDataException("Missing plan.");
         bool display=DisplayServer.GetName()!="headless";bool isLive=plan.Mode=="live";
         if(plan.Mode is not ("live" or "mock") || plan.Headless==display || (isLive && !display) || plan.ExpectPreview&&!display
-           ||plan.Ground<1||plan.Sun<1||plan.Ground+plan.Sun>40||plan.Cycles is <1 or >3||plan.Warmup is <0 or >120
+           ||plan.Ground<1||plan.Sun<1||plan.Ground+plan.Sun>40||plan.Cycles is <1 or >5||plan.Warmup is <0 or >120
            ||!(plan.Seconds is >=5 and <=180 or >=1800 and <=7200)||plan.BackgroundLoad is not ("idle" or "shared" or "unknown")
            ||plan.Width is <320 or >7680||plan.Height is <240 or >4320)
             throw new InvalidDataException("Bad benchmark plan, unavailable display, or invalid live/headless combination.");
@@ -120,7 +141,7 @@ public partial class FrongletApp
             if(restored.Creatures.Count(f=>!f.IsDead&&f.Species=="ground")!=plan.Ground||restored.Creatures.Count(f=>!f.IsDead&&f.Species=="sun")!=plan.Sun)
                 throw new InvalidDataException("Actual mixed population differs from requested.");
             var fingerprint=SetupFingerprint.Compute(profiles,snapshot.Settings.Minds);
-            Row("header",new{evidenceRevision=3,sourceFingerprint=plan.SourceFingerprint,assemblySha256=NextAssemblyHash(typeof(FrongletApp).Assembly),
+            Row("header",new{evidenceRevision=3,v004WindowAccounting=1,sourceFingerprint=plan.SourceFingerprint,assemblySha256=NextAssemblyHash(typeof(FrongletApp).Assembly),
                 coreAssemblySha256=NextAssemblyHash(typeof(SimulationWorld).Assembly),selectedProfiles=profiles.Select(p=>NextDigest(p.RegistryId)).Order().ToArray(),
                 plan.Mode,backend,directSpecSha256=plan.DirectSpecHash,synthetic=!isLive,rendered=display,plan.Seconds,plan.Warmup,plan.Cycles,plan.Ground,plan.Sun,plan.BackgroundLoad,
                 plan.ExpectPreview,setupFingerprint=fingerprint,inputFingerprint=NextDigest(snapshot),plan.Width,plan.Height,
@@ -147,13 +168,19 @@ public partial class FrongletApp
                 if(display&&(imageW!=plan.Width||imageH!=plan.Height))throw new InvalidOperationException("Actual framebuffer differs from the requested size.");
                 if(_view.Hd2dActive!=plan.ExpectPreview)throw new InvalidOperationException("Requested view not active after warmup.");
                 if(_world==null)throw new InvalidOperationException("No active world after warmup.");
-                var frames=new FrameHistogram();double start=wall.Elapsed.TotalSeconds,prev=start,next=0,sim=_world.Time;delivered=0;
+                var frames=new FrameHistogram();var guard=new V004StabilityGuard();double start=wall.Elapsed.TotalSeconds,prev=start,next=0,sim=_world.Time;delivered=0;
                 long frozenKnown=0;
                 var sessionTotals=new Dictionary<Guid,int>();
                 foreach(var c in _world.Conversations)sessionTotals[c.Id]=c.Lines.Count(l=>l.Delivery=="delivered");
                 var live=_provider as LocalInferenceProvider;var activeProfiles=new HashSet<string>();double nextObservation=0;
                 long complete0=live?.Completed??0;
                 var boundary0=live?.ReadGameplayAttemptCounters();
+                var replies=profiles.ToDictionary(p=>p.RegistryId,_=>new ReplyStats());
+                long? directPosts0=_directLlamaFleet?.Receipts.Sum(r=>r.Dispatched);
+                var usage0=(Input:live?.InputTokens,Output:live?.TotalOutputTokens,Reasoning:live?.ReasoningTokens);
+                long? inconsistentUsage0=live?.WarningReasons.GetValueOrDefault("InconsistentReasoningUsage");
+                _v004MeasuredApply=(r,a)=>replies[r.Context.ModelProfile].Add(r,a);
+                static long? Delta(long? a,long? b)=>a.HasValue&&b.HasValue&&b.Value>=a.Value?b-a:null;
                 Row("window",new{cycle,observedBackend,actualPresentation=_view.Hd2dActive?"hd2d":"original-2d",requestBoundary=boundary0==null?null:NextBoundary(boundary0),imageW,imageH,canvasWidth=GetViewportRect().Size.X,canvasHeight=GetViewportRect().Size.Y,
                     internalWidth=_view.Hd2dScene?.InternalSize.X,internalHeight=_view.Hd2dScene?.InternalSize.Y,preview=_view.Hd2dActive,simStart=sim});
                 while(wall.Elapsed.TotalSeconds-start<plan.Seconds)
@@ -172,16 +199,27 @@ public partial class FrongletApp
                         // Sampled session observations are deliberately a lower bound, not all generated/delivered lines.
                         foreach(var s in _world.Conversations){int n=s.Lines.Count(l=>l.Delivery=="delivered");int before=sessionTotals.GetValueOrDefault(s.Id);delivered+=Math.Max(0,n-before);sessionTotals[s.Id]=n;}
                         foreach(var id in sessionTotals.Keys.Where(id=>!_world.Conversations.Any(s=>s.Id==id)).ToArray())sessionTotals.Remove(id);
+                        var freeMiB=PlayCalibration.ObservePc().AvailableRamMiB;
+                        var privateBytes=NextProcessBytes();
+                        if(isLive&&guard.Observe(now-start,live!.Completed,_cognition.Pending+_cognition.Active,freeMiB,privateBytes) is {} stop)
+                            throw new InvalidOperationException("Stability stop: "+stop);
+                        if(isLive&&live!.ReadGameplayAttemptCounters().Any(c=>c.HardFailures>0))throw new InvalidOperationException("Context/KV failure; stop window before escalating.");
                         var graphics=_graphicsMemory.SampleNow();
                         if(graphics.Available)frozenKnown++;var providerSample=live?.ObserveGameplaySoakTelemetry();
                         Row("sample",new{cycle,elapsed=now-start,simSeconds=_world.Time-sim,alive=_world.Creatures.Count(x=>!x.IsDead),_cognition.ActivePermits,_cognition.PeakPermits,
                             _cognition.PermitLimit,_cognition.Active,_cognition.Pending,_cognition.PeakPending,oldestQueueAgeMs=(double?)null,
-                            processPrivateBytes=NextProcessBytes(),externalModelAllocationBytes=(long?)null,managedHeapBytes=GC.GetTotalMemory(false),gen2Collections=GC.CollectionCount(2),socialPlanCacheEntries=providerSample?.SocialPlanCacheEntries,graphicsBytes=graphics.Available?(ulong?)graphics.TotalBytes:null,
+                            availablePhysicalMiB=freeMiB,processPrivateBytes=privateBytes,externalModelAllocationBytes=(long?)null,managedHeapBytes=GC.GetTotalMemory(false),gen2Collections=GC.CollectionCount(2),socialPlanCacheEntries=providerSample?.SocialPlanCacheEntries,graphicsBytes=graphics.Available?(ulong?)graphics.TotalBytes:null,
                             deviceWideVram=(ulong?)null,graphicsObserved=graphics.Available,attempts=live?.HttpRequests,completed=live?.Completed,retries=live?.Retries,inputTokens=live?.HttpRequests>0?live.InputTokens:null,outputTokens=live?.HttpRequests>0?live.TotalOutputTokens:null,
                             reasoningTokens=live?.HttpRequests>0?live.ReasoningTokens:null,visibleTokens=live?.HttpRequests>0?live.VisibleOutputTokens:null,activeGenerationMs=(double?)null,deliveredLowerBound=delivered});
                     }
                 }
+                _v004MeasuredApply=null;
                 double elapsed=wall.Elapsed.TotalSeconds-start;
+                var inputDelta=Delta(usage0.Input,live?.InputTokens);var outputDelta=Delta(usage0.Output,live?.TotalOutputTokens);
+                var reasoningDelta=Delta(usage0.Reasoning,live?.ReasoningTokens);
+                var inconsistentUsage=Delta(inconsistentUsage0,live?.WarningReasons.GetValueOrDefault("InconsistentReasoningUsage"));
+                long acceptedSpeech=replies.Values.Sum(r=>r.AcceptedSpeech);
+                long? totalTokens=inputDelta+outputDelta;
                 var boundary1=live?.ReadGameplayAttemptCounters();
                 if(boundary1!=null&&boundary1.Any(b=>b.HardFailures!=0))throw new InvalidOperationException("Context/KV capacity failure during readiness, warmup or measurement.");
                 long? dispatched=boundary0==null||boundary1==null?null:boundary1.Sum(b=>b.Started)-boundary0.Sum(b=>b.Started);
@@ -189,7 +227,11 @@ public partial class FrongletApp
                 if(_world.Time<=sim||_world.Creatures.All(f=>f.IsDead)||isLive&&(live==null||live.Completed-complete0<1||!both))
                     throw new InvalidOperationException("No moving/live workload established, on both selected profiles, or all actors died.");
                 var beforeClose=_world.Time;PauseForInterface();var known=WorldSnapshots.Capture(_world);
-                Row("measured",new{cycle,actualPresentation=_view.Hd2dActive?"hd2d":"original-2d",requestBoundary=boundary1==null?null:NextBoundary(boundary1),observedProfileDigests=activeProfiles.Select(id=>NextDigest(id)).Order().ToArray(),seconds=elapsed,simulatedSeconds=beforeClose-sim,frames=frames.Count,p50LoopMs=frames.Percentile(.5),p95LoopMs=frames.Percentile(.95),
+                Row("measured",new{cycle,applicationDecisions=replies.OrderBy(p=>p.Key).Select(p=>p.Value.Receipt(NextDigest(p.Key))).ToArray(),
+                    acceptedSpeech,nativeGenerationPosts=Delta(directPosts0,_directLlamaFleet?.Receipts.Sum(r=>r.Dispatched)),measuredInputTokens=inputDelta,measuredOutputTokens=outputDelta,measuredReasoningTokens=reasoningDelta,measuredInconsistentReasoningUsages=inconsistentUsage,
+                    // All workload tokens in window / actually applied visible speak actions; not causal attribution to a single request.
+                    workloadTokensPerAcceptedSpeech=acceptedSpeech>0&&totalTokens.HasValue&&inconsistentUsage==0?(double?)totalTokens.Value/acceptedSpeech:null,monetaryCostPerAcceptedSpeech=(double?)null,
+                    actualPresentation=_view.Hd2dActive?"hd2d":"original-2d",requestBoundary=boundary1==null?null:NextBoundary(boundary1),observedProfileDigests=activeProfiles.Select(id=>NextDigest(id)).Order().ToArray(),seconds=elapsed,simulatedSeconds=beforeClose-sim,frames=frames.Count,p50LoopMs=frames.Percentile(.5),p95LoopMs=frames.Percentile(.95),
                     p99LoopMs=frames.Percentile(.99),rendered=display,frameTimesAreGpuTimes=false,deliveredLowerBound=delivered,validGraphicsSamples=frozenKnown,
                     measuredHttpAttempts=dispatched,measuredCompleted=live==null?(long?)null:live.Completed-complete0,profilesObservedInFlight=live==null?(int?)null:activeProfiles.Count});
                 closeAttempted=true;ReturnToHub();
@@ -211,6 +253,7 @@ public partial class FrongletApp
         }
         catch(Exception ex)
         {
+            _v004MeasuredApply=null;
             // Do not print raw profile, speech, model file, or private snapshot fields to the shareable report.
             Row("failure",new{error=ex.GetType().Name,complete=false,worldMayNeedCleanup=activeCopy.HasValue,hubProviderDetached=_world==null&&_entry==null&&_hub.Visible?(bool?)(_provider==null):null});GD.PushWarning("Next endurance stopped: "+ex.Message);
             if(plan.CancelInMeasurement&&ex is OperationCanceledException&&!closeAttempted&&_cognition!=null)

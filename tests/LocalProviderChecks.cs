@@ -166,6 +166,7 @@ public static class LocalProviderChecks
             var provider=new LocalInferenceProvider(Profiles(),http);string? failure=await Failure(()=>provider.DecideAsync(Context(),default));
             check(failure=="InvalidJson"&&provider.Completed==0&&provider.HttpRequests==2,"hidden reasoning is never parsed as a substitute for visible invalid output");
         }
+        await V004ProviderChecks.RunAsync(check);
     }
     private sealed class Stub(Func<HttpRequestMessage,int,CancellationToken,Task<HttpResponseMessage>> reply) : HttpMessageHandler
     {

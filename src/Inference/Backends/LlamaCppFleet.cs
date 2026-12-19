@@ -23,7 +23,14 @@ public sealed record LlamaCppLaunchSpec
 }
 public sealed record LlamaCppReceipt(int Port,string Mode,string Phase,string ModelId,string ModelSha256,
     string TemplateSha256,string? Build,int? Slots,int? Context,int Active,long Dispatched,long QueueRejected,long CancelledAfterDispatch);
-public sealed record LlamaCppRelease(int Port,string Mode,string Outcome,bool RemoteQuiescenceProven);
+public sealed record LlamaCppRelease(int Port,string Mode,string Outcome,bool RemoteQuiescenceProven)
+{
+    // Additive: old positional constructors/deconstructors and outcome labels remain valid.
+    public bool LocalRequestsDrained {get;init;}
+    public bool OwnedExitConfirmed {get;init;}
+    public bool HadUncertainDispatch {get;init;}
+    public bool BorrowedReuseBlocked {get;init;}
+}
 
 /// <summary>Startup failed and some owned resources could not be retired. Keep this exact fleet and
 /// its workload lease until a later ReleaseAsync succeeds. Never find or kill anything by PID/port.</summary>
@@ -65,6 +72,8 @@ public sealed class LlamaCppFleet : IAsyncDisposable
                 await binding.OpenAsync(token,progress).ConfigureAwait(false);
                 foreach(var member in group)binding.RequireCompatibleThinking(member.P);
             }
+            // A cancellation from the last readiness observer must roll back, not publish a live fleet.
+            token.ThrowIfCancellationRequested();
             return fleet;
         }
         catch(Exception startup)
@@ -76,11 +85,12 @@ public sealed class LlamaCppFleet : IAsyncDisposable
     }
     public async Task<IReadOnlyList<LlamaCppRelease>> ReleaseAsync(CancellationToken token=default)
     {
+        // Sealing is irreversible and precedes a cancellable wait. Even an interrupted caller
+        // cannot leave this fleet dispatching while the host retries cleanup with the same handle.
+        foreach(var b in bindings.Values)b.Seal();
         await releaseGate.WaitAsync(token).ConfigureAwait(false);
         try
         {
-            // Stop new work on every binding before releasing any earlier one.
-            foreach(var b in bindings.Values)b.Seal();
             var outcomes=new List<LlamaCppRelease>(); var failures=new List<Exception>();
             foreach(var b in bindings.Values.Reverse())
                 try{outcomes.Add(await b.ReleaseAsync(token).ConfigureAwait(false));}

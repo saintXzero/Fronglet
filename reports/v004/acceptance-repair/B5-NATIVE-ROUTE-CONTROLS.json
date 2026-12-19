@@ -1,0 +1,23 @@
+{
+  "scope": "synthetic launch transport and real JSONL verifier only; no real Godot, Windows, model or mesh run",
+  "source": {
+    "gitHead": "4977ea8bcaa0f119d5ef2487de75372c0230dedc",
+    "effectiveSha256": "3cbbdf504ab335867a8d2c6ecc863720074878193c9c176abb8413214be57867",
+    "runtimeInputCount": 378,
+    "dirtyRuntimeInputs": false,
+    "untrackedRuntimeInputCount": 0,
+    "method": "sorted-path+sha256-bytes:v1; source/assets/test/acceptance; owner config and reports excluded"
+  },
+  "checks": {
+    "native-original": "PASS",
+    "legacy-preview": "PASS",
+    "requested-next": "PASS",
+    "unchanged-headless": "PASS",
+    "fallback-refused": "PASS",
+    "next-without-preview": "PASS",
+    "next-headless": "PASS",
+    "next-cancel": "PASS",
+    "next-audit": "PASS",
+    "next-host-controls": "PASS"
+  }
+}

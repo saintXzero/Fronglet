@@ -21,8 +21,22 @@ public static class ModelPreflight
     public static Task<PreflightReport> RunAsync(NamedModelSetup source,IProgress<ModelLoadProgress>? progress,CancellationToken token)=>RunCoreAsync(source,progress,token,
         (profiles,trace)=>new(profiles){RequireFullAllowance=true,EvaluationTrace=trace},
         async (profiles,t,p)=>{await LocalModelSetup.EnsureLoadedAsync(profiles,t,p).ConfigureAwait(false);});
+    /// <summary>The caller already owns and verified this fleet; do not acquire a second lease or probe Bionic.</summary>
+    public static Task<PreflightReport> RunBoundAsync(NamedModelSetup source,Backends.LlamaCppFleet fleet,IProgress<ModelLoadProgress>? progress,CancellationToken token,bool readinessOnly=false)
+        =>RunCoreAsync(source with{Profiles=EffectiveDirectLimits(source.Profiles,fleet.RuntimeProfiles)},progress,token,(_,trace)=>new(fleet){RequireFullAllowance=true,EvaluationTrace=trace},(_,_,_)=>Task.CompletedTask,readinessOnly:readinessOnly);
+
+    // A reviewed machine mapping can legitimately differ from the portable world in context/slots.
+    // Scope those two limits to the measurement, without copying runtime URLs/aliases to portable state.
+    internal static ModelProfile[] EffectiveDirectLimits(ModelProfile[] portable,ModelProfile[] actual)=>portable.Select(p=>
+    {
+        var runtime=actual.Single(r=>r.RegistryId==p.RegistryId);
+        if(runtime.ApiModelId!=p.ApiModelId||runtime.EnableThinking!=p.EnableThinking)
+            throw new InvalidDataException("The selected backend does not match the saved profile.");
+        return p with{ContextLength=runtime.ContextLength,BackendParallelPredictions=runtime.RequestedBackendParallel};
+    }).ToArray();
+
     internal static async Task<PreflightReport> RunCoreAsync(NamedModelSetup source,IProgress<ModelLoadProgress>? progress,CancellationToken token,
-        Func<ModelProfile[],Action<PromptAttempt>?,LocalInferenceProvider> createProvider,Func<ModelProfile[],CancellationToken,IProgress<ModelLoadProgress>?,Task> prepare,bool synthetic=false)
+        Func<ModelProfile[],Action<PromptAttempt>?,LocalInferenceProvider> createProvider,Func<ModelProfile[],CancellationToken,IProgress<ModelLoadProgress>?,Task> prepare,bool synthetic=false,bool readinessOnly=false)
     {
         var setup=source.Validated();var profiles=setup.Profiles;var started=DateTimeOffset.UtcNow;var timer=Stopwatch.StartNew();var pc=synthetic?new PcObservation("fixture",1,null,null,"synthetic — not hardware evidence"):PlayCalibration.ObservePc();
         var probes=new List<PreflightProbe>();var attempts=new List<PreflightAttempt>();var observed=Array.Empty<RuntimeBindingObservation>();var backend=Array.Empty<BackendModelObservation>();
@@ -43,7 +57,7 @@ public static class ModelPreflight
                 var actual=observed.Single(x=>x.RegistryId==p.RegistryId);
                 Report("Observed configuration",p.ApiModelId,$"{actual.Ownership}; context {actual.ContextLength?.ToString()??"unknown"}/{p.ContextLength} requested; backend slots {actual.BackendSlots?.ToString()??"unknown"}/{p.RequestedBackendParallel} requested; client {p.ConcurrencyLimit}; transport {actual.Transport}");
                 if(actual.ContextLength is {} observedContext&&observedContext<p.ContextLength)throw new ModelResponseException("ContextMismatch","preflight",$"{p.RegistryId}: requested {p.ContextLength}, observed {observedContext}. Select the actual context or explicitly prepare a compatible instance; borrowed settings are unchanged.");
-                foreach(string scenario in new[]{"survival","first meeting","independent reply"})
+                foreach(string scenario in readinessOnly?new[]{"survival"}:new[]{"survival","first meeting","independent reply"})
                 {
                     token.ThrowIfCancellationRequested();Report("Preflight · "+scenario,p.ApiModelId,"Checking visible response and engine acceptance; no personal state used.");
                     attempts.Clear();var watch=Stopwatch.StartNew();string? action=null,probeError=null,probeDetail=null;
@@ -59,7 +73,7 @@ public static class ModelPreflight
                     catch(Exception ex){probeError=Category(ex,token);probeDetail=Bounded(ex.Message);throw;}
                     finally{probes.Add(new(p.RegistryId,scenario,probeError==null,action,watch.Elapsed.TotalSeconds,probeError,probeDetail,attempts.ToArray()));}
                 }
-                Report("Verified",p.ApiModelId,"Three independent visible-response probes accepted. Semantic quality and sustained capacity are not verified.");
+                Report("Verified",p.ApiModelId,readinessOnly?"One disposable readiness decision accepted.":"Three independent visible-response probes accepted. Semantic quality and sustained capacity are not verified.");
             }
         }
         catch(Exception ex){error=Category(ex,token);detail=Bounded(ex.Message);canceled=token.IsCancellationRequested;observed=provider.ObserveBindings();backend=provider.EffectiveBackend.ToArray();}

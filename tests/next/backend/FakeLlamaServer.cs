@@ -50,8 +50,32 @@ public static class FakeLlamaServer
         {
             var j=JsonNode.Parse(payload)!.AsObject();
             if(j["model"]?.GetValue<string>()!=alias||j["cache_prompt"]?.GetValue<bool>()!=false){code=400;body=new{error="Incorrect binding/cache contract"};}
+            else if(j["fixture_bad_reply"]?.GetValue<string>() is {} shape)
+            {
+                return(200,shape switch
+                {
+                    "syntax"=>"non-json fixture detail"u8.ToArray(),
+                    "array"=>"[]"u8.ToArray(),
+                    "model-type"=>"{\"model\":123}"u8.ToArray(),
+                    "oversize"=>new byte[2*1024*1024+1],
+                    _=>throw new InvalidOperationException("Unknown test shape.")
+                });
+            }
+            else if(j["fixture_error"]?.GetValue<string>() is {} fault)
+            {
+                code=400;
+                body=fault switch
+                {
+                    "ctx"=>new{error=new{type="exceed_context_size_error",message="redacted fixture detail"}},
+                    "kv"=>new{code="kv_cache_full",message="redacted fixture detail"},
+                    "thinking"=>new{error="reasoning_effort is not supported (redacted fixture detail)"},
+                    _=>(object)new{error=new{message="redacted fixture detail"}}
+                };
+            }
             else
             {
+                // Only this test apphost, never an external/borrowed process, may simulate its own crash.
+                if(secret!=null && j["fixture_crash"]?.GetValue<bool>()==true)Environment.Exit(67);
                 if(j["fixture_wait"]?.GetValue<bool>()==true){File.WriteAllText(path+".synthetic-dispatched","yes");await Task.Delay(2500);}
                 body=new{model=j["fixture_wrong"]!=null?"substitute":alias,choices=new[]{new{message=new{content="{\"action\":\"wait\"}"},finish_reason="stop"}},usage=new{prompt_tokens=7,completion_tokens=2},fixture_echo=new{messages=j["messages"]?.DeepClone(),reasoning_effort=j["reasoning_effort"]?.DeepClone(),chat_template_kwargs=j["chat_template_kwargs"]?.DeepClone(),max_tokens=j["max_tokens"]?.DeepClone()}};
             }

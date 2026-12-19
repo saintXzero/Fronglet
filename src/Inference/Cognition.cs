@@ -9,7 +9,12 @@ public sealed record PerceivedFrong(Guid Id, string Name, string Species);
 public sealed record DecisionContext(Guid CreatureId, Guid RequestId, int Revision, float Hunger, float Energy, Vector2 Position, Vector2? NearestFood, Vector2 ExploreTarget, PerceivedFrong? Nearby = null, bool SocialOpportunity = false, string? RecentMemory = null, string ModelProfile = "ground-default", string Name = "Frong", string Species = "ground", bool ConversationMode = false, string? ConversationMessage = null, bool WorkOpportunity = false, bool Night = false,string Awareness="",string Personality="",IReadOnlyList<EconomyOption>? Economy=null,string Possessions="",Guid? NearbyConversationId=null,Guid? ConversationSessionId=null,IReadOnlyList<PerceivedFrong>? GroupMembers=null,bool Listening=false,PerceptionEvent? Concern=null,string SocialMemory="",string RecentOwnSpeech="",string SocialNovelty="",IReadOnlyList<RetrievedMemory>? Evidence=null,bool PlanSocialTurn=false,string PlanningKey="",bool MeditationMode=false,string ReviewContext="",IReadOnlyList<string>? ReviewGoals=null,bool CanLeaveConversation=true,int ConversationRevision=0,SocialTurnIntent? SocialIntent=null,IReadOnlyList<SettlementOffer>? SettlementOffers=null,FriendVisitOffer? FriendToVisit=null,int SpeechCharacterLimit=SpeechLimits.GameplayCharacters,bool SummaryMode=false,bool CanGatherFood=false,string ActionOutcome="",bool PreviewMode=false,ConversationTurnState? TurnState=null,TypedSpeechPacket? SpeechPacket=null);
 public sealed record Decision(string Action, Vector2 Target, string Intent, Guid? RecipientId = null, string? Message = null,string? ReflectionSummary=null,string? ReflectionGoal=null);
 // Admission waits are sampled by the dispatcher; provider time includes all sequential HTTP attempts and parsing, not GPU latency.
-public sealed record DecisionTiming(double QueueMilliseconds,double? PermitWaitMilliseconds,double? ProviderMilliseconds,double? ModelWaitMilliseconds=null);
+public sealed record DecisionTiming(double QueueMilliseconds,double? PermitWaitMilliseconds,double? ProviderMilliseconds,double? ModelWaitMilliseconds=null)
+{
+    // Subdivisions are samples of a provider admission gate, not native execution time.
+    public double? ModelCooldownWaitMilliseconds {get;init;}
+    public double? ModelSaturationWaitMilliseconds {get;init;}
+}
 public sealed record DecisionResult(DecisionContext Context, Decision Decision, string? Error = null,string? ErrorDetail=null,DecisionTiming? Timing=null);
 public interface IInferenceProvider
 {
@@ -45,6 +50,8 @@ public sealed class MockInferenceProvider : IInferenceProvider
 /// <summary>Nonblocking model admission. The returned reservation covers the entire logical decision (including planning/retries).</summary>
 public interface IModelAdmission
 {
+    bool RepresentsProfile(string id)=>true;
+    string? ModelWaitReason(DecisionContext context)=>null;
     bool ModelAvailable(DecisionContext context);
     IDisposable? TryReserveModel(DecisionContext context);
     Task<Decision> DecideReservedAsync(DecisionContext context,CancellationToken token);
@@ -56,7 +63,8 @@ public sealed class CognitionScheduler : IAsyncDisposable
         public DecisionContext Context {get;}=context;
         public long Enqueued {get;}=Stopwatch.GetTimestamp();
         public long Sampled=Stopwatch.GetTimestamp();
-        public double ModelWait,PermitWait;
+        public double ModelWait,PermitWait,CooldownWait,SaturationWait;
+        public bool WaitReasonObserved;
         public CancellationTokenSource? ActiveStop;
         public Task? Cancellation;
         public int Weight=>Context.MeditationMode?2:1;
@@ -64,7 +72,8 @@ public sealed class CognitionScheduler : IAsyncDisposable
     private readonly object _gate=new();
     private readonly List<QueuedDecision> _queue=[];
     private readonly Queue<DecisionResult> _results=new();
-    private readonly HashSet<Guid> _actors=[],_requests=[];
+    private readonly HashSet<Guid> _actors=[],_requests=[],_obsolete=[];
+    // Identity remains reserved through terminal delivery, including the completion-to-consumption gap.
     private readonly Dictionary<Guid,QueuedDecision> _running=[];
     private readonly ConcurrentDictionary<Guid,byte> _executing=[];
     private readonly CancellationTokenSource _stop=new();
@@ -95,10 +104,11 @@ public sealed class CognitionScheduler : IAsyncDisposable
     // Aging outranks new work after a finite wait; oldest eligible work wins ties.
     private static double Priority(QueuedDecision e,long now)=>Stopwatch.GetElapsedTime(e.Enqueued,now).TotalSeconds+
         (e.Context.Hunger>=78||e.Context.Energy<20||e.Context.Concern!=null?15:e.Context.ConversationMode?10:e.Context.MeditationMode?0:5);
-    private DecisionTiming Timing(QueuedDecision e,long admitted,long now)=>new(Stopwatch.GetElapsedTime(e.Enqueued,admitted).TotalMilliseconds,e.PermitWait,Stopwatch.GetElapsedTime(admitted,now).TotalMilliseconds,_admission==null?null:e.ModelWait);
+    private DecisionTiming Timing(QueuedDecision e,long admitted,double? providerMs)=>new(Stopwatch.GetElapsedTime(e.Enqueued,admitted).TotalMilliseconds,e.PermitWait,providerMs,_admission==null?null:e.ModelWait)
+    {ModelCooldownWaitMilliseconds=e.WaitReasonObserved?e.CooldownWait:null,ModelSaturationWaitMilliseconds=e.WaitReasonObserved?e.SaturationWait:null};
     private void Reject(QueuedDecision e,string category,string detail,long now)
     {
-        _queue.Remove(e);_results.Enqueue(new(e.Context,new("wait",e.Context.Position,"Waiting."),category,detail,new(Stopwatch.GetElapsedTime(e.Enqueued,now).TotalMilliseconds,e.PermitWait,null,_admission==null?null:e.ModelWait)));
+        _queue.Remove(e);_results.Enqueue(new(e.Context,new("wait",e.Context.Position,"Waiting."),category,detail,Timing(e,now,null)));
     }
     private async Task DispatchAsync()
     {
@@ -110,7 +120,15 @@ public sealed class CognitionScheduler : IAsyncDisposable
                 foreach(var e in _queue.ToArray())
                 {
                     double elapsed=Stopwatch.GetElapsedTime(e.Sampled,now).TotalMilliseconds;e.Sampled=now;
-                    if(_admission!=null&&!_admission.ModelAvailable(e.Context))e.ModelWait+=elapsed;
+                    if(_admission!=null&&!_admission.ModelAvailable(e.Context))
+                    {
+                        e.ModelWait+=elapsed;
+                        switch(_admission.ModelWaitReason(e.Context))
+                        {
+                            case "cooldown":e.CooldownWait+=elapsed;e.WaitReasonObserved=true;break;
+                            case "saturated":e.SaturationWait+=elapsed;e.WaitReasonObserved=true;break;
+                        }
+                    }
                     else if(PermitLimit-_used<e.Weight)e.PermitWait+=elapsed;
                     if(_closing)Reject(e,"Cancelled","Local cognition stopped before admission.",now);
                     else if(Stopwatch.GetElapsedTime(e.Enqueued,now).TotalSeconds>=_queueTimeoutSeconds)Reject(e,"QueueExpired","Decision expired before admission.",now);
@@ -144,13 +162,13 @@ public sealed class CognitionScheduler : IAsyncDisposable
             // Await the actual provider task. A provider ignoring cancellation continues to occupy its reservation.
             var decision=await (_admission==null?_provider.DecideAsync(c,timeout.Token):_admission.DecideReservedAsync(c,timeout.Token)).ConfigureAwait(false);
             timeout.Token.ThrowIfCancellationRequested();
-            result=new(c,decision,Timing:Timing(e,admitted,Stopwatch.GetTimestamp()));
+            result=new(c,decision,Timing:Timing(e,admitted,Stopwatch.GetElapsedTime(admitted).TotalMilliseconds));
         }
         catch(Exception ex)
         {
             string category=e.ActiveStop!.IsCancellationRequested?"Cancelled":timeout.IsCancellationRequested?"Timeout":ex is ModelResponseException response?response.Category:ex is OperationCanceledException?"Cancelled":ex is HttpRequestException?"ConnectionFailed":ex.GetType().Name;
             string detail=category=="Cancelled"?"Local cognition stopped.":timeout.IsCancellationRequested?$"Admitted decision deadline exceeded ({_timeoutSeconds} seconds).":ex.Message;
-            result=new(c,new("wait",c.Position,"Waiting."),category,detail.Length>600?detail[..600]:detail,Timing(e,admitted,Stopwatch.GetTimestamp()));
+            result=new(c,new("wait",c.Position,"Waiting."),category,detail.Length>600?detail[..600]:detail,Timing(e,admitted,Stopwatch.GetElapsedTime(admitted).TotalMilliseconds));
         }
         Task? cancellation;
         lock(_gate)
@@ -173,6 +191,7 @@ public sealed class CognitionScheduler : IAsyncDisposable
         {
             if(_closing)return;
             long now=Stopwatch.GetTimestamp();
+            foreach(var request in _requests)if(!currentRequests.Contains(request))_obsolete.Add(request);
             foreach(var e in _queue.Where(e=>!currentRequests.Contains(e.Context.RequestId)).ToArray())Reject(e,"Cancelled","Request invalidated before admission.",now);
             foreach(var e in _running.Values.Where(e=>!currentRequests.Contains(e.Context.RequestId)))e.Cancellation??=e.ActiveStop!.CancelAsync();
         }
@@ -182,14 +201,22 @@ public sealed class CognitionScheduler : IAsyncDisposable
     {
         lock(_gate)
         {
-            if(_closing||_queue.Count>=_capacity||_actors.Count>=_capacity+PermitLimit||context.MeditationMode&&PermitLimit<2||_actors.Contains(context.CreatureId)||_requests.Contains(context.RequestId))return false;
+            if(_closing||(_admission!=null&&!_admission.RepresentsProfile(context.ModelProfile))||_queue.Count>=_capacity||_actors.Count>=_capacity+PermitLimit||context.MeditationMode&&PermitLimit<2||_actors.Contains(context.CreatureId)||_requests.Contains(context.RequestId))return false;
             _actors.Add(context.CreatureId);_requests.Add(context.RequestId);_queue.Add(new(context));_peakPending=Math.Max(_peakPending,_queue.Count);
         }
         DecisionQueued?.Invoke(context);return true;
     }
     public bool TryTake(out DecisionResult? result)
     {
-        lock(_gate){if(!_results.TryDequeue(out result))return false;_actors.Remove(result.Context.CreatureId);_requests.Remove(result.Context.RequestId);return true;}
+        lock(_gate)
+        {
+            if(!_results.TryDequeue(out result))return false;
+            var context=result.Context;_actors.Remove(context.CreatureId);_requests.Remove(context.RequestId);
+            bool obsolete=_obsolete.Remove(context.RequestId);
+            if(result.Error==null&&(obsolete||_closing))result=new(context,new("wait",context.Position,"Waiting."),
+                "Cancelled","Result became obsolete before delivery.",result.Timing);
+            return true;
+        }
     }
     public ValueTask DisposeAsync()=>DrainAsync(TimeSpan.FromSeconds(10));
     internal async ValueTask DrainAsync(TimeSpan timeout)

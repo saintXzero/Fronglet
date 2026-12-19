@@ -187,7 +187,7 @@ def audit(path, *, native=False, expected=None, background="unknown"):
         for k,v in expected.items():
             require(h.get(k) == v, "requested and measured workload differ: "+k)
     cycles, secs = h["cycles"], h["seconds"]
-    require(type(cycles) is int and 1<=cycles<=3 and type(secs) is int and (5<=secs<=180 or 1800<=secs<=7200),"out of protocol")
+    require(type(cycles) is int and 1<=cycles<=(5 if native else 3) and type(secs) is int and (5<=secs<=180 or 1800<=secs<=7200),"out of protocol")
     require(f.get("cycles" if native else "completedCycles")==cycles,"footer cycle count mismatch")
     inp = h if native else one(g["input"],"missing starting world")
     sf=opaque(inp["setupFingerprint" if native else "fingerprint"]); wf=opaque(inp["inputFingerprint" if native else "snapshotSha256"])

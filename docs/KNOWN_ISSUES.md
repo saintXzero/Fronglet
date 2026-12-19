@@ -1,5 +1,9 @@
 # Known issues and remaining work
 
+## v0.04 Windows repair accepted — December 19, 2026
+
+The unchanged repaired export driver now passes on the official Windows template, including resources, hub and both14-stage native UI routes. Guarded populated/actorless copied-save timer, native close and safe cleanup pass with `UseSharedCompilation=false` on Windows; the default Roslyn server kept a temporary analyzer DLL open in the first attempt. No test assertion was removed. Game DLLs remain byte-identical to the prior tested candidate; two packed scene resources were rebuilt and exercised. Prior two-model lifecycle, borrowed preservation, audible preview and30-minute results retain their exact provenance. No larger-capacity/leak-free or fresh-VM claim. Release preparation is in progress; older pending statements below are dated history.
+
 ## v0.04 Windows acceptance — December 19, 2026
 
 Candidate runtime passes the new local Windows/two-model checks, including a30-minute rendered window; no40-actor/preset/leak-free claim. The original package smoke driver fails because the official release template rejects its scene CLI path. The included resource scene and normal Main routes pass through supported settings in an isolated test copy. Native autosave wrappers still require a disposable account; a verified unique-user-dir route and exact optional new-mesh instructions are part of the bounded Dot repair. Deep developer test paths can hit native SQLite handling; the complete unchanged suite passes from a short checkout. [Exact evidence and limits](../reports/2026-12-19-v004-windows-review.md). No v0.04 release or owner backend/profile migration has occurred.

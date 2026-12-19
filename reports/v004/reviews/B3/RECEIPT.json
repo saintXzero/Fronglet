@@ -1,0 +1,74 @@
+{
+  "schema": 1,
+  "reviewer": "B3",
+  "scope": [
+    "A3",
+    "A6"
+  ],
+  "source": {
+    "commit": "881c091ff951aa44bda8bef500df2a883b5a8952",
+    "tree": "b21f3a96b6affd018a98395683467acedec4f29c"
+  },
+  "platform": "Linux x86_64; system SQLite ABI for Windows-target DllImport in isolated test environment; .NET 11.0.101, runtime 11.0.1; Godot 4.7.2.stable.mono.official.ed1daf0bf; headless",
+  "sourceProjectVersion": "0.03.7 pre-bump",
+  "dllSha256": {
+    "B3Probe": "4e450bf0a43980c58ac297fb2225f456be4396ff414531754a47a7857ce107cf",
+    "GameDebug": "417a9ca98e75bdc546ff6c32cc5f36e9778f8de4e2a00c8e26c5b9f2eeb3a93e",
+    "CoreRelease": "fa7874f2d2878bc905e9518e7254cc320f168f00d467e448bcc2708cb6490b1f",
+    "A6Compatibility": "f2fa0f3a726be1eba92d852b035aa1ddbd5f802bd869175c5efa6ced3d938f33"
+  },
+  "independentMatrix": {
+    "status": "PASS",
+    "checks": 41,
+    "expectedRefusals": 15,
+    "syntheticOnly": true,
+    "noModelDispatch": true
+  },
+  "copiedSaveRegression": {
+    "schema": 1,
+    "gate": "G6",
+    "scope": "synthetic-copied-SQLite-and-mock-preview",
+    "status": "PASS",
+    "assertions": 39,
+    "negativeControls": 15,
+    "legacySchemas": [
+      1,
+      2
+    ],
+    "terrainAlgorithms": [
+      1,
+      2
+    ],
+    "coreDllSha256": "fa7874f2d2878bc905e9518e7254cc320f168f00d467e448bcc2708cb6490b1f",
+    "windows": false,
+    "runtime": "11.0.1",
+    "uiAutosave": "not tested by this probe",
+    "realModel": "NOT RUN"
+  },
+  "autoAndClose": {
+    "gate": "G6",
+    "scope": "Godot-headless-mock",
+    "status": "PASS",
+    "timedAutosave": true,
+    "wmClose": true,
+    "persistedAutoSeconds": 8.00000011920929,
+    "persistedCloseSeconds": 11.35000016912818,
+    "buildDllSha256": "417a9ca98e75bdc546ff6c32cc5f36e9778f8de4e2a00c8e26c5b9f2eeb3a93e",
+    "applicationVersion": "0.03.7",
+    "mock": true,
+    "realModel": "NOT RUN"
+  },
+  "ordinaryCorruptNativeHub": "B3_ORDINARY_CORRUPT_SETUP_OK launch_no_write=true reversible=true no_implicit_legacy=true",
+  "b6CrossCheck": {
+    "sourceScope": "96 changed paths, seven protected config paths and 2745 sparse unchanged blobs verified at the integrated review tree",
+    "independentRerunTests": 13,
+    "finalReviewedArchive": false
+  },
+  "fixtureNote": "Preview smoke on clean source first failed because the work/creation-ui diagnostic directory did not exist. Repeated successfully with only directory preparation; raised to orchestrator owner.",
+  "supported": "source fixture runs only",
+  "notRun": [
+    "exact real-model inference",
+    "Windows, GPU and packaged executable acceptance",
+    "release promotion"
+  ]
+}

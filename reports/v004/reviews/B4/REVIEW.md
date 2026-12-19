@@ -1,0 +1,17 @@
+# B4 independent package and lifecycle review — initial integrated snapshot
+Source: cfdb593bf664b0da590015e80f9c5efb542ab489, tree f6ed93626f85653709c8161e45dc2de5c74c1c46. Debian x86-64, Godot 4.7.2 .NET, SDK 11.0.101. This review is of an integration snapshot still marked 0.03.7. It is not a distributable v0.04 release.
+
+**FAIL — actual offline cross-export layout.** Ran the real committed-file stage, Godot import and Windows x64 Mono export with the stated Godot archive and 11.0.1 win-x64 feeds. The managed publish, PCK and x64 player progressed to the packer's shape gate, which rejected the officially shipped runtime helper with `Unexpected dependency file: createdump.exe`. The specific file is in pinned Microsoft.NETCore.App.Runtime.win-x64.11.0.1.nupkg under runtimes/win-x64/native, SHA256 eab13dac937aa1f39e4516cf73032f20df5b8040159a01ec1518e4d96308236a. Do not waive the entire executable allowlist. No distributable package accepted on this pass.
+
+**FAIL — loss of Godot project settings.** 9/10 independent portable checks passed. The stock PCK validator rejects removal of Main.tscn and the Reed font, but failed to reject removal of the required project.binary. Source staging isolation passed: an untracked test source and a different working version of a committed source were both excluded; the correct committed bytes were retained, tested using a throwaway Git repo. The public seed hashes match the six exact committed files; no config or reports were in the preliminary engine import. The independent deps reader detects deletion of a declared System.Text.Json.dll. The initial production shape checks a small selected set of files, not a complete managed dependency closure; distinct issue from an after-the-fact checksum mismatch. Owner notified of all three findings with requests to fix and retest.
+
+**B1 cross-review.** Ran the independent compiled B1 harness from f2e7dfdfe133ac83c282204df4ff03cda55c7d8a in a fresh process. 19/19 checks, including invalid context before dispatch, a real observed synthetic POST before cancellation, quarantine of the affected borrowed binding, the healthy sibling completing, no remote quiescence claim, no borrowed termination, and persistent selection/profile identity. This is ephemeral local fake service evidence, not proof of actual model inference, GPU cleanup or Windows lifecycle. B1 independently reproduced the B4 missing-project.binary finding and the nine passing portable conditions.
+
+Commands (paths below represent explicitly selected isolated tools and output):
+```text
+python -B tools/v004/review-b4/probe.py
+python -B tools/package-windows/package.py build --probe --godot <godot-4.7.2-mono> --templates <official-mono.tpz> --feed <pinned-win-x64-nuget> --out <new-folder>
+python -B tools/v004/review-b4/observe-export.py --godot <godot-4.7.2-mono> --templates <official-mono.tpz> --feed <pinned-win-x64-nuget> --out <new-diagnostics-folder>
+dotnet <built-review-B1>/B1Checks.dll
+```
+For a subsequently sealed package, run `python -B tools/v004/review-b4/probe.py --package <fresh-extraction>` (stock plus independent PE, PCK and deps checks) and a real disposable Windows run with `python tools/package-windows/package.py smoke --package <fresh-extraction> --out <fresh-evidence>`. Windows GUI, physical audio, SQLite, native setup, device model replies and the 30-minute real-model soak were **NOT RUN** on this Linux builder; do not treat cross-export as G7 acceptance.

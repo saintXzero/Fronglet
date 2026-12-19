@@ -9,9 +9,11 @@ public sealed class DirectBackendSetupStore
     const int MaxBytes=192*1024,MaxSetups=8;
     const string FileName="direct-setups-v1.json";
     readonly string root;
-    static readonly JsonSerializerOptions Options=new(){UnmappedMemberHandling=JsonUnmappedMemberHandling.Disallow,MaxDepth=12,WriteIndented=true};
+    static readonly JsonSerializerOptions Options=new(){UnmappedMemberHandling=JsonUnmappedMemberHandling.Disallow,AllowDuplicateProperties=false,MaxDepth=12,WriteIndented=true};
     sealed record Entry(string Name,DirectSetupRow[] Rows);
-    sealed record FileState(int Version,string? Active,Entry[] Setups);
+    // Every released v1 writer emitted all three fields, including an explicit Active:null
+    // for Use Bionic. Do not mistake a truncated document for an owner choice.
+    sealed record FileState([property:JsonRequired]int Version,[property:JsonRequired]string? Active,[property:JsonRequired]Entry[] Setups);
     public DirectBackendSetupStore(string absoluteDirectory)
     {
         if(!Path.IsPathFullyQualified(absoluteDirectory))throw new ArgumentException("Expected a machine-local setup directory.");
@@ -31,8 +33,8 @@ public sealed class DirectBackendSetupStore
             if(f.Length is <2 or >MaxBytes)throw new InvalidDataException("Machine setup file size is invalid.");
             state=JsonSerializer.Deserialize<FileState>(f,Options)??throw new InvalidDataException("Machine setup file is empty.");
         }
-        catch(FileNotFoundException){return new(1,null,[]);}
-        catch(DirectoryNotFoundException){return new(1,null,[]);}
+        catch(FileNotFoundException){return new(0,null,[]);}
+        catch(DirectoryNotFoundException){return new(0,null,[]);}
         catch(JsonException e){throw new InvalidDataException("Machine setup file is malformed; no automatic fallback was selected.",e);}
         if(state.Version!=1||state.Setups==null||state.Setups.Length>MaxSetups||state.Setups.Any(e=>e==null||e.Rows==null||e.Rows.Length!=2))
             throw new InvalidDataException("Unsupported or incomplete machine setup file.");
@@ -76,13 +78,19 @@ public sealed class DirectBackendSetupStore
     }
     static string Fingerprint(FileState s)=>Convert.ToHexString(System.Security.Cryptography.SHA256.HashData(JsonSerializer.SerializeToUtf8Bytes(s,Options)));
     public string Revision=>Fingerprint(Read());
-    public bool DirectSelected=>Read().Active!=null;
+    public V004BackendRoute Selection
+    {
+        get{var s=Read();return s.Version==0?V004BackendRoute.DirectSetupRequired:
+            s.Active==null?V004BackendRoute.Bionic:V004BackendRoute.DirectMachine;}
+    }
+    // A reviewed active map specifically, not the fresh-install routing default.
+    public bool DirectSelected=>Selection==V004BackendRoute.DirectMachine;
     public string? ActiveName=>Read().Active;
     public string[] Names()=>Read().Setups.Select(e=>e.Name).ToArray();
     public DirectSetupRow[] Get(string name)=>Read().Setups.SingleOrDefault(e=>e.Name==name)?.Rows??throw new InvalidDataException("Unknown machine setup.");
     public DirectRuntimeSetup ResolveRuntime(ModelProfile[] selected)
     {
-        var s=Read();if(s.Active==null)throw new InvalidOperationException("Direct backend is not selected.");
+        var s=Read();if(s.Active==null)throw new InvalidOperationException(s.Version==0?V004Selection.SetupInstruction:"Bionic compatibility is selected. Activate a reviewed direct setup to change it.");
         return DirectBackendPreparation.Bind(selected,s.Setups.Single(e=>e.Name==s.Active).Rows,false);
     }
     public LlamaCppLaunchSpec[] Resolve(ModelProfile[] selected)=>ResolveRuntime(selected).Specs;
@@ -97,5 +105,19 @@ public sealed class DirectBackendSetupStore
             rest.Add(new(name,rows));return new(1,name,rest.ToArray());
         });
     }
-    public void UseBionic()=>Change(s=>s with{Active=null},explicitlyUseBionic:true); // keeps the reviewed named recipes for future explicit rebind
+    /// <summary>Explicit recovery for a corrupt store, without ever selecting compatibility mode.
+    /// The exact unreadable bytes are archived locally under the same writer lock as activation.</summary>
+    public void ArchiveUnreadableForDirect()
+    {
+        if(!Directory.Exists(root))throw new InvalidOperationException("No unreadable setup to archive.");
+        using var lease=File.Open(Path.Combine(root,"write.lock"),FileMode.OpenOrCreate,FileAccess.ReadWrite,FileShare.None);
+        try{_ = Read();}
+        catch(InvalidDataException)
+        {
+            File.Move(Path.Combine(root,FileName),Path.Combine(root,"direct-setups-unreadable-"+Guid.NewGuid().ToString("N")+".json"));
+            return;
+        }
+        throw new InvalidOperationException("The machine selection is readable; it was not changed.");
+    }
+    public void UseBionic()=>Change(s=>s with{Version=1,Active=null},explicitlyUseBionic:true); // keeps the reviewed named recipes for future explicit rebind
 }

@@ -50,7 +50,7 @@ public sealed record BenchmarkReport(
         text.AppendLine("Prompt tokens: " + Total(Tokens.TotalPromptTokens, Tokens.KnownPromptTokens, Tokens.RequestsWithPromptUsage, RequestsDispatched));
         text.AppendLine("Completion tokens: " + Total(Tokens.TotalOutputTokens, Tokens.KnownOutputTokens, Tokens.RequestsWithOutputUsage, RequestsDispatched));
         text.AppendLine("Reasoning tokens: " + Total(Tokens.TotalReasoningTokens, Tokens.KnownReasoningTokens, Tokens.RequestsWithReasoningUsage, RequestsDispatched));
-        if(Requests.Any(r=>r.Budget?.ThinkingRequested==false&&r.ReasoningTokens>0))text.AppendLine("Backend warning: reasoning was reported despite thinking being disabled in the request. Check the effective model settings in Bionic.");
+        if(Requests.Any(r=>r.Budget?.ThinkingRequested==false&&r.ReasoningTokens>0))text.AppendLine("Backend warning: reasoning was reported despite thinking being disabled in the request. Check the effective settings on the selected backend.");
         text.AppendLine("Visible output tokens: "+(Tokens.TotalVisibleTokens?.ToString(CultureInfo.InvariantCulture)??"unknown because completion/reasoning usage is incomplete"));
         text.AppendLine(OutputTokensPerSecond.HasValue ? $"Aggregate output throughput: {OutputTokensPerSecond:F1} tokens/s" : "Aggregate output throughput: unknown because some usage is missing");
         foreach (var backend in BackendModels)
@@ -87,28 +87,29 @@ public static class CommunicationBenchmark
         var actors = Enumerable.Range(0, participants).Select(i => new Actor(Guid.NewGuid(), $"Bii-{i + 1:00}", orderedProfiles[i % orderedProfiles.Length])).ToArray();
         return RunActorsAsync(orderedProfiles,actors,true,progress,token);
     }
-    public static Task<BenchmarkReport> RunForSetupAsync(ModelProfile[] profiles,IReadOnlyList<BenchmarkParticipant> participants,IProgress<BenchmarkProgress>? progress=null,CancellationToken token=default,int? inferencePermits=null)
+    public static Task<BenchmarkReport> RunForSetupAsync(ModelProfile[] profiles,IReadOnlyList<BenchmarkParticipant> participants,IProgress<BenchmarkProgress>? progress=null,CancellationToken token=default,int? inferencePermits=null,Backends.LlamaCppFleet? boundFleet=null)
     {
         if(participants.Count is <1 or >1000||participants.Any(p=>p==null||p.Id==Guid.Empty||string.IsNullOrWhiteSpace(p.Name)||p.Name.Length>100)||participants.Select(p=>p.Id).Distinct().Count()!=participants.Count)throw new ArgumentException("Select one to 1000 distinct living participants.",nameof(participants));
-        var configured=ModelConfigurationStore.NormalizeAndValidate(profiles).ToDictionary(p=>p.RegistryId);
+        var configured=ModelConfigurationStore.NormalizeAndValidate(boundFleet?.RuntimeProfiles??profiles).ToDictionary(p=>p.RegistryId);
         if(participants.Any(p=>!configured.ContainsKey(p.RegistryId)))throw new ArgumentException("Every participant must reference a configured model profile.",nameof(participants));
         var actors=participants.Select(p=>new Actor(p.Id,p.Name,configured[p.RegistryId])).ToArray();
         if(inferencePermits is <1 or >12)throw new ArgumentOutOfRangeException(nameof(inferencePermits));
-        return RunActorsAsync(actors.Select(a=>a.Profile).DistinctBy(p=>p.RegistryId).ToArray(),actors,false,progress,token,inferencePermits);
+        return RunActorsAsync(actors.Select(a=>a.Profile).DistinctBy(p=>p.RegistryId).ToArray(),actors,false,progress,token,inferencePermits,boundFleet);
     }
-    private static async Task<BenchmarkReport> RunActorsAsync(ModelProfile[] profiles,Actor[] actors,bool stress,IProgress<BenchmarkProgress>? progress,CancellationToken token,int? inferencePermits=null)
+    private static async Task<BenchmarkReport> RunActorsAsync(ModelProfile[] profiles,Actor[] actors,bool stress,IProgress<BenchmarkProgress>? progress,CancellationToken token,int? inferencePermits=null,Backends.LlamaCppFleet? boundFleet=null)
     {
         token.ThrowIfCancellationRequested();int participants=actors.Length,planned=participants==1?1:participants*2;
         int PartnerIndex(int index,int round)=>participants==1?-1:participants%2==0?index^1:round==1?(index+1)%participants:(index-1+participants)%participants;
         string topology=participants==1?"single":participants%2==0?"pairs":"ring";
-        var bindings=profiles.ToDictionary(p=>p.RegistryId,LocalModelSetup.BindingFor);
+        var http=boundFleet?.Client??Http;
+        var bindings=profiles.ToDictionary(p=>p.RegistryId,p=>boundFleet==null?LocalModelSetup.BindingFor(p):new RuntimeModelBinding(p.Endpoint,p.ApiModelId,p.ApiModelId,false));
         var limits=new Dictionary<string,SemaphoreSlim>();
         if(!stress)foreach(var group in profiles.GroupBy(p=>bindings[p.RegistryId].ResourceKey))
         {
             var limiter=new SemaphoreSlim(group.Min(p=>p.ConcurrencyLimit));foreach(var p in group)limits[p.RegistryId]=limiter;
         }
         using var permits=inferencePermits.HasValue?new SemaphoreSlim(inferencePermits.Value):null;
-        var backend = await ObserveBackendAsync(profiles, token).ConfigureAwait(false);
+        var backend = boundFleet==null?await ObserveBackendAsync(profiles, token).ConfigureAwait(false):new LocalInferenceProvider(boundFleet).EffectiveBackend.Where(b=>profiles.Any(p=>p.RegistryId==b.RegistryId)).ToArray();
         var started = DateTimeOffset.UtcNow;
         var timer = Stopwatch.StartNew();
         using var deadline = CancellationTokenSource.CreateLinkedTokenSource(token);
@@ -167,7 +168,7 @@ public static class CommunicationBenchmark
                 var binding=bindings[profile.RegistryId];if(binding.Managed)await LocalModelSetup.VerifyBindingAsync(binding,Http,runToken);prepared["model"]=binding.InstanceId;
                 requestTimeout.CancelAfter(TimeSpan.FromSeconds(stress?Math.Clamp(profile.RequestTimeoutSeconds*3,30,180):profile.RequestTimeoutSeconds));
                 int current=Interlocked.Increment(ref active);dispatched=true;UpdatePeak(ref peak,current);Notify(participants==1?"Probing current model":$"Round {round}/2");
-                using var response = await Http.PostAsJsonAsync(profile.Endpoint.TrimEnd('/') + ModelRequestPolicy.RequestPath(profile), prepared, requestTimeout.Token).ConfigureAwait(false);
+                using var response = await http.PostAsJsonAsync(profile.Endpoint.TrimEnd('/') + ModelRequestPolicy.RequestPath(profile), prepared, requestTimeout.Token).ConfigureAwait(false);
                 if (!response.IsSuccessStatusCode) throw new HttpRequestException($"HTTP {(int)response.StatusCode} from configured model.");
                 using var json = JsonDocument.Parse(await response.Content.ReadAsStringAsync(requestTimeout.Token).ConfigureAwait(false));
                 var root = json.RootElement;

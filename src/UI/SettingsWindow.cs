@@ -143,11 +143,15 @@ public partial class SettingsWindow : Window
         for(int i=0;i<profiles.Length&&i<_profileLabels.Count;i++){var p=profiles[i];_profileLabels[i].Text=(p.RegistryId=="ground-default"?"Ground Frongs":"Sun Frongs")+"\n"+p.ApiModelId+"\n"+p.Endpoint;}
         _modelSummary.Text=string.Join("\n",profiles.Select(p=>(p.RegistryId=="ground-default"?"Ground · ":"Sun · ")+p.ApiModelId));_connection.Text="Not tested for the current model profiles.";
     }
+    // Resolve only in response to the explicit button, and never query stale Bionic endpoints
+    // when the selected workload uses the direct binding (or its trust store is unreadable).
+    public Func<string?>? ConnectionGuidance {get;set;}
     private async void TestConnection()
     {
         if(_testing||_busy)return;_testing=true;_test.Disabled=true;_connection.Text="Testing configured API addresses…";var timer=Stopwatch.StartNew();var testedProfiles=_profiles;
         try
         {
+            if(ConnectionGuidance?.Invoke() is string direct){_connection.Text=direct;return;}
             using var limit=CancellationTokenSource.CreateLinkedTokenSource(_life.Token);limit.CancelAfter(TimeSpan.FromSeconds(8));
             foreach(var group in testedProfiles.GroupBy(p=>p.Endpoint))
             {using var response=await Http.GetAsync(group.Key.TrimEnd('/')+"/models",limit.Token);response.EnsureSuccessStatusCode();using var json=JsonDocument.Parse(await response.Content.ReadAsStringAsync(limit.Token));var ids=json.RootElement.GetProperty("data").EnumerateArray().Select(m=>m.GetProperty("id").GetString()).ToHashSet();foreach(var p in group)if(!ids.Contains(p.ApiModelId))throw new InvalidOperationException("Model is not listed: "+p.ApiModelId);}

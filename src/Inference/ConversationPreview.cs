@@ -39,6 +39,9 @@ public sealed class ConversationPreviewSession
         token.ThrowIfCancellationRequested();if(ModelsLoaded&&MatchesModels(profiles))return;
         if(CleanupPending)await CleanupAsync().ConfigureAwait(false);
         _lease=_runtime.Acquire();_prepared=true;
+        // Stopping the preview must not abandon an in-flight load before its ownership
+        // receipt arrives. Keep the independent deadline, then honor Stop before any
+        // provider inspection or chat request and clean up under the same lease.
         using var deadline=new CancellationTokenSource(TimeSpan.FromMinutes(3));
         await _runtime.Prepare(profiles,progress,deadline.Token).ConfigureAwait(false);_loadedProfiles=profiles.ToArray();token.ThrowIfCancellationRequested();
     }

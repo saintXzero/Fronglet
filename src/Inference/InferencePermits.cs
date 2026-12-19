@@ -8,7 +8,8 @@ public sealed class InferencePermits(int capacity) : IDisposable
     public int InUse=>Capacity-_slots.CurrentCount;
     public async ValueTask<IDisposable> AcquireAsync(int count,CancellationToken token)
     {
-        count=Math.Clamp(count,1,Capacity);int acquired=0;await _reservation.WaitAsync(token);
+        if(count<1||count>Capacity)throw new ArgumentOutOfRangeException(nameof(count),"A weighted reservation must fit in full; it cannot be silently reduced.");
+        int acquired=0;await _reservation.WaitAsync(token);
         try{for(;acquired<count;acquired++)await _slots.WaitAsync(token);return new Lease(_slots,count);}
         catch{if(acquired>0)_slots.Release(acquired);throw;}
         finally{_reservation.Release();}

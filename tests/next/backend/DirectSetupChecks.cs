@@ -21,7 +21,28 @@ public static class DirectSetupChecks
         try
         {
             var dir=tmp.FullName;var store=new DirectBackendSetupStore(Path.Combine(dir,"machine"));
-            Check(!store.DirectSelected&&!Directory.Exists(Path.Combine(dir,"machine")),"unopened store is Bionic; hub lookup makes no directories or connections");
+            var normal=V004Selection.ParseCli([]);
+            Check(!store.DirectSelected&&normal.Route(store)==V004BackendRoute.DirectSetupRequired&&!Directory.Exists(Path.Combine(dir,"machine")),"unopened store guides direct setup; lazy hub lookup creates no files or connections");
+            string sidecar=Path.Combine(dir,"selected sidecar é.json");
+            var pinned=V004Selection.ParseCli(["--llama-cpp-spec="+sidecar]);
+            var compatibility=V004Selection.ParseCli(["--backend=bionic"]);
+            Check(pinned.Route(store)==V004BackendRoute.DirectSidecar&&!File.Exists(sidecar)&&!Directory.Exists(Path.Combine(dir,"machine")),"parsing a sidecar does not read it, start a process or touch settings");
+            Check(compatibility.Route(store)==V004BackendRoute.Bionic&&normal.Route(store)==V004BackendRoute.DirectSetupRequired,"explicit CLI compatibility is run-local only");
+            foreach(string[] bad in new string[][]{["--backend=auto"],["--backend"],["--llama-cpp-spec="],["--llama-cpp-spec=relative-file"],["--backend=bionic","--backend=bionic"],["--llama-cpp-spec="+sidecar,"--backend=bionic"]})
+                await Reject(()=>Task.Run(()=>V004Selection.ParseCli(bad)),"invalid, relative, conflicting or duplicate override rejected",e=>e is InvalidDataException);
+            string machine=Path.Combine(dir,"historic");Directory.CreateDirectory(machine);
+            string historicDoc=Path.Combine(machine,"direct-setups-v1.json");
+            File.WriteAllText(historicDoc,"{\"Version\":1,\"Active\":null,\"Setups\":[]}");
+            var historic=new DirectBackendSetupStore(machine);
+            Check(normal.Route(historic)==V004BackendRoute.Bionic,"historical explicit v1 Bionic selection stays Bionic without migration");
+            File.WriteAllText(historicDoc,"{\"Version\":1,\"Setups\":[]}");
+            await Reject(()=>Task.Run(()=>normal.Route(historic)),"missing active field is invalid, not explicit Bionic",e=>e is InvalidDataException);
+            Check(compatibility.Route(historic)==V004BackendRoute.Bionic&&pinned.Route(historic)==V004BackendRoute.DirectSidecar,"CLI overrides bypass malformed machine state without repairing or replacing it");
+            File.WriteAllText(historicDoc,"{\"Version\":1,\"Active\":\"not-verified\",\"Active\":null,\"Setups\":[]}");
+            await Reject(()=>Task.Run(()=>normal.Route(historic)),"ambiguous duplicate choice fails closed before Bionic",e=>e is InvalidDataException);
+            string corrupt=File.ReadAllText(historicDoc);historic.ArchiveUnreadableForDirect();
+            Check(normal.Route(historic)==V004BackendRoute.DirectSetupRequired&&File.ReadAllText(Directory.GetFiles(machine,"direct-setups-unreadable-*.json").Single())==corrupt,"explicit direct recovery archives exact corrupt bytes, starts nothing and does not choose Bionic");
+            await Reject(()=>Task.Run(()=>historic.ArchiveUnreadableForDirect()),"healthy selection cannot be archived by stale recovery action",e=>e is InvalidOperationException);
             string suff=OperatingSystem.IsWindows()?".exe":"",exe=Path.Combine(dir,"llama-server"+suff),model=Path.Combine(dir,"ground.gguf"),other=Path.Combine(dir,"sun.gguf");
             foreach(string k in new[]{"BackendChecks.dll","BackendChecks.runtimeconfig.json","BackendChecks.deps.json","Fronglet.Core.dll"})
                 File.Copy(Path.Combine(AppContext.BaseDirectory,k),Path.Combine(dir,k));
@@ -36,6 +57,13 @@ public static class DirectSetupChecks
             var s2=spec with{RegistryId=q.RegistryId,ApiModelId=q.ApiModelId,Port=b,ModelPath=other,ModelSha256=Hash(File.ReadAllBytes(other))};
             DirectSetupRow[] Rows(LlamaCppLaunchSpec x,LlamaCppLaunchSpec y)=>[DirectBackendPreparation.Draft(p,3072,2,x),DirectBackendPreparation.Draft(q,2048,1,y)];
             var rows=Rows(spec,s2);var realPin=Hash(Encoding.UTF8.GetBytes(FakeLlamaServer.Template));var wrong=new string('E',64);
+            await Reject(()=>Task.Run(()=>normal.ResolveDirect(profiles,store)),"fresh machine needs explicit setup before any model start",e=>e is InvalidOperationException&&e.Message==V004Selection.SetupInstruction);
+            await Reject(()=>Task.Run(()=>pinned.ResolveDirect(profiles,store)),"missing explicit sidecar fails without fallback",e=>e is FileNotFoundException);
+            File.WriteAllText(sidecar,JsonSerializer.Serialize(new[]{spec with{TemplateSha256=realPin},s2 with{TemplateSha256=realPin}}));
+            var pinnedMap=pinned.ResolveDirect(profiles,historic);
+            Check(pinnedMap.Profiles.SequenceEqual(profiles)&&!ReferenceEquals(pinnedMap.Profiles[0],profiles[0])&&pinnedMap.Specs.Length==2,"absolute sidecar validates exact logical bindings in clones with no process start");
+            File.WriteAllText(sidecar,"[]");
+            await Reject(()=>Task.Run(()=>pinned.ResolveDirect(profiles,store)),"invalid sidecar cannot fall through to a machine selection",e=>e is InvalidDataException);
             Task<ReviewedDirectSetup> Inspect(DirectSetupRow[] r,CancellationToken ct=default)=>DirectBackendPreparation.InspectAsync(profiles,r,null,ct);
             using(var sharedLock=BackendWorkloadLock.Acquire())
                 await Reject(()=>Inspect(rows),"probe respects active gameplay/workload lease",e=>e is IOException);
@@ -63,6 +91,7 @@ public static class DirectSetupChecks
             store.ApproveAndSelect("Test profiles",prepared,profiles);
             var reloaded=new DirectBackendSetupStore(Path.Combine(dir,"machine"));var result=reloaded.ResolveRuntime(profiles);
             Check(reloaded.ActiveName=="Test profiles"&&reloaded.Names().SequenceEqual(new[]{"Test profiles"})&&result.Specs.All(x=>x.TemplateSha256==realPin),"explicit approval persists named active map across a new store instance");
+            Check(normal.Route(reloaded)==V004BackendRoute.DirectMachine&&compatibility.Route(reloaded)==V004BackendRoute.Bionic&&pinned.Route(reloaded)==V004BackendRoute.DirectSidecar,"reviewed machine recipe retained below an explicit run-local override");
             Check(result.Profiles[0].ContextLength==3072&&result.Profiles[0].RequestedBackendParallel==2&&result.Profiles[1].EnableThinking&&JsonSerializer.Serialize(profiles)==original,"explicit context/slots are runtime-only; exact original profiles, Thinking and guidance untouched");
             var doc=Path.Combine(dir,"machine","direct-setups-v1.json");var good=File.ReadAllText(doc);
             Check(!good.Contains("PRIVATE_")&&!good.Contains("SystemPrompt")&&!good.Contains("Endpoint")&&!good.Contains("ReasoningTokenBudget"),"machine-only inventory contains no profile guidance, endpoint URLs or prompts");
@@ -92,6 +121,8 @@ public static class DirectSetupChecks
             await Reject(()=>Task.Run(()=>reloaded.ApproveAndSelect(new string('x',51),prepared,profiles)),"bad setup name cannot overwrite the previous state",e=>e is InvalidDataException);
             File.WriteAllText(doc,"{not-json");await Reject(()=>Task.Run(()=>{_ = reloaded.DirectSelected;}),"damaged store never falls back to Bionic during read",e=>e is InvalidDataException);
             reloaded.UseBionic();Check(!reloaded.DirectSelected&&Directory.EnumerateFiles(Path.GetDirectoryName(doc)!,"direct-setups-unreadable-*.json").Single() is {} kept&&File.ReadAllText(kept)=="{not-json","explicit Bionic recovery preserves damaged bytes separately");
+            var fresh=new DirectBackendSetupStore(Path.Combine(dir,"repeat"));string untouched=fresh.Revision;fresh.UseBionic();
+            Check(untouched!=fresh.Revision&&normal.Route(fresh)==V004BackendRoute.Bionic,"first explicit Bionic selection is real, distinct from absence, and invalidates a concurrent review");
             Check(!DirectBackendPreparation.CleanupPending,"no leaked probe lease; repeat preparation available");
             Console.WriteLine($"FRONGLET_DIRECT_SETUP_OK checks={n}; synthetic HTTP/real child processes; no inference or GPU");
         }

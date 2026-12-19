@@ -8,6 +8,10 @@ The original Windows smoke driver still fails its scene CLI argument on the offi
 
 # v0.04 backend, stability and packaging handover
 
+## v0.04 candidate: Sam acceptance pending
+
+[Candidate scope and remaining evidence](2026-12-19-v004-candidate.md). This is a source candidate, not a release. The reports below remain historical, including their hardware-specific measurements.
+
 2026-12-19. [Owner-directed Dot brief](agent-briefs/2026-12-19/dot-twelve-agent-v004.md): twelve distinct Astra6.2 Max roles, six implementers plus six independent reviewers/testers, exclusive ownership, reciprocal review and one combined ZIP. Target direct llama.cpp first-run/default migration, lifecycle/inference reliability, current-setup endurance, Windows export/dependencies and release compatibility. No gameplay/visual expansion; existing profiles/Thinking/saves and owner overrides protected. Source/version0.03.7 stays unchanged while awaiting the return; candidate work and local acceptance precede a release.
 
 [Verified single6+6-agent package](validation/2026-12-19-v004-handover/package-receipt.json): baseline `8e5d3a0`,643 current source/evidence files, twelve disjoint roles, all ZIP CRC/payload hashes, two exact offline source/Git bootstraps and an actual commit/patch/git-am replay with identical final commit/tree. Owner configs preserved. No implementation agents ran in Sam; await one combined reviewed Dot return.

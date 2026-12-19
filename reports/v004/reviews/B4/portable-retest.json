@@ -1,0 +1,18 @@
+{
+  "source": "cffd329262c9e3e2d14a311448b2684eb5bf69a7",
+  "tree": "39100e8b22ea80c8519cb5a6f0dae9026031ded0",
+  "nativeWindows": "NOT RUN",
+  "declaredChecks": {
+    "stager-uses-committed-not-modified-or-untracked-files": true,
+    "actual-staged-product-has-game-and-export-entry": true,
+    "actual-staged-product-excludes-config-and-reports": true,
+    "public-config-sidecars-from-Git": true,
+    "whole-synthetic-directory-accepted-and-decoded": true,
+    "missing-Main.tscn-rejected": true,
+    "missing-assets/gui/fonts/ReedPixel.ttf-rejected": true,
+    "missing-project.binary-rejected": true,
+    "independent-runtime-closure-accepts-all-declared-files": true,
+    "independent-runtime-closure-rejects-one-lost-managed-assembly": true
+  },
+  "status": "PASS"
+}

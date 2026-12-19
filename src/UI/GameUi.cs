@@ -79,7 +79,7 @@ public static class GameUi
         }
         foreach(var b in window.FindChildren("*","Button",true,false).OfType<Button>()){
             b.FocusMode=Control.FocusModeEnum.All;if(!b.HasThemeStyleboxOverride("focus"))b.AddThemeStyleboxOverride("focus",PixelSkin.Frame(PixelSkin.Pine,"focus"));}
-        bool readable=window is SettingsWindow or CreateWorldWindow or PopulationDefaultsWindow or NamedSetupWindow or ModelSettingsWindow;
+        bool readable=window is SettingsWindow or CreateWorldWindow or PopulationDefaultsWindow or NamedSetupWindow or ModelSettingsWindow or DirectBackendSetupWindow;
         var root=window.GetTree().Root;
         if(!window.HasMeta("pixel_popup_minimum"))window.SetMeta("pixel_popup_minimum",window.MinSize);
         window.SetMeta("pixel_popup_size",preferred);

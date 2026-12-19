@@ -17,7 +17,7 @@ public partial class DirectBackendSetupWindow : Window
     readonly List<Fields> editors=[];
     DirectBackendSetupStore store=null!;ModelProfile[] profiles=[];
     Label status=null!;LineEdit name=null!;OptionButton recipes=null!;CheckBox approved=null!;
-    Button inspect=null!,apply=null!,cancel=null!,bionic=null!,recover=null!;
+    Button inspect=null!,apply=null!,cancel=null!,bionic=null!,recover=null!,archive=null!;
     CancellationTokenSource? lifetime,operation;
     ReviewedDirectSetup? reviewed;
     int edits;bool closing;string? inspectedRevision;TaskCompletionSource? drained;
@@ -64,7 +64,8 @@ public partial class DirectBackendSetupWindow : Window
         inspect=GameUi.Button("1. Prepare and inspect",Inspect);inspect.Name="Inspect";btns.AddChild(inspect);
         apply=GameUi.Button("2. Activate direct",Apply);apply.Name="Activate";btns.AddChild(apply);
         approved.Toggled+=on=>apply.Disabled=!on||reviewed==null||operation!=null;
-        bionic=GameUi.Button("Use Bionic",SelectBionic);bionic.Name="UseBionic";btns.AddChild(bionic);
+        bionic=GameUi.Button("Use Bionic (compatibility)",SelectBionic);bionic.Name="UseBionic";btns.AddChild(bionic);
+        archive=GameUi.Button("Archive unreadable file and set up direct",ArchiveUnreadable);archive.Name="ArchiveUnreadable";archive.Visible=false;btns.AddChild(archive);
         recover=GameUi.Button("Retry probe cleanup",Retry);btns.AddChild(recover);
         cancel=GameUi.Button("Close",CloseEditor);btns.AddChild(cancel);
         RefreshList();Enabled();
@@ -91,8 +92,13 @@ public partial class DirectBackendSetupWindow : Window
     {v.MinValue=lo;v.MaxValue=hi;v.Step=1;v.Value=value;Labeled(p,title,v);v.ValueChanged+=_=>Invalidate();}
     void RefreshList()
     {
-        try{recipes.Clear();foreach(var n in store.Names())recipes.AddItem(n);status.Text=store.ActiveName is {} n0?"Active on this machine: "+n0+". Changes here apply to the next startup.":"Bionic is selected. No direct server has been contacted.";}
-        catch(Exception ex){status.Text="Cannot read machine setup: "+ex.Message;}
+        try{archive.Visible=false;recipes.Clear();foreach(var n in store.Names())recipes.AddItem(n);status.Text=store.Selection switch
+        {
+            V004BackendRoute.DirectMachine=>"Active on this machine: "+store.ActiveName+". Changes apply to the next startup.",
+            V004BackendRoute.Bionic=>"Bionic compatibility is selected. To migrate, prepare and activate a direct binding for these exact models. Your saved settings stay unchanged.",
+            _=>V004Selection.SetupInstruction
+        };}
+        catch(Exception ex){archive.Visible=ex is InvalidDataException;status.Text="Cannot read machine setup: "+ex.Message;}
     }
     void LoadSelected()
     {
@@ -156,6 +162,12 @@ public partial class DirectBackendSetupWindow : Window
         if(operation!=null||reviewed==null||!approved.ButtonPressed)return;
         try{store.ApproveAndSelect(name.Text.Trim(),reviewed,profiles,inspectedRevision);Invalidate();RefreshList();}
         catch(Exception ex){status.Text="Not applied: "+ex.Message;}
+    }
+    void ArchiveUnreadable()
+    {
+        if(operation!=null||DirectBackendPreparation.CleanupPending)return;
+        try{store.ArchiveUnreadableForDirect();Invalidate();RefreshList();}
+        catch(Exception ex){status.Text="Not changed: "+ex.Message;}
     }
     void SelectBionic()
     {

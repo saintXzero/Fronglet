@@ -17,6 +17,10 @@ ROOT=Path(__file__).resolve().parents[2]
 SOAK=Path("tools/gameplay-soak/bin/Release/net11.0/Fronglet.Tests.dll")
 CORE=Path("tests/bin/Release/net11.0/Fronglet.Tests.dll")
 BACK=Path("tools/llama-backend/bin/Release/net11.0/BackendChecks.dll")
+DIRECT_RELEASE=re.compile(
+    r"FRONGLET_DIRECT_LLAMA_RELEASE port=([0-9]{1,5}) mode=(owned|borrowed) outcome=(owned-exited|borrowed-untouched) remote_quiescence_proven=(True|False)"
+    r"(?: local_requests_drained=(True|False) owned_exit_confirmed=(True|False) had_uncertain_dispatch=(True|False) borrowed_reuse_blocked=(True|False))?"
+)
 
 
 def write(path, data):
@@ -79,6 +83,21 @@ def process_inventory(path):
     return ports
 
 
+def verified_release(line):
+    """Accept only the complete original record or the exact four-field extension."""
+    m=DIRECT_RELEASE.fullmatch(line)
+    if not m:return None
+    port,mode,outcome,quiescent,drained,exited,uncertain,blocked=m.groups()
+    if (mode,outcome,quiescent) not in {("owned","owned-exited","True"),("borrowed","borrowed-untouched","False")}:
+        return None
+    if drained is not None:
+        # A connected borrowed server is never proven quiescent by a local drain.
+        # Ambiguous borrowed dispatch must retain its per-binding reuse quarantine.
+        if drained!="True" or exited!=quiescent or (blocked=="True")!=(mode=="borrowed" and uncertain=="True"):
+            return None
+    return int(port),mode,outcome,uncertain,blocked
+
+
 def direct_receipts(log,cycles,expected=None):
     """Match observed lifetime to the explicit starting inventory. Never expose a port or release a process."""
     counts=[]; opened=None;done=set(); released=[]
@@ -97,16 +116,20 @@ def direct_receipts(log,cycles,expected=None):
                 if expected is not None:require(expected.get(port)==mode,"ready process differs from selected inventory")
                 opened[port]=mode
             elif line.startswith("FRONGLET_DIRECT_LLAMA_RELEASE"):
-                q=re.fullmatch(r"FRONGLET_DIRECT_LLAMA_RELEASE port=(\d+) mode=(owned|borrowed) outcome=(\S+) remote_quiescence_proven=(True|False)",line)
-                require(opened is not None and q,"invalid release")
-                port=int(q[1]);mode=q[2];outcome=q[3];quiescent=q[4]
+                q=verified_release(line)
+                require(opened is not None and q,"invalid or unverified direct release")
+                port,mode,*disposition=q
                 require(opened.get(port)==mode and port not in done,"unpaired or duplicate direct release")
-                require((mode,outcome,quiescent) in {("owned","owned-exited","True"),("borrowed","borrowed-untouched","False")},"unverified owned/borrowed outcome")
-                done.add(port);released.append(outcome)
+                done.add(port);released.append(disposition)
             elif line.startswith("FRONGLET_NEXT_CYCLE_END"):
                 require(opened and set(opened)==done and line==f"FRONGLET_NEXT_CYCLE_END {len(counts)+1}","missing direct inventory or release")
                 if expected is not None:require(opened==expected,"entire selected process missing")
-                counts.append({"cycle":len(counts)+1,"ownedExited":released.count("owned-exited"),"borrowedUntouched":released.count("borrowed-untouched")})
+                count={"cycle":len(counts)+1,"ownedExited":sum(r[0]=="owned-exited" for r in released),"borrowedUntouched":sum(r[0]=="borrowed-untouched" for r in released)}
+                extended=[r for r in released if r[1] is not None]
+                if extended:
+                    # Do not silently turn an original record's unknown tail into False.
+                    count.update(extendedReleaseMarkers=len(extended),hadUncertainDispatch=sum(r[1]=="True" for r in extended),borrowedReuseBlocked=sum(r[2]=="True" for r in extended))
+                counts.append(count)
                 opened=None
     require(len(counts)==cycles and opened is None,"direct run incomplete")
     return counts
@@ -125,9 +148,9 @@ def failed_process_evidence(log,expected):
                 if not m or active is None or expected.get(int(m[1]))!=m[2] or int(m[1]) in active[0]:malformed+=1
                 else:active[0][int(m[1])]=m[2]
             elif s.startswith("FRONGLET_DIRECT_LLAMA_RELEASE"):
-                m=re.fullmatch(r"FRONGLET_DIRECT_LLAMA_RELEASE port=(\d+) mode=(owned|borrowed) outcome=(\S+) remote_quiescence_proven=(True|False)",s)
-                if not m or active is None or active[0].get(int(m[1]))!=m[2] or int(m[1]) in active[1] or (m[2],m[3],m[4]) not in {("owned","owned-exited","True"),("borrowed","borrowed-untouched","False")}:malformed+=1
-                else:active[1].add(int(m[1]))
+                m=verified_release(s)
+                if not m or active is None or active[0].get(m[0])!=m[1] or m[0] in active[1]:malformed+=1
+                else:active[1].add(m[0])
             elif s.startswith("FRONGLET_NEXT_CYCLE_END"):
                 if active is None:malformed+=1
                 active=None
@@ -136,6 +159,18 @@ def failed_process_evidence(log,expected):
                        "verifiedOwnedExitMarkers":sum(ready[p]=="owned" for p in closed),"verifiedBorrowedUntouchedMarkers":sum(ready[p]=="borrowed" for p in closed),
                        "observedReadyWithoutVerifiedDisposition":len(set(ready)-closed)} for ready,closed in rows],
             "note":"Partial evidence only. No observation cannot establish an absent process, a stopped server or successful cleanup."}
+
+
+def native_stability(session,raw,verified,*,allow_legacy=False):
+    from stability import analyze,LIMITS
+    result=analyze(raw,verified,allow_legacy=allow_legacy)
+    if result is None:
+        session.manifest["v004Stability"]={"status":"legacy-lifecycle-only","sustainedWindowThresholdsPassed":None,"preset":None}
+        return
+    full=verified["secondsPerCycle"]>=LIMITS["minimumWindowSeconds"]
+    result["status"]=("passed" if result["sustainedWindowThresholdsPassed"] else "failed") if full else "short-diagnostic"
+    session.manifest["v004Stability"]=result
+    require(result["status"]!="failed","requested sustained window did not meet its measured thresholds; see stages.json")
 
 
 def native_window(session,a,live):
@@ -150,8 +185,13 @@ def native_window(session,a,live):
     if negative:cfg["CancelInMeasurement"]=True
     write(plan,cfg)
     flags=["--headless"] if a.headless else ["--rendering-method","forward_plus","--rendering-driver","vulkan","--resolution",f"{a.width}x{a.height}"]
+    presentation_flags=["--hd2d-world-preview"] if a.preview else []
+    if a.preview_next:presentation_flags.append("--hd2d-world-next")
+    presentation={"requestedRoute":presentation_flags[-1][2:] if presentation_flags else "original-2d",
+                  "presentationUserFlags":presentation_flags,"engineObservedPresentation":None,"engineObservedVariant":None}
+    session.manifest["nativePresentation"]=presentation
     try:
-        session.step("native",[a.godot,*flags,"--path",ROOT,"--",*(["--llama-cpp-spec="+str(a.direct_spec.resolve())] if a.direct_spec else []),*(["--hd2d-world-preview"] if a.preview else []),"--next-endurance="+str(plan)],expected_exit=3 if negative else 0)
+        session.step("native",[a.godot,*flags,"--path",ROOT,"--",*(["--llama-cpp-spec="+str(a.direct_spec.resolve())] if a.direct_spec else ["--backend=bionic"] if live else []),*presentation_flags,"--next-endurance="+str(plan)],expected_exit=3 if negative else 0)
     except (InvalidRun,OSError):
         log=session.private/"native.log"
         if a.direct_spec and log.is_file():
@@ -163,8 +203,13 @@ def native_window(session,a,live):
         session.manifest["negativeControl"]=result
         return result
     if a.direct_spec:session.manifest["directProcessReceipts"]=direct_receipts(session.private/"native.log",a.cycles,process_inventory(a.direct_spec))
-    return session.summarize("native",raw,True,dict(mode=cfg["Mode"],ground=a.ground,sun=a.sun,cycles=a.cycles,
+    result=session.summarize("native",raw,True,dict(mode=cfg["Mode"],ground=a.ground,sun=a.sun,cycles=a.cycles,
                           seconds=a.seconds,warmup=a.warmup,rendered=not a.headless,expectPreview=a.preview,width=a.width,height=a.height,backend=cfg["Backend"],evidenceRevision=3,sourceFingerprint=cfg["SourceFingerprint"]))
+    # Native evidence records actual HD2D engagement, not the actor presenter subtype.
+    # Do not turn the explicit launch flag into a measured rig/mesh claim.
+    presentation["engineObservedPresentation"]=result["cycles"][0]["actualPresentation"]
+    if live:native_stability(session,raw,result)
+    return result
 
 
 def headless_window(session,a,live):
@@ -180,7 +225,7 @@ def capacity(session,a,preflight):
     raw=session.private/("preflight.json" if preflight else "capacity.json")
     mode,g,s,n=("quick",0,0,30) if preflight else ("soak",a.ground,a.sun,a.seconds//60)
     # Zero actors is ONLY readiness. Nonzero quick/extended would vary settings and are not used.
-    session.step("readiness" if preflight else "selected-capacity",[a.dotnet,CORE,"--capacity-lab",a.setup.resolve(),mode,g,s,n,1,raw])
+    session.step("readiness" if preflight else "selected-capacity",[a.dotnet,CORE,"--capacity-lab",a.setup.resolve(),mode,g,s,n,1,raw,"--llama-cpp-spec="+str(a.direct_spec.resolve()) if a.direct_spec else "--backend=bionic"])
     obj=json.loads(raw.read_text(encoding="utf-8-sig"))
     require(obj.get("preflight",{}).get("passed") is True and not obj.get("error") and not obj.get("canceled")
             and obj.get("cleanup","").startswith("Verified current-session owned release"),"capacity/preflight not verified")
@@ -199,17 +244,19 @@ def parse(argv=None):
     p.add_argument("--raw",type=Path,help="existing private JSONL to audit, only for audit-*")
     p.add_argument("--background",choices=("idle","shared","unknown"),required=True,help="observed conditions, not inferred")
     p.add_argument("--seconds",type=int,default=5);p.add_argument("--warmup",type=int,default=0)
-    p.add_argument("--cycles",type=int,choices=(1,2,3),default=2);p.add_argument("--seed",type=int,default=4317)
+    p.add_argument("--cycles",type=int,choices=(1,2,3,4,5),default=2);p.add_argument("--seed",type=int,default=4317)
     p.add_argument("--ground",type=int,default=1);p.add_argument("--sun",type=int,default=1)
     p.add_argument("--godot",help="trusted local Godot 4.7.2 .NET executable");p.add_argument("--dotnet",default="dotnet")
     p.add_argument("--powershell",default="pwsh");p.add_argument("--headless",action="store_true",help="native-mock only; no rendering")
-    p.add_argument("--preview",action="store_true",help="require actual opt-in HD2D view; fail if it falls back")
+    p.add_argument("--preview",action="store_true",help="require actual opt-in HD2D view; default HD2D presenter uses billboards")
+    p.add_argument("--preview-next",action="store_true",help="with --preview, request the opt-in mesh presenter on a rendered launch; not a rig measurement")
     p.add_argument("--width",type=int,default=960);p.add_argument("--height",type=int,default=640)
     p.add_argument("--direct-spec",type=Path,help="native-live ONLY: explicitly selected trusted local llama.cpp sidecar; no Bionic fallback")
     p.add_argument("--setup",type=Path,help="trusted, disposable selected setup export");p.add_argument("--snapshot",type=Path,help="trusted matching private .sqlite copy")
-    p.add_argument("--include-capacity-soak",action="store_true",help="live only; additional 30–120 min Benchmark run for the selected setup before moving/native")
+    p.add_argument("--include-capacity-soak",action="store_true",help="live/native-live only; additional 30–120 min Benchmark run for the selected setup before moving/native")
     p.add_argument("--native-log",type=Path,help="private paired adapter log for a standalone direct-native re-audit")
     a=p.parse_args(argv)
+    if a.cycles>3 and a.lane not in ("native-mock","native-live","audit-native"):p.error("Four/five cycles require the native runner")
     if a.lane=="native-cancel" and not(a.headless and a.cycles==1 and not a.preview):p.error("native-cancel requires --headless --cycles 1 and no preview")
     if a.native_log and (a.lane!="audit-native" or not a.native_log.is_file() or not a.direct_spec):p.error("paired direct re-audit requires --native-log plus --direct-spec")
     if not ((5<=a.seconds<=180 or 1800<=a.seconds<=7200) and 0<=a.warmup<=120 and min(a.ground,a.sun)>=1 and
@@ -220,7 +267,8 @@ def parse(argv=None):
         if a.include_capacity_soak and (a.seconds<1800 or a.seconds%60 or a.seed!=4317):p.error("Benchmark CLI fixes seed 4317; choose exact whole minutes 30–120")
     elif a.setup or a.snapshot or a.include_capacity_soak:p.error("private inputs and capacity are live-only")
     if a.direct_spec and (a.lane not in ("native-live","audit-native") or not a.direct_spec.is_file()):p.error("--direct-spec requires native-live and an existing private local config")
-    if a.include_capacity_soak and a.lane!="live":p.error("Benchmark is available only in the Bionic live suite")
+    if a.include_capacity_soak and a.lane not in ("live","native-live"):p.error("Additional capacity workload requires a live lane")
+    if a.preview_next and not a.preview:p.error("--preview-next requires --preview")
     if (a.headless and a.lane not in ("native-mock","native-cancel")) or (a.preview and (a.headless or a.lane not in ("native-mock","native-live","live"))):p.error("invalid rendering combination")
     if a.lane.startswith("audit-") != bool(a.raw):p.error("--raw is required only for audit-*")
     return a
@@ -238,11 +286,15 @@ def main():
                 require(result["directSpecSha256"]==file_hash(a.direct_spec),"wrong direct spec")
                 s.manifest["directProcessReceipts"]=direct_receipts(a.native_log,len(result["cycles"]),process_inventory(a.direct_spec))
             else:require(not a.native_log and not a.direct_spec,"unexpected direct proof inputs")
+            if result["lane"]=="native" and result["mode"]=="live":native_stability(s,a.raw,result,allow_legacy=True)
         elif a.lane=="smoke":
             s.step("gameplay-self-test",[a.dotnet,SOAK,"self-test"])
             headless_window(s,a,False)
         elif a.lane in ("native-mock","native-cancel","native-live"):
             before=[file_hash(p) for p in (a.setup,a.snapshot,a.direct_spec) if p]
+            if a.lane=="native-live" and a.include_capacity_soak:
+                s.manifest["readiness"]=capacity(s,a,True)
+                s.manifest["capacity"]=capacity(s,a,False)
             native_window(s,a,a.lane=="native-live")
             require(before==[file_hash(p) for p in (a.setup,a.snapshot,a.direct_spec) if p],"source inputs changed")
             if before:s.manifest["privateInputSha256"]=dict(zip(("setupExport","worldDb","directAdapter"),before))
@@ -265,7 +317,9 @@ def main():
         s.manifest["complete"]=True
     finally:
         write(s.out/"stages.json",s.manifest)
-    print("FRONGLET_NEXT_ACCEPTANCE_OK; share summaries only, never private/.")
+    if s.manifest.get("v004Stability",{}).get("status") in ("short-diagnostic","legacy-lifecycle-only"):
+        print("FRONGLET_NEXT_LIFECYCLE_OK; diagnostic only, not sustained acceptance. Share summaries only, never private/.")
+    else:print("FRONGLET_NEXT_ACCEPTANCE_OK; share summaries only, never private/.")
 
 if __name__=="__main__":
     try: main()

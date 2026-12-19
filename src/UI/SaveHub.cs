@@ -7,6 +7,7 @@ namespace Fronglet.UI;
 public sealed record NewWorldDraft(string Name,WorldSettings Settings,ModelProfile[] Profiles);
 public partial class SaveHub : Control
 {
+    internal Func<ConversationPreviewSession>? CreatePreviewSession {get;set;}
     private WorldLibrary _library=null!;private WorldSettings _defaults=null!;private ModelProfile[] _profiles=[];
     private Func<NewWorldDraft,Task> _create=null!;private Func<string,Task> _load=null!;private Action<string> _backups=null!;private Action _importLegacy=null!;
     private VBoxContainer _saves=null!;private Label _message=null!;private Button _continue=null!;private string? _latest;
@@ -76,7 +77,7 @@ public partial class SaveHub : Control
     }
     private void OpenNew(WorldSettings? preset=null)
     {
-        if(_busy)return;var window=new CreateWorldWindow();AddChild(window);window.Initialize(preset??(_defaults with{Seed=Random.Shared.Next(1,int.MaxValue)}),_profiles,async draft=>{await _create(draft);await RefreshAsync();},_stop,SetupStore,new WorldCreationSetupStore(Path.Combine(_library.RootDirectory,".setups")));GameUi.Popup(window,new(1000,780));
+        if(_busy)return;var window=new CreateWorldWindow();AddChild(window);window.Initialize(preset??(_defaults with{Seed=Random.Shared.Next(1,int.MaxValue)}),_profiles,async draft=>{await _create(draft);await RefreshAsync();},_stop,SetupStore,new WorldCreationSetupStore(Path.Combine(_library.RootDirectory,".setups")));if(CreatePreviewSession!=null)window.Preview.SessionFactory=CreatePreviewSession;GameUi.Popup(window,new(1000,780));
     }
     public async Task DrainCreationPreviewsAsync()
     {

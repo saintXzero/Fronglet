@@ -1,0 +1,24 @@
+{
+  "source": "cffd329262c9e3e2d14a311448b2684eb5bf69a7",
+  "tree": "39100e8b22ea80c8519cb5a6f0dae9026031ded0",
+  "officialRuntimeFiles": 195,
+  "physicalRuntimeInputs": 197,
+  "notInRuntimeInventory": [
+    "Microsoft.NETCore.App.deps.json",
+    "Microsoft.NETCore.App.runtimeconfig.json"
+  ],
+  "checks": {
+    "catalogue-has-unique-and-physical-entries": true,
+    "exact-byte-lock": true,
+    "verified-debug-helper": true,
+    "verified-engine-bindings": true,
+    "official-runtime-fixture-accepted": true,
+    "missing-managed-runtime-rejected": true,
+    "wrong-createdump-bytes-rejected": true,
+    "extra-exe-not-allowed": true,
+    "missing-app-declaration-rejected": true,
+    "unlisted-required-payload-rejected": true
+  },
+  "WindowsExecution": "NOT RUN",
+  "status": "PASS"
+}

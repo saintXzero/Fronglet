@@ -133,10 +133,10 @@ class Endurance(unittest.TestCase):
                 private=sd
                 def step(self,_,command):
                     self.cmd=command
-                    command[-1].write_text(json.dumps({"preflight":{"passed":True},"stages":[],"cleanup":"UNRESOLVED: lease"}))
-            s=Fake();a=SimpleNamespace(setup=sd/"setup",dotnet="dotnet")
+                    command[9].write_text(json.dumps({"preflight":{"passed":True},"stages":[],"cleanup":"UNRESOLVED: lease"}))
+            s=Fake();a=SimpleNamespace(setup=sd/"setup",dotnet="dotnet",direct_spec=None)
             with self.assertRaises(InvalidRun):capacity(s,a,True)
-            self.assertEqual(s.cmd[4:9],["quick",0,0,30,1])
+            self.assertEqual(s.cmd[4:9],["quick",0,0,30,1]);self.assertEqual(s.cmd[-1],"--backend=bionic")
 
 
 if __name__=="__main__":unittest.main()
