@@ -5,16 +5,16 @@ namespace Fronglet.UI;
 
 public partial class CapacityLabWindow : Window
 {
-    private readonly CapacityLabSession _session=new();private NamedSetupStore _store=null!;private NamedModelSetup[] _setups=[];private NamedModelSetup? _testedSetup;private CapacityLabReport? _report;
+    private CapacityLabSession _session=null!;private NamedSetupStore _store=null!;private NamedModelSetup[] _setups=[];private NamedModelSetup? _testedSetup;private CapacityLabReport? _report;
     private OptionButton _setup=null!,_mode=null!,_recommend=null!;private SpinBox _ground=null!,_sun=null!,_speed=null!,_minutes=null!;private CheckBox _examples=null!;
     private Label _status=null!;private TextEdit _results=null!;private Button _run=null!,_cancel=null!,_retry=null!,_save=null!;private LineEdit _name=null!;
     private CancellationToken _life;private CancellationTokenSource? _stop;private Task? _runTask,_closeTask;private string _directory="";
     public Action? Closed;
     public void ShowExitBlock(string detail,bool acknowledged)=>_status.Text="Exit incomplete: "+detail+(acknowledged?". Exit again to retain the unresolved ledger.":"");
     public bool CanExitWithPreservedLedger=>_runTask==null&&_session.CleanupPending&&!_session.Undrained;
-    public void Initialize(NamedSetupStore store,NamedModelSetup current,string directory,CancellationToken life)
+    public void Initialize(NamedSetupStore store,NamedModelSetup current,string directory,CancellationToken life,CapacityLabSession? session=null)
     {
-        _store=store;_directory=directory;_life=life;Title="Fronglet · Benchmark";Theme=GameUi.CreateTheme();Transient=true;Exclusive=true;CloseRequested+=Close;
+        _session=session??new CapacityLabSession();_store=store;_directory=directory;_life=life;Title="Fronglet · Benchmark";Theme=GameUi.CreateTheme();Transient=true;Exclusive=true;CloseRequested+=Close;
         var panel=GameUi.Panel(Vector2.Zero,Vector2.Zero,SkyPalette.Cloud);AddChild(panel);panel.SetAnchorsAndOffsetsPreset(Control.LayoutPreset.FullRect);var box=new VBoxContainer();box.AddThemeConstantOverride("separation",8);panel.AddChild(box);
         box.AddChild(PixelForms.Heading("Benchmark","benchmark"));var hint=GameUi.Label("Disposable simulation, never a personal save. Explicit Run may prepare missing exact models. Borrowed instances are preserved. External workload and native reasoning enforcement may be unknown.",13,GameUi.Muted);hint.AutowrapMode=TextServer.AutowrapMode.WordSmart;box.AddChild(hint);
         var saved=Array.Empty<NamedModelSetup>();string? loadError=null;try{saved=store.List();}catch(Exception e){loadError=e.Message;}_setups=[current.Validated(),..saved.Where(s=>s.Id!=current.Id)];
@@ -22,7 +22,7 @@ public partial class CapacityLabWindow : Window
         SpinBox Number(string title,double min,double max,double value,double step=1){var spin=new SpinBox{MinValue=min,MaxValue=max,Step=step,Value=value};Row(title,spin);return spin;}
         _setup=new OptionButton{ClipText=true,FitToLongestItem=false};foreach(var s in _setups)_setup.AddItem(s.Name);Row("Exact setup",_setup);_setup.Select(0);
         _mode=new OptionButton();_mode.AddItem("Quick · 70s sampling + readiness");_mode.AddItem("Extended · ~10 min sampling + readiness");_mode.AddItem("Soak · selected wall minutes + readiness");Row("Mode",_mode);_mode.Select(0);
-        _ground=Number("Ground actors",0,40,Math.Min(10,current.Profiles[0].MaxFrongs));_sun=Number("Sun actors",0,40,Math.Min(10,current.Profiles[1].MaxFrongs));_speed=Number("Simulation acceleration",.25,4,1,.01);_speed.CustomArrowStep=.25;_minutes=Number("Soak wall minutes",30,120,30);_minutes.Editable=false;_mode.ItemSelected+=i=>_minutes.Editable=i==2;
+        _ground=Number("Ground actors",0,40,Math.Min(1,current.Profiles[0].MaxFrongs));_sun=Number("Sun actors",0,40,Math.Min(1,current.Profiles[1].MaxFrongs));_speed=Number("Simulation acceleration",.25,4,1,.01);_speed.CustomArrowStep=.25;_minutes=Number("Soak wall minutes",30,120,30);_minutes.Editable=false;_mode.ItemSelected+=i=>_minutes.Editable=i==2;
         _examples=new CheckBox{Text="Keep private prompt/reply/error examples",ButtonPressed=false};box.AddChild(_examples);
         _status=GameUi.Label(loadError??"Ready. No backend has been contacted.",13,GameUi.Teal);_status.AutowrapMode=TextServer.AutowrapMode.WordSmart;box.AddChild(_status);
         var actions=new HBoxContainer();box.AddChild(actions);_run=GameUi.Button("Run exact setup",Start,true);_cancel=GameUi.Button("Cancel and drain",()=>_stop?.Cancel());_retry=GameUi.Button("Retry cleanup",Retry);actions.AddChild(_run);actions.AddChild(_cancel);actions.AddChild(_retry);actions.AddChild(GameUi.Button("Close",Close));

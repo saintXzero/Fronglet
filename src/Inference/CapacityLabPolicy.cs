@@ -53,3 +53,27 @@ internal static class CapacityLabPolicy
         return true;
     }
 }
+
+// All thresholds below are stop conditions, not release claims or preset eligibility.
+// One instance per measured window, monotonic wall time; missing sensors remain null.
+public sealed class V004StabilityGuard
+{
+    private double _lastProgress;
+    private long _lastCount;
+    private double? _warmAt;
+    private long? _warmBytes;
+    public string? Observe(double seconds,long completions,int pending,long? freeMiB,long? processBytes)
+    {
+        if(freeMiB is <=512)return "Available RAM at or below 512 MiB";
+        if(pending==0||completions!=_lastCount){_lastProgress=seconds;_lastCount=completions;}
+        if(pending>0&&seconds-_lastProgress>=90)return "Backlog has made no completion progress for 90 s";
+        if(seconds>=30&&processBytes.HasValue)
+        {
+            _warmAt??=seconds;_warmBytes??=processBytes;
+            double span=seconds-_warmAt.Value;
+            if(span>=120&&(processBytes.Value-_warmBytes!.Value)/1048576d/span*60>128)
+                return "Post-warmup private-memory growth above 128 MiB/min for at least 120 s";
+        }
+        return null;
+    }
+}

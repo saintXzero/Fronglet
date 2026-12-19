@@ -151,7 +151,7 @@ def native_window(session,a,live):
     write(plan,cfg)
     flags=["--headless"] if a.headless else ["--rendering-method","forward_plus","--rendering-driver","vulkan","--resolution",f"{a.width}x{a.height}"]
     try:
-        session.step("native",[a.godot,*flags,"--path",ROOT,"--",*(["--llama-cpp-spec="+str(a.direct_spec.resolve())] if a.direct_spec else []),*(["--hd2d-world-preview"] if a.preview else []),"--next-endurance="+str(plan)],expected_exit=3 if negative else 0)
+        session.step("native",[a.godot,*flags,"--path",ROOT,"--",*(["--llama-cpp-spec="+str(a.direct_spec.resolve())] if a.direct_spec else ["--backend=bionic"] if live else []),*(["--hd2d-world-preview"] if a.preview else []),"--next-endurance="+str(plan)],expected_exit=3 if negative else 0)
     except (InvalidRun,OSError):
         log=session.private/"native.log"
         if a.direct_spec and log.is_file():
@@ -163,8 +163,12 @@ def native_window(session,a,live):
         session.manifest["negativeControl"]=result
         return result
     if a.direct_spec:session.manifest["directProcessReceipts"]=direct_receipts(session.private/"native.log",a.cycles,process_inventory(a.direct_spec))
-    return session.summarize("native",raw,True,dict(mode=cfg["Mode"],ground=a.ground,sun=a.sun,cycles=a.cycles,
+    result=session.summarize("native",raw,True,dict(mode=cfg["Mode"],ground=a.ground,sun=a.sun,cycles=a.cycles,
                           seconds=a.seconds,warmup=a.warmup,rendered=not a.headless,expectPreview=a.preview,width=a.width,height=a.height,backend=cfg["Backend"],evidenceRevision=3,sourceFingerprint=cfg["SourceFingerprint"]))
+    if live:
+        from stability import analyze
+        session.manifest["v004Stability"]=analyze(raw,result)
+    return result
 
 
 def headless_window(session,a,live):
@@ -180,7 +184,7 @@ def capacity(session,a,preflight):
     raw=session.private/("preflight.json" if preflight else "capacity.json")
     mode,g,s,n=("quick",0,0,30) if preflight else ("soak",a.ground,a.sun,a.seconds//60)
     # Zero actors is ONLY readiness. Nonzero quick/extended would vary settings and are not used.
-    session.step("readiness" if preflight else "selected-capacity",[a.dotnet,CORE,"--capacity-lab",a.setup.resolve(),mode,g,s,n,1,raw])
+    session.step("readiness" if preflight else "selected-capacity",[a.dotnet,CORE,"--capacity-lab",a.setup.resolve(),mode,g,s,n,1,raw,"--llama-cpp-spec="+str(a.direct_spec.resolve()) if a.direct_spec else "--backend=bionic"])
     obj=json.loads(raw.read_text(encoding="utf-8-sig"))
     require(obj.get("preflight",{}).get("passed") is True and not obj.get("error") and not obj.get("canceled")
             and obj.get("cleanup","").startswith("Verified current-session owned release"),"capacity/preflight not verified")
@@ -199,7 +203,7 @@ def parse(argv=None):
     p.add_argument("--raw",type=Path,help="existing private JSONL to audit, only for audit-*")
     p.add_argument("--background",choices=("idle","shared","unknown"),required=True,help="observed conditions, not inferred")
     p.add_argument("--seconds",type=int,default=5);p.add_argument("--warmup",type=int,default=0)
-    p.add_argument("--cycles",type=int,choices=(1,2,3),default=2);p.add_argument("--seed",type=int,default=4317)
+    p.add_argument("--cycles",type=int,choices=(1,2,3,4,5),default=2);p.add_argument("--seed",type=int,default=4317)
     p.add_argument("--ground",type=int,default=1);p.add_argument("--sun",type=int,default=1)
     p.add_argument("--godot",help="trusted local Godot 4.7.2 .NET executable");p.add_argument("--dotnet",default="dotnet")
     p.add_argument("--powershell",default="pwsh");p.add_argument("--headless",action="store_true",help="native-mock only; no rendering")
@@ -207,9 +211,10 @@ def parse(argv=None):
     p.add_argument("--width",type=int,default=960);p.add_argument("--height",type=int,default=640)
     p.add_argument("--direct-spec",type=Path,help="native-live ONLY: explicitly selected trusted local llama.cpp sidecar; no Bionic fallback")
     p.add_argument("--setup",type=Path,help="trusted, disposable selected setup export");p.add_argument("--snapshot",type=Path,help="trusted matching private .sqlite copy")
-    p.add_argument("--include-capacity-soak",action="store_true",help="live only; additional 30–120 min Benchmark run for the selected setup before moving/native")
+    p.add_argument("--include-capacity-soak",action="store_true",help="live/native-live only; additional 30–120 min Benchmark run for the selected setup before moving/native")
     p.add_argument("--native-log",type=Path,help="private paired adapter log for a standalone direct-native re-audit")
     a=p.parse_args(argv)
+    if a.cycles>3 and a.lane not in ("native-mock","native-live","audit-native"):p.error("Four/five cycles require the native runner")
     if a.lane=="native-cancel" and not(a.headless and a.cycles==1 and not a.preview):p.error("native-cancel requires --headless --cycles 1 and no preview")
     if a.native_log and (a.lane!="audit-native" or not a.native_log.is_file() or not a.direct_spec):p.error("paired direct re-audit requires --native-log plus --direct-spec")
     if not ((5<=a.seconds<=180 or 1800<=a.seconds<=7200) and 0<=a.warmup<=120 and min(a.ground,a.sun)>=1 and
@@ -220,7 +225,7 @@ def parse(argv=None):
         if a.include_capacity_soak and (a.seconds<1800 or a.seconds%60 or a.seed!=4317):p.error("Benchmark CLI fixes seed 4317; choose exact whole minutes 30–120")
     elif a.setup or a.snapshot or a.include_capacity_soak:p.error("private inputs and capacity are live-only")
     if a.direct_spec and (a.lane not in ("native-live","audit-native") or not a.direct_spec.is_file()):p.error("--direct-spec requires native-live and an existing private local config")
-    if a.include_capacity_soak and a.lane!="live":p.error("Benchmark is available only in the Bionic live suite")
+    if a.include_capacity_soak and a.lane not in ("live","native-live"):p.error("Additional capacity workload requires a live lane")
     if (a.headless and a.lane not in ("native-mock","native-cancel")) or (a.preview and (a.headless or a.lane not in ("native-mock","native-live","live"))):p.error("invalid rendering combination")
     if a.lane.startswith("audit-") != bool(a.raw):p.error("--raw is required only for audit-*")
     return a
@@ -243,6 +248,9 @@ def main():
             headless_window(s,a,False)
         elif a.lane in ("native-mock","native-cancel","native-live"):
             before=[file_hash(p) for p in (a.setup,a.snapshot,a.direct_spec) if p]
+            if a.lane=="native-live" and a.include_capacity_soak:
+                s.manifest["readiness"]=capacity(s,a,True)
+                s.manifest["capacity"]=capacity(s,a,False)
             native_window(s,a,a.lane=="native-live")
             require(before==[file_hash(p) for p in (a.setup,a.snapshot,a.direct_spec) if p],"source inputs changed")
             if before:s.manifest["privateInputSha256"]=dict(zip(("setupExport","worldDb","directAdapter"),before))

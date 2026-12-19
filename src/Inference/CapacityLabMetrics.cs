@@ -9,7 +9,13 @@ public sealed record LabTokenCount(long KnownTokens,long CoveredAttempts,long Di
 public sealed record LabLatency(long Samples,double? P50,double? P95,double? P99);
 public sealed record LabModelMetrics(string Profile,long HttpAttempts,long RetryHttpAttempts,long ValidHttp,long PreDispatchFailures,long DecisionsReceived,long LogicalValid,long Accepted,long AcceptedNonWait,long Stale,long Cancelled,long DrainedAfterWindow,
     LabTokenCount Input,LabTokenCount Cached,LabTokenCount Output,LabTokenCount Reasoning,LabTokenCount Visible,LabLatency Http,LabLatency Queue,LabLatency ModelWait,LabLatency PermitWait,LabLatency Logical,LabLatency Reaction,
-    IReadOnlyDictionary<string,long> AttemptOutcomes,IReadOnlyDictionary<string,long> DecisionOutcomes,IReadOnlyDictionary<string,long> Workload,IReadOnlyDictionary<string,long> FinishReasons,LabBudgetSample[] Budgets,LabExample[] Examples,LabAttemptExample[] AttemptExamples);
+    IReadOnlyDictionary<string,long> AttemptOutcomes,IReadOnlyDictionary<string,long> DecisionOutcomes,IReadOnlyDictionary<string,long> Workload,IReadOnlyDictionary<string,long> FinishReasons,LabBudgetSample[] Budgets,LabExample[] Examples,LabAttemptExample[] AttemptExamples)
+{
+    public long FirstAttemptDispatches=>HttpAttempts-RetryHttpAttempts;
+    // Mixture of actions, preparations, plans and speech; not the price of an individual utterance.
+    public double? TokensPerAcceptedDecision=>Accepted>0&&Input.Total is long i&&Output.Total is long o?(i+(double)o)/Accepted:null;
+    public double? MoneyPerAcceptedDecision=>null; // No trusted electricity or service tariff.
+}
 public sealed record LabBudgetSample(string Stage,int VisibleAllowance,int ReasoningAllowance,int CombinedLimit,int Context,bool ContextObserved,bool ContextLimited,bool ThinkingRequested);
 public sealed record LabAttemptExample(string Stage,string Outcome,string? Prompt,string? ValidatedVisibleJson);
 public sealed record LabExample(string Scenario,string? Action,string? VisibleSpeech,string? Error,string? Detail,bool Accepted);
@@ -48,6 +54,7 @@ internal sealed class LabMetrics(bool privateExamples)
     {
         lock(_gate)foreach(var row in Both(a.Profile))
         {
+            if(CapacityLabPolicy.IsHard(a.Outcome)||a.Budget?.ContextLimited==true)_hardCapacityFailure??=CapacityLabPolicy.IsHard(a.Outcome)?a.Outcome:"ContextBudget";
             Count(row.Attempts,a.Outcome);
             if(privateExamples&&row.AttemptExamples.Count<40)row.AttemptExamples.Add(new(a.Stage,a.Outcome,a.Prompt is {} prompt?prompt[..Math.Min(prompt.Length,6000)]:null,a.VisibleJson is {} visible?visible[..Math.Min(visible.Length,500)]:null));
             if(a.WasDispatched)

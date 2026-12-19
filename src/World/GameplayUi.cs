@@ -279,7 +279,7 @@ public partial class FrongletApp
         catch(Exception e){_benchmarkOpen=false;_modelReady=false;_menuMode.Text="Cannot start benchmark until cognition drains: "+e.Message;return;}
         if(_closing){_benchmarkOpen=false;return;}
         var worldId=_entry!.Id;var window=new BenchmarkWindow();_benchmarkWindow=window;AttachSettingsChild(window);
-        window.Initialize(_profiles,BenchmarkDirectory,_lifetime.Token,_world.Creatures.Where(f=>!f.IsDead).Select(f=>new BenchmarkParticipant(f.Id,f.Name,f.ModelProfile)).ToArray(),_settings.Minds.InferencePermits);
+        window.Initialize(_profiles,BenchmarkDirectory,_lifetime.Token,_world.Creatures.Where(f=>!f.IsDead).Select(f=>new BenchmarkParticipant(f.Id,f.Name,f.ModelProfile)).ToArray(),_settings.Minds.InferencePermits,_directLlamaFleet,_settings.Mode=="real");
         window.ClosedAfterDrain=()=>{_benchmarkOpen=false;_benchmarkWindow=null;RestartCognitionAfterTool(worldId);};GameUi.Popup(window,new(940,720));
     }
     private IReadOnlyList<VocalToken> PreviewWords(){var preview=new VocalLanguage(_settings.Seed);preview.Restore(_world.Language.Capture());return preview.Encode("Hello, friend! What have you found?");}

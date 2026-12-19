@@ -11,7 +11,7 @@ public partial class FrongletApp
         SpinBox Field(string name,int min,int max,float value){var row=new HBoxContainer();row.AddChild(GameUi.Label(name,14));var spin=new SpinBox{MinValue=min,MaxValue=max,Step=name.StartsWith("Meditation interval") ? .01 : 1,CustomArrowStep=1,Value=value,SizeFlagsHorizontal=Control.SizeFlags.ExpandFill};row.AddChild(spin);box.AddChild(row);return spin;}
         var permits=Field("Inference permits",2,12,current.InferencePermits);var talkers=Field("Conversation participants",2,40,current.ActiveTalkers);var interval=Field("Meditation interval · seconds",30,1800,current.MeditationInterval);var memory=Field("Meditation context · characters",700,6000,current.MeditationCharacters);
         double shownInterval=interval.Value;
-        var info=GameUi.Label("An ordinary decision uses one permit; meditation reserves two. Existing conversations finish normally when lowering their limit. These are client limits; Bionic controls its actual prediction slots.",13,GameUi.Muted);info.AutowrapMode=TextServer.AutowrapMode.WordSmart;box.AddChild(info);var status=GameUi.Label("",13);status.AutowrapMode=TextServer.AutowrapMode.WordSmart;box.AddChild(status);
+        var info=GameUi.Label("An ordinary decision uses one permit; meditation reserves two. Existing conversations finish normally when lowering their limit. These are client limits; the selected backend controls its actual prediction slots.",13,GameUi.Muted);info.AutowrapMode=TextServer.AutowrapMode.WordSmart;box.AddChild(info);var status=GameUi.Label("",13);status.AutowrapMode=TextServer.AutowrapMode.WordSmart;box.AddChild(status);
         Button save=null!;save=GameUi.Button("Apply & save",async()=>
         {
             if(MenuOperationBusy)return;_interfaceBusy=true;applying=true;save.Disabled=true;
@@ -45,7 +45,7 @@ public partial class FrongletApp
                 RebuildInspector();
             }
             finally{_applyingCalibration=false;}
-        },_lifetime.Token);
+        },_lifetime.Token,_directLlamaFleet,_settings.Mode=="real");
         window.Closed=()=>{_calibrationOpen=false;_calibrationWindow=null;RestartCognitionAfterTool(worldId);};GameUi.Popup(window,new(960,750));
     }
     private void RestartCognitionAfterTool(string worldId)

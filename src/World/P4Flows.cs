@@ -6,6 +6,9 @@ namespace Fronglet.World;
 
 public partial class FrongletApp
 {
+    // A real hub tool resolves its exact backend only on Run, under the exclusive lease.
+    private SelectedToolBackend NewSelectedToolBackend()=>new(selected=>SelectedBackendRoute()==Fronglet.Inference.Backends.V004BackendRoute.Bionic?null:SelectedDirectMapping(selected));
+    private ConversationPreviewSession CreateSelectedPreviewSession()=>NewSelectedToolBackend().Preview();
     private FileStream? _worldBackendLock;
     private CapacityLabWindow? _labWindow;
     private NamedSetupStore? _setupStore;
@@ -34,7 +37,7 @@ public partial class FrongletApp
             var window=new CapacityLabWindow();_labWindow=window;AddChild(window);window.Closed=()=>{if(ReferenceEquals(_labWindow,window))_labWindow=null;};
             string directory=_p6FixtureRoot!=null?BenchmarkDirectory:ProjectSettings.GlobalizePath(OS.GetCmdlineUserArgs().Contains("--p4-hub-smoke")?"res://work/p4-native-lab-"+Guid.NewGuid().ToString("N"):"user://benchmarks");
             GD.Print("FRONGLET_P4_LAB_DIRECTORY "+directory);
-            window.Initialize(SetupStore,setup,directory,_lifetime.Token);GameUi.Popup(window,new(950,780));
+            window.Initialize(SetupStore,setup,directory,_lifetime.Token,NewSelectedToolBackend().Capacity());GameUi.Popup(window,new(950,780));
         }
         catch(Exception e){if(IsInstanceValid(_labWindow)){_labWindow!.QueueFree();_labWindow=null;}_hub.SetMessage(e.Message);}
     }
