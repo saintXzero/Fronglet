@@ -10,6 +10,9 @@ using System.Text.Json.Nodes;
 
 namespace Fronglet.Inference.Backends;
 
+/// <summary>Terminal for this binding; a caller must not spin or dispatch via a substitute.</summary>
+public sealed class DirectBindingUnavailableException(string message) : InvalidOperationException(message);
+
 internal sealed class LlamaCppBinding
 {
     const int MaxReply=2*1024*1024, MaxRequest=512*1024;
@@ -19,10 +22,17 @@ internal sealed class LlamaCppBinding
     readonly HttpClient wire;
     readonly CancellationTokenSource stop=new();
     readonly object sync=new();
+    // Fronglet-wide in-process ownership, complementary to the host's cross-process workload lock.
+    // A failed drain retains its reservation. An ambiguous borrowed POST can outlive our HTTP
+    // request and even our fleet, so a new borrowed binding on this port cannot silently reuse it.
+    static readonly object reservationLock=new();
+    static readonly HashSet<int> activePorts=[], unsafeBorrowedPorts=[];
+    bool reserved,ownedExitConfirmed;
     readonly string alias,secret;
     Process? child;
     FileStream? modelLock,serverLock;
     TaskCompletionSource? idle;
+    Task cancelCallbacks=Task.CompletedTask;
     int entered; bool sealedForRelease,released,uncertain;
     int? slotEvidence,contextEvidence;
     long sent,queueRejected,cancelled;
@@ -58,10 +68,31 @@ internal sealed class LlamaCppBinding
         }
         catch{await f.DisposeAsync();throw;}
     }
+    void ReservePort()
+    {
+        lock(reservationLock)
+        {
+            if(spec.Mode=="borrowed" && unsafeBorrowedPorts.Contains(spec.Port))
+                throw new InvalidOperationException("Borrowed work may still be running on the selected port. Verify the external server has drained or restart it yourself, then restart Fronglet; alternatively choose a fresh owned port.");
+            if(!activePorts.Add(spec.Port))
+                throw new InvalidOperationException("This direct port already has an active or unresolved Fronglet binding. Finish or retry cleanup with the original session.");
+            reserved=true;
+        }
+    }
+    void ReleasePort(bool holdBorrowed)
+    {
+        lock(reservationLock)
+        {
+            if(!reserved)return; // A rejected competing opener never releases the original's reservation.
+            if(holdBorrowed)unsafeBorrowedPorts.Add(spec.Port);
+            activePorts.Remove(spec.Port);reserved=false;
+        }
+    }
     internal async Task OpenAsync(CancellationToken ct,IProgress<ModelLoadProgress>? progress=null,Action<string>? inspectOwnedTemplate=null)
     {
         if(inspectOwnedTemplate!=null && spec.Mode!="owned")throw new InvalidOperationException("Borrowed servers cannot establish a trusted template pin.");
         void Stage(string detail)=>progress?.Report(new("Direct preparation",profile.ApiModelId,detail));
+        ct.ThrowIfCancellationRequested();ReservePort();
         phase="checking-files";Stage("Hashing and pinning the selected local files…");
         modelLock=await PinAsync(spec.ModelPath,spec.ModelSha256,true,ct);
         if(spec.Mode=="owned")serverLock=await PinAsync(spec.ServerPath,spec.ServerSha256,false,ct);
@@ -101,6 +132,7 @@ internal sealed class LlamaCppBinding
                 foreach(string a in new[]{"--host","127.0.0.1","--port",spec.Port.ToString(),"--model",Path.GetFullPath(spec.ModelPath),"--alias",alias,
                     "--ctx-size",checked(profile.ContextLength*profile.RequestedBackendParallel).ToString(),"--parallel",profile.RequestedBackendParallel.ToString(),
                     "--jinja","--offline","--no-webui","--no-agent","--log-verbosity","0"})cfg.ArgumentList.Add(a);
+                limit.Token.ThrowIfCancellationRequested();
                 var proc=Process.Start(cfg)??throw new InvalidOperationException("Could not start selected server.");
                 child=proc; // retain original Process object through verified termination; never adopt by PID
                 _=DrainDiscardAsync(proc.StandardError.BaseStream);_=DrainDiscardAsync(proc.StandardOutput.BaseStream);
@@ -117,7 +149,7 @@ internal sealed class LlamaCppBinding
                 await Task.Delay(100,limit.Token);
             }
             Stage("Checking exact alias, path, context, slots and effective template…");
-            await VerifyAsync(limit.Token,inspectOwnedTemplate);RequireChild();
+            await VerifyAsync(limit.Token,inspectOwnedTemplate);limit.Token.ThrowIfCancellationRequested();RequireChild();
             lock(sync)phase=inspectOwnedTemplate==null?"ready":"template-inspected";
             progress?.Report(new(inspectOwnedTemplate==null?"Verified":"Pin observed",profile.ApiModelId,inspectOwnedTemplate==null?"Selected binding verified.":"Owned pin measured; awaiting explicit approval."));
         }
@@ -128,7 +160,11 @@ internal sealed class LlamaCppBinding
     {try{await stream.CopyToAsync(Stream.Null);}catch(IOException){}catch(ObjectDisposedException){}}
     void RequireChild()
     {
-        if(spec.Mode=="owned"&&(child==null||child.HasExited))throw new InvalidOperationException("The selected owned llama-server exited or is unavailable; no substitute was contacted.");
+        if(spec.Mode=="owned"&&(child==null||child.HasExited))
+        {
+            lock(sync)if(!sealedForRelease)phase="owned-exited-unexpectedly";
+            throw new DirectBindingUnavailableException("The selected owned llama-server exited or is unavailable; no substitute was contacted. Release this binding and explicitly retry.");
+        }
     }
     async Task<JsonDocument> GetAsync(string route,CancellationToken ct)
     {
@@ -180,7 +216,7 @@ internal sealed class LlamaCppBinding
     {
         lock(sync)
         {
-            if(sealedForRelease||uncertain||phase!="ready")throw new InvalidOperationException("Direct binding stopped or quarantined; no new generation dispatched.");
+            if(sealedForRelease||uncertain||phase!="ready")throw new DirectBindingUnavailableException("Direct binding stopped or quarantined; no new generation dispatched.");
             if(entered>=profile.RequestedBackendParallel+32){Interlocked.Increment(ref queueRejected);throw new ModelResponseException("QueueFull","admission","Direct backend queue is full.");}
             if(entered++==0)idle=new(TaskCreationOptions.RunContinuationsAsynchronously);
         }
@@ -198,7 +234,7 @@ internal sealed class LlamaCppBinding
             // LocalInferenceProvider already reserves the shared binding before starting its HTTP timer. This is a separate
             // bounded guard for direct callers/concurrent probes, never an unbounded load wait on the simulation thread.
             if(!(slot=await slots.WaitAsync(TimeSpan.FromSeconds(spec.QueueSeconds),lifetime.Token))){Interlocked.Increment(ref queueRejected);throw new ModelResponseException("QueueExpired","admission","Direct backend admission expired before generation.");}
-            lock(sync)if(uncertain||sealedForRelease)throw new InvalidOperationException("Direct binding was quarantined or stopped while waiting.");
+            lock(sync)if(uncertain||sealedForRelease)throw new DirectBindingUnavailableException("Direct binding was quarantined or stopped while waiting.");
             using var timeout=CancellationTokenSource.CreateLinkedTokenSource(lifetime.Token);timeout.CancelAfter(TimeSpan.FromSeconds(profile.RequestTimeoutSeconds));
             var ct=timeout.Token;RequireChild();
             if(spec.Mode=="borrowed")await VerifyAsync(ct); // trusted local daemon identity/properties may drift between calls
@@ -208,6 +244,7 @@ internal sealed class LlamaCppBinding
                 lock(sync)if(rejectedEfforts.Contains(level))throw new ModelResponseException("UnsupportedSetting","transport","The selected template rejects this reasoning setting; the preference was not changed.");
             obj["model"]=alias;obj["cache_prompt"]=false; // complete per-actor context each call; never restore a slot/file
             using var post=new HttpRequestMessage(HttpMethod.Post,route){Content=new StringContent(obj.ToJsonString(),Encoding.UTF8,"application/json")};
+            ct.ThrowIfCancellationRequested(); // cancel during local serialization must not taint a borrowed service
             dispatched=true;Interlocked.Increment(ref sent);
             using var response=await wire.SendAsync(post,HttpCompletionOption.ResponseHeadersRead,ct);
             byte[] raw=await BoundedAsync(response.Content,MaxReply,ct);
@@ -234,13 +271,18 @@ internal sealed class LlamaCppBinding
         try
         {
             using var e=JsonDocument.Parse(content);var d=e.RootElement;
-            if(d.ValueKind==JsonValueKind.Object&&d.TryGetProperty("error",out var x))
-            {
-                string raw=x.ValueKind==JsonValueKind.String?x.GetString()??"":x.ValueKind==JsonValueKind.Object&&x.TryGetProperty("message",out var y)&&y.ValueKind==JsonValueKind.String?y.GetString()??"":"";
-                string norm=raw.ToLowerInvariant();
-                if(norm.Contains("context")&&(norm.Contains("exceed")||norm.Contains("too long")))message="Context size exceeded.";
-                else if(norm.Contains("kv")&&(norm.Contains("allocat")||norm.Contains("space")))message="KV allocation failed.";
-            }
+            static string Field(JsonElement obj,string name)=>obj.ValueKind==JsonValueKind.Object&&obj.TryGetProperty(name,out var v)&&v.ValueKind==JsonValueKind.String?v.GetString()??"":"";
+            var x=d.ValueKind==JsonValueKind.Object&&d.TryGetProperty("error",out var inner)?inner:d;
+            var raw=(x.ValueKind==JsonValueKind.String?x.GetString()??"":Field(x,"message")).ToLowerInvariant();
+            var tags=new[]{Field(x,"type"),Field(x,"code"),Field(d,"type"),Field(d,"code")}.Select(t=>t.ToLowerInvariant()).ToArray();
+            if(tags.Any(t=>t is "exceed_context_size_error" or "context_length_exceeded" or "context_window_exceeded") ||
+                raw.Contains("context")&&(raw.Contains("exceed")||raw.Contains("too long")))message="Context size exceeded.";
+            else if(tags.Any(t=>t is "kv_cache_allocation_failed" or "kv_cache_full") ||
+                raw.Contains("kv")&&(raw.Contains("allocat")||raw.Contains("space")))message="KV allocation failed.";
+            else if(tags.Any(t=>t is "unsupported_reasoning_effort" or "unsupported_thinking_setting") ||
+                (raw.Contains("reasoning_effort")||raw.Contains("enable_thinking")) &&
+                (raw.Contains("not supported")||raw.Contains("unsupported")||raw.Contains("not allowed")))
+                message="Selected Thinking setting is unsupported.";
         }
         catch(JsonException){}
         return Json(code,JsonSerializer.SerializeToUtf8Bytes(new{error=message}));
@@ -252,25 +294,45 @@ internal sealed class LlamaCppBinding
     }
     public void Seal()
     {
-        bool cancel=false;
-        lock(sync){if(!sealedForRelease){sealedForRelease=true;phase="draining";cancel=true;}}
-        if(cancel)stop.Cancel();
+        lock(sync)
+        {
+            if(sealedForRelease)return;
+            sealedForRelease=true;phase="draining";
+            // Mark cancellation synchronously without running user/HTTP callbacks under our lock.
+            cancelCallbacks=stop.CancelAsync();
+        }
     }
     public async Task<LlamaCppRelease> ReleaseAsync(CancellationToken token)
     {
         if(released)return final!;Seal();
-        Task wait;lock(sync)wait=entered==0?Task.CompletedTask:idle!.Task;
+        Task wait;lock(sync)wait=entered==0?cancelCallbacks:Task.WhenAll(cancelCallbacks,idle!.Task);
         // A failed/cancelled drain retains the original process handle and can be retried.
-        await wait.WaitAsync(TimeSpan.FromSeconds(10),token);
-        bool hadChild=child!=null;
-        if(child!=null)
+        try
         {
-            if(!child.HasExited){try{child.Kill(entireProcessTree:false);}catch(InvalidOperationException)when(child.HasExited){}}
-            await child.WaitForExitAsync(token).WaitAsync(TimeSpan.FromSeconds(8),token);
-            child.Dispose();child=null;
+            await wait.WaitAsync(TimeSpan.FromSeconds(10),token);
+            if(child!=null)
+            {
+                if(!child.HasExited){try{child.Kill(entireProcessTree:false);}catch(InvalidOperationException)when(child.HasExited){}}
+                await child.WaitForExitAsync(token).WaitAsync(TimeSpan.FromSeconds(8),token);
+                if(!child.HasExited)throw new IOException("Owned child exit was not confirmed. Retry cleanup with the original binding.");
+                ownedExitConfirmed=true;
+                child.Dispose();child=null;
+            }
+            wire.Dispose();modelLock?.Dispose();serverLock?.Dispose();slots.Dispose();stop.Dispose();
+            bool hold=spec.Mode=="borrowed"&&uncertain;
+            ReleasePort(hold);
+            var outcome=spec.Mode=="borrowed"?"borrowed-untouched":ownedExitConfirmed?"owned-exited":"no-process-started";
+            lock(sync)
+            {
+                released=true;phase=outcome;
+                return final=new(spec.Port,spec.Mode,outcome,ownedExitConfirmed)
+                { LocalRequestsDrained=true, OwnedExitConfirmed=ownedExitConfirmed, HadUncertainDispatch=uncertain, BorrowedReuseBlocked=hold };
+            }
         }
-        wire.Dispose();modelLock?.Dispose();serverLock?.Dispose();
-        var outcome=spec.Mode=="borrowed"?"borrowed-untouched":hadChild?"owned-exited":"no-process-started";
-        lock(sync){released=true;phase=outcome;final=new(spec.Port,spec.Mode,outcome,hadChild);return final;}
+        catch
+        {
+            lock(sync)phase="cleanup-pending"; // refuse new sends; keep reservation and original handle
+            throw;
+        }
     }
 }
