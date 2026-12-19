@@ -1,3 +1,11 @@
+# v0.04 — direct llama.cpp and Windows prototype release
+
+2026-12-19. [Final Windows acceptance](2026-12-19-v004-release-acceptance.md): the eleven-commit tooling repair replays exactly and closes the official export-driver and guarded copied-save gates. Resources, offline hub and both 14-stage exported UI routes pass; exported real-model decisions and owned cleanup pass separately. The source folder builds with zero warnings/errors. The prior 1,195-core/full native regression, five owned cycles, borrowed preservation, audible preview and 30-minute two-model decision workload retain their exact provenance. No fresh soak, fresh-machine or larger-capacity claim.
+
+The canonical source is v0.04, with original contributor authors retained and all seven owner config hashes unchanged. Direct llama.cpp is the new-install route; explicit legacy Bionic remains available. The sealed Windows ZIP bundles its game runtime, not models or llama.cpp. [Player startup](../docs/RELEASE_V004.md). HD2D and landscape remain optional; natural dialogue and autonomous town progression still need work. Earlier pending statements below are dated history.
+
+---
+
 # v0.04 candidate tested on Windows; packaging-driver repair pending
 
 2026-12-19. [Actual local review](2026-12-19-v004-windows-review.md): exact53-commit/127-path return replayed, Windows1,195-core/full native regression, seven focused .NET suites,153 Python checks+one skip, actual exported resources/two-size14-stage GUI, direct first-run setup, five real owned cycles, real borrowed preservation and audible preview pass. The1,800-second two-model rendered soak passes fixed thresholds:1,202 applied decisions, zero application rejections/retries,0.316MiB/min private slope and8ms p95 engine-loop. It contains zero accepted speech; audible preview is separate. Short actual new-mesh/direct diagnostic passes. No universal preset/leak-free claim.

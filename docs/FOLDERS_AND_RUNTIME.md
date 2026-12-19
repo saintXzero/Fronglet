@@ -4,7 +4,8 @@ For the **developer source launch**, work in the chosen Fronglet checkout and re
 
 | Location | Purpose |
 | --- | --- |
-| `Documents\Fronglet` | Current development and play folder; Git history and working branches |
+| `Documents\Fronglet` | Current v0.04 development and source-play folder; Git history and working branches |
+| `Documents\Fronglet-Releases\v0.04-Windows-x64` | Tested self-contained v0.04 export; start `Fronglet.exe` |
 | `Documents\Fronglet-Releases\v0.03.1` | Preserved v0.03.1 source release with a shared-runtime launcher |
 | `Documents\Fronglet-Archive\v0.02-owner-copy` | Older owner checkout, retaining its configuration and Git history |
 | `Documents\Fronglet\work\archive\v0.03-integration` | Preserved Coda integration worktree; not the current game |

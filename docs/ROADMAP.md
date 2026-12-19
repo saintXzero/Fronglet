@@ -1,5 +1,9 @@
 # Roadmap
 
+## v0.04 released prototype — December 19, 2026
+
+Direct llama.cpp onboarding/default selection, explicit legacy Bionic compatibility, lifecycle safeguards and the tested Windows runtime bundle are complete for this release. The repaired export driver and guarded copied-save checks pass. [Acceptance and limits](../reports/2026-12-19-v004-release-acceptance.md). Remaining work is dialogue quality, voluntary sustainable town life, broader capacity/Thinking endurance, wider Windows/DPI playtesting and continued opt-in HD2D development. No universal population preset, fresh-machine certification, full 3D migration or broad gameplay completion is claimed. Older paragraphs below describe their dated snapshot.
+
 ## v0.04 Windows acceptance — December 19, 2026
 
 The exact candidate now has Windows source/native, exported-resource/UI, real owned/borrowed, audible-preview and30-minute two-model stability evidence. The unchanged export smoke driver still invokes an unsupported scene CLI option; validated manual test-copy results do not close that tool gate. [Review and limits](../reports/2026-12-19-v004-windows-review.md). Next is one bounded Dot acceptance repair with A4/A5/A6+B4/B5/B6 and peer review; no broader roadmap work. Source remains isolated on local review/v004-candidate and live version0.03.7 is preserved until reacceptance.

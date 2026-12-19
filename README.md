@@ -12,7 +12,7 @@ A local artificial-life sandbox about small creatures, shared memories, and the 
 
 [Get started](#get-started) · [Explore](#a-world-with-a-memory) · [Player guide](docs/PLAY_GUIDE.md) · [Contribute](CONTRIBUTING.md)
 
-**v0.04 release candidate · PARTIAL, Sam acceptance pending** &nbsp; / &nbsp; Windows &nbsp; / &nbsp; Godot .NET &nbsp; / &nbsp; Local models
+**[v0.04 · Windows prototype release](https://github.com/saintXzero/Fronglet/releases/tag/v0.04)** &nbsp; / &nbsp; Windows &nbsp; / &nbsp; Godot .NET &nbsp; / &nbsp; Local models
 
 </div>
 
@@ -53,9 +53,9 @@ Dialogue context now uses fewer tokens in matched local tests, with bounded copy
 
 ## Get started
 
-Use [the v0.04 startup and validation guide](docs/RELEASE_V004.md). **Direct llama.cpp is the first-run route for real cognition; Bionic is an explicit legacy option.** The source and a tested Windows export are different artifacts.
+Download **[Fronglet v0.04 for Windows x64](https://github.com/saintXzero/Fronglet/releases/download/v0.04/Fronglet-v0.04-Windows-x64.zip)**, extract the complete ZIP and open **Fronglet.exe**. The game runtime is included; Godot and the development SDK are unnecessary for this download. Model weights and llama.cpp are separate local inputs. See [the v0.04 startup guide](docs/RELEASE_V004.md). **Direct llama.cpp is the first-run route for real cognition; Bionic is an explicit legacy option.** The source and a tested Windows export are different artifacts.
 
-1. For a source run, use this candidate checkout, Godot **4.7.2 .NET** and the **.NET 11 SDK**. Register the Godot console executable with `tools/Setup-Godot.ps1 -GodotPath <console-exe>`, then open **Launch Fronglet.cmd**. For an exported build, follow its own [manifest and prerequisites](docs/WINDOWS_DISTRIBUTION.md).
+1. For a source run, use this checkout, Godot **4.7.2 .NET** and the **.NET 11 SDK**. Register the Godot console executable with `tools/Setup-Godot.ps1 -GodotPath <console-exe>`, then open **Launch Fronglet.cmd**. For an exported build, follow its own [manifest and prerequisites](docs/WINDOWS_DISTRIBUTION.md).
 2. In **Settings → Models → Direct backend setup**, map both saved model IDs to trusted files/services on this PC. Select the compatible llama-server distribution and exact GGUFs for owned bindings; for a borrowed service, verify the existing loopback binding. **Prepare and inspect** before activating. Entering a mock world is always explicit; it does not test the real backend.
 3. Create a disposable world or continue a **copy** to validate an upgrade. Saved model settings, Thinking, prompts and terrain belong to that world. A machine selection does not replace them. Use [the compatibility checks](docs/V004_COMPATIBILITY.md) before opening irreplaceable worlds.
 
@@ -88,23 +88,23 @@ Optional landscape work is integrated behind `--landscape-next`: seeded flora/gr
 
 ## Where development stands
 
-| Available in v0.03 | Still being developed |
+| Available in v0.04 | Still being developed |
 | :--- | :--- |
 | Egg care, exploration, queued conversations, local memories, and procedural voices. | More reliable small-model dialogue and less repetition. |
 | Personal possessions, work roles, finite harvesting, town halls, and houses. | Longer autonomous settlement progression and recovery. |
 | Saved model setups, preflight checks, Benchmark, and owned-model cleanup. | Sustained capacity, Thinking support, and long-run memory validation. |
 | Expandable worlds, checkpoints, and per-world settings. | Reproduction, advanced hierarchy, gates, speaking platforms, and autonomous combat. |
 
-**v0.04 candidate focus:** direct setup, lifecycle and inference stability, and reproducible Windows packaging. See [current gates](docs/RELEASE_V004.md); a short test is not a sustained capacity claim.
+**New in v0.04:** direct llama.cpp setup, model lifecycle and inference stability, and a Windows build with its runtime included. [Windows acceptance](reports/2026-12-19-v004-release-acceptance.md) includes two-model lifecycle, export and copied-save checks. The recorded 30-minute decision workload is specific to the tested two-model setup; it does not establish a safe population for every PC.
 
 <details>
 <summary><strong>Validation and practical limits</strong></summary>
 
-Prior subsystem acceptance records **989 core checks**, **36 aggregate suites / 867 assertions**, native Godot checks, and **6,396 procedural-prop assertions**. The v0.03.6 checkpoint also passes a fresh game build and lazy-menu startup. See the release report for exact scope and evidence; the independent prop gallery and HD2D labs are not active gameplay rendering.
+The v0.04 candidate passed **1,195 core checks** and native input, UI, audio, saves, rollback and close tests. The repaired Windows driver passes resources, offline hub and both 14-stage UI routes. A separate exported-game real-model check confirms accepted decisions and owned-process cleanup. [Exact results and provenance](reports/2026-12-19-v004-release-acceptance.md). Counts from overlapping suites are not added.
 
 Tiny models can still fail readiness when they echo prompt scaffolding; invalid speech is rejected. These checks do not certify dialogue quality, a safe population on every PC, simultaneous GPU predictions, or long-term autonomous town completion. Use Benchmark with your selected models; a Quick sample is not sustained-load evidence.
 
-Read the [release report](reports/2026-12-14-v0036-progress-checkpoint.md), [known issues](docs/KNOWN_ISSUES.md), and [latest development evidence](reports/LATEST.md).
+Read the [release report](reports/2026-12-19-v004-release-acceptance.md), [known issues](docs/KNOWN_ISSUES.md), and [latest development evidence](reports/LATEST.md).
 
 </details>
 

@@ -1,0 +1,250 @@
+{
+  "version": "0.04",
+  "status": "PASS_WITH_DOCUMENTED_LIMITS",
+  "compiledSourceCommit": "22423ed3fffeb951c29544312ec68c99d7a27d15",
+  "compiledSourceTree": "909c7fb319bcab18c8a46556cab2705f0ce57235",
+  "integrationCommit": "0fdfc3ca3dd31813c542e907693213fad0d92807",
+  "releaseArtifact": {
+    "name": "Fronglet-v0.04-Windows-x64.zip",
+    "bytes": 84872031,
+    "sha256": "2a224d8a69a577095d4ba9e202e8e45308b2cb6a9c222c74793697f40f49c81e"
+  },
+  "windowsSmoke": {
+    "hardwareAudio": "NOT RUN",
+    "normalMainRestored": true,
+    "packageManifestSha256": "cd1cf642ceecf785dd99ca6742bd344a342f91beda4bf7a713bdc424694362a1",
+    "realModels": "NOT RUN",
+    "source": {
+      "commit": "22423ed3fffeb951c29544312ec68c99d7a27d15",
+      "tree": "909c7fb319bcab18c8a46556cab2705f0ce57235"
+    },
+    "status": "PASS",
+    "steps": [
+      {
+        "captures": [],
+        "exitCode": 0,
+        "logs": [
+          "resources.log",
+          "resources.process.log"
+        ],
+        "marker": true,
+        "result": "PASS",
+        "route": "resources",
+        "scene": "exported resource diagnostic"
+      },
+      {
+        "captures": [],
+        "exitCode": 0,
+        "logs": [
+          "hub-offline.log",
+          "hub-offline.process.log"
+        ],
+        "marker": true,
+        "result": "PASS",
+        "route": "hub-offline",
+        "scene": "packaged Main"
+      },
+      {
+        "captures": [
+          "960x640/01-menu.png",
+          "960x640/02-world-form.png",
+          "960x640/03-model-form.png",
+          "960x640/04-personality.png",
+          "960x640/05-preview-empty.png",
+          "960x640/06-preview-result.png",
+          "960x640/07-graphics.png",
+          "960x640/08-actual-mock-boot.png",
+          "960x640/09-world-events.png",
+          "960x640/10-world-captions.png",
+          "960x640/10b-close-captions.png",
+          "960x640/11-pause.png",
+          "960x640/12-backups.png",
+          "960x640/13-returned-menu.png",
+          "960x640/cue-adults-readonly.png",
+          "960x640/cue-name-rest.png",
+          "960x640/cue-name-selection.png",
+          "960x640/receipt.json"
+        ],
+        "exitCode": 0,
+        "frameCheck": {
+          "client": [
+            960,
+            640
+          ],
+          "close_width": 256.65,
+          "frames": 14,
+          "mesh": false,
+          "pixels": [
+            960,
+            600
+          ],
+          "renderer": "Godot viewport"
+        },
+        "logs": [
+          "960x640.log",
+          "960x640.process.log"
+        ],
+        "marker": true,
+        "result": "PASS",
+        "route": "960x640",
+        "scene": "packaged Main"
+      },
+      {
+        "captures": [
+          "1440x900/01-menu.png",
+          "1440x900/02-world-form.png",
+          "1440x900/03-model-form.png",
+          "1440x900/04-personality.png",
+          "1440x900/05-preview-empty.png",
+          "1440x900/06-preview-result.png",
+          "1440x900/07-graphics.png",
+          "1440x900/08-actual-mock-boot.png",
+          "1440x900/09-world-events.png",
+          "1440x900/10-world-captions.png",
+          "1440x900/10b-close-captions.png",
+          "1440x900/11-pause.png",
+          "1440x900/12-backups.png",
+          "1440x900/13-returned-menu.png",
+          "1440x900/cue-adults-readonly.png",
+          "1440x900/cue-name-rest.png",
+          "1440x900/cue-name-selection.png",
+          "1440x900/receipt.json"
+        ],
+        "exitCode": 0,
+        "frameCheck": {
+          "client": [
+            1440,
+            900
+          ],
+          "close_width": 256.65002,
+          "frames": 14,
+          "mesh": false,
+          "pixels": [
+            1440,
+            900
+          ],
+          "renderer": "Godot viewport"
+        },
+        "logs": [
+          "1440x900.log",
+          "1440x900.process.log"
+        ],
+        "marker": true,
+        "result": "PASS",
+        "route": "1440x900",
+        "scene": "packaged Main"
+      }
+    ],
+    "userDataVerifiedBeforeMain": true
+  },
+  "exportedRealModels": {
+    "status": "PASS",
+    "source": {
+      "commit": "22423ed3fffeb951c29544312ec68c99d7a27d15",
+      "tree": "909c7fb319bcab18c8a46556cab2705f0ce57235"
+    },
+    "modelRoute": "--live-smoke plus previously verified exact local sidecar",
+    "normalMainRestored": true,
+    "userDataVerifiedBeforeMain": true,
+    "modelsReadyAndRealDecisionsAccepted": true,
+    "ownedCleanup": "released",
+    "method": "Additional in-memory test route; original four-route driver passed separately."
+  },
+  "copiedSave": {
+    "gate": "G6",
+    "platform": "win32",
+    "status": "PASS",
+    "realModel": "NOT RUN",
+    "commit": "22423ed3fffeb951c29544312ec68c99d7a27d15",
+    "tree": "909c7fb319bcab18c8a46556cab2705f0ce57235",
+    "godot": {
+      "version": "4.7.2.stable.mono.official.ed1daf0bf",
+      "sha256": "2445d009a5e0474fc7064b9767100e9d2c09521890ac5625476bfb81cf03f2d4"
+    },
+    "scope": "Godot-headless-mock-copied-save",
+    "timedAutosave": true,
+    "wmClose": true,
+    "populated": {
+      "checkpointTrigger": "timer-or-revision-coalesced",
+      "persistedAutoSeconds": 8.050000119954348,
+      "persistedCloseSeconds": 11.250000167638063,
+      "copiedSourceUnchanged": true,
+      "actorCount": 2
+    },
+    "timerOnly": {
+      "checkpointTrigger": "timer (unchanged gameplay revision)",
+      "persistedAutoSeconds": 15.000000223517418,
+      "persistedCloseSeconds": 18.100000269711018,
+      "copiedSourceUnchanged": true,
+      "actorCount": 0
+    },
+    "buildDllSha256": "df7e5725b9752edd7355679195a3502170e340f002903b9f4f4a90f210adfe3b",
+    "applicationVersion": "0.04",
+    "mock": true,
+    "isolation": {
+      "sourceProjection": "committed-public-inputs",
+      "projectMainRemoved": true,
+      "godotOsPathVerified": true,
+      "userDirectoryCleanup": "removed-owned-test-directory",
+      "temporaryProjectCleanup": "removed"
+    }
+  },
+  "focusedPython": {
+    "discovered": 87,
+    "passed": 84,
+    "skipped": 3,
+    "suites": [
+      {
+        "suite": "tests/next/v004/a4",
+        "exit": 0,
+        "tail": "---------------------------------------------------------------------- | Ran 29 tests in 1.715s |  | OK (skipped=1)"
+      },
+      {
+        "suite": "tests/next/v004/a6-repair",
+        "exit": 0,
+        "tail": "---------------------------------------------------------------------- | Ran 7 tests in 1.110s |  | OK (skipped=1)"
+      },
+      {
+        "suite": "tests/next/v004/review-b4-repair",
+        "exit": 0,
+        "tail": "---------------------------------------------------------------------- | Ran 8 tests in 1.194s |  | OK"
+      },
+      {
+        "suite": "tests/next/v004/review-b6-repair",
+        "exit": 0,
+        "tail": "---------------------------------------------------------------------- | Ran 6 tests in 5.354s |  | OK (skipped=1)"
+      },
+      {
+        "suite": "tests/next/v004/a5",
+        "exit": 0,
+        "tail": "---------------------------------------------------------------------- | Ran 24 tests in 0.424s |  | OK"
+      },
+      {
+        "suite": "tests/next/v004/a6",
+        "exit": 0,
+        "tail": "---------------------------------------------------------------------- | Ran 13 tests in 0.210s |  | OK"
+      }
+    ]
+  },
+  "canonicalBuild": {
+    "result": "PASS",
+    "warnings": 0,
+    "errors": 0,
+    "elapsedSeconds": 25.52
+  },
+  "ownerConfigHashesPreserved": 7,
+  "preexistingWorkingOverridesPreserved": 3,
+  "priorRuntimeEvidence": {
+    "report": "reports/2026-12-19-v004-windows-review.md",
+    "sameRuntimeDlls": true,
+    "freshSoakThisRepair": false
+  },
+  "notCertified": [
+    "fresh-Windows-machine-or-account",
+    "physical-speakers",
+    "large-population-capacity",
+    "sustained-thinking-capacity",
+    "leak-free",
+    "semantic-dialogue-quality"
+  ]
+}

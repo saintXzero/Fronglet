@@ -1,4 +1,6 @@
-# v0.04 Windows candidate: build, inspect, play
+# v0.04 Windows build: inspect, play and reproduce
+
+The [published Windows x64 ZIP](https://github.com/saintXzero/Fronglet/releases/download/v0.04/Fronglet-v0.04-Windows-x64.zip) passed [local Windows acceptance](../reports/2026-12-19-v004-release-acceptance.md). It was not certified in a fresh Windows VM or on physical speakers. Its exact build-source revision is `22423ed3fffeb951c29544312ec68c99d7a27d15`; the release branch adds integration and acceptance documentation without altering its runtime inputs. The sealed ZIP SHA256 is `2a224d8a69a577095d4ba9e202e8e45308b2cb6a9c222c74793697f40f49c81e`.
 
 The exported entry is **Fronglet.exe**, beside Fronglet.pck, its complete data folder, licenses and six public config files. Unzip the entire directory. This is separate from the existing developer `Launch Fronglet.cmd`: players do not need that launcher, the editor, Python or the development SDK. The supplied tool insists on the bundled 11.0.1 win-x64 runtime; no framework-dependent build is accepted. A native fresh-Windows smoke and real-model acceptance are additional gates. Do not equate creating a PE/PCK with launching it on Windows.
 
@@ -44,4 +46,4 @@ The test copies the verified package to a fresh path with spaces and non-ASCII, 
 
 For the distinct **source-based** autosave/close and native mock checks, use [the guarded copied-save procedure](V004_COMPATIBILITY.md#run-the-actual-copied-save-fixture). It does not require the disposable-account switch for the native source lane and cannot certify the export. Keep the disposable account for export/real-mode validation.
 
-Do not publish, move tags, bundle model weights or overwrite a working installation via this procedure.
+This builder does not publish or move tags. Keep model weights, machine bindings and personal worlds out of packages; install another version beside an existing one. Sam’s release decision and publication are recorded separately from these builder instructions.

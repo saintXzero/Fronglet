@@ -15,6 +15,9 @@ This probe accepts **no world path**. It builds disposable, deliberately differe
 Use the complete matching Godot 4.7.2 .NET source editor (prefer the console executable on Windows), Git, .NET SDK 11.0.101 and Python 3.10+. Start from the committed candidate, not an installed export. Set `$Godot` to the editor path. Use a short existing scratch parent to avoid Windows SQLite path limits, and a new output directory outside the checkout:
 
 ```powershell
+# Prevent the Windows compiler server from retaining a temporary analyzer DLL.
+$env:UseSharedCompilation = 'false'
+
 # Standalone: copied saves only (builds/imports its own disposable project).
 python -B tools/v004/a6/native-save.py --godot "$Godot" --scratch 'C:\fg' --out 'C:\fg\save-evidence'
 
