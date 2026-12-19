@@ -25,6 +25,16 @@ internal static class V004ProviderChecks
     {using var stop=new CancellationTokenSource(3000);while(!done())await Task.Delay(5,stop.Token);}
     public static async Task RunAsync(Action<bool,string> check)
     {
+        var original=Profiles()[0];const string guid="0123456789abcdef0123456789abcdef";
+        foreach(string hex in new[]{guid,guid.ToUpperInvariant()})
+        {
+            bool refused=false;try{(original with{ApiModelId="fronglet-session-"+hex}).Validate();}catch(InvalidDataException){refused=true;}
+            check(refused,"portable profile refuses an exact private direct-session GUID alias");
+        }
+        foreach(string id in new[]{"fronglet-session-release","fronglet-session-"+guid+"0","fronglet-session-"+guid[..31]+"z","org/fronglet-session-"+guid})
+        {
+            (original with{ApiModelId=id}).Validate();check(true,"ordinary logical ID outside the reserved alias grammar remains valid");
+        }
         using(var permits=new InferencePermits(1))
         {
             foreach(int weight in new[]{0,2})

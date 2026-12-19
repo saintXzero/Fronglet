@@ -29,9 +29,16 @@ public sealed record ModelProfile
     public string ResponseMode { get; init; } = "auto";
     public string SystemPrompt { get; init; } = "You are an independent small living creature with your own needs, personality and relationships. Learn who nearby individuals are. Be curious, ask meaningful questions and develop friendships or disagreements through what actually happens. Do not invent shared memories or repeat the same topic.";
     public string SocialPrompt { get; init; } = "Ask about the other creature's experiences, preferences, plans or feelings. Share something specific you actually noticed. Let the topic develop and avoid repetitive generic reassurances. You may disagree, request help, listen or leave.";
+    // Owned direct identifiers are transient GUID-N aliases, not portable model selections.
+    // Do not reserve arbitrary logical names merely because they use the same readable prefix.
+    private static bool IsDirectSessionAlias(string id)
+    {
+        const string prefix="fronglet-session-";
+        return id.Length==prefix.Length+32&&id.StartsWith(prefix,StringComparison.Ordinal)&&id.AsSpan(prefix.Length).IndexOfAnyExcept("0123456789abcdefABCDEF".AsSpan())<0;
+    }
     public void Validate()
     {
-        if (RegistryId is not ("ground-default" or "sun-default") || string.IsNullOrWhiteSpace(ApiModelId) || ApiModelId.StartsWith("fronglet-owned-",StringComparison.Ordinal) || !Uri.TryCreate(Endpoint,UriKind.Absolute,out var uri) || uri.Scheme is not ("http" or "https") || !string.IsNullOrEmpty(uri.UserInfo) || !string.IsNullOrEmpty(uri.Query) || !string.IsNullOrEmpty(uri.Fragment) || ConcurrencyLimit is < 1 or > 50 || BackendParallelPredictions is <1 or >50 || RequestTimeoutSeconds is < 1 or > 180 || ContextLength is < 512 or > 32768 || MaxFrongs is < 0 or > 1000 || MaxOutputTokens is < 16 or > 2048 || !float.IsFinite(Temperature) || Temperature is < 0 or > 2 || !float.IsFinite(TopP) || TopP is <= 0 or > 1)
+        if (RegistryId is not ("ground-default" or "sun-default") || string.IsNullOrWhiteSpace(ApiModelId) || ApiModelId.StartsWith("fronglet-owned-",StringComparison.Ordinal) || IsDirectSessionAlias(ApiModelId) || !Uri.TryCreate(Endpoint,UriKind.Absolute,out var uri) || uri.Scheme is not ("http" or "https") || !string.IsNullOrEmpty(uri.UserInfo) || !string.IsNullOrEmpty(uri.Query) || !string.IsNullOrEmpty(uri.Fragment) || ConcurrencyLimit is < 1 or > 50 || BackendParallelPredictions is <1 or >50 || RequestTimeoutSeconds is < 1 or > 180 || ContextLength is < 512 or > 32768 || MaxFrongs is < 0 or > 1000 || MaxOutputTokens is < 16 or > 2048 || !float.IsFinite(Temperature) || Temperature is < 0 or > 2 || !float.IsFinite(TopP) || TopP is <= 0 or > 1)
             throw new InvalidDataException("Invalid model profile: " + RegistryId);
         if(!float.IsFinite(PresencePenalty)||PresencePenalty is <0 or >2)throw new InvalidDataException("Invalid speech presence penalty: "+RegistryId);
         if(ReasoningTokenBudget is <0 or >8192 || ResponseMode is not("auto" or "schema" or "prompt_json" or "qwen_direct") || SystemPrompt is null || SocialPrompt is null || SystemPrompt.Length>4000 || SocialPrompt.Length>2000)throw new InvalidDataException("Invalid reasoning allowance, response mode or editable prompts: "+RegistryId);
