@@ -51,9 +51,9 @@ def source_entry(s):
     if s.startswith('src/'): return p.suffix in ('.cs','.csproj','.uid')
     if s.startswith('assets/'): return p.suffix in ('.cs','.uid','.json','.ttf','.gdshader','.gdshaderinc','.png')
     return False
-def stage(dst):
+def stage(dst,commit='HEAD'):
     """Populate only allowlisted committed blobs; never import personal working files, caches, symlinks, or reviews."""
-    entries=git('ls-tree','-rz','HEAD').split(b'\0')
+    entries=git('ls-tree','-rz',commit).split(b'\0')
     for line in entries:
         if not line: continue
         meta,path=line.split(b'\t',1); s=path.decode()
@@ -170,11 +170,19 @@ def prep_build(args):
     dotnet=shutil.which('dotnet');need(dotnet and sp.check_output([dotnet,'--version'],text=True).strip()=='11.0.101','Select .NET SDK 11.0.101')
     ver=sp.check_output([str(godot),'--version'],text=True).strip()
     need(ver.startswith('4.7.2.stable.mono.'),'Wrong Godot .NET build')
-    ident={'commit':git('rev-parse','HEAD').decode().strip(),'tree':git('rev-parse','HEAD^{tree}').decode().strip()}
+    commit=git('rev-parse','--verify','HEAD').decode().strip()
+    ident={'commit':commit,'tree':git('rev-parse',commit+'^{tree}').decode().strip()}
+    def committed(path):return git('show',commit+':'+path)
+    for script in ('package.py','runtime-lock.json'):
+        local=Path(__file__).with_name(script)
+        # Compare universal-newline text to allow code/tools from CRLF checkout.
+        need(local.read_text(encoding='utf-8-sig').splitlines()==
+             committed('tools/package-windows/'+script).decode('utf-8-sig').splitlines(),
+             'Package builder or runtime inventory does not match the selected source: '+script)
     out.parent.mkdir(parents=True,exist_ok=True)
     with tempfile.TemporaryDirectory(prefix='fronglet-export-',dir=out.parent) as tmp:
-        tmp=Path(tmp);src=tmp/'source';src.mkdir();stage(src)
-        (src/'Fronglet.sln').write_bytes(git('show','HEAD:tools/package-windows/Export.sln'))
+        tmp=Path(tmp);src=tmp/'source';src.mkdir();stage(src,commit)
+        (src/'Fronglet.sln').write_bytes(committed('tools/package-windows/Export.sln'))
         version=re.search(r'(?m)^config/version="([^"]+)"$',(src/'project.godot').read_text(encoding='utf-8-sig')).group(1)
         diagnostic=getattr(args,'probe',False)
         need(diagnostic or version=='0.04','Commit final v0.04 metadata before export')
@@ -209,11 +217,11 @@ def prep_build(args):
                     [godot,'--headless','--path',src,'--export-release','Windows x64 .NET',payload/'Fronglet.exe']):
             run(cmd,cwd=src,env=env,timeout=420)
         for n in CONFIG:
-            dest=payload/n;dest.parent.mkdir(parents=True,exist_ok=True);dest.write_bytes(git('show','HEAD:'+n))
+            dest=payload/n;dest.parent.mkdir(parents=True,exist_ok=True);dest.write_bytes(committed(n))
         lic=payload/'licenses';lic.mkdir()
-        for n in NOTICES:(lic/n).write_bytes(git('show','HEAD:tools/package-windows/licenses/'+n))
-        (lic/'Reed-LICENSE.txt').write_bytes(git('show','HEAD:assets/gui/fonts/LICENSE.txt'))
-        (lic/'THIRD_PARTY_NOTICES.md').write_bytes(git('show','HEAD:THIRD_PARTY_NOTICES.md'))
+        for n in NOTICES:(lic/n).write_bytes(committed('tools/package-windows/licenses/'+n))
+        (lic/'Reed-LICENSE.txt').write_bytes(committed('assets/gui/fonts/LICENSE.txt'))
+        (lic/'THIRD_PARTY_NOTICES.md').write_bytes(committed('THIRD_PARTY_NOTICES.md'))
         shape_info=shape(payload)
         manifest={'format':1,'version':version,'source':ident,'godot':ver,'editorSha256':digest(godot),'sdk':'11.0.101',
                   'runtime':'11.0.1 win-x64 (bundled)','templateArchiveSha256':TPZ,'offlinePackageSha256':PACKS,
