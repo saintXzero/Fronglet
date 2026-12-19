@@ -25,6 +25,9 @@ class Packaging(unittest.TestCase):
     def tearDown(self):self.temp.cleanup()
     def probe(self):synthetic_pck(self.pck,self.payload);return p.indexed_pck(self.pck)
     def test_good_pck(self):self.assertEqual(self.probe(),len(self.payload))
+    def test_missing_project_binary(self):
+        del self.payload['project.binary']
+        with self.assertRaisesRegex(ValueError,'project.binary'):self.probe()
     def test_import_reference(self):
         k='assets/gui/fonts/ReedPixel.ttf';del self.payload[k]
         self.payload[k+'.import']=b'path="res://.godot/imported/reed.fontdata"\n';self.payload['.godot/imported/reed.fontdata']=b'abcd'
@@ -60,6 +63,34 @@ class Packaging(unittest.TestCase):
             synthetic_pck(self.root/'Fronglet.pck',self.payload);data=self.root/'data_game';data.mkdir()
             (data/'Fronglet.dll').write_bytes(b'fake')
             with self.assertRaisesRegex(ValueError,'Missing managed/native'):p.shape(self.root)
+    def fake_runtime(self):
+        d=self.root/'dependencies';d.mkdir()
+        target='.NETCoreApp,Version=v11.0/win-x64'
+        runtime={'System.Text.Json.dll':{},'coreclr.dll':{},'createdump.exe':{}}
+        for name in sorted(p.APP_DLLS|set(runtime)):(d/name).write_bytes(name.encode())
+        deps={'runtimeTarget':{'name':target},'targets':{target:{'App/1':{'runtime':dict.fromkeys(p.APP_DLLS,{})},
+                               'Runtime/11.0.1':{'runtime':runtime}}}}
+        return d,deps,{n:p.digest(d/n) for n in runtime}
+    def test_runtime_accepts_only_pinned_executable(self):
+        d,deps,assets=self.fake_runtime()
+        with patch.object(p,'GODOT_BINDINGS_SHA256',p.digest(d/'GodotSharp.dll')):
+            self.assertEqual(p.inspect_runtime(d,deps,assets),8)
+            (d/'unexpected.exe').write_bytes(b'wrong')
+            with self.assertRaisesRegex(ValueError,'Unexpected file'):p.inspect_runtime(d,deps,assets)
+    def test_incomplete_dep_manifest_cannot_hide_missing_json_runtime(self):
+        d,deps,assets=self.fake_runtime()
+        target=deps['runtimeTarget']['name']
+        del deps['targets'][target]['Runtime/11.0.1']['runtime']['System.Text.Json.dll']
+        (d/'System.Text.Json.dll').unlink()
+        with self.assertRaisesRegex(ValueError,'Missing pinned runtime member: System.Text.Json.dll'):p.inspect_runtime(d,deps,assets)
+    def test_substituted_createdump_rejected(self):
+        d,deps,assets=self.fake_runtime()
+        (d/'createdump.exe').write_bytes(b'wrong')
+        with self.assertRaisesRegex(ValueError,'Changed pinned runtime member: createdump.exe'):p.inspect_runtime(d,deps,assets)
+    def test_declared_unknown_dll_fails(self):
+        d,deps,assets=self.fake_runtime()
+        deps['targets'][deps['runtimeTarget']['name']]['Runtime/11.0.1']['native']={'other.dll':{}}
+        with self.assertRaisesRegex(ValueError,'Unknown declared runtime dependency'):p.inspect_runtime(d,deps,assets)
     def test_symlink_rejected(self):
         if not hasattr(Path,'symlink_to'): self.skipTest('no symlink support')
         try:(self.root/'a').symlink_to(self.pck)
