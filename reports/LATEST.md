@@ -1,6 +1,14 @@
+# Sky-blue pixel GUI accepted on Windows
+
+2026-12-19. [Acceptance](2026-12-19-sky-gui-acceptance.md): requested light-blue/pixel frames and typography now tested locally.1,100-core/game regression,37 Python checks, six font arms/cold-warm theme, three native14-stage routes, menu/audio/resize and independent pixel audits pass. Both PNG portability and cache-cold font gates closed. Original authors and reported ten-role team retained; no feature repair by Sam. Separate landscape/backlog candidates remain isolated pending targeted integration. Owner settings/saves, Bionic/original defaults and v0.03.7 retained.
+
+---
+
 # Owner-directed sky-blue pixel GUI handover
 
 2026-12-18. [Active phased handover](agent-briefs/2026-12-18/dot-phased-sky-pixel-gui.md) replaces the standalone two-agent follow-up: TEN distinct external Astra6.2 Max workers total. Two fix PNG verification/font startup alongside two palette/text/border researchers; researchers direct four NEW visual implementers, then two NEW reviewers review and build/verify one combined ZIP. Light sky blue replaces the disliked dominant dark green/blue GUI; stronger pixel typography/borders, native island/two scripted Frongs and no Imagegen/menu LLM. [Exclusive ownership and phase map](agent-briefs/2026-12-18/SKY-PIXEL-OWNERSHIP.json). This is a documentation/handover update only; current game appearance, owner settings and v0.03.7 remain unchanged.
+
+[Verified replacement ZIP](validation/2026-12-18-sky-gui-handover/package-receipt.json): exact public source baseline `b1f6d34`, ten distinct Max agents and phase counts2+2+4+2, disjoint current-file ownership, all payload hashes/ZIP CRC, offline Git bootstrap and actual commit/patch workflow verified. The older two-agent ZIP is superseded; send only this phased package. No game code or assets changed.
 
 ---
 

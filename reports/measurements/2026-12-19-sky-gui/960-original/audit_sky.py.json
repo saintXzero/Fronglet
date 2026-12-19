@@ -1,0 +1,173 @@
+{
+  "viewportEvidence": [
+    960,
+    600
+  ],
+  "regions": {
+    "02-world-form": {
+      "region": [
+        278,
+        168,
+        662,
+        396
+      ],
+      "samples": 87552,
+      "light": 74177,
+      "ink": 281
+    },
+    "03-model-form": {
+      "region": [
+        278,
+        168,
+        662,
+        396
+      ],
+      "samples": 87552,
+      "light": 68220,
+      "ink": 1175
+    },
+    "04-personality": {
+      "region": [
+        278,
+        144,
+        653,
+        354
+      ],
+      "samples": 78750,
+      "light": 70780,
+      "ink": 4245
+    },
+    "06-preview-result": {
+      "region": [
+        269,
+        132,
+        682,
+        390
+      ],
+      "samples": 106554,
+      "light": 96250,
+      "ink": 1626
+    },
+    "07-graphics": {
+      "region": [
+        288,
+        174,
+        662,
+        390
+      ],
+      "samples": 80784,
+      "light": 71741,
+      "ink": 4604
+    },
+    "09-world-events": {
+      "region": [
+        24,
+        414,
+        230,
+        534
+      ],
+      "samples": 24720,
+      "light": 20326,
+      "ink": 1513
+    },
+    "11-pause": {
+      "region": [
+        389,
+        246,
+        571,
+        384
+      ],
+      "samples": 25116,
+      "light": 19946,
+      "ink": 406
+    },
+    "12-backups": {
+      "region": [
+        355,
+        174,
+        605,
+        324
+      ],
+      "samples": 37500,
+      "light": 36225,
+      "ink": 668
+    }
+  },
+  "controlContrast": {
+    "selectedNameText": 6.7463,
+    "nameSelectionAgainstField": 7.1444,
+    "selectedGuidanceText": 6.7463,
+    "guidanceSelectionAgainstField": 7.1444,
+    "disabledSetupText": 4.8755,
+    "uneditableAdultsText": 4.8755,
+    "transcriptAgainstPaper": 11.3539
+  },
+  "renderedInputCues": {
+    "selectionFillDelta": 566,
+    "selectedTextPixels": 60,
+    "focusColorDelta": 187,
+    "readonlyDigitPixels": 18,
+    "readonlyFillPixels": 20778,
+    "nameCrop": [
+      698,
+      37
+    ],
+    "numberCrop": [
+      680,
+      37
+    ]
+  },
+  "captionTails": {
+    "10-world-captions": [
+      {
+        "glyph": "hint_final_s",
+        "ink": 15,
+        "paper": 56
+      },
+      {
+        "glyph": "body_ellipsis",
+        "ink": 3,
+        "paper": 72
+      },
+      {
+        "glyph": "hint_final_s",
+        "ink": 24,
+        "paper": 39
+      },
+      {
+        "glyph": "body_ellipsis",
+        "ink": 3,
+        "paper": 67
+      }
+    ],
+    "10b-close-captions": [
+      {
+        "glyph": "hint_final_s",
+        "ink": 34,
+        "paper": 84
+      },
+      {
+        "glyph": "body_ellipsis",
+        "ink": 12,
+        "paper": 132
+      },
+      {
+        "glyph": "hint_final_s",
+        "ink": 28,
+        "paper": 84
+      },
+      {
+        "glyph": "body_ellipsis",
+        "ink": 8,
+        "paper": 108
+      }
+    ]
+  },
+  "worldNotice": {
+    "longestInkBand": 10,
+    "occupiedRows": 31,
+    "nominalPhysicalPx": 14,
+    "paperPixels": 13605
+  },
+  "scope": "Native secondary-surface/foreground masks plus resolved production control roles; not OCR or universal accessibility certification."
+}

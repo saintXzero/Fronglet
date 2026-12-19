@@ -1,0 +1,25 @@
+{
+  "note": "Actual Windows NVIDIA rendered mock fixtures, zero real model calls;960x640 client has960x600 viewport. No resampling or padding.",
+  "frames": [
+    {
+      "file": "creation-1440.png",
+      "sha256": "32f39fb66a74e0f62b3bcd3c4022ac8780227143be43136455851673083170fc"
+    },
+    {
+      "file": "menu-1440.png",
+      "sha256": "bbc5e3aca7cacbea98fac60101c2a49ab56f02aa11066e14515e6949098d3de8"
+    },
+    {
+      "file": "models-1440.png",
+      "sha256": "0f6502c8d14c2c2dfe3842a53c09ba4bf6e2dc463a03207ade76e4e4e58d55a9"
+    },
+    {
+      "file": "pause-1440.png",
+      "sha256": "b3ebf184e016027fd8b389aebf57cb83010b5b995f39c7826326b559d20b323b"
+    },
+    {
+      "file": "world-events-960.png",
+      "sha256": "cc88b0774e2691808923986105e5c60b6da6954a44fa251dfa2c985b7e8870a3"
+    }
+  ]
+}
