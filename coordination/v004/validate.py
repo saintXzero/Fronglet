@@ -8,9 +8,13 @@ ap.add_argument('--godot',type=P)
 ap.add_argument('--package',type=P)
 ap.add_argument('--out',type=P,required=True,help='Fresh evidence directory (outside source recommended)')
 ap.add_argument('--seconds',type=int,default=300)
+ap.add_argument('--disposable-windows-account',action='store_true',
+    help='Assert the supplied Windows account/VM has no personal Fronglet saves, settings or credentials')
 ap.add_argument('--verified-real-command',nargs=argparse.REMAINDER,help='Explicit standalone pinned real workload command; never guessed')
 a=ap.parse_args()
 root=P(__file__).resolve().parents[2]
+if os.name=='nt' and a.lane in ('synthetic','native','real','export') and not a.disposable_windows_account:
+ ap.error('Use a disposable Windows account/VM and pass --disposable-windows-account; APPDATA alone does not isolate native Godot')
 a.out=a.out.resolve()
 if a.out.exists(): ap.error('--out must not exist')
 a.out.mkdir(parents=True)
@@ -54,6 +58,8 @@ def run(label, command, *, timeout=None):
  return code
 results=[]
 try:
+ if a.lane in ('synthetic','native'):
+  (root/'work'/'creation-ui').mkdir(parents=True,exist_ok=True)
  if a.lane=='synthetic':
   run('core',['dotnet','run','--project','tests/Fronglet.Tests.csproj'])
   run('backend',['dotnet','run','--project','tools/llama-backend/BackendChecks.csproj','--','self-test'])
@@ -77,9 +83,10 @@ try:
   run('real-caller-workload',a.verified_real_command)
  elif a.lane=='export':
   if not a.package or not a.package.is_dir(): ap.error('export requires a real extracted --package directory')
-  run('export-verify',[py,'tools/package-windows/package.py','verify','--package',str(a.package.resolve())])
+  identity=['--expect-commit',git('rev-parse','HEAD'),'--expect-tree',git('rev-parse','HEAD^{tree}')]
+  run('export-verify',[py,'tools/package-windows/package.py','verify','--package',str(a.package.resolve()),*identity])
   if os.name=='nt' and results[-1]['exit']==0:
-   run('export-smoke',[py,'tools/package-windows/package.py','smoke','--package',str(a.package.resolve()),'--out',str(a.out/'windows-smoke')])
+   run('export-smoke',[py,'tools/package-windows/package.py','smoke','--package',str(a.package.resolve()),'--out',str(a.out/'windows-smoke'),*identity])
   elif os.name!='nt':
    results.append({'label':'windows-native','status':'NOT RUN','reason':'Windows execution is required'})
 except KeyboardInterrupt:
