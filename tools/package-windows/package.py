@@ -61,6 +61,25 @@ def stage(dst,commit='HEAD'):
         mode,kind,oid=meta.split()
         need(safe_rel(s) and kind==b'blob' and mode==b'100644','Unexpected source mode/path: '+s)
         out=dst/s;out.parent.mkdir(parents=True,exist_ok=True);out.write_bytes(git('cat-file','blob',oid.decode()))
+def packed_build_metadata(name):
+    parts=PurePosixPath(name.casefold()).parts
+    leaf=parts[-1]
+    return (any(part in ('bin','obj') for part in parts) or
+            leaf in ('project.assets.json','nuget.config','project.nuget.cache') or '.nuget.' in leaf or
+            leaf.endswith(('.csproj','.sln','.slnx','.deps.json','.runtimeconfig.json')))
+
+def reject_build_paths(pack,location):
+    # Paths can hide in opaque compiled resource data, not only PCK member names.
+    # Check the actual isolated build root without writing its value to receipts.
+    forms={str(location),location.as_posix()}
+    names=forms|{json.dumps(form,ensure_ascii=True)[1:-1] for form in forms}
+    markers={name.encode(enc) for name in names for enc in ('utf-8','utf-16le')}
+    tail=b''
+    with pack.open('rb') as f:
+        for chunk in iter(lambda:f.read(1024*1024),b''):
+            block=tail+chunk
+            need(not any(m in block for m in markers),'Exported PCK contains an absolute build path')
+            tail=block[-max(map(len,markers)):]
 def indexed_pck(path):
     """Validate an unencrypted ordinary Godot 4.7.2 V3/V4 PCK's directory, bounds and remapped payloads."""
     with path.open('rb') as f:
@@ -79,6 +98,7 @@ def indexed_pck(path):
             name=read(n).rstrip(b'\0').decode().removeprefix('res://')
             off=u64()+base;size=u64();read(16);flags=u32()
             need(safe_rel(name) and name not in records and not flags and off+size<=di,'Invalid PCK entry: '+name)
+            need(not packed_build_metadata(name),'Unexpected PCK build artifact: '+name)
             records[name]=(off,size)
         for k in RAW:
             need(k in records and records[k][1]>0,'Missing packed data: '+k)
@@ -222,6 +242,7 @@ def prep_build(args):
         for n in NOTICES:(lic/n).write_bytes(committed('tools/package-windows/licenses/'+n))
         (lic/'Reed-LICENSE.txt').write_bytes(committed('assets/gui/fonts/LICENSE.txt'))
         (lic/'THIRD_PARTY_NOTICES.md').write_bytes(committed('THIRD_PARTY_NOTICES.md'))
+        reject_build_paths(payload/'Fronglet.pck',tmp)
         shape_info=shape(payload)
         manifest={'format':1,'version':version,'source':ident,'godot':ver,'editorSha256':digest(godot),'sdk':'11.0.101',
                   'runtime':'11.0.1 win-x64 (bundled)','templateArchiveSha256':TPZ,'offlinePackageSha256':PACKS,
