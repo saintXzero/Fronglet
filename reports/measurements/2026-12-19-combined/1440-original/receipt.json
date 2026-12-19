@@ -1,0 +1,147 @@
+{
+  "mode": "mock",
+  "nativePixels": true,
+  "width": 1440,
+  "height": 900,
+  "imageWidth": 1440,
+  "imageHeight": 900,
+  "captureMethod": "Godot viewport",
+  "stages": [
+    "01-menu",
+    "02-world-form",
+    "03-model-form",
+    "04-personality",
+    "05-preview-empty",
+    "06-preview-result",
+    "07-graphics",
+    "08-actual-mock-boot",
+    "09-world-events",
+    "10-world-captions",
+    "10b-close-captions",
+    "11-pause",
+    "12-backups",
+    "13-returned-menu"
+  ],
+  "realModelLoads": 0,
+  "usedMesh": false,
+  "normalWidth": 256.65,
+  "closeWidth": 256.65002,
+  "inspectorTextPixels": 14,
+  "skyControls": {
+    "selectedNameText": 6.7463,
+    "nameSelectionAgainstField": 7.1444,
+    "selectedGuidanceText": 6.7463,
+    "guidanceSelectionAgainstField": 7.1444,
+    "disabledSetupText": 4.8755,
+    "uneditableAdultsText": 4.8755,
+    "transcriptAgainstPaper": 11.3539
+  },
+  "captionGlyphProbes": {
+    "10-world-captions": [
+      {
+        "glyph": "hint_final_s",
+        "x": 807,
+        "y": 296,
+        "w": 9,
+        "h": 15,
+        "ink": 27,
+        "paper": 108
+      },
+      {
+        "glyph": "body_ellipsis",
+        "x": 800,
+        "y": 342,
+        "w": 15,
+        "h": 7,
+        "ink": 27,
+        "paper": 78
+      },
+      {
+        "glyph": "hint_final_s",
+        "x": 812,
+        "y": 253,
+        "w": 9,
+        "h": 14,
+        "ink": 27,
+        "paper": 99
+      },
+      {
+        "glyph": "body_ellipsis",
+        "x": 805,
+        "y": 280,
+        "w": 15,
+        "h": 7,
+        "ink": 27,
+        "paper": 78
+      }
+    ],
+    "10b-close-captions": [
+      {
+        "glyph": "hint_final_s",
+        "x": 783,
+        "y": 159,
+        "w": 9,
+        "h": 14,
+        "ink": 24,
+        "paper": 102
+      },
+      {
+        "glyph": "body_ellipsis",
+        "x": 776,
+        "y": 204,
+        "w": 15,
+        "h": 7,
+        "ink": 27,
+        "paper": 78
+      },
+      {
+        "glyph": "hint_final_s",
+        "x": 788,
+        "y": 115,
+        "w": 9,
+        "h": 14,
+        "ink": 33,
+        "paper": 93
+      },
+      {
+        "glyph": "body_ellipsis",
+        "x": 781,
+        "y": 142,
+        "w": 15,
+        "h": 7,
+        "ink": 27,
+        "paper": 78
+      }
+    ]
+  },
+  "noticeGlyphs": {
+    "x": 1056,
+    "y": 835,
+    "w": 356,
+    "h": 43,
+    "nominal": 14,
+    "tallest": 11,
+    "occupied": 22,
+    "paper": 12047
+  },
+  "crtPixelGuard": true,
+  "offscreenAudience": true,
+  "lifecycle": {
+    "initialHub": {
+      "nodes": 134,
+      "resources": 7,
+      "orphans": 0
+    },
+    "world": {
+      "nodes": 110,
+      "resources": 9,
+      "orphans": 0
+    },
+    "returnedHub": {
+      "nodes": 137,
+      "resources": 8,
+      "orphans": 0
+    }
+  },
+  "evidence": "Mock provider and empty owned-model set; not a network packet trace or hardware benchmark."
+}

@@ -1,0 +1,257 @@
+{
+  "source": "8f353837c93230d7a81250d7b1d44e6c328affef",
+  "inputLandscapeHead": "3455dc4ed0db1fdd1cd84542ddea54eb1dcf3f2c",
+  "inputTestingHead": "6a41e9e8e2b1886b908f388c5f754c67b10a86e1",
+  "inputSkyHead": "66cba10e07df1334203b60f538386de3b894523a",
+  "allPayloadHashesVerified": true,
+  "landscapeChecksumRows": 405,
+  "allThreeExactReplayTreesVerified": true,
+  "windowsCoreChecks": {
+    "sky": 1100,
+    "landscape": 1112,
+    "testing": 1145,
+    "partial-combined": 1131,
+    "combined": 1145
+  },
+  "combinedNativeRoutes": [
+    {
+      "arm": "1440-original",
+      "client": [
+        1440,
+        900
+      ],
+      "viewport": [
+        1440,
+        900
+      ],
+      "mesh": false,
+      "frames": 14
+    },
+    {
+      "arm": "960-mesh",
+      "client": [
+        960,
+        640
+      ],
+      "viewport": [
+        960,
+        600
+      ],
+      "mesh": true,
+      "frames": 14
+    },
+    {
+      "arm": "960-original",
+      "client": [
+        960,
+        640
+      ],
+      "viewport": [
+        960,
+        600
+      ],
+      "mesh": false,
+      "frames": 14
+    }
+  ],
+  "combinedPythonChecks": 74,
+  "actualModelCalls": 0,
+  "nativeIconProofPassed": false,
+  "nativeIconProofIssue": "77 source symbols versus obsolete71-count assertion; old grid/control layout also needs review before accepting77-icon native plate.",
+  "logs": [
+    {
+      "log": "combined-windows-full.txt",
+      "sha256": "722b5e7799207fe1089743ef33929217a44d7e2ed79154cdff93d6ee3b4c0f7b",
+      "passed": true,
+      "markers": [
+        "ALL 1145 CORE CHECKS PASSED",
+        "    0 Warning(s)",
+        "    0 Error(s)",
+        "FRONGLET_HUB_READY world_loaded=True",
+        "FRONGLET_SMOKE_OK mode=mock cleanup=released",
+        "FRONGLET_HUB_OK world_loaded=False",
+        "FRONGLET_HUB_READY world_loaded=True",
+        "FRONGLET_EXIT_SAVE_OK native_close=True simulation_time=0.5",
+        "FRONGLET_HUB_READY world_loaded=True",
+        "FRONGLET_INTERACTION_HOLD_OK entity=Frong nativeLeft=True",
+        "FRONGLET_INTERACTION_FRONG_OK from=<760, 490> to=<833.50525, 498.59653>",
+        "FRONGLET_INTERACTION_HOLD_OK entity=stone nativeLeft=True",
+        "FRONGLET_INTERACTION_STONE_OK from=<910, 450> to=<990, 450>",
+        "FRONGLET_INTERACTION_FAST_DRAG_OK",
+        "FRONGLET_INTERACTION_DIRECTIONS_OK ground=8 sun=8",
+        "FRONGLET_VISUAL_ASSETS_OK expressions=9+ directions=8 distance_walk=True anticipation_facing=True",
+        "FRONGLET_SELECTION_EGG_OK silhouette_variants=64 cursor_radius=100px egg_hit=True cracks=True reduced_motion=True",
+        "FRONGLET_DIALOGUE_HISTORY_OK last_three=True smooth_push=True world_font=10 proportional_scale=True reduced_motion=True viewport_clamp=True",
+        "FRONGLET_INTERACTION_RENDERER_OK seams=640 legacy=9160 cached_expansion=2/10 delayed_stone_drops=2",
+        "FRONGLET_INTERACTION_AUDIO_OK playback=True limit=3 persistent_word_seeds=True",
+        "FRONGLET_TRACKED_AUDIO_SCOPE_OK",
+        "FRONGLET_INTERACTION_SCREAM_OK vibrato=True deduplicated=True bounded=True cancellation=True",
+        "FRONGLET_P6_ROUTES_OK exact=True modal=True busy=True",
+        "FRONGLET_PLAN_INSPECTOR_OK persisted_steps=True",
+        "FRONGLET_GAME_UI_OK inspector=True deselect=True ground_pan=True save=True rollback=True rollforward=True",
+        "FRONGLET_DEV_FRIEND_VISIT_UI_OK target=True callback=True saved=True",
+        "FRONGLET_DEVELOPER_UI_OK gated=True selected_button=True editor=True persisted=True",
+        "FRONGLET_CRT_BOOT_UI_OK unknown_progress=True reported_progress=True explicit_fast_recovery=True",
+        "FRONGLET_CREATION_TABS_OK tabs=True embedded_models=True sliders=True complete_setup=True text_only=True audio=True stop=True preserved_world=True",
+        "FRONGLET_NEW_WORLD_TRANSITION_OK hidden_before_loading=True failure_restores=True success_closes=True",
+        "FRONGLET_COGNITION_UI_OK personal_tree=True journal=True permits_saved=True explicit_preset=True failed_preset_disabled=True hidden_during_apply=True mock_report=True",
+        "FRONGLET_PREFERENCES_EGG_UI_OK settings=True real_care_buttons=True hatch=True child_selection=True save=True",
+        "FRONGLET_INTERACTION_CHECKS_OK",
+        "FRONGLET_P6_KEYBOARD_OK input_parsed=True tab=True enter=True modal_escape=True contrast=True",
+        "FRONGLET_P6_ROUTES_OK exact=True modal=True busy=True",
+        "FRONGLET_P6_MENU_OK preview=True settings=True profile_scope=True rollback=True failed_save=True lazy_return=True",
+        "FRONGLET_EXIT_SAVE_OK native_close=True simulation_time=0.9500000141561031",
+        "FRONGLET_P6_SAVE_EXIT_OK",
+        "FRONGLET_BENCHMARK_RENAME_OK hub=True accessible_name=True title=True heading=True idle=True",
+        "FRONGLET_P6_HUB_EXIT_OK no_world_checkpoint=True"
+      ],
+      "rawLogPublic": false
+    },
+    {
+      "log": "landscape-hydrology-windows.txt",
+      "sha256": "69b85e91ad0935a75303f9815e6ac30e1636c778090ecd6d881106a6b805d704",
+      "passed": true,
+      "markers": [],
+      "rawLogPublic": false
+    },
+    {
+      "log": "landscape-grass-proof-windows.txt",
+      "sha256": "94afb930ffa36f7644aa856bfa870b87929ec33c9c12a2f641f7da3c0f0e5278",
+      "passed": true,
+      "markers": [],
+      "rawLogPublic": false
+    },
+    {
+      "log": "next-windows.txt",
+      "sha256": "c67785dc660f9bdc7ea98cdb1a129f65f7277d093a40f4e76eb17dfea0331840",
+      "passed": true,
+      "markers": [
+        "FLORA_MODEL_OK checks=694 variants=24 triangles=188..432 rgbaBytes=229632 maxSilhouetteIoU=0.624 realPlants=187 wetAlder=864 dryAlder=301"
+      ],
+      "rawLogPublic": false
+    },
+    {
+      "log": "landscape-wind-windows.txt",
+      "sha256": "ca7ef75b775646ab13f3a1189655e3bab799e321a147282d9f237b883302ae2b",
+      "passed": true,
+      "markers": [],
+      "rawLogPublic": false
+    },
+    {
+      "log": "landscape-sun-windows.txt",
+      "sha256": "83897a9753306cdc1fc8d1eee778add3a6ba4811fe04b8854b982a87fe5f2c40",
+      "passed": true,
+      "markers": [
+        "LANDSCAPE_SUN_MATH_OK checks=7212 morning=<0.9848078, 0.12062617, -0.12491205> noon=<-0, 0.8290376, 0.55919296> dusk=<-0.9848078, 0.12062617, -0.12491205> clearNoon=1.1145 overcastNoon=0.1783"
+      ],
+      "rawLogPublic": false
+    },
+    {
+      "log": "testing-hall-recheck.txt",
+      "sha256": "a48be31f6415459b6b5acde83668f0d8d2a4ffc2055e26084bce59907927923e",
+      "passed": true,
+      "markers": [
+        "HALL_EVIDENCE_RECHECK_PASS checks=61 model_adoption_measured=false"
+      ],
+      "rawLogPublic": false
+    },
+    {
+      "log": "combined-bake.txt",
+      "sha256": "8b2f0c7a7601a495d16be623debc3c726c261d9bab18e6102c4018a1da499119",
+      "passed": true,
+      "markers": [
+        "PIXEL_ICON_BAKE_OK atlas-rgba-sha256=67a4abbea0513e62d810882c43096856120fbd0d6dc50c538f7ec37180c72cf6"
+      ],
+      "rawLogPublic": false
+    },
+    {
+      "log": "combined-inventory.txt",
+      "sha256": "59545e68e9c02a9743293a231929b0d069ab362813d70b8e75647040d82af383",
+      "passed": true,
+      "markers": [
+        "PIXEL_ICON_USAGE_OK 77 symbols, 29 aliases, 25 source routes, 12 non-literal API expressions documented"
+      ],
+      "rawLogPublic": false
+    },
+    {
+      "log": "combined-python-pixel-icons.txt",
+      "sha256": "79195cb91de9d52e22b38deab99f6f274a8ccc0791449be88acd1c7c33e21335",
+      "passed": true,
+      "markers": [
+        "Ran 5 tests in 0.166s",
+        "OK"
+      ],
+      "rawLogPublic": false
+    },
+    {
+      "log": "combined-python-pixel-icon-portability.txt",
+      "sha256": "0ffdfee09505ff2be0204c787ddc754e2ebaf5f64d4c35eb58a39f916649b7e1",
+      "passed": true,
+      "markers": [
+        "Ran 9 tests in 3.148s",
+        "OK"
+      ],
+      "rawLogPublic": false
+    },
+    {
+      "log": "combined-python-pixel-menu.txt",
+      "sha256": "bb64a5fe8bcc5111ef0654cf25c3f596735c7bf1423d360242f35db26ebb2141",
+      "passed": true,
+      "markers": [
+        "Ran 3 tests in 0.001s",
+        "OK"
+      ],
+      "rawLogPublic": false
+    },
+    {
+      "log": "combined-python-pixel-gui.txt",
+      "sha256": "1eec1085cc80fdbabb0a26735cdba5c97e8bce1b2a9ca98d6b443432c68995e0",
+      "passed": true,
+      "markers": [
+        "Ran 20 tests in 0.179s",
+        "OK"
+      ],
+      "rawLogPublic": false
+    },
+    {
+      "log": "combined-python-endurance.txt",
+      "sha256": "c1d03d9c4dbaadf292c4c0a3b5f060b1ea5eb8cc3ade55a364f1f4eeb5c283ae",
+      "passed": true,
+      "markers": [
+        "Ran 37 tests in 0.812s",
+        "OK"
+      ],
+      "rawLogPublic": false
+    },
+    {
+      "log": "combined-egg-960x640.stdout.txt",
+      "sha256": "07ae51c751af0b6bc5f2ae704feda1a7baf1cde49863bc3ee08f3a2a93c81746",
+      "passed": true,
+      "markers": [
+        "FRONGLET_HUB_READY world_loaded=True",
+        "FRONGLET_EGG_ONBOARDING_OK native_creation=True no_auto_spawn=True focus_retained=True visitor_pointer=True sqlite_reloads=2 rollback=True providers=mock"
+      ],
+      "rawLogPublic": false
+    },
+    {
+      "log": "combined-egg-1440x900.stdout.txt",
+      "sha256": "07ae51c751af0b6bc5f2ae704feda1a7baf1cde49863bc3ee08f3a2a93c81746",
+      "passed": true,
+      "markers": [
+        "FRONGLET_HUB_READY world_loaded=True",
+        "FRONGLET_EGG_ONBOARDING_OK native_creation=True no_auto_spawn=True focus_retained=True visitor_pointer=True sqlite_reloads=2 rollback=True providers=mock"
+      ],
+      "rawLogPublic": false
+    },
+    {
+      "log": "combined-restored-build.txt",
+      "sha256": "434786c9c21232116a6fa9e5e48b547f0512dba0649c50bd75bbab76b3f93109",
+      "passed": true,
+      "markers": [
+        "    0 Warning(s)",
+        "    0 Error(s)"
+      ],
+      "rawLogPublic": false
+    }
+  ]
+}

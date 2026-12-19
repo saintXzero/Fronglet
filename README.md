@@ -38,7 +38,7 @@ Dialogue context now uses fewer tokens in matched local tests, with bounded copy
 
 ## Inside the prototype
 
-![Native Fronglet pixel menu with a cottage island and two scripted Frongs](reports/visuals/overhaul/2026-12-19-sky-gui/menu-1440.png)
+![Native Fronglet pixel menu with a cottage island and two scripted Frongs](reports/visuals/overhaul/2026-12-19-combined/menu-1440.png)
 
 <p align="center"><sub>Actual Windows menu render: native island, cottage and two Frongs with authored dialogue and procedural meows. No LLM or generated background picture.</sub></p>
 
@@ -84,6 +84,8 @@ The save menu opens before a world or model context is initialized. Existing wor
 Open **Launch HD2D Preview.cmd** for the first live 3D woodland view with generated props, shadows and the original Frong sprites. Use a world with **one or two adult Ground/Sun Frongs** and no buildings, eggs or corpses. Press **F8** to switch views. Unsupported content automatically returns to the complete original view and displays the reason. Normal launch retains the original renderer.
 
 The optional next mesh preview is now integrated: add `--hd2d-world-next` alongside `--hd2d-world-preview` under Forward+ for genuine 3D Frongs, batched grass, worked rooms and window lighting. F8 returns to the original view. Pilot visual registration is explicitly gated by `--next-visual-saves`; do not migrate or downgrade personal worlds in place. [Windows/native evidence and limitations](reports/2026-12-18-hd2d-world-acceptance.md) cover staged populations1/6/40 and save/rollback parity; sustained real-model capacity and final art approval remain open. The ordinary launcher stays original/Bionic. The dialogue task-card and remembered-hall policies are evaluation-only; live results do not justify enabling them by default. See the [v0.03.7 acceptance report](reports/2026-12-17-v0037-acceptance.md).
+
+Optional landscape work is integrated behind `--landscape-next`: seeded flora/grass, connected new-world water, wind/waves and clock-driven sunlight. Use disposable new worlds; terrain-v3 saves need this newer source. [Combined Windows acceptance and limits](reports/2026-12-19-combined-acceptance.md). Existing worlds/default renderer/backend remain unchanged.
 
 ## Where development stands
 

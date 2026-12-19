@@ -1,0 +1,15 @@
+{
+  "task":"native icon proof capacity/layout and independent validation",
+  "agentCount":6,
+  "agents":[
+    {"id":"G1","model":"gpt-6.2-astra","reasoning":"max","role":"native gallery","paths":["tools/pixel-icon-kit/NativeIconProof.cs","tools/pixel-icon-kit/NativeIconProof.tscn","reports/next/icon-proof/G1/*"]},
+    {"id":"G2","model":"gpt-6.2-astra","reasoning":"max","role":"independent pixels/negative controls","paths":["tools/pixel-icon-kit/audit_plate.py","tests/next/pixel-icon-gallery/*","reports/next/icon-proof/G2/*"]},
+    {"id":"G3","model":"gpt-6.2-astra","reasoning":"max","role":"runner/documentation","paths":["tools/pixel-icon-kit/run_proof.py","tools/pixel-icon-kit/README.md","tools/pixel-icon-kit/Proof.targets","reports/next/icon-proof/G3/*"]},
+    {"id":"G4","model":"gpt-6.2-astra","reasoning":"max","role":"independent native visual/state review","paths":["reports/next/icon-proof/G4/*"]},
+    {"id":"G5","model":"gpt-6.2-astra","reasoning":"max","role":"independent regressions/scope review","paths":["reports/next/icon-proof/G5/*"]},
+    {"id":"G6","model":"gpt-6.2-astra","reasoning":"max","role":"integration/final review/packaging","paths":["coordination/ICON-PROOF-CONTRACT.md","reports/next/icon-proof/G6/*","delivery/icon-proof/*"]}
+  ],
+  "forbiddenWrites":["src/*","assets/*","config/*","project.godot","Fronglet.csproj","tools/pixel-icon-kit/bake.py","tools/pixel-icon-kit/inventory.py","personal saves","release tags"],
+  "invariants":["77 source symbols retained","29 aliases and13 items retained","no art/font/runtime changes","actual native pixels and control cues","no weakened PNG/font tests","ordinary build restored","no local/nested/extra agents","no version/default/push changes"],
+  "return":"Fronglet-Dot-six-agent-icon-proof-return.zip"
+}

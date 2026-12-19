@@ -1,0 +1,80 @@
+[
+  {
+    "component": "water",
+    "renderer": "gl_compatibility",
+    "source": "3455dc4ed0db1fdd1cd84542ddea54eb1dcf3f2c",
+    "checks": 15,
+    "method": "gl_compatibility",
+    "render": true,
+    "seed": 4317,
+    "terrainAlgorithm": 3,
+    "triangleCount": 1584,
+    "escaped": 0,
+    "calm": 92,
+    "lake": 67,
+    "wetVertices": 923,
+    "wetBatches": 5,
+    "chunks": 9,
+    "builds": 9,
+    "changedMovingPixels": 50318,
+    "changedReducedPixels": 0,
+    "ablatedPixels": 187749,
+    "shoreShift": 177,
+    "shoreSamples": 278,
+    "dryChanged": 0,
+    "drySamples": 3154,
+    "shaReduced": "4205462ff82c63709b6a45a1ed64bfe1ed29988278cec3192e61fc2cf38d0d5c",
+    "focal": {
+      "X": 1193.3119,
+      "Y": 633.9291
+    }
+  },
+  {
+    "component": "water",
+    "renderer": "forward_plus",
+    "source": "3455dc4ed0db1fdd1cd84542ddea54eb1dcf3f2c",
+    "checks": 15,
+    "method": "forward_plus",
+    "render": true,
+    "seed": 4317,
+    "terrainAlgorithm": 3,
+    "triangleCount": 1584,
+    "escaped": 0,
+    "calm": 92,
+    "lake": 67,
+    "wetVertices": 923,
+    "wetBatches": 5,
+    "chunks": 9,
+    "builds": 9,
+    "changedMovingPixels": 50485,
+    "changedReducedPixels": 0,
+    "ablatedPixels": 199240,
+    "shoreShift": 172,
+    "shoreSamples": 278,
+    "dryChanged": 0,
+    "drySamples": 3169,
+    "shaReduced": "7bd2a9b0b8372d5d786baa9df51bad7c60428403ba63e7358e98560563fa16d9",
+    "focal": {
+      "X": 1193.3119,
+      "Y": 633.9291
+    }
+  },
+  {
+    "component": "sun",
+    "renderer": "gl_compatibility",
+    "source": "3455dc4ed0db1fdd1cd84542ddea54eb1dcf3f2c",
+    "candidate": true,
+    "mesh": false,
+    "pixels": true,
+    "checks": 38
+  },
+  {
+    "component": "sun",
+    "renderer": "forward_plus",
+    "source": "3455dc4ed0db1fdd1cd84542ddea54eb1dcf3f2c",
+    "candidate": true,
+    "mesh": true,
+    "pixels": true,
+    "checks": 48
+  }
+]

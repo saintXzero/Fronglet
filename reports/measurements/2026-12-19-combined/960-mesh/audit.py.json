@@ -1,0 +1,14 @@
+{
+  "frames": 14,
+  "pixels": [
+    960,
+    600
+  ],
+  "client": [
+    960,
+    640
+  ],
+  "renderer": "Godot viewport",
+  "mesh": true,
+  "close_width": 256.65
+}

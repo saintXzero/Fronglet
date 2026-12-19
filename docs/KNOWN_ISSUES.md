@@ -1,5 +1,9 @@
 # Known issues and remaining work
 
+## Combined update — December 19, 2026
+
+Combined runtime now passes local Windows acceptance;77-icon native gallery still has the obsolete71-count/layout and is delegated to Dot. Landscape is explicit opt-in; terrain-v3 saves cannot be downgraded. Long-run model/graphics capacity, semantic quality, natural town adoption, export/other DPI remain open. [Evidence](../reports/2026-12-19-combined-acceptance.md).
+
 ## Sky GUI update — December 19, 2026
 
 Sky-blue GUI and both portability fixes now pass Windows checks; the earlier PNG/cold-font gates are closed. Native optional mesh caption audit passes here; other hardware/DPI and packaged export remain unverified. Separate landscape/backlog candidates still require integration; do not infer acceptance from their independent passes. [Evidence](../reports/2026-12-19-sky-gui-acceptance.md).

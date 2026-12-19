@@ -1,0 +1,25 @@
+{
+  "note": "Actual final Windows mock scene framebuffers;960x640 client has960x600 viewport, no padding/resampling.",
+  "captures": [
+    {
+      "file": "close-captions-960.png",
+      "sha256": "37f8ed6ac098888dab5133a9a257dab67e0e5d74926b714e83e067857a6fce49"
+    },
+    {
+      "file": "creation-1440.png",
+      "sha256": "3e7cfa73c9d73403d798e9190704a4bc89995e95ecba67bbbd6cfa2d64a33cfc"
+    },
+    {
+      "file": "landscape-world-960.png",
+      "sha256": "f09af0cc54f982af81e8f0ee6e2a6612a78427bfd994d5cd49eb8e9d43f2b84d"
+    },
+    {
+      "file": "menu-1440.png",
+      "sha256": "cf073aeeb20785d5f2498ce25a6ce3e36898837438c9090633d718184b0e1678"
+    },
+    {
+      "file": "models-1440.png",
+      "sha256": "6789176a6c2b91353b003c62616efcbff6431d051221e4ddd929cc436a514af3"
+    }
+  ]
+}

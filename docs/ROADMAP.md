@@ -1,5 +1,9 @@
 # Roadmap
 
+## Combined update — December 19, 2026
+
+The sky GUI, opt-in landscape and targeted backlog fixes are integrated/tested. Next bounded unit repairs the instrumented icon gallery for77 symbols without changing production art/runtime. Larger gameplay/semantic/endurance/backend-default milestones remain separate. [Evidence](../reports/2026-12-19-combined-acceptance.md).
+
 ## Sky GUI update — December 19, 2026
 
 The owner-requested sky-blue pixel interface now has Windows acceptance, including both portability repairs. Next work is targeted integration of the separately delivered landscape/backlog units; original world/Bionic defaults and v0.03.7 stay unchanged. No broad roadmap or backend migration is implemented by this GUI update. [Evidence](../reports/2026-12-19-sky-gui-acceptance.md).
