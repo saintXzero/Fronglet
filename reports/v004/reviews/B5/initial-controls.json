@@ -1,0 +1,17 @@
+{
+  "syntheticHealthy": true,
+  "ramUnavailableGates": true,
+  "growthGates": true,
+  "queueGrowthGates": true,
+  "missingFrameQuantileGates": true,
+  "unknownCostIsNull": true,
+  "applicationErrorGates": true,
+  "wrongProfileRejected": true,
+  "wrongCostRejected": true,
+  "prematureShutdownRejected": true,
+  "missingWindowCoverageRejected": true,
+  "inconsistentReasoningRejected": false,
+  "zeroNativePostsWithZeroInFlightEndpointsRejected": false,
+  "unknownAppFieldOmittedOrRejected": false,
+  "separateDispositionMarkerPreservesStrictLegacyMatcher": true
+}
