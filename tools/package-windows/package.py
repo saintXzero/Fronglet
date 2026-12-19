@@ -137,6 +137,7 @@ def prep_build(args):
     out.parent.mkdir(parents=True,exist_ok=True)
     with tempfile.TemporaryDirectory(prefix='fronglet-export-',dir=out.parent) as tmp:
         tmp=Path(tmp);src=tmp/'source';src.mkdir();stage(src)
+        (src/'Fronglet.sln').write_bytes(git('show','HEAD:tools/package-windows/Export.sln'))
         version=re.search(r'(?m)^config/version="([^"]+)"$',(src/'project.godot').read_text(encoding='utf-8-sig')).group(1)
         diagnostic=getattr(args,'probe',False)
         need(diagnostic or version=='0.04','Commit final v0.04 metadata before export')
