@@ -20,6 +20,10 @@ try{ModelPreflight.EffectiveDirectLimits(pp,leaseProfiles.Select(p=>p with{ApiMo
 var setup=NamedModelSetup.From("Synthetic release acceptance",pp,new());
 var plan=CapacityLabSession.Plan(setup,new("extended",1,1));
 Need(plan[0].Ground==1&&plan[0].Sun==1,"start small");
+var skewedProduction=CapacityLabSession.Plan(setup,new("extended",7,1));
+Need(skewedProduction[0].Ground==1&&skewedProduction[0].Sun==1,"explicit larger and skewed production workload still opens mixed 1+1");
+var queuedFixture=CapacityLabSession.Plan(setup,new("extended",2,2),oversubscribedFixture:true);
+Need(queuedFixture[0].Ground==2&&queuedFixture[0].Sun==2&&queuedFixture[0].Setup.Minds.InferencePermits==2,"bounded synthetic fixture retains intentional active/queued cancellation scenario");
 Need(plan.Where(s=>s.Ground+s.Sun>2).All(s=>s.SkipReason!=null),"never dispatch over selected population");
 Need(plan.All(s=>s.Setup.Profiles.Select(p=>p.EnableThinking).SequenceEqual(pp.Select(p=>p.EnableThinking))),"Thinking preserved");
 Need(!new LabTokenCount(5,1,2).Total.HasValue && new LabTokenCount(0,2,2).Total==0,"unknown/known zero distinct");
